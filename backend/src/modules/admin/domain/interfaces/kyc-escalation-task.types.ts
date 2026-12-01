@@ -1,6 +1,7 @@
 import { ClaimDetailsVO } from "../value-objects/claim-details.vo";
 import { ClaimDetailsSnapshot } from "./claim-details.types";
 import { KycResubmissionReason } from "../enums/kyc-resubmission-reason.enum";
+import { KycReviewDecision } from "../enums/kyc-review-decision.enum";
 import { KycTaskStatus } from "../enums/kyc-task-status.enum";
 
 export interface KycEscalationTaskProps {
@@ -14,6 +15,7 @@ export interface KycEscalationTaskProps {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus?: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimDetails?: ClaimDetailsVO;
     rejectionReason?: string;
     resubmissionReasons?: KycResubmissionReason[];
@@ -34,6 +36,7 @@ export interface KycEscalationTaskSnapshot {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimDetails: ClaimDetailsSnapshot;
     rejectionReason?: string;
     resubmissionReasons?: KycResubmissionReason[];
