@@ -1,4 +1,4 @@
-import type { KycResubmissionReason, KycTaskStatus, ClaimStatus } from "../types/kyc-escalation.types";
+import type { KycEscalationTask, KycResubmissionReason, KycReviewDecision, KycTaskStatus, ClaimStatus } from "../types/kyc-escalation.types";
 
 export interface KycResubmissionOption {
     value: KycResubmissionReason;
@@ -9,6 +9,15 @@ export const KYC_TASK_STATUS: Record<KycTaskStatus, KycTaskStatus> = {
     PENDING: 'PENDING',
     APPROVED: 'APPROVED',
     REJECTED: 'REJECTED',
+    RESUBMISSION_REQUESTED: 'RESUBMISSION_REQUESTED',
+} as const;
+
+export const KYC_REVIEW_DECISION: Record<KycReviewDecision, KycReviewDecision> = {
+    AUTO_APPROVED: 'AUTO_APPROVED',
+    AUTO_REJECTED: 'AUTO_REJECTED',
+    MANUAL_REVIEW: 'MANUAL_REVIEW',
+    MANUAL_APPROVED: 'MANUAL_APPROVED',
+    MANUAL_REJECTED: 'MANUAL_REJECTED',
     RESUBMISSION_REQUESTED: 'RESUBMISSION_REQUESTED',
 } as const;
 
@@ -42,3 +51,17 @@ export const KYC_RESUBMISSION_OPTIONS: KycResubmissionOption[] = [
     { value: 'RETRY_LIVENESS_VERIFICATION', label: 'Retry Liveness Verification' },
     { value: 'OTHER', label: 'Other' },
 ];
+
+export const getKycDecisionDisplay = (
+    task: Pick<KycEscalationTask, 'taskStatus' | 'reviewDecision'>,
+): { key: string; label: string; isAutoApproved: boolean } => {
+    const isAutoApproved =
+        task.taskStatus === KYC_TASK_STATUS.APPROVED &&
+        task.reviewDecision === KYC_REVIEW_DECISION.AUTO_APPROVED;
+
+    return {
+        isAutoApproved,
+        key: isAutoApproved ? KYC_REVIEW_DECISION.AUTO_APPROVED : task.taskStatus,
+        label: isAutoApproved ? 'AUTO APPROVED' : task.taskStatus.replace(/_/g, ' '),
+    };
+};
