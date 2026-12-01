@@ -9,7 +9,7 @@ import { AdminPageTransition } from '../../../../shared/admin/components/admin-p
 import { AdminTable, type AdminTableColumn } from '../../../../shared/admin/components/admin-table.component';
 import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
 import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
-import { DEFAULT_KYC_STATUS_FILTER, KYC_CLAIM_OPTIONS, KYC_CLAIM_STATUS, KYC_STATUS_OPTIONS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
+import { DEFAULT_KYC_STATUS_FILTER, getKycDecisionDisplay, KYC_CLAIM_OPTIONS, KYC_CLAIM_STATUS, KYC_STATUS_OPTIONS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
 import styles from './kyc-escalation.module.css';
 
 export const KycEscalationPage: React.FC = () => {
@@ -88,11 +88,14 @@ export const KycEscalationPage: React.FC = () => {
         },
         {
             header: 'DECISION',
-            render: (task) => (
-                <span className={`${styles.badge} ${styles[`badge_${task.taskStatus}`]}`}>
-                    {task.taskStatus.replace(/_/g, ' ')}
-                </span>
-            ),
+            render: (task) => {
+                const decision = getKycDecisionDisplay(task);
+                return (
+                    <span className={`${styles.badge} ${styles[`badge_${decision.key}`]}`}>
+                        {decision.label}
+                    </span>
+                );
+            },
         },
         {
             header: 'CLAIM STATE',
