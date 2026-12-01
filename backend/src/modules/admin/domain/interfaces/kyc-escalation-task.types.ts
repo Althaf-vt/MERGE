@@ -17,7 +17,7 @@ export interface KycEscalationTaskProps {
     taskStatus?: KycTaskStatus;
     reviewDecision?: KycReviewDecision | null;
     claimDetails?: ClaimDetailsVO;
-    rejectionReason?: string;
+    rejectionReason?: string | null;
     resubmissionReasons?: KycResubmissionReason[];
     resubmissionMessage?: string | null;
     resolvedAt?: Date | null;
@@ -38,7 +38,7 @@ export interface KycEscalationTaskSnapshot {
     taskStatus: KycTaskStatus;
     reviewDecision?: KycReviewDecision | null;
     claimDetails: ClaimDetailsSnapshot;
-    rejectionReason?: string;
+    rejectionReason?: string | null;
     resubmissionReasons?: KycResubmissionReason[];
     resubmissionMessage?: string | null;
     resolvedAt?: Date | null;
@@ -57,4 +57,14 @@ export interface RequestKycResubmissionPayload {
     isSuperAdmin: boolean;
     reasons: KycResubmissionReason[];
     message?: string;
+}
+
+export interface KycTaskSubmissionSnapshot {
+    documentType: string;
+    issuingCountry: string;
+    kycSelfieUrl: string;
+    uploadedDocumentUrl: string;
+    livenessScore: number;
+    faceMatchScore: number;
+    legalName?: string | null;
 }
