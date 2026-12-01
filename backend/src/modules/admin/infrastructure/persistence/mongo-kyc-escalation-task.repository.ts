@@ -59,4 +59,17 @@ export class KycEscalationTaskRepository extends BaseRepository<KycEscalationTas
         }).exec();
         return count > 0;
     }
+
+    async findLatestResubmissionOrPendingByUser(targetUserId: string): Promise<KycEscalationTask | null> {
+        const document = await this._model
+            .findOne({
+                targetUserId,
+                taskStatus: { $in: [KycTaskStatus.PENDING, KycTaskStatus.RESUBMISSION_REQUESTED] },
+            })
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .exec();
+
+        if (!document) return null;
+        return this.toDomain(document as unknown as KycEscalationTaskDocument);
+    }
 }
