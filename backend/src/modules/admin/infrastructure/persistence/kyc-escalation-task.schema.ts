@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Document } from "mongoose";
 import { KycTaskStatus } from "../../domain/enums/kyc-task-status.enum";
+import { KycReviewDecision } from "../../domain/enums/kyc-review-decision.enum";
 import { ClaimStatus } from "../../domain/enums/claim-status.enum";
 import { KycResubmissionReason } from "../../domain/enums/kyc-resubmission-reason.enum";
 
@@ -48,6 +49,9 @@ export class KycEscalationTaskSchemaClass {
 
     @Prop({ type: String, enum: KycTaskStatus, default: KycTaskStatus.PENDING, index: true })
     taskStatus: string;
+
+    @Prop({ type: String, enum: KycReviewDecision })
+    reviewDecision?: KycReviewDecision;
 
     @Prop({ type: KycClaimDetailsSchema, default: () => ({ status: ClaimStatus.UNCLAIMED, claimedBy: null, claimedAt: null }) })
     claimDetails: KycClaimDetailsSchemaClass;
