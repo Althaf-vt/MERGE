@@ -3,6 +3,7 @@ import { AggregateRoot } from "../../../../shared/domain/events/aggregate-root";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ClaimStatus } from "../enums/claim-status.enum";
 import { KycResubmissionReason } from "../enums/kyc-resubmission-reason.enum";
+import { KycReviewDecision } from "../enums/kyc-review-decision.enum";
 import { KycTaskStatus } from "../enums/kyc-task-status.enum";
 import { KycEscalationApprovedDomainEvent, KycEscalationRejectedDomainEvent, KycEscalationResubmissionRequestedDomainEvent } from "../events/kyc-escalation.domain-events";
 import { ClaimDetailsVO } from "../value-objects/claim-details.vo";
@@ -19,6 +20,7 @@ export class KycEscalationTask extends AggregateRoot {
             id: props.id ?? '',
             legalName: props.legalName ?? null,
             taskStatus: props.taskStatus ?? KycTaskStatus.PENDING,
+            reviewDecision: props.reviewDecision ?? null,
             claimDetails: props.claimDetails ?? new ClaimDetailsVO(ClaimStatus.UNCLAIMED),
             rejectionReason: props.rejectionReason ?? undefined,
             resubmissionReasons: props.resubmissionReasons ?? undefined,
@@ -39,6 +41,7 @@ export class KycEscalationTask extends AggregateRoot {
     get faceMatchScore(): number { return this._props.faceMatchScore; }
     get legalName(): string | null | undefined { return this._props.legalName; }
     get taskStatus(): KycTaskStatus { return this._props.taskStatus; }
+    get reviewDecision(): KycReviewDecision | null { return this._props.reviewDecision ?? null; }
     get claimDetails(): ClaimDetailsVO { return this._props.claimDetails; }
     get rejectionReason(): string | undefined { return this._props.rejectionReason; }
     get resubmissionReasons(): KycResubmissionReason[] | undefined { return this._props.resubmissionReasons; }
@@ -66,6 +69,7 @@ export class KycEscalationTask extends AggregateRoot {
         this._props.claimDetails.validateCanAct(adminId, isSuperAdmin);
 
         this._props.taskStatus = KycTaskStatus.APPROVED;
+        this._props.reviewDecision = KycReviewDecision.MANUAL_APPROVED;
         this._props.claimDetails = this._props.claimDetails.resolve();
         this._props.resolvedAt = new Date();
         this._markUpdatedAt();
@@ -81,6 +85,7 @@ export class KycEscalationTask extends AggregateRoot {
         }
 
         this._props.taskStatus = KycTaskStatus.REJECTED;
+        this._props.reviewDecision = KycReviewDecision.MANUAL_REJECTED;
         this._props.rejectionReason = reason.trim();
         this._props.claimDetails = this._props.claimDetails.resolve();
         this._props.resolvedAt = new Date();
@@ -97,6 +102,7 @@ export class KycEscalationTask extends AggregateRoot {
         }
 
         this._props.taskStatus = KycTaskStatus.RESUBMISSION_REQUESTED;
+        this._props.reviewDecision = KycReviewDecision.RESUBMISSION_REQUESTED;
         this._props.resubmissionReasons = [...reasons];
         this._props.resubmissionMessage = message?.trim() || null;
         this._props.claimDetails = this._props.claimDetails.resolve();
