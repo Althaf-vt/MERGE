@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './topography.module.css';
-import type { ColorMode, TopographyProps } from '../../../types/ui.types';
+import type { TopographyProps } from '../../../types/ui.types';
 
 /**
  * Relationship background
