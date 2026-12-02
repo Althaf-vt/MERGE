@@ -22,11 +22,8 @@ export { CreditHistoryPage } from './pages/credit-history.page';
 
 // Cross-Feature Trigger Modals
 export { UpgradePlanModal } from './components/subscription/upgrade-plan-modal.component';
-export type { UpgradePlanModalProps } from './components/subscription/upgrade-plan-modal.component';
 export { PaymentSuccessModal } from './components/payment/payment-success-modal.component';
-export type { PaymentSuccessModalProps } from './components/payment/payment-success-modal.component';
 export { PaymentFailedModal } from './components/payment/payment-failed-modal.component';
-export type { PaymentFailedModalProps } from './components/payment/payment-failed-modal.component';
 
 // Public Types and Contracts
 export type {
@@ -41,6 +38,9 @@ export type {
     BillingTransactionType,
     TransactionStatus,
     BillingItemType,
+    UpgradePlanModalProps,
+    PaymentSuccessModalProps,
+    PaymentFailedModalProps,
 } from './types/billing.types';
 
 // Constants
