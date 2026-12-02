@@ -7,17 +7,11 @@ import {
     type BadgeVariant,
 } from '../../constants/admin-billing.constants';
 import type {
+    BillingBadgeProps,
     BillingTransactionType,
     PaymentEnvironment,
     TransactionStatus,
 } from '../../types/admin-billing.types';
-
-export interface BillingBadgeProps {
-    children: React.ReactNode;
-    variant?: BadgeVariant;
-    dot?: boolean;
-    className?: string;
-}
 
 export const BillingBadge: React.FC<BillingBadgeProps> = ({
     children,
