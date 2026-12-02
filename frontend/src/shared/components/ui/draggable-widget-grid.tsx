@@ -8,7 +8,6 @@ import {
     useRef,
     useState,
     type CSSProperties,
-    type KeyboardEvent as ReactKeyboardEvent,
     type PointerEvent as ReactPointerEvent,
     type ReactNode,
 } from 'react';
