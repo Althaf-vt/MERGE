@@ -4,7 +4,6 @@ import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
 import type {
     ScenePartnerHomeProps,
     SelectedPartnerState,
-    SimulationType,
 } from '../types/scene-partner.types';
 import { ActiveSessionBanner } from './active-session-banner.component';
 import styles from './scene-partner-home.module.css';
