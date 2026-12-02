@@ -63,7 +63,7 @@ export const ManageSubscriptionPage: React.FC = () => {
                     ? 'Auto-renewal has been successfully activated.'
                     : 'Auto-renewal has been paused. Your access remains active until period end.',
             );
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to update auto-renewal preferences.');
             toast.error(errorMsg);
         }
@@ -74,7 +74,7 @@ export const ManageSubscriptionPage: React.FC = () => {
             await cancelSubscription({ reason }).unwrap();
             setIsCancelModalOpen(false);
             toast.success('Your subscription auto-renewal has been cancelled.');
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to cancel subscription.');
             toast.error(errorMsg);
         }
