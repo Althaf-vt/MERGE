@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { AdminCreditPackDto, CreditPackFormModalProps } from '../../types/admin-billing.types';
+import type { CreditPackFormModalProps } from '../../types/admin-billing.types';
 import { CREDIT_PACK_FORM_LIMITS } from '../../constants/admin-billing.constants';
 import {
     useCreateAdminCreditPackMutation,
