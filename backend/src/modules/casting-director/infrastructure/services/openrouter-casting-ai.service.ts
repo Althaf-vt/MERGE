@@ -3,6 +3,7 @@ import { ICastingAiService } from "../../domain/interfaces/casting-ai-service.in
 import OpenAI from 'openai';
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
+import { getErrorMessage } from "../../../../shared/domain/utils/error.util";
 import { ICastingUserContext } from "../../domain/interfaces/casting-user-context.interface";
 import { TranscriptEntry } from "../../domain/interfaces/casting-session.types";
 import { TranscriptRole } from "../../domain/enums/casting.enums";
@@ -69,8 +70,7 @@ export class OpenRouterCastingAiService implements ICastingAiService {
 
             return completion.choices[0]?.message?.content || CASTING_SESSION_DIALOGUE.DEFAULT_OPENING_FALLBACK;
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            this._logger.error(`Failed to generate opening question: ${errorMessage}`);
+            this._logger.error(`Failed to generate opening question: ${getErrorMessage(error)}`);
             throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, CASTING_ERROR_MESSAGES.AI_OPENING_QUESTION_FAILED);
         }
     }
@@ -97,8 +97,7 @@ export class OpenRouterCastingAiService implements ICastingAiService {
 
             return completion.choices[0]?.message?.content || CASTING_SESSION_DIALOGUE.DEFAULT_FOLLOW_UP_FALLBACK;
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            this._logger.error(`Failed to generate follow up question: ${errorMessage}`);
+            this._logger.error(`Failed to generate follow up question: ${getErrorMessage(error)}`);
             throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, CASTING_ERROR_MESSAGES.AI_FOLLOW_UP_FAILED);
         }
     }
@@ -128,8 +127,7 @@ export class OpenRouterCastingAiService implements ICastingAiService {
 
             return { aiSummary, personalityVector };
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            this._logger.error(`Failed to generate summary and vector: ${errorMessage}`);
+            this._logger.error(`Failed to generate summary and vector: ${getErrorMessage(error)}`);
             throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, CASTING_ERROR_MESSAGES.AI_FINAL_DATA_FAILED);
         }
     }
