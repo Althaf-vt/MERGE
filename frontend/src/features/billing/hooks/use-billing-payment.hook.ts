@@ -2,23 +2,8 @@ import { useState, useRef, useCallback } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import { useCreatePaymentOrderMutation, useVerifyPaymentMutation } from '../api/billing.api';
 import { launchRazorpayCheckout } from '../utils/razorpay-loader.util';
-import type { BillingItemType } from '../types/billing.types';
+import type { PaymentSuccessDetails, StartCheckoutParams } from '../types/billing.types';
 import { getErrorMessage } from '../../../shared/utils/error.util';
-
-export interface StartCheckoutParams {
-    itemId: string;
-    itemType: BillingItemType;
-    itemName: string;
-    amountFormatted?: string;
-    promoCode?: string;
-}
-
-export interface PaymentSuccessDetails {
-    itemName: string;
-    amountFormatted?: string;
-    referenceId?: string;
-    isSubscription: boolean;
-}
 
 export const useBillingPayment = () => {
     const { user } = useAppSelector((state) => state.auth);
