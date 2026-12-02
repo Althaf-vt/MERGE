@@ -1,33 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './topography.module.css';
-
-export type ColorMode = 'elevation' | 'uniform' | 'alternating';
-
-export interface TopographyProps {
-  lowColor?: string;
-  midColor?: string;
-  highColor?: string;
-  speed?: number;
-  morphAmount?: number;
-  morphSpeed?: number;
-  bands?: number;
-  thickness?: number;
-  scale?: number;
-  pixelSize?: number;
-  glow?: number;
-  colorMode?: ColorMode;
-  contrast?: number;
-  brightness?: number;
-  fillBands?: boolean;
-  opacity?: number;
-  grain?: boolean;
-  grainIntensity?: number;
-  mouseInteraction?: boolean;
-  mouseRadius?: number;
-  mouseStrength?: number;
-  lightMode?: boolean;
-  className?: string;
-}
+import type { ColorMode, TopographyProps } from '../../../types/ui.types';
 
 /**
  * Relationship background
