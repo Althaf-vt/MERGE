@@ -1,11 +1,6 @@
 import React from 'react';
 import styles from './credit-balance-card.module.css';
-
-export interface CreditBalanceCardProps {
-    balance: number;
-    isLoading?: boolean;
-    onBuyCredits?: () => void;
-}
+import type { CreditBalanceCardProps } from '../../types/billing.types';
 
 export const CreditBalanceCard: React.FC<CreditBalanceCardProps> = ({
     balance,
