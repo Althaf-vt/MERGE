@@ -2,37 +2,12 @@ import { rootApi } from '../../../shared/api/base-api';
 import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../shared/types/api-response.types';
 import type { AuthUser } from '../../auth/types';
-import type { LivenessResponse } from '../types';
-
-export interface ExtractedKycData {
-    legalName: string;
-    dateOfBirth: string;
-    fullName?: string;
-    dob?: string;
-    gender?: string;
-    documentNumber?: string;
-    documentType?: string;
-    [key: string]: unknown;
-}
-
-export interface SubmitKycDocumentData {
-    extractedData?: ExtractedKycData;
-    verifiedName?: string;
-    verifiedDOB?: string;
-    documentType?: string;
-    verificationStatus?: string;
-}
-
-export interface SubmitLiveSelfieData {
-    status: string;
-    faceMatchScore?: number;
-    photoUrl?: string;
-}
-
-export interface SubmitFinalVerificationData {
-    status: string;
-    kycCompleted?: boolean;
-}
+import type {
+    LivenessResponse,
+    SubmitFinalVerificationData,
+    SubmitKycDocumentData,
+    SubmitLiveSelfieData,
+} from '../types';
 
 export const kycApi = rootApi.injectEndpoints({
     endpoints: (builder) => ({
