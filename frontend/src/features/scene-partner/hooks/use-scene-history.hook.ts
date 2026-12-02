@@ -27,7 +27,7 @@ export const useSceneHistory = (initialLimit = SCENE_PARTNER_CONFIG.DEFAULT_HIST
             setDeletingSessionId(sessionId);
             await deleteSessionMutation(sessionId).unwrap();
             toast.success('Practice session deleted successfully.');
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to delete practice session.');
             toast.error(errorMsg);
         } finally {
