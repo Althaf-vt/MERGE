@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { AdminCreditPackDto } from '../../types/admin-billing.types';
+import type { AdminCreditPackDto, CreditPackFormModalProps } from '../../types/admin-billing.types';
 import { CREDIT_PACK_FORM_LIMITS } from '../../constants/admin-billing.constants';
 import {
     useCreateAdminCreditPackMutation,
@@ -10,14 +10,6 @@ import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import { BillingNormalizationUtil } from '../../utils/admin-billing-code-generator.util';
 import { AdminBillingValidationUtil } from '../../utils/admin-billing-validation.util';
 import styles from './credit-pack-form-modal.module.css';
-
-export interface CreditPackFormModalProps {
-    isOpen: boolean;
-    pack?: AdminCreditPackDto | null;
-    existingPacks?: AdminCreditPackDto[];
-    onClose: () => void;
-    onSuccess?: (savedPack: AdminCreditPackDto) => void;
-}
 
 export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
     isOpen,
