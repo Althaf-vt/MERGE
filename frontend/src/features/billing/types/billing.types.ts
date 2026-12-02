@@ -230,3 +230,161 @@ export interface RazorpayCheckoutOptions {
         ondismiss?: () => void;
     };
 }
+
+export type OfferStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
+
+export interface OfferTemporalCheckable {
+    validFrom: string | Date;
+    validUntil: string | Date;
+    isActive: boolean;
+}
+
+export interface LaunchRazorpayCheckoutParams {
+    orderId: string;
+    amount: number;
+    keyId: string;
+    currency?: string;
+    itemName?: string;
+    description?: string;
+    customer?: {
+        name?: string;
+        email?: string;
+        contact?: string;
+    };
+    onSuccess: (response: RazorpayPaymentSuccessResponse) => void;
+    onDismiss?: () => void;
+    onError?: (error: Error) => void;
+    onPaymentFailed?: (response: RazorpayPaymentFailedResponse) => void;
+}
+
+export interface StartCheckoutParams {
+    itemId: string;
+    itemType: BillingItemType;
+    itemName: string;
+    amountFormatted?: string;
+    promoCode?: string;
+}
+
+export interface PaymentSuccessDetails {
+    itemName: string;
+    amountFormatted?: string;
+    referenceId?: string;
+    isSubscription: boolean;
+}
+
+export interface CheckoutSummaryCardProps {
+    itemName?: string;
+    itemDescription?: string;
+    amountFormatted?: string;
+    isProcessing?: boolean;
+    onContinueToPayment: () => void;
+    disabled?: boolean;
+}
+
+export interface CreditStoreCatalogProps {
+    packs?: CreditPackDto[];
+    selectedPackId?: string | null;
+    onSelectPack: (pack: CreditPackDto) => void;
+    isLoading?: boolean;
+    title?: string;
+    subtitle?: string;
+}
+
+export interface BillingHistoryTableProps {
+    transactions?: BillingTransactionDto[];
+    total?: number;
+    page: number;
+    limit: number;
+    isLoading?: boolean;
+    onPageChange: (newPage: number) => void;
+}
+
+export interface CreditHistoryTableProps {
+    transactions?: BillingTransactionDto[];
+    total?: number;
+    page: number;
+    limit: number;
+    isLoading?: boolean;
+    onPageChange: (newPage: number) => void;
+}
+
+export interface CreditBalanceCardProps {
+    balance: number;
+    isLoading?: boolean;
+    onBuyCredits?: () => void;
+}
+
+export interface CreditPackCardProps {
+    pack: CreditPackDto;
+    isSelected: boolean;
+    onSelect: (pack: CreditPackDto) => void;
+    disabled?: boolean;
+}
+
+export interface MiniBillingHistoryProps {
+    transactions?: BillingTransactionDto[];
+    isLoading?: boolean;
+    onViewAll?: () => void;
+}
+
+export interface MiniCreditHistoryProps {
+    transactions?: BillingTransactionDto[];
+    isLoading?: boolean;
+    onViewAll?: () => void;
+}
+
+export interface SubscriptionStatusCardProps {
+    subscription?: UserSubscriptionDto | null;
+    planName?: string;
+    isLoading?: boolean;
+    onManageSubscription?: () => void;
+    onUpgrade?: () => void;
+}
+
+export interface PaymentFailedModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    errorMessage?: string;
+    onRetry?: () => void;
+}
+
+export interface PaymentSuccessModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    itemName: string;
+    amountFormatted?: string;
+    referenceId?: string;
+    isSubscription?: boolean;
+    onPrimaryAction?: () => void;
+    onSecondaryAction?: () => void;
+}
+
+export interface CancelSubscriptionModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    onConfirm: (reason?: string) => Promise<void> | void;
+    isSubmitting?: boolean;
+    currentPeriodEnd?: string | null;
+}
+
+export interface ManageSubscriptionCardProps {
+    subscription?: UserSubscriptionDto | null;
+    planName?: string;
+    planPriceFormatted?: string;
+    billingPeriodLabel?: string;
+    isLoading?: boolean;
+    isUpdatingAutoRenew?: boolean;
+    onToggleAutoRenew: (autoRenew: boolean) => void;
+    onViewBillingHistory: () => void;
+    onCancelSubscription: () => void;
+    onUpgrade?: () => void;
+}
+
+export interface UpgradePlanModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    plans?: SubscriptionPlanDto[];
+    isLoading?: boolean;
+    isProcessing?: boolean;
+    onUpgrade: (plan: SubscriptionPlanDto) => void;
+}
