@@ -5,7 +5,8 @@ import {
     SCENARIO_CATEGORY_LABELS,
     SCENARIO_STATUS_FILTER_OPTIONS,
 } from '../../constants/admin-scene-partner.constants';
-import { AdminTable, type AdminTableColumn } from '../../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import styles from './scenario-list-table.module.css';
 

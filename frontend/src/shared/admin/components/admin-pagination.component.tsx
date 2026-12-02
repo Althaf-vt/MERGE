@@ -1,14 +1,6 @@
 import React from 'react';
 import styles from './admin-pagination.module.css';
-
-export interface AdminPaginationProps {
-    page: number;
-    limit: number;
-    total: number;
-    onPageChange: (newPage: number) => void;
-    isLoading?: boolean;
-    className?: string;
-}
+import type { AdminPaginationProps } from '../types/admin-ui.types';
 
 export const AdminPagination: React.FC<AdminPaginationProps> = ({
     page,

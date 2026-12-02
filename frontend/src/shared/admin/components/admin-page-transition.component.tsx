@@ -1,10 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-
-interface AdminPageTransitionProps {
-    children: React.ReactNode;
-    className?: string;
-}
+import type { AdminPageTransitionProps } from '../types/admin-ui.types';
 
 export const AdminPageTransition: React.FC<AdminPageTransitionProps> = ({ children, className = '' }) => {
     return (

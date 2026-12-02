@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AdminCreditPackDto } from '../../types/admin-billing.types';
-import { AdminTable, type AdminTableColumn } from '../../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { getOffersSummary } from '../../utils/admin-billing-offers.util';
 import styles from './credit-pack-table.module.css';
 
@@ -135,20 +136,17 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                         title={pack.isListed ? 'Hide from store catalog' : 'List in store catalog'}
                     >
                         <div
-                            className={`${styles.switchTrack} ${
-                                pack.isListed ? styles.switchTrackActive : ''
-                            }`}
+                            className={`${styles.switchTrack} ${pack.isListed ? styles.switchTrackActive : ''
+                                }`}
                         >
                             <div
-                                className={`${styles.switchThumb} ${
-                                    pack.isListed ? styles.switchThumbActive : ''
-                                }`}
+                                className={`${styles.switchThumb} ${pack.isListed ? styles.switchThumbActive : ''
+                                    }`}
                             />
                         </div>
                         <span
-                            className={`${styles.statusText} ${
-                                pack.isListed ? styles.statusTextActive : styles.statusTextInactive
-                            }`}
+                            className={`${styles.statusText} ${pack.isListed ? styles.statusTextActive : styles.statusTextInactive
+                                }`}
                         >
                             {pack.isListed ? 'LISTED' : 'HIDDEN'}
                         </span>
@@ -172,20 +170,17 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                         title={pack.isActive ? 'Disable package' : 'Enable package'}
                     >
                         <div
-                            className={`${styles.switchTrack} ${
-                                pack.isActive ? styles.switchTrackActive : ''
-                            }`}
+                            className={`${styles.switchTrack} ${pack.isActive ? styles.switchTrackActive : ''
+                                }`}
                         >
                             <div
-                                className={`${styles.switchThumb} ${
-                                    pack.isActive ? styles.switchThumbActive : ''
-                                }`}
+                                className={`${styles.switchThumb} ${pack.isActive ? styles.switchThumbActive : ''
+                                    }`}
                             />
                         </div>
                         <span
-                            className={`${styles.statusText} ${
-                                pack.isActive ? styles.statusTextActive : styles.statusTextInactive
-                            }`}
+                            className={`${styles.statusText} ${pack.isActive ? styles.statusTextActive : styles.statusTextInactive
+                                }`}
                         >
                             {pack.isActive ? 'ENABLED' : 'DISABLED'}
                         </span>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import { AdminTable, type AdminTableColumn } from '../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import {
     useGetAdminScenarioInDepthQuery,
     useGetAdminScenarioActivityHistoryQuery,

@@ -1,27 +1,6 @@
 import React from 'react';
 import styles from './admin-table.module.css';
-
-export interface AdminTableColumn<T> {
-    id?: string;
-    header: React.ReactNode;
-    render: (item: T, index: number) => React.ReactNode;
-    className?: string;
-    style?: React.CSSProperties;
-    headerStyle?: React.CSSProperties;
-}
-
-export interface AdminTableProps<T> {
-    columns: AdminTableColumn<T>[];
-    data: T[];
-    keyExtractor: (item: T, index: number) => string;
-    isLoading?: boolean;
-    isFetching?: boolean;
-    loadingMessage?: string;
-    emptyMessage?: string;
-    wrapperClassName?: string;
-    tableClassName?: string;
-    onRowClick?: (item: T) => void;
-}
+import type { AdminTableProps } from '../types/admin-ui.types';
 
 export function AdminTable<T>({
     columns,

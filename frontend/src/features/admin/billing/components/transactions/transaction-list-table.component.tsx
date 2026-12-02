@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import type { AdminBillingTransactionDto } from '../../types/admin-billing.types';
-import {
-    AdminTable,
-    type AdminTableColumn,
-} from '../../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import {
     PaymentEnvironmentBadge,

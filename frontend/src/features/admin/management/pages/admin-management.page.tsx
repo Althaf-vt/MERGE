@@ -10,7 +10,8 @@ import { AdminStatusModal, type AdminActionType } from '../components/admin-stat
 import { AdminInviteActionModal, type InviteActionType } from '../components/admin-invite-action-modal.component';
 import { AdminForceLogoutModal } from '../components/admin-force-logout-modal.component';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import { AdminTable, type AdminTableColumn } from '../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
 import styles from './admin-management.module.css';
 
@@ -88,7 +89,7 @@ export const AdminManagementPage = () => {
             header: 'PERSONNEL DETAILS',
             render: (admin) => (
                 <div className={styles.adminInfo}>
-                    <span 
+                    <span
                         className={`${styles.adminName} ${styles.clickableName}`}
                         onClick={() => navigate(`/admin/management/${admin.id}`)}
                         title="View Admin Details"
@@ -123,7 +124,7 @@ export const AdminManagementPage = () => {
             header: 'ACTIONS',
             render: (admin) => (
                 <div className={styles.actionGroup}>
-                    <button 
+                    <button
                         className={styles.actionBtn}
                         onClick={() => navigate(`/admin/management/${admin.id}`)}
                         title="View full audit log and profile"
@@ -134,7 +135,7 @@ export const AdminManagementPage = () => {
                     {admin.status === 'INVITED' ? (
                         <>
                             {admin.inviteExpiresAt && new Date(admin.inviteExpiresAt).getTime() < Date.now() ? (
-                                <button 
+                                <button
                                     className={`${styles.actionBtn} ${styles.reactivateBtn}`}
                                     onClick={() => handleInviteAction(admin.id, admin.fullName, 'REINVITE')}
                                 >
@@ -145,8 +146,8 @@ export const AdminManagementPage = () => {
                                     PENDING
                                 </span>
                             )}
-                            
-                            <button 
+
+                            <button
                                 className={`${styles.actionBtn} ${styles.suspendBtn}`}
                                 onClick={() => handleInviteAction(admin.id, admin.fullName, 'CANCEL')}
                             >
@@ -155,7 +156,7 @@ export const AdminManagementPage = () => {
                         </>
                     ) : (
                         <>
-                            <button 
+                            <button
                                 className={styles.actionBtn}
                                 onClick={() => setSelectedAdmin(admin)}
                             >
@@ -165,7 +166,7 @@ export const AdminManagementPage = () => {
                             {admin.role !== ADMIN_ROLES.SUPER_ADMIN && (
                                 <>
                                     {admin.status === 'ACTIVE' && (
-                                        <button 
+                                        <button
                                             className={styles.actionBtn}
                                             onClick={() => setForceLogoutConfig({ isOpen: true, adminId: admin.id, adminName: admin.fullName })}
                                             title="Revoke session token"
@@ -175,23 +176,23 @@ export const AdminManagementPage = () => {
                                     )}
 
                                     {admin.status === 'SUSPENDED' || admin.status === 'DEACTIVATED' ? (
-                                        <button 
+                                        <button
                                             className={`${styles.actionBtn} ${styles.reactivateBtn}`}
                                             onClick={() => handleStatusAction(admin.id, admin.fullName, 'REACTIVATE')}
                                         >
                                             REACTIVATE
                                         </button>
                                     ) : (
-                                        <button 
+                                        <button
                                             className={`${styles.actionBtn} ${styles.suspendBtn}`}
                                             onClick={() => handleStatusAction(admin.id, admin.fullName, 'SUSPEND')}
                                         >
                                             SUSPEND
                                         </button>
                                     )}
-                                    
+
                                     {admin.status !== 'DEACTIVATED' && (
-                                        <button 
+                                        <button
                                             className={`${styles.actionBtn} ${styles.suspendBtn}`}
                                             onClick={() => handleStatusAction(admin.id, admin.fullName, 'DEACTIVATE')}
                                         >
@@ -215,15 +216,15 @@ export const AdminManagementPage = () => {
                     <p className={styles.subtitle}>Manage system administrators, roles, and granular permissions.</p>
                 </div>
                 <div className={styles.controls}>
-                    <input 
-                        type="text" 
-                        placeholder="Search by name or email..." 
+                    <input
+                        type="text"
+                        placeholder="Search by name or email..."
                         value={search}
                         onChange={handleSearchChange}
                         className={styles.input}
                     />
-                    <select 
-                        value={roleFilter} 
+                    <select
+                        value={roleFilter}
                         onChange={(e) => { setRoleFilter(e.target.value as AdminRole | ''); setPage(1); }}
                         className={styles.select}
                     >
@@ -231,8 +232,8 @@ export const AdminManagementPage = () => {
                         <option value={ADMIN_ROLES.SUPER_ADMIN}>SUPER ADMIN</option>
                         <option value={ADMIN_ROLES.ADMIN}>ADMIN</option>
                     </select>
-                    <select 
-                        value={statusFilter} 
+                    <select
+                        value={statusFilter}
                         onChange={(e) => { setStatusFilter(e.target.value as AdminStatus | ''); setPage(1); }}
                         className={styles.select}
                     >
@@ -245,8 +246,8 @@ export const AdminManagementPage = () => {
                     <button className={styles.actionBtn} onClick={() => refetch()}>
                         REFRESH
                     </button>
-                    <button 
-                        className={styles.primaryBtn} 
+                    <button
+                        className={styles.primaryBtn}
                         onClick={() => setInviteModalOpen(true)}
                     >
                         + INVITE ADMIN
@@ -273,12 +274,12 @@ export const AdminManagementPage = () => {
 
             <AnimatePresence>
                 {isInviteModalOpen && (
-                    <InviteAdminModal 
-                        isOpen={isInviteModalOpen} 
-                        onClose={() => setInviteModalOpen(false)} 
+                    <InviteAdminModal
+                        isOpen={isInviteModalOpen}
+                        onClose={() => setInviteModalOpen(false)}
                     />
                 )}
-                
+
                 {selectedAdmin && (
                     <UpdateAdminModal
                         isOpen={!!selectedAdmin}
@@ -289,7 +290,7 @@ export const AdminManagementPage = () => {
                         currentPermissions={selectedAdmin.permissions}
                     />
                 )}
-                
+
                 {statusModalConfig && (
                     <AdminStatusModal
                         isOpen={statusModalConfig.isOpen}
@@ -299,7 +300,7 @@ export const AdminManagementPage = () => {
                         actionType={statusModalConfig.actionType}
                     />
                 )}
-                
+
                 {inviteActionModalConfig && (
                     <AdminInviteActionModal
                         isOpen={inviteActionModalConfig.isOpen}
