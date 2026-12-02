@@ -1,20 +1,12 @@
 import React, { useState } from 'react';
 import styles from './kyc-review-modal.module.css';
-import type { KycEscalationTask } from '../types/kyc-escalation.types';
+import type { KycReviewModalProps } from '../types/kyc-escalation.types';
 import { getKycDecisionDisplay, KYC_CLAIM_STATUS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
 import { KycComparison } from './kyc-comparison.component';
 import { KycResubmissionModal } from './kyc-resubmission-modal.component';
 import { useApproveKycTaskMutation, useClaimKycTaskMutation, useRejectKycTaskMutation, useReleaseKycTaskMutation, useTakeoverKycTaskMutation } from '../api/kyc-escalation.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
-
-interface KycReviewModalProps {
-    isOpen: boolean;
-    task: KycEscalationTask;
-    currentAdminId: string;
-    isSuperAdmin: boolean;
-    onClose: () => void;
-}
 
 export const KycReviewModal: React.FC<KycReviewModalProps> = ({
     isOpen,
