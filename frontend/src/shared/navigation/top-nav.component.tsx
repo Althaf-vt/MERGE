@@ -20,8 +20,8 @@ export const TopNav = () => {
     const handleLogout = async () => {
         try {
             await logoutUser().unwrap();
-        } catch (error: unknown) {
-            console.error('Logout failed on server:', error instanceof Error ? error.message : String(error));
+        } catch (err: unknown) {
+            console.error('Logout failed on server:', err instanceof Error ? err.message : String(err));
         } finally {
             dispatch(logout());
             dispatch(authApi.util.resetApiState());
