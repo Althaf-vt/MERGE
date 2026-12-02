@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useDiscoveryFeed } from '../hooks/use-discovery-feed.hook';
 import { DEFAULT_DISCOVERY_QUERY } from '../constants/discovery.constants';
-import type { GetRecommendationsQuery } from '../types/discovery.types';
+import type { ExitDirection, GetRecommendationsQuery } from '../types/discovery.types';
 import { DiscoveryCard } from '../components/discovery-card.component';
+import { SwipeableDiscoveryCard } from '../components/swipeable-discovery-card.component';
 import { DiscoveryEmpty } from '../components/discovery-empty.component';
 import { DiscoveryActions } from '../components/discovery-actions.component';
 import { PriorityIntroModal } from '../components/priority-intro-modal.component';
@@ -13,30 +14,27 @@ import { useGetUserCreditBalanceQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import styles from './discovery.module.css';
 
-const cardVariants: Variants = {
-    enter: (direction: number) => ({
-        y: direction > 0 ? '50%' : '-50%',
+const emptyStateVariants: Variants = {
+    enter: {
         opacity: 0,
-        scale: 0.94,
-    }),
+        scale: 0.96,
+    },
     center: {
-        y: 0,
         opacity: 1,
         scale: 1,
         transition: {
-            duration: 0.3,
+            duration: 0.28,
             ease: 'easeOut',
         },
     },
-    exit: (direction: number) => ({
-        y: direction > 0 ? '-50%' : '50%',
+    exit: {
         opacity: 0,
-        scale: 0.94,
+        scale: 0.96,
         transition: {
-            duration: 0.24,
+            duration: 0.2,
             ease: 'easeIn',
         },
-    }),
+    },
 };
 
 export const DiscoveryPage: React.FC = () => {
@@ -47,18 +45,15 @@ export const DiscoveryPage: React.FC = () => {
 
     const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
-    const [scrollDirection, setScrollDirection] = useState<number>(1);
-    const isScrollingRef = useRef(false);
+    const [exitDirection, setExitDirection] = useState<ExitDirection>('right');
 
     const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
     const {
         activeProfile,
+        nextProfile,
         hasMore,
-        hasPrevious,
-        goToNext,
-        goToPrevious,
         isLoading,
         isFetching,
         isError,
@@ -70,99 +65,56 @@ export const DiscoveryPage: React.FC = () => {
         actions,
     } = useDiscoveryFeed(queryParams);
 
-    // --- Reels Scrolling Logic (Wheel gesture with smooth snapping debounce) ---
-    const handleWheel = useCallback((e: React.WheelEvent) => {
-        // Suppress gesture when overlay modals are open
-        if (isPriorityIntroOpen || isFilterOpen) return;
+    const isGestureBlocked =
+        isPriorityIntroOpen || isFilterOpen || isFetching || isActionLoading;
 
-        // Ignore micro-scrolls
-        if (Math.abs(e.deltaY) < 22) return;
+    // --- Action Handlers with Directional Card Exit ---
+    const handlePass = useCallback(async () => {
+        setExitDirection('left');
+        await actions.handlePass();
+    }, [actions]);
 
-        if (isScrollingRef.current) return;
-
-        if (e.deltaY > 0) {
-            // Scroll down -> advance to next card
-            if (hasMore) {
-                isScrollingRef.current = true;
-                setScrollDirection(1);
-                goToNext();
-                setTimeout(() => {
-                    isScrollingRef.current = false;
-                }, 380);
-            }
-        } else if (e.deltaY < 0) {
-            // Scroll up -> return to previous card
-            if (hasPrevious) {
-                isScrollingRef.current = true;
-                setScrollDirection(-1);
-                goToPrevious();
-                setTimeout(() => {
-                    isScrollingRef.current = false;
-                }, 380);
-            }
-        }
-    }, [isPriorityIntroOpen, isFilterOpen, hasMore, hasPrevious, goToNext, goToPrevious]);
-
-    // --- Keyboard Arrows Navigation ---
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (isPriorityIntroOpen || isFilterOpen) return;
-            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-                if (hasMore) {
-                    setScrollDirection(1);
-                    goToNext();
-                }
-            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-                if (hasPrevious) {
-                    setScrollDirection(-1);
-                    goToPrevious();
-                }
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isPriorityIntroOpen, isFilterOpen, hasMore, hasPrevious, goToNext, goToPrevious]);
-
-    // --- Action Handlers with Forward Slide Direction ---
-    const handlePass = async () => {
-        setScrollDirection(1);
+    const handlePassClick = useCallback(async () => {
         try {
-            await actions.handlePass();
+            await handlePass();
         } catch {
             // Handled and surfaced via actionError in feed hook; candidate card remains intact
         }
-    };
+    }, [handlePass]);
 
-    const handleConnect = async () => {
-        setScrollDirection(1);
+    const handleConnect = useCallback(async () => {
+        setExitDirection('right');
+        await actions.handleConnect();
+    }, [actions]);
+
+    const handleConnectClick = useCallback(async () => {
         try {
-            await actions.handleConnect();
+            await handleConnect();
         } catch {
             // Handled and surfaced via actionError in feed hook; candidate card remains intact
         }
-    };
+    }, [handleConnect]);
 
-    const handleReviewLater = async () => {
-        setScrollDirection(1);
+    const handleReviewLater = useCallback(async () => {
+        setExitDirection('up');
         try {
             await actions.handleReviewLater();
         } catch {
             // Handled and surfaced via actionError in feed hook; candidate card remains intact
         }
-    };
+    }, [actions]);
 
-    const handleShortlist = async () => {
-        setScrollDirection(1);
+    const handleShortlist = useCallback(async () => {
+        setExitDirection('up');
         try {
             await actions.handleShortlist();
         } catch {
             // Handled and surfaced via actionError in feed hook; candidate card remains intact
         }
-    };
+    }, [actions]);
 
     const handleConfirmPriorityIntro = async (message: string) => {
-        setScrollDirection(1);
+        setExitDirection('up');
         try {
             await actions.handlePriorityIntro(message);
             setIsPriorityIntroOpen(false);
@@ -171,15 +123,28 @@ export const DiscoveryPage: React.FC = () => {
         }
     };
 
-    const handleNavigate = (direction: number) => {
-        if (direction > 0 && hasMore) {
-            setScrollDirection(1);
-            goToNext();
-        } else if (direction < 0 && hasPrevious) {
-            setScrollDirection(-1);
-            goToPrevious();
-        }
-    };
+    // --- Keyboard Shortcuts (ArrowLeft = Pass, ArrowRight = Connect) ---
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (isGestureBlocked || !activeProfile || !hasMore) return;
+
+            const target = e.target as HTMLElement | null;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+                return;
+            }
+
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                void handlePassClick();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                void handleConnectClick();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isGestureBlocked, activeProfile, hasMore, handlePassClick, handleConnectClick]);
 
     const handleApplyFilters = (filters: { isGlobal?: boolean }) => {
         setQueryParams((prev) => ({
@@ -193,7 +158,7 @@ export const DiscoveryPage: React.FC = () => {
 
     return (
         <div className={styles.pageContainer}>
-            <div className={styles.reelsWrapper} onWheel={handleWheel}>
+            <div className={styles.deckWrapper}>
                 <header className={styles.headerBar}>
                     <h1 className={styles.title}>Discover</h1>
                     <button
@@ -278,104 +243,70 @@ export const DiscoveryPage: React.FC = () => {
                                 </button>
                             </div>
                         ) : (
-                            <AnimatePresence mode="wait" custom={scrollDirection}>
-                                {activeProfile && hasMore ? (
-                                    <motion.div
-                                        key={activeProfile.id}
-                                        custom={scrollDirection}
-                                        variants={cardVariants}
-                                        initial="enter"
-                                        animate="center"
-                                        exit="exit"
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            position: 'absolute',
-                                            inset: 0,
-                                        }}
+                            <>
+                                {activeProfile && hasMore && nextProfile && (
+                                    <div
+                                        key={`next-${nextProfile.id}`}
+                                        className={styles.nextCardBackdrop}
+                                        aria-hidden="true"
                                     >
-                                        <DiscoveryCard profile={activeProfile}>
+                                        <DiscoveryCard profile={nextProfile} />
+                                    </div>
+                                )}
+
+                                <AnimatePresence custom={exitDirection}>
+                                    {activeProfile && hasMore ? (
+                                        <SwipeableDiscoveryCard
+                                            key={activeProfile.id}
+                                            profile={activeProfile}
+                                            isDragDisabled={isGestureBlocked}
+                                            exitDirection={exitDirection}
+                                            onSwipeLeft={handlePass}
+                                            onSwipeRight={handleConnect}
+                                        >
                                             <DiscoveryActions
-                                                onPass={handlePass}
+                                                onPass={handlePassClick}
                                                 onReviewLater={handleReviewLater}
                                                 onShortlist={handleShortlist}
-                                                onConnect={handleConnect}
+                                                onConnect={handleConnectClick}
                                                 onOpenPriorityIntro={() => setIsPriorityIntroOpen(true)}
                                                 disabled={isFetching || isActionLoading}
                                             />
-                                        </DiscoveryCard>
-                                    </motion.div>
-                                ) : (
-                                    <motion.div
-                                        key="feed-empty"
-                                        custom={scrollDirection}
-                                        variants={cardVariants}
-                                        initial="enter"
-                                        animate="center"
-                                        exit="exit"
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            position: 'absolute',
-                                            inset: 0,
-                                        }}
-                                    >
-                                        <DiscoveryEmpty
-                                            onRefresh={handleRefresh}
-                                            onOpenFilters={() => setIsFilterOpen(true)}
-                                            onResetFilters={() => handleApplyFilters({ isGlobal: false })}
-                                            isRefreshing={isFetching}
-                                            isFilterActive={isFilterActive}
-                                        />
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                                        </SwipeableDiscoveryCard>
+                                    ) : (
+                                        <motion.div
+                                            key="feed-empty"
+                                            variants={emptyStateVariants}
+                                            initial="enter"
+                                            animate="center"
+                                            exit="exit"
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                position: 'absolute',
+                                                inset: 0,
+                                            }}
+                                        >
+                                            <DiscoveryEmpty
+                                                onRefresh={handleRefresh}
+                                                onOpenFilters={() => setIsFilterOpen(true)}
+                                                onResetFilters={() => handleApplyFilters({ isGlobal: false })}
+                                                isRefreshing={isFetching}
+                                                isFilterActive={isFilterActive}
+                                            />
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </>
                         )}
                     </div>
-
-                    <aside className={styles.sideControls} aria-label="Reels navigation">
-                        <button
-                            type="button"
-                            className={styles.navArrowButton}
-                            onClick={() => handleNavigate(-1)}
-                            disabled={!hasPrevious || isLoading}
-                            aria-label="Previous profile"
-                        >
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <polyline points="18 15 12 9 6 15" />
-                            </svg>
-                        </button>
-                        <button
-                            type="button"
-                            className={styles.navArrowButton}
-                            onClick={() => handleNavigate(1)}
-                            disabled={!hasMore || isLoading}
-                            aria-label="Next profile"
-                        >
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </button>
-                    </aside>
                 </main>
+
+                {activeProfile && hasMore && !isLoading && !isError && (
+                    <p className={styles.swipeHint} aria-hidden="true">
+                        Swipe left to pass &middot; Swipe right to connect
+                    </p>
+                )}
             </div>
 
             {activeProfile && (
