@@ -55,3 +55,28 @@ export interface RequestKycResubmissionPayload {
     reasons: KycResubmissionReason[];
     message?: string;
 }
+
+export interface KycComparisonProps {
+    kycSelfieUrl: string;
+    uploadedDocumentUrl: string;
+    faceMatchScore: number;
+    livenessScore: number;
+    documentType: string;
+    issuingCountry: string;
+    legalName?: string | null;
+}
+
+export interface KycResubmissionModalProps {
+    isOpen: boolean;
+    taskId: string;
+    onClose: () => void;
+    onSuccess?: () => void;
+}
+
+export interface KycReviewModalProps {
+    isOpen: boolean;
+    task: KycEscalationTask;
+    currentAdminId: string;
+    isSuperAdmin: boolean;
+    onClose: () => void;
+}
