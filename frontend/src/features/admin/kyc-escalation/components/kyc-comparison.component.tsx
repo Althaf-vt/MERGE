@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
 import styles from './kyc-comparison.module.css';
-
-interface KycComparisonProps {
-    kycSelfieUrl: string;
-    uploadedDocumentUrl: string;
-    faceMatchScore: number;
-    livenessScore: number;
-    documentType: string;
-    issuingCountry: string;
-    legalName?: string | null;
-}
+import type { KycComparisonProps } from '../types/kyc-escalation.types';
 
 export const KycComparison: React.FC<KycComparisonProps> = ({
     kycSelfieUrl,
