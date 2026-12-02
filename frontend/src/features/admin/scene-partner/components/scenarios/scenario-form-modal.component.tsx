@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import type { AdminScenarioDto, ScenarioCategory } from '../../types/admin-scene-partner.types';
+import type {
+    ScenarioCategory,
+    ScenarioFormModalProps,
+} from '../../types/admin-scene-partner.types';
 import {
     SCENARIO_CATEGORY_OPTIONS,
     SCENARIO_FORM_LIMITS,
@@ -8,19 +11,6 @@ import { useCreateScenarioMutation, useUpdateScenarioMutation } from '../../api/
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './scenario-form-modal.module.css';
-
-export interface ScenarioFormModalProps {
-    isOpen: boolean;
-    scenario?: AdminScenarioDto | null;
-    onClose: () => void;
-    onSuccess?: (savedScenario: AdminScenarioDto) => void;
-    onOpenPreview?: (draft: {
-        scenarioId?: string;
-        title: string;
-        category: ScenarioCategory;
-        promptContext: string;
-    }) => void;
-}
 
 export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
     isOpen,
