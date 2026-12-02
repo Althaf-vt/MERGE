@@ -1,14 +1,11 @@
 import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
-import type { WidgetItem } from '../../../../shared/types/ui.types';
 import styles from './admin-dashboard.module.css';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-
-type Kind = 'runs' | 'health' | 'cost' | 'failures' | 'traces' | 'evals' | 'tools' | 'models';
-
-interface Widget extends WidgetItem {
-    kind: Kind;
-}
+import type {
+    DashboardWidgetKind as Kind,
+    DashboardWidget as Widget,
+} from '../types/admin-dashboard.types';
 
 const WIDGETS: Widget[] = [
     { id: 'runs', kind: 'runs', size: 'wide', label: 'KYC Verifications today' },
