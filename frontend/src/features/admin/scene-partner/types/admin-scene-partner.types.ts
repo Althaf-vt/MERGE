@@ -1,3 +1,6 @@
+import type React from 'react';
+import type { MetricTrend } from '../../../../shared/admin/types/admin-ui.types';
+
 export type ScenarioCategory =
     | 'FIRST_MESSAGE'
     | 'ASKING_OUT'
@@ -310,3 +313,127 @@ export interface ExportScenariosQuery {
     isActive?: boolean;
     includeMetrics?: boolean;
 }
+
+export interface AnalyticsChartProps {
+    data: ScenarioTrendPointDto[];
+    title?: string;
+    timeframe?: ScenarioTimeframe;
+    onTimeframeChange?: (timeframe: ScenarioTimeframe) => void;
+    isLoading?: boolean;
+    className?: string;
+}
+
+export interface AnalyticsOverviewProps {
+    analytics?: ScenePartnerAnalyticsDto | null;
+    isLoading?: boolean;
+}
+
+export interface PreviewSimulationModalProps {
+    isOpen: boolean;
+    scenarioId?: string;
+    draftScenario?: {
+        title?: string;
+        category?: ScenarioCategory;
+        promptContext?: string;
+    } | null;
+    onClose: () => void;
+}
+
+export interface AdminInlineCoachCardProps {
+    variant: 'observation' | 'recommendation';
+    title: string;
+    icon: React.ReactNode;
+    content: string;
+}
+
+export interface ScenarioDrawerProps {
+    isOpen: boolean;
+    scenario: AdminScenarioDto | null;
+    onClose: () => void;
+    onEdit?: (scenario: AdminScenarioDto) => void;
+    onToggleStatus?: (scenario: AdminScenarioDto) => void;
+    onOpenPreview?: (scenario: AdminScenarioDto) => void;
+    onViewInDepth?: (scenarioId: string) => void;
+}
+
+export interface ScenarioFormModalProps {
+    isOpen: boolean;
+    scenario?: AdminScenarioDto | null;
+    onClose: () => void;
+    onSuccess?: (savedScenario: AdminScenarioDto) => void;
+    onOpenPreview?: (draft: {
+        scenarioId?: string;
+        title: string;
+        category: ScenarioCategory;
+        promptContext: string;
+    }) => void;
+}
+
+export interface ScenarioListTableProps {
+    scenarios: AdminScenarioDto[];
+    total: number;
+    page: number;
+    limit: number;
+    isLoading: boolean;
+    isFetching: boolean;
+    search: string;
+    categoryFilter: ScenarioCategory | '';
+    statusFilter: '' | 'true' | 'false';
+    onSearchChange: (search: string) => void;
+    onCategoryChange: (category: ScenarioCategory | '') => void;
+    onStatusChange: (status: '' | 'true' | 'false') => void;
+    onResetFilters: () => void;
+    onPageChange: (newPage: number) => void;
+    onRowClick?: (scenario: AdminScenarioDto) => void;
+    onEditScenario?: (scenario: AdminScenarioDto) => void;
+    onToggleStatus?: (scenario: AdminScenarioDto) => void;
+    onViewInDepth?: (scenarioId: string) => void;
+}
+
+export interface ScenarioStatusModalProps {
+    isOpen: boolean;
+    scenario: AdminScenarioDto | null;
+    onClose: () => void;
+    onSuccess?: (updatedScenario: AdminScenarioDto) => void;
+}
+
+export interface SessionDetailDrawerProps {
+    isOpen: boolean;
+    sessionId: string | null;
+    onClose: () => void;
+}
+
+export type SessionDetailDrawerTab = 'TRANSCRIPT' | 'METRICS';
+
+export interface SessionListTableProps {
+    sessions: AdminSessionListItemDto[];
+    total: number;
+    page: number;
+    limit: number;
+    isLoading: boolean;
+    isFetching: boolean;
+    search: string;
+    statusFilter: SceneSessionStatus | '';
+    simulationTypeFilter: SimulationType | '';
+    onSearchChange: (search: string) => void;
+    onStatusChange: (status: SceneSessionStatus | '') => void;
+    onSimulationTypeChange: (type: SimulationType | '') => void;
+    onResetFilters: () => void;
+    onPageChange: (newPage: number) => void;
+    onSelectSession: (sessionId: string) => void;
+}
+
+export interface MetricCardProps {
+    title: string;
+    value: string | number;
+    subtitle?: string;
+    trend?: MetricTrend;
+    icon?: React.ReactNode;
+    isLoading?: boolean;
+    className?: string;
+    onClick?: () => void;
+}
+
+export type ScenarioDetailBottomTab = 'SESSIONS' | 'AUDIT_LOG';
+
+export type ScenePartnerManagementTab = 'SCENARIOS' | 'SESSIONS' | 'ANALYTICS';
