@@ -1,15 +1,7 @@
 import React from 'react';
-import type { UserSubscriptionDto } from '../../types/billing.types';
+import type { SubscriptionStatusCardProps } from '../../types/billing.types';
 import { ENTITLEMENT_DETAILS, SUBSCRIPTION_STATUS_CONFIG } from '../../constants/billing.constants';
 import styles from './subscription-status-card.module.css';
-
-export interface SubscriptionStatusCardProps {
-    subscription?: UserSubscriptionDto | null;
-    planName?: string;
-    isLoading?: boolean;
-    onManageSubscription?: () => void;
-    onUpgrade?: () => void;
-}
 
 export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
     subscription,
