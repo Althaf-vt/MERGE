@@ -33,8 +33,8 @@ export const BlockedUsersPage: React.FC = () => {
             await unblockUser(unblockTarget.id).unwrap();
             setUnblockTarget(null);
             // Optional: Dispatch a global success toast here
-        } catch (error: unknown) {
-            console.error('Failed to unblock user:', getErrorMessage(error, 'Failed to unblock user.'));
+        } catch (err: unknown) {
+            console.error('Failed to unblock user:', getErrorMessage(err, 'Failed to unblock user.'));
         }
     };
 
