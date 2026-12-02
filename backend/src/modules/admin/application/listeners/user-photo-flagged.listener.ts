@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { CREATE_PHOTO_VERIFICATION_TASK_USE_CASE, ICreatePhotoVerificationTaskUseCase } from "../interfaces/photo-verification.use-case.interface";
 import { OnEvent } from "@nestjs/event-emitter";
 import { IUserPhotoFlaggedEventPayload, PHOTO_MODERATION_EVENTS } from "../../../../shared/domain/events/photo-moderation-events.contract";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 
 @Injectable()
 export class UserPhotoFlaggedListener {
@@ -24,9 +25,10 @@ export class UserPhotoFlaggedListener {
                 event.faceMatchScore
             );
         } catch (error: unknown) {
+            const { message, stack } = normalizeError(error);
             this._logger.error(
-                `Failed to create photo verification task for photo ${event.photoId}`, 
-                error instanceof Error ? error.stack : String(error)
+                `Failed to create photo verification task for photo ${event.photoId}: ${message}`,
+                stack
             );
         }
     }
