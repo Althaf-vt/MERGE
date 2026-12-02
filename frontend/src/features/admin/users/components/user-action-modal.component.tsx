@@ -8,14 +8,7 @@ import {
     useBanUserMutation, 
     useUnbanUserMutation 
 } from '../api/admin-users.api';
-import type { SuspensionUnit } from '../types/admin-users.types';
-
-interface UserActionModalProps {
-    type: 'SUSPEND' | 'UNSUSPEND' | 'BAN' | 'UNBAN';
-    userId: string;
-    userEmail: string;
-    onClose: () => void;
-}
+import type { SuspensionUnit, UserActionModalProps } from '../types/admin-users.types';
 
 export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, userEmail, onClose }) => {
     const [reason, setReason] = useState('');
