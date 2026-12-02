@@ -3,7 +3,8 @@ import type { DiscoveryCardProps } from '../types/discovery.types';
 import styles from './discovery-card.module.css';
 
 export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children }) => {
-    const [imageError, setImageError] = useState(false);
+    const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+    const imageError = Boolean(profile.primaryPhotoUrl && failedPhotoUrl === profile.primaryPhotoUrl);
 
     const displayName = profile.displayName?.trim() || 'Anonymous';
     const fallbackInitial = displayName.charAt(0).toUpperCase() || 'U';
@@ -19,7 +20,8 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children 
                     src={profile.primaryPhotoUrl}
                     alt={displayName}
                     className={styles.photo}
-                    onError={() => setImageError(true)}
+                    draggable={false}
+                    onError={() => setFailedPhotoUrl(profile.primaryPhotoUrl ?? null)}
                     loading="eager"
                 />
             ) : (
@@ -86,8 +88,15 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children 
                     <p className={styles.bioText}>{profile.bio}</p>
                 )}
 
-                {/* Nested Action Controls */}
-                {children && <div className={styles.actionsSlot}>{children}</div>}
+                {/* Nested Action Controls — stop pointer propagation so button presses never initiate card drag */}
+                {children && (
+                    <div
+                        className={styles.actionsSlot}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        {children}
+                    </div>
+                )}
             </div>
         </article>
     );

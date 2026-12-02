@@ -1,0 +1,69 @@
+.swipeContainer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    will-change: transform;
+    touch-action: none;
+}
+
+.draggable {
+    cursor: grab;
+}
+
+.draggable:active {
+    cursor: grabbing;
+}
+
+.dragLocked {
+    cursor: default;
+}
+
+/* Subtle directional color washes while dragging */
+.tintOverlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.likeTint {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.45) 0%, rgba(124, 58, 237, 0.25) 100%);
+}
+
+.passTint {
+    background: linear-gradient(225deg, rgba(239, 68, 68, 0.45) 0%, rgba(15, 23, 42, 0.25) 100%);
+}
+
+/* Bumble/Tinder style directional stamp badges */
+.stampBadge {
+    position: absolute;
+    top: 3.5rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 5;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.likeStamp {
+    left: 1.25rem;
+    color: #34d399;
+    border: 3.5px solid #34d399;
+    background-color: rgba(6, 78, 59, 0.35);
+}
+
+.passStamp {
+    right: 1.25rem;
+    color: #f87171;
+    border: 3.5px solid #f87171;
+    background-color: rgba(127, 29, 29, 0.35);
+}

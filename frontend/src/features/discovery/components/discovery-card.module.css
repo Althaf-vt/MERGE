@@ -11,6 +11,7 @@
     flex-direction: column;
     justify-content: flex-end;
     user-select: none;
+    touch-action: none;
 }
 
 .photo {
@@ -22,6 +23,8 @@
     object-fit: cover;
     z-index: 1;
     display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
 }
 
 .photoFallback {
@@ -167,4 +170,5 @@
 .actionsSlot {
     margin-top: 0.25rem;
     width: 100%;
+    touch-action: manipulation;
 }
