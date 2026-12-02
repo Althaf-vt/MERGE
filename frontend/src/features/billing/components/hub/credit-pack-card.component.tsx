@@ -1,5 +1,5 @@
 import React from 'react';
-import type { CreditPackCardProps, CreditPackDto } from '../../types/billing.types';
+import type { CreditPackCardProps } from '../../types/billing.types';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './credit-pack-card.module.css';

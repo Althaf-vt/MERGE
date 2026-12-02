@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGetProfileQuery, useUpdatePrivacySettingsMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
-import type { PrivacyFormData, ProfileVisibility } from '../types/profile.types';
+import type { PrivacyFormData } from '../types/profile.types';
 import styles from './privacy.module.css';
 
 export const PrivacyPage: React.FC = () => {

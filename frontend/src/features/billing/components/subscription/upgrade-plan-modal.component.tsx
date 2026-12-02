@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import type { SubscriptionPlanDto, UpgradePlanModalProps } from '../../types/billing.types';
+import type { UpgradePlanModalProps } from '../../types/billing.types';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './upgrade-plan-modal.module.css';
