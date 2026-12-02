@@ -75,3 +75,44 @@ export interface AdminStatusReasonRequest {
 }
 
 export type GetAdminDetailsResponse = ApiResponse<AdminDetails>;
+
+export type InviteActionType = 'REINVITE' | 'CANCEL';
+
+export type AdminActionType = 'SUSPEND' | 'DEACTIVATE' | 'REACTIVATE';
+
+export interface AdminForceLogoutModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    adminId: string;
+    adminName: string;
+}
+
+export interface AdminInviteActionModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    adminId: string;
+    adminName: string;
+    actionType: InviteActionType;
+}
+
+export interface AdminStatusModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    adminId: string;
+    adminName: string;
+    actionType: AdminActionType;
+}
+
+export interface InviteAdminModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export interface UpdateAdminModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    adminId: string;
+    currentRole: AdminRole;
+    currentPermissions: AdminPermission[];
+    adminName: string;
+}
