@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
-import type { DiscoveryRecommendationDto } from '../types/discovery.types';
+import type { DiscoveryCardProps } from '../types/discovery.types';
 import styles from './discovery-card.module.css';
-
-export interface DiscoveryCardProps {
-    profile: DiscoveryRecommendationDto;
-    children?: React.ReactNode;
-}
 
 export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children }) => {
     const [imageError, setImageError] = useState(false);
