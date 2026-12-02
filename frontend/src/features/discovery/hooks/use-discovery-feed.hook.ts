@@ -85,12 +85,19 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
         }
     }, [currentIndex, recommendations.length, hasMorePages, isFetching, isLoading]);
 
-    // Dynamically derive the active profile from the backend data array
+    // Dynamically derive the active and next profiles from the backend data array
     const activeProfile = useMemo(() => {
         if (recommendations.length === 0 || currentIndex >= recommendations.length) {
             return null;
         }
         return recommendations[currentIndex];
+    }, [recommendations, currentIndex]);
+
+    const nextProfile = useMemo(() => {
+        if (recommendations.length === 0 || currentIndex + 1 >= recommendations.length) {
+            return null;
+        }
+        return recommendations[currentIndex + 1];
     }, [recommendations, currentIndex]);
 
     const hasMore = currentIndex < recommendations.length;
@@ -203,6 +210,7 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
     return {
         // State
         activeProfile,
+        nextProfile,
         currentIndex,
         hasMore,
         hasPrevious,
