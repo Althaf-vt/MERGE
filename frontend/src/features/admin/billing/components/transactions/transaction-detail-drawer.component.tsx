@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
-import type { AdminBillingTransactionDto } from '../../types/admin-billing.types';
+import type { TransactionDetailDrawerProps } from '../../types/admin-billing.types';
 import {
     PaymentEnvironmentBadge,
     TransactionStatusBadge,
@@ -9,12 +9,6 @@ import {
 } from '../shared/billing-badge.component';
 import { APP_ROUTES } from '../../../../../shared/constants/app-routes.constant';
 import styles from './transaction-detail-drawer.module.css';
-
-export interface TransactionDetailDrawerProps {
-    isOpen: boolean;
-    transaction: AdminBillingTransactionDto | null;
-    onClose: () => void;
-}
 
 export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({
     isOpen,
