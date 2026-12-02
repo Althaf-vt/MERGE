@@ -105,7 +105,7 @@ export const launchRazorpayCheckout = async (params: LaunchRazorpayCheckoutParam
 
         razorpayInstance.open();
         return true;
-    } catch (err) {
+    } catch (err: unknown) {
         const launchError = err instanceof Error ? err : new Error('Failed to launch Razorpay checkout modal.');
         params.onError?.(launchError);
         return false;
