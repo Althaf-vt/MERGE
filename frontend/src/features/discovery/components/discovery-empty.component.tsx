@@ -1,13 +1,6 @@
 import React from 'react';
 import styles from './discovery-empty.module.css';
-
-export interface DiscoveryEmptyProps {
-    onRefresh?: () => void;
-    onOpenFilters?: () => void;
-    onResetFilters?: () => void;
-    isRefreshing?: boolean;
-    isFilterActive?: boolean;
-}
+import type { DiscoveryEmptyProps } from '../types/discovery.types';
 
 export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
     onRefresh,
