@@ -9,6 +9,7 @@ import {
 } from '../api/admin-scene-partner.api';
 import type {
     AdminScenarioDto,
+    ScenePartnerManagementTab as ActiveTab,
     SceneSessionStatus,
     ScenarioCategory,
     SimulationType,
@@ -24,8 +25,6 @@ import { SessionDetailDrawer } from '../components/sessions/session-detail-drawe
 import { AnalyticsOverview } from '../components/analytics/analytics-overview.component';
 import { PreviewSimulationModal } from '../components/preview/preview-simulation-modal.component';
 import styles from './scene-partner-management.module.css';
-
-type ActiveTab = 'SCENARIOS' | 'SESSIONS' | 'ANALYTICS';
 
 export const ScenePartnerManagementPage: React.FC = () => {
     const navigate = useNavigate();
