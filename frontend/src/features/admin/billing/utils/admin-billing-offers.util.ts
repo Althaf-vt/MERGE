@@ -1,11 +1,5 @@
-export type OfferStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
-
-export interface OfferTemporalCheckable {
-    validFrom: string | Date;
-    validUntil: string | Date;
-    isActive: boolean;
-}
-
+import type { OfferStatus, OfferTemporalCheckable } from '../../../billing/types/billing.types';
+import type { OffersSummary } from '../types/admin-billing.types';
 
 //  Evaluates the temporal state of a promotional offer relative to a given point in time.
 //  - DISABLED: The administrative isActive toggle is false.
@@ -26,15 +20,6 @@ export const getOfferStatus = (
     if (currentTime > endTime) return 'EXPIRED';
     return 'ACTIVE';
 };
-
-export interface OffersSummary {
-    activeCount: number;
-    scheduledCount: number;
-    expiredCount: number;
-    disabledCount: number;
-    totalCount: number;
-}
-
 
 //  Aggregates count summaries across an array of promotional offers.
 
