@@ -5,6 +5,7 @@ import { lastValueFrom } from "rxjs";
 import FormData from "form-data";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
+import { getErrorMessage, getErrorStack, normalizeError } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
 import {
@@ -34,13 +35,12 @@ export class HttpBiometricService implements IBiometricService {
         if (isAxiosError<IMlWorkerErrorResponse>(error)) {
             status = error.response?.status;
             detail = error.response?.data?.detail;
-            errorMessage = error.message;
-        } else if (error instanceof Error) {
-            errorMessage = error.message;
+            errorMessage = error.message || fallbackMessage;
+        } else {
+            errorMessage = getErrorMessage(error, fallbackMessage);
         }
 
-        const errorStack = error instanceof Error ? error.stack : undefined;
-        this._logger.error(`ML Worker error: ${errorMessage}`, errorStack);
+        this._logger.error(`ML Worker error: ${errorMessage}`, getErrorStack(error));
 
         if (status === 400) {
             throw new DomainException(ErrorCode.LIVENESS_CHECK_FAILED, detail || USER_ERROR_MESSAGES.BIOMETRIC_VALIDATION_FAILED);
@@ -92,9 +92,8 @@ export class HttpBiometricService implements IBiometricService {
                 faceEmbedding: response.data.faceEmbedding || [],
             };
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.warn(`ML Worker profile embedding extraction failed: ${errorMessage}`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.warn(`ML Worker profile embedding extraction failed: ${message}`, stack);
             return { confidence: 0, faceEmbedding: [] };
         }
     }
