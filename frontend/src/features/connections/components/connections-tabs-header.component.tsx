@@ -1,5 +1,6 @@
 import React from 'react';
 import { CONNECTIONS_TABS_CONFIG } from '../constants/connections.constants';
+import type { ConnectionsTab } from '../../../shared/types/connections.types';
 import type { ConnectionsTabsHeaderProps } from '../types/connections.types';
 import styles from './connections-tabs-header.module.css';
 
