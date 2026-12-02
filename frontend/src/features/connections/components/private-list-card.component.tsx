@@ -1,19 +1,6 @@
 import React, { useState } from 'react';
-import type { PrivateListResponseDto, PrivateListType } from '../../../shared/types/connections.types';
+import type { PrivateListCardProps } from '../types/connections.types';
 import styles from './private-list-card.module.css';
-
-export interface PrivateListCardProps {
-    item: PrivateListResponseDto;
-    onConnect: (targetUserId: string) => void;
-    onPriorityIntro: (targetUserId: string, targetName: string) => void;
-    onMove: (targetUserId: string, targetType: PrivateListType) => void;
-    onRemove: (targetUserId: string) => void;
-    onViewProfile?: (targetUserId: string) => void;
-    isConnecting?: boolean;
-    isMoving?: boolean;
-    isRemoving?: boolean;
-    disabled?: boolean;
-}
 
 export const PrivateListCard: React.FC<PrivateListCardProps> = ({
     item,
