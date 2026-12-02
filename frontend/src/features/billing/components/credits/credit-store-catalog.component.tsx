@@ -1,16 +1,7 @@
 import React from 'react';
-import type { CreditPackDto } from '../../types/billing.types';
+import type { CreditPackDto, CreditStoreCatalogProps } from '../../types/billing.types';
 import { CreditPackCard } from '../hub/credit-pack-card.component';
 import styles from './credit-store-catalog.module.css';
-
-export interface CreditStoreCatalogProps {
-    packs?: CreditPackDto[];
-    selectedPackId?: string | null;
-    onSelectPack: (pack: CreditPackDto) => void;
-    isLoading?: boolean;
-    title?: string;
-    subtitle?: string;
-}
 
 export const CreditStoreCatalog: React.FC<CreditStoreCatalogProps> = ({
     packs = [],
