@@ -1,5 +1,10 @@
 import React from 'react';
-import type { AdminSessionListItemDto, SceneSessionStatus, SimulationType } from '../../types/admin-scene-partner.types';
+import type {
+    AdminSessionListItemDto,
+    SceneSessionStatus,
+    SessionListTableProps,
+    SimulationType,
+} from '../../types/admin-scene-partner.types';
 import {
     SCENE_SESSION_STATUS_LABELS,
     SESSION_STATUS_FILTER_OPTIONS,
@@ -9,24 +14,6 @@ import { AdminTable } from '../../../../../shared/admin/components/admin-table.c
 import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import styles from './session-list-table.module.css';
-
-export interface SessionListTableProps {
-    sessions: AdminSessionListItemDto[];
-    total: number;
-    page: number;
-    limit: number;
-    isLoading: boolean;
-    isFetching: boolean;
-    search: string;
-    statusFilter: SceneSessionStatus | '';
-    simulationTypeFilter: SimulationType | '';
-    onSearchChange: (search: string) => void;
-    onStatusChange: (status: SceneSessionStatus | '') => void;
-    onSimulationTypeChange: (type: SimulationType | '') => void;
-    onResetFilters: () => void;
-    onPageChange: (newPage: number) => void;
-    onSelectSession: (sessionId: string) => void;
-}
 
 export const SessionListTable: React.FC<SessionListTableProps> = ({
     sessions,
