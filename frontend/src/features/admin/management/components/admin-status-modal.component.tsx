@@ -7,16 +7,7 @@ import {
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 import styles from './admin-modal.module.css';
-
-export type AdminActionType = 'SUSPEND' | 'DEACTIVATE' | 'REACTIVATE';
-
-interface AdminStatusModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    adminId: string;
-    adminName: string;
-    actionType: AdminActionType;
-}
+import type { AdminStatusModalProps } from '../types/admin-management.types';
 
 export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
     isOpen,
