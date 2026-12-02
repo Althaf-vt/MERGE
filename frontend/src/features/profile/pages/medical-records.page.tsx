@@ -10,16 +10,7 @@ import {
     INFECTIOUS_VISIBILITY_OPTIONS,
 } from '../constants/medical-options.constant';
 import styles from './medical-records.module.css';
-
-interface MedicalFormData {
-    diabetes: string;
-    bloodPressure: string;
-    fertility: { status: string; details: string };
-    genetic: { status: string; details: string };
-    infectious: { hiv: string; hepatitis: string };
-    infectiousVisibility: string;
-    disability: { hasDisability: boolean; details: string };
-}
+import type { MedicalFormData } from '../types/profile.types';
 
 export const MedicalRecordsPage: React.FC = () => {
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();
