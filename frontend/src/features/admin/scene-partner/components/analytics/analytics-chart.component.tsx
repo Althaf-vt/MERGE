@@ -1,8 +1,5 @@
 import React, { useState, useId } from 'react';
-import type {
-    AnalyticsChartProps,
-    ScenarioTimeframe,
-} from '../../types/admin-scene-partner.types';
+import type { AnalyticsChartProps } from '../../types/admin-scene-partner.types';
 import { SCENARIO_TIMEFRAME_OPTIONS } from '../../constants/admin-scene-partner.constants';
 import styles from './analytics-chart.module.css';
 
