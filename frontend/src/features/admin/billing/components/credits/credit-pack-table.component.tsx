@@ -1,21 +1,9 @@
 import React from 'react';
-import type { AdminCreditPackDto } from '../../types/admin-billing.types';
+import type { AdminCreditPackDto, CreditPackTableProps } from '../../types/admin-billing.types';
 import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
 import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { getOffersSummary } from '../../utils/admin-billing-offers.util';
 import styles from './credit-pack-table.module.css';
-
-export interface CreditPackTableProps {
-    creditPacks: AdminCreditPackDto[];
-    isLoading?: boolean;
-    isFetching?: boolean;
-    onEditPack: (pack: AdminCreditPackDto) => void;
-    onManageOffers: (pack: AdminCreditPackDto) => void;
-    onToggleListed: (pack: AdminCreditPackDto) => void;
-    onToggleActive: (pack: AdminCreditPackDto) => void;
-    onViewPack?: (pack: AdminCreditPackDto) => void;
-    togglingPackId?: string | null;
-}
 
 export const CreditPackTable: React.FC<CreditPackTableProps> = ({
     creditPacks,
