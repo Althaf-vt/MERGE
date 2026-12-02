@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { updateUser } from '../../auth/slices/auth.slice';
 import { useResetKycResubmissionMutation } from '../api/kyc.api';
 import styles from './kyc-resubmission-pending.module.css';
@@ -46,9 +47,8 @@ export const KycResubmissionPending: React.FC = () => {
                 dispatch(updateUser(response.data));
             }
         } catch (err: unknown) {
-            const apiError = err as { data?: { message?: string }; message?: string };
             setErrorMessage(
-                apiError.data?.message || apiError.message || 'Failed to reset verification. Please try again.'
+                getErrorMessage(err, 'Failed to reset verification. Please try again.')
             );
         }
     };
