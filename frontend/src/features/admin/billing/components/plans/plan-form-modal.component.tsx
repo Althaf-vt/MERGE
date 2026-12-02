@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import type {
-    AdminSubscriptionPlanDto,
     BillingPeriod,
     PlanFormModalProps,
     SubscriptionEntitlement,
