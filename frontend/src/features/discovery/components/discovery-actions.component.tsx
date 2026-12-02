@@ -1,15 +1,7 @@
 import React from 'react';
 import { DISCOVERY_ACTION_LABELS, PRIORITY_INTRO_CONSTANTS } from '../constants/discovery.constants';
+import type { DiscoveryActionsProps } from '../types/discovery.types';
 import styles from './discovery-actions.module.css';
-
-export interface DiscoveryActionsProps {
-    onPass: () => void;
-    onReviewLater: () => void;
-    onShortlist: () => void;
-    onConnect: () => void;
-    onOpenPriorityIntro: () => void;
-    disabled?: boolean;
-}
 
 export const DiscoveryActions: React.FC<DiscoveryActionsProps> = ({
     onPass,
