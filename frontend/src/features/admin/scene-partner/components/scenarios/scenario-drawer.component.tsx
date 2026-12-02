@@ -1,18 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { AdminScenarioDto } from '../../types/admin-scene-partner.types';
+import type { ScenarioDrawerProps } from '../../types/admin-scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../../constants/admin-scene-partner.constants';
 import styles from './scenario-drawer.module.css';
-
-export interface ScenarioDrawerProps {
-    isOpen: boolean;
-    scenario: AdminScenarioDto | null;
-    onClose: () => void;
-    onEdit?: (scenario: AdminScenarioDto) => void;
-    onToggleStatus?: (scenario: AdminScenarioDto) => void;
-    onOpenPreview?: (scenario: AdminScenarioDto) => void;
-    onViewInDepth?: (scenarioId: string) => void;
-}
 
 export const ScenarioDrawer: React.FC<ScenarioDrawerProps> = ({
     isOpen,
