@@ -1,15 +1,8 @@
 import React from 'react';
-import type { CreditPackDto } from '../../types/billing.types';
+import type { CreditPackCardProps, CreditPackDto } from '../../types/billing.types';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './credit-pack-card.module.css';
-
-export interface CreditPackCardProps {
-    pack: CreditPackDto;
-    isSelected: boolean;
-    onSelect: (pack: CreditPackDto) => void;
-    disabled?: boolean;
-}
 
 export const CreditPackCard: React.FC<CreditPackCardProps> = ({
     pack,
