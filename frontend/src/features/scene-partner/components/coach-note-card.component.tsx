@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
-import type { CoachNoteDto } from '../types/scene-partner.types';
+import type { CoachNoteCardProps } from '../types/scene-partner.types';
 import styles from './coach-note-card.module.css';
-
-export interface CoachNoteCardProps {
-    coachNote: CoachNoteDto;
-}
 
 export const CoachNoteCard: React.FC<CoachNoteCardProps> = ({ coachNote }) => {
     const [isExpanded, setIsExpanded] = useState(false);
