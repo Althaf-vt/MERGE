@@ -2,12 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useUpdateSecurityPasswordMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './security-modals.module.css';
-
-interface PasswordChangeModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSuccess: () => void; // Used to dispatch logout() to kill the frontend session
-}
+import type { PasswordChangeModalProps } from '../types/profile.types';
 
 export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen, onClose, onSuccess }) => {
     const [updatePassword, { isLoading }] = useUpdateSecurityPasswordMutation();
