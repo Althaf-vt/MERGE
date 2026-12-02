@@ -1,18 +1,10 @@
 import React, { useState } from 'react';
-import type { BillingTransactionDto } from '../../types/billing.types';
+import type { BillingHistoryTableProps, BillingTransactionDto } from '../../types/billing.types';
 import { TRANSACTION_STATUS_CONFIG } from '../../constants/billing.constants';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
-import { DataTable, type DataTableColumn } from '../../../../shared/components/tables';
+import { DataTable } from '../../../../shared/components/tables';
+import type { DataTableColumn } from '../../../../shared/types/ui.types';
 import styles from './billing-history-table.module.css';
-
-export interface BillingHistoryTableProps {
-    transactions?: BillingTransactionDto[];
-    total?: number;
-    page: number;
-    limit: number;
-    isLoading?: boolean;
-    onPageChange: (newPage: number) => void;
-}
 
 export const BillingHistoryTable: React.FC<BillingHistoryTableProps> = ({
     transactions = [],

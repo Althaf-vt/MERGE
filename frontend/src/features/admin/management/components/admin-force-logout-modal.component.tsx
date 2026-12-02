@@ -3,13 +3,7 @@ import { useForceLogoutAdminMutation } from '../api/admin-management.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 import styles from './admin-modal.module.css';
-
-interface AdminForceLogoutModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    adminId: string;
-    adminName: string;
-}
+import type { AdminForceLogoutModalProps } from '../types/admin-management.types';
 
 export const AdminForceLogoutModal: React.FC<AdminForceLogoutModalProps> = ({
     isOpen,

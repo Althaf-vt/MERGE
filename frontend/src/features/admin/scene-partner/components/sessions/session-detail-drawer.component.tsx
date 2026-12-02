@@ -2,15 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useGetAdminSessionDetailsQuery } from '../../api/admin-scene-partner.api';
 import { SCENE_SESSION_STATUS_LABELS } from '../../constants/admin-scene-partner.constants';
+import type {
+    SessionDetailDrawerProps,
+    SessionDetailDrawerTab as DrawerTab,
+} from '../../types/admin-scene-partner.types';
 import styles from './session-detail-drawer.module.css';
-
-export interface SessionDetailDrawerProps {
-    isOpen: boolean;
-    sessionId: string | null;
-    onClose: () => void;
-}
-
-type DrawerTab = 'TRANSCRIPT' | 'METRICS';
 
 export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
     isOpen,

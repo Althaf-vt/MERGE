@@ -1,12 +1,6 @@
 import React, { useEffect } from 'react';
 import styles from './payment-failed-modal.module.css';
-
-export interface PaymentFailedModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    errorMessage?: string;
-    onRetry?: () => void;
-}
+import type { PaymentFailedModalProps } from '../../types/billing.types';
 
 export const PaymentFailedModal: React.FC<PaymentFailedModalProps> = ({
     isOpen,

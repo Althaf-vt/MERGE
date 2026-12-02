@@ -1,5 +1,6 @@
 import { RAZORPAY_CONFIG } from '../constants/billing.constants';
 import type {
+    LaunchRazorpayCheckoutParams,
     RazorpayCheckoutOptions,
     RazorpayPaymentSuccessResponse,
     RazorpayPaymentFailedResponse,
@@ -13,24 +14,6 @@ declare global {
             on?: (event: 'payment.failed', callback: (response: RazorpayPaymentFailedResponse) => void) => void;
         };
     }
-}
-
-export interface LaunchRazorpayCheckoutParams {
-    orderId: string;
-    amount: number;
-    keyId: string;
-    currency?: string;
-    itemName?: string;
-    description?: string;
-    customer?: {
-        name?: string;
-        email?: string;
-        contact?: string;
-    };
-    onSuccess: (response: RazorpayPaymentSuccessResponse) => void;
-    onDismiss?: () => void;
-    onError?: (error: Error) => void;
-    onPaymentFailed?: (response: RazorpayPaymentFailedResponse) => void;
 }
 
 // Dynamically injects Razorpay standard checkout script

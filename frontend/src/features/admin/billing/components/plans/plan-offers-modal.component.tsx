@@ -1,16 +1,10 @@
 import React from 'react';
 import type {
-    AdminSubscriptionPlanDto,
     PlanOfferInputPayload,
+    PlanOffersModalProps,
 } from '../../types/admin-billing.types';
 import { useUpdateAdminPlanMutation } from '../../api/admin-billing.api';
 import { PromotionalOffersModal } from '../shared/promotional-offers-modal.component';
-
-export interface PlanOffersModalProps {
-    isOpen: boolean;
-    plan: AdminSubscriptionPlanDto | null;
-    onClose: () => void;
-}
 
 export const PlanOffersModal: React.FC<PlanOffersModalProps> = ({
     isOpen,

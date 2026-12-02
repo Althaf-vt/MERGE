@@ -1,16 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useGetProfileQuery, useUpdatePrivacySettingsMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
-import type { ProfileVisibility } from '../types/profile.types';
+import type { PrivacyFormData } from '../types/profile.types';
 import styles from './privacy.module.css';
-
-interface PrivacyFormData {
-    outnessLevel: number;
-    showAge: boolean;
-    showOccupation: boolean;
-    blurPhotos: boolean;
-    profileVisibility: ProfileVisibility;
-}
 
 export const PrivacyPage: React.FC = () => {
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();

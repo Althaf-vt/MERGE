@@ -1,19 +1,9 @@
 import React from 'react';
-import type { AdminSubscriptionPlanDto } from '../../types/admin-billing.types';
-import { AdminTable, type AdminTableColumn } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminSubscriptionPlanDto, PlanListTableProps } from '../../types/admin-billing.types';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { getOffersSummary } from '../../utils/admin-billing-offers.util';
 import styles from './plan-list-table.module.css';
-
-export interface PlanListTableProps {
-    plans: AdminSubscriptionPlanDto[];
-    isLoading?: boolean;
-    isFetching?: boolean;
-    onEditPlan: (plan: AdminSubscriptionPlanDto) => void;
-    onManageOffers: (plan: AdminSubscriptionPlanDto) => void;
-    onToggleStatus: (plan: AdminSubscriptionPlanDto) => void;
-    onViewPlan?: (plan: AdminSubscriptionPlanDto) => void;
-    togglingPlanId?: string | null;
-}
 
 export const PlanListTable: React.FC<PlanListTableProps> = ({
     plans,
@@ -71,8 +61,8 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                             {ent === 'SCENE_PARTNER_ACCESS'
                                 ? 'Scene Partner'
                                 : ent === 'LUMEN_HIGH_QUOTA'
-                                ? 'Lumen Quota'
-                                : 'Deep Filters'}
+                                    ? 'Lumen Quota'
+                                    : 'Deep Filters'}
                         </span>
                     ))}
                 </div>
@@ -128,20 +118,17 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                         title={plan.isActive ? 'Disable plan' : 'Enable plan'}
                     >
                         <div
-                            className={`${styles.switchTrack} ${
-                                plan.isActive ? styles.switchTrackActive : ''
-                            }`}
+                            className={`${styles.switchTrack} ${plan.isActive ? styles.switchTrackActive : ''
+                                }`}
                         >
                             <div
-                                className={`${styles.switchThumb} ${
-                                    plan.isActive ? styles.switchThumbActive : ''
-                                }`}
+                                className={`${styles.switchThumb} ${plan.isActive ? styles.switchThumbActive : ''
+                                    }`}
                             />
                         </div>
                         <span
-                            className={`${styles.statusText} ${
-                                plan.isActive ? styles.statusTextActive : styles.statusTextInactive
-                            }`}
+                            className={`${styles.statusText} ${plan.isActive ? styles.statusTextActive : styles.statusTextInactive
+                                }`}
                         >
                             {plan.isActive ? 'ENABLED' : 'DISABLED'}
                         </span>

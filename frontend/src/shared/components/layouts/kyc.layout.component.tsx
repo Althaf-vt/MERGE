@@ -1,10 +1,7 @@
 import React from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import styles from './kyc.layout.module.css';
-
-interface KycLayoutProps {
-  children: React.ReactNode;
-}
+import type { KycLayoutProps } from '../../types/ui.types';
 
 export const KycLayout: React.FC<KycLayoutProps> = ({ children }) => {
   const currentStep = useAppSelector((state) => state.kyc.currentStep);
@@ -24,7 +21,7 @@ export const KycLayout: React.FC<KycLayoutProps> = ({ children }) => {
 
   return (
     <div className={styles.layoutContainer}>
-      
+
       {/* Dynamic Progress Indicator */}
       <div className={styles.progressContainer}>
         <div className={styles.progressBar} style={{ width: getProgress() }}></div>

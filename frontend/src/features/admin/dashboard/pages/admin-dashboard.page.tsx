@@ -1,13 +1,11 @@
 import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
-import DraggableWidgetGrid, { type WidgetItem } from '../../../../shared/components/ui/draggable-widget-grid';
+import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
 import styles from './admin-dashboard.module.css';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-
-type Kind = 'runs' | 'health' | 'cost' | 'failures' | 'traces' | 'evals' | 'tools' | 'models';
-
-interface Widget extends WidgetItem {
-    kind: Kind;
-}
+import type {
+    DashboardWidgetKind as Kind,
+    DashboardWidget as Widget,
+} from '../types/admin-dashboard.types';
 
 const WIDGETS: Widget[] = [
     { id: 'runs', kind: 'runs', size: 'wide', label: 'KYC Verifications today' },
@@ -147,7 +145,7 @@ function Runs() {
                                     const isActive = d === today && s === NOW;
                                     return (
                                         <span key={s} title={v === null ? undefined : `${DAYS[d]} ${slotClock(s)} · ${v} runs`}
-                                              className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`} />
+                                            className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`} />
                                     );
                                 })}
                             </span>
@@ -238,7 +236,7 @@ function Traces() {
     const rows = Array.from({ length: 4 }, (_, i) => trace(t + 40 - i));
     const longest = 3600;
     return (
-        <Shell title="Recent KYC traces" meta={<span style={{display: 'flex', alignItems: 'center', gap: '6px'}}><Dot tone="ok" pulse />live</span>}>
+        <Shell title="Recent KYC traces" meta={<span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Dot tone="ok" pulse />live</span>}>
             <Big unit="p50">{duration(median(rows.map((r) => r.ms)))}</Big>
             <ol aria-label="Most recent traces" className={`${styles.pushBottom} ${styles.traceList}`}>
                 {rows.map((r, i) => (

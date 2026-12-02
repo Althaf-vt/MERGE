@@ -1,6 +1,7 @@
 import React from 'react';
 import type {
     BillingTransactionType,
+    TransactionFiltersProps,
     TransactionStatus,
 } from '../../types/admin-billing.types';
 import {
@@ -8,21 +9,6 @@ import {
     TRANSACTION_TYPE_FILTER_OPTIONS,
 } from '../../constants/admin-billing.constants';
 import styles from './transaction-filters.module.css';
-
-export interface TransactionFiltersProps {
-    userId: string;
-    type: BillingTransactionType | '';
-    status: TransactionStatus | '';
-    fromDate: string;
-    toDate: string;
-    onUserIdChange: (val: string) => void;
-    onTypeChange: (val: BillingTransactionType | '') => void;
-    onStatusChange: (val: TransactionStatus | '') => void;
-    onFromDateChange: (val: string) => void;
-    onToDateChange: (val: string) => void;
-    onResetFilters: () => void;
-    hasActiveFilters: boolean;
-}
 
 export const TransactionFilters: React.FC<TransactionFiltersProps> = ({
     userId,

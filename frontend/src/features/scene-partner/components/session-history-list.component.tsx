@@ -1,29 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import type { SceneSessionDto } from '../types/scene-partner.types';
+import type {
+    SessionHistoryFilterTab as FilterTab,
+    SessionHistoryListProps,
+    SessionHistorySortOrder as SortOrder,
+} from '../types/scene-partner.types';
 import styles from './session-history-list.module.css';
-
-export interface SessionHistoryListProps {
-    sessions: SceneSessionDto[];
-    total: number;
-    page: number;
-    totalPages: number;
-    onPageChange: (newPage: number) => void;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-    isLoading: boolean;
-    onViewSummary: (session: SceneSessionDto) => void;
-    onPracticeAgain?: (session: SceneSessionDto) => void;
-    onContinueSession?: (session: SceneSessionDto) => void;
-    onStartNewSession?: () => void;
-    onDeleteSession?: (sessionId: string) => Promise<void> | void;
-    deletingSessionId?: string | null;
-    isError?: boolean;
-    errorMessage?: string;
-    onRetry?: () => void;
-}
-
-type FilterTab = 'ALL' | 'COMPLETED' | 'IN_PROGRESS' | 'HIGH_SCORE' | 'RECENT';
-type SortOrder = 'NEWEST' | 'OLDEST' | 'SCORE';
 
 export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     sessions,

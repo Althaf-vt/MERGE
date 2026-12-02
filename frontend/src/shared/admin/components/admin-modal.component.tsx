@@ -1,22 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import styles from './admin-modal.module.css';
-
-export type AdminModalSize = 'sm' | 'md' | 'lg' | 'xl';
-
-export interface AdminModalProps {
-    isOpen?: boolean;
-    onClose: () => void;
-    title?: React.ReactNode;
-    subtitle?: React.ReactNode;
-    headerContent?: React.ReactNode;
-    showCloseButton?: boolean;
-    size?: AdminModalSize;
-    maxWidth?: string;
-    className?: string;
-    contentClassName?: string;
-    children: React.ReactNode;
-}
+import type { AdminModalProps } from '../types/admin-ui.types';
 
 export const AdminModal: React.FC<AdminModalProps> = ({
     isOpen = true,
@@ -59,10 +44,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         size === 'sm'
             ? styles.sizeSm
             : size === 'lg'
-              ? styles.sizeLg
-              : size === 'xl'
-                ? styles.sizeXl
-                : styles.sizeMd;
+                ? styles.sizeLg
+                : size === 'xl'
+                    ? styles.sizeXl
+                    : styles.sizeMd;
 
     const hasHeader = Boolean(title || subtitle || headerContent || showCloseButton);
 

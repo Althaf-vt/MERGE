@@ -1,18 +1,6 @@
 import React, { useState } from 'react';
-import type { ConnectionResponseDto } from '../../../shared/types/connections.types';
+import type { PendingCardProps } from '../types/connections.types';
 import styles from './pending-card.module.css';
-
-export interface PendingCardProps {
-    request: ConnectionResponseDto;
-    onAccept: (connectionId: string) => void;
-    onDecline: (connectionId: string) => void;
-    onCancel: (connectionId: string) => void;
-    onViewProfile?: (partnerId: string) => void;
-    isAccepting?: boolean;
-    isDeclining?: boolean;
-    isCancelling?: boolean;
-    disabled?: boolean;
-}
 
 export const PendingCard: React.FC<PendingCardProps> = ({
     request,

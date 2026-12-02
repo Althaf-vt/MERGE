@@ -1,13 +1,8 @@
 import React from 'react';
-import type { ScenePartnerAnalyticsDto } from '../../types/admin-scene-partner.types';
+import type { AnalyticsOverviewProps } from '../../types/admin-scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../../constants/admin-scene-partner.constants';
 import { MetricCard } from '../shared/metric-card.component';
 import styles from './analytics-overview.module.css';
-
-export interface AnalyticsOverviewProps {
-    analytics?: ScenePartnerAnalyticsDto | null;
-    isLoading?: boolean;
-}
 
 export const AnalyticsOverview: React.FC<AnalyticsOverviewProps> = ({
     analytics,

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import { AdminTable, type AdminTableColumn } from '../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import {
     useGetAdminScenarioInDepthQuery,
     useGetAdminScenarioActivityHistoryQuery,
@@ -11,6 +12,7 @@ import type {
     AdminScenarioDto,
     AdminSessionListItemDto,
     ScenarioCategory,
+    ScenarioDetailBottomTab as BottomTab,
     ScenarioTimeframe,
 } from '../types/admin-scene-partner.types';
 import {
@@ -24,8 +26,6 @@ import { ScenarioStatusModal } from '../components/scenarios/scenario-status-mod
 import { SessionDetailDrawer } from '../components/sessions/session-detail-drawer.component';
 import { PreviewSimulationModal } from '../components/preview/preview-simulation-modal.component';
 import styles from './scenario-detail.module.css';
-
-type BottomTab = 'SESSIONS' | 'AUDIT_LOG';
 
 export const ScenarioDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();

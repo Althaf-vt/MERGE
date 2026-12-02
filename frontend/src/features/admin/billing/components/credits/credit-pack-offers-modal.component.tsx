@@ -1,16 +1,10 @@
 import React from 'react';
 import type {
-    AdminCreditPackDto,
+    CreditPackOffersModalProps,
     PlanOfferInputPayload,
 } from '../../types/admin-billing.types';
 import { useUpdateAdminCreditPackMutation } from '../../api/admin-billing.api';
 import { PromotionalOffersModal } from '../shared/promotional-offers-modal.component';
-
-export interface CreditPackOffersModalProps {
-    isOpen: boolean;
-    pack: AdminCreditPackDto | null;
-    onClose: () => void;
-}
 
 export const CreditPackOffersModal: React.FC<CreditPackOffersModalProps> = ({
     isOpen,

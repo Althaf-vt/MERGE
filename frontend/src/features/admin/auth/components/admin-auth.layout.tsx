@@ -1,10 +1,7 @@
 import React from 'react';
 import styles from './admin-auth.layout.module.css';
 import LogoIcon from '../../../../assets/logos/merge-logo-icon.svg';
-
-interface AdminAuthLayoutProps {
-    children: React.ReactNode;
-}
+import type { AdminAuthLayoutProps } from '../types';
 
 export const AdminAuthLayout: React.FC<AdminAuthLayoutProps> = ({ children }) => {
     return (

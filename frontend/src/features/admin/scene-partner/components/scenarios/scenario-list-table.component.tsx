@@ -1,34 +1,18 @@
 import React from 'react';
-import type { AdminScenarioDto, ScenarioCategory } from '../../types/admin-scene-partner.types';
+import type {
+    AdminScenarioDto,
+    ScenarioCategory,
+    ScenarioListTableProps,
+} from '../../types/admin-scene-partner.types';
 import {
     SCENARIO_CATEGORY_FILTER_OPTIONS,
     SCENARIO_CATEGORY_LABELS,
     SCENARIO_STATUS_FILTER_OPTIONS,
 } from '../../constants/admin-scene-partner.constants';
-import { AdminTable, type AdminTableColumn } from '../../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import styles from './scenario-list-table.module.css';
-
-export interface ScenarioListTableProps {
-    scenarios: AdminScenarioDto[];
-    total: number;
-    page: number;
-    limit: number;
-    isLoading: boolean;
-    isFetching: boolean;
-    search: string;
-    categoryFilter: ScenarioCategory | '';
-    statusFilter: '' | 'true' | 'false';
-    onSearchChange: (search: string) => void;
-    onCategoryChange: (category: ScenarioCategory | '') => void;
-    onStatusChange: (status: '' | 'true' | 'false') => void;
-    onResetFilters: () => void;
-    onPageChange: (newPage: number) => void;
-    onRowClick?: (scenario: AdminScenarioDto) => void;
-    onEditScenario?: (scenario: AdminScenarioDto) => void;
-    onToggleStatus?: (scenario: AdminScenarioDto) => void;
-    onViewInDepth?: (scenarioId: string) => void;
-}
 
 export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
     scenarios,

@@ -1,3 +1,5 @@
+import type React from 'react';
+
 export interface DiscoveryRecommendationDto {
     id: string;
     displayName: string;
@@ -20,4 +22,47 @@ export interface GetRecommendationsQuery {
 
 export interface PassCandidatePayload {
     targetUserId: string;
+}
+
+export interface DiscoveryActionsProps {
+    onPass: () => void;
+    onReviewLater: () => void;
+    onShortlist: () => void;
+    onConnect: () => void;
+    onOpenPriorityIntro: () => void;
+    disabled?: boolean;
+}
+
+export interface DiscoveryCardProps {
+    profile: DiscoveryRecommendationDto;
+    children?: React.ReactNode;
+}
+
+export interface DiscoveryEmptyProps {
+    onRefresh?: () => void;
+    onOpenFilters?: () => void;
+    onResetFilters?: () => void;
+    isRefreshing?: boolean;
+    isFilterActive?: boolean;
+}
+
+export interface DiscoveryFilterDrawerProps {
+    isOpen: boolean;
+    onClose: () => void;
+    currentFilters: {
+        isGlobal?: boolean;
+    };
+    onApplyFilters: (filters: { isGlobal?: boolean }) => void;
+}
+
+export interface PriorityIntroModalProps {
+    isOpen: boolean;
+    recipientName: string;
+    recipientPhotoUrl: string | null;
+    onClose: () => void;
+    onConfirm: (message: string) => void;
+    isSubmitting?: boolean;
+    availableCredits?: number;
+    isCreditLoading?: boolean;
+    onBuyCredits?: () => void;
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import styles from './photo-review-modal.module.css';
-import type { PhotoVerificationTask } from '../types/photo-verification.types';
+import type { PhotoReviewModalProps } from '../types/photo-verification.types';
 import { PhotoComparison } from './photo-comparison.component';
 import {
     useApprovePhotoMutation,
@@ -11,14 +11,6 @@ import {
 } from '../api/photo-verification.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
-
-interface PhotoReviewModalProps {
-    isOpen: boolean;
-    task: PhotoVerificationTask;
-    currentAdminId: string;
-    isSuperAdmin: boolean;
-    onClose: () => void;
-}
 
 export const PhotoReviewModal: React.FC<PhotoReviewModalProps> = ({
     isOpen,

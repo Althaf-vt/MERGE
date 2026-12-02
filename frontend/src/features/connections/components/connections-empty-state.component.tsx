@@ -1,14 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ConnectionsTab } from '../../../shared/types/connections.types';
+import type { ConnectionsEmptyStateProps } from '../types/connections.types';
 import styles from './connections-empty-state.module.css';
-
-export interface ConnectionsEmptyStateProps {
-    tab: ConnectionsTab;
-    customTitle?: string;
-    customDescription?: string;
-    onAction?: () => void;
-}
 
 export const ConnectionsEmptyState: React.FC<ConnectionsEmptyStateProps> = ({
     tab,

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-import type { AdminBillingTransactionDto } from '../../types/admin-billing.types';
-import {
-    AdminTable,
-    type AdminTableColumn,
-} from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminBillingTransactionDto, TransactionListTableProps } from '../../types/admin-billing.types';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import {
     PaymentEnvironmentBadge,
@@ -11,17 +9,6 @@ import {
     TransactionTypeBadge,
 } from '../shared/billing-badge.component';
 import styles from './transaction-list-table.module.css';
-
-export interface TransactionListTableProps {
-    transactions: AdminBillingTransactionDto[];
-    total: number;
-    page: number;
-    limit: number;
-    isLoading?: boolean;
-    isFetching?: boolean;
-    onPageChange: (newPage: number) => void;
-    onSelectTransaction: (transaction: AdminBillingTransactionDto) => void;
-}
 
 export const TransactionListTable: React.FC<TransactionListTableProps> = ({
     transactions,

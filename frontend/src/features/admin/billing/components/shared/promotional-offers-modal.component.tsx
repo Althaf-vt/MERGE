@@ -1,26 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import type { AdminPlanOfferDto, PlanOfferInputPayload } from '../../types/admin-billing.types';
+import type {
+    AdminPlanOfferDto,
+    PlanOfferInputPayload,
+    PromotionalOffersModalProps,
+} from '../../types/admin-billing.types';
 import { OFFER_FORM_LIMITS } from '../../constants/admin-billing.constants';
 import { getOfferStatus } from '../../utils/admin-billing-offers.util';
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './promotional-offers-modal.module.css';
-
-export interface PromotionalOffersModalItem {
-    id: string;
-    name: string;
-    code: string;
-    offers?: AdminPlanOfferDto[];
-}
-
-export interface PromotionalOffersModalProps {
-    isOpen: boolean;
-    item: PromotionalOffersModalItem | null;
-    itemTypeLabel: 'Plan' | 'Credit Package';
-    onClose: () => void;
-    onUpdateOffers: (id: string, offers: PlanOfferInputPayload[]) => Promise<AdminPlanOfferDto[] | void>;
-    isUpdating?: boolean;
-}
 
 export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
     isOpen,

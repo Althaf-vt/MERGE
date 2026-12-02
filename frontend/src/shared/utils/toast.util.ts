@@ -1,13 +1,4 @@
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
-
-export interface ToastMessage {
-    id: string;
-    type: ToastType;
-    message: string;
-    durationMs?: number;
-}
-
-type ToastListener = (toasts: ToastMessage[]) => void;
+import type { ToastListener, ToastMessage, ToastType } from '../types/toast.types';
 
 class ToastManager {
     private toasts: ToastMessage[] = [];

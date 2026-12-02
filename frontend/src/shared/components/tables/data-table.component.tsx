@@ -1,35 +1,6 @@
 import React from 'react';
 import styles from './data-table.module.css';
-
-export interface DataTableColumn<T> {
-    id?: string;
-    header: React.ReactNode;
-    render: (item: T, index: number) => React.ReactNode;
-    className?: string;
-    style?: React.CSSProperties;
-    headerStyle?: React.CSSProperties;
-}
-
-export interface DataTableProps<T> {
-    columns: DataTableColumn<T>[];
-    data: T[];
-    keyExtractor: (item: T, index: number) => string;
-    isLoading?: boolean;
-    skeletonRowCount?: number;
-    emptyTitle?: string;
-    emptyDescription?: string;
-    emptyIcon?: React.ReactNode;
-    emptyStateNode?: React.ReactNode;
-    // Pagination (optional - renders pagination footer if page, limit, and total are provided)
-    page?: number;
-    limit?: number;
-    total?: number;
-    onPageChange?: (newPage: number) => void;
-    // Styling overrides (optional)
-    wrapperClassName?: string;
-    tableClassName?: string;
-    onRowClick?: (item: T, index: number) => void;
-}
+import type { DataTableProps } from '../../types/ui.types';
 
 export function DataTable<T>({
     columns,

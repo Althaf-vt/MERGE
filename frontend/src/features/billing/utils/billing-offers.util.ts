@@ -1,12 +1,4 @@
-import type { PlanOfferDto } from '../types/billing.types';
-
-export type OfferStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
-
-export interface OfferTemporalCheckable {
-    validFrom: string | Date;
-    validUntil: string | Date;
-    isActive: boolean;
-}
+import type { OfferStatus, OfferTemporalCheckable, PlanOfferDto } from '../types/billing.types';
 
 // Evaluates the temporal state of an offer relative to a given point in time.
 export const getOfferStatus = (

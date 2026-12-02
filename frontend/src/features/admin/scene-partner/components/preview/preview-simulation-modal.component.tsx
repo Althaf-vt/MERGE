@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { AdminPreviewSessionDto, ScenarioCategory } from '../../types/admin-scene-partner.types';
+import type {
+    AdminInlineCoachCardProps,
+    AdminPreviewSessionDto,
+    PreviewSimulationModalProps,
+} from '../../types/admin-scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../../constants/admin-scene-partner.constants';
 import {
     useStartPreviewSessionMutation,
@@ -9,24 +13,6 @@ import {
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './preview-simulation-modal.module.css';
-
-export interface PreviewSimulationModalProps {
-    isOpen: boolean;
-    scenarioId?: string;
-    draftScenario?: {
-        title?: string;
-        category?: ScenarioCategory;
-        promptContext?: string;
-    } | null;
-    onClose: () => void;
-}
-
-interface AdminInlineCoachCardProps {
-    variant: 'observation' | 'recommendation';
-    title: string;
-    icon: React.ReactNode;
-    content: string;
-}
 
 const AdminInlineCoachCard: React.FC<AdminInlineCoachCardProps> = ({
     variant,

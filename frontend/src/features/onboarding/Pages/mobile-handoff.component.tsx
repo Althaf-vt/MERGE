@@ -7,9 +7,7 @@ import { useCompleteMobileSessionMutation, useValidateMobileSessionQuery } from 
 import { LiveSelfieCapture } from '../components/live-selfie-capture.component';
 import { LivenessChallenge } from '../components/liveness-challenge.component';
 import styles from './mobile-handoff.module.css';
-
-// 1. Local progression tracking strictly for the mobile device's internal flow
-type MobileBiometricStep = 'SELFIE' | 'LIVENESS' | 'DONE';
+import type { MobileBiometricStep } from '../types';
 
 export const MobileHandoff = () => {
     // 2. Extract the temporary session token from the QR Code URL

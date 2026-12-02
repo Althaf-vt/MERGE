@@ -25,33 +25,7 @@ import {
     BIO_INTERESTS,
 } from '../constants/profile-form.constants';
 import styles from './edit-profile.module.css';
-
-interface EditProfileFormData {
-    displayName: string;
-    customLabel: string;
-    bio: string;
-    pronouns: string;
-    genderIdentity: string;
-    sexualOrientation: string;
-    intersex: string;
-    heightCm: number;
-    languages: string[];
-    religion: string;
-    education: string[];
-    occupation: string;
-    incomeRange: string[];
-    diet: string;
-    smokingHabit: string;
-    drinkingHabit: string;
-    disability: string;
-    relationshipGoal: string;
-    relationshipStatus: string;
-    maritalStatus: string;
-    openToAdoption: string;
-    immigrationReady: string;
-    selectedTraits: string[];
-    interests: string[];
-}
+import type { EditProfileFormData } from '../types/profile.types';
 
 export const EditProfilePage: React.FC = () => {
     const { user } = useAppSelector((state) => state.auth);

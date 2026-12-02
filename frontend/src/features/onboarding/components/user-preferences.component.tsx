@@ -10,10 +10,7 @@ import {
     RELATIONSHIP_GOAL_BUTTONS,
 } from '../constants/preference-options.constant';
 import styles from './user-preferences.module.css';
-
-interface UserPreferencesProps {
-    onSuccess: () => void;
-}
+import type { UserPreferencesProps } from '../types';
 
 export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) => {
     const navigate = useNavigate();

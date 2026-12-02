@@ -1,16 +1,7 @@
 import React, { useState, useId } from 'react';
-import type { ScenarioTrendPointDto, ScenarioTimeframe } from '../../types/admin-scene-partner.types';
+import type { AnalyticsChartProps } from '../../types/admin-scene-partner.types';
 import { SCENARIO_TIMEFRAME_OPTIONS } from '../../constants/admin-scene-partner.constants';
 import styles from './analytics-chart.module.css';
-
-export interface AnalyticsChartProps {
-    data: ScenarioTrendPointDto[];
-    title?: string;
-    timeframe?: ScenarioTimeframe;
-    onTimeframeChange?: (timeframe: ScenarioTimeframe) => void;
-    isLoading?: boolean;
-    className?: string;
-}
 
 export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
     data = [],

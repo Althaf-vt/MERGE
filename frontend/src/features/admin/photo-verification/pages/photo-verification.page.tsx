@@ -6,7 +6,8 @@ import { useGetPhotoTasksQuery } from '../api/photo-verification.api';
 import type { PhotoTaskStatus, ClaimStatus, PhotoVerificationTask } from '../types/photo-verification.types';
 import { PhotoReviewModal } from '../components/photo-review-modal.component';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import { AdminTable, type AdminTableColumn } from '../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
 import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import styles from './photo-verification.module.css';
@@ -80,8 +81,8 @@ export const PhotoVerificationPage: React.FC = () => {
                     {task.taskStatus !== 'PENDING'
                         ? 'VIEW'
                         : task.claimStatus === 'UNCLAIMED'
-                          ? 'CLAIM'
-                          : 'REVIEW'}
+                            ? 'CLAIM'
+                            : 'REVIEW'}
                 </button>
             ),
         },

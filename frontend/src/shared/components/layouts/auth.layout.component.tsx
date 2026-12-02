@@ -1,9 +1,6 @@
 import React from 'react';
 import styles from './auth.layout.module.css';
-
-interface AuthLayoutProps {
-  children: React.ReactNode;
-}
+import type { AuthLayoutProps } from '../../types/ui.types';
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
   return (

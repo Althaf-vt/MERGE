@@ -1,15 +1,7 @@
 import React from 'react';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
+import type { CheckoutSummaryCardProps } from '../../types/billing.types';
 import styles from './checkout-summary-card.module.css';
-
-export interface CheckoutSummaryCardProps {
-    itemName?: string;
-    itemDescription?: string;
-    amountFormatted?: string;
-    isProcessing?: boolean;
-    onContinueToPayment: () => void;
-    disabled?: boolean;
-}
 
 export const CheckoutSummaryCard: React.FC<CheckoutSummaryCardProps> = ({
     itemName,

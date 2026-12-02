@@ -6,12 +6,7 @@ import {
 } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './security-modals.module.css';
-
-interface EmailChangeModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSuccess: () => void; // Dispatches logout() on completion
-}
+import type { EmailChangeModalProps } from '../types/profile.types';
 
 export const EmailChangeModal: React.FC<EmailChangeModalProps> = ({ isOpen, onClose, onSuccess }) => {
     const [requestOtp] = useRequestSecurityOtpMutation();

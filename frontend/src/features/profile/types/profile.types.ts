@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { ApiResponse } from '../../../shared/types/api-response.types';
 
 export type InfectiousVisibility = 'MATCH_ONLY' | 'EVERYONE' | 'HIDDEN';
@@ -241,4 +242,93 @@ export interface BlockUserRequest {
 export interface GetBlockedUsersQueryParams {
     search?: string;
     sortBy?: 'RECENT' | 'OLDEST';
+}
+
+export interface EmailChangeModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    onSuccess: () => void;
+}
+
+export interface PasswordChangeModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    onSuccess: () => void;
+}
+
+export interface SecurityConfirmationModalProps {
+    isOpen: boolean;
+    title: string;
+    message: string | React.ReactNode;
+    confirmText: string;
+    isDestructive?: boolean;
+    isLoading: boolean;
+    error?: string;
+    onConfirm: () => void;
+    onClose: () => void;
+}
+
+export interface EditProfileFormData {
+    displayName: string;
+    customLabel: string;
+    bio: string;
+    pronouns: string;
+    genderIdentity: string;
+    sexualOrientation: string;
+    intersex: string;
+    heightCm: number;
+    languages: string[];
+    religion: string;
+    education: string[];
+    occupation: string;
+    incomeRange: string[];
+    diet: string;
+    smokingHabit: string;
+    drinkingHabit: string;
+    disability: string;
+    relationshipGoal: string;
+    relationshipStatus: string;
+    maritalStatus: string;
+    openToAdoption: string;
+    immigrationReady: string;
+    selectedTraits: string[];
+    interests: string[];
+}
+
+export interface MedicalFormData {
+    diabetes: string;
+    bloodPressure: string;
+    fertility: { status: string; details: string };
+    genetic: { status: string; details: string };
+    infectious: { hiv: string; hepatitis: string };
+    infectiousVisibility: string;
+    disability: { hasDisability: boolean; details: string };
+}
+
+export interface PrivacyFormData {
+    outnessLevel: number;
+    showAge: boolean;
+    showOccupation: boolean;
+    blurPhotos: boolean;
+    profileVisibility: ProfileVisibility;
+}
+
+export type HealthPreferenceKey =
+    | 'diabeteBpPreference'
+    | 'fertilityPreference'
+    | 'geneticPreference'
+    | 'infectiousPreference'
+    | 'disablilityPreferece';
+
+export interface PreferencesFormData {
+    preferredGender: string[];
+    preferredAgeMin: number;
+    preferredAgeMax: number;
+    relationshipGoals: string;
+    openToAdoptionState: string;
+    diabeteBpPreference: string;
+    fertilityPreference: string;
+    geneticPreference: string;
+    infectiousPreference: string;
+    disablilityPreferece: string;
 }

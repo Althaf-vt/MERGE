@@ -1,17 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import type { SubscriptionPlanDto } from '../../types/billing.types';
+import type { UpgradePlanModalProps } from '../../types/billing.types';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './upgrade-plan-modal.module.css';
-
-export interface UpgradePlanModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    plans?: SubscriptionPlanDto[];
-    isLoading?: boolean;
-    isProcessing?: boolean;
-    onUpgrade: (plan: SubscriptionPlanDto) => void;
-}
 
 export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     isOpen,

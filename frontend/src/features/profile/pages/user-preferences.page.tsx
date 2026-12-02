@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useGetProfileQuery, useSaveUserFullPreferencesMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
-import type { UpdateFullPreferencesRequest } from '../types/profile.types';
+import type {
+    HealthPreferenceKey,
+    PreferencesFormData,
+    UpdateFullPreferencesRequest,
+} from '../types/profile.types';
 import {
     GENDER_ORIENTATION_OPTIONS,
     RELATIONSHIP_INTENT_OPTIONS,
@@ -10,26 +14,6 @@ import {
     HEALTH_CATEGORIES,
 } from '../constants/preference-form.constants';
 import styles from './user-preferences.module.css';
-
-type HealthPreferenceKey =
-    | 'diabeteBpPreference'
-    | 'fertilityPreference'
-    | 'geneticPreference'
-    | 'infectiousPreference'
-    | 'disablilityPreferece';
-
-interface PreferencesFormData {
-    preferredGender: string[];
-    preferredAgeMin: number;
-    preferredAgeMax: number;
-    relationshipGoals: string;
-    openToAdoptionState: string; // 'true' | 'false' | 'maybe'
-    diabeteBpPreference: string;
-    fertilityPreference: string;
-    geneticPreference: string;
-    infectiousPreference: string;
-    disablilityPreferece: string;
-}
 
 export const UserPreferencesPage: React.FC = () => {
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();

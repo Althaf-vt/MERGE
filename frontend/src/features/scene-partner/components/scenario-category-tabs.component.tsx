@@ -1,12 +1,7 @@
 import React from 'react';
-import type { ScenarioCategory } from '../types/scene-partner.types';
+import type { ScenarioCategoryTabsProps } from '../types/scene-partner.types';
 import { SCENARIO_CATEGORY_TABS } from '../constants/scene-partner.constants';
 import styles from './scenario-category-tabs.module.css';
-
-export interface ScenarioCategoryTabsProps {
-    activeCategory: ScenarioCategory | 'ALL';
-    onSelectCategory: (category: ScenarioCategory | 'ALL') => void;
-}
 
 export const ScenarioCategoryTabs: React.FC<ScenarioCategoryTabsProps> = ({
     activeCategory,

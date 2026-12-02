@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
-import type { AdminScenarioDto } from '../../types/admin-scene-partner.types';
+import type { ScenarioStatusModalProps } from '../../types/admin-scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../../constants/admin-scene-partner.constants';
 import { useToggleScenarioStatusMutation } from '../../api/admin-scene-partner.api';
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './scenario-status-modal.module.css';
-
-export interface ScenarioStatusModalProps {
-    isOpen: boolean;
-    scenario: AdminScenarioDto | null;
-    onClose: () => void;
-    onSuccess?: (updatedScenario: AdminScenarioDto) => void;
-}
 
 export const ScenarioStatusModal: React.FC<ScenarioStatusModalProps> = ({
     isOpen,

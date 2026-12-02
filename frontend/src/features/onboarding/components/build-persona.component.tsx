@@ -13,10 +13,7 @@ import {
     SupportedCountry,
 } from '../constants/location-data.constant';
 import styles from './build-persona.module.css';
-
-interface BuildPersonaProps {
-    onSuccess: () => void;
-}
+import type { BuildPersonaProps } from '../types';
 
 export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
     const dispatch = useAppDispatch();

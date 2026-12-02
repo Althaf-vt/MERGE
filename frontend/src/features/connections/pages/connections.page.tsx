@@ -17,6 +17,12 @@ import { useGetUserCreditBalanceQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './connections.module.css';
+import type {
+    ActiveTabSectionProps,
+    PendingTabSectionProps,
+    ReviewLaterTabSectionProps,
+    ShortlistTabSectionProps,
+} from '../types/connections.types';
 
 // Shimmering Skeleton Loader Grid
 const SkeletonGrid: React.FC = () => (
@@ -105,9 +111,6 @@ export const ConnectionsPage: React.FC = () => {
 };
 
 // 1. Active Matches Tab Section
-interface ActiveTabSectionProps {
-    hook: ReturnType<typeof useActiveConnections>;
-}
 const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
     const [selectedRevoke, setSelectedRevoke] = useState<{ id: string; name: string } | null>(null);
 
@@ -170,9 +173,6 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
 };
 
 // 2. Pending Requests Tab Section
-interface PendingTabSectionProps {
-    hook: ReturnType<typeof usePendingConnections>;
-}
 const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
     const [activeActionId, setActiveActionId] = useState<string | null>(null);
 
@@ -273,12 +273,6 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
 };
 
 // 3. Shortlisted Profiles Tab Section
-interface ShortlistTabSectionProps {
-    hook: ReturnType<typeof usePrivateList>;
-    availableCredits?: number;
-    isCreditLoading?: boolean;
-    onBuyCredits?: () => void;
-}
 const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
     hook,
     availableCredits,
@@ -384,12 +378,6 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
 };
 
 // 4. Review Later Tab Section
-interface ReviewLaterTabSectionProps {
-    hook: ReturnType<typeof usePrivateList>;
-    availableCredits?: number;
-    isCreditLoading?: boolean;
-    onBuyCredits?: () => void;
-}
 const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
     hook,
     availableCredits,

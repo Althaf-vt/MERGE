@@ -8,8 +8,7 @@ import LogoIcon from '../../../../assets/logos/merge-logo-icon.svg';
 import '../../../../shared/admin/styles/admin-global.css';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
-
-type Theme = 'dark' | 'light';
+import type { AdminTheme as Theme } from '../types/admin-dashboard.types';
 
 export const AdminLayout: React.FC = () => {
     const dispatch = useAppDispatch();

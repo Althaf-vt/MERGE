@@ -7,33 +7,11 @@ import styles from './liveness-challenge.module.css';
 import { useRollingBuffer } from '../hooks/use-rolling-buffer.hook';
 import { calculateEAR, calculateSmileRatio, calculateYawRatio } from '../utils/liveness-heuristics.util';
 import type { Results } from '@mediapipe/face_mesh';
-
-interface MediaPipeFaceMeshOptions {
-    maxNumFaces: number;
-    refineLandmarks: boolean;
-    minDetectionConfidence: number;
-    minTrackingConfidence: number;
-}
-
-interface MediaPipeFaceMesh {
-    setOptions: (options: MediaPipeFaceMeshOptions) => void;
-    onResults: (callback: (results: Results) => void) => void;
-    send: (input: { image: HTMLVideoElement }) => Promise<void>;
-    close: () => void;
-}
-
-interface MediaPipeCamera {
-    start: () => Promise<void>;
-    stop: () => void;
-}
-
-interface MediaPipeWindow extends Window {
-    FaceMesh?: new (config: { locateFile: (file: string) => string }) => MediaPipeFaceMesh;
-    Camera?: new (
-        videoElement: HTMLVideoElement,
-        config: { onFrame: () => Promise<void>; width: number; height: number }
-    ) => MediaPipeCamera;
-}
+import type {
+    MediaPipeCamera,
+    MediaPipeFaceMesh,
+    MediaPipeWindow,
+} from '../types';
 
 const LIVENESS_PROMPTS = [
     { id: 'BLINK', label: 'Blink Eyes' },

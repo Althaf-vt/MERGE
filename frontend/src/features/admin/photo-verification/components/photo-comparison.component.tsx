@@ -1,11 +1,6 @@
 import React from 'react';
 import styles from './photo-comparison.module.css';
-
-interface PhotoComparisonProps {
-    kycSelfieUrl: string;
-    uploadedPhotoUrl: string;
-    faceMatchScore: number;
-}
+import type { PhotoComparisonProps } from '../types/photo-verification.types';
 
 export const PhotoComparison: React.FC<PhotoComparisonProps> = ({
     kycSelfieUrl,

@@ -34,3 +34,10 @@ export interface ActionReasonPayload {
     userId: string;
     reason: string;
 }
+
+export interface UserActionModalProps {
+    type: 'SUSPEND' | 'UNSUSPEND' | 'BAN' | 'UNBAN';
+    userId: string;
+    userEmail: string;
+    onClose: () => void;
+}

@@ -1,17 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import styles from './kyc-resubmission-modal.module.css';
-import type { KycResubmissionReason } from '../types/kyc-escalation.types';
+import type { KycResubmissionModalProps, KycResubmissionReason } from '../types/kyc-escalation.types';
 import { KYC_RESUBMISSION_OPTIONS } from '../constants/kyc-escalation.constants';
 import { useRequestResubmissionKycTaskMutation } from '../api/kyc-escalation.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
-
-interface KycResubmissionModalProps {
-    isOpen: boolean;
-    taskId: string;
-    onClose: () => void;
-    onSuccess?: () => void;
-}
 
 export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = ({
     isOpen,

@@ -1,13 +1,6 @@
 import React from 'react';
 import styles from './connections-pagination.module.css';
-
-export interface ConnectionsPaginationProps {
-    page: number;
-    totalPages: number;
-    onPageChange: (newPage: number) => void;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-}
+import type { ConnectionsPaginationProps } from '../types/connections.types';
 
 export const ConnectionsPagination: React.FC<ConnectionsPaginationProps> = ({
     page,

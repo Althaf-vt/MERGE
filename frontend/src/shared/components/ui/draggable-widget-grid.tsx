@@ -8,32 +8,23 @@ import {
     useRef,
     useState,
     type CSSProperties,
-    type KeyboardEvent as ReactKeyboardEvent,
     type PointerEvent as ReactPointerEvent,
     type ReactNode,
 } from 'react';
 import { MotionConfig, motion, useDragControls } from 'motion/react';
 import styles from './draggable-widget-grid.module.css';
-
-export type WidgetSize = 'sm' | 'wide' | 'tall' | 'lg';
-
-export interface WidgetItem {
-    id: string;
-    size: WidgetSize;
-    label?: string;
-}
-
-export interface DraggableWidgetGridProps {
-    items?: WidgetItem[];
-    onChange?: (items: WidgetItem[]) => void;
-    renderItem?: (item: WidgetItem, size: WidgetSize) => ReactNode;
-    editable?: boolean;
-    maxColumns?: number;
-    cellSize?: number;
-    gap?: number;
-    radius?: number;
-    className?: string;
-}
+import type {
+    Box,
+    Candidate,
+    DraggableWidgetGridProps,
+    Phase,
+    Placement,
+    Press,
+    Slot,
+    WidgetHandlers,
+    WidgetItem,
+    WidgetSize,
+} from '../../types/ui.types';
 
 const SPANS: { [K in WidgetSize]: { col: number; row: number } } = {
     sm: { col: 1, row: 1 },
@@ -64,9 +55,6 @@ function sizeOf(w: number, h: number): WidgetSize {
     if (h >= 2) return 'tall';
     return 'sm';
 }
-
-interface Placement { id: string; col: number; row: number; w: number; h: number; }
-interface Box { col: number; row: number; w: number; h: number; }
 
 const overlaps = (a: Box, b: Box) => a.col < b.col + b.w && b.col < a.col + a.w && a.row < b.row + b.h && b.row < a.row + a.h;
 const contains = (outer: Box, inner: Box) => inner.col >= outer.col && inner.row >= outer.row && inner.col + inner.w <= outer.col + outer.w && inner.row + inner.h <= outer.row + outer.h;
@@ -206,8 +194,6 @@ function moveTo(items: WidgetItem[], id: string, index: number) {
 
 const sameOrder = (a: WidgetItem[], b: WidgetItem[]) => a.length === b.length && a.every((item, i) => item.id === b[i].id);
 
-interface Slot { left: number; top: number; right: number; bottom: number; }
-interface Candidate { order: WidgetItem[]; slot: Slot; }
 const ENTER = 0.18;
 
 function choose(home: Slot, candidates: Candidate[], cx: number, cy: number): WidgetItem[] | null {
@@ -277,18 +263,6 @@ const LONG_PRESS_MS = 350;
 const PRESS_SLOP = 8;
 const SHADOW_REST = '0px 1px 2px 0px rgba(0,0,0,0.12), 0px 0px 0px 0px rgba(0,0,0,0)';
 const SHADOW_LIFTED = '0px 28px 60px -16px rgba(0,0,0,0.65), 0px 10px 24px -8px rgba(0,0,0,0.5)';
-
-interface Press { timer: number; pointerId: number; x: number; y: number; }
-type Phase = 'idle' | 'holding' | 'lifted';
-
-interface WidgetHandlers {
-    start: (id: string) => void;
-    drag: () => void;
-    end: (id: string) => void;
-    key: (e: ReactKeyboardEvent, id: string) => void;
-    swallow: () => boolean;
-    suppressClick: () => void;
-}
 
 const Widget = memo(function Widget({
     item, col, row, w, h, columns, rows, editable, held, raised, landed, handlers, hintId, position, count, renderItem,

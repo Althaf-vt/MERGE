@@ -30,3 +30,17 @@ export interface RejectPhotoTaskPayload {
     taskId: string;
     reason: string;
 }
+
+export interface PhotoComparisonProps {
+    kycSelfieUrl: string;
+    uploadedPhotoUrl: string;
+    faceMatchScore: number;
+}
+
+export interface PhotoReviewModalProps {
+    isOpen: boolean;
+    task: PhotoVerificationTask;
+    currentAdminId: string;
+    isSuperAdmin: boolean;
+    onClose: () => void;
+}

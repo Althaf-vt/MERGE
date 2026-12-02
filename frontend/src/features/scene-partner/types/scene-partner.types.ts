@@ -1,3 +1,5 @@
+import type React from 'react';
+
 export type SceneSessionStatus = 'INITIALIZING' | 'IN_PROGRESS' | 'PAUSED' | 'COMPLETED';
 
 export type SimulationType = 'MATCH_BASED' | 'GENERIC';
@@ -103,5 +105,128 @@ export interface GetScenariosQuery {
 export interface GetSceneHistoryQuery {
     limit?: number;
     skip?: number;
+}
+
+export interface ActiveSessionBannerProps {
+    session: SceneSessionDto;
+    onResume: () => void;
+    onEnd: () => void;
+    isEnding?: boolean;
+}
+
+export interface CoachNoteCardProps {
+    coachNote: CoachNoteDto;
+}
+
+export interface ScenarioCardProps {
+    scenario: ScenarioDto;
+    onStartPractice: (scenario: ScenarioDto) => void;
+    isStarting?: boolean;
+}
+
+export interface ScenarioCategoryTabsProps {
+    activeCategory: ScenarioCategory | 'ALL';
+    onSelectCategory: (category: ScenarioCategory | 'ALL') => void;
+}
+
+export interface SelectedPartnerState {
+    type: SimulationType;
+    targetUserId?: string;
+    name: string;
+}
+
+export interface ScenePartnerHomeProps {
+    scenarios: ScenarioDto[];
+    isLoadingScenarios?: boolean;
+    isStarting?: boolean;
+    onStartPractice: (payload: {
+        scenarioId?: string;
+        simulationType: SimulationType;
+        targetUserId?: string;
+        partnerName: string;
+        customPrompt?: string;
+        customTitle?: string;
+        isCoachingEnabled?: boolean;
+    }) => Promise<void>;
+    onViewHistory: () => void;
+    activeSession?: SceneSessionDto | null;
+    onResumeActive?: () => void;
+    onEndActive?: () => void;
+    isEndingActive?: boolean;
+    isScenariosError?: boolean;
+    scenariosErrorMessage?: string;
+    onRetryScenarios?: () => void;
+}
+
+export interface SessionHistoryListProps {
+    sessions: SceneSessionDto[];
+    total: number;
+    page: number;
+    totalPages: number;
+    onPageChange: (newPage: number) => void;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+    isLoading: boolean;
+    onViewSummary: (session: SceneSessionDto) => void;
+    onPracticeAgain?: (session: SceneSessionDto) => void;
+    onContinueSession?: (session: SceneSessionDto) => void;
+    onStartNewSession?: () => void;
+    onDeleteSession?: (sessionId: string) => Promise<void> | void;
+    deletingSessionId?: string | null;
+    isError?: boolean;
+    errorMessage?: string;
+    onRetry?: () => void;
+}
+
+export type SessionHistoryFilterTab = 'ALL' | 'COMPLETED' | 'IN_PROGRESS' | 'HIGH_SCORE' | 'RECENT';
+
+export type SessionHistorySortOrder = 'NEWEST' | 'OLDEST' | 'SCORE';
+
+export interface SessionSummaryModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    session: SceneSessionDto | null;
+    onPracticeAgain?: (session: SceneSessionDto) => void;
+    onTryNewScenario?: () => void;
+    onReturnToMatches?: () => void;
+}
+
+export interface SimulationChatProps {
+    session: SceneSessionDto;
+    onSendMessage: (content: string) => Promise<boolean | void> | void;
+    onPause: () => void;
+    onResume: () => void;
+    onEnd: () => void;
+    onRestart?: () => void;
+    onBack?: () => void;
+    onToggleCoaching?: (enabled: boolean) => Promise<void> | void;
+    isUpdatingCoaching?: boolean;
+    isSendingTurn?: boolean;
+    isPausing?: boolean;
+    isResuming?: boolean;
+    isEnding?: boolean;
+    formattedTime?: string;
+    partnerName?: string;
+    isTimerExpired?: boolean;
+}
+
+export interface InlineCoachCardProps {
+    variant: 'observation' | 'recommendation';
+    title: string;
+    icon: React.ReactNode;
+    content: string;
+}
+
+export interface EndingStageConfig {
+    stageLabel: string;
+    title: string;
+    subtitle: string;
+    progressPercent: number;
+    tip: string;
+    steps: {
+        label: string;
+        state: 'active' | 'completed' | 'waiting';
+    }[];
+    icon: React.ReactNode;
 }
 

@@ -1,13 +1,7 @@
 import React from 'react';
-import type { ScenarioDto } from '../types/scene-partner.types';
+import type { ScenarioCardProps } from '../types/scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../constants/scene-partner.constants';
 import styles from './scenario-card.module.css';
-
-export interface ScenarioCardProps {
-    scenario: ScenarioDto;
-    onStartPractice: (scenario: ScenarioDto) => void;
-    isStarting?: boolean;
-}
 
 export const ScenarioCard: React.FC<ScenarioCardProps> = ({
     scenario,

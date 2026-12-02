@@ -1,31 +1,19 @@
 import React from 'react';
-import type { AdminSessionListItemDto, SceneSessionStatus, SimulationType } from '../../types/admin-scene-partner.types';
+import type {
+    AdminSessionListItemDto,
+    SceneSessionStatus,
+    SessionListTableProps,
+    SimulationType,
+} from '../../types/admin-scene-partner.types';
 import {
     SCENE_SESSION_STATUS_LABELS,
     SESSION_STATUS_FILTER_OPTIONS,
     SIMULATION_TYPE_FILTER_OPTIONS,
 } from '../../constants/admin-scene-partner.constants';
-import { AdminTable, type AdminTableColumn } from '../../../../../shared/admin/components/admin-table.component';
+import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../../shared/admin/components/admin-pagination.component';
 import styles from './session-list-table.module.css';
-
-export interface SessionListTableProps {
-    sessions: AdminSessionListItemDto[];
-    total: number;
-    page: number;
-    limit: number;
-    isLoading: boolean;
-    isFetching: boolean;
-    search: string;
-    statusFilter: SceneSessionStatus | '';
-    simulationTypeFilter: SimulationType | '';
-    onSearchChange: (search: string) => void;
-    onStatusChange: (status: SceneSessionStatus | '') => void;
-    onSimulationTypeChange: (type: SimulationType | '') => void;
-    onResetFilters: () => void;
-    onPageChange: (newPage: number) => void;
-    onSelectSession: (sessionId: string) => void;
-}
 
 export const SessionListTable: React.FC<SessionListTableProps> = ({
     sessions,
@@ -97,9 +85,8 @@ export const SessionListTable: React.FC<SessionListTableProps> = ({
             header: 'SIMULATION TYPE',
             render: (item) => (
                 <span
-                    className={`${styles.typeBadge} ${
-                        item.simulationType === 'MATCH_BASED' ? styles.typeMatch : styles.typeGeneric
-                    }`}
+                    className={`${styles.typeBadge} ${item.simulationType === 'MATCH_BASED' ? styles.typeMatch : styles.typeGeneric
+                        }`}
                 >
                     {item.simulationType === 'MATCH_BASED' ? 'Match Based' : 'Generic'}
                 </span>
@@ -109,9 +96,8 @@ export const SessionListTable: React.FC<SessionListTableProps> = ({
             header: 'COACHING',
             render: (item) => (
                 <span
-                    className={`${styles.coachingBadge} ${
-                        item.isCoachingEnabled ? styles.coachingEnabled : styles.coachingDisabled
-                    }`}
+                    className={`${styles.coachingBadge} ${item.isCoachingEnabled ? styles.coachingEnabled : styles.coachingDisabled
+                        }`}
                 >
                     {item.isCoachingEnabled ? 'Enabled' : 'Disabled'}
                 </span>

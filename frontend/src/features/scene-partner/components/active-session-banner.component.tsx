@@ -1,13 +1,6 @@
 import React from 'react';
-import type { SceneSessionDto } from '../types/scene-partner.types';
+import type { ActiveSessionBannerProps } from '../types/scene-partner.types';
 import styles from './active-session-banner.module.css';
-
-export interface ActiveSessionBannerProps {
-    session: SceneSessionDto;
-    onResume: () => void;
-    onEnd: () => void;
-    isEnding?: boolean;
-}
 
 export const ActiveSessionBanner: React.FC<ActiveSessionBannerProps> = ({
     session,

@@ -1,17 +1,9 @@
 import React from 'react';
-import type { BillingTransactionDto } from '../../types/billing.types';
+import type { BillingTransactionDto, CreditHistoryTableProps } from '../../types/billing.types';
 import { TRANSACTION_STATUS_CONFIG } from '../../constants/billing.constants';
-import { DataTable, type DataTableColumn } from '../../../../shared/components/tables';
+import { DataTable } from '../../../../shared/components/tables';
+import type { DataTableColumn } from '../../../../shared/types/ui.types';
 import styles from './credit-history-table.module.css';
-
-export interface CreditHistoryTableProps {
-    transactions?: BillingTransactionDto[];
-    total?: number;
-    page: number;
-    limit: number;
-    isLoading?: boolean;
-    onPageChange: (newPage: number) => void;
-}
 
 export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
     transactions = [],

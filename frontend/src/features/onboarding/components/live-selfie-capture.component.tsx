@@ -3,10 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSubmitLiveSelfieMutation } from '../api/kyc.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './live-selfie-capture.module.css';
-
-interface LiveSelfieCaptureProps {
-    onSuccess: () => void; // Callback to trigger when upload succeeds
-}
+import type { LiveSelfieCaptureProps } from '../types';
 
 export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess }) => {
     const videoRef = useRef<HTMLVideoElement>(null);

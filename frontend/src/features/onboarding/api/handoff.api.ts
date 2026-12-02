@@ -1,17 +1,7 @@
 import { rootApi } from '../../../shared/api/base-api';
 import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../shared/types/api-response.types';
-
-export interface HandoffSessionData {
-    sessionId: string;
-    qrCodeUrl: string;
-    expiresAt: string;
-}
-
-export interface ValidateMobileSessionData {
-    accessToken: string;
-    status: string;
-}
+import type { HandoffSessionData, ValidateMobileSessionData } from '../types';
 
 export const handoffApi = rootApi.injectEndpoints({
     endpoints: (builder) => ({

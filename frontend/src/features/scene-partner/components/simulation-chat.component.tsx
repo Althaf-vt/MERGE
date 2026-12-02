@@ -1,32 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { SceneSessionDto } from '../types/scene-partner.types';
+import type {
+    EndingStageConfig,
+    InlineCoachCardProps,
+    SimulationChatProps,
+} from '../types/scene-partner.types';
 import styles from './simulation-chat.module.css';
-
-export interface SimulationChatProps {
-    session: SceneSessionDto;
-    onSendMessage: (content: string) => Promise<boolean | void> | void;
-    onPause: () => void;
-    onResume: () => void;
-    onEnd: () => void;
-    onRestart?: () => void;
-    onBack?: () => void;
-    onToggleCoaching?: (enabled: boolean) => Promise<void> | void;
-    isUpdatingCoaching?: boolean;
-    isSendingTurn?: boolean;
-    isPausing?: boolean;
-    isResuming?: boolean;
-    isEnding?: boolean;
-    formattedTime?: string;
-    partnerName?: string;
-    isTimerExpired?: boolean;
-}
-
-interface InlineCoachCardProps {
-    variant: 'observation' | 'recommendation';
-    title: string;
-    icon: React.ReactNode;
-    content: string;
-}
 
 const InlineCoachCard: React.FC<InlineCoachCardProps> = ({
     variant,
@@ -73,19 +51,6 @@ const InlineCoachCard: React.FC<InlineCoachCardProps> = ({
         </div>
     );
 };
-
-interface EndingStageConfig {
-    stageLabel: string;
-    title: string;
-    subtitle: string;
-    progressPercent: number;
-    tip: string;
-    steps: {
-        label: string;
-        state: 'active' | 'completed' | 'waiting';
-    }[];
-    icon: React.ReactNode;
-}
 
 const ENDING_STAGES: EndingStageConfig[] = [
     {
