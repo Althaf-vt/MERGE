@@ -3,16 +3,13 @@ import { useUpdateAdminMutation } from '../api/admin-management.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 import styles from './admin-modal.module.css';
-import { ADMIN_PERMISSIONS, ADMIN_ROLES, type AdminPermission, type AdminRole } from '../types/admin-management.types';
-
-interface UpdateAdminModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    adminId: string;
-    currentRole: AdminRole;
-    currentPermissions: AdminPermission[];
-    adminName: string;
-}
+import {
+    ADMIN_PERMISSIONS,
+    ADMIN_ROLES,
+    type AdminPermission,
+    type AdminRole,
+    type UpdateAdminModalProps,
+} from '../types/admin-management.types';
 
 export const UpdateAdminModal: React.FC<UpdateAdminModalProps> = ({
     isOpen,
