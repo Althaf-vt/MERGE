@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import { BILLING_ID_PREFIXES, generateBillingId, SUBSCRIPTION_RENEWAL_MESSAGES } from '../../domain/constants/billing.constants';
 import { BillingTransaction } from '../../domain/entities/billing-transaction.entity';
 import { UserSubscription } from '../../domain/entities/user-subscription.entity';
@@ -141,12 +142,12 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
                 userId: subscription.userId,
                 action: AutoRenewalAction.RENEWED,
             };
-        } catch (error) {
+        } catch (error: unknown) {
             return {
                 subscriptionId: subscription.id,
                 userId: subscription.userId,
                 action: AutoRenewalAction.FAILED,
-                reason: error instanceof Error ? error.message : SUBSCRIPTION_RENEWAL_MESSAGES.UNKNOWN_ERROR,
+                reason: getErrorMessage(error, SUBSCRIPTION_RENEWAL_MESSAGES.UNKNOWN_ERROR),
             };
         }
     }
