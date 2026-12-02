@@ -16,10 +16,7 @@ import {
 } from '../constants/lifestyle-options.constant';
 import styles from './lifestyle-background.module.css';
 import { useNavigate } from 'react-router-dom';
-
-interface LifestyleBackgroundProps {
-    onSuccess: () => void;
-}
+import type { LifestyleBackgroundProps } from '../types';
 
 export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSuccess }) => {
     const navigate = useNavigate();
