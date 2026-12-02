@@ -1,13 +1,7 @@
 import React from 'react';
-import type { BillingTransactionDto } from '../../types/billing.types';
+import type { MiniCreditHistoryProps } from '../../types/billing.types';
 import { TRANSACTION_TYPE_CONFIG } from '../../constants/billing.constants';
 import styles from './mini-credit-history.module.css';
-
-export interface MiniCreditHistoryProps {
-    transactions?: BillingTransactionDto[];
-    isLoading?: boolean;
-    onViewAll?: () => void;
-}
 
 export const MiniCreditHistory: React.FC<MiniCreditHistoryProps> = ({
     transactions = [],
