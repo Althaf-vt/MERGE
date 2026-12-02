@@ -1,3 +1,7 @@
+import type React from 'react';
+import type { MetricTrend } from '../../../../shared/admin/types/admin-ui.types';
+import type { AdminBillingTab, BadgeVariant } from '../constants/admin-billing.constants';
+
 export type SubscriptionStatus =
     | 'INACTIVE'
     | 'TRIALING'
@@ -173,5 +177,142 @@ export interface AdminBillingHistoryQuery {
     toDate?: string;
     page?: number;
     limit?: number;
+}
+
+export interface OffersSummary {
+    activeCount: number;
+    scheduledCount: number;
+    expiredCount: number;
+    disabledCount: number;
+    totalCount: number;
+}
+
+export interface CreditPackFormModalProps {
+    isOpen: boolean;
+    pack?: AdminCreditPackDto | null;
+    existingPacks?: AdminCreditPackDto[];
+    onClose: () => void;
+    onSuccess?: (savedPack: AdminCreditPackDto) => void;
+}
+
+export interface CreditPackOffersModalProps {
+    isOpen: boolean;
+    pack: AdminCreditPackDto | null;
+    onClose: () => void;
+}
+
+export interface CreditPackTableProps {
+    creditPacks: AdminCreditPackDto[];
+    isLoading?: boolean;
+    isFetching?: boolean;
+    onEditPack: (pack: AdminCreditPackDto) => void;
+    onManageOffers: (pack: AdminCreditPackDto) => void;
+    onToggleListed: (pack: AdminCreditPackDto) => void;
+    onToggleActive: (pack: AdminCreditPackDto) => void;
+    onViewPack?: (pack: AdminCreditPackDto) => void;
+    togglingPackId?: string | null;
+}
+
+export interface BillingOverviewTabProps {
+    plans: SubscriptionPlanDto[];
+    creditPacks: CreditPackDto[];
+    transactions: AdminBillingTransactionDto[];
+    totalTransactions: number;
+    isLoading?: boolean;
+    onNavigateTab: (tab: AdminBillingTab) => void;
+    onOpenCreatePlan: () => void;
+    onOpenCreateCreditPack: () => void;
+    onSelectTransaction?: (transaction: AdminBillingTransactionDto) => void;
+}
+
+export interface PlanFormModalProps {
+    isOpen: boolean;
+    plan?: AdminSubscriptionPlanDto | null;
+    existingPlans?: AdminSubscriptionPlanDto[];
+    onClose: () => void;
+    onSuccess?: (savedPlan: AdminSubscriptionPlanDto) => void;
+}
+
+export interface PlanListTableProps {
+    plans: AdminSubscriptionPlanDto[];
+    isLoading?: boolean;
+    isFetching?: boolean;
+    onEditPlan: (plan: AdminSubscriptionPlanDto) => void;
+    onManageOffers: (plan: AdminSubscriptionPlanDto) => void;
+    onToggleStatus: (plan: AdminSubscriptionPlanDto) => void;
+    onViewPlan?: (plan: AdminSubscriptionPlanDto) => void;
+    togglingPlanId?: string | null;
+}
+
+export interface PlanOffersModalProps {
+    isOpen: boolean;
+    plan: AdminSubscriptionPlanDto | null;
+    onClose: () => void;
+}
+
+export interface BillingBadgeProps {
+    children: React.ReactNode;
+    variant?: BadgeVariant;
+    dot?: boolean;
+    className?: string;
+}
+
+export interface MetricCardProps {
+    title: string;
+    value: string | number;
+    subtitle?: string;
+    trend?: MetricTrend;
+    icon?: React.ReactNode;
+    isLoading?: boolean;
+    className?: string;
+    onClick?: () => void;
+}
+
+export interface PromotionalOffersModalItem {
+    id: string;
+    name: string;
+    code: string;
+    offers?: AdminPlanOfferDto[];
+}
+
+export interface PromotionalOffersModalProps {
+    isOpen: boolean;
+    item: PromotionalOffersModalItem | null;
+    itemTypeLabel: 'Plan' | 'Credit Package';
+    onClose: () => void;
+    onUpdateOffers: (id: string, offers: PlanOfferInputPayload[]) => Promise<AdminPlanOfferDto[] | void>;
+    isUpdating?: boolean;
+}
+
+export interface TransactionDetailDrawerProps {
+    isOpen: boolean;
+    transaction: AdminBillingTransactionDto | null;
+    onClose: () => void;
+}
+
+export interface TransactionFiltersProps {
+    userId: string;
+    type: BillingTransactionType | '';
+    status: TransactionStatus | '';
+    fromDate: string;
+    toDate: string;
+    onUserIdChange: (val: string) => void;
+    onTypeChange: (val: BillingTransactionType | '') => void;
+    onStatusChange: (val: TransactionStatus | '') => void;
+    onFromDateChange: (val: string) => void;
+    onToDateChange: (val: string) => void;
+    onResetFilters: () => void;
+    hasActiveFilters: boolean;
+}
+
+export interface TransactionListTableProps {
+    transactions: AdminBillingTransactionDto[];
+    total: number;
+    page: number;
+    limit: number;
+    isLoading?: boolean;
+    isFetching?: boolean;
+    onPageChange: (newPage: number) => void;
+    onSelectTransaction: (transaction: AdminBillingTransactionDto) => void;
 }
 
