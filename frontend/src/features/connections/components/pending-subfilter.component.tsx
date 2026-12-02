@@ -1,17 +1,7 @@
 import React from 'react';
 import type { PendingDirectionFilter } from '../../../shared/types/connections.types';
+import type { PendingSubfilterProps } from '../types/connections.types';
 import styles from './pending-subfilter.module.css';
-
-export interface PendingSubfilterProps {
-    currentFilter: PendingDirectionFilter;
-    onFilterChange: (filter: PendingDirectionFilter) => void;
-    counts?: {
-        all?: number;
-        received?: number;
-        sent?: number;
-    };
-    disabled?: boolean;
-}
 
 export const PendingSubfilter: React.FC<PendingSubfilterProps> = ({
     currentFilter,
