@@ -3,11 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { useAppSelector } from '../../../../app/hooks';
 import { useGetAdminsQuery } from '../api/admin-management.api';
-import { ADMIN_ROLES, type AdminRole, type AdminStatus, type AdminDetails } from '../types/admin-management.types';
+import {
+    ADMIN_ROLES,
+    type AdminActionType,
+    type AdminDetails,
+    type AdminRole,
+    type AdminStatus,
+    type InviteActionType,
+} from '../types/admin-management.types';
 import { InviteAdminModal } from '../components/invite-admin-modal.component';
 import { UpdateAdminModal } from '../components/update-admin-modal.component';
-import { AdminStatusModal, type AdminActionType } from '../components/admin-status-modal.component';
-import { AdminInviteActionModal, type InviteActionType } from '../components/admin-invite-action-modal.component';
+import { AdminStatusModal } from '../components/admin-status-modal.component';
+import { AdminInviteActionModal } from '../components/admin-invite-action-modal.component';
 import { AdminForceLogoutModal } from '../components/admin-force-logout-modal.component';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
