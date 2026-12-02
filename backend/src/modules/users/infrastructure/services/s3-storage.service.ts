@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { IStorageService } from "../../application/interfaces/storage-service.interface";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
+import { getErrorMessage } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
 export const S3_CLIENT = 'S3_CLIENT';
@@ -73,8 +74,7 @@ export class S3StorageService implements IStorageService {
       // Generate teh secure URL valid for exactly 30 minutes
       return await getSignedUrl(this._s3Client, command, { expiresIn: expiresInSeconds });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error('Failed to generate presigned URL', message);
+      console.error('Failed to generate presigned URL', getErrorMessage(error));
       return fullUrl; // Fallback
     }
   }

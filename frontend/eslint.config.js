@@ -18,5 +18,14 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CatchClause[param][param.typeAnnotation=undefined]',
+          message: 'Explicitly annotate catch parameters as `: unknown` (e.g. `catch (err: unknown)`).',
+        },
+      ],
+    },
   },
 ])

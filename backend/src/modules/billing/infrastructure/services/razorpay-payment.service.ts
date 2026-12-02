@@ -3,6 +3,7 @@ import * as crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { CreatePaymentOrderParams, IPaymentGateway, PaymentOrderResult, VerifyPaymentSignatureParams } from '../../application/interfaces/payment-gateway.interface';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
@@ -43,7 +44,7 @@ export class RazorpayPaymentService implements IPaymentGateway {
                 keyId: EnvConfig.razorpay.keyId,
             };
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : BILLING_ERROR_MESSAGES.PAYMENT_ORDER_CREATION_FAILED;
+            const message = getErrorMessage(error, BILLING_ERROR_MESSAGES.PAYMENT_ORDER_CREATION_FAILED);
             throw new DomainException(
                 ErrorCode.INTERNAL_SERVER_ERROR,
                 `${BILLING_ERROR_MESSAGES.PAYMENT_ORDER_CREATION_FAILED}: ${message}`,

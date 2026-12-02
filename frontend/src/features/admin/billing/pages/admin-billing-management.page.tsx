@@ -148,7 +148,7 @@ export const AdminBillingManagementPage: React.FC = () => {
                 id: plan.id,
                 payload: { isActive: !plan.isActive },
             }).unwrap();
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Failed to toggle plan status:', err);
         }
     };
@@ -175,7 +175,7 @@ export const AdminBillingManagementPage: React.FC = () => {
                 id: pack.id,
                 payload: { isActive: !pack.isActive },
             }).unwrap();
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Failed to toggle credit pack status:', err);
         }
     };
@@ -186,7 +186,7 @@ export const AdminBillingManagementPage: React.FC = () => {
                 id: pack.id,
                 payload: { isListed: !pack.isListed },
             }).unwrap();
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Failed to toggle credit pack listed state:', err);
         }
     };

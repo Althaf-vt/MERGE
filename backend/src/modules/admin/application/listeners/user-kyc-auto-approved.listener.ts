@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import { IUserKycAutoApprovedEventPayload, KYC_ESCALATION_EVENTS } from "../../../../shared/domain/events/kyc-escalation-events.contract";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 import { ISyncAutoApprovedKycTaskUseCase, SYNC_AUTO_APPROVED_KYC_TASK_USE_CASE } from "../interfaces/sync-auto-approved-kyc-task.use-case.interface";
 
 @Injectable()
@@ -27,9 +28,10 @@ export class UserKycAutoApprovedListener {
                 event.legalName
             );
         } catch (error: unknown) {
+            const { message, stack } = normalizeError(error);
             this._logger.error(
-                `Failed to sync auto-approved KYC task for user ${event.targetUserId}`,
-                error instanceof Error ? error.stack : String(error)
+                `Failed to sync auto-approved KYC task for user ${event.targetUserId}: ${message}`,
+                stack
             );
         }
     }

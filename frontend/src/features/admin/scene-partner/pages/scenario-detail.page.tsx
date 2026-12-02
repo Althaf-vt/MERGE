@@ -79,7 +79,7 @@ export const ScenarioDetailPage: React.FC = () => {
             await navigator.clipboard.writeText(scenario.promptContext);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Failed to copy prompt context:', err);
         }
     };

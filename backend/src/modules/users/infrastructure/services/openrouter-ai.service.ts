@@ -3,6 +3,7 @@ import { BioGenerationContext, IAiService } from "../../domain/interfaces/ai-ser
 import OpenAI from "openai";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { AI_MESSAGE_ROLE, OPENROUTER_HEADERS } from "../../../../shared/infrastructure/constants/ai-protocol.constant";
 import { BioPrompts } from "../../domain/prompts/bio.prompts";
@@ -61,8 +62,8 @@ export class OpenRouterAiService implements IAiService {
                 throw error;
             }
 
-            const errorMessage = error instanceof Error ? error.message : 'Unknown AI service failure';
-            this._logger.error(`OpenRouter Service Error Details: ${errorMessage}`, error instanceof Error ? error.stack : undefined);
+            const { message, stack } = normalizeError(error, 'Unknown AI service failure');
+            this._logger.error(`OpenRouter Service Error Details: ${message}`, stack);
 
             throw new DomainException(
                 ErrorCode.INTERNAL_SERVER_ERROR,

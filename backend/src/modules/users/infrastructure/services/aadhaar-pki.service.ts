@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
 import { IPkiResult, IPkiVerificationService } from "../../domain/interfaces/kyc-service.interface";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
+import { getErrorMessage, normalizeError } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
 import AdmZip from "adm-zip";
@@ -33,8 +34,7 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
             this._trustedRootCertPem = this._trustedRootCert.toString();
             this._logger.log('UIDAI root certificate loaded and validated successfully.');
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : String(error);
-            this._logger.error(`Failed to parse UIDAI root certificate: ${message}`);
+            this._logger.error(`Failed to parse UIDAI root certificate: ${getErrorMessage(error)}`);
         }
     }
 
@@ -253,9 +253,8 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
         } catch (error: unknown) {
             if (error instanceof DomainException) throw error;
 
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.error(`Aadhaar XML processing failure: ${errorMessage}`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.error(`Aadhaar XML processing failure: ${message}`, stack);
             throw new DomainException(ErrorCode.KYC_DOCUMENT_INVALID, USER_ERROR_MESSAGES.FAILED_TO_PROCESS_EKYC);
         }
     }

@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import { IUserKycEscalatedEventPayload, KYC_ESCALATION_EVENTS } from "../../../../shared/domain/events/kyc-escalation-events.contract";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 import { CREATE_KYC_ESCALATION_TASK_USE_CASE, ICreateKycEscalationTaskUseCase } from "../interfaces/create-kyc-task.use-case.interface";
 
 @Injectable()
@@ -27,9 +28,10 @@ export class UserKycEscalatedListener {
                 event.legalName
             );
         } catch (error: unknown) {
+            const { message, stack } = normalizeError(error);
             this._logger.error(
-                `Failed to create KYC escalation task for user ${event.targetUserId}`,
-                error instanceof Error ? error.stack : String(error)
+                `Failed to create KYC escalation task for user ${event.targetUserId}: ${message}`,
+                stack
             );
         }
     }

@@ -29,6 +29,13 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CatchClause[param][param.typeAnnotation=undefined]',
+          message: 'Explicitly annotate catch parameters as `: unknown` (e.g. `catch (error: unknown)`).',
+        },
+      ],
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },

@@ -70,7 +70,7 @@ export const useSceneSession = (sessionId?: string) => {
             const result = await endSession({ sessionId }).unwrap();
             toast.success('Session ended.');
             return result;
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to end session.');
             toast.error(errorMsg);
             console.error('Failed to end session:', err);
@@ -90,7 +90,7 @@ export const useSceneSession = (sessionId?: string) => {
                 content: contentToSend,
             }).unwrap();
             return true;
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to send message. Please try again.');
             const isDurationLimit =
                 errorMsg.toLowerCase().includes('duration') ||
@@ -117,7 +117,7 @@ export const useSceneSession = (sessionId?: string) => {
         try {
             await pauseSession({ sessionId }).unwrap();
             toast.success('Simulation paused.');
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to pause session.');
             toast.error(errorMsg);
             console.error('Failed to pause session:', err);
@@ -129,7 +129,7 @@ export const useSceneSession = (sessionId?: string) => {
         try {
             await resumeSession({ sessionId }).unwrap();
             toast.success('Simulation resumed.');
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to resume session.');
             toast.error(errorMsg);
             console.error('Failed to resume session:', err);
@@ -141,7 +141,7 @@ export const useSceneSession = (sessionId?: string) => {
         try {
             await updateCoachingMode({ sessionId, isCoachingEnabled: enabled }).unwrap();
             toast.success(`Coaching mode ${enabled ? 'enabled' : 'disabled'}.`);
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to update coaching mode.');
             toast.error(errorMsg);
             console.error('Failed to toggle coaching mode:', err);

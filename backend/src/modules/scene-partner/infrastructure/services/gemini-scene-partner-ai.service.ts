@@ -3,6 +3,7 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from "@google/ge
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
+import { getErrorMessage, normalizeError } from "../../../../shared/domain/utils/error.util";
 import { SCENE_PARTNER_ERROR_MESSAGES } from "../../domain/constants/scene-partner.constants";
 import { GenerateTurnResult, IScenePartnerAiService, SceneSessionSummaryData, SceneSimulationContext } from "../../domain/interfaces/scene-partner-ai.interface";
 import { SceneTurnSnapshot } from "../../domain/interfaces/scene-session.types";
@@ -41,7 +42,7 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
     public async generateInitialGreeting(context: SceneSimulationContext): Promise<string> {
         try {
             return await this._generatePersonaGreeting(context);
-        } catch (error) {
+        } catch (error: unknown) {
             this._handleAiError(error);
         }
     }
@@ -62,7 +63,7 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
                 personaReply,
                 coachNote,
             };
-        } catch (error) {
+        } catch (error: unknown) {
             this._handleAiError(error);
         }
     }
@@ -95,9 +96,9 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
 
                 return this._parseJson<SceneSessionSummaryData>(responseText, fallback);
             });
-        } catch (error) {
+        } catch (error: unknown) {
             this._logger.warn(
-                `Session summary generation hit transient error: ${error instanceof Error ? error.message : String(error)}. Utilizing structured fallback summary.`
+                `Session summary generation hit transient error: ${getErrorMessage(error)}. Utilizing structured fallback summary.`
             );
             return fallback;
         }
@@ -191,9 +192,9 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
                     nextTip: parsed.nextTip?.trim() || 'Continue exploring shared topics naturally.',
                 };
             });
-        } catch (error) {
+        } catch (error: unknown) {
             this._logger.warn(
-                `Coach feedback generation temporarily unavailable: ${error instanceof Error ? error.message : String(error)}`
+                `Coach feedback generation temporarily unavailable: ${getErrorMessage(error)}`
             );
             return null; // Gracefully degrade - omit coach note on transient error
         }
@@ -208,9 +209,9 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
             try {
                 return await operation();
-            } catch (error) {
+            } catch (error: unknown) {
                 lastError = error;
-                const message = error instanceof Error ? error.message : String(error);
+                const message = getErrorMessage(error);
                 const isTransient =
                     message.includes('503') ||
                     message.includes('high demand') ||
@@ -238,15 +239,15 @@ export class GeminiScenePartnerAiService implements IScenePartnerAiService {
                 .trim();
             const parsed = JSON.parse(cleaned) as T;
             return parsed;
-        } catch (error) {
-            this._logger.warn(`Failed to parse AI JSON response: ${error instanceof Error ? error.message : String(error)}`);
+        } catch (error: unknown) {
+            this._logger.warn(`Failed to parse AI JSON response: ${getErrorMessage(error)}`);
             return fallback;
         }
     }
 
     private _handleAiError(error: unknown): never {
-        const message = error instanceof Error ? error.message : String(error);
-        this._logger.error(`Gemini AI service error: ${message}`, error instanceof Error ? error.stack : undefined);
+        const { message, stack } = normalizeError(error);
+        this._logger.error(`Gemini AI service error: ${message}`, stack);
 
         if (message.includes('SAFETY') || message.includes('blocked')) {
             throw new DomainException(ErrorCode.VALIDATION_FAILED, SCENE_PARTNER_ERROR_MESSAGES.AI_SAFETY_BLOCKED);

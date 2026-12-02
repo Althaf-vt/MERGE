@@ -36,8 +36,8 @@ export const AdminLayout: React.FC = () => {
     const handleLogout = async () => {
         try {
             await logoutApi().unwrap();
-        } catch (error: unknown) {
-            console.error('Logout API failed, forcing local logout', error instanceof Error ? error.message : String(error));
+        } catch (err: unknown) {
+            console.error('Logout API failed, forcing local logout', err instanceof Error ? err.message : String(err));
         } finally {
             dispatch(adminLogout());
             navigate('/admin/login', { replace: true });

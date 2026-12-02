@@ -152,7 +152,7 @@ export const ScenePartnerManagementPage: React.FC = () => {
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
             }
-        } catch (err) {
+        } catch (err: unknown) {
             console.error('Scenario export error:', err);
         }
     };

@@ -81,8 +81,8 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                         // Stop the camera tracks immediately on success
                         stream?.getTracks().forEach((t) => t.stop());
                         onSuccess();
-                    } catch (uploadError: unknown) {
-                        setError(getErrorMessage(uploadError, 'Biometric validation failed. please try again.'));
+                    } catch (err: unknown) {
+                        setError(getErrorMessage(err, 'Biometric validation failed. please try again.'));
                         setIsCapturing(false);
                     }
                 },

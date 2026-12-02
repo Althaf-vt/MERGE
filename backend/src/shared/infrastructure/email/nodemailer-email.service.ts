@@ -3,6 +3,7 @@ import * as nodemailer from 'nodemailer';
 import { IEmailService } from "../../domain/interfaces/email-service.interface";
 import { ErrorCode } from "../../domain/enums/error-code.enum";
 import { DomainException } from "../../domain/exceptions/domain.exception";
+import { normalizeError } from "../../domain/utils/error.util";
 import { EnvConfig } from "../config/env.config";
 import { EmailRenderOutput, EmailTemplates } from "./templates/email.templates";
 
@@ -37,8 +38,8 @@ export class NodeMailerEmailService implements IEmailService {
             });
             this._logger.log(`Email dispatched successfully to ${to} [${output.subject}]`);
         } catch (error: unknown) {
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.error(`Failed to dispatch email to ${to} [${output.subject}]`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.error(`Failed to dispatch email to ${to} [${output.subject}]: ${message}`, stack);
             if (errorMessageOnFailure) {
                 throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, errorMessageOnFailure);
             }

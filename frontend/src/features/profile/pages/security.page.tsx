@@ -105,10 +105,10 @@ export const SecurityPage: React.FC = () => {
                     setConfirmModal({ isOpen: false, type: 'REVOKE_ALL' });
                     break;
             }
-        } catch (error: unknown) {
+        } catch (err: unknown) {
             setConfirmModal((prev) => ({ 
                 ...prev, 
-                error: getErrorMessage(error, 'Action failed. Please try again.') 
+                error: getErrorMessage(err, 'Action failed. Please try again.') 
             }));
         }
     };

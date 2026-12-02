@@ -102,7 +102,7 @@ export const useBillingPayment = () => {
                                 isSubscription: params.itemType === 'PLAN',
                             });
                             setIsSuccessModalOpen(true);
-                        } catch (verifyErr) {
+                        } catch (verifyErr: unknown) {
                             const errorMsg = getErrorMessage(
                                 verifyErr,
                                 'Payment verification failed. Please contact support.',
@@ -146,7 +146,7 @@ export const useBillingPayment = () => {
                 }
 
                 return true;
-            } catch (err) {
+            } catch (err: unknown) {
                 const errorMsg = getErrorMessage(err, 'Unable to initiate checkout. Please try again.');
                 setPaymentError(errorMsg);
                 setIsFailedModalOpen(true);

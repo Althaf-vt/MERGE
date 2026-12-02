@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { createDefaultCreditPacks, createDefaultSubscriptionPlans } from '../../domain/constants/default-billing-data.constants';
 import { CreditPack } from '../../domain/entities/credit-pack.entity';
 import { SubscriptionPlan } from '../../domain/entities/subscription-plan.entity';
@@ -19,9 +20,8 @@ export class BillingSeederService implements OnApplicationBootstrap {
             await this._seedSubscriptionPlans();
             await this._seedCreditPacks();
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.error(`Failed to execute Billing seeder on application bootstrap: ${errorMessage}`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.error(`Failed to execute Billing seeder on application bootstrap: ${message}`, stack);
         }
     }
 

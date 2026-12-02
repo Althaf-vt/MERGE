@@ -124,8 +124,8 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
         try {
             await hook.revokeMatch(selectedRevoke.id);
             setSelectedRevoke(null);
-        } catch (error: unknown) {
-            console.error('Failed to revoke match:', getErrorMessage(error, 'Failed to revoke match.'));
+        } catch (err: unknown) {
+            console.error('Failed to revoke match:', getErrorMessage(err, 'Failed to revoke match.'));
         }
     };
 

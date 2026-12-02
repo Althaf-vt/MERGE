@@ -3,6 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import { IGoogleAuthService } from "../../domain/interfaces/google-auth-service.interface";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
+import { getErrorMessage } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
 
@@ -29,8 +30,7 @@ export class GoogleAuthService implements IGoogleAuthService {
 
             return { email: payload.email };
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            this._logger.error(`Google token verification failed: ${errorMessage}`);
+            this._logger.error(`Google token verification failed: ${getErrorMessage(error)}`);
             throw new DomainException(ErrorCode.INVALID_CREDENTIALS, USER_ERROR_MESSAGES.GOOGLE_TOKEN_VERIFICATION_FAILED);
         }
     }
