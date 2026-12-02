@@ -1,18 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
+import type { PriorityIntroModalProps } from '../types/connections.types';
 import styles from './priority-intro-modal.module.css';
-
-export interface PriorityIntroModalProps {
-    isOpen: boolean;
-    recipientName: string;
-    recipientPhotoUrl?: string | null;
-    isSubmitting?: boolean;
-    onClose: () => void;
-    onConfirm: (message: string) => void;
-    availableCredits?: number;
-    isCreditLoading?: boolean;
-    onBuyCredits?: () => void;
-}
 
 export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
     isOpen,
