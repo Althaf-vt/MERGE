@@ -1,16 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import type { SceneSessionDto } from '../types/scene-partner.types';
+import type { SessionSummaryModalProps } from '../types/scene-partner.types';
 import { toast } from '../../../shared/utils/toast.util';
 import styles from './session-summary-modal.module.css';
-
-export interface SessionSummaryModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    session: SceneSessionDto | null;
-    onPracticeAgain?: (session: SceneSessionDto) => void;
-    onTryNewScenario?: () => void;
-    onReturnToMatches?: () => void;
-}
 
 export const SessionSummaryModal: React.FC<SessionSummaryModalProps> = ({
     isOpen,
