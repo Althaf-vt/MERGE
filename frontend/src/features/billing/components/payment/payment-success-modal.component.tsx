@@ -1,17 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
+import type { PaymentSuccessModalProps } from '../../types/billing.types';
 import styles from './payment-success-modal.module.css';
-
-export interface PaymentSuccessModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    itemName: string;
-    amountFormatted?: string;
-    referenceId?: string;
-    isSubscription?: boolean;
-    onPrimaryAction?: () => void;
-    onSecondaryAction?: () => void;
-}
 
 export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     isOpen,
