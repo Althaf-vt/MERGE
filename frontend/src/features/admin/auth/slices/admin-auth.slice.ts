@@ -1,22 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-
-export interface AdminUser {
-    id: string;
-    email: string;
-    fullName: string;
-    role: string;
-    status: string;
-    permissions: string[];
-    profilePhotoUrl?: string;
-    lastLoginAt?: string;
-}
-
-interface AdminAuthState {
-    accessToken: string | null;
-    admin: AdminUser | null;
-    isAuthenticated: boolean;
-    isInitializing: boolean;
-}
+import type { AdminAuthState, AdminUser } from "../types";
 
 const initialState: AdminAuthState = {
     accessToken: null,

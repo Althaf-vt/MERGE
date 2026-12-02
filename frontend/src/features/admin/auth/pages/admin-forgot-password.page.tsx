@@ -8,12 +8,11 @@ import {
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminAuthLayout } from '../components/admin-auth.layout';
 import styles from './admin-forgot-password.module.css';
-
-type Step = 'EMAIL' | 'OTP' | 'PASSWORD';
+import type { AdminForgotPasswordStep } from '../types';
 
 export const AdminForgotPasswordPage = () => {
     const navigate = useNavigate();
-    const [step, setStep] = useState<Step>('EMAIL');
+    const [step, setStep] = useState<AdminForgotPasswordStep>('EMAIL');
     const [error, setError] = useState<string | null>(null);
 
     // Form State

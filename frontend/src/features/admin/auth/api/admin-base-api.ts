@@ -1,7 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { Mutex } from 'async-mutex';
-import { adminLogout, setAdminCredentials, type AdminUser } from '../slices/admin-auth.slice';
+import { adminLogout, setAdminCredentials } from '../slices/admin-auth.slice';
+import type { AdminUser } from '../types';
 import type { RootState } from '../../../../app/store';
 import { API_ENDPOINTS } from '../../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../../shared/types/api-response.types';
