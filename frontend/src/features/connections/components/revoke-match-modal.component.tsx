@@ -1,13 +1,6 @@
 import React, { useEffect } from 'react';
 import styles from './revoke-match-modal.module.css';
-
-export interface RevokeMatchModalProps {
-    isOpen: boolean;
-    partnerName: string;
-    isRevoking: boolean;
-    onConfirm: () => void;
-    onClose: () => void;
-}
+import type { RevokeMatchModalProps } from '../types/connections.types';
 
 export const RevokeMatchModal: React.FC<RevokeMatchModalProps> = ({
     isOpen,
