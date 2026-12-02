@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type {
     AdminSubscriptionPlanDto,
     BillingPeriod,
+    PlanFormModalProps,
     SubscriptionEntitlement,
 } from '../../types/admin-billing.types';
 import {
@@ -18,14 +19,6 @@ import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import { BillingNormalizationUtil } from '../../utils/admin-billing-code-generator.util';
 import { AdminBillingValidationUtil } from '../../utils/admin-billing-validation.util';
 import styles from './plan-form-modal.module.css';
-
-export interface PlanFormModalProps {
-    isOpen: boolean;
-    plan?: AdminSubscriptionPlanDto | null;
-    existingPlans?: AdminSubscriptionPlanDto[];
-    onClose: () => void;
-    onSuccess?: (savedPlan: AdminSubscriptionPlanDto) => void;
-}
 
 export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     isOpen,
