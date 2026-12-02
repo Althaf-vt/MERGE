@@ -1,22 +1,6 @@
 import React from 'react';
 import styles from './metric-card.module.css';
-
-export interface MetricTrend {
-    value: string | number;
-    direction?: 'up' | 'down' | 'neutral';
-    isPositive?: boolean;
-}
-
-export interface MetricCardProps {
-    title: string;
-    value: string | number;
-    subtitle?: string;
-    trend?: MetricTrend;
-    icon?: React.ReactNode;
-    isLoading?: boolean;
-    className?: string;
-    onClick?: () => void;
-}
+import type { MetricCardProps } from '../../types/admin-scene-partner.types';
 
 export const MetricCard: React.FC<MetricCardProps> = ({
     title,
