@@ -1,5 +1,5 @@
 import React from 'react';
-import type { CreditPackDto, CreditStoreCatalogProps } from '../../types/billing.types';
+import type { CreditStoreCatalogProps } from '../../types/billing.types';
 import { CreditPackCard } from '../hub/credit-pack-card.component';
 import styles from './credit-store-catalog.module.css';
 
