@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styles from './cancel-subscription-modal.module.css';
-
-export interface CancelSubscriptionModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onConfirm: (reason?: string) => Promise<void> | void;
-    isSubmitting?: boolean;
-    currentPeriodEnd?: string | null;
-}
+import type { CancelSubscriptionModalProps } from '../../types/billing.types';
 
 const CANCELLATION_REASONS = [
     'Found a meaningful connection on MERGE',
