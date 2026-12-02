@@ -1,7 +1,7 @@
 import { rootApi } from '../../../shared/api/base-api';
 import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../shared/types/api-response.types';
-import type { AuthUser } from '../../auth/slices/auth.slice';
+import type { AuthUser } from '../../auth/types';
 import type { LivenessResponse } from '../types';
 
 export interface ExtractedKycData {
