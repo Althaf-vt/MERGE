@@ -50,8 +50,8 @@ export const DeviceSelection = () => {
                 setSessionData({ id: res.data.sessionId, url: res.data.qrCodeUrl });
                 setMode('QR_WAITING');
             }
-        } catch (error: unknown) {
-            console.error('Failed to generate handoff session', getErrorMessage(error, 'Failed to generate handoff session'));
+        } catch (err: unknown) {
+            console.error('Failed to generate handoff session', getErrorMessage(err, 'Failed to generate handoff session'));
         }
     };
 
