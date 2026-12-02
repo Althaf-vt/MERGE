@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { PrivateListType } from '../../../shared/types/connections.types';
 import type { PrivateListCardProps } from '../types/connections.types';
 import styles from './private-list-card.module.css';
 
