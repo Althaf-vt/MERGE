@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ScenarioCardProps, ScenarioDto } from '../types/scene-partner.types';
+import type { ScenarioCardProps } from '../types/scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../constants/scene-partner.constants';
 import styles from './scenario-card.module.css';
 
