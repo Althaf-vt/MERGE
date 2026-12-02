@@ -1,38 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
-import type { ScenarioDto, SimulationType, SceneSessionDto } from '../types/scene-partner.types';
+import type {
+    ScenePartnerHomeProps,
+    SelectedPartnerState,
+    SimulationType,
+} from '../types/scene-partner.types';
 import { ActiveSessionBanner } from './active-session-banner.component';
 import styles from './scene-partner-home.module.css';
-
-export interface SelectedPartnerState {
-    type: SimulationType;
-    targetUserId?: string;
-    name: string;
-}
-
-export interface ScenePartnerHomeProps {
-    scenarios: ScenarioDto[];
-    isLoadingScenarios?: boolean;
-    isStarting?: boolean;
-    onStartPractice: (payload: {
-        scenarioId?: string;
-        simulationType: SimulationType;
-        targetUserId?: string;
-        partnerName: string;
-        customPrompt?: string;
-        customTitle?: string;
-        isCoachingEnabled?: boolean;
-    }) => Promise<void>;
-    onViewHistory: () => void;
-    activeSession?: SceneSessionDto | null;
-    onResumeActive?: () => void;
-    onEndActive?: () => void;
-    isEndingActive?: boolean;
-    isScenariosError?: boolean;
-    scenariosErrorMessage?: string;
-    onRetryScenarios?: () => void;
-}
 
 export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
     scenarios,
