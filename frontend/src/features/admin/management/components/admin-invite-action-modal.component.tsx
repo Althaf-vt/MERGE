@@ -3,16 +3,7 @@ import { useReinviteAdminMutation, useCancelAdminInviteMutation } from '../api/a
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 import styles from './admin-modal.module.css';
-
-export type InviteActionType = 'REINVITE' | 'CANCEL';
-
-interface AdminInviteActionModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    adminId: string;
-    adminName: string;
-    actionType: InviteActionType;
-}
+import type { AdminInviteActionModalProps } from '../types/admin-management.types';
 
 export const AdminInviteActionModal: React.FC<AdminInviteActionModalProps> = ({
     isOpen,
