@@ -1,10 +1,6 @@
 import React from 'react';
-import type {
-    SubscriptionPlanDto,
-    CreditPackDto,
-    AdminBillingTransactionDto,
-} from '../../types/admin-billing.types';
-import { type AdminBillingTab, ADMIN_BILLING_TABS } from '../../constants/admin-billing.constants';
+import type { BillingOverviewTabProps } from '../../types/admin-billing.types';
+import { ADMIN_BILLING_TABS } from '../../constants/admin-billing.constants';
 import { getOffersSummary } from '../../utils/admin-billing-offers.util';
 import { MetricCard } from '../shared/metric-card.component';
 import {
@@ -15,18 +11,6 @@ import {
     TransactionTypeBadge,
 } from '../shared/billing-badge.component';
 import styles from './billing-overview-tab.module.css';
-
-export interface BillingOverviewTabProps {
-    plans: SubscriptionPlanDto[];
-    creditPacks: CreditPackDto[];
-    transactions: AdminBillingTransactionDto[];
-    totalTransactions: number;
-    isLoading?: boolean;
-    onNavigateTab: (tab: AdminBillingTab) => void;
-    onOpenCreatePlan: () => void;
-    onOpenCreateCreditPack: () => void;
-    onSelectTransaction?: (transaction: AdminBillingTransactionDto) => void;
-}
 
 export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
     plans,
