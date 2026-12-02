@@ -4,7 +4,6 @@ import {
     PAYMENT_ENVIRONMENT_CONFIG,
     TRANSACTION_STATUS_CONFIG,
     TRANSACTION_TYPE_CONFIG,
-    type BadgeVariant,
 } from '../../constants/admin-billing.constants';
 import type {
     BillingBadgeProps,
