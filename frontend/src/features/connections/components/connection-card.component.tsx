@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
-import type { ConnectionResponseDto } from '../../../shared/types/connections.types';
+import type { ConnectionCardProps } from '../types/connections.types';
 import styles from './connection-card.module.css';
-
-export interface ConnectionCardProps {
-    connection: ConnectionResponseDto;
-    onMessage: (partnerId: string, partnerName: string) => void;
-    onRevoke: (connectionId: string, partnerName: string) => void;
-    onViewProfile?: (partnerId: string) => void;
-    disabled?: boolean;
-}
 
 export const ConnectionCard: React.FC<ConnectionCardProps> = ({
     connection,
