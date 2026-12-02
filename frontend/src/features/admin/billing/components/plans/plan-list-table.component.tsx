@@ -1,20 +1,9 @@
 import React from 'react';
-import type { AdminSubscriptionPlanDto } from '../../types/admin-billing.types';
+import type { AdminSubscriptionPlanDto, PlanListTableProps } from '../../types/admin-billing.types';
 import { AdminTable } from '../../../../../shared/admin/components/admin-table.component';
 import type { AdminTableColumn } from '../../../../../shared/admin/types/admin-ui.types';
 import { getOffersSummary } from '../../utils/admin-billing-offers.util';
 import styles from './plan-list-table.module.css';
-
-export interface PlanListTableProps {
-    plans: AdminSubscriptionPlanDto[];
-    isLoading?: boolean;
-    isFetching?: boolean;
-    onEditPlan: (plan: AdminSubscriptionPlanDto) => void;
-    onManageOffers: (plan: AdminSubscriptionPlanDto) => void;
-    onToggleStatus: (plan: AdminSubscriptionPlanDto) => void;
-    onViewPlan?: (plan: AdminSubscriptionPlanDto) => void;
-    togglingPlanId?: string | null;
-}
 
 export const PlanListTable: React.FC<PlanListTableProps> = ({
     plans,
