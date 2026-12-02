@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { toast, type ToastMessage } from '../../../shared/utils/toast.util';
+import { toast } from '../../../shared/utils/toast.util';
+import type { ToastMessage } from '../../../shared/types/toast.types';
 import styles from './scene-partner-toast.module.css';
 
 export const ScenePartnerToastContainer: React.FC = () => {
@@ -21,15 +22,14 @@ export const ScenePartnerToastContainer: React.FC = () => {
             {toasts.map((item) => (
                 <div
                     key={item.id}
-                    className={`${styles.toastCard} ${
-                        item.type === 'error'
-                            ? styles.toastError
-                            : item.type === 'success'
+                    className={`${styles.toastCard} ${item.type === 'error'
+                        ? styles.toastError
+                        : item.type === 'success'
                             ? styles.toastSuccess
                             : item.type === 'warning'
-                            ? styles.toastWarning
-                            : styles.toastInfo
-                    }`}
+                                ? styles.toastWarning
+                                : styles.toastInfo
+                        }`}
                     role={item.type === 'error' ? 'alert' : 'status'}
                 >
                     <div className={styles.contentWrapper}>
