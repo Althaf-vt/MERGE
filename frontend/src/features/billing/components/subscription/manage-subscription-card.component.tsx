@@ -1,20 +1,7 @@
 import React from 'react';
-import type { UserSubscriptionDto } from '../../types/billing.types';
+import type { ManageSubscriptionCardProps } from '../../types/billing.types';
 import { ENTITLEMENT_DETAILS, SUBSCRIPTION_STATUS_CONFIG } from '../../constants/billing.constants';
 import styles from './manage-subscription-card.module.css';
-
-export interface ManageSubscriptionCardProps {
-    subscription?: UserSubscriptionDto | null;
-    planName?: string;
-    planPriceFormatted?: string;
-    billingPeriodLabel?: string;
-    isLoading?: boolean;
-    isUpdatingAutoRenew?: boolean;
-    onToggleAutoRenew: (autoRenew: boolean) => void;
-    onViewBillingHistory: () => void;
-    onCancelSubscription: () => void;
-    onUpgrade?: () => void;
-}
 
 export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     subscription,
