@@ -66,3 +66,16 @@ export interface PriorityIntroModalProps {
     isCreditLoading?: boolean;
     onBuyCredits?: () => void;
 }
+
+export type SwipeDirection = 'left' | 'right';
+
+export type ExitDirection = 'left' | 'right' | 'up';
+
+export interface SwipeableDiscoveryCardProps {
+    profile: DiscoveryRecommendationDto;
+    isDragDisabled?: boolean;
+    exitDirection?: ExitDirection;
+    onSwipeLeft: () => Promise<void> | void;
+    onSwipeRight: () => Promise<void> | void;
+    children?: React.ReactNode;
+}
