@@ -1,17 +1,6 @@
 import React from 'react';
 import styles from './security-modals.module.css';
-
-interface SecurityConfirmationModalProps {
-    isOpen: boolean;
-    title: string;
-    message: string | React.ReactNode;
-    confirmText: string;
-    isDestructive?: boolean;
-    isLoading: boolean;
-    error?: string;
-    onConfirm: () => void;
-    onClose: () => void;
-}
+import type { SecurityConfirmationModalProps } from '../types/profile.types';
 
 export const SecurityConfirmationModal: React.FC<SecurityConfirmationModalProps> = ({
     isOpen, title, message, confirmText, isDestructive = false, isLoading, error, onConfirm, onClose
