@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 import { IScenarioRepository, SCENARIO_REPOSITORY } from "../../domain/interfaces/scenario-repository.interface";
 import { PREDEFINED_SCENARIOS } from "../../domain/constants/predefined-scenarios.constant";
 
@@ -24,9 +25,8 @@ export class ScenarioSeederService implements OnApplicationBootstrap {
 
             this._logger.log(`Successfully seeded ${PREDEFINED_SCENARIOS.length} initial predefined scenarios into database.`);
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.error(`Failed to seed scenarios on application bootstrap: ${errorMessage}`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.error(`Failed to seed scenarios on application bootstrap: ${message}`, stack);
         }
     }
 }
