@@ -2,6 +2,7 @@ import { CallHandler, ExecutionContext, Inject, Injectable, Logger, NestIntercep
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { IRecordAdminAuditLogUseCase, RECORD_ADMIN_AUDIT_LOG_USE_CASE } from '../../application/interfaces/admin-audit.use-cases.interface';
@@ -73,10 +74,11 @@ export class AdminAuditInterceptor implements NestInterceptor {
                             ipAddress,
                             userAgent,
                         });
-                    } catch (error) {
+                    } catch (error: unknown) {
+                        const { message, stack } = normalizeError(error);
                         this._logger.error(
-                            `Failed to record admin audit log: ${error instanceof Error ? error.message : error}`,
-                            error instanceof Error ? error.stack : undefined,
+                            `Failed to record admin audit log: ${message}`,
+                            stack,
                         );
                     }
                 },
