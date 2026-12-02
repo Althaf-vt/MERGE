@@ -1,5 +1,6 @@
 import { KycEscalationTask } from "../../../domain/entities/kyc-escalation-task.entity";
 import { KycTaskStatus } from "../../../domain/enums/kyc-task-status.enum";
+import { KycReviewDecision } from "../../../domain/enums/kyc-review-decision.enum";
 import { ClaimStatus } from "../../../domain/enums/claim-status.enum";
 import { KycResubmissionReason } from "../../../domain/enums/kyc-resubmission-reason.enum";
 import { ClaimDetailsVO } from "../../../domain/value-objects/claim-details.vo";
@@ -24,6 +25,7 @@ export class KycTaskPersistenceMapper {
             faceMatchScore: raw.faceMatchScore,
             legalName: raw.legalName ?? null,
             taskStatus: raw.taskStatus as KycTaskStatus,
+            reviewDecision: (raw.reviewDecision as KycReviewDecision) ?? null,
             claimDetails: claimVO,
             rejectionReason: raw.rejectionReason ?? undefined,
             resubmissionReasons: (raw.resubmissionReasons as KycResubmissionReason[]) ?? undefined,
@@ -50,6 +52,7 @@ export class KycTaskPersistenceMapper {
             faceMatchScore: json.faceMatchScore,
             legalName: json.legalName ?? null,
             taskStatus: json.taskStatus,
+            reviewDecision: json.reviewDecision ?? undefined,
             claimDetails: json.claimDetails,
             rejectionReason: json.rejectionReason ?? null,
             resubmissionReasons: json.resubmissionReasons ?? [],

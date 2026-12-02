@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styles from './kyc-review-modal.module.css';
 import type { KycEscalationTask } from '../types/kyc-escalation.types';
-import { KYC_CLAIM_STATUS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
+import { getKycDecisionDisplay, KYC_CLAIM_STATUS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
 import { KycComparison } from './kyc-comparison.component';
 import { KycResubmissionModal } from './kyc-resubmission-modal.component';
 import { useApproveKycTaskMutation, useClaimKycTaskMutation, useRejectKycTaskMutation, useReleaseKycTaskMutation, useTakeoverKycTaskMutation } from '../api/kyc-escalation.api';
@@ -40,6 +40,7 @@ export const KycReviewModal: React.FC<KycReviewModalProps> = ({
     const isClaimedByOther = task.claimStatus === KYC_CLAIM_STATUS.CLAIMED && task.claimedBy !== currentAdminId;
     const canResolve = isOwner || (isSuperAdmin && task.claimStatus === KYC_CLAIM_STATUS.CLAIMED);
     const isResolved = task.taskStatus !== KYC_TASK_STATUS.PENDING;
+    const decisionDisplay = getKycDecisionDisplay(task);
 
     const handleAction = async (actionFn: () => Promise<unknown>, successCallback?: () => void) => {
         setErrorMsg('');
@@ -96,7 +97,7 @@ export const KycReviewModal: React.FC<KycReviewModalProps> = ({
                         {isResolved && (
                             <div className={`${styles.resolvedBanner} ${styles[`status_${task.taskStatus.toLowerCase()}`] || ''}`}>
                                 <div className={styles.resolvedStatus}>
-                                    RESOLVED STATUS: <strong>{task.taskStatus}</strong>
+                                    RESOLVED STATUS: <strong>{decisionDisplay.label}</strong>
                                     {task.resolvedAt && (
                                         <span className={styles.resolvedAt}>
                                             AT {new Date(task.resolvedAt).toLocaleString()}

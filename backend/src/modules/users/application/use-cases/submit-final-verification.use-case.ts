@@ -4,7 +4,8 @@ import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
 import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
 import { ISubmitFinalVerificationUseCase, SubmitFinalVerificationResult } from "../interfaces/submit-final-verification.use-case.interface";
 import { IUserRepository, USER_REPOSITORY } from "../../domain/interfaces/user-repository.interface";
-import { VerificationStatus } from "../../domain/enums/user.enums";
+import { ReviewDecision, VerificationStatus } from "../../domain/enums/user.enums";
+import { UserKyc } from "../../domain/entities/kyc-verification.entity";
 
 @Injectable()
 export class SubmitFinalVerificationUseCase implements ISubmitFinalVerificationUseCase {
@@ -21,34 +22,39 @@ export class SubmitFinalVerificationUseCase implements ISubmitFinalVerificationU
 
         const kyc = user.kycVerification;
 
-        // Trigger the phase 7 domain gate (must match required prompts: BLINK, TURN_LEFT, TURN_RIGHT, SMILE)
         kyc.submitVerification();
 
-        // If the system auto-approves based on thresholds, update the aggregate
         if (kyc.verificationStatus === VerificationStatus.APPROVED) {
             user.completeKyc();
+            if (kyc.reviewDecision === ReviewDecision.AUTO_APPROVED) {
+                user.recordKycAutoApproved(this.buildKycSubmissionPayload(kyc));
+            }
         } else if (kyc.verificationStatus === VerificationStatus.UNDER_REVIEW) {
-            const livenessResults = kyc.livenessResults ?? [];
-            const passedLiveness = livenessResults.filter((r) => r.status === 'PASSED');
-            const averageLiveness = passedLiveness.length > 0
-                ? passedLiveness.reduce((acc, curr) => acc + curr.score, 0) / passedLiveness.length
-                : 0;
-
-            user.escalateKycForManualReview({
-                documentType: kyc.documentType || 'UNKNOWN',
-                issuingCountry: kyc.issuingCountry || 'UNKNOWN',
-                kycSelfieUrl: kyc.liveSelfieS3 || '',
-                uploadedDocumentUrl: kyc.liveSelfieS3 || '',
-                livenessScore: Math.round(averageLiveness * 100) / 100,
-                faceMatchScore: Math.round((kyc.selfieConfidence ?? 0) * 100) / 100,
-                legalName: kyc.legalName,
-            });
+            user.escalateKycForManualReview(this.buildKycSubmissionPayload(kyc));
         }
 
         await this._userRepository.update(user);
 
         return {
             status: kyc.verificationStatus!
+        };
+    }
+
+    private buildKycSubmissionPayload(kyc: UserKyc) {
+        const livenessResults = kyc.livenessResults ?? [];
+        const passedLiveness = livenessResults.filter((r) => r.status === 'PASSED');
+        const averageLiveness = passedLiveness.length > 0
+            ? passedLiveness.reduce((acc, curr) => acc + curr.score, 0) / passedLiveness.length
+            : 0;
+
+        return {
+            documentType: kyc.documentType || 'UNKNOWN',
+            issuingCountry: kyc.issuingCountry || 'UNKNOWN',
+            kycSelfieUrl: kyc.liveSelfieS3 || '',
+            uploadedDocumentUrl: kyc.liveSelfieS3 || '',
+            livenessScore: Math.round(averageLiveness * 100) / 100,
+            faceMatchScore: Math.round((kyc.selfieConfidence ?? 0) * 100) / 100,
+            legalName: kyc.legalName,
         };
     }
 }

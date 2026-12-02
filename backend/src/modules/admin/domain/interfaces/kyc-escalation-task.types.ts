@@ -1,6 +1,7 @@
 import { ClaimDetailsVO } from "../value-objects/claim-details.vo";
 import { ClaimDetailsSnapshot } from "./claim-details.types";
 import { KycResubmissionReason } from "../enums/kyc-resubmission-reason.enum";
+import { KycReviewDecision } from "../enums/kyc-review-decision.enum";
 import { KycTaskStatus } from "../enums/kyc-task-status.enum";
 
 export interface KycEscalationTaskProps {
@@ -14,8 +15,9 @@ export interface KycEscalationTaskProps {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus?: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimDetails?: ClaimDetailsVO;
-    rejectionReason?: string;
+    rejectionReason?: string | null;
     resubmissionReasons?: KycResubmissionReason[];
     resubmissionMessage?: string | null;
     resolvedAt?: Date | null;
@@ -34,8 +36,9 @@ export interface KycEscalationTaskSnapshot {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimDetails: ClaimDetailsSnapshot;
-    rejectionReason?: string;
+    rejectionReason?: string | null;
     resubmissionReasons?: KycResubmissionReason[];
     resubmissionMessage?: string | null;
     resolvedAt?: Date | null;
@@ -54,4 +57,14 @@ export interface RequestKycResubmissionPayload {
     isSuperAdmin: boolean;
     reasons: KycResubmissionReason[];
     message?: string;
+}
+
+export interface KycTaskSubmissionSnapshot {
+    documentType: string;
+    issuingCountry: string;
+    kycSelfieUrl: string;
+    uploadedDocumentUrl: string;
+    livenessScore: number;
+    faceMatchScore: number;
+    legalName?: string | null;
 }

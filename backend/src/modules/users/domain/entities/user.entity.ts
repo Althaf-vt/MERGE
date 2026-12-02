@@ -18,6 +18,7 @@ import { UserBlockedDomainEvent } from "../events/user-blocked.domain-event";
 import { UserUnblockedDomainEvent } from "../events/user-unblocked.domain-event";
 import { UserPhotoFlaggedDomainEvent } from "../events/user-photo-flagged.domain-event";
 import { UserKycEscalatedDomainEvent } from "../events/user-kyc-escalated.domain-event";
+import { UserKycAutoApprovedDomainEvent } from "../events/user-kyc-auto-approved.domain-event";
 import { UserAggregateProps, UserSnapshot } from "../interfaces/user.types";
 import { USER_ERROR_MESSAGES } from "../constants/user-error-messages.constant";
 import { USER_POLICY } from "../constants/user.constants";
@@ -257,6 +258,29 @@ export class UserAggregate extends AggregateRoot {
     }): void {
         if (!this.id) return;
         this.addDomainEvent(new UserKycEscalatedDomainEvent(
+            this.id,
+            payload.documentType,
+            payload.issuingCountry,
+            payload.kycSelfieUrl,
+            payload.uploadedDocumentUrl,
+            payload.livenessScore,
+            payload.faceMatchScore,
+            payload.legalName
+        ));
+        this.markUpdatedAt();
+    }
+
+    recordKycAutoApproved(payload: {
+        documentType: string;
+        issuingCountry: string;
+        kycSelfieUrl: string;
+        uploadedDocumentUrl: string;
+        livenessScore: number;
+        faceMatchScore: number;
+        legalName?: string;
+    }): void {
+        if (!this.id) return;
+        this.addDomainEvent(new UserKycAutoApprovedDomainEvent(
             this.id,
             payload.documentType,
             payload.issuingCountry,

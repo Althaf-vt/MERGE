@@ -2,6 +2,7 @@ import { ArrayNotEmpty, IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsStr
 import { Type } from "class-transformer";
 import { ClaimStatus } from "../../domain/enums/claim-status.enum";
 import { KycResubmissionReason } from "../../domain/enums/kyc-resubmission-reason.enum";
+import { KycReviewDecision } from "../../domain/enums/kyc-review-decision.enum";
 import { KycTaskStatus } from "../../domain/enums/kyc-task-status.enum";
 
 export class GetKycTasksQueryDto {
@@ -59,6 +60,7 @@ export interface KycEscalationTaskResponseDto {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimStatus: ClaimStatus;
     claimedBy: string | null;
     rejectionReason?: string;

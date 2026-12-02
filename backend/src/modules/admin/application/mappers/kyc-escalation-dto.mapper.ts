@@ -21,6 +21,7 @@ export class KycEscalationDtoMapper {
             faceMatchScore: entity.faceMatchScore,
             legalName: entity.legalName ?? null,
             taskStatus: entity.taskStatus,
+            reviewDecision: entity.reviewDecision ?? null,
             claimStatus: entity.claimDetails.status,
             claimedBy: entity.claimDetails.claimedBy,
             rejectionReason: entity.rejectionReason,

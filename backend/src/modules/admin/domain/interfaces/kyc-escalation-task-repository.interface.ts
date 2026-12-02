@@ -24,4 +24,5 @@ export interface IKycEscalationTaskRepository extends IBaseRepository<KycEscalat
     findAllPaginated(filters: GetKycTasksFilters): Promise<PaginatedKycTaskResult>;
     existsForUser(targetUserId: string): Promise<boolean>;
     existsActiveForUser(targetUserId: string): Promise<boolean>;
+    findLatestResubmissionOrPendingByUser(targetUserId: string): Promise<KycEscalationTask | null>;
 }

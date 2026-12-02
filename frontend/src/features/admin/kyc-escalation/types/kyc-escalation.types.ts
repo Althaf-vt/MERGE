@@ -1,6 +1,14 @@
 export type KycTaskStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'RESUBMISSION_REQUESTED';
 export type ClaimStatus = 'UNCLAIMED' | 'CLAIMED' | 'RESOLVED';
 
+export type KycReviewDecision =
+    | 'AUTO_APPROVED'
+    | 'AUTO_REJECTED'
+    | 'MANUAL_REVIEW'
+    | 'MANUAL_APPROVED'
+    | 'MANUAL_REJECTED'
+    | 'RESUBMISSION_REQUESTED';
+
 export type KycResubmissionReason = 
     | 'RETAKE_SELFIE'
     | 'UPLOAD_CORRECT_DOCUMENT'
@@ -19,6 +27,7 @@ export interface KycEscalationTask {
     faceMatchScore: number;
     legalName?: string | null;
     taskStatus: KycTaskStatus;
+    reviewDecision?: KycReviewDecision | null;
     claimStatus: ClaimStatus;
     claimedBy: string | null;
     rejectionReason?: string;
