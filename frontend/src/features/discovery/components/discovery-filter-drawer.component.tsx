@@ -1,14 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styles from './discovery-filter-drawer.module.css';
-
-export interface DiscoveryFilterDrawerProps {
-    isOpen: boolean;
-    onClose: () => void;
-    currentFilters: {
-        isGlobal?: boolean;
-    };
-    onApplyFilters: (filters: { isGlobal?: boolean }) => void;
-}
+import type { DiscoveryFilterDrawerProps } from '../types/discovery.types';
 
 export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
     isOpen,
