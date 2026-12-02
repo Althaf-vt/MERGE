@@ -5,6 +5,7 @@ import { AdminPermission, AdminRole } from "../../../../shared/domain/enums/admi
 import { AdminStatus } from "../../domain/enums/admin.enums";
 import { EmailVO } from "../../../../shared/domain/value-objects/email.vo";
 import { AdminAggregate } from "../../domain/entities/admin.entity";
+import { normalizeError } from "../../../../shared/domain/utils/error.util";
 import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
 
 @Injectable()
@@ -53,9 +54,8 @@ export class AdminSeederService implements OnApplicationBootstrap {
             await this._adminRepository.create(superAdmin);
             this._logger.log(`Initialized primary Super Admin account: ${rootEmail}`);
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            const errorStack = error instanceof Error ? error.stack : undefined;
-            this._logger.error(`Failed to seed Super Admin account on bootstrap: ${errorMessage}`, errorStack);
+            const { message, stack } = normalizeError(error);
+            this._logger.error(`Failed to seed Super Admin account on bootstrap: ${message}`, stack);
         }
     }
 }
