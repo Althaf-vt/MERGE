@@ -140,7 +140,7 @@ export const ScenePartnerPage: React.FC = () => {
             if (res.data) {
                 setActiveSessionId(res.data.id);
             }
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to start practice session.');
             if (
                 errorMsg.toLowerCase().includes('subscription') ||
@@ -165,7 +165,7 @@ export const ScenePartnerPage: React.FC = () => {
                 setIsSummaryModalOpen(true);
             }
             setActiveSessionId(null);
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to end practice session.');
             toast.error(errorMsg);
             console.error('Failed to end current simulation:', err);
@@ -181,7 +181,7 @@ export const ScenePartnerPage: React.FC = () => {
                 setSummaryModalSession(res.data);
                 setIsSummaryModalOpen(true);
             }
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to end active session.');
             toast.error(errorMsg);
             console.error('Failed to end active session from banner:', err);
@@ -203,7 +203,7 @@ export const ScenePartnerPage: React.FC = () => {
                 targetUserId: currentSimSession.targetUserId ?? undefined,
                 partnerName: currentSimSession.simulationType === 'MATCH_BASED' ? 'Match Partner' : 'Generic Partner',
             });
-        } catch (err) {
+        } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to restart simulation.');
             toast.error(errorMsg);
             console.error('Failed to restart simulation:', err);
