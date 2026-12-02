@@ -25,7 +25,7 @@ class ToastManager {
         this.listeners.forEach((listener) => {
             try {
                 listener([...this.toasts]);
-            } catch (err) {
+            } catch (err: unknown) {
                 console.error('Toast listener notification failed:', err);
             }
         });
