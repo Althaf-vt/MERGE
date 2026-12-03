@@ -114,6 +114,8 @@ export interface DiscoveryEmptyProps {
     onRefresh?: () => void;
     onOpenFilters?: () => void;
     onResetFilters?: () => void;
+    onReviewSkipped?: () => void;
+    skippedCount?: number;
     isRefreshing?: boolean;
     isFilterActive?: boolean;
 }
@@ -141,7 +143,7 @@ export interface PriorityIntroModalProps {
 
 export type SwipeDirection = 'left' | 'right';
 
-export type ExitDirection = 'left' | 'right' | 'up';
+export type ExitDirection = 'left' | 'right' | 'up' | 'down';
 
 export interface SwipeableDiscoveryCardProps {
     profile: DiscoveryRecommendationDto;
