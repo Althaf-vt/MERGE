@@ -59,6 +59,7 @@ export const SwipeableDiscoveryCard: React.FC<SwipeableDiscoveryCardProps> = ({
     exitDirection = 'right',
     onSwipeLeft,
     onSwipeRight,
+    onViewProfile,
     children,
 }) => {
     const [isCommitting, setIsCommitting] = useState(false);
@@ -166,7 +167,9 @@ export const SwipeableDiscoveryCard: React.FC<SwipeableDiscoveryCardProps> = ({
             whileDrag={{ scale: 1.02 }}
             onDragEnd={handleDragEnd}
         >
-            <DiscoveryCard profile={profile}>{children}</DiscoveryCard>
+            <DiscoveryCard profile={profile} onViewProfile={onViewProfile}>
+                {children}
+            </DiscoveryCard>
 
             {/* Directional tint overlays */}
             <motion.div
