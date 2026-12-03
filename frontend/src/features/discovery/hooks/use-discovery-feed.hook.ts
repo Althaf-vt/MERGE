@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useGetRecommendationsQuery, usePassCandidateMutation } from "../api/discovery.api";
 import type { GetRecommendationsQuery } from "../types/discovery.types";
 import {
@@ -7,15 +8,24 @@ import {
     useAddToPrivateListMutation,
 } from "../../../shared/api/connections.api";
 import { getErrorMessage } from "../../../shared/utils/error.util";
+import {
+    advanceDiscoveryFeed,
+    goToPreviousDiscoveryCard,
+    incrementDiscoveryPage,
+    resetDiscoveryFeed,
+    setDiscoveryGlobalFilter,
+    setDiscoveryHasMorePages,
+} from "../slices/discovery.slice";
 
-export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
-    const [page, setPage] = useState<number>(1);
-    const [hasMorePages, setHasMorePages] = useState<boolean>(true);
+export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
+    const dispatch = useAppDispatch();
+    const { page, currentIndex, hasMorePages, isGlobal } = useAppSelector((state) => state.discovery);
 
     const effectiveQueryParams = useMemo(() => ({
         ...queryParams,
+        isGlobal: queryParams?.isGlobal ?? isGlobal,
         page,
-    }), [queryParams, page]);
+    }), [queryParams, isGlobal, page]);
 
     const {
         data: response,
@@ -37,16 +47,13 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
     // Action error state for user feedback
     const [actionError, setActionError] = useState<string | null>(null);
 
-    // Core Mandate: Track an index pointer, never copy the array into local state
-    const [currentIndex, setCurrentIndex] = useState<number>(0);
-
-    // Reset pagination, index pointer, and error whenever filter parameters change
+    // Sync filter changes only when isGlobal actually changes (preserving currentIndex across route navigation)
     useEffect(() => {
-        setPage(1);
-        setCurrentIndex(0);
-        setHasMorePages(true);
-        setActionError(null);
-    }, [queryParams.isGlobal]);
+        if (queryParams?.isGlobal !== undefined && queryParams.isGlobal !== isGlobal) {
+            dispatch(setDiscoveryGlobalFilter(Boolean(queryParams.isGlobal)));
+            setActionError(null);
+        }
+    }, [queryParams?.isGlobal, isGlobal, dispatch]);
 
     // Auto-dismiss action error after 5 seconds
     useEffect(() => {
@@ -59,17 +66,17 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
 
     const recommendations = response?.data || [];
     const totalAvailable = response?.meta?.total || 0;
-    const limit = queryParams.limit ?? 20;
+    const limit = queryParams?.limit ?? 20;
 
     // Monitor batch completeness to determine if more pages exist
     useEffect(() => {
         if (response?.data) {
             const isLastPage = (response.meta?.total ?? response.data.length) < limit;
-            if (isLastPage) {
-                setHasMorePages(false);
+            if (isLastPage && hasMorePages) {
+                dispatch(setDiscoveryHasMorePages(false));
             }
         }
-    }, [response, limit]);
+    }, [response, limit, hasMorePages, dispatch]);
 
     // Prefetch next page when user is within 3 items from the end of the loaded batch
     useEffect(() => {
@@ -81,9 +88,9 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
             !isLoading &&
             recommendations.length > 0
         ) {
-            setPage((prev) => prev + 1);
+            dispatch(incrementDiscoveryPage());
         }
-    }, [currentIndex, recommendations.length, hasMorePages, isFetching, isLoading]);
+    }, [currentIndex, recommendations.length, hasMorePages, isFetching, isLoading, dispatch]);
 
     // Dynamically derive the active and next profiles from the backend data array
     const activeProfile = useMemo(() => {
@@ -110,27 +117,30 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
     const goToNext = useCallback(() => {
         if (currentIndex < recommendations.length) {
             setActionError(null);
-            setCurrentIndex((prev) => prev + 1);
+            dispatch(advanceDiscoveryFeed());
         }
-    }, [currentIndex, recommendations.length]);
+    }, [currentIndex, recommendations.length, dispatch]);
 
     const goToPrevious = useCallback(() => {
         if (currentIndex > 0) {
             setActionError(null);
-            setCurrentIndex((prev) => prev - 1);
+            dispatch(goToPreviousDiscoveryCard());
         }
-    }, [currentIndex]);
+    }, [currentIndex, dispatch]);
 
     const _advanceFeed = useCallback(() => {
-        setCurrentIndex((prev) => prev + 1);
-    }, []);
+        dispatch(advanceDiscoveryFeed());
+    }, [dispatch]);
 
     const handleRefresh = useCallback(() => {
-        setPage(1);
-        setCurrentIndex(0);
-        setHasMorePages(true);
+        dispatch(resetDiscoveryFeed());
         refetch();
-    }, [refetch]);
+    }, [dispatch, refetch]);
+
+    const setGlobalFilter = useCallback((nextIsGlobal: boolean) => {
+        dispatch(setDiscoveryGlobalFilter(nextIsGlobal));
+        setActionError(null);
+    }, [dispatch]);
 
     // --- Action Handlers Wired to Shared Connections API & Discovery Pass ---
 
@@ -212,6 +222,7 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
         activeProfile,
         nextProfile,
         currentIndex,
+        isGlobal,
         hasMore,
         hasPrevious,
         totalAvailable,
@@ -220,6 +231,7 @@ export const useDiscoveryFeed = (queryParams: GetRecommendationsQuery) => {
         // Navigation
         goToNext,
         goToPrevious,
+        setGlobalFilter,
 
         // Load & Error indicators
         isLoading,
