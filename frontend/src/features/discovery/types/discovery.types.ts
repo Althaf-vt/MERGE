@@ -12,7 +12,78 @@ export interface DiscoveryRecommendationDto {
     matchScore: number;
     bio: string;
     primaryPhotoUrl: string | null;
+    blurPhotos: boolean;
 }
+
+export type DiscoveryCompatibilityHighlightKey = 'goals' | 'family' | 'lifestyle' | 'interests';
+
+export interface DiscoveryCompatibilityHighlightDto {
+    key: DiscoveryCompatibilityHighlightKey;
+    label: string;
+    status: string;
+    detail?: string;
+}
+
+export interface DiscoveryCandidateMedicalDto {
+    diabetes: string | null;
+    bloodPressure: string | null;
+    fertility: { status: string; details?: string } | null;
+    genetic: { status: string; details?: string } | null;
+    infectious: { hiv: string; hepatitis: string } | null;
+    infectiousVisibility: string;
+    disability: { hasDisability: boolean; details?: string } | null;
+    updatedAt: string | null;
+}
+
+export interface DiscoveryCandidateProfileDto {
+    id: string;
+    displayName: string;
+    customLabel: string | null;
+    age: number | null;
+    city: string;
+    state: string;
+    country: string;
+    distanceKm: number;
+    matchScore: number;
+    isKycVerified: boolean;
+    isPhotoVerified: boolean;
+    bio: string | null;
+    photos: string[];
+    blurPhotos: boolean;
+    pronouns: string | null;
+    genderIdentity: string | null;
+    sexualOrientation: string | null;
+    intersex: string | null;
+    languages: string[];
+    outnessLevel: number | null;
+    heightCm: number | null;
+    education: string[];
+    occupation: string | null;
+    incomeRange: string[];
+    religion: string | null;
+    diet: string | null;
+    smokingHabit: string | null;
+    drinkingHabit: string | null;
+    disability: string | null;
+    lookingFor: string[];
+    relationshipGoal: string | null;
+    relationshipStatus: string | null;
+    maritalStatus: string | null;
+    openToAdoption: string | null;
+    immigrationReady: string | null;
+    partnerExpectations: string | null;
+    interests: string[];
+    selectedTraits: string[];
+    medicalRecord: DiscoveryCandidateMedicalDto | null;
+    compatibilityHighlights: DiscoveryCompatibilityHighlightDto[];
+}
+
+export type BlockCandidateReason =
+    | 'PERSONAL_PREFERENCE'
+    | 'INAPPROPRIATE_MESSAGING'
+    | 'HARASSMENT'
+    | 'FAKE_PROFILE'
+    | 'OTHER';
 
 export interface GetRecommendationsQuery {
     page?: number;
@@ -35,6 +106,7 @@ export interface DiscoveryActionsProps {
 
 export interface DiscoveryCardProps {
     profile: DiscoveryRecommendationDto;
+    onViewProfile?: (profile: DiscoveryRecommendationDto) => void;
     children?: React.ReactNode;
 }
 
@@ -78,4 +150,58 @@ export interface SwipeableDiscoveryCardProps {
     onSwipeLeft: () => Promise<void> | void;
     onSwipeRight: () => Promise<void> | void;
     children?: React.ReactNode;
+}
+
+export interface CandidatePhotoGalleryProps {
+    displayName: string;
+    photos: string[];
+    blurPhotos: boolean;
+    matchScore: number;
+    outnessLevel: number | null;
+    isKycVerified: boolean;
+    isPhotoVerified: boolean;
+}
+
+export interface WhyYouMatchCardProps {
+    matchScore: number;
+    highlights: DiscoveryCompatibilityHighlightDto[];
+}
+
+export interface ProfileSectionRow {
+    label: string;
+    value: string | string[] | null | undefined;
+    isBadgeList?: boolean;
+}
+
+export interface ProfileSectionCardProps {
+    title: string;
+    icon: React.ReactNode;
+    rows: ProfileSectionRow[];
+    emptyText?: string;
+}
+
+export interface CandidateMedicalCardProps {
+    medicalRecord: DiscoveryCandidateMedicalDto | null;
+}
+
+export interface CandidateInterestsCardProps {
+    interests: string[];
+    selectedTraits: string[];
+}
+
+export interface CandidateDetailActionsProps {
+    onPass: () => void;
+    onReviewLater: () => void;
+    onShortlist: () => void;
+    onConnect: () => void;
+    onOpenPriorityIntro: () => void;
+    disabled?: boolean;
+}
+
+export interface BlockCandidateModalProps {
+    isOpen: boolean;
+    candidateName: string;
+    isSubmitting?: boolean;
+    onClose: () => void;
+    onConfirm: (reason: BlockCandidateReason) => void;
 }
