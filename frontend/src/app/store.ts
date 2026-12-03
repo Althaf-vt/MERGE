@@ -6,6 +6,7 @@ import { adminRootApi } from "../features/admin/auth/api/admin-base-api";
 import authReducer from "../features/auth/slices/auth.slice";
 import adminAuthReducer from "../features/admin/auth/slices/admin-auth.slice";
 import kycReducer from "../features/onboarding/slices/kyc.slice";
+import discoveryReducer from "../features/discovery/slices/discovery.slice";
 import { KycEscalationApi } from "../features/admin/kyc-escalation/api/kyc-escalation.api";
 import { discoveryApi } from "../features/discovery/api/discovery.api";
 import { connectionsApi } from '../shared/api/connections.api';
@@ -18,6 +19,7 @@ export const store = configureStore({
         auth: authReducer,
         adminAuth: adminAuthReducer,
         kyc: kycReducer,
+        discovery: discoveryReducer,
 
         // 2. Server State (Unified RTK Query Caches)
         [rootApi.reducerPath]: rootApi.reducer,
