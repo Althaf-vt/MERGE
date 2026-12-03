@@ -26,6 +26,13 @@ export interface DiscoveryCandidatePhoto {
     status?: string;
 }
 
+export interface DiscoveryCandidatePrivacy {
+    showAge?: boolean;
+    showOccupation?: boolean;
+    blurPhotos?: boolean;
+    profileVisibility?: string;
+}
+
 export interface DiscoveryUserSearchContext {
     id: string;
     personalityVector: number[];
@@ -38,6 +45,7 @@ export interface DiscoveryCandidate {
     profile?: DiscoveryCandidateProfile;
     preference?: DiscoveryCandidatePreference;
     kycVerification?: DiscoveryCandidateKyc;
+    privacySettings?: DiscoveryCandidatePrivacy;
     photos?: DiscoveryCandidatePhoto[];
     location: DiscoveryGeoLocation;
     matchScore: number; // Derived from Atlas $meta: 'vectorSearchScore'
