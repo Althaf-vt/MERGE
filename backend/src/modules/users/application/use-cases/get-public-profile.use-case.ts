@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { IUserRepository, USER_REPOSITORY } from "../../domain/interfaces/user-repository.interface";
 import { BLOCKED_RELATIONSHIP_REPOSITORY, IBlockedRelationshipRepository } from "../../domain/interfaces/blocked-relationship-repository.interface";
 import { PublicProfileFacadeMapper } from "../mappers/public-profile-facade.mapper";
-import { PublicProfileDto, PublicProfileSummaryDto } from "../interfaces/public-profile-facade.interface";
+import { PublicProfileDto, PublicProfileSummaryDto, PublicProfileViewerOptions } from "../interfaces/public-profile-facade.interface";
 import { IGetPublicProfileUseCase } from "../interfaces/get-public-profile.use-case.interface";
 
 @Injectable()
@@ -33,11 +33,11 @@ export class GetPublicProfileUseCase implements IGetPublicProfileUseCase {
         return this._blockedRelationshipRepository.findBlockedUserIdsForUser(userId);
     }
 
-    async getPublicProfile(userId: string): Promise<PublicProfileDto | null> {
+    async getPublicProfile(userId: string, options?: PublicProfileViewerOptions): Promise<PublicProfileDto | null> {
         if (!userId) return null;
         const user = await this._userRepository.findById(userId);
         if (!user || !user.isInteractable()) return null;
-        return PublicProfileFacadeMapper.toDto(user);
+        return PublicProfileFacadeMapper.toDto(user, options);
     }
 
     async getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>> {

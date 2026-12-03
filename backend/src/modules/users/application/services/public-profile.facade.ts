@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { IPublicProfileFacade, PublicProfileDto, PublicProfileSummaryDto } from "../interfaces/public-profile-facade.interface";
+import { IPublicProfileFacade, PublicProfileDto, PublicProfileSummaryDto, PublicProfileViewerOptions } from "../interfaces/public-profile-facade.interface";
 import { GET_PUBLIC_PROFILE_USE_CASE, IGetPublicProfileUseCase } from "../interfaces/get-public-profile.use-case.interface";
 
 @Injectable()
@@ -20,8 +20,8 @@ export class PublicProfileFacade implements IPublicProfileFacade {
         return this._getPublicProfileUseCase.getBlockedUserIds(userId);
     }
 
-    async getPublicProfile(userId: string): Promise<PublicProfileDto | null> {
-        return this._getPublicProfileUseCase.getPublicProfile(userId);
+    async getPublicProfile(userId: string, options?: PublicProfileViewerOptions): Promise<PublicProfileDto | null> {
+        return this._getPublicProfileUseCase.getPublicProfile(userId, options);
     }
 
     async getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>> {
