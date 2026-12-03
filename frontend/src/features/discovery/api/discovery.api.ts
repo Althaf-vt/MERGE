@@ -1,5 +1,5 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import type { ThunkDispatch, UnknownAction } from "@reduxjs/toolkit";
+import type { AppDispatch } from "../../../app/store";
 import { baseQueryWithReauth } from "../../../shared/api/base-api";
 import type { ApiResponse } from "../../../shared/types/api-response.types";
 import type {
@@ -59,7 +59,7 @@ export const discoveryApi = createApi({
 });
 
 export const evictCandidateFromDiscoveryCache = (
-    dispatch: ThunkDispatch<unknown, unknown, UnknownAction>,
+    dispatch: AppDispatch,
     candidateId: string,
 ) => {
     for (const isGlobal of [false, true]) {
