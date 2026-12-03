@@ -1,0 +1,545 @@
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAppDispatch } from '../../../app/hooks';
+import {
+    evictCandidateFromDiscoveryCache,
+    useGetCandidateProfileQuery,
+    usePassCandidateMutation,
+} from '../api/discovery.api';
+import {
+    useAddToPrivateListMutation,
+    useSendConnectionRequestMutation,
+    useSendPriorityIntroMutation,
+} from '../../../shared/api/connections.api';
+import { useBlockUserMutation } from '../../profile/api/profile.api';
+import { useGetUserCreditBalanceQuery } from '../../billing';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import {
+    DISCOVERY_PROFILE_SECTION_TITLES,
+    formatDiscoveryEnumLabel,
+    formatHeightDisplay,
+} from '../constants/discovery.constants';
+import type {
+    BlockCandidateReason,
+    DiscoveryCandidateProfileDto,
+    ProfileSectionRow,
+} from '../types/discovery.types';
+import { getErrorMessage } from '../../../shared/utils/error.util';
+import { CandidatePhotoGallery } from '../components/profile-detail/candidate-photo-gallery.component';
+import { WhyYouMatchCard } from '../components/profile-detail/why-you-match-card.component';
+import { ProfileSectionCard } from '../components/profile-detail/profile-section-card.component';
+import { CandidateMedicalCard } from '../components/profile-detail/candidate-medical-card.component';
+import { CandidateInterestsCard } from '../components/profile-detail/candidate-interests-card.component';
+import { CandidateDetailActions } from '../components/profile-detail/candidate-detail-actions.component';
+import { BlockCandidateModal } from '../components/profile-detail/block-candidate-modal.component';
+import { PriorityIntroModal } from '../components/priority-intro-modal.component';
+import styles from './discovery-profile.module.css';
+
+interface DiscoveryProfileRouteState {
+    matchScore?: number;
+    distanceKm?: number;
+}
+
+export const DiscoveryProfilePage: React.FC = () => {
+    const { candidateId = '' } = useParams<{ candidateId: string }>();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const dispatch = useAppDispatch();
+
+    const routeState = (location.state as DiscoveryProfileRouteState | null) ?? null;
+
+    const {
+        data: profileResponse,
+        isLoading,
+        isError,
+        error,
+        refetch,
+    } = useGetCandidateProfileQuery(candidateId, { skip: !candidateId });
+
+    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
+    const availableCredits = balanceResponse?.data?.balance ?? 0;
+
+    const [passCandidate, { isLoading: isPassing }] = usePassCandidateMutation();
+    const [sendConnectionRequest, { isLoading: isConnecting }] = useSendConnectionRequestMutation();
+    const [addToPrivateList, { isLoading: isUpdatingList }] = useAddToPrivateListMutation();
+    const [sendPriorityIntro, { isLoading: isSendingIntro }] = useSendPriorityIntroMutation();
+    const [blockUser, { isLoading: isBlocking }] = useBlockUserMutation();
+
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
+    const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const isSubmittingAction =
+        isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
+
+    useEffect(() => {
+        if (!actionError) return;
+        const timer = setTimeout(() => setActionError(null), 5000);
+        return () => clearTimeout(timer);
+    }, [actionError]);
+
+    const profile: DiscoveryCandidateProfileDto | undefined = profileResponse?.data;
+    const effectiveMatchScore = profile?.matchScore || routeState?.matchScore || 0;
+    const effectiveDistanceKm = profile?.distanceKm ?? routeState?.distanceKm ?? 0;
+
+    const handleBackToDiscovery = () => {
+        navigate(APP_ROUTES.APP.DISCOVERY);
+    };
+
+    const completeDecisionAndReturn = (targetId: string) => {
+        evictCandidateFromDiscoveryCache(dispatch, targetId);
+        navigate(APP_ROUTES.APP.DISCOVERY);
+    };
+
+    const handlePass = async () => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await passCandidate({ targetUserId: profile.id }).unwrap();
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to pass profile.'));
+        }
+    };
+
+    const handleReviewLater = async () => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await addToPrivateList({
+                targetUserId: profile.id,
+                listType: 'REVIEW_LATER',
+            }).unwrap();
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to save profile for review later.'));
+        }
+    };
+
+    const handleShortlist = async () => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await addToPrivateList({
+                targetUserId: profile.id,
+                listType: 'SHORTLIST',
+            }).unwrap();
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to shortlist profile.'));
+        }
+    };
+
+    const handleConnect = async () => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await sendConnectionRequest({ targetUserId: profile.id }).unwrap();
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to send connection request.'));
+        }
+    };
+
+    const handleConfirmPriorityIntro = async (message: string) => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await sendPriorityIntro({
+                targetUserId: profile.id,
+                icebreakerMessage: message,
+            }).unwrap();
+            setIsPriorityIntroOpen(false);
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to send priority introduction.'));
+        }
+    };
+
+    const handleConfirmBlock = async (reason: BlockCandidateReason) => {
+        if (!profile || isSubmittingAction) return;
+        setActionError(null);
+        try {
+            await blockUser({ blockedId: profile.id, reason }).unwrap();
+            setIsBlockModalOpen(false);
+            completeDecisionAndReturn(profile.id);
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to block user.'));
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className={styles.pageContainer}>
+                <div className={styles.contentWrap}>
+                    <div className={styles.topHeader}>
+                        <button
+                            type="button"
+                            className={styles.backBtn}
+                            onClick={handleBackToDiscovery}
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12" />
+                                <polyline points="12 19 5 12 12 5" />
+                            </svg>
+                            <span>Back to Discover</span>
+                        </button>
+                    </div>
+
+                    <div className={styles.skeletonHero}>
+                        <div className={styles.skeletonPhoto} />
+                        <div className={styles.skeletonColumn}>
+                            <div className={styles.skeletonBlockLg} />
+                            <div className={styles.skeletonBlockMd} />
+                            <div className={styles.skeletonBlockMd} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (isError || !profile) {
+        return (
+            <div className={styles.pageContainer}>
+                <div className={styles.contentWrap}>
+                    <div className={styles.topHeader}>
+                        <button
+                            type="button"
+                            className={styles.backBtn}
+                            onClick={handleBackToDiscovery}
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12" />
+                                <polyline points="12 19 5 12 12 5" />
+                            </svg>
+                            <span>Back to Discover</span>
+                        </button>
+                    </div>
+
+                    <div className={styles.errorCard} role="alert">
+                        <h1 className={styles.errorTitle}>Profile Unavailable</h1>
+                        <p className={styles.errorMessage}>
+                            {getErrorMessage(
+                                error,
+                                'This candidate profile is unavailable or no longer accessible.',
+                            )}
+                        </p>
+                        <div className={styles.errorActions}>
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                onClick={() => refetch()}
+                            >
+                                Retry
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.primaryBtn}
+                                onClick={handleBackToDiscovery}
+                            >
+                                Return to Discover
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const locationParts = [profile.city, profile.state, profile.country].filter(
+        (part) => Boolean(part) && part !== 'Unknown',
+    );
+    const locationLabel = locationParts.slice(0, 2).join(', ') || 'Location hidden';
+    const heightLabel = formatHeightDisplay(profile.heightCm);
+
+    const lifestyleRows: ProfileSectionRow[] = [
+        { label: 'Education', value: profile.education },
+        { label: 'Occupation', value: profile.occupation },
+        { label: 'Income', value: profile.incomeRange },
+        { label: 'Religion', value: profile.religion },
+        { label: 'Diet', value: formatDiscoveryEnumLabel(profile.diet) },
+        { label: 'Smoking', value: formatDiscoveryEnumLabel(profile.smokingHabit) },
+        { label: 'Drinking', value: formatDiscoveryEnumLabel(profile.drinkingHabit) },
+        { label: 'Disability', value: formatDiscoveryEnumLabel(profile.disability) },
+    ];
+
+    const identityRows: ProfileSectionRow[] = [
+        { label: 'Pronouns', value: profile.pronouns },
+        { label: 'Gender Identity', value: profile.genderIdentity },
+        { label: 'Sexual Orientation', value: profile.sexualOrientation },
+        { label: 'Intersex Status', value: formatDiscoveryEnumLabel(profile.intersex) },
+        { label: 'Languages', value: profile.languages },
+        {
+            label: 'Outness Level',
+            value: profile.outnessLevel !== null ? `Level ${profile.outnessLevel}` : null,
+        },
+    ];
+
+    const relationshipRows: ProfileSectionRow[] = [
+        { label: 'Looking For', value: profile.lookingFor },
+        {
+            label: 'Relationship Goal',
+            value: formatDiscoveryEnumLabel(profile.relationshipGoal),
+        },
+        {
+            label: 'Relationship Status',
+            value: formatDiscoveryEnumLabel(profile.relationshipStatus),
+        },
+        {
+            label: 'Marital History',
+            value: formatDiscoveryEnumLabel(profile.maritalStatus),
+        },
+        {
+            label: 'Open to Adoption',
+            value: formatDiscoveryEnumLabel(profile.openToAdoption),
+        },
+    ];
+
+    const futurePlansRows: ProfileSectionRow[] = [
+        {
+            label: 'Immigration Ready',
+            value: formatDiscoveryEnumLabel(profile.immigrationReady),
+        },
+        {
+            label: 'Long-Term Goal',
+            value: formatDiscoveryEnumLabel(profile.relationshipGoal),
+            isBadgeList: true,
+        },
+        { label: 'Partner Expectations', value: profile.partnerExpectations },
+    ];
+
+    return (
+        <div className={styles.pageContainer}>
+            <div className={styles.contentWrap}>
+                {/* Header Bar */}
+                <header className={styles.topHeader}>
+                    <button
+                        type="button"
+                        className={styles.backBtn}
+                        onClick={handleBackToDiscovery}
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12" />
+                            <polyline points="12 19 5 12 12 5" />
+                        </svg>
+                        <span>Back to Discover</span>
+                    </button>
+
+                    <div className={styles.menuWrap}>
+                        <button
+                            type="button"
+                            className={styles.menuBtn}
+                            onClick={() => setIsMenuOpen((prev) => !prev)}
+                            aria-label="More profile options"
+                            aria-expanded={isMenuOpen}
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="5" r="2" />
+                                <circle cx="12" cy="12" r="2" />
+                                <circle cx="12" cy="19" r="2" />
+                            </svg>
+                        </button>
+
+                        {isMenuOpen && (
+                            <>
+                                <div
+                                    className={styles.menuBackdrop}
+                                    onClick={() => setIsMenuOpen(false)}
+                                />
+                                <div className={styles.dropdownMenu} role="menu">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className={styles.menuDangerItem}
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            setIsBlockModalOpen(true);
+                                        }}
+                                    >
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                        </svg>
+                                        <span>Block User</span>
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </header>
+
+                {actionError && (
+                    <div className={styles.actionErrorBanner} role="alert">
+                        <span>{actionError}</span>
+                        <button
+                            type="button"
+                            className={styles.errorCloseBtn}
+                            onClick={() => setActionError(null)}
+                            aria-label="Dismiss error"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                )}
+
+                {/* Hero Section */}
+                <div className={styles.heroGrid}>
+                    <CandidatePhotoGallery
+                        displayName={profile.displayName}
+                        photos={profile.photos}
+                        blurPhotos={profile.blurPhotos}
+                        matchScore={effectiveMatchScore}
+                        outnessLevel={profile.outnessLevel}
+                        isKycVerified={profile.isKycVerified}
+                        isPhotoVerified={profile.isPhotoVerified}
+                    />
+
+                    <div className={styles.heroRightCol}>
+                        <div className={styles.identityHeader}>
+                            <h1 className={styles.displayName}>{profile.displayName}</h1>
+                            <p className={styles.locationRow}>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                <span>{locationLabel}</span>
+                                <span className={styles.dot}>&bull;</span>
+                                <span>{effectiveDistanceKm} km away</span>
+                            </p>
+
+                            <div className={styles.identityPills}>
+                                {profile.genderIdentity && (
+                                    <span className={styles.primaryChip}>{profile.genderIdentity}</span>
+                                )}
+                                {profile.pronouns && (
+                                    <span className={styles.neutralChip}>{profile.pronouns}</span>
+                                )}
+                                {profile.customLabel && (
+                                    <span className={styles.neutralChip}>{profile.customLabel}</span>
+                                )}
+                            </div>
+
+                            <div className={styles.quickMetaRow}>
+                                {profile.age !== null && (
+                                    <span className={styles.quickMetaItem}>{profile.age} Years</span>
+                                )}
+                                {heightLabel && (
+                                    <span className={styles.quickMetaItem}>{heightLabel}</span>
+                                )}
+                                {profile.occupation && (
+                                    <span className={styles.quickMetaItem}>{profile.occupation}</span>
+                                )}
+                                {profile.education.length > 0 && (
+                                    <span className={styles.quickMetaItem}>{profile.education[0]}</span>
+                                )}
+                            </div>
+                        </div>
+
+                        <WhyYouMatchCard
+                            matchScore={effectiveMatchScore}
+                            highlights={profile.compatibilityHighlights}
+                        />
+
+                        {profile.bio && (
+                            <section className={styles.aboutCard} aria-label={DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}>
+                                <h2 className={styles.aboutTitle}>
+                                    {DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}
+                                </h2>
+                                <p className={styles.bioBody}>{profile.bio}</p>
+                            </section>
+                        )}
+                    </div>
+                </div>
+
+                {/* Details Grid */}
+                <div className={styles.detailsGrid}>
+                    <ProfileSectionCard
+                        title={DISCOVERY_PROFILE_SECTION_TITLES.LIFESTYLE_BACKGROUND}
+                        rows={lifestyleRows}
+                        icon={(
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                            </svg>
+                        )}
+                    />
+
+                    <ProfileSectionCard
+                        title={DISCOVERY_PROFILE_SECTION_TITLES.IDENTITY_DETAILS}
+                        rows={identityRows}
+                        icon={(
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        )}
+                    />
+
+                    <ProfileSectionCard
+                        title={DISCOVERY_PROFILE_SECTION_TITLES.RELATIONSHIP_FAMILY}
+                        rows={relationshipRows}
+                        icon={(
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        )}
+                    />
+
+                    <ProfileSectionCard
+                        title={DISCOVERY_PROFILE_SECTION_TITLES.FUTURE_PLANS}
+                        rows={futurePlansRows}
+                        icon={(
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="12 2 19 21 12 17 5 21 12 2" />
+                            </svg>
+                        )}
+                    />
+
+                    <CandidateMedicalCard medicalRecord={profile.medicalRecord} />
+
+                    <CandidateInterestsCard
+                        interests={profile.interests}
+                        selectedTraits={profile.selectedTraits}
+                    />
+                </div>
+            </div>
+
+            <CandidateDetailActions
+                onPass={handlePass}
+                onReviewLater={handleReviewLater}
+                onShortlist={handleShortlist}
+                onConnect={handleConnect}
+                onOpenPriorityIntro={() => setIsPriorityIntroOpen(true)}
+                disabled={isSubmittingAction}
+            />
+
+            <PriorityIntroModal
+                isOpen={isPriorityIntroOpen}
+                recipientName={profile.displayName}
+                recipientPhotoUrl={profile.blurPhotos ? null : (profile.photos[0] ?? null)}
+                onClose={() => setIsPriorityIntroOpen(false)}
+                onConfirm={handleConfirmPriorityIntro}
+                isSubmitting={isSendingIntro}
+                availableCredits={availableCredits}
+                isCreditLoading={isCreditLoading}
+                onBuyCredits={() => {
+                    setIsPriorityIntroOpen(false);
+                    navigate(APP_ROUTES.PROFILE.BILLING);
+                }}
+            />
+
+            <BlockCandidateModal
+                isOpen={isBlockModalOpen}
+                candidateName={profile.displayName}
+                isSubmitting={isBlocking}
+                onClose={() => setIsBlockModalOpen(false)}
+                onConfirm={handleConfirmBlock}
+            />
+        </div>
+    );
+};
