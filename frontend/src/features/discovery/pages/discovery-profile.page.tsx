@@ -21,6 +21,7 @@ import {
 } from '../constants/discovery.constants';
 import type {
     BlockCandidateReason,
+    CandidateCompletedAction,
     DiscoveryCandidateProfileDto,
     ProfileSectionRow,
 } from '../types/discovery.types';
@@ -69,9 +70,15 @@ export const DiscoveryProfilePage: React.FC = () => {
     const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
     const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
+    const [completedAction, setCompletedAction] = useState<CandidateCompletedAction | null>(null);
 
     const isSubmittingAction =
         isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
+
+    useEffect(() => {
+        setCompletedAction(null);
+        setActionError(null);
+    }, [candidateId]);
 
     useEffect(() => {
         if (!actionError) return;
@@ -87,9 +94,9 @@ export const DiscoveryProfilePage: React.FC = () => {
         navigate(APP_ROUTES.APP.DISCOVERY);
     };
 
-    const completeDecisionAndReturn = (targetId: string) => {
+    const completeDecisionInPlace = (targetId: string, action: CandidateCompletedAction) => {
         evictCandidateFromDiscoveryCache(dispatch, targetId);
-        navigate(APP_ROUTES.APP.DISCOVERY);
+        setCompletedAction(action);
     };
 
     const handlePass = async () => {
@@ -97,7 +104,8 @@ export const DiscoveryProfilePage: React.FC = () => {
         setActionError(null);
         try {
             await passCandidate({ targetUserId: profile.id }).unwrap();
-            completeDecisionAndReturn(profile.id);
+            evictCandidateFromDiscoveryCache(dispatch, profile.id);
+            navigate(APP_ROUTES.APP.DISCOVERY);
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to pass profile.'));
         }
@@ -111,7 +119,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                 targetUserId: profile.id,
                 listType: 'REVIEW_LATER',
             }).unwrap();
-            completeDecisionAndReturn(profile.id);
+            completeDecisionInPlace(profile.id, 'REVIEW_LATER');
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to save profile for review later.'));
         }
@@ -125,7 +133,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                 targetUserId: profile.id,
                 listType: 'SHORTLIST',
             }).unwrap();
-            completeDecisionAndReturn(profile.id);
+            completeDecisionInPlace(profile.id, 'SHORTLISTED');
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to shortlist profile.'));
         }
@@ -135,8 +143,9 @@ export const DiscoveryProfilePage: React.FC = () => {
         if (!profile || isSubmittingAction) return;
         setActionError(null);
         try {
-            await sendConnectionRequest({ targetUserId: profile.id }).unwrap();
-            completeDecisionAndReturn(profile.id);
+            const response = await sendConnectionRequest({ targetUserId: profile.id }).unwrap();
+            const isMatch = Boolean(response?.message?.toLowerCase().includes('match'));
+            completeDecisionInPlace(profile.id, isMatch ? 'MATCHED' : 'CONNECTED');
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to send connection request.'));
         }
@@ -151,7 +160,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                 icebreakerMessage: message,
             }).unwrap();
             setIsPriorityIntroOpen(false);
-            completeDecisionAndReturn(profile.id);
+            completeDecisionInPlace(profile.id, 'PRIORITY_INTRO_SENT');
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to send priority introduction.'));
         }
@@ -163,7 +172,8 @@ export const DiscoveryProfilePage: React.FC = () => {
         try {
             await blockUser({ blockedId: profile.id, reason }).unwrap();
             setIsBlockModalOpen(false);
-            completeDecisionAndReturn(profile.id);
+            evictCandidateFromDiscoveryCache(dispatch, profile.id);
+            navigate(APP_ROUTES.APP.DISCOVERY);
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to block user.'));
         }
@@ -253,6 +263,30 @@ export const DiscoveryProfilePage: React.FC = () => {
     );
     const locationLabel = locationParts.slice(0, 2).join(', ') || 'Location hidden';
     const heightLabel = formatHeightDisplay(profile.heightCm);
+
+    const statusBannerMap: Record<CandidateCompletedAction, { badge: string; message: string }> = {
+        REVIEW_LATER: {
+            badge: 'Review Later',
+            message: `${profile.displayName} has been saved to your Review Later list.`,
+        },
+        SHORTLISTED: {
+            badge: 'Shortlisted',
+            message: `${profile.displayName} has been added to your Shortlist.`,
+        },
+        CONNECTED: {
+            badge: 'Request Sent',
+            message: `Connection request sent to ${profile.displayName}.`,
+        },
+        MATCHED: {
+            badge: "It's a Match!",
+            message: `You and ${profile.displayName} are now matched!`,
+        },
+        PRIORITY_INTRO_SENT: {
+            badge: 'Priority Intro Sent',
+            message: `Your priority introduction has been delivered to ${profile.displayName}.`,
+        },
+    };
+    const activeStatusBanner = completedAction ? statusBannerMap[completedAction] : null;
 
     const lifestyleRows: ProfileSectionRow[] = [
         { label: 'Education', value: profile.education },
@@ -380,6 +414,22 @@ export const DiscoveryProfilePage: React.FC = () => {
                             aria-label="Dismiss error"
                         >
                             &times;
+                        </button>
+                    </div>
+                )}
+
+                {activeStatusBanner && (
+                    <div className={styles.actionStatusBanner} role="status">
+                        <div className={styles.statusLeft}>
+                            <span className={styles.statusPill}>{activeStatusBanner.badge}</span>
+                            <span className={styles.statusText}>{activeStatusBanner.message}</span>
+                        </div>
+                        <button
+                            type="button"
+                            className={styles.statusBackBtn}
+                            onClick={handleBackToDiscovery}
+                        >
+                            Back to Discover
                         </button>
                     </div>
                 )}
@@ -515,6 +565,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                 onShortlist={handleShortlist}
                 onConnect={handleConnect}
                 onOpenPriorityIntro={() => setIsPriorityIntroOpen(true)}
+                completedAction={completedAction}
                 disabled={isSubmittingAction}
             />
 
