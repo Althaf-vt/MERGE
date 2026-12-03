@@ -71,6 +71,7 @@ export const RESPONSE_MESSAGES = {
     },
     DISCOVERY: {
         RECOMMENDATIONS_FETCHED: 'Discovery recommendations fetched successfully.',
+        CANDIDATE_PROFILE_FETCHED: 'Candidate profile fetched successfully.',
         CANDIDATE_PASSED: 'Candidate passed successfully.',
     },
     CONNECTIONS: {
