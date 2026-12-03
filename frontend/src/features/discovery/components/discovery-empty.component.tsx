@@ -6,9 +6,13 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
     onRefresh,
     onOpenFilters,
     onResetFilters,
+    onReviewSkipped,
+    skippedCount = 0,
     isRefreshing = false,
     isFilterActive = false,
 }) => {
+    const hasSkippedProfiles = skippedCount > 0 && Boolean(onReviewSkipped);
+
     return (
         <section className={styles.emptyContainer} aria-label="End of discovery feed">
             <div className={styles.radarWrapper}>
@@ -32,21 +36,50 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
 
             <div className={styles.textSection}>
                 <h2 className={styles.title}>
-                    {isFilterActive ? 'No Matches Found' : 'You\u2019ve caught up.'}
+                    {isFilterActive
+                        ? 'No Matches Found'
+                        : hasSkippedProfiles
+                            ? 'End of current stack'
+                            : 'You\u2019ve caught up.'}
                 </h2>
                 <p className={styles.description}>
                     {isFilterActive
                         ? 'No profiles match your active filter settings. Try expanding your search scope or clearing filters.'
-                        : 'You\u2019ve reviewed all available profiles that match your exact vector. We\u2019ll notify you when new souls join.'}
+                        : hasSkippedProfiles
+                            ? `You scrolled past ${skippedCount} ${skippedCount === 1 ? 'profile' : 'profiles'} without deciding yet. Jump back anytime to take another look.`
+                            : 'You\u2019ve reviewed all available profiles that match your exact vector. We\u2019ll notify you when new souls join.'}
                 </p>
             </div>
 
             <div className={styles.actionsRow}>
+                {hasSkippedProfiles && onReviewSkipped && (
+                    <button
+                        type="button"
+                        onClick={onReviewSkipped}
+                        className={styles.primaryButton}
+                    >
+                        <svg
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <polyline points="1 4 1 10 7 10" />
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                        </svg>
+                        <span>Review Skipped Profiles ({skippedCount})</span>
+                    </button>
+                )}
+
                 {onOpenFilters && (
                     <button
                         type="button"
                         onClick={onOpenFilters}
-                        className={styles.primaryButton}
+                        className={hasSkippedProfiles ? styles.outlineButton : styles.primaryButton}
                     >
                         <svg
                             width="18"

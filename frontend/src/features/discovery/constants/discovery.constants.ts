@@ -30,6 +30,12 @@ export const SWIPE_CONFIG = {
     PASS_STAMP_LABEL: 'PASS',
 } as const;
 
+export const SCROLL_CONFIG = {
+    WHEEL_DELTA_THRESHOLD: 45,
+    WHEEL_COOLDOWN_MS: 380,
+    BROWSE_HINT_TEXT: 'Scroll or \u2191\u2193 to browse \u00B7 \u2190 Pass \u00B7 \u2192 Connect',
+} as const;
+
 export const DISCOVERY_PROFILE_SECTION_TITLES = {
     WHY_YOU_MATCH: 'Why You Match',
     ABOUT_ME: 'About Me',
