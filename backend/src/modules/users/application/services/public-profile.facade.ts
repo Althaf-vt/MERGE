@@ -12,6 +12,14 @@ export class PublicProfileFacade implements IPublicProfileFacade {
         return this._getPublicProfileUseCase.isProfileInteractable(userId);
     }
 
+    async isBlockedBetween(userAId: string, userBId: string): Promise<boolean> {
+        return this._getPublicProfileUseCase.isBlockedBetween(userAId, userBId);
+    }
+
+    async getBlockedUserIds(userId: string): Promise<string[]> {
+        return this._getPublicProfileUseCase.getBlockedUserIds(userId);
+    }
+
     async getPublicProfile(userId: string): Promise<PublicProfileDto | null> {
         return this._getPublicProfileUseCase.getPublicProfile(userId);
     }

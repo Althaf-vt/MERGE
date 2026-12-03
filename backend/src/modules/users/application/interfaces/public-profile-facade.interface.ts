@@ -42,6 +42,12 @@ export interface IPublicProfileFacade {
     // Replaces direct UserStatus/admin moderation checks in peer modules.
     isProfileInteractable(userId: string): Promise<boolean>;
 
+    // Checks whether either user has blocked the other.
+    isBlockedBetween(userAId: string, userBId: string): Promise<boolean>;
+
+    // Retrieves all user IDs blocked by or blocking the specified user.
+    getBlockedUserIds(userId: string): Promise<string[]>;
+
     // Retrieves full public details of a single user.
     // Returns null if the user does not exist, or is inactive/suspended/banned/hidden.
     getPublicProfile(userId: string): Promise<PublicProfileDto | null>;
