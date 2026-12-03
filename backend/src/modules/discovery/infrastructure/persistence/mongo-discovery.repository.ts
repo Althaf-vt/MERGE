@@ -11,6 +11,9 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     constructor(@InjectConnection() private readonly _connection: Connection) { }
 
     async getUserSearchContext(userId: string): Promise<DiscoveryUserSearchContext | null> {
+        if (!Types.ObjectId.isValid(userId)) {
+            return null;
+        }
         const user = await this._connection.collection('users').findOne(
             { _id: new Types.ObjectId(userId) },
             { projection: { personalityVector: 1, location: 1, preference: 1 } }
@@ -53,21 +56,26 @@ export class DiscoveryRepository implements IDiscoveryRepository {
             }
         ];
 
-        // 4. CONDITIONAL GEOSPATIAL BOUNDING
-        // In Atlas Vector Search, geospatial queries ($geoWithin / $centerSphere) must be executed
-        // in a post-vector $match stage because $vectorSearch.filter only supports scalar filter fields.
+        // 4. POST-VECTOR VISIBILITY & GEOSPATIAL BOUNDING
+        // In Atlas Vector Search, nested visibility filters and geospatial queries ($geoWithin / $centerSphere)
+        // are executed in a post-vector $match stage because $vectorSearch.filter only supports indexed scalar fields.
+        const postVectorMatch: Record<string, unknown> = {
+            'profile.isProfileVisible': { $ne: false },
+            'privacySettings.profileVisibility': {
+                $nin: [...DISCOVERY_CONSTANTS.EXCLUDED_PROFILE_VISIBILITIES],
+            },
+        };
+
         if (!isGlobal && userContext.location?.coordinates) {
             const defaultRadiusRadians = DISCOVERY_CONSTANTS.LOCAL_SEARCH_RADIUS_KM / DISCOVERY_CONSTANTS.EARTH_RADIUS_KM;
-            pipeline.push({
-                $match: {
-                    'location.coordinates': {
-                        $geoWithin: {
-                            $centerSphere: [userContext.location.coordinates, defaultRadiusRadians]
-                        }
-                    }
+            postVectorMatch['location.coordinates'] = {
+                $geoWithin: {
+                    $centerSphere: [userContext.location.coordinates, defaultRadiusRadians]
                 }
-            });
+            };
         }
+
+        pipeline.push({ $match: postVectorMatch });
 
         pipeline.push(
             { $skip: skip },
@@ -78,6 +86,7 @@ export class DiscoveryRepository implements IDiscoveryRepository {
                     profile: 1,
                     preference: 1,
                     kycVerification: 1,
+                    privacySettings: 1,
                     photos: 1,
                     location: 1,
                 }

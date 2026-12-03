@@ -1,13 +1,19 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
+import type { AppDispatch } from "../../../app/store";
 import { baseQueryWithReauth } from "../../../shared/api/base-api";
 import type { ApiResponse } from "../../../shared/types/api-response.types";
-import type { GetRecommendationsQuery, DiscoveryRecommendationDto, PassCandidatePayload } from "../types/discovery.types";
+import type {
+    DiscoveryCandidateProfileDto,
+    DiscoveryRecommendationDto,
+    GetRecommendationsQuery,
+    PassCandidatePayload,
+} from "../types/discovery.types";
 import { API_ENDPOINTS } from "../../../shared/constants/api-endpoints.constant";
 
 export const discoveryApi = createApi({
     reducerPath: 'discoveryApi',
     baseQuery: baseQueryWithReauth,
-    tagTypes: ['DiscoveryFeed'],
+    tagTypes: ['DiscoveryFeed', 'CandidateProfile'],
     endpoints: (builder) => ({
         getRecommendations: builder.query<ApiResponse<DiscoveryRecommendationDto[]>, GetRecommendationsQuery>({
             query: (params) => ({
@@ -33,6 +39,15 @@ export const discoveryApi = createApi({
             },
             providesTags: ['DiscoveryFeed'],
         }),
+        getCandidateProfile: builder.query<ApiResponse<DiscoveryCandidateProfileDto>, string>({
+            query: (candidateId) => ({
+                url: API_ENDPOINTS.DISCOVERY.CANDIDATE_BY_ID(candidateId),
+                method: 'GET',
+            }),
+            providesTags: (_result, _error, candidateId) => [
+                { type: 'CandidateProfile', id: candidateId },
+            ],
+        }),
         passCandidate: builder.mutation<ApiResponse<void>, PassCandidatePayload>({
             query: (body) => ({
                 url: API_ENDPOINTS.DISCOVERY.PASS,
@@ -43,7 +58,23 @@ export const discoveryApi = createApi({
     }),
 });
 
+export const evictCandidateFromDiscoveryCache = (
+    dispatch: AppDispatch,
+    candidateId: string,
+) => {
+    for (const isGlobal of [false, true]) {
+        dispatch(
+            discoveryApi.util.updateQueryData('getRecommendations', { isGlobal }, (draft) => {
+                if (draft?.data) {
+                    draft.data = draft.data.filter((item) => item.id !== candidateId);
+                }
+            }),
+        );
+    }
+};
+
 export const {
     useGetRecommendationsQuery,
+    useGetCandidateProfileQuery,
     usePassCandidateMutation,
 } = discoveryApi;

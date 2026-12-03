@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useDiscoveryFeed } from '../hooks/use-discovery-feed.hook';
 import { DEFAULT_DISCOVERY_QUERY } from '../constants/discovery.constants';
-import type { ExitDirection, GetRecommendationsQuery } from '../types/discovery.types';
+import type { DiscoveryRecommendationDto, ExitDirection } from '../types/discovery.types';
 import { DiscoveryCard } from '../components/discovery-card.component';
 import { SwipeableDiscoveryCard } from '../components/swipeable-discovery-card.component';
 import { DiscoveryEmpty } from '../components/discovery-empty.component';
@@ -39,9 +39,6 @@ const emptyStateVariants: Variants = {
 
 export const DiscoveryPage: React.FC = () => {
     const navigate = useNavigate();
-    const [queryParams, setQueryParams] = useState<GetRecommendationsQuery>({
-        ...DEFAULT_DISCOVERY_QUERY,
-    });
 
     const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -53,6 +50,7 @@ export const DiscoveryPage: React.FC = () => {
     const {
         activeProfile,
         nextProfile,
+        isGlobal,
         hasMore,
         isLoading,
         isFetching,
@@ -60,10 +58,11 @@ export const DiscoveryPage: React.FC = () => {
         isActionLoading,
         actionError,
         clearActionError,
+        setGlobalFilter,
         refetch,
         handleRefresh,
         actions,
-    } = useDiscoveryFeed(queryParams);
+    } = useDiscoveryFeed({ limit: DEFAULT_DISCOVERY_QUERY.limit });
 
     const isGestureBlocked =
         isPriorityIntroOpen || isFilterOpen || isFetching || isActionLoading;
@@ -147,14 +146,19 @@ export const DiscoveryPage: React.FC = () => {
     }, [isGestureBlocked, activeProfile, hasMore, handlePassClick, handleConnectClick]);
 
     const handleApplyFilters = (filters: { isGlobal?: boolean }) => {
-        setQueryParams((prev) => ({
-            ...prev,
-            page: 1,
-            isGlobal: filters.isGlobal,
-        }));
+        setGlobalFilter(Boolean(filters.isGlobal));
     };
 
-    const isFilterActive = Boolean(queryParams.isGlobal);
+    const handleViewProfile = useCallback((profile: DiscoveryRecommendationDto) => {
+        navigate(APP_ROUTES.APP.DISCOVERY_PROFILE(profile.id), {
+            state: {
+                matchScore: profile.matchScore,
+                distanceKm: profile.distanceKm,
+            },
+        });
+    }, [navigate]);
+
+    const isFilterActive = Boolean(isGlobal);
 
     return (
         <div className={styles.pageContainer}>
@@ -263,6 +267,7 @@ export const DiscoveryPage: React.FC = () => {
                                             exitDirection={exitDirection}
                                             onSwipeLeft={handlePass}
                                             onSwipeRight={handleConnect}
+                                            onViewProfile={handleViewProfile}
                                         >
                                             <DiscoveryActions
                                                 onPass={handlePassClick}
@@ -329,7 +334,7 @@ export const DiscoveryPage: React.FC = () => {
             <DiscoveryFilterDrawer
                 isOpen={isFilterOpen}
                 onClose={() => setIsFilterOpen(false)}
-                currentFilters={{ isGlobal: queryParams.isGlobal }}
+                currentFilters={{ isGlobal }}
                 onApplyFilters={handleApplyFilters}
             />
         </div>

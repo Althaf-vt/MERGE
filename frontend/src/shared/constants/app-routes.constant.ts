@@ -18,6 +18,7 @@ export const APP_ROUTES = {
     APP: {
         PROFILE_LIVE: '/profile-live',
         DISCOVERY: '/discovery',
+        DISCOVERY_PROFILE: (candidateId: string) => `/discovery/profile/${candidateId}`,
         CONNECTIONS: '/connections',
         SCENE_PARTNER: '/scene-partner',
         CASTING_DIRECTOR: '/casting-director',

@@ -25,6 +25,8 @@ export interface BlockedUserReadModel {
 export interface IBlockedRelationshipRepository {
     create(relationship: BlockedRelationship): Promise<BlockedRelationship>;
     findByPair(blockerId: string, blockedId: string): Promise<BlockedRelationship | null>;
+    isBlockedBetween(userAId: string, userBId: string): Promise<boolean>;
+    findBlockedUserIdsForUser(userId: string): Promise<string[]>;
     findByBlockerId(blockerId: string, options?: BlockedUsersQueryOptions): Promise<BlockedRelationship[]>;
     delete(blockerId: string, blockedId: string): Promise<void>;
     countByBlockerId(blockerId: string): Promise<number>;

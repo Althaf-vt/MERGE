@@ -2,7 +2,17 @@ import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
 import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
 import { GENDER_IDENTITY_OPTIONS, LANGUAGE_SUGGESTIONS, PRONOUN_SUGGESTIONS } from "../constants/profile-options.constant";
 import { USER_ERROR_MESSAGES } from "../constants/user-error-messages.constant";
-import { DietType, DrinkingHabit, SmokingHabit } from "../enums/user.enums";
+import {
+    AdoptionPreference,
+    DietType,
+    DisabilityOption,
+    DrinkingHabit,
+    ImmigrationReadiness,
+    IntersexOption,
+    MaritalStatus,
+    RelationshipStatus,
+    SmokingHabit,
+} from "../enums/user.enums";
 
 import {
     MAX_BIO_GENERATION_ATTEMPTS,
@@ -60,6 +70,14 @@ export class UserProfile {
     get smokingHabit(): SmokingHabit | undefined { return this._props.smokingHabit; }
     get drinkingHabit(): DrinkingHabit | undefined { return this._props.drinkingHabit; }
     get religion(): string | undefined { return this._props.religion; }
+    get intersex(): IntersexOption | undefined { return this._props.intersex; }
+    get outnessLevel(): number | undefined { return this._props.outnessLevel; }
+    get incomeRange(): string[] { return [...(this._props.incomeRange ?? [])]; }
+    get disability(): DisabilityOption | undefined { return this._props.disability; }
+    get relationshipStatus(): RelationshipStatus | undefined { return this._props.relationshipStatus; }
+    get maritalStatus(): MaritalStatus | undefined { return this._props.maritalStatus; }
+    get immigrationReady(): ImmigrationReadiness | undefined { return this._props.immigrationReady; }
+    get openToAdoption(): AdoptionPreference | undefined { return this._props.openToAdoption; }
     get remainingBioAttempts(): number {
         const used = this._props.bioGenerationAttempts || 0;
         return Math.max(0, MAX_BIO_GENERATION_ATTEMPTS - used);

@@ -1,0 +1,98 @@
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.35rem;
+}
+
+.headerIcon {
+    color: #6d28d9;
+    display: inline-flex;
+    align-items: center;
+}
+
+.cardTitle {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.rowsList {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rowItem {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.rowItem:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.rowLabel {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #6b7280;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.rowValueWrap {
+    margin: 0;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    flex: 1;
+}
+
+.rowValue {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.4;
+}
+
+.badgeGroup {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+
+.valueBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: #1f2937;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+}
+
+.emptyText {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #6b7280;
+}

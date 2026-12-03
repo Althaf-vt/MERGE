@@ -9,6 +9,8 @@ import { DISCOVERY_PASS_REPOSITORY } from "./domain/interfaces/discovery-pass-re
 import { DiscoveryPassRepository } from "./infrastructure/persistence/mongo-discovery-pass.repository";
 import { GET_RECOMMENDATIONS_USE_CASE } from "./application/interfaces/get-recommendations.use-case.interface";
 import { GetRecommendationsUseCase } from "./application/use-cases/get-recommendations.use-case";
+import { GET_CANDIDATE_PROFILE_USE_CASE } from "./application/interfaces/get-candidate-profile.use-case.interface";
+import { GetCandidateProfileUseCase } from "./application/use-cases/get-candidate-profile.use-case";
 import { PASS_CANDIDATE_USE_CASE } from "./application/interfaces/pass-candidate.use-case.interface";
 import { PassCandidateUseCase } from "./application/use-cases/pass-candidate.use-case";
 import { DiscoveryPassSchema, DiscoveryPassSchemaClass } from "./infrastructure/persistence/discovery-pass.schema";
@@ -26,6 +28,7 @@ import { DiscoveryPassSchema, DiscoveryPassSchemaClass } from "./infrastructure/
         { provide: DISCOVERY_REPOSITORY, useClass: DiscoveryRepository },
         { provide: DISCOVERY_PASS_REPOSITORY, useClass: DiscoveryPassRepository },
         { provide: GET_RECOMMENDATIONS_USE_CASE, useClass: GetRecommendationsUseCase },
+        { provide: GET_CANDIDATE_PROFILE_USE_CASE, useClass: GetCandidateProfileUseCase },
         { provide: PASS_CANDIDATE_USE_CASE, useClass: PassCandidateUseCase },
     ],
     exports: [],

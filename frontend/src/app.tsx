@@ -48,6 +48,7 @@ import { ScenePartnerManagementPage } from './features/admin/scene-partner/pages
 import { ScenarioDetailPage } from './features/admin/scene-partner/pages/scenario-detail.page';
 import { AdminBillingManagementPage } from './features/admin/billing';
 import { DiscoveryPage } from './features/discovery/pages/discovery.page';
+import { DiscoveryProfilePage } from './features/discovery/pages/discovery-profile.page';
 import { ConnectionsPage } from './features/connections/pages/connections.page';
 import { ScenePartnerPage } from './features/scene-partner/pages/scene-partner.page';
 import {
@@ -115,6 +116,7 @@ export const App = () => {
                             <Route path="/profile-live" element={<ProfileLivePage />} />
                             <Route path='/casting-director' element={<CastingDirectorPage />} />
                             <Route path='/discovery' element={<DiscoveryPage />} />
+                            <Route path='/discovery/profile/:candidateId' element={<DiscoveryProfilePage />} />
                             <Route path='/connections' element={<ConnectionsPage />} />
                             <Route path='/scene-partner' element={<ScenePartnerPage />} />
 

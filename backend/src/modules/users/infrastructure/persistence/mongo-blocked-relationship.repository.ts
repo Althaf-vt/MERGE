@@ -32,6 +32,52 @@ export class BlockedRelationshipRepository implements IBlockedRelationshipReposi
         return BlockedRelationshipPersistenceMapper.toDomain(doc);
     }
 
+    async isBlockedBetween(userAId: string, userBId: string): Promise<boolean> {
+        if (!Types.ObjectId.isValid(userAId) || !Types.ObjectId.isValid(userBId)) {
+            return false;
+        }
+
+        const userAObjId = new Types.ObjectId(userAId);
+        const userBObjId = new Types.ObjectId(userBId);
+
+        const exists = await this._model.exists({
+            $or: [
+                { blockerId: userAObjId, blockedId: userBObjId },
+                { blockerId: userBObjId, blockedId: userAObjId },
+            ],
+        }).exec();
+
+        return Boolean(exists);
+    }
+
+    async findBlockedUserIdsForUser(userId: string): Promise<string[]> {
+        if (!Types.ObjectId.isValid(userId)) {
+            return [];
+        }
+
+        const userObjId = new Types.ObjectId(userId);
+        const docs = await this._model
+            .find(
+                { $or: [{ blockerId: userObjId }, { blockedId: userObjId }] },
+                { blockerId: 1, blockedId: 1, _id: 0 },
+            )
+            .lean()
+            .exec();
+
+        const counterpartIds = new Set<string>();
+        for (const doc of docs) {
+            const blockerId = String(doc.blockerId);
+            const blockedId = String(doc.blockedId);
+            if (blockerId === userId) {
+                counterpartIds.add(blockedId);
+            } else {
+                counterpartIds.add(blockerId);
+            }
+        }
+
+        return Array.from(counterpartIds);
+    }
+
     async findByBlockerId(blockerId: string, options?: BlockedUsersQueryOptions): Promise<BlockedRelationship[]> {
         const query: Record<string, unknown> = { blockerId: new Types.ObjectId(blockerId) };
         const sortDirection = options?.sortBy === SortOrder.OLDEST ? 1 : -1;

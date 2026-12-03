@@ -1,10 +1,12 @@
-import { PublicProfileDto, PublicProfileSummaryDto } from "./public-profile-facade.interface";
+import { PublicProfileDto, PublicProfileSummaryDto, PublicProfileViewerOptions } from "./public-profile-facade.interface";
 
 export const GET_PUBLIC_PROFILE_USE_CASE = Symbol('GET_PUBLIC_PROFILE_USE_CASE');
 
 export interface IGetPublicProfileUseCase {
     isProfileInteractable(userId: string): Promise<boolean>;
-    getPublicProfile(userId: string): Promise<PublicProfileDto | null>;
+    isBlockedBetween(userAId: string, userBId: string): Promise<boolean>;
+    getBlockedUserIds(userId: string): Promise<string[]>;
+    getPublicProfile(userId: string, options?: PublicProfileViewerOptions): Promise<PublicProfileDto | null>;
     getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>>;
 }
 

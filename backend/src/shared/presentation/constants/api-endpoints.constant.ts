@@ -77,6 +77,7 @@ export const API_ENDPOINTS = {
     DISCOVERY: {
         BASE: 'discovery',
         RECOMMENDATIONS: 'recommendations',
+        CANDIDATE_BY_ID: 'candidates/:candidateId',
         PASS: 'pass',
     },
     CONNECTIONS: {
