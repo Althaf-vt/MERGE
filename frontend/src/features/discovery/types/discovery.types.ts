@@ -190,12 +190,20 @@ export interface CandidateInterestsCardProps {
     selectedTraits: string[];
 }
 
+export type CandidateCompletedAction =
+    | 'REVIEW_LATER'
+    | 'SHORTLISTED'
+    | 'CONNECTED'
+    | 'MATCHED'
+    | 'PRIORITY_INTRO_SENT';
+
 export interface CandidateDetailActionsProps {
     onPass: () => void;
     onReviewLater: () => void;
     onShortlist: () => void;
     onConnect: () => void;
     onOpenPriorityIntro: () => void;
+    completedAction?: CandidateCompletedAction | null;
     disabled?: boolean;
 }
 
