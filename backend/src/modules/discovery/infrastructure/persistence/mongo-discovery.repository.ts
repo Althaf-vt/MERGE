@@ -11,6 +11,9 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     constructor(@InjectConnection() private readonly _connection: Connection) { }
 
     async getUserSearchContext(userId: string): Promise<DiscoveryUserSearchContext | null> {
+        if (!Types.ObjectId.isValid(userId)) {
+            return null;
+        }
         const user = await this._connection.collection('users').findOne(
             { _id: new Types.ObjectId(userId) },
             { projection: { personalityVector: 1, location: 1, preference: 1 } }
