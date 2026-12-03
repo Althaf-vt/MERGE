@@ -21,6 +21,7 @@ export class DiscoveryPersistenceMapper {
             profile: raw.profile as DiscoveryCandidate['profile'],
             preference: raw.preference as DiscoveryCandidate['preference'],
             kycVerification: raw.kycVerification as DiscoveryCandidate['kycVerification'],
+            privacySettings: raw.privacySettings as DiscoveryCandidate['privacySettings'],
             photos: raw.photos as DiscoveryCandidate['photos'],
             location: raw.location as DiscoveryCandidate['location'],
             matchScore: (raw.matchScore as number) ?? 0,
