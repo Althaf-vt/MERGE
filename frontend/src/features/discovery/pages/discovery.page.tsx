@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useDiscoveryFeed } from '../hooks/use-discovery-feed.hook';
-import { DEFAULT_DISCOVERY_QUERY } from '../constants/discovery.constants';
+import { DEFAULT_DISCOVERY_QUERY, SCROLL_CONFIG } from '../constants/discovery.constants';
 import type { DiscoveryRecommendationDto, ExitDirection } from '../types/discovery.types';
 import { DiscoveryCard } from '../components/discovery-card.component';
 import { SwipeableDiscoveryCard } from '../components/swipeable-discovery-card.component';
@@ -47,17 +47,27 @@ export const DiscoveryPage: React.FC = () => {
     const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
+    const wheelAccumulatorRef = useRef<number>(0);
+    const wheelLockedUntilRef = useRef<number>(0);
+
     const {
         activeProfile,
         nextProfile,
+        currentIndex,
+        totalLoaded,
+        skippedCount,
         isGlobal,
         hasMore,
+        hasPrevious,
         isLoading,
         isFetching,
         isError,
         isActionLoading,
         actionError,
         clearActionError,
+        goToNext,
+        goToPrevious,
+        reviewSkipped,
         setGlobalFilter,
         refetch,
         handleRefresh,
@@ -122,15 +132,68 @@ export const DiscoveryPage: React.FC = () => {
         }
     };
 
-    // --- Keyboard Shortcuts (ArrowLeft = Pass, ArrowRight = Connect) ---
+    const handleBrowseNext = useCallback(() => {
+        if (!hasMore || isGestureBlocked) return;
+        setExitDirection('up');
+        goToNext();
+    }, [hasMore, isGestureBlocked, goToNext]);
+
+    const handleBrowsePrevious = useCallback(() => {
+        if (!hasPrevious || isGestureBlocked) return;
+        setExitDirection('down');
+        goToPrevious();
+    }, [hasPrevious, isGestureBlocked, goToPrevious]);
+
+    const handleReviewSkipped = useCallback(() => {
+        setExitDirection('down');
+        reviewSkipped();
+    }, [reviewSkipped]);
+
+    const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
+        if (isGestureBlocked || isLoading || isError) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+        const now = Date.now();
+        if (now < wheelLockedUntilRef.current) {
+            wheelAccumulatorRef.current = 0;
+            return;
+        }
+
+        wheelAccumulatorRef.current += e.deltaY;
+
+        if (wheelAccumulatorRef.current >= SCROLL_CONFIG.WHEEL_DELTA_THRESHOLD) {
+            wheelAccumulatorRef.current = 0;
+            wheelLockedUntilRef.current = now + SCROLL_CONFIG.WHEEL_COOLDOWN_MS;
+            handleBrowseNext();
+        } else if (wheelAccumulatorRef.current <= -SCROLL_CONFIG.WHEEL_DELTA_THRESHOLD) {
+            wheelAccumulatorRef.current = 0;
+            wheelLockedUntilRef.current = now + SCROLL_CONFIG.WHEEL_COOLDOWN_MS;
+            handleBrowsePrevious();
+        }
+    }, [isGestureBlocked, isLoading, isError, handleBrowseNext, handleBrowsePrevious]);
+
+    // --- Keyboard Shortcuts (ArrowLeft = Pass, ArrowRight = Connect, ArrowUp/Down = Browse) ---
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (isGestureBlocked || !activeProfile || !hasMore) return;
+            if (isGestureBlocked || isLoading || isError) return;
 
             const target = e.target as HTMLElement | null;
             if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
                 return;
             }
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                handleBrowseNext();
+                return;
+            }
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                handleBrowsePrevious();
+                return;
+            }
+
+            if (!activeProfile || !hasMore) return;
 
             if (e.key === 'ArrowLeft') {
                 e.preventDefault();
@@ -143,7 +206,17 @@ export const DiscoveryPage: React.FC = () => {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isGestureBlocked, activeProfile, hasMore, handlePassClick, handleConnectClick]);
+    }, [
+        isGestureBlocked,
+        isLoading,
+        isError,
+        activeProfile,
+        hasMore,
+        handleBrowseNext,
+        handleBrowsePrevious,
+        handlePassClick,
+        handleConnectClick,
+    ]);
 
     const handleApplyFilters = (filters: { isGlobal?: boolean }) => {
         setGlobalFilter(Boolean(filters.isGlobal));
@@ -161,10 +234,17 @@ export const DiscoveryPage: React.FC = () => {
     const isFilterActive = Boolean(isGlobal);
 
     return (
-        <div className={styles.pageContainer}>
+        <div className={styles.pageContainer} onWheel={handleWheel}>
             <div className={styles.deckWrapper}>
                 <header className={styles.headerBar}>
-                    <h1 className={styles.title}>Discover</h1>
+                    <div className={styles.titleCluster}>
+                        <h1 className={styles.title}>Discover</h1>
+                        {totalLoaded > 0 && (
+                            <span className={styles.positionPill} aria-label="Current feed position">
+                                {hasMore ? `${currentIndex + 1} / ${totalLoaded}` : `${totalLoaded} / ${totalLoaded}`}
+                            </span>
+                        )}
+                    </div>
                     <button
                         type="button"
                         aria-label="Filter recommendations"
@@ -296,6 +376,8 @@ export const DiscoveryPage: React.FC = () => {
                                                 onRefresh={handleRefresh}
                                                 onOpenFilters={() => setIsFilterOpen(true)}
                                                 onResetFilters={() => handleApplyFilters({ isGlobal: false })}
+                                                onReviewSkipped={handleReviewSkipped}
+                                                skippedCount={skippedCount}
                                                 isRefreshing={isFetching}
                                                 isFilterActive={isFilterActive}
                                             />
@@ -305,11 +387,40 @@ export const DiscoveryPage: React.FC = () => {
                             </>
                         )}
                     </div>
+
+                    {!isLoading && !isError && totalLoaded > 0 && (
+                        <nav className={styles.browseControls} aria-label="Scroll through profiles">
+                            <button
+                                type="button"
+                                className={styles.browseBtn}
+                                onClick={handleBrowsePrevious}
+                                disabled={!hasPrevious || isGestureBlocked}
+                                aria-label="Previous profile"
+                                title="Previous profile (Scroll Up)"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="18 15 12 9 6 15" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.browseBtn}
+                                onClick={handleBrowseNext}
+                                disabled={!hasMore || isGestureBlocked}
+                                aria-label="Skip to next profile without deciding"
+                                title="Next profile (Scroll Down)"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </button>
+                        </nav>
+                    )}
                 </main>
 
                 {activeProfile && hasMore && !isLoading && !isError && (
                     <p className={styles.swipeHint} aria-hidden="true">
-                        Swipe left to pass &middot; Swipe right to connect
+                        {SCROLL_CONFIG.BROWSE_HINT_TEXT}
                     </p>
                 )}
             </div>
@@ -318,7 +429,7 @@ export const DiscoveryPage: React.FC = () => {
                 <PriorityIntroModal
                     isOpen={isPriorityIntroOpen}
                     recipientName={activeProfile.displayName}
-                    recipientPhotoUrl={activeProfile.primaryPhotoUrl}
+                    recipientPhotoUrl={activeProfile.blurPhotos ? null : activeProfile.primaryPhotoUrl}
                     onClose={() => setIsPriorityIntroOpen(false)}
                     onConfirm={handleConfirmPriorityIntro}
                     isSubmitting={isActionLoading}
