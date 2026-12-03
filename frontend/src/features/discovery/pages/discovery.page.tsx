@@ -53,7 +53,6 @@ export const DiscoveryPage: React.FC = () => {
     const {
         activeProfile,
         nextProfile,
-        currentIndex,
         totalLoaded,
         skippedCount,
         isGlobal,
@@ -237,14 +236,7 @@ export const DiscoveryPage: React.FC = () => {
         <div className={styles.pageContainer} onWheel={handleWheel}>
             <div className={styles.deckWrapper}>
                 <header className={styles.headerBar}>
-                    <div className={styles.titleCluster}>
-                        <h1 className={styles.title}>Discover</h1>
-                        {totalLoaded > 0 && (
-                            <span className={styles.positionPill} aria-label="Current feed position">
-                                {hasMore ? `${currentIndex + 1} / ${totalLoaded}` : `${totalLoaded} / ${totalLoaded}`}
-                            </span>
-                        )}
-                    </div>
+                    <h1 className={styles.title}>Discover</h1>
                     <button
                         type="button"
                         aria-label="Filter recommendations"
