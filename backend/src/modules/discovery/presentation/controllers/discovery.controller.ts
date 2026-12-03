@@ -1,10 +1,11 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { API_ENDPOINTS } from "../../../../shared/presentation/constants/api-endpoints.constant";
 import { JwtAuthGuard } from "../../../../shared/infrastructure/security/guards/jwt-auth.guard";
 import { UserSessionGuard } from "../../../../shared/infrastructure/security/guards/user-session.guard";
 import { GET_RECOMMENDATIONS_USE_CASE, IGetRecommendationsUseCase } from "../../application/interfaces/get-recommendations.use-case.interface";
+import { GET_CANDIDATE_PROFILE_USE_CASE, IGetCandidateProfileUseCase } from "../../application/interfaces/get-candidate-profile.use-case.interface";
 import { PASS_CANDIDATE_USE_CASE, IPassCandidateUseCase } from "../../application/interfaces/pass-candidate.use-case.interface";
-import { DiscoveryRecommendationDto, GetRecommendationsQueryDto, PassCandidateDto } from "../../application/dtos/discovery.dto";
+import { DiscoveryCandidateProfileDto, DiscoveryRecommendationDto, GetRecommendationsQueryDto, PassCandidateDto } from "../../application/dtos/discovery.dto";
 import { AuthenticatedRequest } from "../../../../shared/infrastructure/security/interfaces/authenticated-request.interface";
 import { ApiResponse } from "../../../../shared/presentation/interfaces/api-response.interface";
 import { RESPONSE_MESSAGES } from "../../../../shared/presentation/constants/response-messages.constant";
@@ -15,6 +16,7 @@ import { ApiResponseHelper } from "../../../../shared/presentation/utils/api-res
 export class DiscoveryController {
     constructor(
         @Inject(GET_RECOMMENDATIONS_USE_CASE) private readonly _getRecommendationsUseCase: IGetRecommendationsUseCase,
+        @Inject(GET_CANDIDATE_PROFILE_USE_CASE) private readonly _getCandidateProfileUseCase: IGetCandidateProfileUseCase,
         @Inject(PASS_CANDIDATE_USE_CASE) private readonly _passCandidateUseCase: IPassCandidateUseCase,
     ) { }
 
@@ -34,6 +36,20 @@ export class DiscoveryController {
                 page: result.page,
                 limit: result.limit
             }
+        );
+    }
+
+    @Get(API_ENDPOINTS.DISCOVERY.CANDIDATE_BY_ID)
+    @HttpCode(HttpStatus.OK)
+    async getCandidateProfile(
+        @Param('candidateId') candidateId: string,
+        @Req() req: AuthenticatedRequest
+    ): Promise<ApiResponse<DiscoveryCandidateProfileDto>> {
+        const data = await this._getCandidateProfileUseCase.execute(req.user.userId, candidateId);
+
+        return ApiResponseHelper.success(
+            RESPONSE_MESSAGES.DISCOVERY.CANDIDATE_PROFILE_FETCHED,
+            data,
         );
     }
 
