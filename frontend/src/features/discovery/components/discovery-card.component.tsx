@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import type { DiscoveryCardProps } from '../types/discovery.types';
 import styles from './discovery-card.module.css';
 
-export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children }) => {
+export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
+    profile,
+    onViewProfile,
+    children,
+}) => {
     const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
     const imageError = Boolean(profile.primaryPhotoUrl && failedPhotoUrl === profile.primaryPhotoUrl);
 
@@ -19,7 +23,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children 
                 <img
                     src={profile.primaryPhotoUrl}
                     alt={displayName}
-                    className={styles.photo}
+                    className={`${styles.photo} ${profile.blurPhotos ? styles.blurredPhoto : ''}`}
                     draggable={false}
                     onError={() => setFailedPhotoUrl(profile.primaryPhotoUrl ?? null)}
                     loading="eager"
@@ -31,7 +35,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children 
                 </div>
             )}
 
-            {/* Floating Top Badge */}
+            {/* Floating Top Badge & View Profile Trigger */}
             <div className={styles.floatingTopStrip}>
                 <div className={styles.matchScoreBadge}>
                     <svg
@@ -44,6 +48,31 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, children 
                     </svg>
                     <span>{profile.matchScore}% Match</span>
                 </div>
+
+                {onViewProfile && (
+                    <button
+                        type="button"
+                        className={styles.viewProfileButton}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => onViewProfile(profile)}
+                        aria-label={`View full profile of ${displayName}`}
+                    >
+                        <span>View Profile</span>
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+                )}
             </div>
 
             {/* Bottom Details Scrim */}
