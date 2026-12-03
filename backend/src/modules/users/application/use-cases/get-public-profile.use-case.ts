@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { IUserRepository, USER_REPOSITORY } from "../../domain/interfaces/user-repository.interface";
+import { BLOCKED_RELATIONSHIP_REPOSITORY, IBlockedRelationshipRepository } from "../../domain/interfaces/blocked-relationship-repository.interface";
 import { PublicProfileFacadeMapper } from "../mappers/public-profile-facade.mapper";
 import { PublicProfileDto, PublicProfileSummaryDto } from "../interfaces/public-profile-facade.interface";
 import { IGetPublicProfileUseCase } from "../interfaces/get-public-profile.use-case.interface";
@@ -8,6 +9,7 @@ import { IGetPublicProfileUseCase } from "../interfaces/get-public-profile.use-c
 export class GetPublicProfileUseCase implements IGetPublicProfileUseCase {
     constructor(
         @Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository,
+        @Inject(BLOCKED_RELATIONSHIP_REPOSITORY) private readonly _blockedRelationshipRepository: IBlockedRelationshipRepository,
     ) {}
 
     async isProfileInteractable(userId: string): Promise<boolean> {
@@ -15,6 +17,20 @@ export class GetPublicProfileUseCase implements IGetPublicProfileUseCase {
         const user = await this._userRepository.findById(userId);
         if (!user) return false;
         return user.isInteractable();
+    }
+
+    async isBlockedBetween(userAId: string, userBId: string): Promise<boolean> {
+        if (!userAId || !userBId || userAId === userBId) {
+            return false;
+        }
+        return this._blockedRelationshipRepository.isBlockedBetween(userAId, userBId);
+    }
+
+    async getBlockedUserIds(userId: string): Promise<string[]> {
+        if (!userId) {
+            return [];
+        }
+        return this._blockedRelationshipRepository.findBlockedUserIdsForUser(userId);
     }
 
     async getPublicProfile(userId: string): Promise<PublicProfileDto | null> {
