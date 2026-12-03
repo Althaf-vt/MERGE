@@ -149,6 +149,7 @@ export interface SwipeableDiscoveryCardProps {
     exitDirection?: ExitDirection;
     onSwipeLeft: () => Promise<void> | void;
     onSwipeRight: () => Promise<void> | void;
+    onViewProfile?: (profile: DiscoveryRecommendationDto) => void;
     children?: React.ReactNode;
 }
 
