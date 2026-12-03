@@ -9,4 +9,25 @@ export const DISCOVERY_CONSTANTS = {
     DEFAULT_PASS_TTL_SECONDS: 900,
     APPROVED_PHOTO_STATUS: 'APPROVED',
     EXCLUDED_PROFILE_VISIBILITIES: ['HIDDEN', 'PAUSED'] as readonly string[],
+    FLEXIBLE_ADOPTION_OPTION: 'MAYBE',
+    FLEXIBLE_IMMIGRATION_OPTION: 'OPEN_TO_DISCUSSION',
+    MIN_LIFESTYLE_HIGH_MATCH_COUNT: 2,
+    MIN_SHARED_HIGH_MATCH_COUNT: 3,
+    MAX_SHARED_HIGHLIGHT_ITEMS: 3,
+} as const;
+
+export const DISCOVERY_COMPATIBILITY_LABELS = {
+    GOALS_KEY: 'goals',
+    GOALS_LABEL: 'Goals',
+    FAMILY_KEY: 'family',
+    FAMILY_LABEL: 'Family',
+    LIFESTYLE_KEY: 'lifestyle',
+    LIFESTYLE_LABEL: 'Lifestyle',
+    INTERESTS_KEY: 'interests',
+    INTERESTS_LABEL: 'Interests',
+    STATUS_HIGH_MATCH: 'High Match',
+    STATUS_ALIGNED: 'Aligned',
+    STATUS_SIMILAR: 'Similar',
+    STATUS_OPEN: 'Open',
+    STATUS_DIFFERENT: 'Different',
 } as const;
