@@ -19,13 +19,16 @@ export class DiscoveryRecommendationMapper {
             )
             : 0;
 
-        // 2. Safe and precise age calculation from verified date of birth
+        // 2. Safe and precise age calculation respecting candidate privacy setting
+        const shouldHideAge = candidate.privacySettings?.showAge === false;
         const rawDob = candidate.kycVerification?.verifiedDOB;
-        const age = DateUtil.calculateAge(rawDob);
+        const age = shouldHideAge ? null : DateUtil.calculateAge(rawDob);
 
-        // 3. Primary photo extraction and signed S3 URL resolution
-        const photos = candidate.photos || [];
-        const primaryPhoto = photos.find(p => p.isPrimary) || photos[0];
+        // 3. Approved primary photo extraction and signed S3 URL resolution
+        const approvedPhotos = (candidate.photos || []).filter(
+            (photo) => photo.status === DISCOVERY_CONSTANTS.APPROVED_PHOTO_STATUS,
+        );
+        const primaryPhoto = approvedPhotos.find((photo) => photo.isPrimary) || approvedPhotos[0];
         const primaryPhotoUrl = primaryPhoto?.url
             ? await mediaFacade.getPresignedMediaUrl(primaryPhoto.url, DISCOVERY_CONSTANTS.MEDIA_PRESIGNED_URL_TTL_SECONDS)
             : null;
@@ -46,6 +49,7 @@ export class DiscoveryRecommendationMapper {
             distanceKm,
             matchScore,
             primaryPhotoUrl,
+            blurPhotos: Boolean(candidate.privacySettings?.blurPhotos),
         };
     }
 

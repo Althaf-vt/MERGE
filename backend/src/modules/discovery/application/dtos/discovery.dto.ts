@@ -39,6 +39,7 @@ export interface DiscoveryRecommendationDto {
     matchScore: number;
     bio: string;
     primaryPhotoUrl: string | null;
+    blurPhotos: boolean;
 }
 
 export interface PaginatedRecommendationsDto {
