@@ -28,6 +28,9 @@ const discoverySlice = createSlice({
                 state.currentIndex -= 1;
             }
         },
+        setDiscoveryIndex: (state, action: PayloadAction<number>) => {
+            state.currentIndex = Math.max(0, action.payload);
+        },
         incrementDiscoveryPage: (state) => {
             state.page += 1;
         },
@@ -56,6 +59,7 @@ const discoverySlice = createSlice({
 export const {
     advanceDiscoveryFeed,
     goToPreviousDiscoveryCard,
+    setDiscoveryIndex,
     incrementDiscoveryPage,
     setDiscoveryHasMorePages,
     setDiscoveryGlobalFilter,
