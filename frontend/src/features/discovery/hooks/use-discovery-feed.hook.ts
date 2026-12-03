@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { useGetRecommendationsQuery, usePassCandidateMutation } from "../api/discovery.api";
+import {
+    evictCandidateFromDiscoveryCache,
+    useGetRecommendationsQuery,
+    usePassCandidateMutation,
+} from "../api/discovery.api";
 import type { GetRecommendationsQuery } from "../types/discovery.types";
 import {
     useSendConnectionRequestMutation,
@@ -15,6 +19,7 @@ import {
     resetDiscoveryFeed,
     setDiscoveryGlobalFilter,
     setDiscoveryHasMorePages,
+    setDiscoveryIndex,
 } from "../slices/discovery.slice";
 
 export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
@@ -66,7 +71,15 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     const recommendations = response?.data || [];
     const totalAvailable = response?.meta?.total || 0;
+    const totalLoaded = recommendations.length;
     const limit = queryParams?.limit ?? 20;
+
+    // Keep index clamped if cache shrank externally (e.g. eviction from details page)
+    useEffect(() => {
+        if (currentIndex > recommendations.length) {
+            dispatch(setDiscoveryIndex(recommendations.length));
+        }
+    }, [currentIndex, recommendations.length, dispatch]);
 
     // Monitor batch completeness to determine if more pages exist
     useEffect(() => {
@@ -109,6 +122,7 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     const hasMore = currentIndex < recommendations.length;
     const hasPrevious = currentIndex > 0;
+    const skippedCount = Math.min(currentIndex, recommendations.length);
 
     const clearActionError = useCallback(() => {
         setActionError(null);
@@ -128,8 +142,9 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         }
     }, [currentIndex, dispatch]);
 
-    const _advanceFeed = useCallback(() => {
-        dispatch(advanceDiscoveryFeed());
+    const reviewSkipped = useCallback(() => {
+        setActionError(null);
+        dispatch(setDiscoveryIndex(0));
     }, [dispatch]);
 
     const handleRefresh = useCallback(() => {
@@ -144,84 +159,67 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     // --- Action Handlers Wired to Shared Connections API & Discovery Pass ---
 
-    const handlePass = useCallback(async () => {
+    const executeCandidateAction = useCallback(async (
+        actionFn: (targetUserId: string) => Promise<unknown>,
+        fallbackErrorMessage: string,
+    ) => {
         if (!activeProfile) return;
+        const targetId = activeProfile.id;
         setActionError(null);
         try {
-            await passCandidate({ targetUserId: activeProfile.id }).unwrap();
-            _advanceFeed();
+            await actionFn(targetId);
+            // Evict acted-on candidate from cache so scrolling back only visits un-acted profiles
+            evictCandidateFromDiscoveryCache(dispatch, targetId);
         } catch (err: unknown) {
-            const message = getErrorMessage(err, 'Failed to pass profile.');
-            console.error('Failed to pass profile:', err);
+            const message = getErrorMessage(err, fallbackErrorMessage);
+            console.error(fallbackErrorMessage, err);
             setActionError(message);
             throw err;
         }
-    }, [activeProfile, passCandidate, _advanceFeed]);
+    }, [activeProfile, dispatch]);
+
+    const handlePass = useCallback(async () => {
+        await executeCandidateAction(
+            (targetUserId) => passCandidate({ targetUserId }).unwrap(),
+            'Failed to pass profile.',
+        );
+    }, [executeCandidateAction, passCandidate]);
 
     const handleShortlist = useCallback(async () => {
-        if (!activeProfile) return;
-        setActionError(null);
-        try {
-            await addToPrivateList({ targetUserId: activeProfile.id, listType: 'SHORTLIST' }).unwrap();
-            _advanceFeed();
-        } catch (err: unknown) {
-            const message = getErrorMessage(err, 'Failed to add profile to shortlist.');
-            console.error('Failed to shortlist profile:', err);
-            setActionError(message);
-            throw err;
-        }
-    }, [activeProfile, addToPrivateList, _advanceFeed]);
+        await executeCandidateAction(
+            (targetUserId) => addToPrivateList({ targetUserId, listType: 'SHORTLIST' }).unwrap(),
+            'Failed to add profile to shortlist.',
+        );
+    }, [executeCandidateAction, addToPrivateList]);
 
     const handleReviewLater = useCallback(async () => {
-        if (!activeProfile) return;
-        setActionError(null);
-        try {
-            await addToPrivateList({ targetUserId: activeProfile.id, listType: 'REVIEW_LATER' }).unwrap();
-            _advanceFeed();
-        } catch (err: unknown) {
-            const message = getErrorMessage(err, 'Failed to save profile for review later.');
-            console.error('Failed to save profile for review later:', err);
-            setActionError(message);
-            throw err;
-        }
-    }, [activeProfile, addToPrivateList, _advanceFeed]);
+        await executeCandidateAction(
+            (targetUserId) => addToPrivateList({ targetUserId, listType: 'REVIEW_LATER' }).unwrap(),
+            'Failed to save profile for review later.',
+        );
+    }, [executeCandidateAction, addToPrivateList]);
 
     const handleConnect = useCallback(async () => {
-        if (!activeProfile) return;
-        setActionError(null);
-        try {
-            await sendConnectionRequest({ targetUserId: activeProfile.id }).unwrap();
-            _advanceFeed();
-        } catch (err: unknown) {
-            const message = getErrorMessage(err, 'Failed to send connection request.');
-            console.error('Failed to send connection request:', err);
-            setActionError(message);
-            throw err;
-        }
-    }, [activeProfile, sendConnectionRequest, _advanceFeed]);
+        await executeCandidateAction(
+            (targetUserId) => sendConnectionRequest({ targetUserId }).unwrap(),
+            'Failed to send connection request.',
+        );
+    }, [executeCandidateAction, sendConnectionRequest]);
 
     const handlePriorityIntro = useCallback(async (message?: string) => {
-        if (!activeProfile) return;
-        setActionError(null);
-        try {
-            await sendPriorityIntro({
-                targetUserId: activeProfile.id,
-                icebreakerMessage: message || '',
-            }).unwrap();
-            _advanceFeed();
-        } catch (err: unknown) {
-            const messageText = getErrorMessage(err, 'Failed to send priority introduction.');
-            console.error('Failed to send priority intro:', err);
-            setActionError(messageText);
-            throw err;
-        }
-    }, [activeProfile, sendPriorityIntro, _advanceFeed]);
+        await executeCandidateAction(
+            (targetUserId) => sendPriorityIntro({ targetUserId, icebreakerMessage: message || '' }).unwrap(),
+            'Failed to send priority introduction.',
+        );
+    }, [executeCandidateAction, sendPriorityIntro]);
 
     return {
         // State
         activeProfile,
         nextProfile,
         currentIndex,
+        totalLoaded,
+        skippedCount,
         isGlobal,
         hasMore,
         hasPrevious,
@@ -231,6 +229,7 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         // Navigation
         goToNext,
         goToPrevious,
+        reviewSkipped,
         setGlobalFilter,
 
         // Load & Error indicators
