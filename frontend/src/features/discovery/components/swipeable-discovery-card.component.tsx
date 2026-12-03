@@ -13,11 +13,11 @@ import { DiscoveryCard } from './discovery-card.component';
 import styles from './swipeable-discovery-card.module.css';
 
 const swipeCardVariants: Variants = {
-    enter: {
+    enter: (direction: ExitDirection = 'up') => ({
         scale: 0.95,
-        y: 10,
+        y: direction === 'down' ? -18 : 14,
         opacity: 0.85,
-    },
+    }),
     center: {
         scale: 1,
         y: 0,
@@ -42,6 +42,14 @@ const swipeCardVariants: Variants = {
                 rotate: SWIPE_CONFIG.MAX_ROTATION_DEG,
                 opacity: 0,
                 transition: { duration: 0.24, ease: 'easeIn' },
+            };
+        }
+        if (direction === 'down') {
+            return {
+                y: -SWIPE_CONFIG.EXIT_OFFSET_Y,
+                scale: 0.94,
+                opacity: 0,
+                transition: { duration: 0.22, ease: 'easeIn' },
             };
         }
         return {
