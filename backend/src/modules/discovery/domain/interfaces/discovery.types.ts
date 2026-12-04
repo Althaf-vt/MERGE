@@ -89,6 +89,35 @@ export interface DobDateBounds {
     maxDob?: Date;
 }
 
+export interface DiscoveryFilterOverrides {
+    isGlobal?: boolean;
+    radiusKm?: number;
+    country?: string;
+    state?: string;
+    city?: string;
+    ageMin?: number;
+    ageMax?: number;
+    preferredGenders?: string[];
+    relationshipGoals?: RelationshipGoal[];
+    minimumOutnessLevel?: number;
+    hasPhotosOnly?: boolean;
+    openToAdoption?: AdoptionPreference[];
+    immigrationReady?: ImmigrationReadiness[];
+    educationLevels?: string[];
+    occupation?: string;
+    incomeRanges?: string[];
+    heightMinCm?: number;
+    heightMaxCm?: number;
+    diets?: DietType[];
+    smokingHabits?: SmokingHabit[];
+    drinkingHabits?: DrinkingHabit[];
+}
+
+export interface BuildFilterCriteriaOptions {
+    includeSavedLifestyleDefaults?: boolean;
+    referenceDate?: Date;
+}
+
 export interface DiscoveryFilterCriteria {
     isGlobal: boolean;
     radiusKm: number;
