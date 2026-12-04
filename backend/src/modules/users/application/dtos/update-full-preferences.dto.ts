@@ -1,5 +1,6 @@
 import { ArrayMinSize, ArrayMaxSize, IsArray, IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Length, Max, Min, ValidateIf } from 'class-validator';
-import { HealthConditionPreference, RelationshipGoal } from '../../domain/enums/user.enums';
+import { HealthConditionPreference } from '../../domain/enums/user.enums';
+import { RelationshipGoal } from '../../../../shared/domain/enums/profile-preferences.enums';
 
 export class UpdateFullPreferencesDto {
     @IsArray()

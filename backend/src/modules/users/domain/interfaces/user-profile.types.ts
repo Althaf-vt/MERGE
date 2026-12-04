@@ -1,15 +1,17 @@
 import {
-    AdoptionPreference,
-    DietType,
     DisabilityOption,
-    DrinkingHabit,
-    ImmigrationReadiness,
     IntersexOption,
     MaritalStatus,
-    RelationshipGoal,
     RelationshipStatus,
-    SmokingHabit,
 } from "../enums/user.enums";
+import {
+    AdoptionPreference,
+    DietType,
+    DrinkingHabit,
+    ImmigrationReadiness,
+    RelationshipGoal,
+    SmokingHabit,
+} from "../../../../shared/domain/enums/profile-preferences.enums";
 import { LocationVO } from "../value-objects/location.vo";
 
 export const MAX_BIO_GENERATION_ATTEMPTS = 3;

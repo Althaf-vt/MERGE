@@ -1,4 +1,5 @@
-import { HealthConditionPreference, RelationshipGoal } from "../enums/user.enums";
+import { HealthConditionPreference } from "../enums/user.enums";
+import { RelationshipGoal } from "../../../../shared/domain/enums/profile-preferences.enums";
 import {
     UpdatePreferencesPayload,
     UserPreferenceProps,

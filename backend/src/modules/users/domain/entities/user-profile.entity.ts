@@ -3,16 +3,18 @@ import { DomainException } from "../../../../shared/domain/exceptions/domain.exc
 import { GENDER_IDENTITY_OPTIONS, LANGUAGE_SUGGESTIONS, PRONOUN_SUGGESTIONS } from "../constants/profile-options.constant";
 import { USER_ERROR_MESSAGES } from "../constants/user-error-messages.constant";
 import {
-    AdoptionPreference,
-    DietType,
     DisabilityOption,
-    DrinkingHabit,
-    ImmigrationReadiness,
     IntersexOption,
     MaritalStatus,
     RelationshipStatus,
-    SmokingHabit,
 } from "../enums/user.enums";
+import {
+    AdoptionPreference,
+    DietType,
+    DrinkingHabit,
+    ImmigrationReadiness,
+    SmokingHabit,
+} from "../../../../shared/domain/enums/profile-preferences.enums";
 
 import {
     MAX_BIO_GENERATION_ATTEMPTS,
