@@ -3,7 +3,8 @@ import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BILLING_ERROR_MESSAGES } from '../constants/billing-error-messages.constants';
 import { BILLING_TRANSACTION_DESCRIPTIONS } from '../constants/billing.constants';
-import { SubscriptionEntitlement, SubscriptionStatus } from '../enums/billing.enums';
+import { SubscriptionStatus } from '../enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { RenewSubscriptionParams, SubscribeUserParams, SwitchPlanParams, UserSubscriptionData, UserSubscriptionProps, UserSubscriptionSnapshot } from '../interfaces/user-subscription.types';
 
 export class UserSubscription extends AggregateRoot {

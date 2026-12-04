@@ -1,4 +1,5 @@
-import { SubscriptionEntitlement, SubscriptionStatus } from '../enums/billing.enums';
+import { SubscriptionStatus } from '../enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 
 export interface SubscribeUserParams {
     id: string;

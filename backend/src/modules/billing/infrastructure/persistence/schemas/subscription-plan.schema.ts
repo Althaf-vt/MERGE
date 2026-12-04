@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { BillingPeriod, Currency, SubscriptionEntitlement } from '../../../domain/enums/billing.enums';
+import { BillingPeriod, Currency } from '../../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 
 // Subdocument Schema: Money
 @Schema({ _id: false })

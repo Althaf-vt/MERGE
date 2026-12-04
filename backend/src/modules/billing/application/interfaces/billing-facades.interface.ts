@@ -1,4 +1,4 @@
-import { SubscriptionEntitlement } from '../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { AdminBillingHistoryQueryDto, PaginatedBillingHistoryResponseDto } from '../dtos/billing-transaction-response.dto';
 import { CreditPackResponseDto } from '../dtos/credit-pack-response.dto';
 import { CreateCreditPackDto, UpdateCreditPackDto } from '../dtos/manage-credit-pack.dto';

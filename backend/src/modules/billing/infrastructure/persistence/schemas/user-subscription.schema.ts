@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { SubscriptionEntitlement, SubscriptionStatus } from '../../../domain/enums/billing.enums';
+import { SubscriptionStatus } from '../../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 
 export type UserSubscriptionDocument = UserSubscriptionSchemaClass & Document;
 
