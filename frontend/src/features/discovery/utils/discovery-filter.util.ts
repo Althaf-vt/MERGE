@@ -1,6 +1,11 @@
 import type { UserPreferenceDetails } from '../../profile/types/profile.types';
 import { DISCOVERY_FILTER_BOUNDS, VALID_DISCOVERY_RELATIONSHIP_GOALS } from '../constants/discovery.constants';
-import type { DiscoveryFilters, GetRecommendationsQuery, RelationshipGoalFilter } from '../types/discovery.types';
+import type {
+    DiscoveryChipOption,
+    DiscoveryFilters,
+    GetRecommendationsQuery,
+    RelationshipGoalFilter,
+} from '../types/discovery.types';
 
 const normalizeSortedArray = (values?: readonly string[]): string[] | undefined => {
     if (values === undefined) return undefined;
@@ -157,4 +162,67 @@ export const hasActiveDiscoveryFilterOverrides = (
         (filters.smokingHabits && filters.smokingHabits.length > 0) ||
         (filters.drinkingHabits && filters.drinkingHabits.length > 0),
     );
+};
+
+export const toDiscoveryChipOptions = (
+    values: readonly string[],
+): DiscoveryChipOption<string>[] => values.map((value) => ({ value, label: value }));
+
+export const toggleDiscoveryFilterValue = <T extends string>(
+    current: T[] | undefined,
+    value: T,
+): T[] => {
+    const list = current ?? [];
+    return list.includes(value)
+        ? list.filter((item) => item !== value)
+        : [...list, value];
+};
+
+export const sanitizeAppliedDiscoveryFilters = (
+    draft: DiscoveryFilters,
+    hasAdvancedFilters: boolean,
+): DiscoveryFilters => {
+    const rawAgeMin = draft.ageMin ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_AGE_MIN;
+    const rawAgeMax = draft.ageMax ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_AGE_MAX;
+    const ageMin = Math.min(rawAgeMin, rawAgeMax);
+    const ageMax = Math.max(rawAgeMin, rawAgeMax);
+    const isGlobal = Boolean(draft.isGlobal);
+
+    const baseFilters: DiscoveryFilters = {
+        isGlobal,
+        radiusKm: isGlobal
+            ? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM
+            : (draft.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM),
+        country: !isGlobal && draft.country ? draft.country : undefined,
+        state: !isGlobal && draft.state ? draft.state : undefined,
+        city: !isGlobal && draft.city ? draft.city : undefined,
+        ageMin,
+        ageMax,
+        preferredGenders: draft.preferredGenders,
+        relationshipGoals: draft.relationshipGoals,
+        minimumOutnessLevel: draft.minimumOutnessLevel,
+        hasPhotosOnly: Boolean(draft.hasPhotosOnly),
+    };
+
+    if (!hasAdvancedFilters) {
+        return baseFilters;
+    }
+
+    const rawHeightMin = draft.heightMinCm;
+    const rawHeightMax = draft.heightMaxCm;
+    const hasBothHeights = rawHeightMin !== undefined && rawHeightMax !== undefined;
+
+    return {
+        ...baseFilters,
+        openToAdoption: draft.openToAdoption?.length ? draft.openToAdoption : undefined,
+        immigrationReady: draft.immigrationReady?.length ? draft.immigrationReady : undefined,
+        educationLevels: draft.educationLevels?.length ? draft.educationLevels : undefined,
+        occupation: draft.occupation?.trim() || undefined,
+        incomeRanges: draft.incomeRanges?.length ? draft.incomeRanges : undefined,
+        heightMinCm: hasBothHeights ? Math.min(rawHeightMin, rawHeightMax) : rawHeightMin,
+        heightMaxCm: hasBothHeights ? Math.max(rawHeightMin, rawHeightMax) : rawHeightMax,
+        diets: draft.diets?.length ? draft.diets : undefined,
+        smokingHabits: draft.smokingHabits?.length ? draft.smokingHabits : undefined,
+        drinkingHabits: draft.drinkingHabits?.length ? draft.drinkingHabits : undefined,
+    };
 };
