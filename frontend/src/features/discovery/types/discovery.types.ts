@@ -169,6 +169,11 @@ export interface DiscoveryEmptyProps {
     isFilterActive?: boolean;
 }
 
+export interface DiscoveryChipOption<T extends string = string> {
+    value: T;
+    label: string;
+}
+
 export interface DiscoveryFilterDrawerProps {
     isOpen: boolean;
     onClose: () => void;
