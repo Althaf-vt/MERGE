@@ -7,6 +7,14 @@ import type {
     SmokingHabitFilter,
 } from '../types/discovery.types';
 
+export const DISCOVERY_LOCKED_DEEP_COMPATIBILITY_SECTIONS: readonly string[] = [
+    'Education Level',
+    'Occupation & Income',
+    'Height Range',
+    'Diet & Lifestyle',
+    'Adoption & Relocation',
+];
+
 export const DEFAULT_DISCOVERY_QUERY = {
     page: 1,
     limit: 20,
@@ -25,6 +33,7 @@ export const DISCOVERY_FILTER_BOUNDS = {
     MIN_HEIGHT_CM: 120,
     MAX_HEIGHT_CM: 240,
     DEFAULT_RADIUS_KM: 100,
+    MAX_OCCUPATION_LENGTH: 80,
 } as const;
 
 export const VALID_DISCOVERY_RELATIONSHIP_GOALS: ReadonlySet<string> = new Set([
