@@ -1,4 +1,5 @@
 import { rootApi } from '../../../shared/api/base-api';
+import { discoveryApi } from '../../discovery/api/discovery.api';
 import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../shared/types/api-response.types';
 import type {
@@ -40,11 +41,19 @@ export const profileApi = rootApi.injectEndpoints({
 
         saveUserFullPreferences: builder.mutation<ApiResponse<undefined>, UpdateFullPreferencesRequest>({
             query: (payload) => ({
-                url: API_ENDPOINTS.PROFILE.FULL_PREFERENCES, 
+                url: API_ENDPOINTS.PROFILE.FULL_PREFERENCES,
                 method: 'PATCH',
                 body: payload,
             }),
-            invalidatesTags: ['Profile'],
+            invalidatesTags: ['Profile', 'User'],
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                    dispatch(discoveryApi.util.invalidateTags(['DiscoveryFeed']));
+                } catch {
+                    // Preference save failed; keep existing discovery cache intact
+                }
+            },
         }),
 
         updateMedicalRecord: builder.mutation<ApiResponse<undefined>, UpdateMedicalRequest>({
