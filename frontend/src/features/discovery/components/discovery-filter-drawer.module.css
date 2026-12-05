@@ -23,7 +23,7 @@
 
 .drawerPanel {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     height: 100%;
     background-color: #ffffff;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
@@ -47,7 +47,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 1.5rem 1.75rem;
+    padding: 1.35rem 1.5rem;
     border-bottom: 1px solid #f3f4f6;
 }
 
@@ -93,28 +93,41 @@
 .drawerBody {
     flex: 1;
     overflow-y: auto;
-    padding: 1.75rem;
+    padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.5rem;
 }
 
 .filterSection {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 0.75rem;
 }
 
 .sectionHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
 }
 
 .sectionTitle {
     font-size: 0.9375rem;
     font-weight: 600;
     color: #1f2937;
+    margin: 0;
+}
+
+.sectionValue {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #6d28d9;
+}
+
+.helperText {
+    font-size: 0.75rem;
+    color: #6b7280;
     margin: 0;
 }
 
@@ -141,9 +154,9 @@
     background: #fafafa;
     border: 1.5px solid #f3f4f6;
     border-radius: 16px;
-    padding: 1.25rem;
+    padding: 1rem 1.125rem;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     transition: all 0.2s ease;
@@ -157,20 +170,20 @@
 .controlText {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.25rem;
 }
 
 .controlLabel {
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: #111827;
     cursor: pointer;
 }
 
 .controlDescription {
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
     color: #6b7280;
-    line-height: 1.45;
+    line-height: 1.4;
     margin: 0;
 }
 
@@ -181,7 +194,6 @@
     width: 48px;
     height: 28px;
     flex-shrink: 0;
-    margin-top: 0.125rem;
 }
 
 .switchInput {
@@ -227,24 +239,262 @@
     transform: translateX(20px);
 }
 
-/* Informational Callout */
-.infoBox {
+/* Inputs & Selects */
+.fieldGridTwo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+}
+
+.fieldStack {
     display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem 1.125rem;
-    background-color: #f9fafb;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
-    font-size: 0.8125rem;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.fieldLabel {
+    font-size: 0.78rem;
+    font-weight: 600;
     color: #4b5563;
+}
+
+.selectInput,
+.textInput {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    color: #111827;
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-sizing: border-box;
+}
+
+.selectInput:focus,
+.textInput:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.selectInput:disabled {
+    background-color: #f9fafb;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+/* Dual Range Slider */
+.dualRangeWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dualRangeTrack {
+    position: relative;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #e5e7eb;
+    margin: 0.65rem 0;
+}
+
+.dualRangeFill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 9999px;
+    background-color: #6d28d9;
+}
+
+.rangeInput {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.rangeInput::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    pointer-events: auto;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #6d28d9;
+    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.28);
+    cursor: pointer;
+}
+
+.rangeInput::-moz-range-thumb {
+    pointer-events: auto;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #6d28d9;
+    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.28);
+    cursor: pointer;
+}
+
+/* Pill Chips */
+.chipGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chipButton {
+    padding: 0.425rem 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chipButton:hover {
+    border-color: #c4b5fd;
+    background-color: #faf7ff;
+}
+
+.chipButtonActive {
+    background-color: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.22);
+}
+
+.chipButtonActive:hover {
+    background-color: #5b21b6;
+    border-color: #5b21b6;
+}
+
+/* Section Divider & Premium Deep Compatibility */
+.sectionDivider {
+    height: 1px;
+    background-color: #f3f4f6;
+    width: 100%;
+}
+
+.premiumHeadingRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.premiumHeading {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+}
+
+.premiumBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #6d28d9;
+    background-color: #f5f3ff;
+    border: 1px solid #ddd6fe;
+}
+
+.lockedListCard {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background-color: #fafafa;
+    overflow: hidden;
+}
+
+.lockedRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid #f3f4f6;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.lockedRow:last-child {
+    border-bottom: none;
+}
+
+.lockedRowLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.upsellCard {
+    border-radius: 16px;
+    padding: 1.35rem 1.25rem;
+    background: linear-gradient(145deg, #f3e8ff 0%, #ede9fe 100%);
+    border: 1px solid #ddd6fe;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.65rem;
+}
+
+.upsellIcon {
+    color: #6d28d9;
+}
+
+.upsellTitle {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #5b21b6;
+}
+
+.upsellDescription {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: #4c1d95;
     line-height: 1.45;
 }
 
-.infoIcon {
-    color: #6d28d9;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
+.upgradeButton {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 10px;
+    border: none;
+    background-color: #6d28d9;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+    transition: all 0.2s ease;
+}
+
+.upgradeButton:hover {
+    background-color: #5b21b6;
+}
+
+.premiumFieldsStack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
 /* Footer */
@@ -253,7 +503,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0.875rem;
-    padding: 1.25rem 1.75rem;
+    padding: 1.15rem 1.5rem;
     border-top: 1px solid #f3f4f6;
     background-color: #ffffff;
 }
@@ -298,4 +548,3 @@
     box-shadow: 0 6px 16px rgba(109, 40, 217, 0.35);
     transform: translateY(-1px);
 }
-
