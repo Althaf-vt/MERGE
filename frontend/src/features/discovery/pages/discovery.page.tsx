@@ -10,7 +10,7 @@ import { DiscoveryEmpty } from '../components/discovery-empty.component';
 import { DiscoveryActions } from '../components/discovery-actions.component';
 import { PriorityIntroModal } from '../components/priority-intro-modal.component';
 import { DiscoveryFilterDrawer } from '../components/discovery-filter-drawer.component';
-import { useGetUserCreditBalanceQuery } from '../../billing';
+import { useGetUserCreditBalanceQuery, useGetUserSubscriptionQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import styles from './discovery.module.css';
 
@@ -47,6 +47,13 @@ export const DiscoveryPage: React.FC = () => {
     const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
+    const { data: subscriptionResponse } = useGetUserSubscriptionQuery();
+    const subscription = subscriptionResponse?.data;
+    const hasAdvancedFilters = Boolean(
+        subscription?.isActive &&
+        subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
+    );
+
     const wheelAccumulatorRef = useRef<number>(0);
     const wheelLockedUntilRef = useRef<number>(0);
 
@@ -55,7 +62,9 @@ export const DiscoveryPage: React.FC = () => {
         nextProfile,
         totalLoaded,
         skippedCount,
-        isGlobal,
+        filters,
+        baselineFilters,
+        isFilterActive,
         hasMore,
         hasPrevious,
         isLoading,
@@ -67,7 +76,8 @@ export const DiscoveryPage: React.FC = () => {
         goToNext,
         goToPrevious,
         reviewSkipped,
-        setGlobalFilter,
+        applyFilters,
+        resetFilters,
         refetch,
         handleRefresh,
         actions,
@@ -217,10 +227,6 @@ export const DiscoveryPage: React.FC = () => {
         handleConnectClick,
     ]);
 
-    const handleApplyFilters = (filters: { isGlobal?: boolean }) => {
-        setGlobalFilter(Boolean(filters.isGlobal));
-    };
-
     const handleViewProfile = useCallback((profile: DiscoveryRecommendationDto) => {
         navigate(APP_ROUTES.APP.DISCOVERY_PROFILE(profile.id), {
             state: {
@@ -229,8 +235,6 @@ export const DiscoveryPage: React.FC = () => {
             },
         });
     }, [navigate]);
-
-    const isFilterActive = Boolean(isGlobal);
 
     return (
         <div className={styles.pageContainer} onWheel={handleWheel}>
@@ -367,7 +371,7 @@ export const DiscoveryPage: React.FC = () => {
                                             <DiscoveryEmpty
                                                 onRefresh={handleRefresh}
                                                 onOpenFilters={() => setIsFilterOpen(true)}
-                                                onResetFilters={() => handleApplyFilters({ isGlobal: false })}
+                                                onResetFilters={resetFilters}
                                                 onReviewSkipped={handleReviewSkipped}
                                                 skippedCount={skippedCount}
                                                 isRefreshing={isFetching}
@@ -437,8 +441,10 @@ export const DiscoveryPage: React.FC = () => {
             <DiscoveryFilterDrawer
                 isOpen={isFilterOpen}
                 onClose={() => setIsFilterOpen(false)}
-                currentFilters={{ isGlobal }}
-                onApplyFilters={handleApplyFilters}
+                currentFilters={filters}
+                baselineFilters={baselineFilters}
+                hasAdvancedFilters={hasAdvancedFilters}
+                onApplyFilters={applyFilters}
             />
         </div>
     );
