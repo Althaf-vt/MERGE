@@ -1,6 +1,7 @@
 import {Prop, Schema, SchemaFactory} from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { AdoptionPreference, AuthProvider, DietType, DisabilityOption, DocumentType, DrinkingHabit, HealthConditionPreference, ImmigrationReadiness, IntersexOption, MaritalStatus, RelationshipGoal, RelationshipStatus, ReviewDecision, SelfieVerificationStatus, SmokingHabit, UserStatus, VerificationDevice, VerificationStatus } from '../../domain/enums/user.enums';
+import { AuthProvider, DisabilityOption, DocumentType, HealthConditionPreference, IntersexOption, MaritalStatus, RelationshipStatus, ReviewDecision, SelfieVerificationStatus, UserStatus, VerificationDevice, VerificationStatus } from '../../domain/enums/user.enums';
+import { AdoptionPreference, DietType, DrinkingHabit, ImmigrationReadiness, RelationshipGoal, SmokingHabit } from '../../../../shared/domain/enums/profile-preferences.enums';
 import { InfectiousVisibility, PhotoVerificationStatus, ProfileVisibility } from '../../domain/enums/profile.enums';
 
 export type UserDocument = User & Document;

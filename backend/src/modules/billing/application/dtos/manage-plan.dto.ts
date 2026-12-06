@@ -2,7 +2,8 @@ import { Transform, Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsDate, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Length, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import { BILLING_CATALOG_LIMITS } from '../../domain/constants/billing.constants';
-import { BillingPeriod, Currency, SubscriptionEntitlement } from '../../domain/enums/billing.enums';
+import { BillingPeriod, Currency } from '../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { BILLING_NAME_REGEX } from '../../domain/utils/billing-normalization.util';
 
 export class PlanPriceDto {

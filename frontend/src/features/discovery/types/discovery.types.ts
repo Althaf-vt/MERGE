@@ -85,10 +85,59 @@ export type BlockCandidateReason =
     | 'FAKE_PROFILE'
     | 'OTHER';
 
-export interface GetRecommendationsQuery {
+export type RelationshipGoalFilter =
+    | 'LONG_TERM_RELATIONSHIP'
+    | 'MARRIAGE'
+    | 'CASUAL_DATING'
+    | 'FRIENDSHIP'
+    | 'OPEN_TO_OPTIONS';
+
+export type AdoptionPreferenceFilter = 'YES' | 'MAYBE' | 'NO';
+
+export type ImmigrationReadinessFilter = 'YES' | 'OPEN_TO_DISCUSSION' | 'NO';
+
+export type DietTypeFilter =
+    | 'VEGETARIAN'
+    | 'NON_VEGETARIAN'
+    | 'VEGAN'
+    | 'PESCATARIAN'
+    | 'EGGETARIAN'
+    | 'HALAL'
+    | 'KETO'
+    | 'OTHER';
+
+export type SmokingHabitFilter = 'NO' | 'YES' | 'OCCASIONALLY';
+
+export type DrinkingHabitFilter = 'NO' | 'YES' | 'OCCASIONALLY' | 'SOCIALLY';
+
+export interface DiscoveryFilters {
+    isGlobal?: boolean;
+    radiusKm?: number;
+    country?: string;
+    state?: string;
+    city?: string;
+    ageMin?: number;
+    ageMax?: number;
+    preferredGenders?: string[];
+    relationshipGoals?: RelationshipGoalFilter[];
+    minimumOutnessLevel?: number;
+    hasPhotosOnly?: boolean;
+    openToAdoption?: AdoptionPreferenceFilter[];
+    immigrationReady?: ImmigrationReadinessFilter[];
+    educationLevels?: string[];
+    occupation?: string;
+    incomeRanges?: string[];
+    heightMinCm?: number;
+    heightMaxCm?: number;
+    diets?: DietTypeFilter[];
+    smokingHabits?: SmokingHabitFilter[];
+    drinkingHabits?: DrinkingHabitFilter[];
+}
+
+export interface GetRecommendationsQuery extends DiscoveryFilters {
     page?: number;
     limit?: number;
-    isGlobal?: boolean;
+    excludeIds?: string[];
 }
 
 export interface PassCandidatePayload {
@@ -120,13 +169,18 @@ export interface DiscoveryEmptyProps {
     isFilterActive?: boolean;
 }
 
+export interface DiscoveryChipOption<T extends string = string> {
+    value: T;
+    label: string;
+}
+
 export interface DiscoveryFilterDrawerProps {
     isOpen: boolean;
     onClose: () => void;
-    currentFilters: {
-        isGlobal?: boolean;
-    };
-    onApplyFilters: (filters: { isGlobal?: boolean }) => void;
+    currentFilters: DiscoveryFilters;
+    baselineFilters?: DiscoveryFilters;
+    hasAdvancedFilters?: boolean;
+    onApplyFilters: (filters: DiscoveryFilters) => void;
 }
 
 export interface PriorityIntroModalProps {

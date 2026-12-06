@@ -1,7 +1,8 @@
 import { Types } from "mongoose";
-import { DiscoveryCandidate, DiscoveryUserSearchContext } from "../../../domain/interfaces/discovery.types";
+import { DiscoveryCandidate, DiscoveryCandidatePreference, DiscoveryUserSearchContext } from "../../../domain/interfaces/discovery.types";
 import { DiscoveryPass } from "../../../domain/entities/discovery-pass.entity";
 import { DiscoveryPassSnapshot } from "../../../domain/interfaces/discovery-pass.types";
+import { RawDiscoveryPreferenceDocument } from "../interfaces/discovery-persistence.types";
 
 export class DiscoveryPersistenceMapper {
     public static toDomainUserSearchContext(raw: Record<string, unknown>): DiscoveryUserSearchContext {
@@ -10,7 +11,7 @@ export class DiscoveryPersistenceMapper {
             id,
             personalityVector: (raw.personalityVector as number[]) || [],
             location: raw.location as DiscoveryUserSearchContext['location'],
-            preference: raw.preference as DiscoveryUserSearchContext['preference'],
+            preference: DiscoveryPersistenceMapper.toDomainPreference(raw.preference),
         };
     }
 
@@ -19,7 +20,7 @@ export class DiscoveryPersistenceMapper {
         return {
             id,
             profile: raw.profile as DiscoveryCandidate['profile'],
-            preference: raw.preference as DiscoveryCandidate['preference'],
+            preference: DiscoveryPersistenceMapper.toDomainPreference(raw.preference),
             kycVerification: raw.kycVerification as DiscoveryCandidate['kycVerification'],
             privacySettings: raw.privacySettings as DiscoveryCandidate['privacySettings'],
             photos: raw.photos as DiscoveryCandidate['photos'],
@@ -29,10 +30,33 @@ export class DiscoveryPersistenceMapper {
     }
 
     public static toDomainCandidateList(rawList: Record<string, unknown>[]): DiscoveryCandidate[] {
-        return rawList.map(raw => DiscoveryPersistenceMapper.toDomainCandidate(raw));
+        return rawList.map((raw) => DiscoveryPersistenceMapper.toDomainCandidate(raw));
     }
 
     public static toPersistencePass(entity: DiscoveryPass): DiscoveryPassSnapshot {
         return entity.toJSON();
+    }
+
+    private static toDomainPreference(rawPreference: unknown): DiscoveryCandidatePreference | undefined {
+        if (!rawPreference || typeof rawPreference !== 'object') {
+            return undefined;
+        }
+
+        const pref = rawPreference as RawDiscoveryPreferenceDocument;
+        return {
+            preferredGender: Array.isArray(pref.preferredGender) ? pref.preferredGender : undefined,
+            preferredAgeMin: typeof pref.preferredAgeMin === 'number' ? pref.preferredAgeMin : undefined,
+            preferredAgeMax:
+                typeof pref.preferredAgeMax === 'number'
+                    ? pref.preferredAgeMax
+                    : typeof pref.prefferedAgeMax === 'number'
+                        ? pref.prefferedAgeMax
+                        : undefined,
+            relationshipGoals: pref.relationshipGoals ?? pref.relationShipGoals,
+            minimumOutnessLevel:
+                typeof pref.minimumOutnessLevel === 'number' ? pref.minimumOutnessLevel : undefined,
+            openToAdoption: typeof pref.openToAdoption === 'boolean' ? pref.openToAdoption : undefined,
+            immigrationReady: typeof pref.immigrationReady === 'boolean' ? pref.immigrationReady : undefined,
+        };
     }
 }

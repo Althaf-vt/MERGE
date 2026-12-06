@@ -46,12 +46,6 @@ export enum PaymentEnvironment {
     LIVE = 'LIVE',
 }
 
-export enum SubscriptionEntitlement {
-    SCENE_PARTNER_ACCESS = 'SCENE_PARTNER_ACCESS',
-    LUMEN_HIGH_QUOTA = 'LUMEN_HIGH_QUOTA',
-    ADVANCED_DISCOVERY_FILTERS = 'ADVANCED_DISCOVERY_FILTERS',
-}
-
 export enum AutoRenewalAction {
     RENEWED = 'RENEWED',
     EXPIRED = 'EXPIRED',

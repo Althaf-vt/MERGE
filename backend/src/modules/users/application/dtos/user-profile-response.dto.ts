@@ -1,15 +1,17 @@
 import {
-    AdoptionPreference,
-    DietType,
     DisabilityOption,
-    DrinkingHabit,
-    ImmigrationReadiness,
     IntersexOption,
     MaritalStatus,
-    RelationshipGoal,
     RelationshipStatus,
-    SmokingHabit
 } from "../../domain/enums/user.enums";
+import {
+    AdoptionPreference,
+    DietType,
+    DrinkingHabit,
+    ImmigrationReadiness,
+    RelationshipGoal,
+    SmokingHabit
+} from "../../../../shared/domain/enums/profile-preferences.enums";
 
 export interface UserProfileResponseDto {
     id?: string;

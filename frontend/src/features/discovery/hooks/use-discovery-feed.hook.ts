@@ -5,18 +5,25 @@ import {
     useGetRecommendationsQuery,
     usePassCandidateMutation,
 } from "../api/discovery.api";
-import type { GetRecommendationsQuery } from "../types/discovery.types";
+import {
+    buildBaselineDiscoveryFilters,
+    hasActiveDiscoveryFilterOverrides,
+} from "../utils/discovery-filter.util";
+import type { DiscoveryFilters, GetRecommendationsQuery } from "../types/discovery.types";
 import {
     useSendConnectionRequestMutation,
     useSendPriorityIntroMutation,
     useAddToPrivateListMutation,
 } from "../../../shared/api/connections.api";
+import { useGetProfileQuery } from "../../profile/api/profile.api";
 import { getErrorMessage } from "../../../shared/utils/error.util";
 import {
     advanceDiscoveryFeed,
     goToPreviousDiscoveryCard,
     incrementDiscoveryPage,
     resetDiscoveryFeed,
+    resetDiscoveryFilters,
+    setDiscoveryFilters,
     setDiscoveryGlobalFilter,
     setDiscoveryHasMorePages,
     setDiscoveryIndex,
@@ -24,13 +31,35 @@ import {
 
 export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     const dispatch = useAppDispatch();
-    const { page, currentIndex, hasMorePages, isGlobal } = useAppSelector((state) => state.discovery);
-
-    const effectiveQueryParams = useMemo(() => ({
-        ...queryParams,
-        isGlobal: queryParams?.isGlobal ?? isGlobal,
+    const authUser = useAppSelector((state) => state.auth.user);
+    const {
         page,
-    }), [queryParams, isGlobal, page]);
+        currentIndex,
+        hasMorePages,
+        hasAppliedCustomFilters,
+        filters,
+    } = useAppSelector((state) => state.discovery);
+
+    const { data: profileResponse } = useGetProfileQuery();
+    const savedPreference =
+        profileResponse?.data?.preference ??
+        profileResponse?.data?.preferences ??
+        authUser?.preference;
+
+    const baselineFilters = useMemo(
+        () => buildBaselineDiscoveryFilters(savedPreference),
+        [savedPreference],
+    );
+
+    const activeFilters: DiscoveryFilters = hasAppliedCustomFilters ? filters : baselineFilters;
+    const isGlobal = Boolean(activeFilters.isGlobal);
+
+    const effectiveQueryParams = useMemo<GetRecommendationsQuery>(() => ({
+        ...activeFilters,
+        ...queryParams,
+        isGlobal: queryParams?.isGlobal ?? activeFilters.isGlobal,
+        page,
+    }), [activeFilters, queryParams, page]);
 
     const {
         data: response,
@@ -41,7 +70,6 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         refetch,
     } = useGetRecommendationsQuery(effectiveQueryParams);
 
-    // Shared mutations
     const [passCandidate, { isLoading: isPassingCandidate }] = usePassCandidateMutation();
     const [sendConnectionRequest, { isLoading: isSendingConnect }] = useSendConnectionRequestMutation();
     const [sendPriorityIntro, { isLoading: isSendingIntro }] = useSendPriorityIntroMutation();
@@ -49,10 +77,8 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     const isActionLoading = isPassingCandidate || isSendingConnect || isSendingIntro || isUpdatingList;
 
-    // Action error state for user feedback
     const [actionError, setActionError] = useState<string | null>(null);
 
-    // Sync filter changes only when isGlobal actually changes (preserving currentIndex across route navigation)
     useEffect(() => {
         if (queryParams?.isGlobal !== undefined && queryParams.isGlobal !== isGlobal) {
             dispatch(setDiscoveryGlobalFilter(Boolean(queryParams.isGlobal)));
@@ -60,7 +86,6 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         }
     }, [queryParams?.isGlobal, isGlobal, dispatch]);
 
-    // Auto-dismiss action error after 5 seconds
     useEffect(() => {
         if (!actionError) return;
         const timer = setTimeout(() => {
@@ -74,24 +99,23 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     const totalLoaded = recommendations.length;
     const limit = queryParams?.limit ?? 20;
 
-    // Keep index clamped if cache shrank externally (e.g. eviction from details page)
     useEffect(() => {
         if (currentIndex > recommendations.length) {
             dispatch(setDiscoveryIndex(recommendations.length));
         }
     }, [currentIndex, recommendations.length, dispatch]);
 
-    // Monitor batch completeness to determine if more pages exist
     useEffect(() => {
         if (response?.data) {
-            const isLastPage = (response.meta?.total ?? response.data.length) < limit;
-            if (isLastPage && hasMorePages) {
-                dispatch(setDiscoveryHasMorePages(false));
+            const nextHasMore = response.meta?.hasMore !== undefined
+                ? response.meta.hasMore
+                : (response.meta?.total ?? response.data.length) >= limit;
+            if (nextHasMore !== hasMorePages) {
+                dispatch(setDiscoveryHasMorePages(nextHasMore));
             }
         }
     }, [response, limit, hasMorePages, dispatch]);
 
-    // Prefetch next page when user is within 3 items from the end of the loaded batch
     useEffect(() => {
         const remainingInBatch = recommendations.length - currentIndex;
         if (
@@ -105,7 +129,6 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         }
     }, [currentIndex, recommendations.length, hasMorePages, isFetching, isLoading, dispatch]);
 
-    // Dynamically derive the active and next profiles from the backend data array
     const activeProfile = useMemo(() => {
         if (recommendations.length === 0 || currentIndex >= recommendations.length) {
             return null;
@@ -123,6 +146,10 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     const hasMore = currentIndex < recommendations.length;
     const hasPrevious = currentIndex > 0;
     const skippedCount = Math.min(currentIndex, recommendations.length);
+    const isFilterActive = useMemo(
+        () => hasActiveDiscoveryFilterOverrides(activeFilters, baselineFilters),
+        [activeFilters, baselineFilters],
+    );
 
     const clearActionError = useCallback(() => {
         setActionError(null);
@@ -157,7 +184,15 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         setActionError(null);
     }, [dispatch]);
 
-    // --- Action Handlers Wired to Shared Connections API & Discovery Pass ---
+    const applyFilters = useCallback((nextFilters: DiscoveryFilters) => {
+        dispatch(setDiscoveryFilters(nextFilters));
+        setActionError(null);
+    }, [dispatch]);
+
+    const resetFilters = useCallback(() => {
+        dispatch(resetDiscoveryFilters(baselineFilters));
+        setActionError(null);
+    }, [dispatch, baselineFilters]);
 
     const executeCandidateAction = useCallback(async (
         actionFn: (targetUserId: string) => Promise<unknown>,
@@ -168,7 +203,6 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         setActionError(null);
         try {
             await actionFn(targetId);
-            // Evict acted-on candidate from cache so scrolling back only visits un-acted profiles
             evictCandidateFromDiscoveryCache(dispatch, targetId);
         } catch (err: unknown) {
             const message = getErrorMessage(err, fallbackErrorMessage);
@@ -221,16 +255,21 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         totalLoaded,
         skippedCount,
         isGlobal,
+        filters: activeFilters,
+        baselineFilters,
+        isFilterActive,
         hasMore,
         hasPrevious,
         totalAvailable,
         actionError,
 
-        // Navigation
+        // Navigation & Filters
         goToNext,
         goToPrevious,
         reviewSkipped,
         setGlobalFilter,
+        applyFilters,
+        resetFilters,
 
         // Load & Error indicators
         isLoading,

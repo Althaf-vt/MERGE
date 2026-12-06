@@ -1,12 +1,14 @@
 import { IsString, IsNotEmpty, IsEnum, IsArray } from 'class-validator';
 import { 
-    DietType, 
     DisabilityOption, 
-    DrinkingHabit, 
     MaritalStatus, 
     RelationshipStatus, 
-    SmokingHabit 
 } from '../../domain/enums/user.enums';
+import { 
+    DietType, 
+    DrinkingHabit, 
+    SmokingHabit 
+} from '../../../../shared/domain/enums/profile-preferences.enums';
 
 export class UpdateLifestyleDto {
     @IsArray()

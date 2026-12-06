@@ -1,4 +1,5 @@
-import { SubscriptionEntitlement, SubscriptionStatus } from '../../../domain/enums/billing.enums';
+import { SubscriptionStatus } from '../../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 import { UserSubscription } from '../../../domain/entities/user-subscription.entity';
 import { UserSubscriptionDocument } from '../schemas/user-subscription.schema';
 

@@ -1,4 +1,5 @@
-import { BillingPeriod, SubscriptionEntitlement } from '../enums/billing.enums';
+import { BillingPeriod } from '../enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { MoneyProps, PlanOfferProps } from './billing-value-objects.types';
 
 export interface CreateSubscriptionPlanProps {

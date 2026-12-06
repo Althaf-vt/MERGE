@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { SubscriptionEntitlement } from '../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { UserSubscriptionResponseDto } from '../dtos/user-subscription-response.dto';
 import { IBillingSubscriptionFacade } from '../interfaces/billing-facades.interface';
 import { GET_USER_SUBSCRIPTION_USE_CASE, IGetUserSubscriptionUseCase } from '../interfaces/subscription-lifecycle.use-cases.interface';

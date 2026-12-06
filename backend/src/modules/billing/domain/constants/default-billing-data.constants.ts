@@ -1,4 +1,5 @@
-import { BillingPeriod, Currency, SubscriptionEntitlement } from '../enums/billing.enums';
+import { BillingPeriod, Currency } from '../enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { CreateCreditPackProps } from '../interfaces/credit-pack.types';
 import { CreateSubscriptionPlanProps } from '../interfaces/subscription-plan.types';
 import { BILLING_ID_PREFIXES, generateBillingId } from './billing.constants';

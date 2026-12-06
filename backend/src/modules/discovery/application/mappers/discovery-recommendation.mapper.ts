@@ -69,6 +69,7 @@ export class DiscoveryRecommendationMapper {
         candidates: DiscoveryCandidate[],
         page: number,
         limit: number,
+        hasMore: boolean,
         userContext: DiscoveryUserSearchContext,
         mediaFacade: IMediaFacade,
     ): Promise<PaginatedRecommendationsDto> {
@@ -78,6 +79,7 @@ export class DiscoveryRecommendationMapper {
             total: data.length, // Vector search post-filtered count
             page,
             limit,
+            hasMore,
         };
     }
 }

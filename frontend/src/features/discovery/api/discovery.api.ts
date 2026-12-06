@@ -1,14 +1,10 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import type { AppDispatch } from "../../../app/store";
+import type { AppDispatch, RootState } from "../../../app/store";
 import { baseQueryWithReauth } from "../../../shared/api/base-api";
-import type { ApiResponse } from "../../../shared/types/api-response.types";
-import type {
-    DiscoveryCandidateProfileDto,
-    DiscoveryRecommendationDto,
-    GetRecommendationsQuery,
-    PassCandidatePayload,
-} from "../types/discovery.types";
 import { API_ENDPOINTS } from "../../../shared/constants/api-endpoints.constant";
+import type { ApiResponse } from "../../../shared/types/api-response.types";
+import type { DiscoveryCandidateProfileDto, DiscoveryRecommendationDto, GetRecommendationsQuery, PassCandidatePayload } from "../types/discovery.types";
+import { buildDiscoveryQueryParams, serializeDiscoveryFilterArgs } from "../utils/discovery-filter.util";
 
 export const discoveryApi = createApi({
     reducerPath: 'discoveryApi',
@@ -19,10 +15,10 @@ export const discoveryApi = createApi({
             query: (params) => ({
                 url: API_ENDPOINTS.DISCOVERY.RECOMMENDATIONS,
                 method: 'GET',
-                params,
+                params: buildDiscoveryQueryParams(params),
             }),
             serializeQueryArgs: ({ endpointName, queryArgs }) => {
-                return `${endpointName}-${Boolean(queryArgs.isGlobal)}`;
+                return `${endpointName}-${serializeDiscoveryFilterArgs(queryArgs)}`;
             },
             merge: (currentCache, newItems, { arg }) => {
                 if (!currentCache || arg.page === 1 || !currentCache.data) {
@@ -35,7 +31,10 @@ export const discoveryApi = createApi({
                 currentCache.meta = newItems.meta;
             },
             forceRefetch({ currentArg, previousArg }) {
-                return currentArg?.page !== previousArg?.page || currentArg?.isGlobal !== previousArg?.isGlobal;
+                return (
+                    currentArg?.page !== previousArg?.page ||
+                    serializeDiscoveryFilterArgs(currentArg) !== serializeDiscoveryFilterArgs(previousArg)
+                );
             },
             providesTags: ['DiscoveryFeed'],
         }),
@@ -62,15 +61,30 @@ export const evictCandidateFromDiscoveryCache = (
     dispatch: AppDispatch,
     candidateId: string,
 ) => {
-    for (const isGlobal of [false, true]) {
-        dispatch(
-            discoveryApi.util.updateQueryData('getRecommendations', { isGlobal }, (draft) => {
-                if (draft?.data) {
-                    draft.data = draft.data.filter((item) => item.id !== candidateId);
-                }
-            }),
-        );
-    }
+    dispatch((thunkDispatch, getState) => {
+        const state = getState() as RootState;
+        const entries = discoveryApi.util.selectInvalidatedBy(state, [{ type: 'DiscoveryFeed' }]);
+        const seenCacheKeys = new Set<string>();
+
+        for (const entry of entries) {
+            if (entry.endpointName !== 'getRecommendations' || seenCacheKeys.has(entry.queryCacheKey)) {
+                continue;
+            }
+            seenCacheKeys.add(entry.queryCacheKey);
+
+            thunkDispatch(
+                discoveryApi.util.updateQueryData(
+                    'getRecommendations',
+                    entry.originalArgs as GetRecommendationsQuery,
+                    (draft) => {
+                        if (draft?.data) {
+                            draft.data = draft.data.filter((item) => item.id !== candidateId);
+                        }
+                    },
+                ),
+            );
+        }
+    });
 };
 
 export const {

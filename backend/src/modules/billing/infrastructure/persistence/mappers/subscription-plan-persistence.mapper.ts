@@ -1,4 +1,5 @@
-import { BillingPeriod, SubscriptionEntitlement } from '../../../domain/enums/billing.enums';
+import { BillingPeriod } from '../../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 import { SubscriptionPlan } from '../../../domain/entities/subscription-plan.entity';
 import { SubscriptionPlanDocument } from '../schemas/subscription-plan.schema';
 

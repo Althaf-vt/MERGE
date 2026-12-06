@@ -13,13 +13,15 @@ import {
   Length
 } from 'class-validator';
 import { 
-  AdoptionPreference, 
-  ImmigrationReadiness, 
   IntersexOption, 
   MaritalStatus, 
-  RelationshipGoal, 
   RelationshipStatus 
 } from '../../domain/enums/user.enums';
+import { 
+  AdoptionPreference, 
+  ImmigrationReadiness, 
+  RelationshipGoal, 
+} from '../../../../shared/domain/enums/profile-preferences.enums';
 import { USER_VALIDATION_PATTERNS } from '../../domain/constants/user.constants';
 
 export class UpdatePersonaDto {

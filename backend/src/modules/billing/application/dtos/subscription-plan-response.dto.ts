@@ -1,4 +1,5 @@
-import { BillingPeriod, Currency, SubscriptionEntitlement } from '../../domain/enums/billing.enums';
+import { BillingPeriod, Currency } from '../../domain/enums/billing.enums';
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 
 export interface PlanPriceResponseDto {
     amount: number;

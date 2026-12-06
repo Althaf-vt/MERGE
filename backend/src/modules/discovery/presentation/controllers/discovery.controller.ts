@@ -34,7 +34,8 @@ export class DiscoveryController {
             {
                 total: result.total,
                 page: result.page,
-                limit: result.limit
+                limit: result.limit,
+                hasMore: result.hasMore,
             }
         );
     }

@@ -1,9 +1,18 @@
 import { ArrayMaxSize, IsArray, IsIn, IsNumber, IsOptional, IsString, Length, Matches, Max, Min, ValidateIf } from 'class-validator';
 import { 
-    AdoptionPreference, DietType, DisabilityOption, DrinkingHabit, 
-    ImmigrationReadiness, IntersexOption, MaritalStatus, 
-    RelationshipGoal, RelationshipStatus, SmokingHabit 
+    DisabilityOption,
+    IntersexOption,
+    MaritalStatus, 
+    RelationshipStatus,
 } from '../../domain/enums/user.enums';
+import {
+    AdoptionPreference,
+    DietType,
+    DrinkingHabit,
+    ImmigrationReadiness,
+    RelationshipGoal,
+    SmokingHabit,
+} from '../../../../shared/domain/enums/profile-preferences.enums';
 import { USER_VALIDATION_PATTERNS } from '../../domain/constants/user.constants';
 
 export class UpdateFullProfileDto {
