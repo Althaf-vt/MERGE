@@ -1,25 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useUpdateSecurityPasswordMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './security-modals.module.css';
 import type { PasswordChangeModalProps } from '../types/profile.types';
 
-export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <PasswordChangeModalContent {...props} />;
+};
+
+const PasswordChangeModalContent: React.FC<PasswordChangeModalProps> = ({ onClose, onSuccess }) => {
     const [updatePassword, { isLoading }] = useUpdateSecurityPasswordMutation();
 
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
-
-    useEffect(() => {
-        if (isOpen) {
-            setCurrentPassword('');
-            setNewPassword('');
-            setConfirmPassword('');
-            setError('');
-        }
-    }, [isOpen]);
 
     const calculateStrength = (pass: string) => {
         let score = 0;
@@ -68,14 +64,19 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen
         }
     };
 
-    if (!isOpen) return null;
-
     return (
         <div className={styles.modalOverlay}>
             <div className={styles.modalContent}>
                 <div className={styles.modalHeader}>
                     <div className={styles.iconWrapper}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                         </svg>
@@ -85,9 +86,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen
 
                 {error && <div className={styles.errorBanner}>{error}</div>}
 
-                <p className={styles.description}>
-                    Enter your current password and choose a new secure password.
-                </p>
+                <p className={styles.description}>Enter your current password and choose a new secure password.</p>
 
                 <form onSubmit={handleSubmit}>
                     <div className={styles.inputGroup}>
@@ -147,11 +146,7 @@ export const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({ isOpen
                         <button type="button" className={styles.btnSecondary} onClick={onClose} disabled={isLoading}>
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className={styles.btnPrimary}
-                            disabled={isLoading}
-                        >
+                        <button type="submit" className={styles.btnPrimary} disabled={isLoading}>
                             {isLoading ? 'Saving...' : 'Save Password'}
                         </button>
                     </div>

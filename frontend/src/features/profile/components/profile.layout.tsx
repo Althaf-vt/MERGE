@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { logout } from '../../auth/slices/auth.slice';
@@ -23,11 +23,12 @@ export const ProfileLayout: React.FC = () => {
 
     // Primary photo must be explicitly APPROVED and marked as primary
     const primaryPhoto = photos.find((p) => p.isPrimary && p.status === 'APPROVED');
+    const [prevPrimaryPhotoUrl, setPrevPrimaryPhotoUrl] = useState(primaryPhoto?.url);
 
-    // Reset image error state whenever primary photo URL changes
-    useEffect(() => {
+    if (primaryPhoto?.url !== prevPrimaryPhotoUrl) {
+        setPrevPrimaryPhotoUrl(primaryPhoto?.url);
         setImageError(false);
-    }, [primaryPhoto?.url]);
+    }
 
     const handleLogout = async () => {
         try {
