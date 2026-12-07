@@ -41,13 +41,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     if (!isOpen) return null;
 
     const sizeClass =
-        size === 'sm'
-            ? styles.sizeSm
-            : size === 'lg'
-                ? styles.sizeLg
-                : size === 'xl'
-                    ? styles.sizeXl
-                    : styles.sizeMd;
+        size === 'sm' ? styles.sizeSm : size === 'lg' ? styles.sizeLg : size === 'xl' ? styles.sizeXl : styles.sizeMd;
 
     const hasHeader = Boolean(title || subtitle || headerContent || showCloseButton);
 
@@ -95,4 +89,3 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         </motion.div>
     );
 };
-

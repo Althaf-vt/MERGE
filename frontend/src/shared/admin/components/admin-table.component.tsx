@@ -20,11 +20,7 @@ export function AdminTable<T>({
                 <thead>
                     <tr>
                         {columns.map((column, index) => (
-                            <th
-                                key={column.id || index}
-                                className={column.className}
-                                style={column.headerStyle}
-                            >
+                            <th key={column.id || index} className={column.className} style={column.headerStyle}>
                                 {column.header}
                             </th>
                         ))}
@@ -52,11 +48,7 @@ export function AdminTable<T>({
                                 onClick={() => onRowClick?.(item)}
                             >
                                 {columns.map((column, colIndex) => (
-                                    <td
-                                        key={column.id || colIndex}
-                                        className={column.className}
-                                        style={column.style}
-                                    >
+                                    <td key={column.id || colIndex} className={column.className} style={column.style}>
                                         {column.render(item, index)}
                                     </td>
                                 ))}
@@ -68,4 +60,3 @@ export function AdminTable<T>({
         </div>
     );
 }
-
