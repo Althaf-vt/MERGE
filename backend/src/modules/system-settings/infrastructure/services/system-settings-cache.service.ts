@@ -7,9 +7,7 @@ import { SystemSettingsSnapshot } from '../../domain/interfaces/system-settings.
 import { SYSTEM_SETTINGS_CACHE_CONFIG } from '../constants/system-settings-redis.constant';
 
 @Injectable()
-export class SystemSettingsCacheService
-  implements ISystemSettingsCacheService, OnModuleDestroy
-{
+export class SystemSettingsCacheService implements ISystemSettingsCacheService, OnModuleDestroy {
   private readonly _logger = new Logger(SystemSettingsCacheService.name);
   private readonly _redis: Redis;
   private _memorySnapshot: SystemSettingsSnapshot | null = null;
@@ -29,9 +27,7 @@ export class SystemSettingsCacheService
     }
 
     try {
-      const raw = await this._redis.get(
-        SYSTEM_SETTINGS_CACHE_CONFIG.REDIS_SNAPSHOT_KEY,
-      );
+      const raw = await this._redis.get(SYSTEM_SETTINGS_CACHE_CONFIG.REDIS_SNAPSHOT_KEY);
       if (!raw) {
         return null;
       }
@@ -63,9 +59,7 @@ export class SystemSettingsCacheService
       );
     } catch (error: unknown) {
       const { message } = normalizeError(error);
-      this._logger.warn(
-        `Failed to write settings snapshot to Redis: ${message}`,
-      );
+      this._logger.warn(`Failed to write settings snapshot to Redis: ${message}`);
     }
   }
 
@@ -77,16 +71,13 @@ export class SystemSettingsCacheService
       await this._redis.del(SYSTEM_SETTINGS_CACHE_CONFIG.REDIS_SNAPSHOT_KEY);
     } catch (error: unknown) {
       const { message } = normalizeError(error);
-      this._logger.warn(
-        `Failed to invalidate settings snapshot in Redis: ${message}`,
-      );
+      this._logger.warn(`Failed to invalidate settings snapshot in Redis: ${message}`);
     }
   }
 
   private _setMemoryCache(snapshot: SystemSettingsSnapshot): void {
     this._memorySnapshot = snapshot;
-    this._memoryExpiresAt =
-      Date.now() + SYSTEM_SETTINGS_CACHE_CONFIG.LOCAL_MEMORY_TTL_MS;
+    this._memoryExpiresAt = Date.now() + SYSTEM_SETTINGS_CACHE_CONFIG.LOCAL_MEMORY_TTL_MS;
   }
 
   private _deserializeSnapshot(raw: string): SystemSettingsSnapshot | null {

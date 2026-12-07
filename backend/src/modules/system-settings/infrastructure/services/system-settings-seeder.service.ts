@@ -1,9 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import {
   ISystemSettingsCacheService,
@@ -29,15 +24,10 @@ export class SystemSettingsSeederService implements OnApplicationBootstrap {
     try {
       const settings = await this._repository.findOrCreateDefault();
       await this._cacheService.setSnapshot(settings.toSnapshot());
-      this._logger.log(
-        `System settings initialized (version=${settings.version}).`,
-      );
+      this._logger.log(`System settings initialized (version=${settings.version}).`);
     } catch (error: unknown) {
       const { message, stack } = normalizeError(error);
-      this._logger.error(
-        `Failed to seed system settings on bootstrap: ${message}`,
-        stack,
-      );
+      this._logger.error(`Failed to seed system settings on bootstrap: ${message}`, stack);
     }
   }
 }

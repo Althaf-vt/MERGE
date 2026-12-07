@@ -11,14 +11,9 @@ export class SystemSettingsPersistenceMapper {
 
   public static toDomain(raw: SystemSettingsDocument): SystemSettingsAggregate {
     const rawSupport = raw.support ?? DEFAULT_SYSTEM_SETTINGS.support;
-    const rawSla =
-      rawSupport.supportSlaDefaults ??
-      DEFAULT_SYSTEM_SETTINGS.support.supportSlaDefaults;
-    const rawNotifications =
-      raw.notifications ?? DEFAULT_SYSTEM_SETTINGS.notifications;
-    const rawTemplates =
-      rawNotifications.templates ??
-      DEFAULT_SYSTEM_SETTINGS.notifications.templates;
+    const rawSla = rawSupport.supportSlaDefaults ?? DEFAULT_SYSTEM_SETTINGS.support.supportSlaDefaults;
+    const rawNotifications = raw.notifications ?? DEFAULT_SYSTEM_SETTINGS.notifications;
+    const rawTemplates = rawNotifications.templates ?? DEFAULT_SYSTEM_SETTINGS.notifications.templates;
 
     return SystemSettingsAggregate.restore({
       id: String(raw._id),
@@ -75,18 +70,15 @@ export class SystemSettingsPersistenceMapper {
             ...(rawTemplates.lumenMatchAlert ?? {}),
           },
           subscriptionExpiry: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates
-              .subscriptionExpiry,
+            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry,
             ...(rawTemplates.subscriptionExpiry ?? {}),
           },
           inactivityReminder: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates
-              .inactivityReminder,
+            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.inactivityReminder,
             ...(rawTemplates.inactivityReminder ?? {}),
           },
           maintenanceNotice: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates
-              .maintenanceNotice,
+            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.maintenanceNotice,
             ...(rawTemplates.maintenanceNotice ?? {}),
           },
         },
@@ -98,9 +90,7 @@ export class SystemSettingsPersistenceMapper {
     });
   }
 
-  public static toPersistence(
-    entity: SystemSettingsAggregate,
-  ): Record<string, unknown> {
+  public static toPersistence(entity: SystemSettingsAggregate): Record<string, unknown> {
     const snapshot = entity.toSnapshot();
     return {
       settingsKey: snapshot.settingsKey,

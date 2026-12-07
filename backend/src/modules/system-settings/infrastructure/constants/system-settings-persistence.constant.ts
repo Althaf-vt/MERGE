@@ -1,8 +1,6 @@
 import { SettingsSection } from '../../domain/enums/system-settings.enums';
 
-export const SYSTEM_SETTINGS_SECTION_FIELDS: Readonly<
-  Record<SettingsSection, string>
-> = {
+export const SYSTEM_SETTINGS_SECTION_FIELDS: Readonly<Record<SettingsSection, string>> = {
   [SettingsSection.GENERAL]: 'general',
   [SettingsSection.AUTHENTICATION]: 'authentication',
   [SettingsSection.MONETIZATION]: 'monetization',

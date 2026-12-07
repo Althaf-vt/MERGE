@@ -12,10 +12,7 @@ import {
 } from '../../domain/interfaces/system-settings-repository.interface';
 import { MONGO_DUPLICATE_KEY_ERROR_CODE } from '../constants/system-settings-persistence.constant';
 import { SystemSettingsPersistenceMapper } from './mappers/system-settings-persistence.mapper';
-import {
-  SystemSettingsDocument,
-  SystemSettingsSchemaClass,
-} from './system-settings.schema';
+import { SystemSettingsDocument, SystemSettingsSchemaClass } from './system-settings.schema';
 
 @Injectable()
 export class MongoSystemSettingsRepository implements ISystemSettingsRepository {
@@ -25,16 +22,13 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
   ) {}
 
   async findOrCreateDefault(): Promise<SystemSettingsAggregate> {
-    const existing = await this._model
-      .findOne({ settingsKey: SYSTEM_SETTINGS_KEY })
-      .exec();
+    const existing = await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).exec();
     if (existing) {
       return SystemSettingsPersistenceMapper.toDomain(existing);
     }
 
     const defaultAggregate = SystemSettingsAggregate.createDefault();
-    const insertData =
-      SystemSettingsPersistenceMapper.toPersistence(defaultAggregate);
+    const insertData = SystemSettingsPersistenceMapper.toPersistence(defaultAggregate);
 
     try {
       const created = await this._model
@@ -46,19 +40,14 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
         .exec();
 
       if (!created) {
-        throw new DomainException(
-          ErrorCode.INTERNAL_SERVER_ERROR,
-          SYSTEM_SETTINGS_ERROR_MESSAGES.SETTINGS_NOT_FOUND,
-        );
+        throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, SYSTEM_SETTINGS_ERROR_MESSAGES.SETTINGS_NOT_FOUND);
       }
 
       return SystemSettingsPersistenceMapper.toDomain(created);
     } catch (error: unknown) {
       const mongoError = error as { code?: number };
       if (mongoError.code === MONGO_DUPLICATE_KEY_ERROR_CODE) {
-        const doc = await this._model
-          .findOne({ settingsKey: SYSTEM_SETTINGS_KEY })
-          .exec();
+        const doc = await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).exec();
         if (doc) {
           return SystemSettingsPersistenceMapper.toDomain(doc);
         }
@@ -72,9 +61,7 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
     payload: SystemSettingsSectionUpdatePayload,
     updatedByAdminId: string,
   ): Promise<SystemSettingsAggregate> {
-    const fieldName = SystemSettingsPersistenceMapper.getSectionField(
-      payload.section,
-    );
+    const fieldName = SystemSettingsPersistenceMapper.getSectionField(payload.section);
 
     const updated = await this._model
       .findOneAndUpdate(
@@ -95,10 +82,7 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
       .exec();
 
     if (!updated) {
-      throw new DomainException(
-        ErrorCode.CONFLICT,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT,
-      );
+      throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
     }
 
     return SystemSettingsPersistenceMapper.toDomain(updated);

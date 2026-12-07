@@ -1,9 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import {
-  DEFAULT_SYSTEM_SETTINGS,
-  SYSTEM_SETTINGS_KEY,
-} from '../../domain/constants/system-settings.constants';
+import { DEFAULT_SYSTEM_SETTINGS, SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
 import {
   AiFeaturesSettingsProps,
   AuthSettingsProps,
@@ -112,6 +109,4 @@ export class SystemSettingsSchemaClass {
   updatedAt: Date;
 }
 
-export const SystemSettingsSchema = SchemaFactory.createForClass(
-  SystemSettingsSchemaClass,
-);
+export const SystemSettingsSchema = SchemaFactory.createForClass(SystemSettingsSchemaClass);
