@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    useGetBillingHistoryQuery,
-    useGetUserSubscriptionQuery,
-    useGetPlansQuery,
-} from '../api/billing.api';
+import { useGetBillingHistoryQuery, useGetUserSubscriptionQuery, useGetPlansQuery } from '../api/billing.api';
 import { BillingHistoryTable } from '../components/history/billing-history-table.component';
 import { BILLING_ROUTES } from '../constants/billing.constants';
 import styles from './billing-history.module.css';
@@ -14,19 +10,11 @@ export const BillingHistoryPage: React.FC = () => {
     const [page, setPage] = useState(1);
     const limit = 10;
 
-    const {
-        data: historyResponse,
-        isLoading: isHistoryLoading,
-    } = useGetBillingHistoryQuery({ page, limit });
+    const { data: historyResponse, isLoading: isHistoryLoading } = useGetBillingHistoryQuery({ page, limit });
 
-    const {
-        data: subscriptionResponse,
-        isLoading: isSubscriptionLoading,
-    } = useGetUserSubscriptionQuery();
+    const { data: subscriptionResponse, isLoading: isSubscriptionLoading } = useGetUserSubscriptionQuery();
 
-    const {
-        data: plansResponse,
-    } = useGetPlansQuery();
+    const { data: plansResponse } = useGetPlansQuery();
 
     const subscription = subscriptionResponse?.data ?? null;
     const plans = plansResponse?.data ?? [];
@@ -34,7 +22,9 @@ export const BillingHistoryPage: React.FC = () => {
 
     const isSubscriptionActive = subscription?.status === 'ACTIVE';
     const planName = isSubscriptionActive
-        ? (activePlan?.name ? `${activePlan.name} Membership` : 'Premium Membership')
+        ? activePlan?.name
+            ? `${activePlan.name} Membership`
+            : 'Premium Membership'
         : 'Free Tier';
 
     const formatBannerDate = (dateStr?: string) => {
@@ -50,11 +40,12 @@ export const BillingHistoryPage: React.FC = () => {
         }
     };
 
-    const nextBillingText = isSubscriptionActive && subscription?.currentPeriodEnd
-        ? subscription.autoRenew
-            ? `Next billing date: ${formatBannerDate(subscription.currentPeriodEnd)}`
-            : `Access expires on: ${formatBannerDate(subscription.currentPeriodEnd)}`
-        : 'Upgrade to MERGE Premium to unlock priority matching and AI features.';
+    const nextBillingText =
+        isSubscriptionActive && subscription?.currentPeriodEnd
+            ? subscription.autoRenew
+                ? `Next billing date: ${formatBannerDate(subscription.currentPeriodEnd)}`
+                : `Access expires on: ${formatBannerDate(subscription.currentPeriodEnd)}`
+            : 'Upgrade to MERGE Premium to unlock priority matching and AI features.';
 
     return (
         <div className={styles.pageContainer}>
@@ -64,7 +55,16 @@ export const BillingHistoryPage: React.FC = () => {
                 onClick={() => navigate(BILLING_ROUTES.HUB)}
                 aria-label="Back to Subscription & Credits"
             >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
@@ -81,14 +81,25 @@ export const BillingHistoryPage: React.FC = () => {
             <div className={styles.summaryBanner}>
                 <div className={styles.summaryLeft}>
                     <div className={styles.planIconContainer}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                             <line x1="2" y1="10" x2="22" y2="10"></line>
                         </svg>
                     </div>
                     <div className={styles.summaryDetails}>
                         <div className={styles.planHeaderRow}>
-                            <h3 className={styles.planTitle}>{isSubscriptionLoading ? 'Loading membership...' : planName}</h3>
+                            <h3 className={styles.planTitle}>
+                                {isSubscriptionLoading ? 'Loading membership...' : planName}
+                            </h3>
                             <span className={isSubscriptionActive ? styles.activeBadge : styles.inactiveBadge}>
                                 {isSubscriptionActive ? 'Active' : 'Free'}
                             </span>
@@ -103,7 +114,16 @@ export const BillingHistoryPage: React.FC = () => {
                     onClick={() => navigate(isSubscriptionActive ? BILLING_ROUTES.MANAGE : BILLING_ROUTES.HUB)}
                 >
                     <span>{isSubscriptionActive ? 'Manage Subscription' : 'Upgrade Plan'}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                 </button>

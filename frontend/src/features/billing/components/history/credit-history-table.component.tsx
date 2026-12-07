@@ -70,17 +70,9 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
             return <span className={`${styles.deltaBadge} ${styles.deltaNeutral}`}>—</span>;
         }
         if (delta > 0) {
-            return (
-                <span className={`${styles.deltaBadge} ${styles.deltaPositive}`}>
-                    +{delta} Credits
-                </span>
-            );
+            return <span className={`${styles.deltaBadge} ${styles.deltaPositive}`}>+{delta} Credits</span>;
         }
-        return (
-            <span className={`${styles.deltaBadge} ${styles.deltaNegative}`}>
-                {delta} Credits
-            </span>
-        );
+        return <span className={`${styles.deltaBadge} ${styles.deltaNegative}`}>{delta} Credits</span>;
     };
 
     const columns: DataTableColumn<BillingTransactionDto>[] = [
@@ -106,12 +98,30 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
                             }`}
                         >
                             {activity.iconType === 'PURCHASE' ? (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <line x1="12" y1="5" x2="12" y2="19" />
                                     <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
                             ) : (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                 </svg>
                             )}
@@ -140,11 +150,7 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
             header: 'Status',
             render: (tx) => {
                 const statusLabel = TRANSACTION_STATUS_CONFIG[tx.status]?.label || tx.status;
-                return (
-                    <span className={`${styles.statusBadge} ${getStatusClass(tx.status)}`}>
-                        {statusLabel}
-                    </span>
-                );
+                return <span className={`${styles.statusBadge} ${getStatusClass(tx.status)}`}>{statusLabel}</span>;
             },
         },
     ];
@@ -161,13 +167,22 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
             onPageChange={onPageChange}
             emptyTitle="No credit activity yet"
             emptyDescription="Your credit pack purchases and priority introduction usages will appear here."
-            emptyIcon={(
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            emptyIcon={
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <circle cx="12" cy="12" r="10" />
                     <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
                     <path d="M12 18V6" />
                 </svg>
-            )}
+            }
         />
     );
 };

@@ -15,15 +15,27 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
             <div className={styles.card}>
                 <div className={styles.topRow}>
                     <div style={{ flex: 1 }}>
-                        <div className={styles.skeleton} style={{ width: '40%', height: '2rem', marginBottom: '0.5rem' }} />
+                        <div
+                            className={styles.skeleton}
+                            style={{ width: '40%', height: '2rem', marginBottom: '0.5rem' }}
+                        />
                         <div className={styles.skeleton} style={{ width: '60%', height: '1rem' }} />
                     </div>
                     <div className={styles.skeleton} style={{ width: '140px', height: '2.5rem' }} />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-                    <div className={styles.skeleton} style={{ width: '100px', height: '1.75rem', borderRadius: '9999px' }} />
-                    <div className={styles.skeleton} style={{ width: '120px', height: '1.75rem', borderRadius: '9999px' }} />
-                    <div className={styles.skeleton} style={{ width: '90px', height: '1.75rem', borderRadius: '9999px' }} />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '100px', height: '1.75rem', borderRadius: '9999px' }}
+                    />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '120px', height: '1.75rem', borderRadius: '9999px' }}
+                    />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '90px', height: '1.75rem', borderRadius: '9999px' }}
+                    />
                 </div>
             </div>
         );
@@ -63,9 +75,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
             <div className={styles.topRow}>
                 <div>
                     <div className={styles.planHeader}>
-                        <h2 className={styles.planTitle}>
-                            {isActive ? (planName || 'PREMIUM') : 'FREE MEMBERSHIP'}
-                        </h2>
+                        <h2 className={styles.planTitle}>{isActive ? planName || 'PREMIUM' : 'FREE MEMBERSHIP'}</h2>
                         <span className={`${styles.badge} ${getBadgeClass(statusMeta.variant)}`}>
                             {statusMeta.label}
                         </span>
@@ -81,19 +91,11 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                 </div>
 
                 {isActive ? (
-                    <button
-                        type="button"
-                        className={styles.actionButton}
-                        onClick={onManageSubscription}
-                    >
+                    <button type="button" className={styles.actionButton} onClick={onManageSubscription}>
                         Manage Subscription
                     </button>
                 ) : (
-                    <button
-                        type="button"
-                        className={styles.actionButton}
-                        onClick={onUpgrade}
-                    >
+                    <button type="button" className={styles.actionButton} onClick={onUpgrade}>
                         Upgrade to Premium
                     </button>
                 )}
@@ -107,7 +109,16 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                         return (
                             <span key={ent} className={styles.entitlementPill}>
                                 <span className={styles.pillIcon}>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
                                         <polyline points="20 6 9 17 4 12"></polyline>
                                     </svg>
                                 </span>

@@ -56,14 +56,32 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                     disabled={isSubmitting}
                     aria-label="Close modal"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                 </button>
 
                 <div className={styles.iconWrapper}>
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                         <line x1="12" y1="9" x2="12" y2="13"></line>
                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -72,8 +90,8 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
                 <h2 className={styles.title}>Cancel Subscription</h2>
                 <p className={styles.subtitle}>
-                    Auto-renewal will be turned off. You will not be charged again, and your Premium benefits will remain active until{' '}
-                    <span className={styles.highlightDate}>{formattedDate}</span>.
+                    Auto-renewal will be turned off. You will not be charged again, and your Premium benefits will
+                    remain active until <span className={styles.highlightDate}>{formattedDate}</span>.
                 </p>
 
                 <div className={styles.benefitsCard}>
@@ -105,12 +123,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                 </div>
 
                 <div className={styles.actionsRow}>
-                    <button
-                        type="button"
-                        className={styles.keepButton}
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
+                    <button type="button" className={styles.keepButton} onClick={onClose} disabled={isSubmitting}>
                         Keep Subscription
                     </button>
 

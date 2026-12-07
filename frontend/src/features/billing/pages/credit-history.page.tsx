@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    useGetBillingHistoryQuery,
-    useGetUserCreditBalanceQuery,
-} from '../api/billing.api';
+import { useGetBillingHistoryQuery, useGetUserCreditBalanceQuery } from '../api/billing.api';
 import { CreditHistoryTable } from '../components/history/credit-history-table.component';
 import { BILLING_ROUTES } from '../constants/billing.constants';
 import styles from './credit-history.module.css';
@@ -13,15 +10,9 @@ export const CreditHistoryPage: React.FC = () => {
     const [page, setPage] = useState(1);
     const limit = 10;
 
-    const {
-        data: historyResponse,
-        isLoading: isHistoryLoading,
-    } = useGetBillingHistoryQuery({ page, limit });
+    const { data: historyResponse, isLoading: isHistoryLoading } = useGetBillingHistoryQuery({ page, limit });
 
-    const {
-        data: balanceResponse,
-        isLoading: isBalanceLoading,
-    } = useGetUserCreditBalanceQuery();
+    const { data: balanceResponse, isLoading: isBalanceLoading } = useGetUserCreditBalanceQuery();
 
     const creditBalance = balanceResponse?.data;
     const availableCredits = creditBalance?.balance ?? 0;
@@ -57,7 +48,16 @@ export const CreditHistoryPage: React.FC = () => {
                 onClick={() => navigate(BILLING_ROUTES.HUB)}
                 aria-label="Back to Subscription & Credits"
             >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
@@ -74,7 +74,16 @@ export const CreditHistoryPage: React.FC = () => {
             <div className={styles.overviewCard}>
                 <div className={styles.overviewLeft}>
                     <div className={styles.balanceIcon}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <circle cx="12" cy="12" r="10"></circle>
                             <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
                             <path d="M12 18V6"></path>
@@ -83,9 +92,7 @@ export const CreditHistoryPage: React.FC = () => {
                     <div className={styles.balanceContent}>
                         <span className={styles.balanceLabel}>Available Balance</span>
                         <div className={styles.balanceValueRow}>
-                            <span className={styles.balanceValue}>
-                                {isBalanceLoading ? '...' : availableCredits}
-                            </span>
+                            <span className={styles.balanceValue}>{isBalanceLoading ? '...' : availableCredits}</span>
                             <span className={styles.balanceUnit}>Credits</span>
                         </div>
                     </div>
@@ -123,12 +130,17 @@ export const CreditHistoryPage: React.FC = () => {
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    className={styles.buyCreditsButton}
-                    onClick={() => navigate(BILLING_ROUTES.HUB)}
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <button type="button" className={styles.buyCreditsButton} onClick={() => navigate(BILLING_ROUTES.HUB)}>
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
