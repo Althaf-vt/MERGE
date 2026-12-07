@@ -31,7 +31,7 @@
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #6D28D9;
+    color: #6d28d9;
     background: rgba(109, 40, 217, 0.08);
     border-radius: 9999px;
     letter-spacing: 0.025em;
@@ -68,7 +68,7 @@
     border-radius: 8px;
     padding: 0.625rem 0.75rem;
     margin-bottom: 1.25rem;
-    border-left: 3px solid #6D28D9;
+    border-left: 3px solid #6d28d9;
 }
 
 .contextLabel {
@@ -102,7 +102,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.625rem 1.25rem;
-    background: #6D28D9;
+    background: #6d28d9;
     color: #ffffff;
     font-size: 0.875rem;
     font-weight: 600;
@@ -136,4 +136,3 @@
         transform: rotate(360deg);
     }
 }
-

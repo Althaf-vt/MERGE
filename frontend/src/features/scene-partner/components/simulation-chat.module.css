@@ -41,8 +41,8 @@
 }
 
 .sidebarCard {
-    background: #FFFFFF;
-    border: 1.5px solid #E5E7EB;
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
     border-radius: 10px;
     padding: 0.75rem 0.85rem;
     box-sizing: border-box;
@@ -61,7 +61,7 @@
     height: 38px;
     border-radius: 50%;
     padding: 2px;
-    background: linear-gradient(135deg, #7C3AED, #A78BFA);
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,8 +72,8 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: #4B5563;
-    color: #FFFFFF;
+    background: #4b5563;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -98,8 +98,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
-    background: #F3E8FF;
-    color: #6D28D9;
+    background: #f3e8ff;
+    color: #6d28d9;
     font-size: 0.65rem;
     font-weight: 600;
     padding: 0.1rem 0.4rem;
@@ -110,7 +110,7 @@
 .sidebarSectionTitle {
     font-size: 0.62rem;
     font-weight: 800;
-    color: #9CA3AF;
+    color: #9ca3af;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -120,7 +120,7 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    color: #6B7280;
+    color: #6b7280;
     margin-bottom: 0.35rem;
 }
 
@@ -142,8 +142,8 @@
     width: 28px;
     height: 28px;
     border-radius: 6px;
-    background: #EDE9FE;
-    color: #7C3AED;
+    background: #ede9fe;
+    color: #7c3aed;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -165,13 +165,13 @@
 
 .activeCoachingSubtitle {
     font-size: 0.68rem;
-    color: #6B7280;
+    color: #6b7280;
 }
 
 .toggleSwitch {
     width: 32px;
     height: 18px;
-    background: #D1D5DB;
+    background: #d1d5db;
     border: none;
     border-radius: 9999px;
     padding: 2px;
@@ -184,7 +184,7 @@
 }
 
 .toggleSwitchActive {
-    background: #7C3AED;
+    background: #7c3aed;
     justify-content: flex-end;
 }
 
@@ -196,7 +196,7 @@
 .toggleSwitchLocked {
     width: 30px;
     height: 16px;
-    background: #7C3AED;
+    background: #7c3aed;
     border-radius: 9999px;
     padding: 2px;
     box-sizing: border-box;
@@ -210,7 +210,7 @@
 .toggleKnob {
     width: 14px;
     height: 14px;
-    background: #FFFFFF;
+    background: #ffffff;
     border-radius: 50%;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     transition: transform 0.2s ease;
@@ -220,7 +220,7 @@
     width: 12px;
     height: 12px;
     border: 2px solid rgba(255, 255, 255, 0.4);
-    border-top-color: #FFFFFF;
+    border-top-color: #ffffff;
     border-radius: 50%;
     animation: toggleSpin 0.7s linear infinite;
 }
@@ -249,8 +249,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    background: #FFFFFF;
-    border: 1.5px solid #E5E7EB;
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
     border-radius: 6px;
     padding: 0.4rem 0.35rem;
     font-size: 0.72rem;
@@ -261,8 +261,8 @@
 }
 
 .sidebarActionBtn:hover:not(:disabled) {
-    border-color: #D1D5DB;
-    background: #F9FAFB;
+    border-color: #d1d5db;
+    background: #f9fafb;
 }
 
 .sidebarActionBtn:disabled {
@@ -282,9 +282,9 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    background: #FFFFFF;
-    border: 1.5px solid #F87171;
-    color: #DC2626;
+    background: #ffffff;
+    border: 1.5px solid #f87171;
+    color: #dc2626;
     border-radius: 6px;
     padding: 0.5rem;
     font-size: 0.78rem;
@@ -295,8 +295,8 @@
 }
 
 .endSessionBtn:hover:not(:disabled) {
-    background: #FEF2F2;
-    border-color: #DC2626;
+    background: #fef2f2;
+    border-color: #dc2626;
 }
 
 .endSessionBtn:disabled {
@@ -312,8 +312,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    background: #FFFFFF;
-    border: 1.5px solid #E5E7EB;
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
     border-radius: 12px;
     overflow: hidden;
     height: 100%;
@@ -328,8 +328,8 @@
     flex-direction: column;
     gap: 0.35rem;
     padding: 0.75rem 1.15rem;
-    border-bottom: 1.5px solid #F3F4F6;
-    background: #FFFFFF;
+    border-bottom: 1.5px solid #f3f4f6;
+    background: #ffffff;
     flex-shrink: 0;
 }
 
@@ -339,7 +339,7 @@
     gap: 0.3rem;
     background: transparent;
     border: none;
-    color: #6B7280;
+    color: #6b7280;
     font-size: 0.76rem;
     font-weight: 500;
     cursor: pointer;
@@ -390,9 +390,9 @@
     font-size: 0.72rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #4B5563;
-    background: #F3F4F6;
-    border: 1px solid #E5E7EB;
+    color: #4b5563;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
     padding: 0.2rem 0.55rem;
     border-radius: 9999px;
 }
@@ -404,16 +404,17 @@
     font-size: 0.72rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #DC2626;
-    background: #FEF2F2;
-    border: 1px solid #FCA5A5;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
     padding: 0.2rem 0.55rem;
     border-radius: 9999px;
     animation: timerPulseRed 1.5s infinite;
 }
 
 @keyframes timerPulseRed {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 1;
     }
     50% {
@@ -425,7 +426,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #10B981;
+    background: #10b981;
     display: inline-block;
 }
 
@@ -438,7 +439,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    background: #FAFAFA;
+    background: #fafafa;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -449,9 +450,9 @@
 
 .scenarioDividerPill {
     align-self: center;
-    background: #F3F4F6;
-    border: 1px solid #E5E7EB;
-    color: #4B5563;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
     font-size: 0.72rem;
     font-weight: 600;
     padding: 0.25rem 0.65rem;
@@ -466,8 +467,8 @@
 }
 
 .userBubble {
-    background: #6D28D9;
-    color: #FFFFFF;
+    background: #6d28d9;
+    color: #ffffff;
     border-radius: 12px 12px 3px 12px;
     padding: 0.6rem 0.95rem;
     max-width: 70%;
@@ -485,8 +486,8 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #4B5563;
-    color: #FFFFFF;
+    background: #4b5563;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -497,7 +498,7 @@
 }
 
 .partnerBubble {
-    background: #F3F4F6;
+    background: #f3f4f6;
     color: #111827;
     border-radius: 12px 12px 12px 3px;
     padding: 0.6rem 0.95rem;
@@ -529,9 +530,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background: #FFFFFF;
-    border: 1.5px solid #C4B5FD;
-    color: #6D28D9;
+    background: #ffffff;
+    border: 1.5px solid #c4b5fd;
+    color: #6d28d9;
     font-size: 0.72rem;
     font-weight: 700;
     padding: 0.22rem 0.65rem;
@@ -542,8 +543,8 @@
 .coachInterventionCard {
     width: 100%;
     max-width: 460px;
-    background: #F3F4F6;
-    border: 1px solid #E5E7EB;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
     box-sizing: border-box;
     transition: all 0.2s ease;
@@ -553,8 +554,8 @@
 .suggestedResponseCard {
     width: 100%;
     max-width: 460px;
-    background: #FAF5FF;
-    border: 1.5px solid #DDD6FE;
+    background: #faf5ff;
+    border: 1.5px solid #ddd6fe;
     border-radius: 8px;
     box-sizing: border-box;
     transition: all 0.2s ease;
@@ -591,14 +592,14 @@
 .coachInterventionTitle {
     font-size: 0.8rem;
     font-weight: 700;
-    color: #1F2937;
+    color: #1f2937;
     transition: color 0.15s ease;
 }
 
 .suggestedResponseTitle {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #7C3AED;
+    color: #7c3aed;
     transition: color 0.15s ease;
 }
 
@@ -607,17 +608,19 @@
 }
 
 .collapsibleHeaderBtn:hover .suggestedResponseTitle {
-    color: #6D28D9;
+    color: #6d28d9;
 }
 
 .chevronIcon {
-    color: #9CA3AF;
-    transition: transform 0.2s ease, color 0.15s ease;
+    color: #9ca3af;
+    transition:
+        transform 0.2s ease,
+        color 0.15s ease;
     flex-shrink: 0;
 }
 
 .collapsibleHeaderBtn:hover .chevronIcon {
-    color: #4B5563;
+    color: #4b5563;
 }
 
 .chevronOpen {
@@ -627,20 +630,20 @@
 .coachInterventionBody {
     margin: 0.35rem 0 0 0;
     font-size: 0.75rem;
-    color: #4B5563;
+    color: #4b5563;
     line-height: 1.35;
 }
 
 .coachTipBody {
     margin: 0.35rem 0 0 0;
     font-size: 0.76rem;
-    color: #1F2937;
+    color: #1f2937;
     line-height: 1.35;
 }
 
 /* Typing Indicator */
 .typingBubble {
-    background: #F3F4F6;
+    background: #f3f4f6;
     border-radius: 12px 12px 12px 3px;
     padding: 0.55rem 0.85rem;
     display: inline-flex;
@@ -652,7 +655,7 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #9CA3AF;
+    background: #9ca3af;
     animation: bounce 1.2s infinite ease-in-out;
 }
 
@@ -665,7 +668,9 @@
 }
 
 @keyframes bounce {
-    0%, 80%, 100% {
+    0%,
+    80%,
+    100% {
         transform: translateY(0);
     }
     40% {
@@ -679,8 +684,8 @@
 
 .inputArea {
     padding: 0.75rem 1.15rem;
-    background: #FFFFFF;
-    border-top: 1.5px solid #F3F4F6;
+    background: #ffffff;
+    border-top: 1.5px solid #f3f4f6;
     flex-shrink: 0;
 }
 
@@ -688,16 +693,16 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background: #F9FAFB;
-    border: 1.5px solid #E5E7EB;
+    background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
     border-radius: 9999px;
     padding: 0.25rem 0.4rem 0.25rem 0.95rem;
     transition: border-color 0.15s ease;
 }
 
 .inputBar:focus-within {
-    border-color: #7C3AED;
-    background: #FFFFFF;
+    border-color: #7c3aed;
+    background: #ffffff;
 }
 
 .chatTextarea {
@@ -720,7 +725,7 @@
 }
 
 .chatTextarea::placeholder {
-    color: #9CA3AF;
+    color: #9ca3af;
 }
 
 .chatTextarea:disabled {
@@ -731,8 +736,8 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #7C3AED;
-    color: #FFFFFF;
+    background: #7c3aed;
+    color: #ffffff;
     border: none;
     display: flex;
     align-items: center;
@@ -743,13 +748,13 @@
 }
 
 .sendButton:hover:not(:disabled) {
-    background: #6D28D9;
+    background: #6d28d9;
     transform: scale(1.05);
 }
 
 .sendButton:disabled {
-    background: #E5E7EB;
-    color: #9CA3AF;
+    background: #e5e7eb;
+    color: #9ca3af;
     cursor: not-allowed;
     transform: none;
 }
@@ -788,8 +793,8 @@
 }
 
 .endingCard {
-    background: #FFFFFF;
-    border: 1.5px solid #EDE9FE;
+    background: #ffffff;
+    border: 1.5px solid #ede9fe;
     border-radius: 16px;
     padding: 1.75rem 2rem;
     max-width: 480px;
@@ -798,7 +803,9 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    box-shadow: 0 20px 40px -15px rgba(109, 40, 217, 0.15), 0 0 0 1px rgba(124, 58, 237, 0.05);
+    box-shadow:
+        0 20px 40px -15px rgba(109, 40, 217, 0.15),
+        0 0 0 1px rgba(124, 58, 237, 0.05);
 }
 
 .endingIconWrapper {
@@ -815,7 +822,7 @@
     position: absolute;
     inset: -6px;
     border-radius: 50%;
-    background: #EDE9FE;
+    background: #ede9fe;
     animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
@@ -839,12 +846,12 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: #F5F3FF;
-    border: 2px solid #C4B5FD;
+    background: #f5f3ff;
+    border: 2px solid #c4b5fd;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #7C3AED;
+    color: #7c3aed;
     transition: transform 0.3s ease;
 }
 
@@ -852,8 +859,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    background: #F3E8FF;
-    color: #6D28D9;
+    background: #f3e8ff;
+    color: #6d28d9;
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -876,7 +883,7 @@
 
 .endingSubtitle {
     font-size: 0.8rem;
-    color: #6B7280;
+    color: #6b7280;
     margin: 0 0 1.25rem 0;
     line-height: 1.4;
     min-height: 2.25rem;
@@ -901,8 +908,8 @@
     width: 100%;
     margin-bottom: 1.15rem;
     text-align: left;
-    background: #FAF5FF;
-    border: 1px solid #E9D5FF;
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
     border-radius: 10px;
     padding: 0.85rem 1rem;
     box-sizing: border-box;
@@ -914,7 +921,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     font-size: 0.77rem;
-    color: #6B7280;
+    color: #6b7280;
     transition: all 0.25s ease;
 }
 
@@ -930,7 +937,7 @@
 }
 
 .stepItemCompleted {
-    color: #065F46;
+    color: #065f46;
 }
 
 .stepLabelText {
@@ -950,14 +957,14 @@
 }
 
 .stepItemActive .stepStatusTag {
-    color: #7C3AED;
+    color: #7c3aed;
 }
 
 .stepCheckIcon {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #D1FAE5;
+    background: #d1fae5;
     color: #059669;
     display: inline-flex;
     align-items: center;
@@ -969,8 +976,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #7C3AED;
-    box-shadow: 0 0 0 3px #DDD6FE;
+    background: #7c3aed;
+    box-shadow: 0 0 0 3px #ddd6fe;
     flex-shrink: 0;
     animation: stepGlow 1.5s infinite alternate;
 }
@@ -979,16 +986,16 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #D1D5DB;
+    background: #d1d5db;
     flex-shrink: 0;
 }
 
 @keyframes stepGlow {
     from {
-        box-shadow: 0 0 0 2px #DDD6FE;
+        box-shadow: 0 0 0 2px #ddd6fe;
     }
     to {
-        box-shadow: 0 0 0 5px #C4B5FD;
+        box-shadow: 0 0 0 5px #c4b5fd;
     }
 }
 
@@ -1003,25 +1010,25 @@
 .progressPercentText {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #6D28D9;
+    color: #6d28d9;
 }
 
 .progressEstimatedText {
     font-size: 0.68rem;
-    color: #9CA3AF;
+    color: #9ca3af;
 }
 
 .endingProgressBar {
     width: 100%;
     height: 6px;
-    background: #EDE9FE;
+    background: #ede9fe;
     border-radius: 9999px;
     overflow: hidden;
 }
 
 .endingProgressFill {
     height: 100%;
-    background: linear-gradient(90deg, #7C3AED, #A855F7);
+    background: linear-gradient(90deg, #7c3aed, #a855f7);
     border-radius: 9999px;
     transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1030,8 +1037,8 @@
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 0.55rem 0.75rem;
     font-size: 0.72rem;
@@ -1045,14 +1052,14 @@
 }
 
 .endingTipIcon {
-    color: #7C3AED;
+    color: #7c3aed;
     flex-shrink: 0;
     margin-top: 1px;
 }
 
 .endingTipHeading {
     font-weight: 700;
-    color: #1E293B;
+    color: #1e293b;
 }
 
 .spinnerIcon {

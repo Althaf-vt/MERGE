@@ -3,11 +3,7 @@ import type { ScenarioCardProps } from '../types/scene-partner.types';
 import { SCENARIO_CATEGORY_LABELS } from '../constants/scene-partner.constants';
 import styles from './scenario-card.module.css';
 
-export const ScenarioCard: React.FC<ScenarioCardProps> = ({
-    scenario,
-    onStartPractice,
-    isStarting = false,
-}) => {
+export const ScenarioCard: React.FC<ScenarioCardProps> = ({ scenario, onStartPractice, isStarting = false }) => {
     const categoryLabel = SCENARIO_CATEGORY_LABELS[scenario.category] || scenario.category;
 
     return (
@@ -15,9 +11,7 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
             <div>
                 <div className={styles.badgeRow}>
                     <span className={styles.categoryBadge}>{categoryLabel}</span>
-                    {scenario.isCustom && (
-                        <span className={styles.customBadge}>Custom</span>
-                    )}
+                    {scenario.isCustom && <span className={styles.customBadge}>Custom</span>}
                 </div>
 
                 <h3 className={styles.title}>{scenario.title}</h3>
@@ -56,4 +50,3 @@ export const ScenarioCard: React.FC<ScenarioCardProps> = ({
         </article>
     );
 };
-

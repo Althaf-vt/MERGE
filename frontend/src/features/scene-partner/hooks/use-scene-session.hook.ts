@@ -78,39 +78,42 @@ export const useSceneSession = (sessionId?: string) => {
         }
     }, [sessionId, isEnding, endSession]);
 
-    const handleSendMessage = useCallback(async (content?: string): Promise<boolean> => {
-        const contentToSend = (content ?? '').trim();
-        if (!sessionId || !contentToSend || isSendingTurn || session?.status !== 'IN_PROGRESS' || isTimerExpired) {
-            return false;
-        }
-
-        try {
-            await sendTurn({
-                sessionId,
-                content: contentToSend,
-            }).unwrap();
-            return true;
-        } catch (err: unknown) {
-            const errorMsg = getErrorMessage(err, 'Failed to send message. Please try again.');
-            const isDurationLimit =
-                errorMsg.toLowerCase().includes('duration') ||
-                errorMsg.toLowerCase().includes('exceeded') ||
-                errorMsg.toLowerCase().includes('conclude');
-
-            if (isDurationLimit) {
-                toast.info('Session duration reached. Concluding your rehearsal and generating debrief...');
-                try {
-                    await handleEnd();
-                } catch {
-                    // Suppress if already concluding
-                }
-            } else {
-                toast.error(errorMsg);
+    const handleSendMessage = useCallback(
+        async (content?: string): Promise<boolean> => {
+            const contentToSend = (content ?? '').trim();
+            if (!sessionId || !contentToSend || isSendingTurn || session?.status !== 'IN_PROGRESS' || isTimerExpired) {
+                return false;
             }
-            console.error('Failed to send turn:', err);
-            return false;
-        }
-    }, [sessionId, isSendingTurn, session?.status, isTimerExpired, sendTurn, handleEnd]);
+
+            try {
+                await sendTurn({
+                    sessionId,
+                    content: contentToSend,
+                }).unwrap();
+                return true;
+            } catch (err: unknown) {
+                const errorMsg = getErrorMessage(err, 'Failed to send message. Please try again.');
+                const isDurationLimit =
+                    errorMsg.toLowerCase().includes('duration') ||
+                    errorMsg.toLowerCase().includes('exceeded') ||
+                    errorMsg.toLowerCase().includes('conclude');
+
+                if (isDurationLimit) {
+                    toast.info('Session duration reached. Concluding your rehearsal and generating debrief...');
+                    try {
+                        await handleEnd();
+                    } catch {
+                        // Suppress if already concluding
+                    }
+                } else {
+                    toast.error(errorMsg);
+                }
+                console.error('Failed to send turn:', err);
+                return false;
+            }
+        },
+        [sessionId, isSendingTurn, session?.status, isTimerExpired, sendTurn, handleEnd],
+    );
 
     const handlePause = useCallback(async () => {
         if (!sessionId || isPausing || session?.status !== 'IN_PROGRESS') return;
@@ -136,17 +139,20 @@ export const useSceneSession = (sessionId?: string) => {
         }
     }, [sessionId, isResuming, session?.status, resumeSession]);
 
-    const handleToggleCoaching = useCallback(async (enabled: boolean) => {
-        if (!sessionId || isUpdatingCoaching || !session || session.status === 'COMPLETED') return;
-        try {
-            await updateCoachingMode({ sessionId, isCoachingEnabled: enabled }).unwrap();
-            toast.success(`Coaching mode ${enabled ? 'enabled' : 'disabled'}.`);
-        } catch (err: unknown) {
-            const errorMsg = getErrorMessage(err, 'Failed to update coaching mode.');
-            toast.error(errorMsg);
-            console.error('Failed to toggle coaching mode:', err);
-        }
-    }, [sessionId, isUpdatingCoaching, session, updateCoachingMode]);
+    const handleToggleCoaching = useCallback(
+        async (enabled: boolean) => {
+            if (!sessionId || isUpdatingCoaching || !session || session.status === 'COMPLETED') return;
+            try {
+                await updateCoachingMode({ sessionId, isCoachingEnabled: enabled }).unwrap();
+                toast.success(`Coaching mode ${enabled ? 'enabled' : 'disabled'}.`);
+            } catch (err: unknown) {
+                const errorMsg = getErrorMessage(err, 'Failed to update coaching mode.');
+                toast.error(errorMsg);
+                console.error('Failed to toggle coaching mode:', err);
+            }
+        },
+        [sessionId, isUpdatingCoaching, session, updateCoachingMode],
+    );
 
     return {
         session,

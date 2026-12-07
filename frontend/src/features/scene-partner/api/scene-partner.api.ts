@@ -1,7 +1,7 @@
-import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithReauth } from "../../../shared/api/base-api";
-import type { ApiResponse } from "../../../shared/types/api-response.types";
-import { API_ENDPOINTS } from "../../../shared/constants/api-endpoints.constant";
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQueryWithReauth } from '../../../shared/api/base-api';
+import type { ApiResponse } from '../../../shared/types/api-response.types';
+import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
 import type {
     GetScenariosQuery,
     GetSceneHistoryQuery,
@@ -12,7 +12,7 @@ import type {
     SessionActionPayload,
     StartSceneSessionPayload,
     UpdateCoachingModePayload,
-} from "../types/scene-partner.types";
+} from '../types/scene-partner.types';
 
 export const scenePartnerApi = createApi({
     reducerPath: 'scenePartnerApi',
@@ -115,7 +115,7 @@ export const scenePartnerApi = createApi({
                         if (draft?.data) {
                             draft.data.isCoachingEnabled = isCoachingEnabled;
                         }
-                    })
+                    }),
                 );
                 try {
                     await queryFulfilled;
@@ -141,4 +141,3 @@ export const {
     useDeleteSessionMutation,
     useUpdateCoachingModeMutation,
 } = scenePartnerApi;
-

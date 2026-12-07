@@ -28,25 +28,17 @@ export const ActiveSessionBanner: React.FC<ActiveSessionBannerProps> = ({
                         </span>
                     </div>
                     <p className={styles.subtitle}>
-                        {session.turnCount} {session.turnCount === 1 ? 'turn' : 'turns'} taken. Pick up where you left off.
+                        {session.turnCount} {session.turnCount === 1 ? 'turn' : 'turns'} taken. Pick up where you left
+                        off.
                     </p>
                 </div>
             </div>
 
             <div className={styles.actions}>
-                <button
-                    type="button"
-                    className={styles.endButton}
-                    onClick={onEnd}
-                    disabled={isEnding}
-                >
+                <button type="button" className={styles.endButton} onClick={onEnd} disabled={isEnding}>
                     {isEnding ? 'Ending...' : 'End Session'}
                 </button>
-                <button
-                    type="button"
-                    className={styles.resumeButton}
-                    onClick={onResume}
-                >
+                <button type="button" className={styles.resumeButton} onClick={onResume}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
