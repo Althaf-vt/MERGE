@@ -189,6 +189,27 @@ import {
   AdminStartPreviewSessionUseCase,
   AdminUpdatePreviewCoachingUseCase,
 } from './application/use-cases/admin-scene-session.use-cases';
+import {
+  CHANGE_OWN_PASSWORD_USE_CASE,
+  GET_OWN_ACCOUNT_USE_CASE,
+  GET_OWN_SESSIONS_USE_CASE,
+  REMOVE_ADMIN_PHOTO_USE_CASE,
+  REVOKE_OTHER_OWN_SESSIONS_USE_CASE,
+  REVOKE_OWN_SESSION_USE_CASE,
+  TOGGLE_SUPPORT_AVAILABILITY_USE_CASE,
+  UPDATE_OWN_PROFILE_USE_CASE,
+  UPLOAD_ADMIN_PHOTO_USE_CASE,
+} from './application/interfaces/admin-account.use-cases.interface';
+import { ChangeOwnPasswordUseCase } from './application/use-cases/change-own-password.use-case';
+import { GetOwnAccountUseCase } from './application/use-cases/get-own-account.use-case';
+import { GetOwnSessionsUseCase } from './application/use-cases/get-own-sessions.use-case';
+import { RemoveAdminPhotoUseCase } from './application/use-cases/remove-admin-photo.use-case';
+import { RevokeOtherOwnSessionsUseCase } from './application/use-cases/revoke-other-own-sessions.use-case';
+import { RevokeOwnSessionUseCase } from './application/use-cases/revoke-own-session.use-case';
+import { ToggleSupportAvailabilityUseCase } from './application/use-cases/toggle-support-availability.use-case';
+import { UpdateOwnProfileUseCase } from './application/use-cases/update-own-profile.use-case';
+import { UploadAdminPhotoUseCase } from './application/use-cases/upload-admin-photo.use-case';
+import { AdminAccountController } from './presentation/controllers/admin-account.controller';
 
 @Module({
   imports: [
@@ -218,6 +239,7 @@ import {
     AdminScenePartnerController,
     AdminAuditLogController,
     AdminSettingsController,
+    AdminAccountController,
   ],
   providers: [
     AdminSeederService,
@@ -409,10 +431,16 @@ import {
       provide: INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE,
       useClass: InvalidateAdminAuthCacheUseCase,
     },
-    {
-      provide: REVOKE_ALL_ADMIN_SESSIONS_USE_CASE,
-      useClass: RevokeAllAdminSessionsUseCase,
-    },
+    { provide: REVOKE_ALL_ADMIN_SESSIONS_USE_CASE, useClass: RevokeAllAdminSessionsUseCase },
+    { provide: GET_OWN_ACCOUNT_USE_CASE, useClass: GetOwnAccountUseCase },
+    { provide: UPDATE_OWN_PROFILE_USE_CASE, useClass: UpdateOwnProfileUseCase },
+    { provide: UPLOAD_ADMIN_PHOTO_USE_CASE, useClass: UploadAdminPhotoUseCase },
+    { provide: REMOVE_ADMIN_PHOTO_USE_CASE, useClass: RemoveAdminPhotoUseCase },
+    { provide: CHANGE_OWN_PASSWORD_USE_CASE, useClass: ChangeOwnPasswordUseCase },
+    { provide: GET_OWN_SESSIONS_USE_CASE, useClass: GetOwnSessionsUseCase },
+    { provide: REVOKE_OWN_SESSION_USE_CASE, useClass: RevokeOwnSessionUseCase },
+    { provide: REVOKE_OTHER_OWN_SESSIONS_USE_CASE, useClass: RevokeOtherOwnSessionsUseCase },
+    { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
     AdminAuditInterceptor,
     // Register Event Listener
