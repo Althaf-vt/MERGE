@@ -1,25 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import type {
-    BillingPeriod,
-    PlanFormModalProps,
-    SubscriptionEntitlement,
-} from '../../types/admin-billing.types';
+import React, { useState } from 'react';
+import type { BillingPeriod, PlanFormModalProps, SubscriptionEntitlement } from '../../types/admin-billing.types';
 import {
     BILLING_PERIOD_OPTIONS,
     PLAN_FORM_LIMITS,
     SUBSCRIPTION_ENTITLEMENT_OPTIONS,
 } from '../../constants/admin-billing.constants';
-import {
-    useCreateAdminPlanMutation,
-    useUpdateAdminPlanMutation,
-} from '../../api/admin-billing.api';
+import { useCreateAdminPlanMutation, useUpdateAdminPlanMutation } from '../../api/admin-billing.api';
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import { BillingNormalizationUtil } from '../../utils/admin-billing-code-generator.util';
 import { AdminBillingValidationUtil } from '../../utils/admin-billing-validation.util';
 import styles from './plan-form-modal.module.css';
 
-export const PlanFormModal: React.FC<PlanFormModalProps> = ({
+export const PlanFormModal: React.FC<PlanFormModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <PlanFormModalContent key={props.plan?.id ?? 'new'} {...props} />;
+};
+
+const PlanFormModalContent: React.FC<PlanFormModalProps> = ({
     isOpen,
     plan,
     existingPlans = [],
@@ -28,14 +26,16 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
 }) => {
     const isEdit = Boolean(plan?.id);
 
-    const [name, setName] = useState('');
-    const [code, setCode] = useState('');
-    const [isCodeManuallyEdited, setIsCodeManuallyEdited] = useState(false);
-    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('MONTHLY');
-    const [amount, setAmount] = useState<number | ''>('');
-    const [entitlements, setEntitlements] = useState<SubscriptionEntitlement[]>([]);
-    const [sortOrder, setSortOrder] = useState<number>(1);
-    const [isActive, setIsActive] = useState(true);
+    const [name, setName] = useState(plan?.name ?? '');
+    const [code, setCode] = useState(plan?.code ?? '');
+    const [isCodeManuallyEdited, setIsCodeManuallyEdited] = useState(Boolean(plan));
+    const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>(plan?.billingPeriod ?? 'MONTHLY');
+    const [amount, setAmount] = useState<number | ''>(plan ? (plan.price?.amount ?? 0) : '');
+    const [entitlements, setEntitlements] = useState<SubscriptionEntitlement[]>(
+        plan ? plan.entitlements || [] : ['SCENE_PARTNER_ACCESS'],
+    );
+    const [sortOrder, setSortOrder] = useState<number>(plan ? (plan.sortOrder ?? 1) : 1);
+    const [isActive, setIsActive] = useState(plan ? (plan.isActive ?? true) : true);
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [serverError, setServerError] = useState<string | null>(null);
@@ -45,39 +45,6 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
 
     const isSubmitting = isCreating || isUpdating;
 
-    useEffect(() => {
-        if (!isOpen) {
-            setErrors({});
-            setServerError(null);
-            setIsCodeManuallyEdited(false);
-            return;
-        }
-
-        if (plan) {
-            setName(plan.name);
-            setCode(plan.code);
-            setIsCodeManuallyEdited(true); // Edit mode preserves existing code
-            setBillingPeriod(plan.billingPeriod);
-            setAmount(plan.price?.amount ?? 0);
-            setEntitlements(plan.entitlements || []);
-            setSortOrder(plan.sortOrder ?? 1);
-            setIsActive(plan.isActive ?? true);
-        } else {
-            setName('');
-            setCode('');
-            setIsCodeManuallyEdited(false);
-            setBillingPeriod('MONTHLY');
-            setAmount('');
-            setEntitlements(['SCENE_PARTNER_ACCESS']);
-            setSortOrder(1);
-            setIsActive(true);
-        }
-        setErrors({});
-        setServerError(null);
-    }, [isOpen, plan]);
-
-    if (!isOpen) return null;
-
     // Live name change handler with instant validation and code autofill
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newName = e.target.value;
@@ -85,12 +52,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
 
         if (serverError) setServerError(null);
 
-        const nameError = AdminBillingValidationUtil.validatePlanName(
-            newName,
-            billingPeriod,
-            existingPlans,
-            plan?.id,
-        );
+        const nameError = AdminBillingValidationUtil.validatePlanName(newName, billingPeriod, existingPlans, plan?.id);
         setErrors((prev) => ({ ...prev, name: nameError || '' }));
 
         if (!isEdit && !isCodeManuallyEdited) {
@@ -104,12 +66,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     const handleBillingPeriodChange = (newPeriod: BillingPeriod) => {
         setBillingPeriod(newPeriod);
 
-        const nameError = AdminBillingValidationUtil.validatePlanName(
-            name,
-            newPeriod,
-            existingPlans,
-            plan?.id,
-        );
+        const nameError = AdminBillingValidationUtil.validatePlanName(name, newPeriod, existingPlans, plan?.id);
         setErrors((prev) => ({ ...prev, name: nameError || '' }));
 
         if (!isEdit && !isCodeManuallyEdited) {
@@ -125,12 +82,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
         setCode(rawCode);
         setIsCodeManuallyEdited(true);
 
-        const codeError = AdminBillingValidationUtil.validateCode(
-            rawCode,
-            existingPlans,
-            plan?.id,
-            PLAN_FORM_LIMITS,
-        );
+        const codeError = AdminBillingValidationUtil.validateCode(rawCode, existingPlans, plan?.id, PLAN_FORM_LIMITS);
         setErrors((prev) => ({ ...prev, code: codeError || '' }));
     };
 
@@ -143,29 +95,17 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
     };
 
     const toggleEntitlement = (key: SubscriptionEntitlement) => {
-        setEntitlements((prev) =>
-            prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
-        );
+        setEntitlements((prev) => (prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]));
     };
 
     const validate = (): boolean => {
         const nextErrors: Record<string, string> = {};
 
-        const nameError = AdminBillingValidationUtil.validatePlanName(
-            name,
-            billingPeriod,
-            existingPlans,
-            plan?.id,
-        );
+        const nameError = AdminBillingValidationUtil.validatePlanName(name, billingPeriod, existingPlans, plan?.id);
         if (nameError) nextErrors.name = nameError;
 
         if (!isEdit) {
-            const codeError = AdminBillingValidationUtil.validateCode(
-                code,
-                existingPlans,
-                plan?.id,
-                PLAN_FORM_LIMITS,
-            );
+            const codeError = AdminBillingValidationUtil.validateCode(code, existingPlans, plan?.id, PLAN_FORM_LIMITS);
             if (codeError) nextErrors.code = codeError;
         }
 
@@ -334,9 +274,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
                             step="1"
                             className={styles.input}
                             value={amount}
-                            onChange={(e) =>
-                                setAmount(e.target.value === '' ? '' : Number(e.target.value))
-                            }
+                            onChange={(e) => setAmount(e.target.value === '' ? '' : Number(e.target.value))}
                             placeholder="999"
                             disabled={isSubmitting}
                         />
@@ -352,23 +290,17 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
                     </div>
                     <div className={styles.checkboxGroup}>
                         {SUBSCRIPTION_ENTITLEMENT_OPTIONS.map((opt) => {
-                            const isChecked = entitlements.includes(
-                                opt.key as SubscriptionEntitlement
-                            );
+                            const isChecked = entitlements.includes(opt.key as SubscriptionEntitlement);
                             return (
                                 <label
                                     key={opt.key}
-                                    className={`${styles.checkboxItem} ${
-                                        isChecked ? styles.checkboxItemActive : ''
-                                    }`}
+                                    className={`${styles.checkboxItem} ${isChecked ? styles.checkboxItemActive : ''}`}
                                 >
                                     <input
                                         type="checkbox"
                                         className={styles.checkbox}
                                         checked={isChecked}
-                                        onChange={() =>
-                                            toggleEntitlement(opt.key as SubscriptionEntitlement)
-                                        }
+                                        onChange={() => toggleEntitlement(opt.key as SubscriptionEntitlement)}
                                         disabled={isSubmitting}
                                     />
                                     <div className={styles.checkboxText}>
@@ -379,9 +311,7 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
                             );
                         })}
                     </div>
-                    {errors.entitlements && (
-                        <span className={styles.fieldError}>{errors.entitlements}</span>
-                    )}
+                    {errors.entitlements && <span className={styles.fieldError}>{errors.entitlements}</span>}
                 </div>
 
                 <div className={styles.fieldRow}>
@@ -419,24 +349,11 @@ export const PlanFormModal: React.FC<PlanFormModalProps> = ({
                 </div>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.cancelBtn}
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
+                    <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={isSubmitting}>
                         Cancel
                     </button>
-                    <button
-                        type="submit"
-                        className={styles.submitBtn}
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting
-                            ? 'Saving...'
-                            : isEdit
-                            ? 'Update Plan'
-                            : 'Create Plan'}
+                    <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+                        {isSubmitting ? 'Saving...' : isEdit ? 'Update Plan' : 'Create Plan'}
                     </button>
                 </div>
             </form>
