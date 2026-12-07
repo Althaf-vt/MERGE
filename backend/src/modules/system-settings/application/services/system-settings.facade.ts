@@ -29,7 +29,7 @@ export class SystemSettingsFacade implements ISystemSettingsFacade {
 
   getSnapshot(): Promise<SystemSettingsSnapshot> {
     return this._getSnapshotUseCase.execute();
-  }                     
+  }
 
   getPublicSettings(): Promise<PublicSettingsResponseDto> {
     return this._getPublicSettingsUseCase.execute();
