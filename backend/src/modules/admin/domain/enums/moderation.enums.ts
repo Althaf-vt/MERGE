@@ -1,6 +1,7 @@
 export enum ModerationAction {
-    SUSPEND = 'SUSPEND',
-    UNSUSPEND = 'UNSUSPEND',
-    BAN = 'BAN',
-    UNBAN = 'UNBAN',
+  WARN = 'WARN',
+  SUSPEND = 'SUSPEND',
+  UNSUSPEND = 'UNSUSPEND',
+  BAN = 'BAN',
+  UNBAN = 'UNBAN',
 }
