@@ -1,17 +1,17 @@
-import { configureStore } from "@reduxjs/toolkit";
-import { rootApi } from "../shared/api/base-api";
-import { adminRootApi } from "../features/admin/auth/api/admin-base-api";
+import { configureStore } from '@reduxjs/toolkit';
+import { rootApi } from '../shared/api/base-api';
+import { adminRootApi } from '../features/admin/auth/api/admin-base-api';
 
 // Client State (Redux Slices)
-import authReducer from "../features/auth/slices/auth.slice";
-import adminAuthReducer from "../features/admin/auth/slices/admin-auth.slice";
-import kycReducer from "../features/onboarding/slices/kyc.slice";
-import discoveryReducer from "../features/discovery/slices/discovery.slice";
-import { KycEscalationApi } from "../features/admin/kyc-escalation/api/kyc-escalation.api";
-import { discoveryApi } from "../features/discovery/api/discovery.api";
+import authReducer from '../features/auth/slices/auth.slice';
+import adminAuthReducer from '../features/admin/auth/slices/admin-auth.slice';
+import kycReducer from '../features/onboarding/slices/kyc.slice';
+import discoveryReducer from '../features/discovery/slices/discovery.slice';
+import { KycEscalationApi } from '../features/admin/kyc-escalation/api/kyc-escalation.api';
+import { discoveryApi } from '../features/discovery/api/discovery.api';
 import { connectionsApi } from '../shared/api/connections.api';
-import { scenePartnerApi } from "../features/scene-partner/api/scene-partner.api";
-import { billingApi } from "../features/billing";
+import { scenePartnerApi } from '../features/scene-partner/api/scene-partner.api';
+import { billingApi } from '../features/billing';
 
 export const store = configureStore({
     reducer: {
