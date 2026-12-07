@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useForgotPasswordMutation, useResetPasswordMutation } from '../api/auth.api';
 import styles from './login-form.module.css';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
 
 export const ForgotPassword = () => {
     const navigate = useNavigate();
@@ -129,41 +130,6 @@ export const ForgotPassword = () => {
         }
     };
 
-    // SVG Icons for the password toggle
-    const EyeIcon = () => (
-        <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-    );
-
-    const EyeOffIcon = () => (
-        <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-            <line x1="2" y1="2" x2="22" y2="22"></line>
-        </svg>
-    );
-
     return (
         <div className={styles.formWrapper}>
             <div className={styles.branding}>
@@ -243,9 +209,7 @@ export const ForgotPassword = () => {
                             <div className={styles.passwordMeterContainer}>
                                 <div className={styles.meterRow}>
                                     <span className={styles.meterHeaderTitle}>Security Level</span>
-                                    <span className={`${styles.meterLabel}${strength.className}`}>
-                                        {strength.text}
-                                    </span>
+                                    <span className={`${styles.meterLabel}${strength.className}`}>{strength.text}</span>
                                 </div>
 
                                 <div className={styles.passwordMeter}>
@@ -266,9 +230,7 @@ export const ForgotPassword = () => {
                                                 passwordChecks.length ? styles.rulePassed : ''
                                             }`}
                                         >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.length ? '✓' : '•'}
-                                            </span>{' '}
+                                            <span className={styles.ruleIcon}>{passwordChecks.length ? '✓' : '•'}</span>{' '}
                                             8+ chars
                                         </li>
                                         <li
