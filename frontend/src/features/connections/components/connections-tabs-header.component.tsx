@@ -4,11 +4,7 @@ import type { ConnectionsTab } from '../../../shared/types/connections.types';
 import type { ConnectionsTabsHeaderProps } from '../types/connections.types';
 import styles from './connections-tabs-header.module.css';
 
-export const ConnectionsTabsHeader: React.FC<ConnectionsTabsHeaderProps> = ({
-    activeTab,
-    onSelectTab,
-    counts,
-}) => {
+export const ConnectionsTabsHeader: React.FC<ConnectionsTabsHeaderProps> = ({ activeTab, onSelectTab, counts }) => {
     const getTabCount = (tabKey: ConnectionsTab): number | undefined => {
         if (!counts) return undefined;
         switch (tabKey) {
@@ -46,9 +42,7 @@ export const ConnectionsTabsHeader: React.FC<ConnectionsTabsHeaderProps> = ({
                         >
                             <span className={styles.tabLabel}>{tab.label}</span>
                             {typeof count === 'number' && (
-                                <span className={`${styles.badge} ${isActive ? styles.badgeActive : ''}`}>
-                                    {count}
-                                </span>
+                                <span className={`${styles.badge} ${isActive ? styles.badgeActive : ''}`}>{count}</span>
                             )}
                             {isActive && <div className={styles.activeIndicator} layout-id="activeIndicator" />}
                         </button>
@@ -58,4 +52,3 @@ export const ConnectionsTabsHeader: React.FC<ConnectionsTabsHeaderProps> = ({
         </nav>
     );
 };
-

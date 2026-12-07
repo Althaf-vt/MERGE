@@ -37,7 +37,16 @@ export const RevokeMatchModal: React.FC<RevokeMatchModalProps> = ({
             <div className={styles.modalCard}>
                 {/* Warning Icon Halo */}
                 <div className={styles.iconCircle}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="8" x2="12" y2="12" />
                         <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -49,25 +58,16 @@ export const RevokeMatchModal: React.FC<RevokeMatchModalProps> = ({
                         Revoke Match with {partnerName}?
                     </h3>
                     <p className={styles.description}>
-                        This will remove <strong>{partnerName}</strong> from your active connections and close your mutual conversation. This action cannot be undone.
+                        This will remove <strong>{partnerName}</strong> from your active connections and close your
+                        mutual conversation. This action cannot be undone.
                     </p>
                 </div>
 
                 <div className={styles.actions}>
-                    <button
-                        type="button"
-                        className={styles.cancelButton}
-                        onClick={onClose}
-                        disabled={isRevoking}
-                    >
+                    <button type="button" className={styles.cancelButton} onClick={onClose} disabled={isRevoking}>
                         Keep Match
                     </button>
-                    <button
-                        type="button"
-                        className={styles.revokeButton}
-                        onClick={onConfirm}
-                        disabled={isRevoking}
-                    >
+                    <button type="button" className={styles.revokeButton} onClick={onConfirm} disabled={isRevoking}>
                         {isRevoking ? (
                             <>
                                 <span className={styles.spinner} />

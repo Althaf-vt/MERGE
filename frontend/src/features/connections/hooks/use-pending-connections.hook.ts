@@ -19,7 +19,14 @@ export const usePendingConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFA
         return 'BOTH';
     }, [filter]);
 
-    const { data: response, isLoading, isFetching, isError, error, refetch } = useGetConnectionsQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useGetConnectionsQuery({
         role,
         status: 'PENDING',
         page,
@@ -30,9 +37,18 @@ export const usePendingConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFA
     const [declineConnection, { isLoading: isDeclining }] = useDeclineConnectionMutation();
     const [cancelConnection, { isLoading: isCancelling }] = useCancelConnectionMutation();
 
-    const handleAccept = useCallback((connectionId: string) => acceptConnection(connectionId).unwrap(), [acceptConnection]);
-    const handleDecline = useCallback((connectionId: string) => declineConnection(connectionId).unwrap(), [declineConnection]);
-    const handleCancel = useCallback((connectionId: string) => cancelConnection(connectionId).unwrap(), [cancelConnection]);
+    const handleAccept = useCallback(
+        (connectionId: string) => acceptConnection(connectionId).unwrap(),
+        [acceptConnection],
+    );
+    const handleDecline = useCallback(
+        (connectionId: string) => declineConnection(connectionId).unwrap(),
+        [declineConnection],
+    );
+    const handleCancel = useCallback(
+        (connectionId: string) => cancelConnection(connectionId).unwrap(),
+        [cancelConnection],
+    );
 
     const setFilter = useCallback((newFilter: PendingDirectionFilter) => {
         setFilterState(newFilter);
@@ -71,4 +87,3 @@ export const usePendingConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFA
         },
     };
 };
-

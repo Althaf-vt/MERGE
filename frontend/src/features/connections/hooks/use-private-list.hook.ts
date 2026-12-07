@@ -11,12 +11,19 @@ import { CONNECTIONS_PAGINATION_DEFAULTS } from '../constants/connections.consta
 
 export const usePrivateList = (
     listType: PrivateListType,
-    initialLimit = CONNECTIONS_PAGINATION_DEFAULTS.DEFAULT_LIMIT
+    initialLimit = CONNECTIONS_PAGINATION_DEFAULTS.DEFAULT_LIMIT,
 ) => {
     const [page, setPage] = useState<number>(CONNECTIONS_PAGINATION_DEFAULTS.DEFAULT_PAGE);
     const [limit, setLimit] = useState<number>(initialLimit);
 
-    const { data: response, isLoading, isFetching, isError, error, refetch } = useGetPrivateListQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useGetPrivateListQuery({
         listType,
         page,
         limit,
@@ -29,15 +36,24 @@ export const usePrivateList = (
 
     const handleRemove = useCallback((targetUserId: string) => removeFromList(targetUserId).unwrap(), [removeFromList]);
 
-    const handleMove = useCallback((targetUserId: string, targetType: PrivateListType) => {
-        return addToList({ targetUserId, listType: targetType }).unwrap();
-    }, [addToList]);
+    const handleMove = useCallback(
+        (targetUserId: string, targetType: PrivateListType) => {
+            return addToList({ targetUserId, listType: targetType }).unwrap();
+        },
+        [addToList],
+    );
 
-    const handleSendRequest = useCallback((targetUserId: string) => sendRequest({ targetUserId }).unwrap(), [sendRequest]);
+    const handleSendRequest = useCallback(
+        (targetUserId: string) => sendRequest({ targetUserId }).unwrap(),
+        [sendRequest],
+    );
 
-    const handleSendIntro = useCallback((targetUserId: string, icebreakerMessage: string) => {
-        return sendIntro({ targetUserId, icebreakerMessage }).unwrap();
-    }, [sendIntro]);
+    const handleSendIntro = useCallback(
+        (targetUserId: string, icebreakerMessage: string) => {
+            return sendIntro({ targetUserId, icebreakerMessage }).unwrap();
+        },
+        [sendIntro],
+    );
 
     const total = response?.meta?.total ?? 0;
     const totalPages = Math.max(1, Math.ceil(total / limit));

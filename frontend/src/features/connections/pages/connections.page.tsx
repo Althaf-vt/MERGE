@@ -72,20 +72,12 @@ export const ConnectionsPage: React.FC = () => {
                     </p>
                 </header>
 
-                <ConnectionsTabsHeader
-                    activeTab={activeTab}
-                    onSelectTab={setActiveTab}
-                    counts={counts}
-                />
+                <ConnectionsTabsHeader activeTab={activeTab} onSelectTab={setActiveTab} counts={counts} />
 
                 <main className={styles.tabContentStage} id={`tabpanel-${activeTab.toLowerCase()}`} role="tabpanel">
-                    {isActive && (
-                        <ActiveTabSection hook={activeHook} />
-                    )}
+                    {isActive && <ActiveTabSection hook={activeHook} />}
 
-                    {isPending && (
-                        <PendingTabSection hook={pendingHook} />
-                    )}
+                    {isPending && <PendingTabSection hook={pendingHook} />}
 
                     {isShortlisted && (
                         <ShortlistTabSection
@@ -213,13 +205,15 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
         if (hook.filter === 'RECEIVED') {
             return {
                 title: 'No Received Requests',
-                description: 'You have responded to all incoming requests. When another member expresses interest, they will appear here.',
+                description:
+                    'You have responded to all incoming requests. When another member expresses interest, they will appear here.',
             };
         }
         if (hook.filter === 'SENT') {
             return {
                 title: 'No Outbound Requests',
-                description: 'You haven\'t sent any requests that are pending. Browse Discovery to find someone interesting and reach out.',
+                description:
+                    "You haven't sent any requests that are pending. Browse Discovery to find someone interesting and reach out.",
             };
         }
         return undefined;
@@ -229,10 +223,7 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
 
     return (
         <div>
-            <PendingSubfilter
-                currentFilter={hook.filter}
-                onFilterChange={hook.setFilter}
-            />
+            <PendingSubfilter currentFilter={hook.filter} onFilterChange={hook.setFilter} />
 
             {hook.isLoading ? (
                 <SkeletonGrid />
@@ -287,7 +278,10 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
         try {
             await hook.actions.sendRequest(targetUserId);
         } catch (err: unknown) {
-            console.error('Failed to send connection request:', getErrorMessage(err, 'Failed to send connection request.'));
+            console.error(
+                'Failed to send connection request:',
+                getErrorMessage(err, 'Failed to send connection request.'),
+            );
         } finally {
             setActionState(null);
         }
@@ -309,7 +303,10 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
         try {
             await hook.actions.remove(targetUserId);
         } catch (err: unknown) {
-            console.error('Failed to remove profile from shortlist:', getErrorMessage(err, 'Failed to remove profile from shortlist.'));
+            console.error(
+                'Failed to remove profile from shortlist:',
+                getErrorMessage(err, 'Failed to remove profile from shortlist.'),
+            );
         } finally {
             setActionState(null);
         }
@@ -348,9 +345,21 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                         onPriorityIntro={handleOpenPriorityIntro}
                         onMove={handleMove}
                         onRemove={handleRemove}
-                        isConnecting={actionState?.id === item.targetUserId && actionState?.type === 'CONNECT' && hook.actionLoading.isSendingRequest}
-                        isMoving={actionState?.id === item.targetUserId && actionState?.type === 'MOVE' && hook.actionLoading.isAdding}
-                        isRemoving={actionState?.id === item.targetUserId && actionState?.type === 'REMOVE' && hook.actionLoading.isRemoving}
+                        isConnecting={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'CONNECT' &&
+                            hook.actionLoading.isSendingRequest
+                        }
+                        isMoving={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'MOVE' &&
+                            hook.actionLoading.isAdding
+                        }
+                        isRemoving={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'REMOVE' &&
+                            hook.actionLoading.isRemoving
+                        }
                     />
                 ))}
             </div>
@@ -392,7 +401,10 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
         try {
             await hook.actions.sendRequest(targetUserId);
         } catch (err: unknown) {
-            console.error('Failed to send connection request:', getErrorMessage(err, 'Failed to send connection request.'));
+            console.error(
+                'Failed to send connection request:',
+                getErrorMessage(err, 'Failed to send connection request.'),
+            );
         } finally {
             setActionState(null);
         }
@@ -414,7 +426,10 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
         try {
             await hook.actions.remove(targetUserId);
         } catch (err: unknown) {
-            console.error('Failed to remove profile from review later:', getErrorMessage(err, 'Failed to remove profile from review later.'));
+            console.error(
+                'Failed to remove profile from review later:',
+                getErrorMessage(err, 'Failed to remove profile from review later.'),
+            );
         } finally {
             setActionState(null);
         }
@@ -453,9 +468,21 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                         onPriorityIntro={handleOpenPriorityIntro}
                         onMove={handleMove}
                         onRemove={handleRemove}
-                        isConnecting={actionState?.id === item.targetUserId && actionState?.type === 'CONNECT' && hook.actionLoading.isSendingRequest}
-                        isMoving={actionState?.id === item.targetUserId && actionState?.type === 'MOVE' && hook.actionLoading.isAdding}
-                        isRemoving={actionState?.id === item.targetUserId && actionState?.type === 'REMOVE' && hook.actionLoading.isRemoving}
+                        isConnecting={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'CONNECT' &&
+                            hook.actionLoading.isSendingRequest
+                        }
+                        isMoving={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'MOVE' &&
+                            hook.actionLoading.isAdding
+                        }
+                        isRemoving={
+                            actionState?.id === item.targetUserId &&
+                            actionState?.type === 'REMOVE' &&
+                            hook.actionLoading.isRemoving
+                        }
                     />
                 ))}
             </div>

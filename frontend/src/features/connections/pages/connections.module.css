@@ -5,7 +5,14 @@
     padding-top: 6.5rem; /* Clearance for floating TopNav */
     padding-bottom: 4rem;
     box-sizing: border-box;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family:
+        'Inter',
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     color: #111827;
 }
 
