@@ -1,0 +1,169 @@
+import {
+  AiFeaturesSettingsProps,
+  AuthSettingsProps,
+  GeneralSettingsProps,
+  ModerationSettingsProps,
+  MonetizationSettingsProps,
+  NotificationSettingsProps,
+  NotificationTemplatesMap,
+  SupportSettingsProps,
+  SupportSlaDefaults,
+  SystemSettingsSnapshot,
+} from '../../domain/interfaces/system-settings.types';
+import { AdminSystemSettingsResponseDto, PublicSettingsResponseDto } from '../dtos/system-settings-response.dto';
+import { UpdateAiFeaturesSettingsDto, UpdateModerationSettingsDto } from '../dtos/update-ai-moderation-settings.dto';
+import { UpdateAuthSettingsDto, UpdateMonetizationSettingsDto } from '../dtos/update-auth-monetization-settings.dto';
+import { UpdateGeneralSettingsDto } from '../dtos/update-general-settings.dto';
+import {
+  UpdateNotificationSettingsDto,
+  UpdateSupportSettingsDto,
+} from '../dtos/update-support-notifications-settings.dto';
+
+export class SystemSettingsDtoMapper {
+  public static toAdminResponseDto(snapshot: SystemSettingsSnapshot): AdminSystemSettingsResponseDto {
+    return {
+      id: snapshot.id ?? '',
+      version: snapshot.version,
+      general: { ...snapshot.general },
+      authentication: { ...snapshot.authentication },
+      monetization: { ...snapshot.monetization },
+      aiFeatures: { ...snapshot.aiFeatures },
+      moderation: { ...snapshot.moderation },
+      support: {
+        ...snapshot.support,
+        supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(snapshot.support.supportSlaDefaults),
+      },
+      notifications: {
+        ...snapshot.notifications,
+        templates: SystemSettingsDtoMapper._cloneNotificationTemplates(snapshot.notifications.templates),
+      },
+      lastUpdatedByAdminId: snapshot.lastUpdatedByAdminId ?? null,
+      lastUpdatedSection: snapshot.lastUpdatedSection ?? null,
+      updatedAt: snapshot.updatedAt ?? null,
+    };
+  }
+
+  public static toPublicResponseDto(snapshot: SystemSettingsSnapshot): PublicSettingsResponseDto {
+    return {
+      platformName: snapshot.general.platformName,
+      platformDescription: snapshot.general.platformDescription,
+      supportEmail: snapshot.general.supportEmail,
+      logoUrl: snapshot.general.logoUrl,
+      faviconUrl: snapshot.general.faviconUrl,
+      maintenanceMode: snapshot.general.maintenanceMode,
+      maintenanceMessage: snapshot.general.maintenanceMessage,
+      helpCenterUrl: snapshot.general.helpCenterUrl,
+      privacyPolicyUrl: snapshot.general.privacyPolicyUrl,
+      termsOfServiceUrl: snapshot.general.termsOfServiceUrl,
+      allowRegistrations: snapshot.authentication.allowRegistrations,
+      enableEmailLogin: snapshot.authentication.enableEmailLogin,
+      enableGoogleLogin: snapshot.authentication.enableGoogleLogin,
+      lumenEnabled: snapshot.aiFeatures.lumenEnabled,
+      scenePartnerEnabled: snapshot.aiFeatures.scenePartnerEnabled,
+      subscriptionsEnabled: snapshot.monetization.subscriptionsEnabled,
+      priorityCreditsEnabled: snapshot.monetization.priorityCreditsEnabled,
+    };
+  }
+
+  public static toGeneralProps(dto: UpdateGeneralSettingsDto): GeneralSettingsProps {
+    return {
+      platformName: dto.platformName,
+      platformDescription: dto.platformDescription,
+      supportEmail: dto.supportEmail,
+      logoUrl: dto.logoUrl,
+      faviconUrl: dto.faviconUrl,
+      maintenanceMode: dto.maintenanceMode,
+      maintenanceMessage: dto.maintenanceMessage,
+      helpCenterUrl: dto.helpCenterUrl,
+      privacyPolicyUrl: dto.privacyPolicyUrl,
+      termsOfServiceUrl: dto.termsOfServiceUrl,
+      contactPhone: dto.contactPhone,
+      contactAddress: dto.contactAddress,
+    };
+  }
+
+  public static toAuthProps(dto: UpdateAuthSettingsDto): AuthSettingsProps {
+    return {
+      allowRegistrations: dto.allowRegistrations,
+      requireEmailVerification: dto.requireEmailVerification,
+      requireProfileCompletion: dto.requireProfileCompletion,
+      enableEmailLogin: dto.enableEmailLogin,
+      enableGoogleLogin: dto.enableGoogleLogin,
+      sessionTimeoutDays: dto.sessionTimeoutDays,
+      maxFailedLoginAttempts: dto.maxFailedLoginAttempts,
+      lockoutDurationMinutes: dto.lockoutDurationMinutes,
+      verificationLinkExpiryHours: dto.verificationLinkExpiryHours,
+    };
+  }
+
+  public static toMonetizationProps(dto: UpdateMonetizationSettingsDto): MonetizationSettingsProps {
+    return {
+      subscriptionsEnabled: dto.subscriptionsEnabled,
+      priorityCreditsEnabled: dto.priorityCreditsEnabled,
+      priorityIntroCreditCost: dto.priorityIntroCreditCost,
+      allowSubscriptionPurchases: dto.allowSubscriptionPurchases,
+      allowCreditPurchases: dto.allowCreditPurchases,
+    };
+  }
+
+  public static toAiFeaturesProps(dto: UpdateAiFeaturesSettingsDto): AiFeaturesSettingsProps {
+    return {
+      lumenEnabled: dto.lumenEnabled,
+      lumenDraftGenerationEnabled: dto.lumenDraftGenerationEnabled,
+      lumenFreeDailyQuota: dto.lumenFreeDailyQuota,
+      lumenPremiumDailyQuota: dto.lumenPremiumDailyQuota,
+      lumenRecommendationExpiryHours: dto.lumenRecommendationExpiryHours,
+      lumenMaxPendingBacklog: dto.lumenMaxPendingBacklog,
+      scenePartnerEnabled: dto.scenePartnerEnabled,
+      coachingModeEnabled: dto.coachingModeEnabled,
+      allowGenericSimulation: dto.allowGenericSimulation,
+      allowMatchBasedSimulation: dto.allowMatchBasedSimulation,
+      maxSessionDurationMinutes: dto.maxSessionDurationMinutes,
+    };
+  }
+
+  public static toModerationProps(dto: UpdateModerationSettingsDto): ModerationSettingsProps {
+    return {
+      sentinelEnabled: dto.sentinelEnabled,
+      toxicityThreshold: dto.toxicityThreshold,
+    };
+  }
+
+  public static toSupportProps(dto: UpdateSupportSettingsDto): SupportSettingsProps {
+    return {
+      supportMaxActiveTicketsPerAdmin: dto.supportMaxActiveTicketsPerAdmin,
+      supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(dto.supportSlaDefaults),
+      supportWaitingForUserAutoResolveDays: dto.supportWaitingForUserAutoResolveDays,
+      supportResolvedAutoCloseDays: dto.supportResolvedAutoCloseDays,
+    };
+  }
+
+  public static toNotificationProps(dto: UpdateNotificationSettingsDto): NotificationSettingsProps {
+    return {
+      pushNotificationsEnabled: dto.pushNotificationsEnabled,
+      emailNotificationsEnabled: dto.emailNotificationsEnabled,
+      recommendationRemindersEnabled: dto.recommendationRemindersEnabled,
+      subscriptionExpiryWarningsEnabled: dto.subscriptionExpiryWarningsEnabled,
+      inactiveUserPromptDays: dto.inactiveUserPromptDays,
+      templates: SystemSettingsDtoMapper._cloneNotificationTemplates(dto.templates),
+    };
+  }
+
+  private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
+    return {
+      P0: { ...slaDefaults.P0 },
+      P1: { ...slaDefaults.P1 },
+      P2: { ...slaDefaults.P2 },
+      P3: { ...slaDefaults.P3 },
+    };
+  }
+
+  private static _cloneNotificationTemplates(templates: NotificationTemplatesMap): NotificationTemplatesMap {
+    return {
+      lumenMatchAlert: { ...templates.lumenMatchAlert },
+      subscriptionExpiry: { ...templates.subscriptionExpiry },
+      inactivityReminder: { ...templates.inactivityReminder },
+      maintenanceNotice: { ...templates.maintenanceNotice },
+    };
+  }
+}

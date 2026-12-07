@@ -1,23 +1,25 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
 import { DomainExceptionFilter } from './shared/presentation/filters/domain-exception.filter';
 import { EnvConfig } from './shared/infrastructure/config/env.config';
+import { API_ENDPOINTS } from './shared/presentation/constants/api-endpoints.constant';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Trus the Ngrok reverse proxy so secure cookies are set correctly
-  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  // Trust the Ngrok reverse proxy so secure cookies are set correctly
+  app.set('trust proxy', 1);
 
   // Core security Headers
   app.use(
     helmet({
-      crossOriginResourcePolicy: {policy: 'cross-origin'}
-    })
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
   );
 
   // strick no-chache middleware for all API routes
@@ -27,27 +29,27 @@ async function bootstrap() {
     res.setHeader('Expires', '0');
     res.setHeader('Surrogate-Control', 'no-store');
     next();
-  })
+  });
 
   // Enable cookie parsing
-  app.use(cookieParser())
+  app.use(cookieParser());
 
   // Dynamic CORS configuration
   app.enableCors({
     origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       // Allow requests with no origin (eg: postman, server-to-server, mobile native calls)
-      if(!origin) return callback(null, true);
+      if (!origin) return callback(null, true);
 
-      const isAllowed = 
+      const isAllowed =
         origin === EnvConfig.app.frontendUrl ||
         origin.includes('localhost') ||
         origin.endsWith('.ngrok-free.app') ||
         origin.endsWith('.ngrok-free.dev') ||
         origin.endsWith('.ngrok.io');
 
-      if(isAllowed){
+      if (isAllowed) {
         callback(null, true);
-      }else{
+      } else {
         callback(new Error(`Origin ${origin} not allowed by CORS`));
       }
     },
@@ -60,26 +62,26 @@ async function bootstrap() {
       'ngrok-skip-browser-warning',
       'Origin',
       'Accept',
-      'X-Requested-With'
-    ]
-  })
+      'X-Requested-With',
+    ],
+  });
 
   // Global validation pipe for DTOs
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // Stripes out any fields not defined in the DTO
       transform: true, // Automatically transforms payloads to match DTO types
-      forbidNonWhitelisted: true // Throws and error if extra fields are sent
-    })
-  )
+      forbidNonWhitelisted: true, // Throws and error if extra fields are sent
+    }),
+  );
 
   // Global exception filter for mapping Domain Exceptions to HTTP responses
   app.useGlobalFilters(new DomainExceptionFilter());
 
   // API prefix
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix(API_ENDPOINTS.GLOBAL_PREFIX);
 
   const port = EnvConfig.app.port;
-  await app.listen(port,() => console.log('server running on port: ', port));
+  await app.listen(port, () => console.log('server running on port: ', port));
 }
-bootstrap();
+void bootstrap();

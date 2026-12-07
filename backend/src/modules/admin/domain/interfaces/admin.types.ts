@@ -1,8 +1,5 @@
 import { AdminStatus } from '../enums/admin.enums';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 
 export interface AdminStatusLog {
@@ -18,7 +15,7 @@ export interface AdminAggregateProps {
   passwordHash?: string | null;
   role: AdminRole;
   fullName: string;
-  profilePhotoUrl?: string;
+  profilePhotoUrl?: string | null;
   status: AdminStatus;
   suspendedUntil?: Date | null;
   statusHistory?: AdminStatusLog[];
@@ -43,7 +40,7 @@ export interface AdminSnapshot {
   passwordHash?: string | null;
   role: AdminRole;
   fullName: string;
-  profilePhotoUrl?: string;
+  profilePhotoUrl?: string | null;
   status: AdminStatus;
   suspendedUntil?: Date | null;
   statusHistory: AdminStatusLog[];
