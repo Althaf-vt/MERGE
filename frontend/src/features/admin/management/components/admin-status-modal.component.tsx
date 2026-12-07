@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     useSuspendAdminMutation,
     useDeactivateAdminMutation,
@@ -9,7 +9,12 @@ import { AdminModal } from '../../../../shared/admin/components/admin-modal.comp
 import styles from './admin-modal.module.css';
 import type { AdminStatusModalProps } from '../types/admin-management.types';
 
-export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
+export const AdminStatusModal: React.FC<AdminStatusModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <AdminStatusModalContent key={`${props.adminId}-${props.actionType}`} {...props} />;
+};
+
+const AdminStatusModalContent: React.FC<AdminStatusModalProps> = ({
     isOpen,
     onClose,
     adminId,
@@ -26,15 +31,6 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
     const [errorMsg, setErrorMsg] = useState('');
 
     const isLoading = isSuspending || isDeactivating || isReactivating;
-
-    useEffect(() => {
-        if (isOpen) {
-            setReason('');
-            setDuration(24);
-            setUnit('HOURS');
-            setErrorMsg('');
-        }
-    }, [isOpen]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -71,12 +67,7 @@ export const AdminStatusModal: React.FC<AdminStatusModalProps> = ({
     };
 
     return (
-        <AdminModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title={getTitle()}
-            size="sm"
-        >
+        <AdminModal isOpen={isOpen} onClose={onClose} title={getTitle()} size="sm">
             <div
                 style={{
                     padding: '0 24px',

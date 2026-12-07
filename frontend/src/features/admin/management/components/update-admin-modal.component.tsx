@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useUpdateAdminMutation } from '../api/admin-management.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
@@ -11,7 +11,12 @@ import {
     type UpdateAdminModalProps,
 } from '../types/admin-management.types';
 
-export const UpdateAdminModal: React.FC<UpdateAdminModalProps> = ({
+export const UpdateAdminModal: React.FC<UpdateAdminModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <UpdateAdminModalContent key={`${props.adminId}-${props.currentRole}`} {...props} />;
+};
+
+const UpdateAdminModalContent: React.FC<UpdateAdminModalProps> = ({
     isOpen,
     onClose,
     adminId,
@@ -25,16 +30,9 @@ export const UpdateAdminModal: React.FC<UpdateAdminModalProps> = ({
     const [selectedPermissions, setSelectedPermissions] = useState<AdminPermission[]>(currentPermissions);
     const [errorMsg, setErrorMsg] = useState('');
 
-    // Sync state if props change when modal opens
-    useEffect(() => {
-        setRole(currentRole);
-        setSelectedPermissions(currentPermissions);
-        setErrorMsg('');
-    }, [isOpen, currentRole, currentPermissions]);
-
     const handlePermissionToggle = (permission: AdminPermission) => {
         setSelectedPermissions((prev) =>
-            prev.includes(permission) ? prev.filter((p) => p !== permission) : [...prev, permission]
+            prev.includes(permission) ? prev.filter((p) => p !== permission) : [...prev, permission],
         );
     };
 
@@ -58,12 +56,7 @@ export const UpdateAdminModal: React.FC<UpdateAdminModalProps> = ({
     };
 
     return (
-        <AdminModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title={`UPDATE PERSONNEL: ${adminName}`}
-            size="md"
-        >
+        <AdminModal isOpen={isOpen} onClose={onClose} title={`UPDATE PERSONNEL: ${adminName}`} size="md">
             {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
 
             <form onSubmit={handleSubmit} className={styles.form}>
