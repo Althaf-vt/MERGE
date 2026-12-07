@@ -9,7 +9,7 @@
     width: 100%;
     background-color: #0a0a0b;
     color: #fafafa;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow: hidden;
 }
 
@@ -17,7 +17,7 @@
 .gridOverlay {
     position: absolute;
     inset: 0;
-    background-image: 
+    background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 40px 40px;
@@ -28,7 +28,10 @@
 }
 
 /* Corner Decorators */
-.topLeft, .topRight, .bottomLeft, .bottomRight {
+.topLeft,
+.topRight,
+.bottomLeft,
+.bottomRight {
     position: absolute;
     z-index: 10;
     display: flex;
@@ -36,22 +39,35 @@
     gap: 12px;
 }
 
-.topLeft { top: 2rem; left: 2rem; }
-.topRight { top: 2rem; right: 2rem; }
-.bottomLeft { bottom: 2rem; left: 2rem; }
-.bottomRight { bottom: 2rem; right: 2rem; color: #71717a; }
+.topLeft {
+    top: 2rem;
+    left: 2rem;
+}
+.topRight {
+    top: 2rem;
+    right: 2rem;
+}
+.bottomLeft {
+    bottom: 2rem;
+    left: 2rem;
+}
+.bottomRight {
+    bottom: 2rem;
+    right: 2rem;
+    color: #71717a;
+}
 
 .brandBadge {
-    width: 36px;   /* Slightly increased base size */
-    height: 36px;  /* Slightly increased base size */
+    width: 36px; /* Slightly increased base size */
+    height: 36px; /* Slightly increased base size */
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 4px;
     object-fit: contain;
-    
+
     /* Zooms the icon in by 40% to fill the space */
-    transform: scale(1.4); 
+    transform: scale(1.4);
 }
 
 .brandText {
@@ -95,9 +111,18 @@
 }
 
 @keyframes pulse {
-    0% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
-    100% { opacity: 1; transform: scale(1); }
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .technicalText {
@@ -118,19 +143,38 @@
     border: 1px solid #27272a;
     border-radius: 12px;
     padding: 2.5rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
-                0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+    box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
     animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideUpFade {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (max-width: 640px) {
-    .gridOverlay { display: none; }
-    .topLeft, .topRight, .bottomLeft, .bottomRight { display: none; }
-    .layoutContainer { padding: 1rem; }
-    .authWrapper { padding: 2rem; border-radius: 16px; }
+    .gridOverlay {
+        display: none;
+    }
+    .topLeft,
+    .topRight,
+    .bottomLeft,
+    .bottomRight {
+        display: none;
+    }
+    .layoutContainer {
+        padding: 1rem;
+    }
+    .authWrapper {
+        padding: 2rem;
+        border-radius: 16px;
+    }
 }

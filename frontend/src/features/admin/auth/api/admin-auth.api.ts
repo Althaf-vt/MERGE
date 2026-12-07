@@ -1,9 +1,13 @@
 import { API_ENDPOINTS } from '../../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../../shared/types/api-response.types';
-import type { AdminAuthSessionData, AdminForgotPasswordPayload, AdminLoginPayload, AdminResetPasswordPayload, AdminVerifyResetOtpPayload } from '../types';
+import type {
+    AdminAuthSessionData,
+    AdminForgotPasswordPayload,
+    AdminLoginPayload,
+    AdminResetPasswordPayload,
+    AdminVerifyResetOtpPayload,
+} from '../types';
 import { adminRootApi } from './admin-base-api';
-
-
 
 export const adminAuthApi = adminRootApi.injectEndpoints({
     endpoints: (builder) => ({

@@ -30,7 +30,7 @@ export const AdminLoginPage = () => {
                 setAdminCredentials({
                     accessToken: response.data.accessToken,
                     admin: response.data.admin,
-                })
+                }),
             );
             navigate('/admin/dashboard', { replace: true });
         } catch (err: unknown) {
@@ -100,11 +100,7 @@ export const AdminLoginPage = () => {
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
-                        <button
-                            type="button"
-                            className={styles.eyeBtn}
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
+                        <button type="button" className={styles.eyeBtn} onClick={() => setShowPassword(!showPassword)}>
                             {showPassword ? (
                                 <svg
                                     width="18"
