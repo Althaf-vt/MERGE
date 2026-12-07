@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useUpdatePreferencesMutation } from '../api/profile.api';
@@ -30,7 +30,7 @@ export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) =
 
     // Form states
     const [selectedGenders, setSelectedGenders] = useState<string[]>(
-        savedPrefs?.preferredGender || ['Trans Man', 'Non-Binary']
+        savedPrefs?.preferredGender || ['Trans Man', 'Non-Binary'],
     );
     const [customGenderInput, setCustomGenderInput] = useState('');
     const [relationshipGoal, setRelationshipGoal] = useState<string>(initialRelationshipGoal);
@@ -40,9 +40,10 @@ export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) =
     const [openToAdoption, setOpenToAdoption] = useState<boolean>(Boolean(savedPrefs?.openToAdoption ?? true));
     const [immigrationReady, setImmigrationReady] = useState<boolean>(Boolean(savedPrefs?.immigrationReady ?? false));
     const [partnerExpectations, setPartnerExpectations] = useState<string>(savedPrefs?.partnerExpectations || '');
+    const [prevSavedPrefs, setPrevSavedPrefs] = useState(savedPrefs);
 
-    // Synchronize state when Redux user rehydrates or updates
-    useEffect(() => {
+    if (savedPrefs !== prevSavedPrefs) {
+        setPrevSavedPrefs(savedPrefs);
         if (savedPrefs) {
             if (savedPrefs.preferredGender) {
                 setSelectedGenders(savedPrefs.preferredGender);
@@ -58,12 +59,10 @@ export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) =
             setImmigrationReady(Boolean(savedPrefs.immigrationReady ?? false));
             setPartnerExpectations(savedPrefs.partnerExpectations || '');
         }
-    }, [savedPrefs]);
+    }
 
     const toggleGender = (gender: string) => {
-        setSelectedGenders((prev) =>
-            prev.includes(gender) ? prev.filter((g) => g !== gender) : [...prev, gender]
-        );
+        setSelectedGenders((prev) => (prev.includes(gender) ? prev.filter((g) => g !== gender) : [...prev, gender]));
     };
 
     const handleAddCustomGender = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -118,7 +117,7 @@ export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) =
                             onboardingStep: Math.max(user.onboardingStep ?? 0, 5),
                             preference: res.data.preferences,
                         },
-                    })
+                    }),
                 );
             }
 
@@ -341,11 +340,7 @@ export const UserPreferences: React.FC<UserPreferencesProps> = ({ onSuccess }) =
             </div>
 
             <div className={styles.footer}>
-                <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    onClick={() => navigate('/onboarding/lifestyle')}
-                >
+                <button type="button" className={styles.secondaryBtn} onClick={() => navigate('/onboarding/lifestyle')}>
                     <span>← Back</span>
                 </button>
 
