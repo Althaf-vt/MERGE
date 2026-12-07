@@ -46,7 +46,9 @@
     color: var(--admin-text-subtle, #71717a);
 }
 
-.input, .select, .textarea {
+.input,
+.select,
+.textarea {
     background-color: var(--admin-surface, #000000);
     border: 1px solid var(--admin-border, #27272a);
     color: var(--admin-text-primary, #fafafa);
@@ -60,7 +62,9 @@
     box-sizing: border-box;
 }
 
-.input:focus, .select:focus, .textarea:focus {
+.input:focus,
+.select:focus,
+.textarea:focus {
     border-color: var(--admin-border-focus, #52525b);
 }
 

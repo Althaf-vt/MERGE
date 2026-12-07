@@ -4,10 +4,7 @@ import { SCENARIO_CATEGORY_LABELS } from '../../constants/admin-scene-partner.co
 import { MetricCard } from '../shared/metric-card.component';
 import styles from './analytics-overview.module.css';
 
-export const AnalyticsOverview: React.FC<AnalyticsOverviewProps> = ({
-    analytics,
-    isLoading = false,
-}) => {
+export const AnalyticsOverview: React.FC<AnalyticsOverviewProps> = ({ analytics, isLoading = false }) => {
     const total = analytics?.totalSessions ?? 0;
     const completed = analytics?.completedSessions ?? 0;
     const inProgress = analytics?.inProgressSessions ?? 0;
@@ -93,10 +90,7 @@ export const AnalyticsOverview: React.FC<AnalyticsOverviewProps> = ({
                                             </span>
                                         </div>
                                         <div className={styles.progressBarTrack}>
-                                            <div
-                                                className={styles.progressBarFill}
-                                                style={{ width: `${pct}%` }}
-                                            />
+                                            <div className={styles.progressBarFill} style={{ width: `${pct}%` }} />
                                         </div>
                                     </div>
                                 );
@@ -121,9 +115,7 @@ export const AnalyticsOverview: React.FC<AnalyticsOverviewProps> = ({
                                     <span className={styles.categoryLabel}>
                                         {SCENARIO_CATEGORY_LABELS[item.category] || item.category}
                                     </span>
-                                    <span className={styles.categoryCount}>
-                                        {item.count.toLocaleString()} sessions
-                                    </span>
+                                    <span className={styles.categoryCount}>{item.count.toLocaleString()} sessions</span>
                                 </div>
                             ))}
                         </div>

@@ -75,18 +75,15 @@ export const SessionListTable: React.FC<SessionListTableProps> = ({
         },
         {
             header: 'SCENARIO',
-            render: (item) => (
-                <span className={styles.scenarioTitle}>
-                    {item.scenarioTitle}
-                </span>
-            ),
+            render: (item) => <span className={styles.scenarioTitle}>{item.scenarioTitle}</span>,
         },
         {
             header: 'SIMULATION TYPE',
             render: (item) => (
                 <span
-                    className={`${styles.typeBadge} ${item.simulationType === 'MATCH_BASED' ? styles.typeMatch : styles.typeGeneric
-                        }`}
+                    className={`${styles.typeBadge} ${
+                        item.simulationType === 'MATCH_BASED' ? styles.typeMatch : styles.typeGeneric
+                    }`}
                 >
                     {item.simulationType === 'MATCH_BASED' ? 'Match Based' : 'Generic'}
                 </span>
@@ -96,8 +93,9 @@ export const SessionListTable: React.FC<SessionListTableProps> = ({
             header: 'COACHING',
             render: (item) => (
                 <span
-                    className={`${styles.coachingBadge} ${item.isCoachingEnabled ? styles.coachingEnabled : styles.coachingDisabled
-                        }`}
+                    className={`${styles.coachingBadge} ${
+                        item.isCoachingEnabled ? styles.coachingEnabled : styles.coachingDisabled
+                    }`}
                 >
                     {item.isCoachingEnabled ? 'Enabled' : 'Disabled'}
                 </span>
@@ -114,19 +112,11 @@ export const SessionListTable: React.FC<SessionListTableProps> = ({
         },
         {
             header: 'DURATION',
-            render: (item) => (
-                <span className={styles.mono}>
-                    {formatDuration(item.durationMinutes)}
-                </span>
-            ),
+            render: (item) => <span className={styles.mono}>{formatDuration(item.durationMinutes)}</span>,
         },
         {
             header: 'STARTED AT',
-            render: (item) => (
-                <span className={styles.mono}>
-                    {new Date(item.createdAt).toLocaleString()}
-                </span>
-            ),
+            render: (item) => <span className={styles.mono}>{new Date(item.createdAt).toLocaleString()}</span>,
         },
         {
             header: 'ACTIONS',

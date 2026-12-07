@@ -2,27 +2,13 @@ import type React from 'react';
 import type { MetricTrend } from '../../../../shared/admin/types/admin-ui.types';
 
 export type ScenarioCategory =
-    | 'FIRST_MESSAGE'
-    | 'ASKING_OUT'
-    | 'RELATIONSHIP_GOALS'
-    | 'LIFE_LOGISTICS'
-    | 'ADOPTION'
-    | 'IMMIGRATION'
-    | 'CUSTOM';
+    'FIRST_MESSAGE' | 'ASKING_OUT' | 'RELATIONSHIP_GOALS' | 'LIFE_LOGISTICS' | 'ADOPTION' | 'IMMIGRATION' | 'CUSTOM';
 
-export type SceneSessionStatus =
-    | 'INITIALIZING'
-    | 'IN_PROGRESS'
-    | 'PAUSED'
-    | 'COMPLETED';
+export type SceneSessionStatus = 'INITIALIZING' | 'IN_PROGRESS' | 'PAUSED' | 'COMPLETED';
 
-export type SimulationType =
-    | 'MATCH_BASED'
-    | 'GENERIC';
+export type SimulationType = 'MATCH_BASED' | 'GENERIC';
 
-export type SceneSpeakerRole =
-    | 'USER'
-    | 'SIMULATION';
+export type SceneSpeakerRole = 'USER' | 'SIMULATION';
 
 export type SessionTimelineEventType =
     | 'SESSION_INITIALIZED'
@@ -33,20 +19,11 @@ export type SessionTimelineEventType =
     | 'SESSION_RESUMED'
     | 'SESSION_COMPLETED';
 
-export type ScenarioTimeframe =
-    | '7D'
-    | '30D'
-    | '90D';
+export type ScenarioTimeframe = '7D' | '30D' | '90D';
 
-export type ScenarioExportFormat =
-    | 'json'
-    | 'csv';
+export type ScenarioExportFormat = 'json' | 'csv';
 
-export type AdminAuditAction =
-    | 'SCENARIO_CREATED'
-    | 'SCENARIO_UPDATED'
-    | 'STATUS_ACTIVATED'
-    | 'STATUS_DEACTIVATED';
+export type AdminAuditAction = 'SCENARIO_CREATED' | 'SCENARIO_UPDATED' | 'STATUS_ACTIVATED' | 'STATUS_DEACTIVATED';
 
 export interface ScenarioSummaryStatsDto {
     totalSessions: number;

@@ -15,10 +15,7 @@ import type {
     ScenarioDetailBottomTab as BottomTab,
     ScenarioTimeframe,
 } from '../types/admin-scene-partner.types';
-import {
-    SCENARIO_CATEGORY_LABELS,
-    SCENE_SESSION_STATUS_LABELS,
-} from '../constants/admin-scene-partner.constants';
+import { SCENARIO_CATEGORY_LABELS, SCENE_SESSION_STATUS_LABELS } from '../constants/admin-scene-partner.constants';
 import { MetricCard } from '../components/shared/metric-card.component';
 import { AnalyticsChart } from '../components/analytics/analytics-chart.component';
 import { ScenarioFormModal } from '../components/scenarios/scenario-form-modal.component';
@@ -52,20 +49,14 @@ export const ScenarioDetailPage: React.FC = () => {
         isLoading: isInDepthLoading,
         isFetching: isInDepthFetching,
         refetch: refetchInDepth,
-    } = useGetAdminScenarioInDepthQuery(
-        { id: id || '', query: { timeframe } },
-        { skip: !id }
-    );
+    } = useGetAdminScenarioInDepthQuery({ id: id || '', query: { timeframe } }, { skip: !id });
 
     // Chronological audit log query.
     const {
         data: auditRes,
         isLoading: isAuditLoading,
         refetch: refetchAudit,
-    } = useGetAdminScenarioActivityHistoryQuery(
-        { id: id || '' },
-        { skip: !id }
-    );
+    } = useGetAdminScenarioActivityHistoryQuery({ id: id || '' }, { skip: !id });
 
     const scenario: AdminScenarioDto | undefined = inDepthRes?.data?.scenario;
     const summary = inDepthRes?.data?.summary;
@@ -103,7 +94,10 @@ export const ScenarioDetailPage: React.FC = () => {
         {
             header: 'USER ID',
             render: (s) => (
-                <span style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--admin-text-subtle)' }} title={s.userId}>
+                <span
+                    style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--admin-text-subtle)' }}
+                    title={s.userId}
+                >
                     {s.userId.slice(0, 8)}...
                 </span>
             ),
@@ -111,7 +105,12 @@ export const ScenarioDetailPage: React.FC = () => {
         {
             header: 'PARTNER TYPE',
             render: (s) => (
-                <span style={{ fontSize: '11px', color: s.simulationType === 'MATCH_BASED' ? 'var(--admin-accent-text)' : 'inherit' }}>
+                <span
+                    style={{
+                        fontSize: '11px',
+                        color: s.simulationType === 'MATCH_BASED' ? 'var(--admin-accent-text)' : 'inherit',
+                    }}
+                >
                     {s.simulationType}
                 </span>
             ),
@@ -176,7 +175,11 @@ export const ScenarioDetailPage: React.FC = () => {
             <AdminPageTransition>
                 <div className={styles.container}>
                     <div className={styles.breadcrumbRow}>
-                        <button type="button" className={styles.backBtn} onClick={() => navigate('/admin/scene-partner')}>
+                        <button
+                            type="button"
+                            className={styles.backBtn}
+                            onClick={() => navigate('/admin/scene-partner')}
+                        >
                             &larr; BACK TO SCENARIOS
                         </button>
                     </div>
@@ -199,9 +202,7 @@ export const ScenarioDetailPage: React.FC = () => {
                     <div className={styles.titleArea}>
                         <h1 className={styles.title}>{scenario.title}</h1>
                         <div className={styles.badgesRow}>
-                            <span className={styles.categoryBadge}>
-                                {SCENARIO_CATEGORY_LABELS[scenario.category]}
-                            </span>
+                            <span className={styles.categoryBadge}>{SCENARIO_CATEGORY_LABELS[scenario.category]}</span>
                             <span className={scenario.isActive ? styles.statusActive : styles.statusInactive}>
                                 <span style={{ fontSize: '8px' }}>●</span> {scenario.isActive ? 'ACTIVE' : 'INACTIVE'}
                             </span>
@@ -218,11 +219,7 @@ export const ScenarioDetailPage: React.FC = () => {
                             {scenario.isActive ? 'DISABLE SCENARIO' : 'ENABLE SCENARIO'}
                         </button>
 
-                        <button
-                            type="button"
-                            className={styles.btnSecondary}
-                            onClick={() => setIsEditModalOpen(true)}
-                        >
+                        <button type="button" className={styles.btnSecondary} onClick={() => setIsEditModalOpen(true)}>
                             EDIT SCENARIO
                         </button>
 
@@ -264,15 +261,21 @@ export const ScenarioDetailPage: React.FC = () => {
                                 </div>
                                 <div className={styles.metaItem}>
                                     <span className={styles.metaLabel}>TYPE</span>
-                                    <span className={styles.metaValue}>{scenario.isCustom ? 'User Custom' : 'Platform Seeded'}</span>
+                                    <span className={styles.metaValue}>
+                                        {scenario.isCustom ? 'User Custom' : 'Platform Seeded'}
+                                    </span>
                                 </div>
                                 <div className={styles.metaItem}>
                                     <span className={styles.metaLabel}>CREATED ON</span>
-                                    <span className={styles.metaValue}>{new Date(scenario.createdAt).toLocaleDateString()}</span>
+                                    <span className={styles.metaValue}>
+                                        {new Date(scenario.createdAt).toLocaleDateString()}
+                                    </span>
                                 </div>
                                 <div className={styles.metaItem}>
                                     <span className={styles.metaLabel}>LAST UPDATED</span>
-                                    <span className={styles.metaValue}>{new Date(scenario.updatedAt).toLocaleDateString()}</span>
+                                    <span className={styles.metaValue}>
+                                        {new Date(scenario.updatedAt).toLocaleDateString()}
+                                    </span>
                                 </div>
                                 {scenario.creatorUserId && (
                                     <div className={styles.metaItem} style={{ gridColumn: 'span 2' }}>
@@ -358,9 +361,7 @@ export const ScenarioDetailPage: React.FC = () => {
 
                     {bottomTab === 'AUDIT_LOG' && (
                         <div className={styles.auditList}>
-                            {isAuditLoading && (
-                                <div className={styles.emptyState}>STREAMING AUDIT HISTORY...</div>
-                            )}
+                            {isAuditLoading && <div className={styles.emptyState}>STREAMING AUDIT HISTORY...</div>}
 
                             {!isAuditLoading && auditLogs.length === 0 && (
                                 <div className={styles.emptyState}>NO AUDIT LOG EVENTS RECORDED FOR THIS SCENARIO.</div>

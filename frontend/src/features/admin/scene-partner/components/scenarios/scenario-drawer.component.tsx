@@ -69,7 +69,13 @@ export const ScenarioDrawer: React.FC<ScenarioDrawerProps> = ({
                                     <span
                                         className={`${styles.statusDot} ${scenario.isActive ? styles.statusActive : styles.statusInactive}`}
                                     />
-                                    <span style={{ color: scenario.isActive ? 'var(--badge-active-text)' : 'var(--badge-suspend-text)' }}>
+                                    <span
+                                        style={{
+                                            color: scenario.isActive
+                                                ? 'var(--badge-active-text)'
+                                                : 'var(--badge-suspend-text)',
+                                        }}
+                                    >
                                         {scenario.isActive ? 'ACTIVE' : 'INACTIVE'}
                                     </span>
                                 </div>
@@ -82,7 +88,16 @@ export const ScenarioDrawer: React.FC<ScenarioDrawerProps> = ({
                             title="Close drawer (Esc)"
                             aria-label="Close drawer"
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
@@ -135,11 +150,7 @@ export const ScenarioDrawer: React.FC<ScenarioDrawerProps> = ({
                                 <h3 className={styles.sectionTitle} style={{ margin: 0 }}>
                                     AI Prompt Context
                                 </h3>
-                                <button
-                                    type="button"
-                                    className={styles.copyBtn}
-                                    onClick={handleCopyPrompt}
-                                >
+                                <button type="button" className={styles.copyBtn} onClick={handleCopyPrompt}>
                                     {copied ? 'Copied!' : 'Copy Prompt'}
                                 </button>
                             </div>

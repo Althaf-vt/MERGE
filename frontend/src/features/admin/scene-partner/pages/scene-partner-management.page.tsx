@@ -121,7 +121,7 @@ export const ScenePartnerManagementPage: React.FC = () => {
                     typeof response === 'string'
                         ? response
                         : typeof (response as unknown as { data?: unknown }).data === 'string'
-                          ? ((response as unknown as { data: string }).data)
+                          ? (response as unknown as { data: string }).data
                           : '';
 
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
