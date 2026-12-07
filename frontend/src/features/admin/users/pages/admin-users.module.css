@@ -4,7 +4,9 @@
     width: 100%;
     color: var(--admin-text-primary);
     font-family: 'JetBrains Mono', monospace;
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
 }
 
 .header {
@@ -29,7 +31,8 @@
     gap: 12px;
 }
 
-.input, .select {
+.input,
+.select {
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     color: var(--admin-text-secondary);
@@ -38,10 +41,13 @@
     font-size: 13px;
     border-radius: 4px;
     outline: none;
-    transition: border-color 0.2s, color 0.2s;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
 }
 
-.input:focus, .select:focus {
+.input:focus,
+.select:focus {
     border-color: var(--admin-border-focus);
     color: var(--admin-text-primary);
 }
@@ -96,10 +102,22 @@
     letter-spacing: 0.05em;
 }
 
-.badgeActive { background-color: var(--badge-active-bg); color: var(--badge-active-text); }
-.badgeSuspended { background-color: var(--badge-suspend-bg); color: var(--badge-suspend-text); }
-.badgeBanned { background-color: var(--badge-ban-bg); color: var(--badge-ban-text); }
-.badgeDeleted { background-color: var(--badge-del-bg); color: var(--badge-del-text); }
+.badgeActive {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+.badgeSuspended {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}
+.badgeBanned {
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
+}
+.badgeDeleted {
+    background-color: var(--badge-del-bg);
+    color: var(--badge-del-text);
+}
 
 .actions {
     display: flex;

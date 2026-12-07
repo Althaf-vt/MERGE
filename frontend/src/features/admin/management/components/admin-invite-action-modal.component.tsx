@@ -52,12 +52,7 @@ export const AdminInviteActionModal: React.FC<AdminInviteActionModalProps> = ({
     };
 
     return (
-        <AdminModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title={getTitle()}
-            size="sm"
-        >
+        <AdminModal isOpen={isOpen} onClose={onClose} title={getTitle()} size="sm">
             <div
                 style={{
                     padding: '24px 24px 0 24px',

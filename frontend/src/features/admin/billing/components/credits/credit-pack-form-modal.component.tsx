@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import type { CreditPackFormModalProps } from '../../types/admin-billing.types';
 import { CREDIT_PACK_FORM_LIMITS } from '../../constants/admin-billing.constants';
-import {
-    useCreateAdminCreditPackMutation,
-    useUpdateAdminCreditPackMutation,
-} from '../../api/admin-billing.api';
+import { useCreateAdminCreditPackMutation, useUpdateAdminCreditPackMutation } from '../../api/admin-billing.api';
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import { BillingNormalizationUtil } from '../../utils/admin-billing-code-generator.util';
 import { AdminBillingValidationUtil } from '../../utils/admin-billing-validation.util';
 import styles from './credit-pack-form-modal.module.css';
 
-export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
+export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <CreditPackFormModalContent key={props.pack?.id ?? 'new'} {...props} />;
+};
+
+const CreditPackFormModalContent: React.FC<CreditPackFormModalProps> = ({
     isOpen,
     pack,
     existingPacks = [],
@@ -20,15 +22,15 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
 }) => {
     const isEdit = Boolean(pack?.id);
 
-    const [name, setName] = useState('');
-    const [code, setCode] = useState('');
-    const [isCodeManuallyEdited, setIsCodeManuallyEdited] = useState(false);
-    const [creditsCount, setCreditsCount] = useState<number | ''>('');
-    const [amount, setAmount] = useState<number | ''>('');
-    const [badge, setBadge] = useState('');
-    const [sortOrder, setSortOrder] = useState<number>(1);
-    const [isListed, setIsListed] = useState(true);
-    const [isActive, setIsActive] = useState(true);
+    const [name, setName] = useState(pack?.name ?? '');
+    const [code, setCode] = useState(pack?.code ?? '');
+    const [isCodeManuallyEdited, setIsCodeManuallyEdited] = useState(Boolean(pack));
+    const [creditsCount, setCreditsCount] = useState<number | ''>(pack ? pack.creditsCount : '');
+    const [amount, setAmount] = useState<number | ''>(pack ? (pack.price?.amount ?? 0) : '');
+    const [badge, setBadge] = useState(pack ? pack.badge || '' : '');
+    const [sortOrder, setSortOrder] = useState<number>(pack ? (pack.sortOrder ?? 1) : 1);
+    const [isListed, setIsListed] = useState(pack ? (pack.isListed ?? true) : true);
+    const [isActive, setIsActive] = useState(pack ? (pack.isActive ?? true) : true);
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [serverError, setServerError] = useState<string | null>(null);
@@ -38,41 +40,6 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
 
     const isSubmitting = isCreating || isUpdating;
 
-    useEffect(() => {
-        if (!isOpen) {
-            setErrors({});
-            setServerError(null);
-            setIsCodeManuallyEdited(false);
-            return;
-        }
-
-        if (pack) {
-            setName(pack.name);
-            setCode(pack.code);
-            setIsCodeManuallyEdited(true); // Edit mode preserves existing code
-            setCreditsCount(pack.creditsCount);
-            setAmount(pack.price?.amount ?? 0);
-            setBadge(pack.badge || '');
-            setSortOrder(pack.sortOrder ?? 1);
-            setIsListed(pack.isListed ?? true);
-            setIsActive(pack.isActive ?? true);
-        } else {
-            setName('');
-            setCode('');
-            setIsCodeManuallyEdited(false);
-            setCreditsCount('');
-            setAmount('');
-            setBadge('');
-            setSortOrder(1);
-            setIsListed(true);
-            setIsActive(true);
-        }
-        setErrors({});
-        setServerError(null);
-    }, [isOpen, pack]);
-
-    if (!isOpen) return null;
-
     // Live name change handler with instant validation and code autofill
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newName = e.target.value;
@@ -80,11 +47,7 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
 
         if (serverError) setServerError(null);
 
-        const nameError = AdminBillingValidationUtil.validateCreditPackName(
-            newName,
-            existingPacks,
-            pack?.id,
-        );
+        const nameError = AdminBillingValidationUtil.validateCreditPackName(newName, existingPacks, pack?.id);
         setErrors((prev) => ({ ...prev, name: nameError || '' }));
 
         if (!isEdit && !isCodeManuallyEdited) {
@@ -132,11 +95,7 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
     const validate = (): boolean => {
         const nextErrors: Record<string, string> = {};
 
-        const nameError = AdminBillingValidationUtil.validateCreditPackName(
-            name,
-            existingPacks,
-            pack?.id,
-        );
+        const nameError = AdminBillingValidationUtil.validateCreditPackName(name, existingPacks, pack?.id);
         if (nameError) nextErrors.name = nameError;
 
         if (!isEdit) {
@@ -150,11 +109,7 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
         }
 
         const creditsNum = Number(creditsCount);
-        if (
-            creditsCount === '' ||
-            Number.isNaN(creditsNum) ||
-            creditsNum < CREDIT_PACK_FORM_LIMITS.MIN_CREDITS
-        ) {
+        if (creditsCount === '' || Number.isNaN(creditsNum) || creditsNum < CREDIT_PACK_FORM_LIMITS.MIN_CREDITS) {
             nextErrors.creditsCount = `Credits must be at least ${CREDIT_PACK_FORM_LIMITS.MIN_CREDITS}.`;
         }
 
@@ -216,7 +171,10 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
             // Server-side error mapping directly to field inputs
             if (msg.toLowerCase().includes('name already exists') || msg.toLowerCase().includes('alphabetic')) {
                 setErrors((prev) => ({ ...prev, name: msg }));
-            } else if (msg.toLowerCase().includes('code already exists') || msg.toLowerCase().includes('credit pack code')) {
+            } else if (
+                msg.toLowerCase().includes('code already exists') ||
+                msg.toLowerCase().includes('credit pack code')
+            ) {
                 setErrors((prev) => ({ ...prev, code: msg }));
             }
         }
@@ -307,9 +265,7 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
                             placeholder="10"
                             disabled={isSubmitting}
                         />
-                        {errors.creditsCount && (
-                            <span className={styles.fieldError}>{errors.creditsCount}</span>
-                        )}
+                        {errors.creditsCount && <span className={styles.fieldError}>{errors.creditsCount}</span>}
                     </div>
 
                     <div className={styles.fieldGroup}>
@@ -324,9 +280,7 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
                             step="1"
                             className={`${styles.input} ${errors.amount ? styles.inputError : ''}`}
                             value={amount}
-                            onChange={(e) =>
-                                setAmount(e.target.value === '' ? '' : Number(e.target.value))
-                            }
+                            onChange={(e) => setAmount(e.target.value === '' ? '' : Number(e.target.value))}
                             placeholder="249"
                             disabled={isSubmitting}
                         />
@@ -395,24 +349,11 @@ export const CreditPackFormModal: React.FC<CreditPackFormModalProps> = ({
                 </div>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.cancelBtn}
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
+                    <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={isSubmitting}>
                         Cancel
                     </button>
-                    <button
-                        type="submit"
-                        className={styles.submitBtn}
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting
-                            ? 'Saving...'
-                            : isEdit
-                            ? 'Update Package'
-                            : 'Create Package'}
+                    <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+                        {isSubmitting ? 'Saving...' : isEdit ? 'Update Package' : 'Create Package'}
                     </button>
                 </div>
             </form>

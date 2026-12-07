@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import styles from './user-action-modal.module.css';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
-import { 
-    useSuspendUserMutation, 
-    useUnsuspendUserMutation, 
-    useBanUserMutation, 
-    useUnbanUserMutation 
+import {
+    useSuspendUserMutation,
+    useUnsuspendUserMutation,
+    useBanUserMutation,
+    useUnbanUserMutation,
 } from '../api/admin-users.api';
 import type { SuspensionUnit, UserActionModalProps } from '../types/admin-users.types';
 
@@ -62,15 +62,17 @@ export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, 
         >
             <div style={{ padding: '24px' }}>
                 {submitError && (
-                    <div style={{
-                        padding: '8px 12px',
-                        marginBottom: '16px',
-                        fontSize: '12px',
-                        borderRadius: '4px',
-                        backgroundColor: 'var(--admin-danger-bg)',
-                        border: '1px solid var(--admin-danger-border)',
-                        color: 'var(--admin-danger-text)'
-                    }}>
+                    <div
+                        style={{
+                            padding: '8px 12px',
+                            marginBottom: '16px',
+                            fontSize: '12px',
+                            borderRadius: '4px',
+                            backgroundColor: 'var(--admin-danger-bg)',
+                            border: '1px solid var(--admin-danger-border)',
+                            color: 'var(--admin-danger-text)',
+                        }}
+                    >
                         {submitError}
                     </div>
                 )}
@@ -80,10 +82,10 @@ export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, 
                         <div className={styles.durationGrid}>
                             <div className={styles.formGroup}>
                                 <label className={styles.label}>DURATION</label>
-                                <input 
-                                    type="number" 
+                                <input
+                                    type="number"
                                     min="1"
-                                    className={styles.input} 
+                                    className={styles.input}
                                     value={duration}
                                     onChange={(e) => setDuration(Number(e.target.value))}
                                     required
@@ -92,7 +94,7 @@ export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, 
                             </div>
                             <div className={styles.formGroup}>
                                 <label className={styles.label}>UNIT</label>
-                                <select 
+                                <select
                                     className={styles.select}
                                     value={unit}
                                     onChange={(e) => setUnit(e.target.value as SuspensionUnit)}
@@ -107,7 +109,7 @@ export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, 
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>AUDIT REASON (Required)</label>
-                        <textarea 
+                        <textarea
                             className={styles.textarea}
                             placeholder="Provide detailed justification for the audit log..."
                             value={reason}
@@ -119,17 +121,17 @@ export const UserActionModal: React.FC<UserActionModalProps> = ({ type, userId, 
                     </div>
 
                     <div className={styles.footer}>
-                        <button 
-                            type="button" 
-                            onClick={onClose} 
+                        <button
+                            type="button"
+                            onClick={onClose}
                             className={`${styles.btn} ${styles.btnCancel}`}
                             disabled={isSubmitting}
                         >
                             ABORT
                         </button>
-                        <button 
-                            type="submit" 
-                            disabled={isSubmitDisabled} 
+                        <button
+                            type="submit"
+                            disabled={isSubmitDisabled}
                             className={`${styles.btn} ${styles.btnSubmit} ${isDanger ? styles.danger : ''}`}
                         >
                             {isSubmitting ? 'PROCESSING...' : `CONFIRM ${type}`}

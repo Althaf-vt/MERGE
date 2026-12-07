@@ -57,140 +57,147 @@ export const PhotoReviewModal: React.FC<PhotoReviewModalProps> = ({
             contentClassName={styles.modal}
         >
             <div className={styles.body}>
-                    {task.claimStatus === 'UNCLAIMED' && !isResolved && (
-                        <div className={styles.lockBanner}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                            TASK UNCLAIMED. CLAIM REQUIRED BEFORE RESOLUTION.
-                        </div>
-                    )}
-
-                    {isClaimedByOther && !isResolved && (
-                        <div className={styles.lockBanner}>
-                            <svg
-                                className={styles.lockedIcon}
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                            LOCKED BY ADMIN ID: {task.claimedBy}
-                        </div>
-                    )}
-
-                    {isResolved && (
-                        <div className={styles.lockBanner}>
-                            RESOLVED STATUS: <strong>{task.taskStatus}</strong>
-                        </div>
-                    )}
-
-                    <PhotoComparison
-                        kycSelfieUrl={task.kycSelfieUrl}
-                        uploadedPhotoUrl={task.uploadedPhotoUrl}
-                        faceMatchScore={task.faceMatchScore}
-                    />
-
-                    {isRejecting && canResolve && !isResolved && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
-                            <label
-                                style={{
-                                    fontSize: '11px',
-                                    color: 'var(--admin-text-subtle)',
-                                    textTransform: 'uppercase',
-                                }}
-                            >
-                                REASON FOR REJECTION
-                            </label>
-                            <textarea
-                                className={styles.rejectInput}
-                                placeholder="ENTER REJECTION REASON..."
-                                value={rejectReason}
-                                onChange={(e) => setRejectReason(e.target.value)}
-                                disabled={isLoading}
-                            />
-                        </div>
-                    )}
-
-                    {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
-                </div>
-
-                <footer className={styles.footer}>
-                    <button className={styles.btnCancel} onClick={onClose} disabled={isLoading}>
-                        CLOSE
-                    </button>
-
-                    {task.claimStatus === 'UNCLAIMED' && !isResolved && (
-                        <button
-                            className={styles.btnSubmit}
-                            onClick={() => handleAction(() => claimTask(task.id).unwrap())}
-                            disabled={isLoading}
+                {task.claimStatus === 'UNCLAIMED' && !isResolved && (
+                    <div className={styles.lockBanner}>
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                         >
-                            CLAIM TASK
-                        </button>
-                    )}
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        TASK UNCLAIMED. CLAIM REQUIRED BEFORE RESOLUTION.
+                    </div>
+                )}
 
-                    {isClaimedByOther && isSuperAdmin && !isResolved && (
-                        <button
-                            className={styles.btnDanger}
-                            onClick={() => handleAction(() => takeoverTask(task.id).unwrap())}
-                            disabled={isLoading}
+                {isClaimedByOther && !isResolved && (
+                    <div className={styles.lockBanner}>
+                        <svg
+                            className={styles.lockedIcon}
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                         >
-                            FORCE TAKEOVER
-                        </button>
-                    )}
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        LOCKED BY ADMIN ID: {task.claimedBy}
+                    </div>
+                )}
 
-                    {isOwner && !isResolved && (
-                        <button
-                            className={styles.btnCancel}
-                            onClick={() => handleAction(() => releaseTask(task.id).unwrap())}
-                            disabled={isLoading}
-                        >
-                            RELEASE CLAIM
-                        </button>
-                    )}
+                {isResolved && (
+                    <div className={styles.lockBanner}>
+                        RESOLVED STATUS: <strong>{task.taskStatus}</strong>
+                    </div>
+                )}
 
-                    {canResolve && !isResolved && !isRejecting && (
-                        <>
-                            <button className={styles.btnDanger} onClick={() => setIsRejecting(true)} disabled={isLoading}>
-                                REJECT
-                            </button>
-                            <button
-                                className={styles.btnSuccess}
-                                onClick={() => handleAction(() => approvePhoto(task.id).unwrap(), onClose)}
-                                disabled={isLoading}
-                            >
-                                APPROVE
-                            </button>
-                        </>
-                    )}
+                <PhotoComparison
+                    kycSelfieUrl={task.kycSelfieUrl}
+                    uploadedPhotoUrl={task.uploadedPhotoUrl}
+                    faceMatchScore={task.faceMatchScore}
+                />
 
-                    {isRejecting && canResolve && !isResolved && (
-                        <button
-                            className={styles.btnDanger}
-                            onClick={() => {
-                                if (!rejectReason.trim()) {
-                                    setErrorMsg('REASON REQUIRED');
-                                    return;
-                                }
-                                handleAction(
-                                    () => rejectPhoto({ taskId: task.id, reason: rejectReason }).unwrap(),
-                                    onClose
-                                );
+                {isRejecting && canResolve && !isResolved && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+                        <label
+                            style={{
+                                fontSize: '11px',
+                                color: 'var(--admin-text-subtle)',
+                                textTransform: 'uppercase',
                             }}
+                        >
+                            REASON FOR REJECTION
+                        </label>
+                        <textarea
+                            className={styles.rejectInput}
+                            placeholder="ENTER REJECTION REASON..."
+                            value={rejectReason}
+                            onChange={(e) => setRejectReason(e.target.value)}
+                            disabled={isLoading}
+                        />
+                    </div>
+                )}
+
+                {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
+            </div>
+
+            <footer className={styles.footer}>
+                <button className={styles.btnCancel} onClick={onClose} disabled={isLoading}>
+                    CLOSE
+                </button>
+
+                {task.claimStatus === 'UNCLAIMED' && !isResolved && (
+                    <button
+                        className={styles.btnSubmit}
+                        onClick={() => handleAction(() => claimTask(task.id).unwrap())}
+                        disabled={isLoading}
+                    >
+                        CLAIM TASK
+                    </button>
+                )}
+
+                {isClaimedByOther && isSuperAdmin && !isResolved && (
+                    <button
+                        className={styles.btnDanger}
+                        onClick={() => handleAction(() => takeoverTask(task.id).unwrap())}
+                        disabled={isLoading}
+                    >
+                        FORCE TAKEOVER
+                    </button>
+                )}
+
+                {isOwner && !isResolved && (
+                    <button
+                        className={styles.btnCancel}
+                        onClick={() => handleAction(() => releaseTask(task.id).unwrap())}
+                        disabled={isLoading}
+                    >
+                        RELEASE CLAIM
+                    </button>
+                )}
+
+                {canResolve && !isResolved && !isRejecting && (
+                    <>
+                        <button className={styles.btnDanger} onClick={() => setIsRejecting(true)} disabled={isLoading}>
+                            REJECT
+                        </button>
+                        <button
+                            className={styles.btnSuccess}
+                            onClick={() => handleAction(() => approvePhoto(task.id).unwrap(), onClose)}
                             disabled={isLoading}
                         >
-                            CONFIRM REJECTION
+                            APPROVE
                         </button>
-                    )}
-                </footer>
+                    </>
+                )}
+
+                {isRejecting && canResolve && !isResolved && (
+                    <button
+                        className={styles.btnDanger}
+                        onClick={() => {
+                            if (!rejectReason.trim()) {
+                                setErrorMsg('REASON REQUIRED');
+                                return;
+                            }
+                            handleAction(
+                                () => rejectPhoto({ taskId: task.id, reason: rejectReason }).unwrap(),
+                                onClose,
+                            );
+                        }}
+                        disabled={isLoading}
+                    >
+                        CONFIRM REJECTION
+                    </button>
+                )}
+            </footer>
         </AdminModal>
     );
 };

@@ -14,12 +14,7 @@ import { AdminModal } from '../../../../../shared/admin/components/admin-modal.c
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './preview-simulation-modal.module.css';
 
-const AdminInlineCoachCard: React.FC<AdminInlineCoachCardProps> = ({
-    variant,
-    title,
-    icon,
-    content,
-}) => {
+const AdminInlineCoachCard: React.FC<AdminInlineCoachCardProps> = ({ variant, title, icon, content }) => {
     const [isExpanded, setIsExpanded] = useState(true);
 
     const isObservation = variant === 'observation';
@@ -59,7 +54,12 @@ const AdminInlineCoachCard: React.FC<AdminInlineCoachCardProps> = ({
     );
 };
 
-export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
+export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <PreviewSimulationModalContent key={props.scenarioId ?? 'draft'} {...props} />;
+};
+
+const PreviewSimulationModalContent: React.FC<PreviewSimulationModalProps> = ({
     isOpen,
     scenarioId,
     draftScenario,
@@ -97,35 +97,47 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
     };
 
     useEffect(() => {
-        if (!isOpen) {
-            setSession(null);
-            setInputMessage('');
-            setPendingUserMessage(null);
-            setErrorMsg(null);
-            return;
-        }
+        let isCancelled = false;
 
-        initSession(isCoachingEnabled);
-    }, [isOpen, scenarioId]);
+        const bootstrapSession = async () => {
+            try {
+                const response = await startPreviewSession({
+                    scenarioId,
+                    title: draftScenario?.title,
+                    category: draftScenario?.category,
+                    promptContext: draftScenario?.promptContext,
+                    isCoachingEnabled: true,
+                }).unwrap();
 
-    useEffect(() => {
-        setPendingUserMessage(null);
-    }, [session?.transcript?.length]);
+                if (!isCancelled && response.data) {
+                    setSession(response.data);
+                }
+            } catch (err: unknown) {
+                if (!isCancelled) {
+                    setErrorMsg(getErrorMessage(err, 'Failed to initialize preview simulation sandbox.'));
+                }
+            }
+        };
+
+        void bootstrapSession();
+
+        return () => {
+            isCancelled = true;
+        };
+    }, [startPreviewSession, scenarioId, draftScenario?.title, draftScenario?.category, draftScenario?.promptContext]);
 
     const isPendingAlreadyInTranscript =
         pendingUserMessage !== null &&
         Boolean(
             session?.transcript?.some(
-                (turn) => turn.role === 'USER' && turn.content.trim() === pendingUserMessage.trim()
-            )
+                (turn) => turn.role === 'USER' && turn.content.trim() === pendingUserMessage.trim(),
+            ),
         );
     const shouldShowPendingUserMessage = pendingUserMessage !== null && !isPendingAlreadyInTranscript;
 
     useEffect(() => {
         chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [session?.transcript, isSending, shouldShowPendingUserMessage]);
-
-    if (!isOpen) return null;
 
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -185,9 +197,7 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                         <span className={styles.scenarioTitle} title={scenarioTitle}>
                             {scenarioTitle}
                         </span>
-                        <span className={styles.categoryBadge}>
-                            {SCENARIO_CATEGORY_LABELS[category] || category}
-                        </span>
+                        <span className={styles.categoryBadge}>{SCENARIO_CATEGORY_LABELS[category] || category}</span>
                     </div>
 
                     <div className={styles.controlsRow}>
@@ -219,12 +229,17 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                     {isStarting ? (
                         <div className={styles.emptyState}>
                             <span>INITIALIZING GEMINI AI PREVIEW INSTANCE...</span>
-                            <span style={{ fontSize: '11px' }}>Loading scenario prompt context and personality baseline...</span>
+                            <span style={{ fontSize: '11px' }}>
+                                Loading scenario prompt context and personality baseline...
+                            </span>
                         </div>
-                    ) : (!session || !session.transcript || session.transcript.length === 0) && !shouldShowPendingUserMessage ? (
+                    ) : (!session || !session.transcript || session.transcript.length === 0) &&
+                      !shouldShowPendingUserMessage ? (
                         <div className={styles.emptyState}>
                             <span>PREVIEW SANDBOX READY</span>
-                            <span style={{ fontSize: '11px' }}>Send a message below to start the conversational simulation.</span>
+                            <span style={{ fontSize: '11px' }}>
+                                Send a message below to start the conversational simulation.
+                            </span>
                         </div>
                     ) : (
                         <>
@@ -233,13 +248,17 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                                 const coachNote = turn.coachNote;
                                 return (
                                     <React.Fragment key={`preview-turn-${idx}`}>
-                                        <div className={`${styles.turnRow} ${isUser ? styles.userTurn : styles.simTurn}`}>
+                                        <div
+                                            className={`${styles.turnRow} ${isUser ? styles.userTurn : styles.simTurn}`}
+                                        >
                                             <div className={styles.speakerMeta}>
                                                 <span>{isUser ? 'ADMIN TESTER' : 'AI PARTNER'}</span>
                                                 <span>• {new Date(turn.timestamp).toLocaleTimeString()}</span>
                                             </div>
 
-                                            <div className={`${styles.bubble} ${isUser ? styles.userBubble : styles.simBubble}`}>
+                                            <div
+                                                className={`${styles.bubble} ${isUser ? styles.userBubble : styles.simBubble}`}
+                                            >
                                                 {turn.content}
                                             </div>
                                         </div>
@@ -249,7 +268,16 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                                                 <div className={styles.coachMetaRow}>
                                                     {coachNote.tone && (
                                                         <span className={styles.tonePill}>
-                                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                            <svg
+                                                                width="10"
+                                                                height="10"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2.5"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
                                                                 <polyline points="20 6 9 17 4 12" />
                                                             </svg>
                                                             <span>Tone: {coachNote.tone}</span>
@@ -267,7 +295,17 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                                                         variant="observation"
                                                         title="Coach Observation"
                                                         icon={
-                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                            <svg
+                                                                width="13"
+                                                                height="13"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                aria-hidden="true"
+                                                            >
                                                                 <circle cx="12" cy="12" r="10" />
                                                                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                                                                 <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -282,8 +320,18 @@ export const PreviewSimulationModal: React.FC<PreviewSimulationModalProps> = ({
                                                         variant="recommendation"
                                                         title="Coach Recommendation"
                                                         icon={
-                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                                            <svg
+                                                                width="13"
+                                                                height="13"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
                                                             </svg>
                                                         }
                                                         content={coachNote.nextTip}

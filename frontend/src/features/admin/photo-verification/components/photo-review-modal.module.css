@@ -122,7 +122,10 @@
     text-transform: uppercase;
 }
 
-.btnSubmit:disabled, .btnCancel:disabled, .btnDanger:disabled, .btnSuccess:disabled {
+.btnSubmit:disabled,
+.btnCancel:disabled,
+.btnDanger:disabled,
+.btnSuccess:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }

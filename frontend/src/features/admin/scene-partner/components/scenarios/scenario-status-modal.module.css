@@ -160,7 +160,8 @@
     background-color: rgba(22, 163, 74, 0.3);
 }
 
-.actionBtnPrimary:disabled, .actionBtnDanger:disabled {
+.actionBtnPrimary:disabled,
+.actionBtnDanger:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }

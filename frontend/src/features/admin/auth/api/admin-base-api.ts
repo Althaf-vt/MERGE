@@ -22,11 +22,11 @@ const adminBaseQuery = fetchBaseQuery({
     },
 });
 
-export const adminBaseQueryWithReauth: BaseQueryFn<
-    string | FetchArgs,
-    unknown,
-    FetchBaseQueryError
-> = async (args, api, extraOptions) => {
+export const adminBaseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+    args,
+    api,
+    extraOptions,
+) => {
     await adminMutex.waitForUnlock();
     let result = await adminBaseQuery(args, api, extraOptions);
 
@@ -45,7 +45,7 @@ export const adminBaseQueryWithReauth: BaseQueryFn<
                 const refreshResult = await adminBaseQuery(
                     { url: API_ENDPOINTS.ADMIN.AUTH.REFRESH, method: 'POST' },
                     api,
-                    extraOptions
+                    extraOptions,
                 );
 
                 if (refreshResult.data) {
@@ -55,7 +55,7 @@ export const adminBaseQueryWithReauth: BaseQueryFn<
                             setAdminCredentials({
                                 accessToken: response.data.accessToken,
                                 admin: response.data.admin,
-                            })
+                            }),
                         );
                         result = await adminBaseQuery(args, api, extraOptions);
                     } else {

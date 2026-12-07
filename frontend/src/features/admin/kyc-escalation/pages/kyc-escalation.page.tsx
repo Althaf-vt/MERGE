@@ -10,7 +10,14 @@ import { AdminTable } from '../../../../shared/admin/components/admin-table.comp
 import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
 import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
-import { DEFAULT_KYC_STATUS_FILTER, getKycDecisionDisplay, KYC_CLAIM_OPTIONS, KYC_CLAIM_STATUS, KYC_STATUS_OPTIONS, KYC_TASK_STATUS } from '../constants/kyc-escalation.constants';
+import {
+    DEFAULT_KYC_STATUS_FILTER,
+    getKycDecisionDisplay,
+    KYC_CLAIM_OPTIONS,
+    KYC_CLAIM_STATUS,
+    KYC_STATUS_OPTIONS,
+    KYC_TASK_STATUS,
+} from '../constants/kyc-escalation.constants';
 import styles from './kyc-escalation.module.css';
 
 export const KycEscalationPage: React.FC = () => {
@@ -43,13 +50,12 @@ export const KycEscalationPage: React.FC = () => {
         {
             header: 'APPLICANT / LEGAL NAME',
             render: (task) => (
-                <div className={styles.applicantCell} title={`Legal Name: ${task.legalName || 'N/A'}\nUser ID: ${task.targetUserId}`}>
-                    <span className={styles.legalNameText}>
-                        {task.legalName || 'Name Pending Extraction'}
-                    </span>
-                    <span className={styles.userIdSubtext}>
-                        ID: {task.targetUserId}
-                    </span>
+                <div
+                    className={styles.applicantCell}
+                    title={`Legal Name: ${task.legalName || 'N/A'}\nUser ID: ${task.targetUserId}`}
+                >
+                    <span className={styles.legalNameText}>{task.legalName || 'Name Pending Extraction'}</span>
+                    <span className={styles.userIdSubtext}>ID: {task.targetUserId}</span>
                 </div>
             ),
         },
@@ -69,9 +75,7 @@ export const KycEscalationPage: React.FC = () => {
             header: 'FACE MATCH',
             render: (task) => (
                 <span style={{ fontFamily: 'monospace' }}>
-                    {typeof task.faceMatchScore === 'number'
-                        ? task.faceMatchScore.toFixed(2)
-                        : task.faceMatchScore}
+                    {typeof task.faceMatchScore === 'number' ? task.faceMatchScore.toFixed(2) : task.faceMatchScore}
                 </span>
             ),
         },
@@ -80,9 +84,9 @@ export const KycEscalationPage: React.FC = () => {
             render: (task) => (
                 <span style={{ fontFamily: 'monospace' }}>
                     {typeof task.livenessScore === 'number'
-                        ? (task.livenessScore <= 1
+                        ? task.livenessScore <= 1
                             ? `${(task.livenessScore * 100).toFixed(1)}%`
-                            : `${task.livenessScore.toFixed(1)}%`)
+                            : `${task.livenessScore.toFixed(1)}%`
                         : task.livenessScore}
                 </span>
             ),
@@ -91,20 +95,14 @@ export const KycEscalationPage: React.FC = () => {
             header: 'DECISION',
             render: (task) => {
                 const decision = getKycDecisionDisplay(task);
-                return (
-                    <span className={`${styles.badge} ${styles[`badge_${decision.key}`]}`}>
-                        {decision.label}
-                    </span>
-                );
+                return <span className={`${styles.badge} ${styles[`badge_${decision.key}`]}`}>{decision.label}</span>;
             },
         },
         {
             header: 'CLAIM STATE',
             render: (task) => (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                    <span className={`${styles.badge} ${styles[`badge_${task.claimStatus}`]}`}>
-                        {task.claimStatus}
-                    </span>
+                    <span className={`${styles.badge} ${styles[`badge_${task.claimStatus}`]}`}>{task.claimStatus}</span>
                     {task.claimStatus === KYC_CLAIM_STATUS.CLAIMED && task.claimedBy && (
                         <span style={{ fontSize: '10px', color: 'var(--admin-text-subtle)' }}>
                             BY: {task.claimedBy === currentAdminId ? 'YOU' : task.claimedBy.slice(0, 10)}
@@ -128,8 +126,8 @@ export const KycEscalationPage: React.FC = () => {
                     {task.taskStatus !== KYC_TASK_STATUS.PENDING
                         ? 'VIEW'
                         : task.claimStatus === KYC_CLAIM_STATUS.UNCLAIMED
-                            ? 'CLAIM'
-                            : 'REVIEW'}
+                          ? 'CLAIM'
+                          : 'REVIEW'}
                 </button>
             ),
         },
@@ -217,13 +215,7 @@ export const KycEscalationPage: React.FC = () => {
                 emptyMessage="NO KYC ESCALATION TASKS FOUND."
             />
 
-            <AdminPagination
-                page={page}
-                limit={limit}
-                total={total}
-                onPageChange={setPage}
-                isLoading={isLoading}
-            />
+            <AdminPagination page={page} limit={limit} total={total} onPageChange={setPage} isLoading={isLoading} />
 
             <AnimatePresence>
                 {activeTask && (

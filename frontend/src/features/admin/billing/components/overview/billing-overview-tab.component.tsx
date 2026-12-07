@@ -25,10 +25,7 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
 }) => {
     // 1. Calculate Gross Platform Volume from completed transactions
     const completedTransactions = transactions.filter((t) => t.status === 'COMPLETED');
-    const totalGrossRevenue = completedTransactions.reduce(
-        (sum, t) => sum + (t.amount?.amount ?? 0),
-        0
-    );
+    const totalGrossRevenue = completedTransactions.reduce((sum, t) => sum + (t.amount?.amount ?? 0), 0);
     const grossVolumeFormatted = `₹${totalGrossRevenue.toLocaleString('en-IN', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -36,29 +33,19 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
 
     // 2. Subscription Revenue vs Priority Credit Revenue
     const subscriptionTransactions = completedTransactions.filter(
-        (t) => t.type === 'SUBSCRIPTION_PURCHASE' || t.type === 'SUBSCRIPTION_RENEWAL'
+        (t) => t.type === 'SUBSCRIPTION_PURCHASE' || t.type === 'SUBSCRIPTION_RENEWAL',
     );
-    const subRevenueAmount = subscriptionTransactions.reduce(
-        (sum, t) => sum + (t.amount?.amount ?? 0),
-        0
-    );
-    const subSharePercent =
-        totalGrossRevenue > 0 ? ((subRevenueAmount / totalGrossRevenue) * 100).toFixed(1) : '0.0';
+    const subRevenueAmount = subscriptionTransactions.reduce((sum, t) => sum + (t.amount?.amount ?? 0), 0);
+    const subSharePercent = totalGrossRevenue > 0 ? ((subRevenueAmount / totalGrossRevenue) * 100).toFixed(1) : '0.0';
 
     const creditTransactions = completedTransactions.filter((t) => t.type === 'CREDIT_PURCHASE');
-    const creditRevenueAmount = creditTransactions.reduce(
-        (sum, t) => sum + (t.amount?.amount ?? 0),
-        0
-    );
+    const creditRevenueAmount = creditTransactions.reduce((sum, t) => sum + (t.amount?.amount ?? 0), 0);
     const creditSharePercent =
         totalGrossRevenue > 0 ? ((creditRevenueAmount / totalGrossRevenue) * 100).toFixed(1) : '0.0';
 
     // 3. Success rate calculation
     const sampledTotal = transactions.length;
-    const successRate =
-        sampledTotal > 0
-            ? ((completedTransactions.length / sampledTotal) * 100).toFixed(1)
-            : '100.0';
+    const successRate = sampledTotal > 0 ? ((completedTransactions.length / sampledTotal) * 100).toFixed(1) : '100.0';
 
     // 4. Catalog summary counts
     const activePlansCount = plans.filter((p) => p.isActive).length;
@@ -78,7 +65,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                     subtitle="Lifetime completed transactions"
                     isLoading={isLoading}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <line x1="12" y1="1" x2="12" y2="23"></line>
                             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                         </svg>
@@ -95,7 +89,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                         direction: 'neutral',
                     }}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                         </svg>
                     }
@@ -111,7 +112,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                         direction: 'neutral',
                     }}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                         </svg>
                     }
@@ -124,7 +132,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                     isLoading={isLoading}
                     onClick={() => onNavigateTab(ADMIN_BILLING_TABS.HISTORY)}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                         </svg>
                     }
@@ -141,7 +156,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                         isPositive: Number(successRate) >= 90,
                     }}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                             <polyline points="22 4 12 14.01 9 11.01"></polyline>
                         </svg>
@@ -155,7 +177,14 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                     isLoading={isLoading}
                     onClick={() => onNavigateTab(ADMIN_BILLING_TABS.PLANS)}
                     icon={
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                             <line x1="8" y1="21" x2="16" y2="21"></line>
                             <line x1="12" y1="17" x2="12" y2="21"></line>
@@ -183,11 +212,7 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                                 >
                                     Manage Plans &rarr;
                                 </button>
-                                <button
-                                    type="button"
-                                    className={styles.actionBtnPrimary}
-                                    onClick={onOpenCreatePlan}
-                                >
+                                <button type="button" className={styles.actionBtnPrimary} onClick={onOpenCreatePlan}>
                                     + New Plan
                                 </button>
                             </div>
@@ -218,7 +243,9 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                                     <div className={styles.itemAside}>
                                         {plan.effectivePrice && plan.effectivePrice.amount < plan.price.amount ? (
                                             <div className={styles.priceContainer}>
-                                                <span className={styles.itemPrice}>{plan.effectivePrice.formatted}</span>
+                                                <span className={styles.itemPrice}>
+                                                    {plan.effectivePrice.formatted}
+                                                </span>
                                                 <span className={styles.strikePrice}>{plan.price.formatted}</span>
                                             </div>
                                         ) : (
@@ -265,17 +292,13 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                             {creditPacks.slice(0, 4).map((pack) => {
                                 const effectiveAmount = pack.effectivePrice?.amount ?? pack.price.amount;
                                 const unitPrice =
-                                    pack.creditsCount > 0
-                                        ? (effectiveAmount / pack.creditsCount).toFixed(2)
-                                        : '0.00';
+                                    pack.creditsCount > 0 ? (effectiveAmount / pack.creditsCount).toFixed(2) : '0.00';
                                 return (
                                     <div key={pack.id} className={styles.itemRow}>
                                         <div className={styles.itemMain}>
                                             <div className={styles.itemNameRow}>
                                                 <span className={styles.itemName}>{pack.name}</span>
-                                                {pack.badge && (
-                                                    <span className={styles.promoBadge}>{pack.badge}</span>
-                                                )}
+                                                {pack.badge && <span className={styles.promoBadge}>{pack.badge}</span>}
                                             </div>
                                             <div className={styles.itemMeta}>
                                                 <span>{pack.creditsCount} credits</span>
@@ -286,7 +309,9 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
                                         <div className={styles.itemAside}>
                                             {pack.effectivePrice && pack.effectivePrice.amount < pack.price.amount ? (
                                                 <div className={styles.priceContainer}>
-                                                    <span className={styles.itemPrice}>{pack.effectivePrice.formatted}</span>
+                                                    <span className={styles.itemPrice}>
+                                                        {pack.effectivePrice.formatted}
+                                                    </span>
                                                     <span className={styles.strikePrice}>{pack.price.formatted}</span>
                                                 </div>
                                             ) : (

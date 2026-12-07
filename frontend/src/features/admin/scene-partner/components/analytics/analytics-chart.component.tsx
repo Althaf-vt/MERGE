@@ -64,13 +64,17 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
     });
 
     const sessionsPathD = points.reduce((acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.ySessions}`, '');
-    const completionPathD = points.reduce((acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.yCompletion}`, '');
+    const completionPathD = points.reduce(
+        (acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.yCompletion}`,
+        '',
+    );
 
-    const areaD = points.length > 0
-        ? `M ${points[0].x} ${padTop + chartHeight} ` +
-          points.map((pt) => `L ${pt.x} ${pt.ySessions}`).join(' ') +
-          ` L ${points[points.length - 1].x} ${padTop + chartHeight} Z`
-        : '';
+    const areaD =
+        points.length > 0
+            ? `M ${points[0].x} ${padTop + chartHeight} ` +
+              points.map((pt) => `L ${pt.x} ${pt.ySessions}`).join(' ') +
+              ` L ${points[points.length - 1].x} ${padTop + chartHeight} Z`
+            : '';
 
     const hoveredPoint = hoveredIndex !== null && points[hoveredIndex] ? points[hoveredIndex] : null;
 
@@ -107,7 +111,13 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = ({
                         </linearGradient>
                     </defs>
 
-                    <line x1={padLeft} y1={padTop} x2={viewBoxWidth - padRight} y2={padTop} className={styles.gridLine} />
+                    <line
+                        x1={padLeft}
+                        y1={padTop}
+                        x2={viewBoxWidth - padRight}
+                        y2={padTop}
+                        className={styles.gridLine}
+                    />
                     <text x={padLeft - 8} y={padTop + 4} textAnchor="end" className={styles.axisText}>
                         {maxSessions}
                     </text>

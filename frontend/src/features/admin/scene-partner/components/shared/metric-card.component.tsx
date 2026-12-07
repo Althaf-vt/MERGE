@@ -36,11 +36,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             </div>
 
             <div className={styles.body}>
-                {isLoading ? (
-                    <div className={styles.skeletonValue} />
-                ) : (
-                    <span className={styles.value}>{value}</span>
-                )}
+                {isLoading ? <div className={styles.skeletonValue} /> : <span className={styles.value}>{value}</span>}
 
                 {trend && !isLoading && (
                     <span className={`${styles.trend} ${resolveTrendClass()}`}>

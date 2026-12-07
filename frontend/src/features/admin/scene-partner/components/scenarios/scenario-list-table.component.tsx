@@ -1,9 +1,5 @@
 import React from 'react';
-import type {
-    AdminScenarioDto,
-    ScenarioCategory,
-    ScenarioListTableProps,
-} from '../../types/admin-scene-partner.types';
+import type { AdminScenarioDto, ScenarioCategory, ScenarioListTableProps } from '../../types/admin-scene-partner.types';
 import {
     SCENARIO_CATEGORY_FILTER_OPTIONS,
     SCENARIO_CATEGORY_LABELS,
@@ -65,9 +61,7 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
         {
             header: 'CATEGORY',
             render: (item) => (
-                <span className={styles.categoryBadge}>
-                    {SCENARIO_CATEGORY_LABELS[item.category] || item.category}
-                </span>
+                <span className={styles.categoryBadge}>{SCENARIO_CATEGORY_LABELS[item.category] || item.category}</span>
             ),
         },
         {
@@ -85,18 +79,12 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
         },
         {
             header: 'SESSIONS',
-            render: (item) => (
-                <span className={styles.mono}>
-                    {item.summary?.totalSessions?.toLocaleString() ?? 0}
-                </span>
-            ),
+            render: (item) => <span className={styles.mono}>{item.summary?.totalSessions?.toLocaleString() ?? 0}</span>,
         },
         {
             header: 'AVG DURATION',
             render: (item) => (
-                <span className={styles.mono}>
-                    {formatDuration(item.summary?.averageDurationMinutes)}
-                </span>
+                <span className={styles.mono}>{formatDuration(item.summary?.averageDurationMinutes)}</span>
             ),
         },
         {
@@ -112,11 +100,7 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
         },
         {
             header: 'CREATED',
-            render: (item) => (
-                <span className={styles.mono}>
-                    {new Date(item.createdAt).toLocaleDateString()}
-                </span>
-            ),
+            render: (item) => <span className={styles.mono}>{new Date(item.createdAt).toLocaleDateString()}</span>,
         },
         {
             header: 'ACTIONS',
@@ -133,7 +117,16 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
                             title="Edit Scenario"
                             aria-label={`Edit ${item.title}`}
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                             </svg>
                         </button>
@@ -150,12 +143,30 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
                             aria-label={item.isActive ? `Disable ${item.title}` : `Enable ${item.title}`}
                         >
                             {item.isActive ? (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <circle cx="12" cy="12" r="10"></circle>
                                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
                                 </svg>
                             ) : (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                 </svg>
@@ -173,7 +184,16 @@ export const ScenarioListTable: React.FC<ScenarioListTableProps> = ({
                             title="View In-Depth Analytics"
                             aria-label={`View in-depth analytics for ${item.title}`}
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>

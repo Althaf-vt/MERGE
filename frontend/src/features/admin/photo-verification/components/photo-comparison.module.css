@@ -76,9 +76,15 @@
     font-family: monospace;
 }
 
-.scoreGood { color: #10b981; }
-.scoreWarning { color: #facc15; }
-.scoreDanger { color: #ef4444; }
+.scoreGood {
+    color: #10b981;
+}
+.scoreWarning {
+    color: #facc15;
+}
+.scoreDanger {
+    color: #ef4444;
+}
 
 .scoreBadge {
     padding: 2px 8px;
@@ -88,6 +94,18 @@
     text-transform: uppercase;
 }
 
-.badgeGood { background-color: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-.badgeWarning { background-color: rgba(234, 179, 8, 0.1); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.3); }
-.badgeDanger { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badgeGood {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.badgeWarning {
+    background-color: rgba(234, 179, 8, 0.1);
+    color: #facc15;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+}
+.badgeDanger {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}

@@ -32,7 +32,7 @@
 }
 
 .errorBanner::before {
-    content: "ERR:";
+    content: 'ERR:';
     font-weight: 700;
 }
 

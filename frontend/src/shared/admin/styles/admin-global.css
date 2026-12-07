@@ -16,15 +16,15 @@
     --admin-text-secondary: #a1a1aa;
     --admin-text-subtle: #71717a;
     --admin-hover: #18181b;
-    
+
     --admin-accent-bg: rgba(216, 180, 254, 0.1);
     --admin-accent-text: #d8b4fe;
     --admin-accent-rgb: 216, 180, 254;
-    
+
     --admin-danger-bg: rgba(220, 38, 38, 0.1);
     --admin-danger-border: rgba(248, 113, 113, 0.2);
     --admin-danger-text: #f87171;
-    
+
     --admin-ring: #d4d4d8;
 
     /* Badge Tokens */
@@ -39,7 +39,7 @@
 }
 
 /* Light Theme Override */
-.admin-portal-root[data-theme="light"] {
+.admin-portal-root[data-theme='light'] {
     --admin-bg: #ffffff;
     --admin-surface: #fafafa;
     --admin-sidebar: #ffffff;
@@ -51,11 +51,11 @@
     --admin-text-secondary: #52525b;
     --admin-text-subtle: #71717a;
     --admin-hover: #f4f4f5;
-    
+
     --admin-accent-bg: rgba(109, 40, 217, 0.1);
-    --admin-accent-text: #6D28D9;
+    --admin-accent-text: #6d28d9;
     --admin-accent-rgb: 109, 40, 217;
-    
+
     --admin-danger-bg: rgba(220, 38, 38, 0.15);
     --admin-danger-border: rgba(220, 38, 38, 0.3);
     --admin-danger-text: #dc2626;

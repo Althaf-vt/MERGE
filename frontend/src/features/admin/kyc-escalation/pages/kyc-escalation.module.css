@@ -4,7 +4,9 @@
     width: 100%;
     color: var(--admin-text-primary);
     font-family: 'JetBrains Mono', monospace;
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
 }
 
 .header {
@@ -51,7 +53,9 @@
     font-size: 12px;
     border-radius: 4px;
     outline: none;
-    transition: border-color 0.2s, color 0.2s;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
 }
 
 .input:focus,
@@ -272,4 +276,3 @@
     display: flex;
     gap: 8px;
 }
-

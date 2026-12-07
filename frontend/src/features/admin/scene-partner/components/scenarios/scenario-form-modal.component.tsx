@@ -1,18 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import type {
-    ScenarioCategory,
-    ScenarioFormModalProps,
-} from '../../types/admin-scene-partner.types';
-import {
-    SCENARIO_CATEGORY_OPTIONS,
-    SCENARIO_FORM_LIMITS,
-} from '../../constants/admin-scene-partner.constants';
+import React, { useState } from 'react';
+import type { ScenarioCategory, ScenarioFormModalProps } from '../../types/admin-scene-partner.types';
+import { SCENARIO_CATEGORY_OPTIONS, SCENARIO_FORM_LIMITS } from '../../constants/admin-scene-partner.constants';
 import { useCreateScenarioMutation, useUpdateScenarioMutation } from '../../api/admin-scene-partner.api';
 import { AdminModal } from '../../../../../shared/admin/components/admin-modal.component';
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './scenario-form-modal.module.css';
 
-export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
+export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <ScenarioFormModalContent key={props.scenario?.id ?? 'new'} {...props} />;
+};
+
+const ScenarioFormModalContent: React.FC<ScenarioFormModalProps> = ({
     isOpen,
     scenario,
     onClose,
@@ -21,10 +20,10 @@ export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
 }) => {
     const isEdit = Boolean(scenario?.id);
 
-    const [title, setTitle] = useState('');
-    const [category, setCategory] = useState<ScenarioCategory>('FIRST_MESSAGE');
-    const [description, setDescription] = useState('');
-    const [promptContext, setPromptContext] = useState('');
+    const [title, setTitle] = useState(scenario?.title ?? '');
+    const [category, setCategory] = useState<ScenarioCategory>(scenario?.category ?? 'FIRST_MESSAGE');
+    const [description, setDescription] = useState(scenario?.description ?? '');
+    const [promptContext, setPromptContext] = useState(scenario?.promptContext ?? '');
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [serverError, setServerError] = useState<string | null>(null);
 
@@ -32,30 +31,6 @@ export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
     const [updateScenario, { isLoading: isUpdating }] = useUpdateScenarioMutation();
 
     const isSubmitting = isCreating || isUpdating;
-
-    useEffect(() => {
-        if (!isOpen) {
-            setErrors({});
-            setServerError(null);
-            return;
-        }
-
-        if (scenario) {
-            setTitle(scenario.title);
-            setCategory(scenario.category);
-            setDescription(scenario.description);
-            setPromptContext(scenario.promptContext);
-        } else {
-            setTitle('');
-            setCategory('FIRST_MESSAGE');
-            setDescription('');
-            setPromptContext('');
-        }
-        setErrors({});
-        setServerError(null);
-    }, [isOpen, scenario]);
-
-    if (!isOpen) return null;
 
     const validate = (): boolean => {
         const nextErrors: Record<string, string> = {};
@@ -236,18 +211,14 @@ export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
                         disabled={isSubmitting}
                     />
                     <span className={styles.helpText}>
-                        This system instruction dictates the AI partner's personality, pacing, and scenario context during user simulations.
+                        This system instruction dictates the AI partner's personality, pacing, and scenario context
+                        during user simulations.
                     </span>
                     {errors.promptContext && <span className={styles.fieldError}>{errors.promptContext}</span>}
                 </div>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.cancelBtn}
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                    >
+                    <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={isSubmitting}>
                         Cancel
                     </button>
 
@@ -262,16 +233,8 @@ export const ScenarioFormModal: React.FC<ScenarioFormModalProps> = ({
                         </button>
                     )}
 
-                    <button
-                        type="submit"
-                        className={styles.submitBtn}
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting
-                            ? 'SAVING...'
-                            : isEdit
-                              ? 'UPDATE SCENARIO'
-                              : 'CREATE SCENARIO'}
+                    <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+                        {isSubmitting ? 'SAVING...' : isEdit ? 'UPDATE SCENARIO' : 'CREATE SCENARIO'}
                     </button>
                 </div>
             </form>

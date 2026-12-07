@@ -34,7 +34,16 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
             header: 'CREDITS',
             render: (pack) => (
                 <span className={styles.creditsBadge}>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                     </svg>
                     {pack.creditsCount} Credits
@@ -44,23 +53,15 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
         {
             header: 'PRICE',
             render: (pack) => {
-                const hasDiscount =
-                    pack.effectivePrice && pack.effectivePrice.amount < pack.price.amount;
-                const unitPrice =
-                    pack.creditsCount > 0
-                        ? (pack.price.amount / pack.creditsCount).toFixed(2)
-                        : null;
+                const hasDiscount = pack.effectivePrice && pack.effectivePrice.amount < pack.price.amount;
+                const unitPrice = pack.creditsCount > 0 ? (pack.price.amount / pack.creditsCount).toFixed(2) : null;
                 return (
                     <div className={styles.priceCell}>
                         <span className={styles.priceFormatted}>
                             {pack.effectivePrice?.formatted || pack.price.formatted}
                         </span>
-                        {hasDiscount && (
-                            <span className={styles.strikePrice}>{pack.price.formatted}</span>
-                        )}
-                        {unitPrice && !hasDiscount && (
-                            <span className={styles.unitPrice}>₹{unitPrice} / credit</span>
-                        )}
+                        {hasDiscount && <span className={styles.strikePrice}>{pack.price.formatted}</span>}
+                        {unitPrice && !hasDiscount && <span className={styles.unitPrice}>₹{unitPrice} / credit</span>}
                     </div>
                 );
             },
@@ -123,18 +124,13 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                         disabled={isToggling}
                         title={pack.isListed ? 'Hide from store catalog' : 'List in store catalog'}
                     >
-                        <div
-                            className={`${styles.switchTrack} ${pack.isListed ? styles.switchTrackActive : ''
-                                }`}
-                        >
-                            <div
-                                className={`${styles.switchThumb} ${pack.isListed ? styles.switchThumbActive : ''
-                                    }`}
-                            />
+                        <div className={`${styles.switchTrack} ${pack.isListed ? styles.switchTrackActive : ''}`}>
+                            <div className={`${styles.switchThumb} ${pack.isListed ? styles.switchThumbActive : ''}`} />
                         </div>
                         <span
-                            className={`${styles.statusText} ${pack.isListed ? styles.statusTextActive : styles.statusTextInactive
-                                }`}
+                            className={`${styles.statusText} ${
+                                pack.isListed ? styles.statusTextActive : styles.statusTextInactive
+                            }`}
                         >
                             {pack.isListed ? 'LISTED' : 'HIDDEN'}
                         </span>
@@ -157,18 +153,13 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                         disabled={isToggling}
                         title={pack.isActive ? 'Disable package' : 'Enable package'}
                     >
-                        <div
-                            className={`${styles.switchTrack} ${pack.isActive ? styles.switchTrackActive : ''
-                                }`}
-                        >
-                            <div
-                                className={`${styles.switchThumb} ${pack.isActive ? styles.switchThumbActive : ''
-                                    }`}
-                            />
+                        <div className={`${styles.switchTrack} ${pack.isActive ? styles.switchTrackActive : ''}`}>
+                            <div className={`${styles.switchThumb} ${pack.isActive ? styles.switchThumbActive : ''}`} />
                         </div>
                         <span
-                            className={`${styles.statusText} ${pack.isActive ? styles.statusTextActive : styles.statusTextInactive
-                                }`}
+                            className={`${styles.statusText} ${
+                                pack.isActive ? styles.statusTextActive : styles.statusTextInactive
+                            }`}
                         >
                             {pack.isActive ? 'ENABLED' : 'DISABLED'}
                         </span>
@@ -189,7 +180,16 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                         }}
                         title="Edit Package"
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                         </svg>
                     </button>
@@ -203,7 +203,16 @@ export const CreditPackTable: React.FC<CreditPackTableProps> = ({
                             }}
                             title="View Package Details"
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>

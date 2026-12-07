@@ -2,27 +2,14 @@ import type React from 'react';
 import type { MetricTrend } from '../../../../shared/admin/types/admin-ui.types';
 import type { AdminBillingTab, BadgeVariant } from '../constants/admin-billing.constants';
 
-export type SubscriptionStatus =
-    | 'INACTIVE'
-    | 'TRIALING'
-    | 'ACTIVE'
-    | 'PAST_DUE'
-    | 'CANCELED'
-    | 'EXPIRED';
+export type SubscriptionStatus = 'INACTIVE' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
 
 export type BillingPeriod = 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
-export type SubscriptionEntitlement =
-    | 'SCENE_PARTNER_ACCESS'
-    | 'LUMEN_HIGH_QUOTA'
-    | 'ADVANCED_DISCOVERY_FILTERS';
+export type SubscriptionEntitlement = 'SCENE_PARTNER_ACCESS' | 'LUMEN_HIGH_QUOTA' | 'ADVANCED_DISCOVERY_FILTERS';
 
 export type BillingTransactionType =
-    | 'SUBSCRIPTION_PURCHASE'
-    | 'SUBSCRIPTION_RENEWAL'
-    | 'CREDIT_PURCHASE'
-    | 'CREDIT_SPENT'
-    | 'REFUND';
+    'SUBSCRIPTION_PURCHASE' | 'SUBSCRIPTION_RENEWAL' | 'CREDIT_PURCHASE' | 'CREDIT_SPENT' | 'REFUND';
 
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
 
@@ -315,4 +302,3 @@ export interface TransactionListTableProps {
     onPageChange: (newPage: number) => void;
     onSelectTransaction: (transaction: AdminBillingTransactionDto) => void;
 }
-

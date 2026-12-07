@@ -22,7 +22,7 @@ export const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ isOpen, onCl
 
     const handlePermissionToggle = (permission: AdminPermission) => {
         setSelectedPermissions((prev) =>
-            prev.includes(permission) ? prev.filter((p) => p !== permission) : [...prev, permission]
+            prev.includes(permission) ? prev.filter((p) => p !== permission) : [...prev, permission],
         );
     };
 
@@ -50,12 +50,7 @@ export const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ isOpen, onCl
     };
 
     return (
-        <AdminModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title="INVITE ADMINISTRATOR"
-            size="md"
-        >
+        <AdminModal isOpen={isOpen} onClose={onClose} title="INVITE ADMINISTRATOR" size="md">
             {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
 
             <form onSubmit={handleSubmit} className={styles.form}>

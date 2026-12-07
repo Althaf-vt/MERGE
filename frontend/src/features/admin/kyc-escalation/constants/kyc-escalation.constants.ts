@@ -1,4 +1,10 @@
-import type { KycEscalationTask, KycResubmissionReason, KycReviewDecision, KycTaskStatus, ClaimStatus } from "../types/kyc-escalation.types";
+import type {
+    KycEscalationTask,
+    KycResubmissionReason,
+    KycReviewDecision,
+    KycTaskStatus,
+    ClaimStatus,
+} from '../types/kyc-escalation.types';
 
 export interface KycResubmissionOption {
     value: KycResubmissionReason;
@@ -56,8 +62,7 @@ export const getKycDecisionDisplay = (
     task: Pick<KycEscalationTask, 'taskStatus' | 'reviewDecision'>,
 ): { key: string; label: string; isAutoApproved: boolean } => {
     const isAutoApproved =
-        task.taskStatus === KYC_TASK_STATUS.APPROVED &&
-        task.reviewDecision === KYC_REVIEW_DECISION.AUTO_APPROVED;
+        task.taskStatus === KYC_TASK_STATUS.APPROVED && task.reviewDecision === KYC_REVIEW_DECISION.AUTO_APPROVED;
 
     return {
         isAutoApproved,

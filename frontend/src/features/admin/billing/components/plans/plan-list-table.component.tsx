@@ -31,23 +31,18 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
         },
         {
             header: 'BILLING PERIOD',
-            render: (plan) => (
-                <span className={styles.periodBadge}>{plan.billingPeriod}</span>
-            ),
+            render: (plan) => <span className={styles.periodBadge}>{plan.billingPeriod}</span>,
         },
         {
             header: 'PRICE',
             render: (plan) => {
-                const hasDiscount =
-                    plan.effectivePrice && plan.effectivePrice.amount < plan.price.amount;
+                const hasDiscount = plan.effectivePrice && plan.effectivePrice.amount < plan.price.amount;
                 return (
                     <div className={styles.priceCell}>
                         <span className={styles.priceFormatted}>
                             {plan.effectivePrice?.formatted || plan.price?.formatted}
                         </span>
-                        {hasDiscount && (
-                            <span className={styles.strikePrice}>{plan.price.formatted}</span>
-                        )}
+                        {hasDiscount && <span className={styles.strikePrice}>{plan.price.formatted}</span>}
                     </div>
                 );
             },
@@ -61,8 +56,8 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                             {ent === 'SCENE_PARTNER_ACCESS'
                                 ? 'Scene Partner'
                                 : ent === 'LUMEN_HIGH_QUOTA'
-                                    ? 'Lumen Quota'
-                                    : 'Deep Filters'}
+                                  ? 'Lumen Quota'
+                                  : 'Deep Filters'}
                         </span>
                     ))}
                 </div>
@@ -117,18 +112,13 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                         disabled={isToggling}
                         title={plan.isActive ? 'Disable plan' : 'Enable plan'}
                     >
-                        <div
-                            className={`${styles.switchTrack} ${plan.isActive ? styles.switchTrackActive : ''
-                                }`}
-                        >
-                            <div
-                                className={`${styles.switchThumb} ${plan.isActive ? styles.switchThumbActive : ''
-                                    }`}
-                            />
+                        <div className={`${styles.switchTrack} ${plan.isActive ? styles.switchTrackActive : ''}`}>
+                            <div className={`${styles.switchThumb} ${plan.isActive ? styles.switchThumbActive : ''}`} />
                         </div>
                         <span
-                            className={`${styles.statusText} ${plan.isActive ? styles.statusTextActive : styles.statusTextInactive
-                                }`}
+                            className={`${styles.statusText} ${
+                                plan.isActive ? styles.statusTextActive : styles.statusTextInactive
+                            }`}
                         >
                             {plan.isActive ? 'ENABLED' : 'DISABLED'}
                         </span>
@@ -149,7 +139,16 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                         }}
                         title="Edit Plan"
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                         </svg>
                     </button>
@@ -163,7 +162,16 @@ export const PlanListTable: React.FC<PlanListTableProps> = ({
                             }}
                             title="View Plan Details"
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>

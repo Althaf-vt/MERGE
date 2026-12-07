@@ -54,18 +54,14 @@ export const PhotoVerificationPage: React.FC = () => {
         {
             header: 'DECISION',
             render: (task) => (
-                <span className={`${styles.badge} ${styles[`badge_${task.taskStatus}`]}`}>
-                    {task.taskStatus}
-                </span>
+                <span className={`${styles.badge} ${styles[`badge_${task.taskStatus}`]}`}>{task.taskStatus}</span>
             ),
         },
         {
             header: 'CLAIM STATE',
             render: (task) => (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                    <span className={`${styles.badge} ${styles[`badge_${task.claimStatus}`]}`}>
-                        {task.claimStatus}
-                    </span>
+                    <span className={`${styles.badge} ${styles[`badge_${task.claimStatus}`]}`}>{task.claimStatus}</span>
                     {task.claimStatus === 'CLAIMED' && (
                         <span style={{ fontSize: '10px', color: 'var(--admin-text-subtle)' }}>
                             BY: {task.claimedBy}
@@ -78,11 +74,7 @@ export const PhotoVerificationPage: React.FC = () => {
             header: 'ACTIONS',
             render: (task) => (
                 <button className={styles.actionBtn} onClick={() => setSelectedTask(task)}>
-                    {task.taskStatus !== 'PENDING'
-                        ? 'VIEW'
-                        : task.claimStatus === 'UNCLAIMED'
-                            ? 'CLAIM'
-                            : 'REVIEW'}
+                    {task.taskStatus !== 'PENDING' ? 'VIEW' : task.claimStatus === 'UNCLAIMED' ? 'CLAIM' : 'REVIEW'}
                 </button>
             ),
         },
@@ -150,13 +142,7 @@ export const PhotoVerificationPage: React.FC = () => {
                 emptyMessage="NO PHOTO TASKS FOUND."
             />
 
-            <AdminPagination
-                page={page}
-                limit={limit}
-                total={total}
-                onPageChange={setPage}
-                isLoading={isLoading}
-            />
+            <AdminPagination page={page} limit={limit} total={total} onPageChange={setPage} isLoading={isLoading} />
 
             <AnimatePresence>
                 {activeTask && (

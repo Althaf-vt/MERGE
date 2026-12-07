@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAcceptAdminInviteMutation } from '../api/admin-management.api';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
@@ -15,12 +15,7 @@ export const AdminAcceptInvitePage = () => {
     const [successMsg, setSuccessMsg] = useState('');
 
     const [acceptInvite, { isLoading }] = useAcceptAdminInviteMutation();
-
-    useEffect(() => {
-        if (!token) {
-            setErrorMsg('Invalid or missing invitation token.');
-        }
-    }, [token]);
+    const displayErrorMsg = errorMsg || (!token ? 'Invalid or missing invitation token.' : '');
 
     // Password Validation Logic
     const reqs = {
@@ -65,7 +60,7 @@ export const AdminAcceptInvitePage = () => {
                     <p>Set up your secure administrative account.</p>
                 </div>
 
-                {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
+                {displayErrorMsg && <div className={styles.errorMessage}>{displayErrorMsg}</div>}
                 {successMsg && <div className={styles.successMessage}>{successMsg}</div>}
 
                 {!successMsg && token && (

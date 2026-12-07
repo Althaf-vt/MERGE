@@ -8,11 +8,7 @@ import type {
 } from '../../types/admin-scene-partner.types';
 import styles from './session-detail-drawer.module.css';
 
-export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
-    isOpen,
-    sessionId,
-    onClose,
-}) => {
+export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({ isOpen, sessionId, onClose }) => {
     const [activeTab, setActiveTab] = useState<DrawerTab>('TRANSCRIPT');
 
     const { data, isLoading } = useGetAdminSessionDetailsQuery(sessionId ?? '', {
@@ -79,11 +75,11 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                             <h2 className={styles.sessionTitle}>{sessionId}</h2>
                             <div className={styles.headerMeta}>
                                 <div className={styles.statusWrapper}>
-                                    <span
-                                        className={`${styles.statusDot} ${getStatusDotClass(session?.status)}`}
-                                    />
+                                    <span className={`${styles.statusDot} ${getStatusDotClass(session?.status)}`} />
                                     <span>
-                                        {session ? SCENE_SESSION_STATUS_LABELS[session.status] || session.status : 'Loading...'}
+                                        {session
+                                            ? SCENE_SESSION_STATUS_LABELS[session.status] || session.status
+                                            : 'Loading...'}
                                     </span>
                                 </div>
                                 {session && <span>• {new Date(session.createdAt).toLocaleString()}</span>}
@@ -96,7 +92,16 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                             title="Close drawer (Esc)"
                             aria-label="Close drawer"
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
@@ -168,7 +173,9 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                                     >
                                                         <div className={styles.messageMeta}>
                                                             <span>{isUser ? 'USER' : 'AI PARTNER'}</span>
-                                                            <span>• {new Date(turn.timestamp).toLocaleTimeString()}</span>
+                                                            <span>
+                                                                • {new Date(turn.timestamp).toLocaleTimeString()}
+                                                            </span>
                                                         </div>
 
                                                         <div
@@ -186,7 +193,9 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                                                 </div>
                                                                 {turn.coachNote.observation && (
                                                                     <div className={styles.coachItem}>
-                                                                        <span className={styles.coachLabel}>Observation</span>
+                                                                        <span className={styles.coachLabel}>
+                                                                            Observation
+                                                                        </span>
                                                                         <span className={styles.coachText}>
                                                                             {turn.coachNote.observation}
                                                                         </span>
@@ -195,7 +204,9 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                                                 <div style={{ display: 'flex', gap: '16px' }}>
                                                                     {turn.coachNote.tone && (
                                                                         <div className={styles.coachItem}>
-                                                                            <span className={styles.coachLabel}>Tone</span>
+                                                                            <span className={styles.coachLabel}>
+                                                                                Tone
+                                                                            </span>
                                                                             <span className={styles.coachText}>
                                                                                 {turn.coachNote.tone}
                                                                             </span>
@@ -203,7 +214,9 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                                                     )}
                                                                     {turn.coachNote.pacing && (
                                                                         <div className={styles.coachItem}>
-                                                                            <span className={styles.coachLabel}>Pacing</span>
+                                                                            <span className={styles.coachLabel}>
+                                                                                Pacing
+                                                                            </span>
                                                                             <span className={styles.coachText}>
                                                                                 {turn.coachNote.pacing}
                                                                             </span>
@@ -212,7 +225,9 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                                                 </div>
                                                                 {turn.coachNote.nextTip && (
                                                                     <div className={styles.coachItem}>
-                                                                        <span className={styles.coachLabel}>Suggested Next Tip</span>
+                                                                        <span className={styles.coachLabel}>
+                                                                            Suggested Next Tip
+                                                                        </span>
                                                                         <span className={styles.coachText}>
                                                                             {turn.coachNote.nextTip}
                                                                         </span>
@@ -238,9 +253,7 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                             </div>
                                             <div className={styles.telemetryTile}>
                                                 <span className={styles.telemetryLabel}>Turn Count</span>
-                                                <span className={styles.telemetryValue}>
-                                                    {session.turnCount}
-                                                </span>
+                                                <span className={styles.telemetryValue}>{session.turnCount}</span>
                                             </div>
                                             <div className={styles.telemetryTile}>
                                                 <span className={styles.telemetryLabel}>Coaching Interventions</span>
@@ -265,7 +278,10 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                                             ) : (
                                                 <div className={styles.timelineList}>
                                                     {session.timeline.map((evt, idx) => (
-                                                        <div key={evt.id || `evt-${idx}`} className={styles.timelineEvent}>
+                                                        <div
+                                                            key={evt.id || `evt-${idx}`}
+                                                            className={styles.timelineEvent}
+                                                        >
                                                             <div className={styles.timelineDot} />
                                                             <span className={styles.timelineTitle}>
                                                                 {evt.eventType.replace(/_/g, ' ')}

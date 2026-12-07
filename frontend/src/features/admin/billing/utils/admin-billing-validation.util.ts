@@ -57,9 +57,7 @@ export class AdminBillingValidationUtil {
         // Preemptive duplicate detection across all credit packs
         const normalized = BillingNormalizationUtil.normalizeName(trimmed);
         const duplicate = existingPacks.find(
-            (p) =>
-                p.id !== currentPackId &&
-                BillingNormalizationUtil.normalizeName(p.name) === normalized,
+            (p) => p.id !== currentPackId && BillingNormalizationUtil.normalizeName(p.name) === normalized,
         );
 
         if (duplicate) {

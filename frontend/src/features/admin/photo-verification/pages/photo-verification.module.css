@@ -4,7 +4,9 @@
     width: 100%;
     color: var(--admin-text-primary);
     font-family: 'JetBrains Mono', monospace;
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
 }
 
 .header {
@@ -39,7 +41,8 @@
     flex-wrap: wrap;
 }
 
-.input, .select {
+.input,
+.select {
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     color: var(--admin-text-secondary);
@@ -48,10 +51,13 @@
     font-size: 12px;
     border-radius: 4px;
     outline: none;
-    transition: border-color 0.2s, color 0.2s;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
 }
 
-.input:focus, .select:focus {
+.input:focus,
+.select:focus {
     border-color: var(--admin-border-focus);
     color: var(--admin-text-primary);
 }
@@ -107,14 +113,33 @@
 }
 
 /* Status Badges */
-.badge_APPROVED { background-color: var(--badge-active-bg); color: var(--badge-active-text); }
-.badge_REJECTED { background-color: var(--badge-ban-bg); color: var(--badge-ban-text); }
-.badge_PENDING { background-color: rgba(234, 179, 8, 0.15); color: #facc15; }
+.badge_APPROVED {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+.badge_REJECTED {
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
+}
+.badge_PENDING {
+    background-color: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
 
 /* Claim Badges */
-.badge_CLAIMED { background-color: var(--admin-accent-bg); color: var(--admin-accent-text); }
-.badge_RESOLVED { border: 1px solid var(--admin-border-focus); color: var(--admin-text-secondary); }
-.badge_UNCLAIMED { background: transparent; border: 1px dashed var(--admin-text-subtle); color: var(--admin-text-subtle); }
+.badge_CLAIMED {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+.badge_RESOLVED {
+    border: 1px solid var(--admin-border-focus);
+    color: var(--admin-text-secondary);
+}
+.badge_UNCLAIMED {
+    background: transparent;
+    border: 1px dashed var(--admin-text-subtle);
+    color: var(--admin-text-subtle);
+}
 
 .actionBtn {
     background: transparent;
@@ -140,7 +165,8 @@
     cursor: not-allowed;
 }
 
-.loading, .emptyState {
+.loading,
+.emptyState {
     text-align: center;
     padding: 24px;
     color: var(--admin-text-secondary);

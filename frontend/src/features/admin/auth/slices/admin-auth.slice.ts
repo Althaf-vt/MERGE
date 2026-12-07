@@ -1,5 +1,5 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { AdminAuthState, AdminUser } from "../types";
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { AdminAuthState, AdminUser } from '../types';
 
 const initialState: AdminAuthState = {
     accessToken: null,
@@ -12,10 +12,7 @@ const adminAuthSlice = createSlice({
     name: 'adminAuth',
     initialState,
     reducers: {
-        setAdminCredentials: (
-            state,
-            action: PayloadAction<{accessToken: string; admin: AdminUser}>
-        ) => {
+        setAdminCredentials: (state, action: PayloadAction<{ accessToken: string; admin: AdminUser }>) => {
             state.accessToken = action.payload.accessToken;
             state.admin = action.payload.admin;
             state.isAuthenticated = true;
@@ -34,5 +31,5 @@ const adminAuthSlice = createSlice({
     },
 });
 
-export const {setAdminCredentials, adminLogout, setAdminInitialized } = adminAuthSlice.actions;
-export default adminAuthSlice.reducer
+export const { setAdminCredentials, adminLogout, setAdminInitialized } = adminAuthSlice.actions;
+export default adminAuthSlice.reducer;

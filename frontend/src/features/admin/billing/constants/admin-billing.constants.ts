@@ -92,10 +92,7 @@ export const TRANSACTION_TYPE_CONFIG: Record<
     },
 };
 
-export const TRANSACTION_STATUS_CONFIG: Record<
-    string,
-    { label: string; badgeVariant: BadgeVariant }
-> = {
+export const TRANSACTION_STATUS_CONFIG: Record<string, { label: string; badgeVariant: BadgeVariant }> = {
     COMPLETED: {
         label: 'COMPLETED',
         badgeVariant: 'success',
@@ -110,10 +107,7 @@ export const TRANSACTION_STATUS_CONFIG: Record<
     },
 };
 
-export const PAYMENT_ENVIRONMENT_CONFIG: Record<
-    string,
-    { label: string; badgeVariant: BadgeVariant }
-> = {
+export const PAYMENT_ENVIRONMENT_CONFIG: Record<string, { label: string; badgeVariant: BadgeVariant }> = {
     LIVE: {
         label: 'LIVE',
         badgeVariant: 'default',

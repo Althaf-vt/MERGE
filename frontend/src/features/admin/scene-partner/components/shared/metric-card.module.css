@@ -7,7 +7,9 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 104px;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
     font-family: 'JetBrains Mono', monospace;
     position: relative;
     overflow: hidden;
@@ -99,7 +101,8 @@
 }
 
 @keyframes pulse {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 0.6;
     }
     50% {

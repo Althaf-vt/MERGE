@@ -39,9 +39,7 @@ export const TransactionFilters: React.FC<TransactionFiltersProps> = ({
                 <select
                     className={styles.select}
                     value={type}
-                    onChange={(e) =>
-                        onTypeChange(e.target.value as BillingTransactionType | '')
-                    }
+                    onChange={(e) => onTypeChange(e.target.value as BillingTransactionType | '')}
                     aria-label="Filter by Transaction Type"
                 >
                     {TRANSACTION_TYPE_FILTER_OPTIONS.map((opt) => (
@@ -54,9 +52,7 @@ export const TransactionFilters: React.FC<TransactionFiltersProps> = ({
                 <select
                     className={styles.select}
                     value={status}
-                    onChange={(e) =>
-                        onStatusChange(e.target.value as TransactionStatus | '')
-                    }
+                    onChange={(e) => onStatusChange(e.target.value as TransactionStatus | '')}
                     aria-label="Filter by Status"
                 >
                     {TRANSACTION_STATUS_FILTER_OPTIONS.map((opt) => (
@@ -90,13 +86,17 @@ export const TransactionFilters: React.FC<TransactionFiltersProps> = ({
             </div>
 
             {hasActiveFilters && (
-                <button
-                    type="button"
-                    className={styles.resetBtn}
-                    onClick={onResetFilters}
-                    title="Reset all filters"
-                >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <button type="button" className={styles.resetBtn} onClick={onResetFilters} title="Reset all filters">
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>

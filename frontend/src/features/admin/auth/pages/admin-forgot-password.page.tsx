@@ -10,6 +10,29 @@ import { AdminAuthLayout } from '../components/admin-auth.layout';
 import styles from './admin-forgot-password.module.css';
 import type { AdminForgotPasswordStep } from '../types';
 
+interface BackToLoginButtonProps {
+    onClick: () => void;
+}
+
+const BackToLoginButton: React.FC<BackToLoginButtonProps> = ({ onClick }) => (
+    <button type="button" onClick={onClick} className={styles.backBtn}>
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to Sign In
+    </button>
+);
+
 export const AdminForgotPasswordPage = () => {
     const navigate = useNavigate();
     const [step, setStep] = useState<AdminForgotPasswordStep>('EMAIL');
@@ -163,25 +186,6 @@ export const AdminForgotPasswordPage = () => {
         }
     };
 
-    const BackButton = () => (
-        <button type="button" onClick={() => navigate('/admin/login')} className={styles.backBtn}>
-            <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Back to Sign In
-        </button>
-    );
-
     return (
         <AdminAuthLayout>
             {error && <div className={styles.errorBanner}>{error}</div>}
@@ -224,7 +228,7 @@ export const AdminForgotPasswordPage = () => {
                         <button type="submit" className={styles.submitBtn} disabled={isSending}>
                             {isSending ? 'Sending...' : 'Send Verification Code'}
                         </button>
-                        <BackButton />
+                        <BackToLoginButton onClick={() => navigate('/admin/login')} />
                     </form>
                     <div className={styles.infoBox}>
                         <svg
@@ -347,7 +351,7 @@ export const AdminForgotPasswordPage = () => {
                         <button type="submit" className={styles.submitBtn} disabled={isVerifying}>
                             {isVerifying ? 'Verifying...' : 'Verify Code →'}
                         </button>
-                        <BackButton />
+                        <BackToLoginButton onClick={() => navigate('/admin/login')} />
                     </form>
                     <div className={styles.infoBox}>
                         <svg
@@ -488,25 +492,53 @@ export const AdminForgotPasswordPage = () => {
 
                         <ul className={styles.checklist}>
                             <li className={validations.hasLength ? styles.validItem : ''}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>{' '}
                                 8+ characters
                             </li>
                             <li className={validations.hasUpperLower ? styles.validItem : ''}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>{' '}
                                 Uppercase & lowercase
                             </li>
                             <li className={validations.hasNumber ? styles.validItem : ''}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>{' '}
                                 At least one number
                             </li>
                             <li className={validations.hasSpecial ? styles.validItem : ''}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>{' '}
                                 Special character
@@ -516,7 +548,7 @@ export const AdminForgotPasswordPage = () => {
                         <button type="submit" className={styles.submitBtn} disabled={isResetting}>
                             {isResetting ? 'Resetting...' : 'Reset Password'}
                         </button>
-                        <BackButton />
+                        <BackToLoginButton onClick={() => navigate('/admin/login')} />
                     </form>
                 </div>
             )}

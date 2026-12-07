@@ -19,10 +19,7 @@ export const AdminPagination: React.FC<AdminPaginationProps> = ({
     const endItem = Math.min(page * limit, total);
 
     return (
-        <nav
-            className={`${styles.pagination} ${className}`.trim()}
-            aria-label="Admin pagination navigation"
-        >
+        <nav className={`${styles.pagination} ${className}`.trim()} aria-label="Admin pagination navigation">
             <span className={styles.info}>
                 DISPLAYING {startItem} - {endItem} OF {total}
             </span>
@@ -49,4 +46,3 @@ export const AdminPagination: React.FC<AdminPaginationProps> = ({
         </nav>
     );
 };
-

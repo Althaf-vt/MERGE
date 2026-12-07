@@ -22,7 +22,7 @@ export const AdminPersistLogin = () => {
                         setAdminCredentials({
                             accessToken: response.data.accessToken,
                             admin: response.data.admin,
-                        })
+                        }),
                     );
                 }
             } catch {
