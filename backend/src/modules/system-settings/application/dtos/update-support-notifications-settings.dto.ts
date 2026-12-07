@@ -1,14 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsInt,
-  IsNotEmpty,
-  IsString,
-  Max,
-  MaxLength,
-  Min,
-  ValidateNested,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { SYSTEM_SETTINGS_BOUNDS } from '../../domain/constants/system-settings.constants';
 import { BaseVersionedSettingsDto } from './system-settings-base.dto';
 

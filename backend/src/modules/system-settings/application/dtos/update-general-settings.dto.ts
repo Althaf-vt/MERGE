@@ -1,11 +1,4 @@
-import {
-  IsBoolean,
-  IsEmail,
-  IsNotEmpty,
-  IsString,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsBoolean, IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 import { IsOptionalHttpUrl } from '../../../../shared/application/validation/is-optional-http-url.decorator';
 import { SYSTEM_SETTINGS_BOUNDS } from '../../domain/constants/system-settings.constants';
 import { BaseVersionedSettingsDto } from './system-settings-base.dto';

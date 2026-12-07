@@ -10,18 +10,9 @@ import {
   SupportSlaDefaults,
   SystemSettingsSnapshot,
 } from '../../domain/interfaces/system-settings.types';
-import {
-  AdminSystemSettingsResponseDto,
-  PublicSettingsResponseDto,
-} from '../dtos/system-settings-response.dto';
-import {
-  UpdateAiFeaturesSettingsDto,
-  UpdateModerationSettingsDto,
-} from '../dtos/update-ai-moderation-settings.dto';
-import {
-  UpdateAuthSettingsDto,
-  UpdateMonetizationSettingsDto,
-} from '../dtos/update-auth-monetization-settings.dto';
+import { AdminSystemSettingsResponseDto, PublicSettingsResponseDto } from '../dtos/system-settings-response.dto';
+import { UpdateAiFeaturesSettingsDto, UpdateModerationSettingsDto } from '../dtos/update-ai-moderation-settings.dto';
+import { UpdateAuthSettingsDto, UpdateMonetizationSettingsDto } from '../dtos/update-auth-monetization-settings.dto';
 import { UpdateGeneralSettingsDto } from '../dtos/update-general-settings.dto';
 import {
   UpdateNotificationSettingsDto,
@@ -29,9 +20,7 @@ import {
 } from '../dtos/update-support-notifications-settings.dto';
 
 export class SystemSettingsDtoMapper {
-  public static toAdminResponseDto(
-    snapshot: SystemSettingsSnapshot,
-  ): AdminSystemSettingsResponseDto {
+  public static toAdminResponseDto(snapshot: SystemSettingsSnapshot): AdminSystemSettingsResponseDto {
     return {
       id: snapshot.id ?? '',
       version: snapshot.version,
@@ -42,15 +31,11 @@ export class SystemSettingsDtoMapper {
       moderation: { ...snapshot.moderation },
       support: {
         ...snapshot.support,
-        supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(
-          snapshot.support.supportSlaDefaults,
-        ),
+        supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(snapshot.support.supportSlaDefaults),
       },
       notifications: {
         ...snapshot.notifications,
-        templates: SystemSettingsDtoMapper._cloneNotificationTemplates(
-          snapshot.notifications.templates,
-        ),
+        templates: SystemSettingsDtoMapper._cloneNotificationTemplates(snapshot.notifications.templates),
       },
       lastUpdatedByAdminId: snapshot.lastUpdatedByAdminId ?? null,
       lastUpdatedSection: snapshot.lastUpdatedSection ?? null,
@@ -58,9 +43,7 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toPublicResponseDto(
-    snapshot: SystemSettingsSnapshot,
-  ): PublicSettingsResponseDto {
+  public static toPublicResponseDto(snapshot: SystemSettingsSnapshot): PublicSettingsResponseDto {
     return {
       platformName: snapshot.general.platformName,
       platformDescription: snapshot.general.platformDescription,
@@ -82,9 +65,7 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toGeneralProps(
-    dto: UpdateGeneralSettingsDto,
-  ): GeneralSettingsProps {
+  public static toGeneralProps(dto: UpdateGeneralSettingsDto): GeneralSettingsProps {
     return {
       platformName: dto.platformName,
       platformDescription: dto.platformDescription,
@@ -115,9 +96,7 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toMonetizationProps(
-    dto: UpdateMonetizationSettingsDto,
-  ): MonetizationSettingsProps {
+  public static toMonetizationProps(dto: UpdateMonetizationSettingsDto): MonetizationSettingsProps {
     return {
       subscriptionsEnabled: dto.subscriptionsEnabled,
       priorityCreditsEnabled: dto.priorityCreditsEnabled,
@@ -127,9 +106,7 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toAiFeaturesProps(
-    dto: UpdateAiFeaturesSettingsDto,
-  ): AiFeaturesSettingsProps {
+  public static toAiFeaturesProps(dto: UpdateAiFeaturesSettingsDto): AiFeaturesSettingsProps {
     return {
       lumenEnabled: dto.lumenEnabled,
       lumenDraftGenerationEnabled: dto.lumenDraftGenerationEnabled,
@@ -145,47 +122,34 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toModerationProps(
-    dto: UpdateModerationSettingsDto,
-  ): ModerationSettingsProps {
+  public static toModerationProps(dto: UpdateModerationSettingsDto): ModerationSettingsProps {
     return {
       sentinelEnabled: dto.sentinelEnabled,
       toxicityThreshold: dto.toxicityThreshold,
     };
   }
 
-  public static toSupportProps(
-    dto: UpdateSupportSettingsDto,
-  ): SupportSettingsProps {
+  public static toSupportProps(dto: UpdateSupportSettingsDto): SupportSettingsProps {
     return {
       supportMaxActiveTicketsPerAdmin: dto.supportMaxActiveTicketsPerAdmin,
-      supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(
-        dto.supportSlaDefaults,
-      ),
-      supportWaitingForUserAutoResolveDays:
-        dto.supportWaitingForUserAutoResolveDays,
+      supportSlaDefaults: SystemSettingsDtoMapper._cloneSlaDefaults(dto.supportSlaDefaults),
+      supportWaitingForUserAutoResolveDays: dto.supportWaitingForUserAutoResolveDays,
       supportResolvedAutoCloseDays: dto.supportResolvedAutoCloseDays,
     };
   }
 
-  public static toNotificationProps(
-    dto: UpdateNotificationSettingsDto,
-  ): NotificationSettingsProps {
+  public static toNotificationProps(dto: UpdateNotificationSettingsDto): NotificationSettingsProps {
     return {
       pushNotificationsEnabled: dto.pushNotificationsEnabled,
       emailNotificationsEnabled: dto.emailNotificationsEnabled,
       recommendationRemindersEnabled: dto.recommendationRemindersEnabled,
       subscriptionExpiryWarningsEnabled: dto.subscriptionExpiryWarningsEnabled,
       inactiveUserPromptDays: dto.inactiveUserPromptDays,
-      templates: SystemSettingsDtoMapper._cloneNotificationTemplates(
-        dto.templates,
-      ),
+      templates: SystemSettingsDtoMapper._cloneNotificationTemplates(dto.templates),
     };
   }
 
-  private static _cloneSlaDefaults(
-    slaDefaults: SupportSlaDefaults,
-  ): SupportSlaDefaults {
+  private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
     return {
       P0: { ...slaDefaults.P0 },
       P1: { ...slaDefaults.P1 },
@@ -194,9 +158,7 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  private static _cloneNotificationTemplates(
-    templates: NotificationTemplatesMap,
-  ): NotificationTemplatesMap {
+  private static _cloneNotificationTemplates(templates: NotificationTemplatesMap): NotificationTemplatesMap {
     return {
       lumenMatchAlert: { ...templates.lumenMatchAlert },
       subscriptionExpiry: { ...templates.subscriptionExpiry },
