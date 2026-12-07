@@ -30,8 +30,10 @@ export const MAGIC_BYTE_PREFIX_SIGNATURES: readonly MagicBytePrefixSignature[] =
     { mimeType: 'application/pdf', bytes: [0x25, 0x50, 0x44, 0x46] },
   ];
 
+export const WEBP_MIME_TYPE = 'image/webp';
 export const WEBP_RIFF_HEADER: readonly number[] = [0x52, 0x49, 0x46, 0x46];
 export const WEBP_FORMAT_HEADER: readonly number[] = [0x57, 0x45, 0x42, 0x50];
+export const WEBP_FORMAT_OFFSET = 8;
 export const WEBP_MIN_BYTES = 12;
 
 export const MIME_TO_EXTENSION: Readonly<Record<string, string>> = {
