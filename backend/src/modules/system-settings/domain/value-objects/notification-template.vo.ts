@@ -12,10 +12,7 @@ export class NotificationTemplateVO {
     const subject = copy.subject.trim();
     const body = copy.body.trim();
 
-    if (
-      subject.length === 0 ||
-      subject.length > SYSTEM_SETTINGS_BOUNDS.TEMPLATE_SUBJECT_MAX_LENGTH
-    ) {
+    if (subject.length === 0 || subject.length > SYSTEM_SETTINGS_BOUNDS.TEMPLATE_SUBJECT_MAX_LENGTH) {
       throw new DomainException(
         ErrorCode.VALIDATION_FAILED,
         SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_TEMPLATE_LENGTH(
@@ -25,10 +22,7 @@ export class NotificationTemplateVO {
       );
     }
 
-    if (
-      body.length === 0 ||
-      body.length > SYSTEM_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH
-    ) {
+    if (body.length === 0 || body.length > SYSTEM_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH) {
       throw new DomainException(
         ErrorCode.VALIDATION_FAILED,
         SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_TEMPLATE_LENGTH(

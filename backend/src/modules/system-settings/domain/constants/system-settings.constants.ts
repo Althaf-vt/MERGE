@@ -44,14 +44,12 @@ export const SYSTEM_SETTINGS_BOUNDS = {
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
   general: {
     platformName: 'MERGE',
-    platformDescription:
-      'Inclusive dating and authentic connection platform built with accessibility first.',
+    platformDescription: 'Inclusive dating and authentic connection platform built with accessibility first.',
     supportEmail: 'support@merge.app',
     logoUrl: '',
     faviconUrl: '',
     maintenanceMode: false,
-    maintenanceMessage:
-      'MERGE is currently undergoing scheduled maintenance. Please check back shortly.',
+    maintenanceMessage: 'MERGE is currently undergoing scheduled maintenance. Please check back shortly.',
     helpCenterUrl: 'https://merge.app/help',
     privacyPolicyUrl: 'https://merge.app/privacy',
     termsOfServiceUrl: 'https://merge.app/terms',

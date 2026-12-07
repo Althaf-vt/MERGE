@@ -35,9 +35,7 @@ export class SystemSettingsAggregate {
       aiFeatures: { ...props.aiFeatures },
       moderation: { ...props.moderation },
       support: SystemSettingsAggregate._cloneSupport(props.support),
-      notifications: SystemSettingsAggregate._cloneNotifications(
-        props.notifications,
-      ),
+      notifications: SystemSettingsAggregate._cloneNotifications(props.notifications),
     };
   }
 
@@ -54,9 +52,7 @@ export class SystemSettingsAggregate {
     });
   }
 
-  public static restore(
-    snapshot: SystemSettingsSnapshot,
-  ): SystemSettingsAggregate {
+  public static restore(snapshot: SystemSettingsSnapshot): SystemSettingsAggregate {
     return new SystemSettingsAggregate(snapshot);
   }
 
@@ -97,9 +93,7 @@ export class SystemSettingsAggregate {
   }
 
   get notifications(): NotificationSettingsProps {
-    return SystemSettingsAggregate._cloneNotifications(
-      this._props.notifications,
-    );
+    return SystemSettingsAggregate._cloneNotifications(this._props.notifications);
   }
 
   updateGeneral(next: GeneralSettingsProps, adminId: string): void {
@@ -108,10 +102,7 @@ export class SystemSettingsAggregate {
       platformName.length < SYSTEM_SETTINGS_BOUNDS.PLATFORM_NAME_MIN_LENGTH ||
       platformName.length > SYSTEM_SETTINGS_BOUNDS.PLATFORM_NAME_MAX_LENGTH
     ) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_PLATFORM_NAME,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_PLATFORM_NAME);
     }
 
     this._props.general = {
@@ -119,24 +110,12 @@ export class SystemSettingsAggregate {
       platformDescription: next.platformDescription.trim(),
       supportEmail: new EmailVO(next.supportEmail).getValue(),
       logoUrl: HttpUrlVO.fromOptional(next.logoUrl, 'logoUrl').getValue(),
-      faviconUrl: HttpUrlVO.fromOptional(
-        next.faviconUrl,
-        'faviconUrl',
-      ).getValue(),
+      faviconUrl: HttpUrlVO.fromOptional(next.faviconUrl, 'faviconUrl').getValue(),
       maintenanceMode: next.maintenanceMode,
       maintenanceMessage: next.maintenanceMessage.trim(),
-      helpCenterUrl: HttpUrlVO.fromOptional(
-        next.helpCenterUrl,
-        'helpCenterUrl',
-      ).getValue(),
-      privacyPolicyUrl: HttpUrlVO.fromOptional(
-        next.privacyPolicyUrl,
-        'privacyPolicyUrl',
-      ).getValue(),
-      termsOfServiceUrl: HttpUrlVO.fromOptional(
-        next.termsOfServiceUrl,
-        'termsOfServiceUrl',
-      ).getValue(),
+      helpCenterUrl: HttpUrlVO.fromOptional(next.helpCenterUrl, 'helpCenterUrl').getValue(),
+      privacyPolicyUrl: HttpUrlVO.fromOptional(next.privacyPolicyUrl, 'privacyPolicyUrl').getValue(),
+      termsOfServiceUrl: HttpUrlVO.fromOptional(next.termsOfServiceUrl, 'termsOfServiceUrl').getValue(),
       contactPhone: next.contactPhone.trim(),
       contactAddress: next.contactAddress.trim(),
     };
@@ -145,10 +124,7 @@ export class SystemSettingsAggregate {
 
   updateAuthentication(next: AuthSettingsProps, adminId: string): void {
     if (!next.enableEmailLogin && !next.enableGoogleLogin) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.AT_LEAST_ONE_LOGIN_METHOD,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.AT_LEAST_ONE_LOGIN_METHOD);
     }
 
     this._assertRange(
@@ -197,13 +173,9 @@ export class SystemSettingsAggregate {
 
     if (
       !Number.isInteger(next.priorityIntroCreditCost) ||
-      next.priorityIntroCreditCost <
-        SYSTEM_SETTINGS_BOUNDS.PRIORITY_CREDIT_COST_MIN
+      next.priorityIntroCreditCost < SYSTEM_SETTINGS_BOUNDS.PRIORITY_CREDIT_COST_MIN
     ) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_CREDIT_COST,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_CREDIT_COST);
     }
 
     this._props.monetization = { ...next };
@@ -308,10 +280,7 @@ export class SystemSettingsAggregate {
     this._props.notifications = {
       ...next,
       templates: {
-        lumenMatchAlert: new NotificationTemplateVO(
-          next.templates.lumenMatchAlert,
-          'lumenMatchAlert',
-        ).toJSON(),
+        lumenMatchAlert: new NotificationTemplateVO(next.templates.lumenMatchAlert, 'lumenMatchAlert').toJSON(),
         subscriptionExpiry: new NotificationTemplateVO(
           next.templates.subscriptionExpiry,
           'subscriptionExpiry',
@@ -320,10 +289,7 @@ export class SystemSettingsAggregate {
           next.templates.inactivityReminder,
           'inactivityReminder',
         ).toJSON(),
-        maintenanceNotice: new NotificationTemplateVO(
-          next.templates.maintenanceNotice,
-          'maintenanceNotice',
-        ).toJSON(),
+        maintenanceNotice: new NotificationTemplateVO(next.templates.maintenanceNotice, 'maintenanceNotice').toJSON(),
       },
     };
     this._touch(SettingsSection.NOTIFICATIONS, adminId);
@@ -348,9 +314,7 @@ export class SystemSettingsAggregate {
     };
   }
 
-  private static _cloneSupport(
-    support: SupportSettingsProps,
-  ): SupportSettingsProps {
+  private static _cloneSupport(support: SupportSettingsProps): SupportSettingsProps {
     return {
       ...support,
       supportSlaDefaults: {
@@ -362,9 +326,7 @@ export class SystemSettingsAggregate {
     };
   }
 
-  private static _cloneNotifications(
-    notifications: NotificationSettingsProps,
-  ): NotificationSettingsProps {
+  private static _cloneNotifications(notifications: NotificationSettingsProps): NotificationSettingsProps {
     return {
       ...notifications,
       templates: {
@@ -376,12 +338,7 @@ export class SystemSettingsAggregate {
     };
   }
 
-  private _assertRange(
-    value: number,
-    min: number,
-    max: number,
-    field: string,
-  ): void {
+  private _assertRange(value: number, min: number, max: number, field: string): void {
     if (!Number.isFinite(value) || value < min || value > max) {
       throw new DomainException(
         ErrorCode.VALIDATION_FAILED,

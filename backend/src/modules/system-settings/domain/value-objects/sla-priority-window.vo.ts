@@ -34,8 +34,7 @@ export class SlaPriorityWindowVO {
 
   equals(other: SlaPriorityWindowVO): boolean {
     return (
-      this._firstResponseMinutes === other._firstResponseMinutes &&
-      this._resolutionMinutes === other._resolutionMinutes
+      this._firstResponseMinutes === other._firstResponseMinutes && this._resolutionMinutes === other._resolutionMinutes
     );
   }
 }

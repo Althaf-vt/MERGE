@@ -22,10 +22,7 @@ export class HttpUrlVO {
       }
       return new HttpUrlVO(trimmed);
     } catch {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_URL_FORMAT(field),
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_URL_FORMAT(field));
     }
   }
 
