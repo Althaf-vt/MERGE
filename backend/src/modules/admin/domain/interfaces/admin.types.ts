@@ -18,7 +18,7 @@ export interface AdminAggregateProps {
   passwordHash?: string | null;
   role: AdminRole;
   fullName: string;
-  profilePhotoUrl?: string;
+  profilePhotoUrl?: string | null;
   status: AdminStatus;
   suspendedUntil?: Date | null;
   statusHistory?: AdminStatusLog[];
@@ -43,7 +43,7 @@ export interface AdminSnapshot {
   passwordHash?: string | null;
   role: AdminRole;
   fullName: string;
-  profilePhotoUrl?: string;
+  profilePhotoUrl?: string | null;
   status: AdminStatus;
   suspendedUntil?: Date | null;
   statusHistory: AdminStatusLog[];

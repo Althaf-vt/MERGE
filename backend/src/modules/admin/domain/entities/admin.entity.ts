@@ -15,6 +15,7 @@ import {
   InternalAdminProps,
 } from '../interfaces/admin.types';
 import { ADMIN_ERROR_MESSAGES } from '../constants/admin-error-messages.constant';
+import { ADMIN_POLICY } from '../constants/admin.constants';
 
 export class AdminAggregate extends AggregateRoot {
   private _props: InternalAdminProps;
@@ -49,7 +50,7 @@ export class AdminAggregate extends AggregateRoot {
   get fullName(): string {
     return this._props.fullName;
   }
-  get profilePhotoUrl(): string | undefined {
+  get profilePhotoUrl(): string | null | undefined {
     return this._props.profilePhotoUrl;
   }
   get status(): AdminStatus {
@@ -111,6 +112,42 @@ export class AdminAggregate extends AggregateRoot {
 
   updatePassword(newPasswordHash: string): void {
     this._props.passwordHash = newPasswordHash;
+    this._markUpdatedAt();
+  }
+
+  updateOwnProfile(fullName: string): void {
+    if (this._props.status !== AdminStatus.ACTIVE) {
+      throw new DomainException(
+        ErrorCode.FORBIDDEN,
+        ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN,
+      );
+    }
+
+    const trimmed = fullName.trim();
+    if (
+      trimmed.length < ADMIN_POLICY.FULL_NAME_MIN_LENGTH ||
+      trimmed.length > ADMIN_POLICY.FULL_NAME_MAX_LENGTH
+    ) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        ADMIN_ERROR_MESSAGES.INVALID_FULL_NAME_LENGTH,
+      );
+    }
+
+    this._props.fullName = trimmed;
+    this._markUpdatedAt();
+  }
+
+  updateProfilePhoto(photoKey: string | null): void {
+    if (this._props.status !== AdminStatus.ACTIVE) {
+      throw new DomainException(
+        ErrorCode.FORBIDDEN,
+        ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN,
+      );
+    }
+
+    const normalized = photoKey ? photoKey.trim() : '';
+    this._props.profilePhotoUrl = normalized.length > 0 ? normalized : null;
     this._markUpdatedAt();
   }
 
