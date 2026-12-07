@@ -6,6 +6,7 @@ import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
 import { DomainExceptionFilter } from './shared/presentation/filters/domain-exception.filter';
 import { EnvConfig } from './shared/infrastructure/config/env.config';
+import { API_ENDPOINTS } from './shared/presentation/constants/api-endpoints.constant';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -77,7 +78,7 @@ async function bootstrap() {
   app.useGlobalFilters(new DomainExceptionFilter());
 
   // API prefix
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix(API_ENDPOINTS.GLOBAL_PREFIX);
 
   const port = EnvConfig.app.port;
   await app.listen(port,() => console.log('server running on port: ', port));
