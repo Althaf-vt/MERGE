@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import type {
     AdminPlanOfferDto,
     PlanOfferInputPayload,
@@ -10,7 +10,12 @@ import { AdminModal } from '../../../../../shared/admin/components/admin-modal.c
 import { getErrorMessage } from '../../../../../shared/utils/error.util';
 import styles from './promotional-offers-modal.module.css';
 
-export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
+export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = (props) => {
+    if (!props.isOpen || !props.item) return null;
+    return <PromotionalOffersModalContent key={props.item.id} {...props} />;
+};
+
+const PromotionalOffersModalContent: React.FC<PromotionalOffersModalProps> = ({
     isOpen,
     item,
     itemTypeLabel,
@@ -26,30 +31,18 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
     const [confirmDeleteIndex, setConfirmDeleteIndex] = useState<number | null>(null);
     const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
     const [liveOffers, setLiveOffers] = useState<AdminPlanOfferDto[]>(item?.offers || []);
+    const [prevItemOffers, setPrevItemOffers] = useState<AdminPlanOfferDto[] | undefined>(item?.offers);
+
+    if (item?.offers !== prevItemOffers) {
+        setPrevItemOffers(item?.offers);
+        setLiveOffers(item?.offers || []);
+    }
 
     const validFromInputRef = useRef<HTMLInputElement>(null);
     const validUntilInputRef = useRef<HTMLInputElement>(null);
 
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-
-    useEffect(() => {
-        setLiveOffers(item?.offers || []);
-    }, [item?.offers]);
-
-    useEffect(() => {
-        setConfirmDeleteIndex(null);
-        setEditingOfferId(null);
-        if (!isOpen) {
-            setError(null);
-            setCampaignName('');
-            setDiscountPercentage('');
-            setValidFrom('');
-            setValidUntil('');
-        } else {
-            setError(null);
-        }
-    }, [isOpen, item?.id]);
 
     const clearError = () => {
         if (error) setError(null);
@@ -100,8 +93,10 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                 name: offer.name || offer.code || 'Promotional Offer',
                 code: offer.code,
                 discountPercentage: offer.discountPercentage,
-                validFrom: typeof offer.validFrom === 'string' ? offer.validFrom : new Date(offer.validFrom).toISOString(),
-                validUntil: typeof offer.validUntil === 'string' ? offer.validUntil : new Date(offer.validUntil).toISOString(),
+                validFrom:
+                    typeof offer.validFrom === 'string' ? offer.validFrom : new Date(offer.validFrom).toISOString(),
+                validUntil:
+                    typeof offer.validUntil === 'string' ? offer.validUntil : new Date(offer.validUntil).toISOString(),
                 isActive: idx === index ? !offer.isActive : offer.isActive,
             }));
 
@@ -122,8 +117,12 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                     name: offer.name || offer.code || 'Promotional Offer',
                     code: offer.code,
                     discountPercentage: offer.discountPercentage,
-                    validFrom: typeof offer.validFrom === 'string' ? offer.validFrom : new Date(offer.validFrom).toISOString(),
-                    validUntil: typeof offer.validUntil === 'string' ? offer.validUntil : new Date(offer.validUntil).toISOString(),
+                    validFrom:
+                        typeof offer.validFrom === 'string' ? offer.validFrom : new Date(offer.validFrom).toISOString(),
+                    validUntil:
+                        typeof offer.validUntil === 'string'
+                            ? offer.validUntil
+                            : new Date(offer.validUntil).toISOString(),
                     isActive: offer.isActive,
                 }));
 
@@ -145,10 +144,7 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
             return;
         }
 
-        if (
-            trimmedName.length < OFFER_FORM_LIMITS.NAME_MIN ||
-            trimmedName.length > OFFER_FORM_LIMITS.NAME_MAX
-        ) {
+        if (trimmedName.length < OFFER_FORM_LIMITS.NAME_MIN || trimmedName.length > OFFER_FORM_LIMITS.NAME_MAX) {
             setError(
                 `Campaign name must be between ${OFFER_FORM_LIMITS.NAME_MIN} and ${OFFER_FORM_LIMITS.NAME_MAX} characters.`,
             );
@@ -234,7 +230,8 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                         code: o.code,
                         discountPercentage: o.discountPercentage,
                         validFrom: typeof o.validFrom === 'string' ? o.validFrom : new Date(o.validFrom).toISOString(),
-                        validUntil: typeof o.validUntil === 'string' ? o.validUntil : new Date(o.validUntil).toISOString(),
+                        validUntil:
+                            typeof o.validUntil === 'string' ? o.validUntil : new Date(o.validUntil).toISOString(),
                         isActive: o.isActive,
                     };
                 });
@@ -304,9 +301,7 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                     </div>
                 )}
 
-                <div className={styles.sectionTitle}>
-                    Configured Promotional Offers ({currentOffers.length})
-                </div>
+                <div className={styles.sectionTitle}>Configured Promotional Offers ({currentOffers.length})</div>
 
                 <div className={styles.offersList}>
                     {currentOffers.length === 0 ? (
@@ -320,10 +315,10 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                 status === 'ACTIVE'
                                     ? styles.statusActive
                                     : status === 'SCHEDULED'
-                                    ? styles.statusScheduled
-                                    : status === 'EXPIRED'
-                                    ? styles.statusExpired
-                                    : styles.statusDisabled;
+                                      ? styles.statusScheduled
+                                      : status === 'EXPIRED'
+                                        ? styles.statusExpired
+                                        : styles.statusDisabled;
 
                             return (
                                 <div key={offer.id || `${offer.name}_${idx}`} className={styles.offerCard}>
@@ -376,7 +371,9 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                                 <button
                                                     type="button"
                                                     className={`${styles.toggleBtn} ${
-                                                        offer.isActive ? styles.toggleBtnActive : styles.toggleBtnInactive
+                                                        offer.isActive
+                                                            ? styles.toggleBtnActive
+                                                            : styles.toggleBtnInactive
                                                     }`}
                                                     onClick={() => {
                                                         setConfirmDeleteIndex(null);
@@ -397,7 +394,16 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                                     title="Edit offer"
                                                     aria-label={`Edit offer ${offer.name || offer.code}`}
                                                 >
-                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="12"
+                                                        height="12"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                                     </svg>
@@ -426,9 +432,7 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                         <div className={styles.sectionTitle}>
                             {editingOfferId ? 'Edit Promotional Offer' : 'Attach New Promotional Offer'}
                         </div>
-                        {editingOfferId && (
-                            <span className={styles.editingBadge}>Editing Mode</span>
-                        )}
+                        {editingOfferId && <span className={styles.editingBadge}>Editing Mode</span>}
                     </div>
 
                     <div className={styles.addFormRow}>
@@ -458,9 +462,7 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                 value={discountPercentage}
                                 onChange={(e) => {
                                     clearError();
-                                    setDiscountPercentage(
-                                        e.target.value === '' ? '' : Number(e.target.value),
-                                    );
+                                    setDiscountPercentage(e.target.value === '' ? '' : Number(e.target.value));
                                 }}
                                 placeholder="20"
                                 disabled={isUpdating}
@@ -494,7 +496,16 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                     aria-hidden="true"
                                     onClick={() => validFromInputRef.current?.showPicker?.()}
                                 >
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -529,7 +540,16 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                     aria-hidden="true"
                                     onClick={() => validUntilInputRef.current?.showPicker?.()}
                                 >
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -551,26 +571,18 @@ export const PromotionalOffersModal: React.FC<PromotionalOffersModalProps> = ({
                                 Cancel Edit
                             </button>
                         )}
-                        <button
-                            type="submit"
-                            className={styles.addBtn}
-                            disabled={isUpdating}
-                        >
+                        <button type="submit" className={styles.addBtn} disabled={isUpdating}>
                             {isUpdating
                                 ? 'Saving...'
                                 : editingOfferId
-                                ? 'Save Changes'
-                                : `Add Offer to ${itemTypeLabel}`}
+                                  ? 'Save Changes'
+                                  : `Add Offer to ${itemTypeLabel}`}
                         </button>
                     </div>
                 </form>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.closeBtn}
-                        onClick={onClose}
-                    >
+                    <button type="button" className={styles.closeBtn} onClick={onClose}>
                         Close
                     </button>
                 </div>
