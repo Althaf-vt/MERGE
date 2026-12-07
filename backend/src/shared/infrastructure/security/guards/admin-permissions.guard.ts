@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { PERMISSION_KEY } from '../decorators/require-permissions.decorator';
@@ -12,6 +7,9 @@ import {
   AdminPermission,
   AdminRole,
 } from '../../../domain/enums/admin-rbac.enums';
+import { SHARED_ERROR_MESSAGES } from '../../../domain/constants/shared-error-messages.constant';
+import { ErrorCode } from '../../../domain/enums/error-code.enum';
+import { DomainException } from '../../../domain/exceptions/domain.exception';
 import { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 @Injectable()
@@ -48,7 +46,10 @@ export class AdminPermissionsGuard implements CanActivate {
     const user = request.user;
 
     if (!user) {
-      throw new ForbiddenException('No authentication payload found.');
+      throw new DomainException(
+        ErrorCode.UNAUTHORIZED,
+        SHARED_ERROR_MESSAGES.AUTH_PAYLOAD_MISSING,
+      );
     }
 
     // 4. Role check: if specific roles are required, verify user role matches
@@ -56,7 +57,10 @@ export class AdminPermissionsGuard implements CanActivate {
       hasRoleRequirements &&
       !requiredRoles.includes(user.role as AdminRole)
     ) {
-      throw new ForbiddenException('Insufficient role to perform this action.');
+      throw new DomainException(
+        ErrorCode.FORBIDDEN,
+        SHARED_ERROR_MESSAGES.INSUFFICIENT_ROLE,
+      );
     }
 
     // 5. Permission check: if permissions are required
@@ -74,8 +78,9 @@ export class AdminPermissionsGuard implements CanActivate {
       );
 
       if (!hasAllRequired) {
-        throw new ForbiddenException(
-          'Insufficient permission to perform this action.',
+        throw new DomainException(
+          ErrorCode.FORBIDDEN,
+          SHARED_ERROR_MESSAGES.INSUFFICIENT_PERMISSION,
         );
       }
     }
