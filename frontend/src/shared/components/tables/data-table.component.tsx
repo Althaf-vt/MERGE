@@ -20,7 +20,8 @@ export function DataTable<T>({
     tableClassName = '',
     onRowClick,
 }: DataTableProps<T>): React.ReactElement {
-    const isPaginationEnabled = page !== undefined && limit !== undefined && total !== undefined && onPageChange !== undefined;
+    const isPaginationEnabled =
+        page !== undefined && limit !== undefined && total !== undefined && onPageChange !== undefined;
     const totalPages = isPaginationEnabled ? Math.ceil(total / limit) || 1 : 1;
     const startIndex = isPaginationEnabled ? (total === 0 ? 0 : (page - 1) * limit + 1) : 1;
     const endIndex = isPaginationEnabled ? Math.min(page * limit, total) : data.length;
@@ -58,7 +59,16 @@ export function DataTable<T>({
                                         <div className={styles.emptyState}>
                                             <div className={styles.emptyIcon}>
                                                 {emptyIcon || (
-                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <rect x="2" y="4" width="20" height="16" rx="2" />
                                                         <line x1="2" y1="10" x2="22" y2="10" />
                                                     </svg>
@@ -106,7 +116,16 @@ export function DataTable<T>({
                             onClick={() => onPageChange(page - 1)}
                             aria-label="Previous page"
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <polyline points="15 18 9 12 15 6" />
                             </svg>
                             <span>Previous</span>
@@ -122,7 +141,16 @@ export function DataTable<T>({
                             aria-label="Next page"
                         >
                             <span>Next</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <polyline points="9 18 15 12 9 6" />
                             </svg>
                         </button>

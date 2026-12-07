@@ -177,5 +177,5 @@ export const API_ENDPOINTS = {
             CREDIT_PACK_BY_ID: (id: string) => `/admin/billing/credit-packs/${id}`,
             TRANSACTIONS: '/admin/billing/transactions',
         },
-    }
+    },
 } as const;

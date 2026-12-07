@@ -46,7 +46,7 @@ export const TopNav = () => {
                         </Link>
                     </>
                 )}
-                <Link to='/profile/edit' className={styles.logoLink}>
+                <Link to="/profile/edit" className={styles.logoLink}>
                     <span className={styles.navLink}>Account</span>
                 </Link>
                 <span className={styles.navLink}>Safety</span>
@@ -65,11 +65,7 @@ export const TopNav = () => {
                 {isInitializing ? (
                     <div style={{ minWidth: '80px', height: '36px' }} />
                 ) : isAuthenticated ? (
-                    <button 
-                        onClick={handleLogout} 
-                        className={styles.logoutBtn}
-                        disabled={isLoading}
-                    >
+                    <button onClick={handleLogout} className={styles.logoutBtn} disabled={isLoading}>
                         {isLoading ? 'Logging out...' : 'Logout'}
                     </button>
                 ) : (
