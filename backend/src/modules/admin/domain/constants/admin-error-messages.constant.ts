@@ -33,6 +33,14 @@ export const ADMIN_ERROR_MESSAGES = {
     'Only active admins can update support availability.',
   SUPPORT_PERMISSION_REQUIRED:
     'Support view and manage permissions are required to enable support availability.',
+  INVALID_FULL_NAME_LENGTH: 'Full name must be between 2 and 80 characters.',
+  ADMIN_PASSWORD_NOT_SET: 'Admin account does not have a password configured.',
+  CURRENT_PASSWORD_INCORRECT: 'Current password is incorrect.',
+  NEW_PASSWORD_SAME_AS_CURRENT:
+    'New password must be different from the current password.',
+  SESSION_NOT_FOUND: 'Target admin session was not found.',
+  CANNOT_REVOKE_CURRENT_SESSION:
+    'Use logout to terminate your current session.',
 
   // Invitations
   INVALID_INVITATION_TOKEN: 'Invalid or expired invitation token.',
