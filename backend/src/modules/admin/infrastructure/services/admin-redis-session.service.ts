@@ -8,27 +8,26 @@ import {
 import Redis from 'ioredis';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
+import { ADMIN_REDIS_KEYS } from '../constants/admin-redis.constant';
 
 @Injectable()
 export class AdminRedisSessionService implements IAdminSessionService {
   private readonly _redis: Redis;
-  private readonly _prefix = 'admin:session';
-  private readonly _rbacPrefix = 'admin:rbac';
 
   constructor() {
     this._redis = new Redis(EnvConfig.redis.uri);
   }
 
   private _getAdminSetKey(adminId: string): string {
-    return `${this._prefix}:set:${adminId}`;
+    return `${ADMIN_REDIS_KEYS.SESSION_SET_PREFIX}:${adminId}`;
   }
 
   private _getSessionKey(sessionId: string): string {
-    return `${this._prefix}:data:${sessionId}`;
+    return `${ADMIN_REDIS_KEYS.SESSION_DATA_PREFIX}:${sessionId}`;
   }
 
   private _getRbacKey(adminId: string): string {
-    return `${this._rbacPrefix}:${adminId}`;
+    return `${ADMIN_REDIS_KEYS.RBAC_PREFIX}:${adminId}`;
   }
 
   async createSession(
