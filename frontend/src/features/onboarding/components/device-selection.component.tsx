@@ -51,7 +51,10 @@ export const DeviceSelection = () => {
                 setMode('QR_WAITING');
             }
         } catch (err: unknown) {
-            console.error('Failed to generate handoff session', getErrorMessage(err, 'Failed to generate handoff session'));
+            console.error(
+                'Failed to generate handoff session',
+                getErrorMessage(err, 'Failed to generate handoff session'),
+            );
         }
     };
 

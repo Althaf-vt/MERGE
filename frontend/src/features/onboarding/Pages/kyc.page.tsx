@@ -1,18 +1,18 @@
-import { useNavigate } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks"
-import { KycDocumentUpload } from "../components/kyc-document-upload.component";
-import { KycLayout } from "../../../shared/components/layouts/kyc.layout.component";
-import { KycSuccess } from "../components/kyc-success.component";
-import { DeviceSelection } from "../components/device-selection.component";
-import { useEffect } from "react";
-import { setKycStep } from "../slices/kyc.slice";
-import { LiveSelfieCapture } from "../components/live-selfie-capture.component";
-import { LivenessChallenge } from "../components/liveness-challenge.component";
-import { ReviewVerification } from "../components/review-verification.component";
-import { KycVerified } from "../components/kyc-verified.component";
-import { KycUnderReview } from "../components/kyc-under-review.component";
-import { KycFailed } from "../components/kyc-failed.component";
-import { KycResubmissionPending } from "../components/kyc-resubmission-pending.component";
+import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { KycDocumentUpload } from '../components/kyc-document-upload.component';
+import { KycLayout } from '../../../shared/components/layouts/kyc.layout.component';
+import { KycSuccess } from '../components/kyc-success.component';
+import { DeviceSelection } from '../components/device-selection.component';
+import { useEffect } from 'react';
+import { setKycStep } from '../slices/kyc.slice';
+import { LiveSelfieCapture } from '../components/live-selfie-capture.component';
+import { LivenessChallenge } from '../components/liveness-challenge.component';
+import { ReviewVerification } from '../components/review-verification.component';
+import { KycVerified } from '../components/kyc-verified.component';
+import { KycUnderReview } from '../components/kyc-under-review.component';
+import { KycFailed } from '../components/kyc-failed.component';
+import { KycResubmissionPending } from '../components/kyc-resubmission-pending.component';
 
 const OnboardingComplete = () => <div>KYC Complete. Redirecting to Profile Setup...</div>;
 
@@ -26,18 +26,18 @@ export const KycPage = () => {
 
     // 2. Fast-forward logic: if the user reloads the page, Redux resets to "DOCUMENT_UPLOAD".
     // We check the DB state (user.kycVerification) to restore their progress instantly.
-    useEffect(()=> {
-        if(!user) return;
+    useEffect(() => {
+        if (!user) return;
 
         const kyc = user.kycVerification;
 
         // 1. Fully completed
-        if(user.kycCompleted){
-            navigate('/onboarding/profile', {replace: true});
+        if (user.kycCompleted) {
+            navigate('/onboarding/profile', { replace: true });
             return;
         }
 
-        if(!kyc) return;
+        if (!kyc) return;
 
         // 2. Terminal and resubmission review states
         if (kyc.verificationStatus === 'RESUBMISSION_REQUESTED') {
@@ -45,10 +45,10 @@ export const KycPage = () => {
             return;
         }
 
-        if(kyc.verificationSubmitted){
-            if(kyc.verificationStatus === 'UNDER_REVIEW') dispatch(setKycStep('UNDER_REVIEW'));
-            else if(kyc.verificationStatus === 'APPROVED') dispatch(setKycStep('VERIFIED'));
-            else if(kyc.verificationStatus === 'REJECTED') dispatch(setKycStep('FAILED'));
+        if (kyc.verificationSubmitted) {
+            if (kyc.verificationStatus === 'UNDER_REVIEW') dispatch(setKycStep('UNDER_REVIEW'));
+            else if (kyc.verificationStatus === 'APPROVED') dispatch(setKycStep('VERIFIED'));
+            else if (kyc.verificationStatus === 'REJECTED') dispatch(setKycStep('FAILED'));
             return;
         }
 
@@ -69,43 +69,39 @@ export const KycPage = () => {
 
     // 3. Render the correct component based on the synchronized Redux state
     const renderCurrentStep = () => {
-        switch(currentStep){
+        switch (currentStep) {
             case 'DOCUMENT_UPLOAD':
-                return <KycDocumentUpload/>;
+                return <KycDocumentUpload />;
             case 'DOCUMENT_SUCCESS':
-                return <KycSuccess/>;
+                return <KycSuccess />;
             case 'DEVICE_SELECTION':
-                return <DeviceSelection/>;
-            
+                return <DeviceSelection />;
+
             // Sequential Biometric Flow (Desktop)
             case 'LIVE_SELFIE':
-                return <LiveSelfieCapture onSuccess={() => dispatch(setKycStep('LIVENESS_CHALLENGE'))}/>;
+                return <LiveSelfieCapture onSuccess={() => dispatch(setKycStep('LIVENESS_CHALLENGE'))} />;
             case 'LIVENESS_CHALLENGE':
-                return <LivenessChallenge onSuccess={() => dispatch(setKycStep('REVIEW_VERIFICATION'))}/>;
+                return <LivenessChallenge onSuccess={() => dispatch(setKycStep('REVIEW_VERIFICATION'))} />;
 
-            case 'REVIEW_VERIFICATION': 
-                return <ReviewVerification/> 
-            
+            case 'REVIEW_VERIFICATION':
+                return <ReviewVerification />;
+
             case 'VERIFIED':
-                return <KycVerified/>;
+                return <KycVerified />;
             case 'UNDER_REVIEW':
-                return <KycUnderReview/>;
+                return <KycUnderReview />;
             case 'FAILED':
-                return <KycFailed/>;
+                return <KycFailed />;
             case 'RESUBMISSION_PENDING':
-                return <KycResubmissionPending/>;
-            
+                return <KycResubmissionPending />;
+
             case 'SUCCESS':
-                return <OnboardingComplete/>;
+                return <OnboardingComplete />;
             default:
-                return <KycDocumentUpload/>;
+                return <KycDocumentUpload />;
         }
-    }
+    };
 
     // 4. Wrap everything in the layout
-    return (
-        <KycLayout>
-            {renderCurrentStep()}
-        </KycLayout>
-    )
-}
+    return <KycLayout>{renderCurrentStep()}</KycLayout>;
+};

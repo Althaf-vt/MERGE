@@ -3,14 +3,10 @@ export const DEFAULT_IDENTITY_TAGS: string[] = [
     'Cisgender Woman',
     'Non-Binary',
     'Trans Woman',
-    'Genderfluid'
+    'Genderfluid',
 ];
 
-export const SUGGESTED_IDENTITY_TAGS: string[] = [
-    'Demiguy',
-    'Demigirl',
-    'Agender'
-];
+export const SUGGESTED_IDENTITY_TAGS: string[] = ['Demiguy', 'Demigirl', 'Agender'];
 
 export const RELATIONSHIP_GOAL_BUTTONS = [
     { label: 'Long-term Relationship', value: 'LONG_TERM_RELATIONSHIP' },

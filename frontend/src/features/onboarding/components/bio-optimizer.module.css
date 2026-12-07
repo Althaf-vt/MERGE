@@ -19,7 +19,7 @@
 }
 
 .subtitle {
-    color: #6B7280;
+    color: #6b7280;
     font-size: 1.05rem;
     line-height: 1.5;
     max-width: 600px;
@@ -35,22 +35,29 @@
 
 /* Glassmorphism Card Wrapper */
 .glassCard {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 24px;
-  padding: 32px;
-  box-shadow: 0 10px 40px -10px rgba(109, 40, 217, 0.08),
-              inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-  box-sizing: border-box;
-  animation: formFadeIn 0.4s ease-out forwards;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow:
+        0 10px 40px -10px rgba(109, 40, 217, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    box-sizing: border-box;
+    animation: formFadeIn 0.4s ease-out forwards;
 }
 
 @keyframes formFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .sectionHeader {
@@ -70,7 +77,7 @@
 .counter {
     font-size: 0.8rem;
     font-weight: 700;
-    color: #6D28D9;
+    color: #6d28d9;
 }
 
 .pillGrid {
@@ -82,38 +89,38 @@
 
 .pill {
     background: #ffffff;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #e5e7eb;
     padding: 9px 20px;
     border-radius: 9999px;
     font-size: 0.9rem;
     font-weight: 500;
-    color: #4B5563;
+    color: #4b5563;
     cursor: pointer;
     transition: all 0.15s ease;
 }
 
 .pill:hover {
-    border-color: #D8B4FE;
-    color: #6D28D9;
+    border-color: #d8b4fe;
+    color: #6d28d9;
 }
 
 .pillActive {
-    background: #6D28D9;
-    border-color: #6D28D9;
+    background: #6d28d9;
+    border-color: #6d28d9;
     color: #ffffff;
     font-weight: 600;
     box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
 }
 
 .pillActive:hover {
-    background: #5B21B6;
+    background: #5b21b6;
     color: #ffffff;
 }
 
 .remainingText {
     text-align: center;
     font-size: 0.825rem;
-    color: #6B7280;
+    color: #6b7280;
     margin-top: 12px;
     margin-bottom: 0;
 }
@@ -127,7 +134,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9CA3AF;
+    color: #9ca3af;
     font-size: 0.95rem;
     text-align: center;
     padding: 24px;
@@ -136,7 +143,7 @@
 
 .bioOptionCard {
     background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #E5E7EB;
+    border: 1px solid #e5e7eb;
     border-radius: 20px;
     padding: 24px;
     margin-bottom: 16px;
@@ -145,16 +152,16 @@
     position: relative;
     font-size: 0.975rem;
     line-height: 1.6;
-    color: #4B5563;
+    color: #4b5563;
 }
 
 .bioOptionCard:hover {
-    border-color: #D8B4FE;
+    border-color: #d8b4fe;
     box-shadow: 0 4px 12px rgba(109, 40, 217, 0.05);
 }
 
 .bioOptionSelected {
-    border: 2px solid #6D28D9;
+    border: 2px solid #6d28d9;
     background: #ffffff;
     color: #111827;
     box-shadow: 0 4px 16px -2px rgba(109, 40, 217, 0.12);
@@ -164,7 +171,7 @@
     position: absolute;
     top: 18px;
     right: 18px;
-    background: #6D28D9;
+    background: #6d28d9;
     color: #ffffff;
     border-radius: 50%;
     width: 20px;
@@ -190,7 +197,7 @@
 .editLink {
     text-align: center;
     display: block;
-    color: #6D28D9;
+    color: #6d28d9;
     font-size: 0.925rem;
     font-weight: 600;
     cursor: pointer;
@@ -202,18 +209,18 @@
 }
 
 .editLink:hover {
-    color: #5B21B6;
+    color: #5b21b6;
     text-decoration: underline;
 }
 
 .errorBanner {
-    background-color: #FEF2F2;
-    color: #DC2626;
+    background-color: #fef2f2;
+    color: #dc2626;
     padding: 12px 16px;
     border-radius: 12px;
     margin-bottom: 24px;
     font-weight: 500;
-    border: 1px solid #FCA5A5;
+    border: 1px solid #fca5a5;
 }
 
 .footer {
@@ -238,126 +245,130 @@
 }
 
 .backBtn:hover {
-    color: #4B5563;
+    color: #4b5563;
 }
 
 /* Skew-Fill Primary Action Button */
 .primaryBtn {
-  outline: none;
-  cursor: pointer;
-  border: none;
-  padding: 1rem 2.5rem;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  position: relative;
-  display: inline-block;
-  border-radius: 9999px;
-  overflow: hidden;
-  background: #6D28D9;
-  color: #ffffff;
-  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.12);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    cursor: pointer;
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    position: relative;
+    display: inline-block;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: #6d28d9;
+    color: #ffffff;
+    box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.12);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .primaryBtn span {
-  position: relative;
-  z-index: 10;
-  display: inline-block;
-  color: #ffffff;
-  transition: color 0.4s ease;
+    position: relative;
+    z-index: 10;
+    display: inline-block;
+    color: #ffffff;
+    transition: color 0.4s ease;
 }
 
 .primaryBtn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -10%;
-  width: 120%;
-  height: 100%;
-  z-index: 1;
-  background: #111827;
-  transform: skew(30deg);
-  transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    z-index: 1;
+    background: #111827;
+    transform: skew(30deg);
+    transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
 }
 
 .primaryBtn:hover:not(:disabled)::before {
-  transform: translate3d(100%, 0, 0);
+    transform: translate3d(100%, 0, 0);
 }
 
 .primaryBtn:hover:not(:disabled) span {
-  color: #ffffff;
+    color: #ffffff;
 }
 
 .primaryBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px 0 rgba(109, 40, 217, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px 0 rgba(109, 40, 217, 0.35);
 }
 
 .primaryBtn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 /* Secondary Button (For Generate Bio) */
 .secondaryBtn {
-  outline: none;
-  cursor: pointer;
-  border: 1px solid #E5E7EB;
-  width: 100%;
-  padding: 1rem 2rem;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  border-radius: 9999px;
-  overflow: hidden;
-  background: #ffffff;
-  color: #111827;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+    width: 100%;
+    padding: 1rem 2rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: #ffffff;
+    color: #111827;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .secondaryBtn span {
-  position: relative;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #111827;
-  transition: color 0.4s ease;
+    position: relative;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #111827;
+    transition: color 0.4s ease;
 }
 
 .secondaryBtn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -10%;
-  width: 120%;
-  height: 100%;
-  z-index: 1;
-  background: #F3F4F6;
-  transform: skew(30deg);
-  transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    z-index: 1;
+    background: #f3f4f6;
+    transform: skew(30deg);
+    transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
 }
 
 .secondaryBtn:hover:not(:disabled)::before {
-  transform: translate3d(100%, 0, 0);
+    transform: translate3d(100%, 0, 0);
 }
 
 .secondaryBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05);
 }
 
 .secondaryBtn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 @media (max-width: 840px) {

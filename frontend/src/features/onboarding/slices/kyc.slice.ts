@@ -1,16 +1,11 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type {
-    ExtractedKycData,
-    KycState,
-    KycStep,
-    LivenessPromptResult,
-} from "../types";
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { ExtractedKycData, KycState, KycStep, LivenessPromptResult } from '../types';
 
 const initialState: KycState = {
-    currentStep: "DOCUMENT_UPLOAD",
+    currentStep: 'DOCUMENT_UPLOAD',
     extractedData: null,
-    livenessResults: []
-}
+    livenessResults: [],
+};
 
 const kycSlice = createSlice({
     name: 'kyc',
@@ -29,9 +24,9 @@ const kycSlice = createSlice({
             state.currentStep = 'DOCUMENT_UPLOAD';
             state.extractedData = null;
             state.livenessResults = [];
-        }
-    }
-})
+        },
+    },
+});
 
-export const {setKycStep, setExtractedData,addLivenessResult, resetKyc} = kycSlice.actions;
+export const { setKycStep, setExtractedData, addLivenessResult, resetKyc } = kycSlice.actions;
 export default kycSlice.reducer;

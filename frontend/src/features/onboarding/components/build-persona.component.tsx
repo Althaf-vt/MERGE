@@ -8,10 +8,7 @@ import {
     GENDER_IDENTITY_OPTIONS,
     LANGUAGE_SUGGESTIONS,
 } from '../constants/profile-options.constant';
-import {
-    GLOBAL_LOCATION_DATA,
-    SupportedCountry,
-} from '../constants/location-data.constant';
+import { GLOBAL_LOCATION_DATA, SupportedCountry } from '../constants/location-data.constant';
 import styles from './build-persona.module.css';
 import type { BuildPersonaProps } from '../types';
 
@@ -79,12 +76,11 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
 
     // Filter dynamic suggestions based on user input
     const filteredLanguages = LANGUAGE_SUGGESTIONS.filter(
-        (lang) =>
-            lang.toLowerCase().includes(languageInput.toLowerCase().trim()) && !selectedLanguages.includes(lang)
+        (lang) => lang.toLowerCase().includes(languageInput.toLowerCase().trim()) && !selectedLanguages.includes(lang),
     );
 
     const filteredPronouns = PRONOUN_SUGGESTIONS.filter((p) =>
-        p.toLowerCase().includes(pronounInput.toLowerCase().trim())
+        p.toLowerCase().includes(pronounInput.toLowerCase().trim()),
     );
 
     // Language Tag Handlers
@@ -210,7 +206,7 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                             onboardingStep: Math.max(user.onboardingStep ?? 0, 3),
                             profile: res.data.profile,
                         },
-                    })
+                    }),
                 );
             }
 
@@ -498,9 +494,7 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                                         onFocus={() => setShowLangSuggestions(true)}
                                         onKeyDown={handleLanguageKeyDown}
                                         placeholder={
-                                            selectedLanguages.length === 0
-                                                ? 'Type language & press comma or enter'
-                                                : ''
+                                            selectedLanguages.length === 0 ? 'Type language & press comma or enter' : ''
                                         }
                                         autoComplete="off"
                                     />
