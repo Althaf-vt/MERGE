@@ -15,7 +15,7 @@ import type {
     UpdateSecurityPasswordRequest,
     UserSessionData,
     BlockedUser,
-    GetProfileData
+    GetProfileData,
 } from '../types/profile.types';
 
 export const profileApi = rootApi.injectEndpoints({
