@@ -14,6 +14,7 @@ import styles from './admin-details.module.css';
 export const AdminDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [nowMs, setNowMs] = useState(() => Date.now());
 
     const { data, isLoading, isError, refetch } = useGetAdminDetailsQuery(id!);
 
@@ -40,7 +41,7 @@ export const AdminDetailsPage = () => {
             isOpen: true,
             adminId: admin.id,
             adminName: admin.fullName,
-            actionType
+            actionType,
         });
     };
 
@@ -50,7 +51,7 @@ export const AdminDetailsPage = () => {
             isOpen: true,
             adminId: admin.id,
             adminName: admin.fullName,
-            actionType
+            actionType,
         });
     };
 
@@ -69,51 +70,77 @@ export const AdminDetailsPage = () => {
                         <span className={`${styles.badge} ${styles[`role_${admin.role}`]}`}>
                             {admin.role.replace('_', ' ')}
                         </span>
-                        <span className={`${styles.badge} ${styles[`status_${admin.status}`]}`}>
-                            {admin.status}
-                        </span>
+                        <span className={`${styles.badge} ${styles[`status_${admin.status}`]}`}>{admin.status}</span>
                     </div>
                 </div>
                 <div className={styles.controls}>
-                    <button className={styles.actionBtn} onClick={() => refetch()}>REFRESH</button>
+                    <button
+                        className={styles.actionBtn}
+                        onClick={() => {
+                            setNowMs(Date.now());
+                            refetch();
+                        }}
+                    >
+                        REFRESH
+                    </button>
 
                     {admin.status === 'INVITED' ? (
                         <>
-                            {admin.inviteExpiresAt && new Date(admin.inviteExpiresAt).getTime() < Date.now() ? (
-                                <button className={`${styles.actionBtn} ${styles.reactivateBtn}`} onClick={() => handleInviteAction('REINVITE')}>
+                            {admin.inviteExpiresAt && new Date(admin.inviteExpiresAt).getTime() < nowMs ? (
+                                <button
+                                    className={`${styles.actionBtn} ${styles.reactivateBtn}`}
+                                    onClick={() => handleInviteAction('REINVITE')}
+                                >
                                     RE-INVITE
                                 </button>
                             ) : (
                                 <span className={styles.pendingText}>PENDING</span>
                             )}
-                            <button className={`${styles.actionBtn} ${styles.suspendBtn}`} onClick={() => handleInviteAction('CANCEL')}>
+                            <button
+                                className={`${styles.actionBtn} ${styles.suspendBtn}`}
+                                onClick={() => handleInviteAction('CANCEL')}
+                            >
                                 CANCEL INVITE
                             </button>
                         </>
                     ) : (
                         <>
-                            <button className={styles.actionBtn} onClick={() => setUpdateModalOpen(true)}>EDIT ROLE/PERMS</button>
-                            
+                            <button className={styles.actionBtn} onClick={() => setUpdateModalOpen(true)}>
+                                EDIT ROLE/PERMS
+                            </button>
+
                             {admin.role !== ADMIN_ROLES.SUPER_ADMIN && (
                                 <>
                                     {admin.status === 'ACTIVE' && (
-                                        <button className={styles.actionBtn} onClick={() => setForceLogoutModalOpen(true)}>
+                                        <button
+                                            className={styles.actionBtn}
+                                            onClick={() => setForceLogoutModalOpen(true)}
+                                        >
                                             FORCE LOGOUT
                                         </button>
                                     )}
 
                                     {admin.status === 'SUSPENDED' || admin.status === 'DEACTIVATED' ? (
-                                        <button className={`${styles.actionBtn} ${styles.reactivateBtn}`} onClick={() => handleStatusAction('REACTIVATE')}>
+                                        <button
+                                            className={`${styles.actionBtn} ${styles.reactivateBtn}`}
+                                            onClick={() => handleStatusAction('REACTIVATE')}
+                                        >
                                             REACTIVATE
                                         </button>
                                     ) : (
-                                        <button className={`${styles.actionBtn} ${styles.suspendBtn}`} onClick={() => handleStatusAction('SUSPEND')}>
+                                        <button
+                                            className={`${styles.actionBtn} ${styles.suspendBtn}`}
+                                            onClick={() => handleStatusAction('SUSPEND')}
+                                        >
                                             SUSPEND
                                         </button>
                                     )}
-                                    
+
                                     {admin.status !== 'DEACTIVATED' && (
-                                        <button className={`${styles.actionBtn} ${styles.suspendBtn}`} onClick={() => handleStatusAction('DEACTIVATE')}>
+                                        <button
+                                            className={`${styles.actionBtn} ${styles.suspendBtn}`}
+                                            onClick={() => handleStatusAction('DEACTIVATE')}
+                                        >
                                             DEACTIVATE
                                         </button>
                                     )}
@@ -138,14 +165,18 @@ export const AdminDetailsPage = () => {
                     </div>
                     <div className={styles.infoRow}>
                         <span className={styles.label}>Last Login</span>
-                        <span className={styles.value}>{admin.lastLoginAt ? new Date(admin.lastLoginAt).toLocaleString() : 'Never'}</span>
+                        <span className={styles.value}>
+                            {admin.lastLoginAt ? new Date(admin.lastLoginAt).toLocaleString() : 'Never'}
+                        </span>
                     </div>
                     <div className={styles.infoRow}>
                         <span className={styles.label}>Created At</span>
                         <span className={styles.value}>{new Date(admin.createdAt).toLocaleString()}</span>
                     </div>
 
-                    <h3 className={styles.cardTitle} style={{ marginTop: '24px' }}>ASSIGNED PERMISSIONS</h3>
+                    <h3 className={styles.cardTitle} style={{ marginTop: '24px' }}>
+                        ASSIGNED PERMISSIONS
+                    </h3>
                     {admin.role === ADMIN_ROLES.SUPER_ADMIN ? (
                         <div className={styles.value}>Full System Access (Bypasses granular permissions)</div>
                     ) : (
@@ -153,8 +184,10 @@ export const AdminDetailsPage = () => {
                             {admin.permissions.length === 0 ? (
                                 <span className={styles.value}>No explicit permissions assigned.</span>
                             ) : (
-                                admin.permissions.map(perm => (
-                                    <span key={perm} className={styles.permTag}>{perm}</span>
+                                admin.permissions.map((perm) => (
+                                    <span key={perm} className={styles.permTag}>
+                                        {perm}
+                                    </span>
                                 ))
                             )}
                         </div>
@@ -176,7 +209,9 @@ export const AdminDetailsPage = () => {
                                             <span className={`${styles.badge} ${styles[`status_${log.status}`]}`}>
                                                 {log.status}
                                             </span>
-                                            <span className={styles.timelineDate}>{new Date(log.timestamp).toLocaleString()}</span>
+                                            <span className={styles.timelineDate}>
+                                                {new Date(log.timestamp).toLocaleString()}
+                                            </span>
                                         </div>
                                         <p className={styles.timelineReason}>"{log.reason}"</p>
                                         <p className={styles.timelineActionBy}>Action by: {log.actionBy}</p>
@@ -199,7 +234,7 @@ export const AdminDetailsPage = () => {
                         currentPermissions={admin.permissions}
                     />
                 )}
-                
+
                 {statusModalConfig && (
                     <AdminStatusModal
                         isOpen={statusModalConfig.isOpen}
@@ -209,7 +244,7 @@ export const AdminDetailsPage = () => {
                         actionType={statusModalConfig.actionType}
                     />
                 )}
-                
+
                 {inviteActionModalConfig && (
                     <AdminInviteActionModal
                         isOpen={inviteActionModalConfig.isOpen}
