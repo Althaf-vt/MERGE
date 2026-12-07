@@ -2,11 +2,7 @@ import React from 'react';
 import styles from './photo-comparison.module.css';
 import type { PhotoComparisonProps } from '../types/photo-verification.types';
 
-export const PhotoComparison: React.FC<PhotoComparisonProps> = ({
-    kycSelfieUrl,
-    uploadedPhotoUrl,
-    faceMatchScore
-}) => {
+export const PhotoComparison: React.FC<PhotoComparisonProps> = ({ kycSelfieUrl, uploadedPhotoUrl, faceMatchScore }) => {
     // Determine strict visual indicators based on the backend distance thresholds
     const isStrictMatch = faceMatchScore <= 20.0;
     const isMarginal = faceMatchScore > 20.0 && faceMatchScore <= 35.0;
@@ -53,12 +49,8 @@ export const PhotoComparison: React.FC<PhotoComparisonProps> = ({
             <div className={styles.scoreBanner}>
                 <span className={styles.scoreLabel}>Biometric Euclidean Distance (L2 Norm)</span>
                 <div className={styles.scoreValueWrap}>
-                    <span className={`${styles.scoreValue} ${scoreClass}`}>
-                        {faceMatchScore.toFixed(2)}
-                    </span>
-                    <span className={`${styles.scoreBadge} ${badgeClass}`}>
-                        {badgeText}
-                    </span>
+                    <span className={`${styles.scoreValue} ${scoreClass}`}>{faceMatchScore.toFixed(2)}</span>
+                    <span className={`${styles.scoreBadge} ${badgeClass}`}>{badgeText}</span>
                 </div>
             </div>
         </div>
