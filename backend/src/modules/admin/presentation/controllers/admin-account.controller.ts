@@ -96,7 +96,7 @@ export class AdminAccountController {
 
   @Post(API_ENDPOINTS.ADMIN.ACCOUNT.PHOTO)
   @HttpCode(HttpStatus.OK)
-  @UploadImage('file', ADMIN_POLICY.AVATAR_MAX_BYTES)
+  @UploadImage(ADMIN_POLICY.AVATAR_UPLOAD_FIELD, ADMIN_POLICY.AVATAR_MAX_BYTES)
   @AuditLog<AdminAccountProfileDto>({
     action: AdminAuditAction.ADMIN_PROFILE_UPDATED,
     resourceType: AdminAuditResourceType.ADMIN,
@@ -153,7 +153,7 @@ export class AdminAccountController {
     action: AdminAuditAction.ADMIN_SESSION_REVOKED,
     resourceType: AdminAuditResourceType.ADMIN,
     extractResourceId: (req) => req.user.userId,
-    extractDetails: () => ({ scope: 'ALL_OTHER_SESSIONS' }),
+    extractDetails: () => ({ scope: ADMIN_POLICY.OTHER_SESSIONS_AUDIT_SCOPE }),
   })
   async revokeOtherOwnSessions(@Req() req: AuthenticatedRequest): Promise<ApiResponse<undefined>> {
     await this._revokeOtherOwnSessionsUseCase.execute(req.user.userId, req.user.sessionId);
