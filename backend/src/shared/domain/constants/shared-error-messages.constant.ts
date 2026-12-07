@@ -1,5 +1,7 @@
 export const SHARED_ERROR_MESSAGES = {
   INVALID_EMAIL_FORMAT: 'Invalid email format',
+  INVALID_HTTP_URL: (field: string) =>
+    `${field} must be a valid HTTP or HTTPS URL.`,
 
   ENTITY_NOT_FOUND: 'Entity not found',
 
