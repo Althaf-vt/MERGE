@@ -6,7 +6,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { SHARED_ERROR_MESSAGES } from '../../domain/constants/shared-error-messages.constant';
-import { HTTP_URL_ALLOWED_PROTOCOLS } from '../../domain/constants/shared-validation.constant';
+import { isHttpUrl } from '../../domain/utils/url.util';
 
 @ValidatorConstraint({ name: 'isOptionalHttpUrl', async: false })
 export class IsOptionalHttpUrlConstraint implements ValidatorConstraintInterface {
@@ -20,12 +20,7 @@ export class IsOptionalHttpUrlConstraint implements ValidatorConstraintInterface
       return true;
     }
 
-    try {
-      const parsed = new URL(trimmed);
-      return HTTP_URL_ALLOWED_PROTOCOLS.includes(parsed.protocol);
-    } catch {
-      return false;
-    }
+    return isHttpUrl(trimmed);
   }
 
   defaultMessage(args: ValidationArguments): string {
