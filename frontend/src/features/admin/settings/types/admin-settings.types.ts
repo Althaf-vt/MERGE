@@ -1,0 +1,124 @@
+export interface GeneralSettingsDto {
+    platformName: string;
+    platformDescription: string;
+    supportEmail: string;
+    logoUrl: string;
+    faviconUrl: string;
+    maintenanceMode: boolean;
+    maintenanceMessage: string;
+    helpCenterUrl: string;
+    privacyPolicyUrl: string;
+    termsOfServiceUrl: string;
+    contactPhone: string;
+    contactAddress: string;
+}
+
+export interface AuthSettingsDto {
+    allowRegistrations: boolean;
+    requireEmailVerification: boolean;
+    requireProfileCompletion: boolean;
+    enableEmailLogin: boolean;
+    enableGoogleLogin: boolean;
+    sessionTimeoutDays: number;
+    maxFailedLoginAttempts: number;
+    lockoutDurationMinutes: number;
+    verificationLinkExpiryHours: number;
+}
+
+export interface MonetizationSettingsDto {
+    subscriptionsEnabled: boolean;
+    priorityCreditsEnabled: boolean;
+    priorityIntroCreditCost: number;
+    allowSubscriptionPurchases: boolean;
+    allowCreditPurchases: boolean;
+}
+
+export interface AiFeaturesSettingsDto {
+    lumenEnabled: boolean;
+    lumenDraftGenerationEnabled: boolean;
+    lumenFreeDailyQuota: number;
+    lumenPremiumDailyQuota: number;
+    lumenRecommendationExpiryHours: number;
+    lumenMaxPendingBacklog: number;
+    scenePartnerEnabled: boolean;
+    coachingModeEnabled: boolean;
+    allowGenericSimulation: boolean;
+    allowMatchBasedSimulation: boolean;
+    maxSessionDurationMinutes: number;
+}
+
+export interface ModerationSettingsDto {
+    sentinelEnabled: boolean;
+    toxicityThreshold: number;
+}
+
+export type SupportSlaPriority = 'P0' | 'P1' | 'P2' | 'P3';
+
+export interface SlaPriorityWindowDto {
+    firstResponseMinutes: number;
+    resolutionMinutes: number;
+}
+
+export type SupportSlaDefaultsDto = Record<SupportSlaPriority, SlaPriorityWindowDto>;
+
+export interface SupportSettingsDto {
+    supportMaxActiveTicketsPerAdmin: number;
+    supportSlaDefaults: SupportSlaDefaultsDto;
+    supportWaitingForUserAutoResolveDays: number;
+    supportResolvedAutoCloseDays: number;
+}
+
+export type NotificationTemplateKey =
+    'lumenMatchAlert' | 'subscriptionExpiry' | 'inactivityReminder' | 'maintenanceNotice';
+
+export interface NotificationTemplateCopyDto {
+    subject: string;
+    body: string;
+}
+
+export type NotificationTemplatesMapDto = Record<NotificationTemplateKey, NotificationTemplateCopyDto>;
+
+export interface NotificationSettingsDto {
+    pushNotificationsEnabled: boolean;
+    emailNotificationsEnabled: boolean;
+    recommendationRemindersEnabled: boolean;
+    subscriptionExpiryWarningsEnabled: boolean;
+    inactiveUserPromptDays: number;
+    templates: NotificationTemplatesMapDto;
+}
+
+export interface AdminSystemSettingsResponseDto {
+    id: string;
+    version: number;
+    general: GeneralSettingsDto;
+    authentication: AuthSettingsDto;
+    monetization: MonetizationSettingsDto;
+    aiFeatures: AiFeaturesSettingsDto;
+    moderation: ModerationSettingsDto;
+    support: SupportSettingsDto;
+    notifications: NotificationSettingsDto;
+    lastUpdatedByAdminId: string | null;
+    lastUpdatedSection: string | null;
+    updatedAt: string | null;
+}
+
+export interface VersionedSettingsPayload {
+    expectedVersion: number;
+}
+
+export type UpdateGeneralSettingsPayload = GeneralSettingsDto & VersionedSettingsPayload;
+export type UpdateAuthSettingsPayload = AuthSettingsDto & VersionedSettingsPayload;
+export type UpdateMonetizationSettingsPayload = MonetizationSettingsDto & VersionedSettingsPayload;
+export type UpdateAiFeaturesSettingsPayload = AiFeaturesSettingsDto & VersionedSettingsPayload;
+export type UpdateModerationSettingsPayload = ModerationSettingsDto & VersionedSettingsPayload;
+export type UpdateSupportSettingsPayload = SupportSettingsDto & VersionedSettingsPayload;
+export type UpdateNotificationSettingsPayload = NotificationSettingsDto & VersionedSettingsPayload;
+
+export type AdminSettingsTabId =
+    'general' | 'authentication' | 'monetization' | 'aiFeatures' | 'moderation' | 'support' | 'notifications';
+
+export interface AdminSettingsTabMeta {
+    id: AdminSettingsTabId;
+    label: string;
+    description: string;
+}
