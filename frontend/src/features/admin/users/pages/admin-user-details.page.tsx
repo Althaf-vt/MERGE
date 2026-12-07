@@ -26,11 +26,16 @@ export const AdminUserDetailsPage: React.FC = () => {
 
     const getStatusBadge = (status: AdminUserStatus) => {
         switch (status) {
-            case 'ACTIVE': return <span className={`${styles.badge} ${styles.badgeActive}`}>ACTIVE</span>;
-            case 'SUSPENDED': return <span className={`${styles.badge} ${styles.badgeSuspended}`}>SUSPENDED</span>;
-            case 'BANNED': return <span className={`${styles.badge} ${styles.badgeBanned}`}>BANNED</span>;
-            case 'DELETED': return <span className={`${styles.badge} ${styles.badgeDeleted}`}>DELETED</span>;
-            default: return null;
+            case 'ACTIVE':
+                return <span className={`${styles.badge} ${styles.badgeActive}`}>ACTIVE</span>;
+            case 'SUSPENDED':
+                return <span className={`${styles.badge} ${styles.badgeSuspended}`}>SUSPENDED</span>;
+            case 'BANNED':
+                return <span className={`${styles.badge} ${styles.badgeBanned}`}>BANNED</span>;
+            case 'DELETED':
+                return <span className={`${styles.badge} ${styles.badgeDeleted}`}>DELETED</span>;
+            default:
+                return null;
         }
     };
 
@@ -50,19 +55,33 @@ export const AdminUserDetailsPage: React.FC = () => {
                         <div className={styles.subtitle}>{user.id}</div>
                     </div>
                 </div>
-                
+
                 <div className={styles.actions}>
                     {user.accountStatus === 'ACTIVE' && (
                         <>
-                            <button onClick={() => handleActionClick('SUSPEND')} className={`${styles.actionBtn} ${styles.warning}`}>SUSPEND</button>
-                            <button onClick={() => handleActionClick('BAN')} className={`${styles.actionBtn} ${styles.danger}`}>BAN</button>
+                            <button
+                                onClick={() => handleActionClick('SUSPEND')}
+                                className={`${styles.actionBtn} ${styles.warning}`}
+                            >
+                                SUSPEND
+                            </button>
+                            <button
+                                onClick={() => handleActionClick('BAN')}
+                                className={`${styles.actionBtn} ${styles.danger}`}
+                            >
+                                BAN
+                            </button>
                         </>
                     )}
                     {user.accountStatus === 'SUSPENDED' && (
-                        <button onClick={() => handleActionClick('UNSUSPEND')} className={styles.actionBtn}>LIFT SUSPENSION</button>
+                        <button onClick={() => handleActionClick('UNSUSPEND')} className={styles.actionBtn}>
+                            LIFT SUSPENSION
+                        </button>
                     )}
                     {user.accountStatus === 'BANNED' && (
-                        <button onClick={() => handleActionClick('UNBAN')} className={styles.actionBtn}>REVOKE BAN</button>
+                        <button onClick={() => handleActionClick('UNBAN')} className={styles.actionBtn}>
+                            REVOKE BAN
+                        </button>
                     )}
                 </div>
             </header>
@@ -85,7 +104,12 @@ export const AdminUserDetailsPage: React.FC = () => {
                     </div>
                     <div className={styles.dataRow}>
                         <span className={styles.label}>KYC Verification</span>
-                        <div className={styles.value} style={{ color: user.kycCompleted ? 'var(--badge-active-text)' : 'var(--admin-text-secondary)' }}>
+                        <div
+                            className={styles.value}
+                            style={{
+                                color: user.kycCompleted ? 'var(--badge-active-text)' : 'var(--admin-text-secondary)',
+                            }}
+                        >
                             {user.kycCompleted ? 'VERIFIED' : 'PENDING'}
                         </div>
                     </div>
@@ -94,12 +118,16 @@ export const AdminUserDetailsPage: React.FC = () => {
                 {/* Moderation/Restriction Card */}
                 <div className={styles.card}>
                     <h2 className={styles.cardTitle}>Sentinel Status</h2>
-                    {(user.accountStatus === 'SUSPENDED' || user.accountStatus === 'BANNED') ? (
+                    {user.accountStatus === 'SUSPENDED' || user.accountStatus === 'BANNED' ? (
                         <>
                             <div className={styles.dataRow}>
                                 <span className={styles.label}>Restriction Expiry</span>
                                 <div className={styles.value}>
-                                    {user.accountStatus === 'BANNED' ? 'PERMANENT' : (user.suspendedUntil ? new Date(user.suspendedUntil).toLocaleString() : 'UNKNOWN')}
+                                    {user.accountStatus === 'BANNED'
+                                        ? 'PERMANENT'
+                                        : user.suspendedUntil
+                                          ? new Date(user.suspendedUntil).toLocaleString()
+                                          : 'UNKNOWN'}
                                 </div>
                             </div>
                             {user.statusReason && (
@@ -112,7 +140,9 @@ export const AdminUserDetailsPage: React.FC = () => {
                     ) : (
                         <div className={styles.dataRow}>
                             <span className={styles.label}>System Flag</span>
-                            <div className={styles.value} style={{ color: 'var(--admin-text-secondary)' }}>NO ACTIVE RESTRICTIONS DETECTED.</div>
+                            <div className={styles.value} style={{ color: 'var(--admin-text-secondary)' }}>
+                                NO ACTIVE RESTRICTIONS DETECTED.
+                            </div>
                         </div>
                     )}
                 </div>
@@ -125,7 +155,7 @@ export const AdminUserDetailsPage: React.FC = () => {
                         type={actionModal.type}
                         userId={actionModal.userId}
                         userEmail={actionModal.userEmail}
-                        onClose={() => setActionModal(prev => ({ ...prev, isOpen: false }))}
+                        onClose={() => setActionModal((prev) => ({ ...prev, isOpen: false }))}
                     />
                 )}
             </AnimatePresence>

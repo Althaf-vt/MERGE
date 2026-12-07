@@ -58,12 +58,8 @@ export const AdminUsersPage: React.FC = () => {
             header: 'UID / EMAIL',
             render: (user) => (
                 <>
-                    <div style={{ color: 'var(--admin-text-primary)', marginBottom: '4px' }}>
-                        {user.email}
-                    </div>
-                    <div style={{ color: 'var(--admin-text-secondary)', fontSize: '10px' }}>
-                        {user.id}
-                    </div>
+                    <div style={{ color: 'var(--admin-text-primary)', marginBottom: '4px' }}>{user.email}</div>
+                    <div style={{ color: 'var(--admin-text-secondary)', fontSize: '10px' }}>{user.id}</div>
                 </>
             ),
         },
@@ -76,9 +72,7 @@ export const AdminUsersPage: React.FC = () => {
             render: (user) => (
                 <span
                     style={{
-                        color: user.kycCompleted
-                            ? 'var(--badge-active-text)'
-                            : 'var(--admin-text-secondary)',
+                        color: user.kycCompleted ? 'var(--badge-active-text)' : 'var(--admin-text-secondary)',
                     }}
                 >
                     {user.kycCompleted ? 'VERIFIED' : 'PENDING'}
@@ -97,10 +91,7 @@ export const AdminUsersPage: React.FC = () => {
             header: 'ACTIONS',
             render: (user) => (
                 <div className={styles.actions}>
-                    <button
-                        onClick={() => navigate(`/admin/users/${user.id}`)}
-                        className={styles.actionBtn}
-                    >
+                    <button onClick={() => navigate(`/admin/users/${user.id}`)} className={styles.actionBtn}>
                         VIEW
                     </button>
                     {user.accountStatus === 'ACTIVE' && (
@@ -175,13 +166,7 @@ export const AdminUsersPage: React.FC = () => {
                 isFetching={isFetching}
             />
 
-            <AdminPagination
-                page={page}
-                limit={15}
-                total={total}
-                onPageChange={setPage}
-                isLoading={isLoading}
-            />
+            <AdminPagination page={page} limit={15} total={total} onPageChange={setPage} isLoading={isLoading} />
 
             <AnimatePresence>
                 {actionModal.isOpen && (
