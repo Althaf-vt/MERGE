@@ -1,4 +1,5 @@
 export const API_ENDPOINTS = {
+  GLOBAL_PREFIX: 'api/v1',
   AUTH: {
     BASE: 'auth',
     LOGIN: 'login',
