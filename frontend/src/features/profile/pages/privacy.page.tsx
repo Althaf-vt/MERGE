@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useGetProfileQuery, useUpdatePrivacySettingsMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import type { PrivacyFormData } from '../types/profile.types';
@@ -18,8 +18,10 @@ export const PrivacyPage: React.FC = () => {
         blurPhotos: false,
         profileVisibility: 'VISIBLE',
     });
+    const [prevProfileResponse, setPrevProfileResponse] = useState(profileResponse);
 
-    useEffect(() => {
+    if (profileResponse !== prevProfileResponse) {
+        setPrevProfileResponse(profileResponse);
         const privacy = profileResponse?.data?.privacySettings;
         const profile = profileResponse?.data?.profile;
 
@@ -34,7 +36,7 @@ export const PrivacyPage: React.FC = () => {
             setFormData(mapped);
             setInitialData(mapped);
         }
-    }, [profileResponse]);
+    }
 
     const isDirty = Boolean(initialData) && JSON.stringify(formData) !== JSON.stringify(initialData);
 
@@ -94,13 +96,27 @@ export const PrivacyPage: React.FC = () => {
                 </div>
                 <div className={styles.pillWrap}>
                     <span className={styles.overviewPillPurple}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
                         </svg>
                         Outness Level: {formData.outnessLevel}
                     </span>
                     <span className={formData.showAge ? styles.overviewPillPurple : styles.overviewPillGray}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                             <line x1="16" y1="2" x2="16" y2="6" />
                             <line x1="8" y1="2" x2="8" y2="6" />
@@ -115,7 +131,14 @@ export const PrivacyPage: React.FC = () => {
                                 : styles.overviewPillGray
                         }
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <circle cx="12" cy="12" r="10" />
                             <circle cx="12" cy="12" r="3" />
                         </svg>
@@ -126,14 +149,28 @@ export const PrivacyPage: React.FC = () => {
                               : 'Profile Hidden'}
                     </span>
                     <span className={formData.showOccupation ? styles.overviewPillPurple : styles.overviewPillGray}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                         </svg>
                         {formData.showOccupation ? 'Occupation Visible' : 'Occupation Hidden'}
                     </span>
                     <span className={formData.blurPhotos ? styles.overviewPillGray : styles.overviewPillPurple}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                             <circle cx="8.5" cy="8.5" r="1.5" />
                             <polyline points="21 15 16 10 5 21" />
@@ -149,7 +186,14 @@ export const PrivacyPage: React.FC = () => {
                     {/* Visibility Settings */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#111827"
+                                strokeWidth="2"
+                            >
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                                 <circle cx="12" cy="12" r="3" />
                             </svg>
@@ -209,7 +253,14 @@ export const PrivacyPage: React.FC = () => {
                     {/* Discovery */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#111827"
+                                strokeWidth="2"
+                            >
                                 <circle cx="12" cy="12" r="10" />
                                 <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
                             </svg>
@@ -279,7 +330,14 @@ export const PrivacyPage: React.FC = () => {
                     {/* Photo Privacy */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#111827"
+                                strokeWidth="2"
+                            >
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                                 <circle cx="8.5" cy="8.5" r="1.5" />
                                 <polyline points="21 15 16 10 5 21" />
@@ -304,7 +362,14 @@ export const PrivacyPage: React.FC = () => {
                         </div>
 
                         <div className={styles.infoBox}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="2"
+                            >
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -316,7 +381,14 @@ export const PrivacyPage: React.FC = () => {
                     {/* Safety Tips */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#111827"
+                                strokeWidth="2"
+                            >
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             </svg>
                             <h2 className={styles.cardTitle}>Safety & Privacy Tips</h2>
@@ -391,12 +463,7 @@ export const PrivacyPage: React.FC = () => {
                 >
                     Cancel
                 </button>
-                <button
-                    type="button"
-                    className={styles.saveBtn}
-                    onClick={handleSave}
-                    disabled={isSaving || !isDirty}
-                >
+                <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={isSaving || !isDirty}>
                     {isSaving ? 'Saving...' : 'Save Privacy Settings'}
                 </button>
             </div>
