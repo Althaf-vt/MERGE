@@ -1,7 +1,4 @@
-import {
-  AdminDetailsDto,
-  PaginatedAdminsResponseDto,
-} from '../dtos/admin-output.dto';
+import { AdminDetailsDto, PaginatedAdminsResponseDto } from '../dtos/admin-output.dto';
 import { AdminResponseDto } from '../dtos/admin-login.dto';
 import { AdminAggregate } from '../../domain/entities/admin.entity';
 import { PaginatedAdminsResult } from '../../domain/interfaces/admin-repository.interface';
@@ -24,15 +21,11 @@ export class AdminDtoMapper {
     };
   }
 
-  public static toDetailsDtoList(
-    entities: AdminAggregate[],
-  ): AdminDetailsDto[] {
+  public static toDetailsDtoList(entities: AdminAggregate[]): AdminDetailsDto[] {
     return entities.map((entity) => AdminDtoMapper.toDetailsDto(entity));
   }
 
-  public static toPaginatedResponseDto(
-    result: PaginatedAdminsResult,
-  ): PaginatedAdminsResponseDto {
+  public static toPaginatedResponseDto(result: PaginatedAdminsResult): PaginatedAdminsResponseDto {
     return {
       data: AdminDtoMapper.toDetailsDtoList(result.data),
       total: result.total,
@@ -63,9 +56,7 @@ export class AdminDtoMapper {
     };
   }
 
-  public static toAuthResponseDtoList(
-    entities: AdminAggregate[],
-  ): AdminResponseDto[] {
+  public static toAuthResponseDtoList(entities: AdminAggregate[]): AdminResponseDto[] {
     return entities.map((entity) => AdminDtoMapper.toAuthResponseDto(entity));
   }
 }

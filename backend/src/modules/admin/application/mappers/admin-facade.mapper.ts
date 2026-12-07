@@ -1,13 +1,8 @@
 import { AdminAggregate } from '../../domain/entities/admin.entity';
-import {
-  FacadeAdminSummaryDto,
-  FacadeSupportAdminDto,
-} from '../interfaces/admin-facade.interface';
+import { FacadeAdminSummaryDto, FacadeSupportAdminDto } from '../interfaces/admin-facade.interface';
 
 export class AdminFacadeMapper {
-  public static toSupportAdminDto(
-    entity: AdminAggregate,
-  ): FacadeSupportAdminDto {
+  public static toSupportAdminDto(entity: AdminAggregate): FacadeSupportAdminDto {
     return {
       id: entity.id as string,
       email: entity.email.getValue(),
@@ -18,18 +13,11 @@ export class AdminFacadeMapper {
     };
   }
 
-  public static toSupportAdminDtoList(
-    entities: AdminAggregate[],
-  ): FacadeSupportAdminDto[] {
-    return entities.map((entity) =>
-      AdminFacadeMapper.toSupportAdminDto(entity),
-    );
+  public static toSupportAdminDtoList(entities: AdminAggregate[]): FacadeSupportAdminDto[] {
+    return entities.map((entity) => AdminFacadeMapper.toSupportAdminDto(entity));
   }
 
-  public static toSummaryDto(
-    entity: AdminAggregate,
-    resolvedPhotoUrl?: string | null,
-  ): FacadeAdminSummaryDto {
+  public static toSummaryDto(entity: AdminAggregate, resolvedPhotoUrl?: string | null): FacadeAdminSummaryDto {
     return {
       id: entity.id as string,
       email: entity.email.getValue(),
@@ -44,10 +32,7 @@ export class AdminFacadeMapper {
     resolvedPhotoUrls?: ReadonlyMap<string, string>,
   ): FacadeAdminSummaryDto[] {
     return entities.map((entity) =>
-      AdminFacadeMapper.toSummaryDto(
-        entity,
-        entity.id ? (resolvedPhotoUrls?.get(entity.id) ?? null) : null,
-      ),
+      AdminFacadeMapper.toSummaryDto(entity, entity.id ? (resolvedPhotoUrls?.get(entity.id) ?? null) : null),
     );
   }
 }
