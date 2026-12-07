@@ -40,7 +40,7 @@ export class DeactivateAdminUseCase implements IDeactivateAdminUseCase {
     await this._adminRepository.update(admin);
 
     await Promise.all([
-      this._sessionService.deleteSession(targetAdminId),
+      this._sessionService.revokeAllSessions(targetAdminId),
       this._sessionService.invalidateRbacSnapshot(targetAdminId),
     ]);
   }

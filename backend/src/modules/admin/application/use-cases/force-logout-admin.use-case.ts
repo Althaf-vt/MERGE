@@ -39,7 +39,7 @@ export class ForceLogoutAdminUseCase implements IForceLogoutAdminUseCase {
     }
 
     await Promise.all([
-      this._sessionService.deleteSession(targetAdminId),
+      this._sessionService.revokeAllSessions(targetAdminId),
       this._sessionService.invalidateRbacSnapshot(targetAdminId),
     ]);
   }
