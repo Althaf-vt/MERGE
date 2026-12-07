@@ -6,6 +6,10 @@ export const SHARED_ERROR_MESSAGES = {
   MISSING_OR_INVALID_AUTH_HEADER: 'Missing or invalid authorization header.',
   INVALID_OR_EXPIRED_ACCESS_TOKEN: 'Invalid or expired access token.',
   AUTH_CONTEXT_OR_SESSION_MISSING: 'Authentication context or session missing.',
+  AUTH_PAYLOAD_MISSING: 'No authentication payload found.',
+  INSUFFICIENT_ROLE: 'Insufficient role to perform this action.',
+  INSUFFICIENT_PERMISSION: 'Insufficient permission to perform this action.',
+  REFRESH_TOKEN_MISSING: 'No refresh token found.',
   SESSION_EXPIRED_OR_TERMINATED:
     'Session has expired or was forcefully terminated.',
 

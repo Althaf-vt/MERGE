@@ -1,0 +1,32 @@
+import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
+import {
+  FacadeAdminSummaryDto,
+  FacadeSupportAdminDto,
+} from './admin-facade.interface';
+
+export const GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE =
+  'GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE';
+export const GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE =
+  'GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE';
+export const INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE =
+  'INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE';
+export const REVOKE_ALL_ADMIN_SESSIONS_USE_CASE =
+  'REVOKE_ALL_ADMIN_SESSIONS_USE_CASE';
+
+export interface IGetEligibleSupportAdminsUseCase {
+  execute(
+    requiredPermissions: AdminPermission[],
+  ): Promise<FacadeSupportAdminDto[]>;
+}
+
+export interface IGetAdminSummariesByIdsUseCase {
+  execute(adminIds: string[]): Promise<FacadeAdminSummaryDto[]>;
+}
+
+export interface IInvalidateAdminAuthCacheUseCase {
+  execute(adminId: string): Promise<void>;
+}
+
+export interface IRevokeAllAdminSessionsUseCase {
+  execute(adminId: string): Promise<void>;
+}
