@@ -19,30 +19,30 @@ export const GENDER_ORIENTATION_OPTIONS = [
 ];
 
 export const RELATIONSHIP_INTENT_OPTIONS = [
-    { 
-        value: 'LONG_TERM_RELATIONSHIP', 
-        label: 'Serious Relationship', 
-        desc: 'Looking for a long-term partner' 
+    {
+        value: 'LONG_TERM_RELATIONSHIP',
+        label: 'Serious Relationship',
+        desc: 'Looking for a long-term partner',
     },
-    { 
-        value: 'MARRIAGE', 
-        label: 'Marriage', 
-        desc: 'Ready to settle down' 
+    {
+        value: 'MARRIAGE',
+        label: 'Marriage',
+        desc: 'Ready to settle down',
     },
-    { 
-        value: 'CASUAL_DATING', 
-        label: 'Casual Dating', 
-        desc: 'Keeping things light' 
+    {
+        value: 'CASUAL_DATING',
+        label: 'Casual Dating',
+        desc: 'Keeping things light',
     },
-    { 
-        value: 'FRIENDSHIP', 
-        label: 'Friendship', 
-        desc: 'Looking to connect and build bonds' 
+    {
+        value: 'FRIENDSHIP',
+        label: 'Friendship',
+        desc: 'Looking to connect and build bonds',
     },
-    { 
-        value: 'OPEN_TO_OPTIONS', 
-        label: 'Not Sure Yet', 
-        desc: 'Seeing where things go' 
+    {
+        value: 'OPEN_TO_OPTIONS',
+        label: 'Not Sure Yet',
+        desc: 'Seeing where things go',
     },
 ];
 

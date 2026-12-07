@@ -1,76 +1,83 @@
 .wrapper {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-  background-color: #ffffff;
-  background-image: radial-gradient(circle at 50% 0%, rgba(109, 40, 217, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
-  box-sizing: border-box;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    background-color: #ffffff;
+    background-image: radial-gradient(circle at 50% 0%, rgba(109, 40, 217, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
+    box-sizing: border-box;
 }
 
 /* Glassmorphism Card Wrappers */
 .glassCard {
-  width: 100%;
-  max-width: 400px;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 24px;
-  padding: 2.5rem 1.5rem;
-  box-shadow: 0 10px 40px -10px rgba(109, 40, 217, 0.08),
-              inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  animation: formFadeIn 0.4s ease-out forwards;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    padding: 2.5rem 1.5rem;
+    box-shadow:
+        0 10px 40px -10px rgba(109, 40, 217, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: formFadeIn 0.4s ease-out forwards;
 }
 
 .glassCardFull {
-  width: 100%;
-  max-width: 600px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  animation: formFadeIn 0.4s ease-out forwards;
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: formFadeIn 0.4s ease-out forwards;
 }
 
 @keyframes formFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .title {
-  color: #111827;
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin: 0 0 0.5rem 0;
-  letter-spacing: -0.02em;
+    color: #111827;
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
 }
 
 .subtitle {
-  color: #6B7280;
-  font-size: 0.95rem;
-  margin: 0 0 2rem 0;
-  line-height: 1.5;
+    color: #6b7280;
+    font-size: 0.95rem;
+    margin: 0 0 2rem 0;
+    line-height: 1.5;
 }
 
 .errorTitle {
-  color: #111827;
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
+    color: #111827;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
 }
 
 .successIconWrapper {
     width: 64px;
     height: 64px;
-    background-color: #ECFDF5;
+    background-color: #ecfdf5;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -79,21 +86,25 @@
 }
 
 .loader {
-  border: 3px solid #F3F4F6;
-  border-top: 3px solid #6D28D9;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
+    border: 3px solid #f3f4f6;
+    border-top: 3px solid #6d28d9;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
 }
 
 .loadingText {
-  color: #4B5563;
-  font-weight: 600;
+    color: #4b5563;
+    font-weight: 600;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }

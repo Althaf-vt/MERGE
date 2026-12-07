@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { PendingCardProps } from '../types/connections.types';
+import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './pending-card.module.css';
 
 export const PendingCard: React.FC<PendingCardProps> = ({
@@ -14,29 +15,10 @@ export const PendingCard: React.FC<PendingCardProps> = ({
     disabled = false,
 }) => {
     const [imageError, setImageError] = useState(false);
+    const [nowMs] = useState(() => Date.now());
 
     const isIncoming = !request.isRequester;
     const initial = request.partnerName?.trim()?.charAt(0)?.toUpperCase() || '?';
-
-    const formatTimestamp = (dateString: string): string => {
-        try {
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) return 'Recently';
-
-            const diffMs = Date.now() - date.getTime();
-            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-            const diffDays = Math.floor(diffHours / 24);
-
-            if (diffHours < 1) return 'Just now';
-            if (diffHours < 24) return `${diffHours}h ago`;
-            if (diffDays === 1) return 'Yesterday';
-            if (diffDays < 7) return `${diffDays}d ago`;
-
-            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch {
-            return 'Recently';
-        }
-    };
 
     return (
         <article className={styles.card} aria-label={`Pending request from ${request.partnerName}`}>
@@ -58,7 +40,9 @@ export const PendingCard: React.FC<PendingCardProps> = ({
 
                 {/* Direction Badge */}
                 <div className={styles.topBadges}>
-                    <span className={`${styles.directionBadge} ${isIncoming ? styles.badgeIncoming : styles.badgeOutgoing}`}>
+                    <span
+                        className={`${styles.directionBadge} ${isIncoming ? styles.badgeIncoming : styles.badgeOutgoing}`}
+                    >
                         {isIncoming ? 'Received' : 'Sent'}
                     </span>
                 </div>
@@ -71,7 +55,7 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                         {request.partnerName}
                     </h3>
                     <span className={styles.timestamp}>
-                        {isIncoming ? 'Received' : 'Sent'} {formatTimestamp(request.createdAt)}
+                        {isIncoming ? 'Received' : 'Sent'} {formatRelativeTimestamp(request.createdAt, nowMs)}
                     </span>
                 </div>
 

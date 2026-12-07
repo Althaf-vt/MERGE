@@ -4,17 +4,14 @@ import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './credit-pack-card.module.css';
 
-export const CreditPackCard: React.FC<CreditPackCardProps> = ({
-    pack,
-    isSelected,
-    onSelect,
-    disabled = false,
-}) => {
+export const CreditPackCard: React.FC<CreditPackCardProps> = ({ pack, isSelected, onSelect, disabled = false }) => {
     // Sanitize pack name if legacy brackets are present
     const displayName = pack.name.replace(/\s*\(\d+\s*Credits\)/i, '').trim();
 
     const effectiveOffer = getEffectiveOffer(pack.offers);
-    const hasDiscount = Boolean(effectiveOffer && pack.effectivePrice && pack.effectivePrice.amount < pack.price.amount);
+    const hasDiscount = Boolean(
+        effectiveOffer && pack.effectivePrice && pack.effectivePrice.amount < pack.price.amount,
+    );
 
     const handleClick = () => {
         if (!disabled) {
@@ -58,9 +55,7 @@ export const CreditPackCard: React.FC<CreditPackCardProps> = ({
                         <span className={styles.effectivePrice}>
                             {formatCurrencyDisplay(pack.effectivePrice?.formatted || pack.price.formatted)}
                         </span>
-                        <span className={styles.strikePrice}>
-                            {formatCurrencyDisplay(pack.price.formatted)}
-                        </span>
+                        <span className={styles.strikePrice}>{formatCurrencyDisplay(pack.price.formatted)}</span>
                     </>
                 ) : (
                     <span>{formatCurrencyDisplay(pack.price.formatted)}</span>

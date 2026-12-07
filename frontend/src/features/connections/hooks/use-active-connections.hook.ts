@@ -6,7 +6,14 @@ export const useActiveConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFAU
     const [page, setPage] = useState<number>(CONNECTIONS_PAGINATION_DEFAULTS.DEFAULT_PAGE);
     const [limit, setLimit] = useState<number>(initialLimit);
 
-    const { data: response, isLoading, isFetching, isError, error, refetch } = useGetConnectionsQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useGetConnectionsQuery({
         role: CONNECTIONS_QUERY_CONFIG.ACTIVE.role,
         status: CONNECTIONS_QUERY_CONFIG.ACTIVE.status,
         page,
@@ -15,9 +22,12 @@ export const useActiveConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFAU
 
     const [revokeMatch, { isLoading: isRevoking }] = useRevokeMatchMutation();
 
-    const handleRevoke = useCallback(async (connectionId: string) => {
-        return revokeMatch(connectionId).unwrap();
-    }, [revokeMatch]);
+    const handleRevoke = useCallback(
+        async (connectionId: string) => {
+            return revokeMatch(connectionId).unwrap();
+        },
+        [revokeMatch],
+    );
 
     const total = response?.meta?.total ?? 0;
     const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -41,4 +51,3 @@ export const useActiveConnections = (initialLimit = CONNECTIONS_PAGINATION_DEFAU
         isRevoking,
     };
 };
-

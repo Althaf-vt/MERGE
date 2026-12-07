@@ -13,7 +13,14 @@ export const useSceneHistory = (initialLimit = SCENE_PARTNER_CONFIG.DEFAULT_HIST
 
     const skip = (page - 1) * limit;
 
-    const { data: response, isLoading, isFetching, isError, error, refetch } = useGetHistoryQuery({
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useGetHistoryQuery({
         limit,
         skip,
     });
@@ -54,4 +61,3 @@ export const useSceneHistory = (initialLimit = SCENE_PARTNER_CONFIG.DEFAULT_HIST
         deletingSessionId,
     };
 };
-

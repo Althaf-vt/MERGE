@@ -40,7 +40,7 @@ const resetAllApiCaches = (dispatch: ThunkDispatch<unknown, unknown, UnknownActi
 export const refreshAuthSession = (
     dispatch: ThunkDispatch<unknown, unknown, UnknownAction>,
     getState: () => unknown,
-    extraOptions: Record<string, unknown> = {}
+    extraOptions: Record<string, unknown> = {},
 ): Promise<boolean> => {
     if (inFlightRefreshPromise) {
         return inFlightRefreshPromise;
@@ -63,7 +63,7 @@ export const refreshAuthSession = (
             const refreshResult = await baseQuery(
                 { url: API_ENDPOINTS.AUTH.REFRESH, method: 'POST' },
                 apiContext,
-                extraOptions
+                extraOptions,
             );
 
             if (refreshResult.data) {
@@ -73,7 +73,7 @@ export const refreshAuthSession = (
                         setCredentials({
                             accessToken: response.data.accessToken,
                             user: response.data.user,
-                        })
+                        }),
                     );
                     return true;
                 }
@@ -90,11 +90,11 @@ export const refreshAuthSession = (
     return inFlightRefreshPromise;
 };
 
-export const baseQueryWithReauth: BaseQueryFn<
-    string | FetchArgs,
-    unknown,
-    FetchBaseQueryError
-> = async (args, api, extraOptions) => {
+export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+    args,
+    api,
+    extraOptions,
+) => {
     await mutex.waitForUnlock();
     let result = await baseQuery(args, api, extraOptions);
 
@@ -137,7 +137,7 @@ export const baseQueryWithReauth: BaseQueryFn<
             const refreshed = await refreshAuthSession(
                 api.dispatch,
                 api.getState,
-                (extraOptions || {}) as Record<string, unknown>
+                (extraOptions || {}) as Record<string, unknown>,
             );
 
             if (refreshed) {

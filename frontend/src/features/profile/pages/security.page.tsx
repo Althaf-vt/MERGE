@@ -83,7 +83,7 @@ export const SecurityPage: React.FC = () => {
 
     const handleConfirmAction = async () => {
         setConfirmModal((prev) => ({ ...prev, error: undefined }));
-        
+
         try {
             switch (confirmModal.type) {
                 case 'DEACTIVATE':
@@ -106,9 +106,9 @@ export const SecurityPage: React.FC = () => {
                     break;
             }
         } catch (err: unknown) {
-            setConfirmModal((prev) => ({ 
-                ...prev, 
-                error: getErrorMessage(err, 'Action failed. Please try again.') 
+            setConfirmModal((prev) => ({
+                ...prev,
+                error: getErrorMessage(err, 'Action failed. Please try again.'),
             }));
         }
     };
@@ -130,14 +130,28 @@ export const SecurityPage: React.FC = () => {
                 <p className={styles.subtitle}>Manage your account security, login activity, and account access.</p>
                 <div className={styles.statusRow}>
                     <span className={`${styles.statusBadge} ${styles.badgeSuccess}`}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                        >
                             <polyline points="20 6 9 17 4 12" />
                         </svg>
                         Email Verified
                     </span>
                     {!isGoogleAuth && (
                         <span className={`${styles.statusBadge} ${styles.badgeSuccess}`}>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                             </svg>
@@ -145,7 +159,14 @@ export const SecurityPage: React.FC = () => {
                         </span>
                     )}
                     <span className={`${styles.statusBadge} ${styles.badgeInfo}`}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                         </svg>
@@ -159,7 +180,14 @@ export const SecurityPage: React.FC = () => {
                 <div className={styles.cardHeader}>
                     <div className={styles.cardHeaderLeft}>
                         <div className={styles.iconWrap}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
@@ -173,7 +201,14 @@ export const SecurityPage: React.FC = () => {
                     <div className={styles.infoValueBox}>
                         <div className={styles.infoValue}>
                             {displayEmail}
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#059669" stroke="#ffffff" strokeWidth="2">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="#059669"
+                                stroke="#ffffff"
+                                strokeWidth="2"
+                            >
                                 <circle cx="12" cy="12" r="10" />
                                 <polyline points="16 10 10 16 6 12" />
                             </svg>
@@ -190,7 +225,10 @@ export const SecurityPage: React.FC = () => {
                     <div className={styles.infoRow}>
                         <label className={styles.infoLabel}>Password</label>
                         <div className={styles.infoValueBox}>
-                            <div className={styles.infoValue} style={{ letterSpacing: '0.25em', fontSize: '1.25rem', marginTop: '4px' }}>
+                            <div
+                                className={styles.infoValue}
+                                style={{ letterSpacing: '0.25em', fontSize: '1.25rem', marginTop: '4px' }}
+                            >
                                 ••••••••••••
                             </div>
                             <button className={styles.textAction} onClick={() => setPasswordModalOpen(true)}>
@@ -206,7 +244,14 @@ export const SecurityPage: React.FC = () => {
                 <div className={styles.cardHeader}>
                     <div className={styles.cardHeaderLeft}>
                         <div className={styles.iconWrap}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
                                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                                 <line x1="8" y1="21" x2="16" y2="21" />
                                 <line x1="12" y1="17" x2="12" y2="21" />
@@ -232,25 +277,39 @@ export const SecurityPage: React.FC = () => {
                             {activeSessions.map((session) => {
                                 const isCurrent = session.isCurrentSession;
                                 return (
-                                    <motion.div 
+                                    <motion.div
                                         layout
                                         initial={{ opacity: 0, y: 15 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 0.2 }}
-                                        key={session.sessionId} 
+                                        key={session.sessionId}
                                         className={styles.sessionItem}
                                     >
                                         <div className={styles.sessionDetails}>
                                             <div className={styles.deviceIcon}>
                                                 {session.deviceInfo.toLowerCase().includes('mobile') ||
                                                 session.deviceInfo.toLowerCase().includes('iphone') ? (
-                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <svg
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                    >
                                                         <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
                                                         <line x1="12" y1="18" x2="12.01" y2="18" />
                                                     </svg>
                                                 ) : (
-                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <svg
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                    >
                                                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
                                                         <line x1="8" y1="21" x2="16" y2="21" />
                                                         <line x1="12" y1="17" x2="12" y2="21" />
@@ -265,12 +324,25 @@ export const SecurityPage: React.FC = () => {
                                                     )}
                                                 </div>
                                                 <div className={styles.sessionLocation}>
-                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <svg
+                                                        width="12"
+                                                        height="12"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                    >
                                                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                                         <circle cx="12" cy="10" r="3" />
                                                     </svg>
                                                     {formatIp(session.ipAddress)} •{' '}
-                                                    {isCurrent ? 'Active now' : formatTimeAgo(session.createdAt || session.lastActive || new Date().toISOString())}
+                                                    {isCurrent
+                                                        ? 'Active now'
+                                                        : formatTimeAgo(
+                                                              session.createdAt ||
+                                                                  session.lastActive ||
+                                                                  new Date().toISOString(),
+                                                          )}
                                                 </div>
                                             </div>
                                         </div>
@@ -286,7 +358,14 @@ export const SecurityPage: React.FC = () => {
                                                     })
                                                 }
                                             >
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <svg
+                                                    width="20"
+                                                    height="20"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                >
                                                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                                                     <polyline points="16 17 21 12 16 7" />
                                                     <line x1="21" y1="12" x2="9" y2="12" />
@@ -302,11 +381,21 @@ export const SecurityPage: React.FC = () => {
             </div>
 
             {/* Account Management Grid */}
-            <div className={styles.card} style={{ padding: '0', border: 'none', backgroundColor: 'transparent', boxShadow: 'none' }}>
+            <div
+                className={styles.card}
+                style={{ padding: '0', border: 'none', backgroundColor: 'transparent', boxShadow: 'none' }}
+            >
                 <div className={styles.cardHeader} style={{ marginBottom: '1rem' }}>
                     <div className={styles.cardHeaderLeft}>
                         <div className={styles.iconWrapDestructive}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                            >
                                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                                 <line x1="12" y1="9" x2="12" y2="13" />
                                 <line x1="12" y1="17" x2="12.01" y2="17" />

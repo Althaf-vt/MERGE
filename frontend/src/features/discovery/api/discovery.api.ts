@@ -1,10 +1,15 @@
-import { createApi } from "@reduxjs/toolkit/query/react";
-import type { AppDispatch, RootState } from "../../../app/store";
-import { baseQueryWithReauth } from "../../../shared/api/base-api";
-import { API_ENDPOINTS } from "../../../shared/constants/api-endpoints.constant";
-import type { ApiResponse } from "../../../shared/types/api-response.types";
-import type { DiscoveryCandidateProfileDto, DiscoveryRecommendationDto, GetRecommendationsQuery, PassCandidatePayload } from "../types/discovery.types";
-import { buildDiscoveryQueryParams, serializeDiscoveryFilterArgs } from "../utils/discovery-filter.util";
+import { createApi } from '@reduxjs/toolkit/query/react';
+import type { AppDispatch, RootState } from '../../../app/store';
+import { baseQueryWithReauth } from '../../../shared/api/base-api';
+import { API_ENDPOINTS } from '../../../shared/constants/api-endpoints.constant';
+import type { ApiResponse } from '../../../shared/types/api-response.types';
+import type {
+    DiscoveryCandidateProfileDto,
+    DiscoveryRecommendationDto,
+    GetRecommendationsQuery,
+    PassCandidatePayload,
+} from '../types/discovery.types';
+import { buildDiscoveryQueryParams, serializeDiscoveryFilterArgs } from '../utils/discovery-filter.util';
 
 export const discoveryApi = createApi({
     reducerPath: 'discoveryApi',
@@ -43,9 +48,7 @@ export const discoveryApi = createApi({
                 url: API_ENDPOINTS.DISCOVERY.CANDIDATE_BY_ID(candidateId),
                 method: 'GET',
             }),
-            providesTags: (_result, _error, candidateId) => [
-                { type: 'CandidateProfile', id: candidateId },
-            ],
+            providesTags: (_result, _error, candidateId) => [{ type: 'CandidateProfile', id: candidateId }],
         }),
         passCandidate: builder.mutation<ApiResponse<void>, PassCandidatePayload>({
             query: (body) => ({
@@ -57,10 +60,7 @@ export const discoveryApi = createApi({
     }),
 });
 
-export const evictCandidateFromDiscoveryCache = (
-    dispatch: AppDispatch,
-    candidateId: string,
-) => {
+export const evictCandidateFromDiscoveryCache = (dispatch: AppDispatch, candidateId: string) => {
     dispatch((thunkDispatch, getState) => {
         const state = getState() as RootState;
         const entries = discoveryApi.util.selectInvalidatedBy(state, [{ type: 'DiscoveryFeed' }]);
@@ -87,8 +87,4 @@ export const evictCandidateFromDiscoveryCache = (
     });
 };
 
-export const {
-    useGetRecommendationsQuery,
-    useGetCandidateProfileQuery,
-    usePassCandidateMutation,
-} = discoveryApi;
+export const { useGetRecommendationsQuery, useGetCandidateProfileQuery, usePassCandidateMutation } = discoveryApi;

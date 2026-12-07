@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import { useUpdateFullProfileMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -72,8 +72,10 @@ export const EditProfilePage: React.FC = () => {
         traits: '',
         interests: '',
     });
+    const [prevProfile, setPrevProfile] = useState(profile);
 
-    useEffect(() => {
+    if (profile !== prevProfile) {
+        setPrevProfile(profile);
         if (profile) {
             const mappedData: EditProfileFormData = {
                 displayName: profile.displayName || '',
@@ -104,7 +106,7 @@ export const EditProfilePage: React.FC = () => {
             setFormData(mappedData);
             setInitialData(mappedData);
         }
-    }, [profile]);
+    }
 
     const isDirty = Boolean(initialData) && JSON.stringify(formData) !== JSON.stringify(initialData);
 
@@ -143,7 +145,7 @@ export const EditProfilePage: React.FC = () => {
 
     const handleArrayInput = (
         field: 'languages' | 'education' | 'selectedTraits' | 'interests',
-        stateKey: keyof typeof inputStates
+        stateKey: keyof typeof inputStates,
     ) => {
         const val = inputStates[stateKey].trim();
         if (val && !formData[field].includes(val)) {
@@ -296,12 +298,7 @@ export const EditProfilePage: React.FC = () => {
                 <div className={styles.grid2}>
                     <div className={styles.inputGroup}>
                         <label>Height (cm)</label>
-                        <input
-                            type="number"
-                            name="heightCm"
-                            value={formData.heightCm}
-                            onChange={handleInputChange}
-                        />
+                        <input type="number" name="heightCm" value={formData.heightCm} onChange={handleInputChange} />
                         {fieldErrors.heightCm && <span className={styles.inlineError}>{fieldErrors.heightCm}</span>}
                     </div>
                     <div className={styles.inputGroup}>
@@ -320,9 +317,7 @@ export const EditProfilePage: React.FC = () => {
                                     list="langList"
                                     value={inputStates.languages}
                                     onChange={(e) => setInputStates((p) => ({ ...p, languages: e.target.value }))}
-                                    onKeyDown={(e) =>
-                                        e.key === 'Enter' && handleArrayInput('languages', 'languages')
-                                    }
+                                    onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('languages', 'languages')}
                                     placeholder="Add language..."
                                 />
                                 <datalist id="langList">
@@ -352,9 +347,7 @@ export const EditProfilePage: React.FC = () => {
                                     list="eduList"
                                     value={inputStates.education}
                                     onChange={(e) => setInputStates((p) => ({ ...p, education: e.target.value }))}
-                                    onKeyDown={(e) =>
-                                        e.key === 'Enter' && handleArrayInput('education', 'education')
-                                    }
+                                    onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('education', 'education')}
                                     placeholder="Add education..."
                                 />
                                 <datalist id="eduList">
@@ -560,9 +553,7 @@ export const EditProfilePage: React.FC = () => {
                                 list="traitsList"
                                 value={inputStates.traits}
                                 onChange={(e) => setInputStates((p) => ({ ...p, traits: e.target.value }))}
-                                onKeyDown={(e) =>
-                                    e.key === 'Enter' && handleArrayInput('selectedTraits', 'traits')
-                                }
+                                onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('selectedTraits', 'traits')}
                                 placeholder="Add trait..."
                             />
                             <datalist id="traitsList">
@@ -592,9 +583,7 @@ export const EditProfilePage: React.FC = () => {
                                 list="interestsList"
                                 value={inputStates.interests}
                                 onChange={(e) => setInputStates((p) => ({ ...p, interests: e.target.value }))}
-                                onKeyDown={(e) =>
-                                    e.key === 'Enter' && handleArrayInput('interests', 'interests')
-                                }
+                                onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('interests', 'interests')}
                                 placeholder="Add interest..."
                             />
                             <datalist id="interestsList">

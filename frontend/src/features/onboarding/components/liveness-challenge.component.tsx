@@ -7,11 +7,7 @@ import styles from './liveness-challenge.module.css';
 import { useRollingBuffer } from '../hooks/use-rolling-buffer.hook';
 import { calculateEAR, calculateSmileRatio, calculateYawRatio } from '../utils/liveness-heuristics.util';
 import type { Results } from '@mediapipe/face_mesh';
-import type {
-    MediaPipeCamera,
-    MediaPipeFaceMesh,
-    MediaPipeWindow,
-} from '../types';
+import type { MediaPipeCamera, MediaPipeFaceMesh, MediaPipeWindow } from '../types';
 
 const LIVENESS_PROMPTS = [
     { id: 'BLINK', label: 'Blink Eyes' },
@@ -29,6 +25,7 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
     const cameraRef = useRef<MediaPipeCamera | null>(null);
     const promptIndexRef = useRef(0);
     const isProcessingRef = useRef(false);
+    const meshResultsHandlerRef = useRef<(results: Results) => void>(() => {});
 
     const [streamReady, setStreamReady] = useState(false);
     const [displayIndex, setDisplayIndex] = useState(0);
@@ -75,7 +72,7 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
                     minTrackingConfidence: 0.5,
                 });
 
-                faceMeshInstance.onResults(handleMeshResults);
+                faceMeshInstance.onResults((results: Results) => meshResultsHandlerRef.current(results));
 
                 const camera = new CameraConstructor(videoRef.current, {
                     onFrame: async () => {
@@ -107,36 +104,7 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
             if (cameraRef.current) cameraRef.current.stop();
             if (faceMeshInstance) faceMeshInstance.close();
         };
-    }, []);
-
-    const handleMeshResults = (results: Results) => {
-        if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
-        if (isProcessingRef.current || promptIndexRef.current >= LIVENESS_PROMPTS.length) return;
-
-        const landmarks = results.multiFaceLandmarks[0];
-        const currentPrompt = LIVENESS_PROMPTS[promptIndexRef.current].id;
-        let actionDetected = false;
-
-        switch (currentPrompt) {
-            case 'BLINK':
-                actionDetected = calculateEAR(landmarks) < 0.18;
-                break;
-            case 'TURN_LEFT':
-                actionDetected = calculateYawRatio(landmarks) < 0.35;
-                break;
-            case 'TURN_RIGHT':
-                actionDetected = calculateYawRatio(landmarks) > 0.65;
-                break;
-            case 'SMILE': {
-                const yaw = calculateYawRatio(landmarks);
-                const isLookingForward = yaw > 0.4 && yaw < 0.6;
-                actionDetected = isLookingForward && calculateSmileRatio(landmarks) > 0.45;
-                break;
-            }
-        }
-
-        if (actionDetected) executeAsynchronousDispatch(currentPrompt);
-    };
+    }, [startBuffering, stopBuffering]);
 
     const executeAsynchronousDispatch = async (promptId: string) => {
         isProcessingRef.current = true;
@@ -171,6 +139,39 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
             setError(errorMsg);
         }
     };
+
+    const handleMeshResults = (results: Results) => {
+        if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+        if (isProcessingRef.current || promptIndexRef.current >= LIVENESS_PROMPTS.length) return;
+
+        const landmarks = results.multiFaceLandmarks[0];
+        const currentPrompt = LIVENESS_PROMPTS[promptIndexRef.current].id;
+        let actionDetected = false;
+
+        switch (currentPrompt) {
+            case 'BLINK':
+                actionDetected = calculateEAR(landmarks) < 0.18;
+                break;
+            case 'TURN_LEFT':
+                actionDetected = calculateYawRatio(landmarks) < 0.35;
+                break;
+            case 'TURN_RIGHT':
+                actionDetected = calculateYawRatio(landmarks) > 0.65;
+                break;
+            case 'SMILE': {
+                const yaw = calculateYawRatio(landmarks);
+                const isLookingForward = yaw > 0.4 && yaw < 0.6;
+                actionDetected = isLookingForward && calculateSmileRatio(landmarks) > 0.45;
+                break;
+            }
+        }
+
+        if (actionDetected) executeAsynchronousDispatch(currentPrompt);
+    };
+
+    useEffect(() => {
+        meshResultsHandlerRef.current = handleMeshResults;
+    });
 
     return (
         <div className={styles.container}>

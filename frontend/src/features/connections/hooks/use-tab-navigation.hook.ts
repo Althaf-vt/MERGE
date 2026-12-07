@@ -17,4 +17,3 @@ export const useTabNavigation = (initialTab: ConnectionsTab = 'ACTIVE') => {
         isReviewLater: activeTab === 'REVIEW_LATER',
     };
 };
-

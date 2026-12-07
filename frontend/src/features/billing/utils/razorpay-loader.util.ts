@@ -58,7 +58,8 @@ export const launchRazorpayCheckout = async (params: LaunchRazorpayCheckoutParam
             amount: params.amount,
             currency: params.currency || RAZORPAY_CONFIG.CURRENCY,
             name: RAZORPAY_CONFIG.MERCHANT_NAME,
-            description: params.description || `${RAZORPAY_CONFIG.DESCRIPTION_PREFIX}: ${params.itemName || 'Checkout'}`,
+            description:
+                params.description || `${RAZORPAY_CONFIG.DESCRIPTION_PREFIX}: ${params.itemName || 'Checkout'}`,
             order_id: params.orderId,
             handler: (response: RazorpayPaymentSuccessResponse) => {
                 params.onSuccess(response);

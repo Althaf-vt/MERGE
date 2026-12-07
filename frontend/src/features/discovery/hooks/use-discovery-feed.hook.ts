@@ -1,22 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
     evictCandidateFromDiscoveryCache,
     useGetRecommendationsQuery,
     usePassCandidateMutation,
-} from "../api/discovery.api";
-import {
-    buildBaselineDiscoveryFilters,
-    hasActiveDiscoveryFilterOverrides,
-} from "../utils/discovery-filter.util";
-import type { DiscoveryFilters, GetRecommendationsQuery } from "../types/discovery.types";
+} from '../api/discovery.api';
+import { buildBaselineDiscoveryFilters, hasActiveDiscoveryFilterOverrides } from '../utils/discovery-filter.util';
+import type { DiscoveryFilters, GetRecommendationsQuery } from '../types/discovery.types';
 import {
     useSendConnectionRequestMutation,
     useSendPriorityIntroMutation,
     useAddToPrivateListMutation,
-} from "../../../shared/api/connections.api";
-import { useGetProfileQuery } from "../../profile/api/profile.api";
-import { getErrorMessage } from "../../../shared/utils/error.util";
+} from '../../../shared/api/connections.api';
+import { useGetProfileQuery } from '../../profile/api/profile.api';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import {
     advanceDiscoveryFeed,
     goToPreviousDiscoveryCard,
@@ -27,39 +24,33 @@ import {
     setDiscoveryGlobalFilter,
     setDiscoveryHasMorePages,
     setDiscoveryIndex,
-} from "../slices/discovery.slice";
+} from '../slices/discovery.slice';
 
 export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     const dispatch = useAppDispatch();
     const authUser = useAppSelector((state) => state.auth.user);
-    const {
-        page,
-        currentIndex,
-        hasMorePages,
-        hasAppliedCustomFilters,
-        filters,
-    } = useAppSelector((state) => state.discovery);
+    const { page, currentIndex, hasMorePages, hasAppliedCustomFilters, filters } = useAppSelector(
+        (state) => state.discovery,
+    );
 
     const { data: profileResponse } = useGetProfileQuery();
     const savedPreference =
-        profileResponse?.data?.preference ??
-        profileResponse?.data?.preferences ??
-        authUser?.preference;
+        profileResponse?.data?.preference ?? profileResponse?.data?.preferences ?? authUser?.preference;
 
-    const baselineFilters = useMemo(
-        () => buildBaselineDiscoveryFilters(savedPreference),
-        [savedPreference],
-    );
+    const baselineFilters = useMemo(() => buildBaselineDiscoveryFilters(savedPreference), [savedPreference]);
 
     const activeFilters: DiscoveryFilters = hasAppliedCustomFilters ? filters : baselineFilters;
     const isGlobal = Boolean(activeFilters.isGlobal);
 
-    const effectiveQueryParams = useMemo<GetRecommendationsQuery>(() => ({
-        ...activeFilters,
-        ...queryParams,
-        isGlobal: queryParams?.isGlobal ?? activeFilters.isGlobal,
-        page,
-    }), [activeFilters, queryParams, page]);
+    const effectiveQueryParams = useMemo<GetRecommendationsQuery>(
+        () => ({
+            ...activeFilters,
+            ...queryParams,
+            isGlobal: queryParams?.isGlobal ?? activeFilters.isGlobal,
+            page,
+        }),
+        [activeFilters, queryParams, page],
+    );
 
     const {
         data: response,
@@ -78,11 +69,18 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     const isActionLoading = isPassingCandidate || isSendingConnect || isSendingIntro || isUpdatingList;
 
     const [actionError, setActionError] = useState<string | null>(null);
+    const [prevQueryIsGlobal, setPrevQueryIsGlobal] = useState(queryParams?.isGlobal);
+
+    if (queryParams?.isGlobal !== prevQueryIsGlobal) {
+        setPrevQueryIsGlobal(queryParams?.isGlobal);
+        if (queryParams?.isGlobal !== undefined && queryParams.isGlobal !== isGlobal) {
+            setActionError(null);
+        }
+    }
 
     useEffect(() => {
         if (queryParams?.isGlobal !== undefined && queryParams.isGlobal !== isGlobal) {
             dispatch(setDiscoveryGlobalFilter(Boolean(queryParams.isGlobal)));
-            setActionError(null);
         }
     }, [queryParams?.isGlobal, isGlobal, dispatch]);
 
@@ -94,7 +92,7 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         return () => clearTimeout(timer);
     }, [actionError]);
 
-    const recommendations = response?.data || [];
+    const recommendations = useMemo(() => response?.data || [], [response?.data]);
     const totalAvailable = response?.meta?.total || 0;
     const totalLoaded = recommendations.length;
     const limit = queryParams?.limit ?? 20;
@@ -107,9 +105,10 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     useEffect(() => {
         if (response?.data) {
-            const nextHasMore = response.meta?.hasMore !== undefined
-                ? response.meta.hasMore
-                : (response.meta?.total ?? response.data.length) >= limit;
+            const nextHasMore =
+                response.meta?.hasMore !== undefined
+                    ? response.meta.hasMore
+                    : (response.meta?.total ?? response.data.length) >= limit;
             if (nextHasMore !== hasMorePages) {
                 dispatch(setDiscoveryHasMorePages(nextHasMore));
             }
@@ -118,13 +117,7 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     useEffect(() => {
         const remainingInBatch = recommendations.length - currentIndex;
-        if (
-            remainingInBatch <= 3 &&
-            hasMorePages &&
-            !isFetching &&
-            !isLoading &&
-            recommendations.length > 0
-        ) {
+        if (remainingInBatch <= 3 && hasMorePages && !isFetching && !isLoading && recommendations.length > 0) {
             dispatch(incrementDiscoveryPage());
         }
     }, [currentIndex, recommendations.length, hasMorePages, isFetching, isLoading, dispatch]);
@@ -179,38 +172,44 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         refetch();
     }, [dispatch, refetch]);
 
-    const setGlobalFilter = useCallback((nextIsGlobal: boolean) => {
-        dispatch(setDiscoveryGlobalFilter(nextIsGlobal));
-        setActionError(null);
-    }, [dispatch]);
+    const setGlobalFilter = useCallback(
+        (nextIsGlobal: boolean) => {
+            dispatch(setDiscoveryGlobalFilter(nextIsGlobal));
+            setActionError(null);
+        },
+        [dispatch],
+    );
 
-    const applyFilters = useCallback((nextFilters: DiscoveryFilters) => {
-        dispatch(setDiscoveryFilters(nextFilters));
-        setActionError(null);
-    }, [dispatch]);
+    const applyFilters = useCallback(
+        (nextFilters: DiscoveryFilters) => {
+            dispatch(setDiscoveryFilters(nextFilters));
+            setActionError(null);
+        },
+        [dispatch],
+    );
 
     const resetFilters = useCallback(() => {
         dispatch(resetDiscoveryFilters(baselineFilters));
         setActionError(null);
     }, [dispatch, baselineFilters]);
 
-    const executeCandidateAction = useCallback(async (
-        actionFn: (targetUserId: string) => Promise<unknown>,
-        fallbackErrorMessage: string,
-    ) => {
-        if (!activeProfile) return;
-        const targetId = activeProfile.id;
-        setActionError(null);
-        try {
-            await actionFn(targetId);
-            evictCandidateFromDiscoveryCache(dispatch, targetId);
-        } catch (err: unknown) {
-            const message = getErrorMessage(err, fallbackErrorMessage);
-            console.error(fallbackErrorMessage, err);
-            setActionError(message);
-            throw err;
-        }
-    }, [activeProfile, dispatch]);
+    const executeCandidateAction = useCallback(
+        async (actionFn: (targetUserId: string) => Promise<unknown>, fallbackErrorMessage: string) => {
+            if (!activeProfile) return;
+            const targetId = activeProfile.id;
+            setActionError(null);
+            try {
+                await actionFn(targetId);
+                evictCandidateFromDiscoveryCache(dispatch, targetId);
+            } catch (err: unknown) {
+                const message = getErrorMessage(err, fallbackErrorMessage);
+                console.error(fallbackErrorMessage, err);
+                setActionError(message);
+                throw err;
+            }
+        },
+        [activeProfile, dispatch],
+    );
 
     const handlePass = useCallback(async () => {
         await executeCandidateAction(
@@ -240,12 +239,15 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
         );
     }, [executeCandidateAction, sendConnectionRequest]);
 
-    const handlePriorityIntro = useCallback(async (message?: string) => {
-        await executeCandidateAction(
-            (targetUserId) => sendPriorityIntro({ targetUserId, icebreakerMessage: message || '' }).unwrap(),
-            'Failed to send priority introduction.',
-        );
-    }, [executeCandidateAction, sendPriorityIntro]);
+    const handlePriorityIntro = useCallback(
+        async (message?: string) => {
+            await executeCandidateAction(
+                (targetUserId) => sendPriorityIntro({ targetUserId, icebreakerMessage: message || '' }).unwrap(),
+                'Failed to send priority introduction.',
+            );
+        },
+        [executeCandidateAction, sendPriorityIntro],
+    );
 
     return {
         // State

@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-    animate,
-    motion,
-    useMotionValue,
-    useTransform,
-    type PanInfo,
-    type Variants,
-} from 'motion/react';
+import { animate, motion, useMotionValue, useTransform, type PanInfo, type Variants } from 'motion/react';
 import { SWIPE_CONFIG } from '../constants/discovery.constants';
 import type { ExitDirection, SwipeableDiscoveryCardProps } from '../types/discovery.types';
 import { DiscoveryCard } from './discovery-card.component';
@@ -122,10 +115,7 @@ export const SwipeableDiscoveryCard: React.FC<SwipeableDiscoveryCardProps> = ({
 
     const canDrag = !isDragDisabled && !isCommitting;
 
-    const handleDragEnd = async (
-        _event: MouseEvent | TouchEvent | PointerEvent,
-        info: PanInfo,
-    ) => {
+    const handleDragEnd = async (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
         if (!canDrag) return;
 
         const { offset, velocity } = info;

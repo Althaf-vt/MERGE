@@ -7,13 +7,7 @@ export type SimulationType = 'MATCH_BASED' | 'GENERIC';
 export type SceneSpeakerRole = 'USER' | 'SIMULATION';
 
 export type ScenarioCategory =
-    | 'FIRST_MESSAGE'
-    | 'ASKING_OUT'
-    | 'RELATIONSHIP_GOALS'
-    | 'LIFE_LOGISTICS'
-    | 'ADOPTION'
-    | 'IMMIGRATION'
-    | 'CUSTOM';
+    'FIRST_MESSAGE' | 'ASKING_OUT' | 'RELATIONSHIP_GOALS' | 'LIFE_LOGISTICS' | 'ADOPTION' | 'IMMIGRATION' | 'CUSTOM';
 
 export interface CoachNoteDto {
     observation: string;
@@ -229,4 +223,3 @@ export interface EndingStageConfig {
     }[];
     icon: React.ReactNode;
 }
-

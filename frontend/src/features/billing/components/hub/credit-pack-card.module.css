@@ -23,7 +23,9 @@
 .selected {
     border-color: #6d28d9;
     background-color: #faf5ff;
-    box-shadow: 0 0 0 2px #6d28d9, 0 4px 12px -2px rgba(109, 40, 217, 0.12);
+    box-shadow:
+        0 0 0 2px #6d28d9,
+        0 4px 12px -2px rgba(109, 40, 217, 0.12);
 }
 
 .badge {

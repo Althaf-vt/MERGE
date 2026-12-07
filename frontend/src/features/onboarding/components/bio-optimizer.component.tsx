@@ -80,7 +80,7 @@ export const BioOptimizer = () => {
                             profileCompleted: true,
                             onboardingCompleted: true,
                         },
-                    })
+                    }),
                 );
             }
 

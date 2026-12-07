@@ -19,12 +19,21 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
         return (
             <div className={styles.container}>
                 <div className={styles.sectionCard}>
-                    <div className={styles.skeleton} style={{ width: '180px', height: '1.5rem', marginBottom: '1rem' }} />
-                    <div className={styles.skeleton} style={{ width: '100%', height: '3.5rem', marginBottom: '1rem' }} />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '180px', height: '1.5rem', marginBottom: '1rem' }}
+                    />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '100%', height: '3.5rem', marginBottom: '1rem' }}
+                    />
                     <div className={styles.skeleton} style={{ width: '100%', height: '4rem' }} />
                 </div>
                 <div className={styles.sectionCard}>
-                    <div className={styles.skeleton} style={{ width: '150px', height: '1.25rem', marginBottom: '0.75rem' }} />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '150px', height: '1.25rem', marginBottom: '0.75rem' }}
+                    />
                     <div className={styles.skeleton} style={{ width: '100%', height: '2.5rem' }} />
                 </div>
             </div>
@@ -66,7 +75,16 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                 <div className={styles.planHeader}>
                     <div className={styles.planInfoLeft}>
                         <div className={styles.planIcon}>
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                             </svg>
                         </div>
@@ -78,26 +96,18 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                         </div>
                     </div>
 
-                    <span className={`${styles.badge} ${getBadgeClass(statusMeta.variant)}`}>
-                        {statusMeta.label}
-                    </span>
+                    <span className={`${styles.badge} ${getBadgeClass(statusMeta.variant)}`}>{statusMeta.label}</span>
                 </div>
 
                 <div className={styles.detailsGrid}>
                     <div className={styles.detailCol}>
                         <span className={styles.detailLabel}>Plan Cost</span>
-                        <span className={styles.detailValue}>
-                            {isActive ? planPriceFormatted : '₹0 / month'}
-                        </span>
+                        <span className={styles.detailValue}>{isActive ? planPriceFormatted : '₹0 / month'}</span>
                     </div>
 
                     <div className={styles.detailCol}>
-                        <span className={styles.detailLabel}>
-                            {autoRenew ? 'Next Renewal' : 'Access Ends'}
-                        </span>
-                        <span className={styles.detailValue}>
-                            {formattedDate || '—'}
-                        </span>
+                        <span className={styles.detailLabel}>{autoRenew ? 'Next Renewal' : 'Access Ends'}</span>
+                        <span className={styles.detailValue}>{formattedDate || '—'}</span>
                     </div>
                 </div>
 
@@ -109,7 +119,16 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                             return (
                                 <span key={ent} className={styles.entitlementPill}>
                                     <span className={styles.pillIcon}>
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg
+                                            width="13"
+                                            height="13"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
                                             <polyline points="20 6 9 17 4 12"></polyline>
                                         </svg>
                                     </span>
@@ -161,21 +180,13 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                 </p>
 
                 <div className={styles.actionsRow}>
-                    <button
-                        type="button"
-                        className={styles.historyButton}
-                        onClick={onViewBillingHistory}
-                    >
+                    <button type="button" className={styles.historyButton} onClick={onViewBillingHistory}>
                         View Billing History
                     </button>
 
                     {isActive ? (
                         autoRenew ? (
-                            <button
-                                type="button"
-                                className={styles.cancelButton}
-                                onClick={onCancelSubscription}
-                            >
+                            <button type="button" className={styles.cancelButton} onClick={onCancelSubscription}>
                                 Cancel Subscription
                             </button>
                         ) : (
@@ -189,11 +200,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                             </button>
                         )
                     ) : (
-                        <button
-                            type="button"
-                            className={styles.upgradeButton}
-                            onClick={onUpgrade}
-                        >
+                        <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
                             Upgrade to Premium
                         </button>
                     )}

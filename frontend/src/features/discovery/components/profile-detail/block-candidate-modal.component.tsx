@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { BLOCK_CANDIDATE_REASONS } from '../../constants/discovery.constants';
-import type {
-    BlockCandidateModalProps,
-    BlockCandidateReason,
-} from '../../types/discovery.types';
+import type { BlockCandidateModalProps, BlockCandidateReason } from '../../types/discovery.types';
 import styles from './block-candidate-modal.module.css';
 
-export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
+export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <BlockCandidateModalContent key={props.candidateName} {...props} />;
+};
+
+const BlockCandidateModalContent: React.FC<BlockCandidateModalProps> = ({
     isOpen,
     candidateName,
     isSubmitting = false,
@@ -14,12 +16,6 @@ export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
     onConfirm,
 }) => {
     const [selectedReason, setSelectedReason] = useState<BlockCandidateReason>('PERSONAL_PREFERENCE');
-
-    useEffect(() => {
-        if (isOpen) {
-            setSelectedReason('PERSONAL_PREFERENCE');
-        }
-    }, [isOpen]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -33,8 +29,6 @@ export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
         }
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, isSubmitting, onClose]);
-
-    if (!isOpen) return null;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -68,7 +62,8 @@ export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
                 </header>
 
                 <p className={styles.description}>
-                    They will be removed from your Discovery feed and won&apos;t be able to view your profile or interact with you. You can unblock them later from Account &rarr; Blocked Users.
+                    They will be removed from your Discovery feed and won&apos;t be able to view your profile or
+                    interact with you. You can unblock them later from Account &rarr; Blocked Users.
                 </p>
 
                 <form onSubmit={handleSubmit} className={styles.form}>
@@ -97,19 +92,10 @@ export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
                     </fieldset>
 
                     <div className={styles.footer}>
-                        <button
-                            type="button"
-                            className={styles.cancelBtn}
-                            onClick={onClose}
-                            disabled={isSubmitting}
-                        >
+                        <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={isSubmitting}>
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className={styles.confirmBtn}
-                            disabled={isSubmitting}
-                        >
+                        <button type="submit" className={styles.confirmBtn} disabled={isSubmitting}>
                             {isSubmitting ? 'Blocking...' : 'Block User'}
                         </button>
                     </div>

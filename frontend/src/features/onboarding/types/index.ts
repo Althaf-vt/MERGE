@@ -201,6 +201,6 @@ export interface MediaPipeWindow extends Window {
     FaceMesh?: new (config: { locateFile: (file: string) => string }) => MediaPipeFaceMesh;
     Camera?: new (
         videoElement: HTMLVideoElement,
-        config: { onFrame: () => Promise<void>; width: number; height: number }
+        config: { onFrame: () => Promise<void>; width: number; height: number },
     ) => MediaPipeCamera;
 }

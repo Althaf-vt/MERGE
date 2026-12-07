@@ -22,21 +22,26 @@ export const CheckoutSummaryCard: React.FC<CheckoutSummaryCardProps> = ({
                 <div className={styles.itemRow}>
                     <div className={styles.itemInfo}>
                         <span className={styles.itemName}>{itemName}</span>
-                        {itemDescription && (
-                            <span className={styles.itemDescription}>{itemDescription}</span>
-                        )}
+                        {itemDescription && <span className={styles.itemDescription}>{itemDescription}</span>}
                     </div>
                     <span className={styles.amount}>{formatCurrencyDisplay(amountFormatted)}</span>
                 </div>
             ) : (
-                <div className={styles.emptyStateText}>
-                    Please select a credit pack or plan above to proceed.
-                </div>
+                <div className={styles.emptyStateText}>Please select a credit pack or plan above to proceed.</div>
             )}
 
             <div className={styles.securityBadge}>
                 <span className={styles.securityIcon}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
@@ -58,7 +63,16 @@ export const CheckoutSummaryCard: React.FC<CheckoutSummaryCardProps> = ({
                 ) : (
                     <>
                         <span>Continue to Payment</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>

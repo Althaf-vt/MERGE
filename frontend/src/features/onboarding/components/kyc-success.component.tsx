@@ -4,7 +4,7 @@ import { setKycStep } from '../slices/kyc.slice';
 
 export const KycSuccess = () => {
     const dispatch = useAppDispatch();
-    
+
     // Retrieve the democraphic data we saved to Redux during the PKI upload
     const extractedData = useAppSelector((state) => state.kyc.extractedData);
 
@@ -21,7 +21,10 @@ export const KycSuccess = () => {
     return (
         <div className={styles.wrapper}>
             <div className={styles.pillBadgeSuccess}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#6D28D9" stroke="#ffffff" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#6D28D9" stroke="#ffffff" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
                 <span>Document Verified</span>
             </div>
 
@@ -29,16 +32,18 @@ export const KycSuccess = () => {
             <p className={styles.subtitle}>
                 Your cryptographic signature is valid. We have successfully extracted your demographic data.
             </p>
-            
+
             <div className={styles.dataCard}>
-                <p><strong>Legal Name:</strong> {extractedData.legalName}</p>
                 <p>
-                <strong>Date of Birth:</strong>{' '}
-                {new Date(extractedData.dateOfBirth).toLocaleDateString(undefined, {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                })}
+                    <strong>Legal Name:</strong> {extractedData.legalName}
+                </p>
+                <p>
+                    <strong>Date of Birth:</strong>{' '}
+                    {new Date(extractedData.dateOfBirth).toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                    })}
                 </p>
             </div>
 

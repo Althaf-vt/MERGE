@@ -64,11 +64,7 @@ export const MiniBillingHistory: React.FC<MiniBillingHistoryProps> = ({
             <div className={styles.header}>
                 <h3 className={styles.title}>Billing History</h3>
                 {onViewAll && (
-                    <button
-                        type="button"
-                        className={styles.viewAllLink}
-                        onClick={onViewAll}
-                    >
+                    <button type="button" className={styles.viewAllLink} onClick={onViewAll}>
                         View All
                     </button>
                 )}

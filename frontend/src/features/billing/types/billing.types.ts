@@ -1,10 +1,4 @@
-export type SubscriptionStatus =
-    | 'INACTIVE'
-    | 'TRIALING'
-    | 'ACTIVE'
-    | 'PAST_DUE'
-    | 'CANCELED'
-    | 'EXPIRED';
+export type SubscriptionStatus = 'INACTIVE' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
 
 export type BillingPeriod = 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
@@ -16,11 +10,7 @@ export type SubscriptionEntitlement =
     | 'UNLIMITED_MESSAGES';
 
 export type BillingTransactionType =
-    | 'SUBSCRIPTION_PURCHASE'
-    | 'SUBSCRIPTION_RENEWAL'
-    | 'CREDIT_PURCHASE'
-    | 'CREDIT_SPENT'
-    | 'REFUND';
+    'SUBSCRIPTION_PURCHASE' | 'SUBSCRIPTION_RENEWAL' | 'CREDIT_PURCHASE' | 'CREDIT_SPENT' | 'REFUND';
 
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
 

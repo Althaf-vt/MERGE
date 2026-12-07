@@ -107,7 +107,7 @@
 .inputGroup input:focus,
 .inputGroup select:focus,
 .inputGroup textarea:focus {
-    border-color: #6D28D9;
+    border-color: #6d28d9;
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
 }
@@ -132,8 +132,8 @@
     cursor: pointer;
 }
 
-.radioGroup input[type="radio"] {
-    accent-color: #6D28D9;
+.radioGroup input[type='radio'] {
+    accent-color: #6d28d9;
     width: 1rem;
     height: 1rem;
     cursor: pointer;
@@ -147,7 +147,8 @@
     align-items: center;
 }
 
-.tag, .purpleTag {
+.tag,
+.purpleTag {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -164,10 +165,11 @@
 
 .purpleTag {
     background-color: rgba(109, 40, 217, 0.1);
-    color: #6D28D9;
+    color: #6d28d9;
 }
 
-.tag button, .purpleTag button {
+.tag button,
+.purpleTag button {
     background: none;
     border: none;
     color: inherit;
@@ -178,7 +180,8 @@
     padding: 0;
 }
 
-.tag button:hover, .purpleTag button:hover {
+.tag button:hover,
+.purpleTag button:hover {
     opacity: 1;
 }
 
@@ -198,7 +201,7 @@
 .tagAdder button {
     background: none;
     border: none;
-    color: #6D28D9;
+    color: #6d28d9;
     font-weight: 600;
     font-size: 0.85rem;
     cursor: pointer;
@@ -240,7 +243,7 @@
 }
 
 .saveBtn {
-    background-color: #6D28D9;
+    background-color: #6d28d9;
     color: #ffffff;
     border: none;
     padding: 0.75rem 1.5rem;

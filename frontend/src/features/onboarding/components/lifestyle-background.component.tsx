@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useAppSelector, useAppDispatch } from '../../../app/hooks';
 import { useUpdateLifestyleMutation } from '../api/profile.api';
 import { setCredentials } from '../../auth/slices/auth.slice';
@@ -49,8 +49,9 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
         maritalStatus: savedProfile?.maritalStatus || 'NEVER_MARRIED',
     });
 
-    // Sync whenever user context changes/rehydrates
-    useEffect(() => {
+    const [prevSavedProfile, setPrevSavedProfile] = useState(savedProfile);
+    if (savedProfile !== prevSavedProfile) {
+        setPrevSavedProfile(savedProfile);
         if (savedProfile) {
             if (savedProfile.education) {
                 setEducationTags(savedProfile.education);
@@ -69,7 +70,7 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
                 maritalStatus: savedProfile.maritalStatus || 'NEVER_MARRIED',
             });
         }
-    }, [savedProfile]);
+    }
 
     const validateForm = (): boolean => {
         const errors: Record<string, string> = {};
@@ -159,7 +160,7 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
                             onboardingStep: Math.max(user.onboardingStep ?? 0, 4),
                             profile: res.data.profile,
                         },
-                    })
+                    }),
                 );
             }
 
@@ -205,9 +206,7 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
                                     onChange={(e) => setEducationInput(e.target.value)}
                                     onKeyDown={handleEducationKeyDown}
                                     placeholder={
-                                        educationTags.length === 0
-                                            ? 'Type degree & press Enter (or select below)'
-                                            : ''
+                                        educationTags.length === 0 ? 'Type degree & press Enter (or select below)' : ''
                                     }
                                     list="education-defaults"
                                 />

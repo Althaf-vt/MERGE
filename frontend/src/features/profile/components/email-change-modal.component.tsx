@@ -8,7 +8,12 @@ import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './security-modals.module.css';
 import type { EmailChangeModalProps } from '../types/profile.types';
 
-export const EmailChangeModal: React.FC<EmailChangeModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const EmailChangeModal: React.FC<EmailChangeModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <EmailChangeModalContent {...props} />;
+};
+
+const EmailChangeModalContent: React.FC<EmailChangeModalProps> = ({ isOpen, onClose, onSuccess }) => {
     const [requestOtp] = useRequestSecurityOtpMutation();
     const [initiateChange, { isLoading: isInitiating }] = useInitiateEmailChangeMutation();
     const [confirmChange, { isLoading: isConfirming }] = useConfirmEmailChangeMutation();
@@ -23,15 +28,28 @@ export const EmailChangeModal: React.FC<EmailChangeModalProps> = ({ isOpen, onCl
 
     // Request initial OTP on mount
     useEffect(() => {
-        if (isOpen) {
-            handleRequestOtp();
-            setStep(1);
-            setCurrentOtp('');
-            setNewEmail('');
-            setNewEmailOtp('');
-            setError('');
-        }
-    }, [isOpen]);
+        let isCancelled = false;
+
+        const sendInitialOtp = async () => {
+            try {
+                await requestOtp().unwrap();
+                if (!isCancelled) {
+                    setTimeLeft(60);
+                    setError('');
+                }
+            } catch (err: unknown) {
+                if (!isCancelled) {
+                    setError(getErrorMessage(err, 'Failed to request verification code.'));
+                }
+            }
+        };
+
+        void sendInitialOtp();
+
+        return () => {
+            isCancelled = true;
+        };
+    }, [requestOtp]);
 
     useEffect(() => {
         if (!isOpen || timeLeft <= 0) return;
@@ -70,14 +88,19 @@ export const EmailChangeModal: React.FC<EmailChangeModalProps> = ({ isOpen, onCl
         }
     };
 
-    if (!isOpen) return null;
-
     return (
         <div className={styles.modalOverlay}>
             <div className={styles.modalContent}>
                 <div className={styles.modalHeader}>
                     <div className={styles.iconWrapper}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                             <polyline points="22,6 12,13 2,6" />
                         </svg>

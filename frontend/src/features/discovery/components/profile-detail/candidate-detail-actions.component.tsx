@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-    DISCOVERY_ACTION_LABELS,
-    PRIORITY_INTRO_CONSTANTS,
-} from '../../constants/discovery.constants';
+import { DISCOVERY_ACTION_LABELS, PRIORITY_INTRO_CONSTANTS } from '../../constants/discovery.constants';
 import type { CandidateDetailActionsProps } from '../../types/discovery.types';
 import styles from './candidate-detail-actions.module.css';
 
@@ -15,9 +12,7 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
     completedAction = null,
     disabled = false,
 }) => {
-    const isFinalized =
-        completedAction === 'CONNECTED' ||
-        completedAction === 'MATCHED';
+    const isFinalized = completedAction === 'CONNECTED' || completedAction === 'MATCHED';
     const isReviewLaterDone = completedAction === 'REVIEW_LATER';
     const isShortlistedDone = completedAction === 'SHORTLISTED';
     const isPriorityIntroDone = completedAction === 'PRIORITY_INTRO_SENT';
@@ -26,8 +21,8 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
         completedAction === 'MATCHED'
             ? 'Matched!'
             : completedAction === 'CONNECTED'
-                ? 'Request Sent'
-                : 'Express Interest';
+              ? 'Request Sent'
+              : 'Express Interest';
 
     return (
         <div className={styles.stickyDock} role="region" aria-label="Candidate profile actions">
@@ -42,7 +37,16 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                         aria-label="Pass on this profile"
                     >
                         <span className={`${styles.circleBtn} ${styles.passBtn}`}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <line x1="18" y1="6" x2="6" y2="18" />
                                 <line x1="6" y1="6" x2="18" y2="18" />
                             </svg>
@@ -63,7 +67,16 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                                 isReviewLaterDone ? styles.neutralBtnActive : ''
                             }`}
                         >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill={isReviewLaterDone ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill={isReviewLaterDone ? 'currentColor' : 'none'}
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                             </svg>
                         </span>
@@ -85,7 +98,16 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                                 isShortlistedDone ? styles.shortlistBtnActive : ''
                             }`}
                         >
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill={isShortlistedDone ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                                width="19"
+                                height="19"
+                                viewBox="0 0 24 24"
+                                fill={isShortlistedDone ? 'currentColor' : 'none'}
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                             </svg>
                         </span>
@@ -110,7 +132,16 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                             }`}
                         >
                             {completedAction === 'CONNECTED' || completedAction === 'MATCHED' ? (
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
                             ) : (
@@ -119,31 +150,23 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                                 </svg>
                             )}
                         </span>
-                        <span className={`${styles.label} ${styles.connectLabel}`}>
-                            {connectLabel}
-                        </span>
+                        <span className={`${styles.label} ${styles.connectLabel}`}>{connectLabel}</span>
                     </button>
                 </div>
 
                 {/* Priority Intro (Verified Backend Feature) */}
                 <button
                     type="button"
-                    className={`${styles.priorityIntroBtn} ${
-                        isPriorityIntroDone ? styles.priorityIntroBtnDone : ''
-                    }`}
+                    className={`${styles.priorityIntroBtn} ${isPriorityIntroDone ? styles.priorityIntroBtnDone : ''}`}
                     onClick={onOpenPriorityIntro}
                     disabled={disabled || isFinalized || isPriorityIntroDone}
                 >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                     </svg>
-                    <span>
-                        {isPriorityIntroDone ? 'Intro Sent' : DISCOVERY_ACTION_LABELS.PRIORITY_INTRO}
-                    </span>
+                    <span>{isPriorityIntroDone ? 'Intro Sent' : DISCOVERY_ACTION_LABELS.PRIORITY_INTRO}</span>
                     {!isPriorityIntroDone && (
-                        <span className={styles.creditBadge}>
-                            {PRIORITY_INTRO_CONSTANTS.CREDIT_COST} Credit
-                        </span>
+                        <span className={styles.creditBadge}>{PRIORITY_INTRO_CONSTANTS.CREDIT_COST} Credit</span>
                     )}
                 </button>
             </div>

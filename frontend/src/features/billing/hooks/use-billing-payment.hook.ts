@@ -82,8 +82,7 @@ export const useBillingPayment = () => {
                             setSuccessDetails({
                                 itemName: params.itemName,
                                 amountFormatted: params.amountFormatted,
-                                referenceId:
-                                    razorpayResponse.razorpay_payment_id || verifyResponse.data?.referenceId,
+                                referenceId: razorpayResponse.razorpay_payment_id || verifyResponse.data?.referenceId,
                                 isSubscription: params.itemType === 'PLAN',
                             });
                             setIsSuccessModalOpen(true);
@@ -101,15 +100,14 @@ export const useBillingPayment = () => {
                     onPaymentFailed: (failedResponse) => {
                         paymentAttemptedRef.current = true;
                         lastFailureReasonRef.current =
-                            failedResponse.error?.description ||
-                            'Your bank or card issuer declined the transaction.';
+                            failedResponse.error?.description || 'Your bank or card issuer declined the transaction.';
                     },
                     onDismiss: () => {
                         setIsProcessing(false);
                         if (paymentAttemptedRef.current) {
                             setPaymentError(
                                 lastFailureReasonRef.current ||
-                                'Payment could not be completed. Your bank declined the transaction.',
+                                    'Payment could not be completed. Your bank declined the transaction.',
                             );
                             setIsFailedModalOpen(true);
                             paymentAttemptedRef.current = false;

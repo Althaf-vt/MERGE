@@ -15,14 +15,6 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (plans.length > 0 && !selectedPlanId) {
-            // Default select the first active plan or Annual/Quarterly
-            const preferred = plans.find((p) => p.billingPeriod === 'ANNUAL') || plans[0];
-            setSelectedPlanId(preferred.id);
-        }
-    }, [plans, selectedPlanId]);
-
-    useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && isOpen && !isProcessing) {
                 onClose();
@@ -37,7 +29,9 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
 
     if (!isOpen) return null;
 
-    const selectedPlan = plans.find((p) => p.id === selectedPlanId) || plans[0];
+    const selectedPlan =
+        plans.find((p) => p.id === selectedPlanId) || plans.find((p) => p.billingPeriod === 'ANNUAL') || plans[0];
+    const resolvedSelectedPlanId = selectedPlan?.id ?? null;
 
     const handleUpgradeClick = () => {
         if (selectedPlan && !isProcessing) {
@@ -54,7 +48,16 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                     disabled={isProcessing}
                     aria-label="Close upgrade modal"
                 >
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -63,7 +66,8 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                 <div className={styles.header}>
                     <h2 className={styles.title}>Invest In Your Eternity</h2>
                     <p className={styles.subtitle}>
-                        Unlock deeper connections, smarter matchmaking, AI coaching rehearsals, and advanced relationship filters.
+                        Unlock deeper connections, smarter matchmaking, AI coaching rehearsals, and advanced
+                        relationship filters.
                     </p>
                 </div>
 
@@ -75,10 +79,14 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                     <>
                         <div className={styles.plansGrid}>
                             {plans.map((plan) => {
-                                const isSelected = selectedPlanId === plan.id;
+                                const isSelected = resolvedSelectedPlanId === plan.id;
                                 const isAnnual = plan.billingPeriod === 'ANNUAL';
                                 const activeOffer = getEffectiveOffer(plan.offers);
-                                const hasDiscount = Boolean(activeOffer && plan.effectivePrice && plan.effectivePrice.amount < plan.price.amount);
+                                const hasDiscount = Boolean(
+                                    activeOffer &&
+                                    plan.effectivePrice &&
+                                    plan.effectivePrice.amount < plan.price.amount,
+                                );
 
                                 const periodLabel =
                                     plan.billingPeriod === 'MONTHLY'
@@ -108,7 +116,9 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
 
                                         <div className={styles.priceWrapper}>
                                             <span className={styles.amount}>
-                                                {formatCurrencyDisplay(plan.effectivePrice?.formatted || plan.price.formatted)}
+                                                {formatCurrencyDisplay(
+                                                    plan.effectivePrice?.formatted || plan.price.formatted,
+                                                )}
                                             </span>
                                             {hasDiscount && (
                                                 <span className={styles.strikePrice}>
@@ -120,7 +130,8 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                             {activeOffer && (
                                                 <div>
                                                     <span className={styles.discountBadge}>
-                                                        {activeOffer.name ? `${activeOffer.name} • ` : ''}Save {activeOffer.discountPercentage}%
+                                                        {activeOffer.name ? `${activeOffer.name} • ` : ''}Save{' '}
+                                                        {activeOffer.discountPercentage}%
                                                     </span>
                                                 </div>
                                             )}
@@ -129,7 +140,16 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                         <ul className={styles.featuresList}>
                                             <li className={styles.featureItem}>
                                                 <span className={styles.featureCheck}>
-                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.5"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <polyline points="20 6 9 17 4 12"></polyline>
                                                     </svg>
                                                 </span>
@@ -137,7 +157,16 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                             </li>
                                             <li className={styles.featureItem}>
                                                 <span className={styles.featureCheck}>
-                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.5"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <polyline points="20 6 9 17 4 12"></polyline>
                                                     </svg>
                                                 </span>
@@ -145,7 +174,16 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                             </li>
                                             <li className={styles.featureItem}>
                                                 <span className={styles.featureCheck}>
-                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.5"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <polyline points="20 6 9 17 4 12"></polyline>
                                                     </svg>
                                                 </span>
@@ -153,7 +191,16 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                             </li>
                                             <li className={styles.featureItem}>
                                                 <span className={styles.featureCheck}>
-                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg
+                                                        width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.5"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
                                                         <polyline points="20 6 9 17 4 12"></polyline>
                                                     </svg>
                                                 </span>
@@ -191,7 +238,10 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                 ) : (
                                     <span>
                                         Upgrade to {selectedPlan?.name || 'Premium'} (
-                                        {formatCurrencyDisplay(selectedPlan?.effectivePrice?.formatted || selectedPlan?.price.formatted)})
+                                        {formatCurrencyDisplay(
+                                            selectedPlan?.effectivePrice?.formatted || selectedPlan?.price.formatted,
+                                        )}
+                                        )
                                     </span>
                                 )}
                             </button>

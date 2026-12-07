@@ -41,10 +41,14 @@ const SIZE_LABELS: { [K in WidgetSize]: string } = {
 };
 
 const DEFAULT_ITEMS: WidgetItem[] = [
-    { id: 'widget-1', size: 'wide' }, { id: 'widget-2', size: 'sm' },
-    { id: 'widget-3', size: 'sm' }, { id: 'widget-4', size: 'sm' },
-    { id: 'widget-5', size: 'wide' }, { id: 'widget-6', size: 'sm' },
-    { id: 'widget-7', size: 'sm' }, { id: 'widget-8', size: 'wide' },
+    { id: 'widget-1', size: 'wide' },
+    { id: 'widget-2', size: 'sm' },
+    { id: 'widget-3', size: 'sm' },
+    { id: 'widget-4', size: 'sm' },
+    { id: 'widget-5', size: 'wide' },
+    { id: 'widget-6', size: 'sm' },
+    { id: 'widget-7', size: 'sm' },
+    { id: 'widget-8', size: 'wide' },
 ];
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -56,9 +60,16 @@ function sizeOf(w: number, h: number): WidgetSize {
     return 'sm';
 }
 
-const overlaps = (a: Box, b: Box) => a.col < b.col + b.w && b.col < a.col + a.w && a.row < b.row + b.h && b.row < a.row + a.h;
-const contains = (outer: Box, inner: Box) => inner.col >= outer.col && inner.row >= outer.row && inner.col + inner.w <= outer.col + outer.w && inner.row + inner.h <= outer.row + outer.h;
-function spanOf(item: WidgetItem, columns: number) { return { w: Math.min(SPANS[item.size].col, columns), h: SPANS[item.size].row }; }
+const overlaps = (a: Box, b: Box) =>
+    a.col < b.col + b.w && b.col < a.col + a.w && a.row < b.row + b.h && b.row < a.row + a.h;
+const contains = (outer: Box, inner: Box) =>
+    inner.col >= outer.col &&
+    inner.row >= outer.row &&
+    inner.col + inner.w <= outer.col + outer.w &&
+    inner.row + inner.h <= outer.row + outer.h;
+function spanOf(item: WidgetItem, columns: number) {
+    return { w: Math.min(SPANS[item.size].col, columns), h: SPANS[item.size].row };
+}
 
 function layout(items: WidgetItem[], columns: number): Placement[] {
     if (columns < 1 || items.length === 0) return [];
@@ -78,13 +89,11 @@ function tile(items: WidgetItem[], columns: number): Placement[] | null {
 
     const fits = (w: number, h: number, r: number, c: number) => {
         if (c + w > columns || r + h > rows) return false;
-        for (let y = r; y < r + h; y++)
-            for (let x = c; x < c + w; x++) if (grid[y * columns + x]) return false;
+        for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (grid[y * columns + x]) return false;
         return true;
     };
     const mark = (w: number, h: number, r: number, c: number, v: boolean) => {
-        for (let y = r; y < r + h; y++)
-            for (let x = c; x < c + w; x++) grid[y * columns + x] = v;
+        for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) grid[y * columns + x] = v;
     };
 
     const place = (count: number): boolean => {
@@ -134,8 +143,7 @@ function pack(items: WidgetItem[], columns: number): Placement[] {
                 if (c + q.w > columns || r + q.h > height) continue;
                 let free = true;
                 for (let y = r; y < r + q.h && free; y++)
-                    for (let x = c; x < c + q.w && free; x++)
-                        if (cells[y * columns + x]) free = false;
+                    for (let x = c; x < c + q.w && free; x++) if (cells[y * columns + x]) free = false;
                 if (free) spot = i;
             }
             if (spot < 0 || rest.length > 0) {
@@ -144,8 +152,7 @@ function pack(items: WidgetItem[], columns: number): Placement[] {
             }
             const r = Math.floor(spot / columns);
             const c = spot % columns;
-            for (let y = r; y < r + q.h; y++)
-                for (let x = c; x < c + q.w; x++) cells[y * columns + x] = true;
+            for (let y = r; y < r + q.h; y++) for (let x = c; x < c + q.w; x++) cells[y * columns + x] = true;
             band.push({ id: q.id, col: c, row: r, w: q.w, h: q.h });
         }
 
@@ -192,7 +199,8 @@ function moveTo(items: WidgetItem[], id: string, index: number) {
     return next;
 }
 
-const sameOrder = (a: WidgetItem[], b: WidgetItem[]) => a.length === b.length && a.every((item, i) => item.id === b[i].id);
+const sameOrder = (a: WidgetItem[], b: WidgetItem[]) =>
+    a.length === b.length && a.every((item, i) => item.id === b[i].id);
 
 const ENTER = 0.18;
 
@@ -237,7 +245,11 @@ function candidatesFor(items: WidgetItem[], id: string, columns: number, toSlot:
             const group = places.filter((p) => overlaps(p, area));
             if (group.length < 2 || !group.every((p) => contains(area, p))) continue;
             const moved = places.map((p) =>
-                p.id === id ? { ...p, col, row } : group.includes(p) ? { ...p, col: p.col - col + me.col, row: p.row - row + me.row } : p
+                p.id === id
+                    ? { ...p, col, row }
+                    : group.includes(p)
+                      ? { ...p, col: p.col - col + me.col, row: p.row - row + me.row }
+                      : p,
             );
             moved.sort((a, b) => a.row - b.row || a.col - b.col);
             out.push({ order: moved.map((p) => byId.get(p.id) as WidgetItem), slot: toSlot(area) });
@@ -265,11 +277,39 @@ const SHADOW_REST = '0px 1px 2px 0px rgba(0,0,0,0.12), 0px 0px 0px 0px rgba(0,0,
 const SHADOW_LIFTED = '0px 28px 60px -16px rgba(0,0,0,0.65), 0px 10px 24px -8px rgba(0,0,0,0.5)';
 
 const Widget = memo(function Widget({
-    item, col, row, w, h, columns, rows, editable, held, raised, landed, handlers, hintId, position, count, renderItem,
+    item,
+    col,
+    row,
+    w,
+    h,
+    columns,
+    rows,
+    editable,
+    held,
+    raised,
+    landed,
+    handlers,
+    hintId,
+    position,
+    count,
+    renderItem,
 }: {
-    item: WidgetItem; col: number; row: number; w: number; h: number; columns: number; rows: number;
-    editable: boolean; held: boolean; raised: boolean; landed: boolean; handlers: WidgetHandlers;
-    hintId: string; position: number; count: number; renderItem?: (item: never, size: WidgetSize) => ReactNode;
+    item: WidgetItem;
+    col: number;
+    row: number;
+    w: number;
+    h: number;
+    columns: number;
+    rows: number;
+    editable: boolean;
+    held: boolean;
+    raised: boolean;
+    landed: boolean;
+    handlers: WidgetHandlers;
+    hintId: string;
+    position: number;
+    count: number;
+    renderItem?: (item: never, size: WidgetSize) => ReactNode;
 }) {
     const controls = useDragControls();
     const node = useRef(null as HTMLDivElement | null);
@@ -290,7 +330,9 @@ const Widget = memo(function Widget({
     useEffect(() => {
         const el = node.current;
         if (!el) return;
-        const block = (e: TouchEvent) => { if (lifted.current) e.preventDefault(); };
+        const block = (e: TouchEvent) => {
+            if (lifted.current) e.preventDefault();
+        };
         el.addEventListener('touchmove', block, { passive: false });
         return () => {
             el.removeEventListener('touchmove', block);
@@ -301,13 +343,18 @@ const Widget = memo(function Widget({
 
     const onPointerDown = (e: ReactPointerEvent) => {
         if (!editable || e.button !== 0 || !e.isPrimary) return;
-        if (e.pointerType !== 'touch') { controls.start(e); return; }
+        if (e.pointerType !== 'touch') {
+            controls.start(e);
+            return;
+        }
         if (press.current || lifted.current) return;
         const origin = e.nativeEvent;
         const pointerId = e.pointerId;
         setPhase('holding');
         press.current = {
-            pointerId, x: e.clientX, y: e.clientY,
+            pointerId,
+            x: e.clientX,
+            y: e.clientY,
             timer: window.setTimeout(() => {
                 press.current = null;
                 lifted.current = true;
@@ -364,7 +411,9 @@ const Widget = memo(function Widget({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
-            onContextMenu={(e) => { if (phase !== 'idle') e.preventDefault(); }}
+            onContextMenu={(e) => {
+                if (phase !== 'idle') e.preventDefault();
+            }}
             onKeyDown={(e) => handlers.key(e, item.id)}
             onClickCapture={(e) => {
                 if (handlers.swallow() || (editable && (e.target as HTMLElement).closest('a'))) {
@@ -387,12 +436,14 @@ const Widget = memo(function Widget({
                 gridColumn: `${col + 1} / span ${w}`,
                 gridRow: `${row + 1} / span ${h}`,
                 zIndex: held ? 20 : raised ? 10 : 0,
-            }}>
+            }}
+        >
             <motion.div
                 initial={{ opacity: 0, y: 18, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', visualDuration: 0.6, bounce: 0.12, delay }}
-                className={`${styles.widgetInner} ${landed ? styles.widgetInnerLanded : styles.widgetInnerNormal}`}>
+                className={`${styles.widgetInner} ${landed ? styles.widgetInnerLanded : styles.widgetInnerNormal}`}
+            >
                 {renderItem?.(item as never, sizeOf(w, h))}
             </motion.div>
         </motion.div>
@@ -424,7 +475,7 @@ export default function DraggableWidgetGrid({
             if (width < 1) return;
             const columns = Math.max(minColumns, Math.min(maxColumns, Math.round(width / cellSize)));
             const unit = (width - gap * (columns - 1)) / columns;
-            setMetrics((was) => was.columns === columns && Math.abs(was.unit - unit) < 0.5 ? was : { unit, columns });
+            setMetrics((was) => (was.columns === columns && Math.abs(was.unit - unit) < 0.5 ? was : { unit, columns }));
         };
         measure();
         const observer = new ResizeObserver(measure);
@@ -437,25 +488,30 @@ export default function DraggableWidgetGrid({
     const rows = placements.reduce((n, p) => Math.max(n, p.row + p.h), 0);
 
     const latest = useRef({ items, metrics, onChange });
-    latest.current.metrics = metrics;
-    latest.current.onChange = onChange;
-    useIsoLayoutEffect(() => { latest.current.items = items; }, [items]);
+    useIsoLayoutEffect(() => {
+        latest.current.items = items;
+        latest.current.metrics = metrics;
+        latest.current.onChange = onChange;
+    }, [items, metrics, onChange]);
 
     const commit = useCallback((next: WidgetItem[]) => {
         latest.current.items = next;
         setItems(next);
     }, []);
 
-    const toSlot = useCallback((box: Box): Slot => {
-        const el = grid.current;
-        const { unit } = latest.current.metrics;
-        const rect = el?.getBoundingClientRect();
-        const colStep = unit + gap;
-        const rowStep = Math.round(unit) + gap;
-        const left = (rect?.left ?? 0) + box.col * colStep;
-        const top = (rect?.top ?? 0) + box.row * rowStep;
-        return { left, top, right: left + box.w * colStep - gap, bottom: top + box.h * rowStep - gap };
-    }, [gap]);
+    const toSlot = useCallback(
+        (box: Box): Slot => {
+            const el = grid.current;
+            const { unit } = latest.current.metrics;
+            const rect = el?.getBoundingClientRect();
+            const colStep = unit + gap;
+            const rowStep = Math.round(unit) + gap;
+            const left = (rect?.left ?? 0) + box.col * colStep;
+            const top = (rect?.top ?? 0) + box.row * rowStep;
+            return { left, top, right: left + box.w * colStep - gap, bottom: top + box.h * rowStep - gap };
+        },
+        [gap],
+    );
 
     const [held, setHeld] = useState(null as string | null);
     const [raised, setRaised] = useState(null as string | null);
@@ -468,27 +524,47 @@ export default function DraggableWidgetGrid({
     const ring = useRef(0);
     const refocus = useRef(null as string | null);
 
-    const step = useCallback((force = false) => {
-        frame.current = 0;
-        const id = dragging.current;
-        const { items: current, metrics: m } = latest.current;
-        const el = id ? (grid.current?.querySelector(`[data-widget-id="${CSS.escape(id)}"]`) as HTMLElement | null) : null;
-        if (!id || !el || !m.columns) return;
-        const now = performance.now();
-        if (!force && now - lastMove.current < SETTLE_MS) {
-            frame.current = requestAnimationFrame(() => step());
-            return;
-        }
-        const me = layout(current, m.columns).find((p) => p.id === id);
-        if (!me) return;
-        const r = el.getBoundingClientRect();
-        const order = choose(toSlot(me), candidatesFor(current, id, m.columns, toSlot), r.left + r.width / 2, r.top + r.height / 2);
-        if (!order) return;
-        lastMove.current = now;
-        commit(canonical(order, m.columns));
-    }, [toSlot, commit]);
+    const stepRef = useRef<(force?: boolean) => void>(() => {});
+    const step = useCallback(
+        (force = false) => {
+            frame.current = 0;
+            const id = dragging.current;
+            const { items: current, metrics: m } = latest.current;
+            const el = id
+                ? (grid.current?.querySelector(`[data-widget-id="${CSS.escape(id)}"]`) as HTMLElement | null)
+                : null;
+            if (!id || !el || !m.columns) return;
+            const now = performance.now();
+            if (!force && now - lastMove.current < SETTLE_MS) {
+                frame.current = requestAnimationFrame(() => stepRef.current());
+                return;
+            }
+            const me = layout(current, m.columns).find((p) => p.id === id);
+            if (!me) return;
+            const r = el.getBoundingClientRect();
+            const order = choose(
+                toSlot(me),
+                candidatesFor(current, id, m.columns, toSlot),
+                r.left + r.width / 2,
+                r.top + r.height / 2,
+            );
+            if (!order) return;
+            lastMove.current = now;
+            commit(canonical(order, m.columns));
+        },
+        [toSlot, commit],
+    );
+    useIsoLayoutEffect(() => {
+        stepRef.current = step;
+    }, [step]);
 
-    useEffect(() => () => { cancelAnimationFrame(frame.current); window.clearTimeout(ring.current); }, []);
+    useEffect(
+        () => () => {
+            cancelAnimationFrame(frame.current);
+            window.clearTimeout(ring.current);
+        },
+        [],
+    );
 
     useIsoLayoutEffect(() => {
         const id = refocus.current;
@@ -498,64 +574,95 @@ export default function DraggableWidgetGrid({
         el?.focus();
     }, [items]);
 
-    const handlers: WidgetHandlers = useMemo(() => ({
-        start: (id) => {
-            dragging.current = id;
-            startOrder.current = latest.current.items;
-            lastMove.current = 0;
-            setHeld(id);
-            setRaised(id);
-            window.addEventListener('pointerup', () => { swallowUntil.current = performance.now() + 300; }, { once: true, capture: true });
-        },
-        drag: () => { if (!frame.current) frame.current = requestAnimationFrame(() => step()); },
-        end: (id) => {
-            cancelAnimationFrame(frame.current);
-            step(true);
-            frame.current = 0;
-            dragging.current = null;
-            setHeld(null);
-            setLanded(id);
-            window.clearTimeout(ring.current);
-            ring.current = window.setTimeout(() => { setLanded(null); setRaised(null); }, LANDED_MS);
-            const before = startOrder.current;
-            startOrder.current = null;
-            const after = latest.current.items;
-            if (before && !sameOrder(before, after)) latest.current.onChange?.(after);
-        },
-        key: (e, id) => {
-            if (!editable || !e.altKey) return;
-            if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-            const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-            if (!delta) return;
-            e.preventDefault();
-            const { items: current, metrics: m } = latest.current;
-            const cols = m.columns || maxColumns;
-            const from = current.findIndex((item) => item.id === id);
-            for (let to = from + delta; to >= 0 && to < current.length; to += delta) {
-                const next = canonical(moveTo(current, id, to), cols);
-                if (sameOrder(next, current)) continue;
-                refocus.current = id;
-                commit(next);
-                latest.current.onChange?.(next);
-                return;
-            }
-        },
-        swallow: () => performance.now() < swallowUntil.current,
-        suppressClick: () => { swallowUntil.current = performance.now() + 300; },
-    }), [step, commit, editable, maxColumns]);
+    const handlers: WidgetHandlers = useMemo(
+        () => ({
+            start: (id) => {
+                dragging.current = id;
+                startOrder.current = latest.current.items;
+                lastMove.current = 0;
+                setHeld(id);
+                setRaised(id);
+                window.addEventListener(
+                    'pointerup',
+                    () => {
+                        swallowUntil.current = performance.now() + 300;
+                    },
+                    { once: true, capture: true },
+                );
+            },
+            drag: () => {
+                if (!frame.current) frame.current = requestAnimationFrame(() => step());
+            },
+            end: (id) => {
+                cancelAnimationFrame(frame.current);
+                step(true);
+                frame.current = 0;
+                dragging.current = null;
+                setHeld(null);
+                setLanded(id);
+                window.clearTimeout(ring.current);
+                ring.current = window.setTimeout(() => {
+                    setLanded(null);
+                    setRaised(null);
+                }, LANDED_MS);
+                const before = startOrder.current;
+                startOrder.current = null;
+                const after = latest.current.items;
+                if (before && !sameOrder(before, after)) latest.current.onChange?.(after);
+            },
+            key: (e, id) => {
+                if (!editable || !e.altKey) return;
+                if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+                const delta =
+                    e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                        ? 1
+                        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                          ? -1
+                          : 0;
+                if (!delta) return;
+                e.preventDefault();
+                const { items: current, metrics: m } = latest.current;
+                const cols = m.columns || maxColumns;
+                const from = current.findIndex((item) => item.id === id);
+                for (let to = from + delta; to >= 0 && to < current.length; to += delta) {
+                    const next = canonical(moveTo(current, id, to), cols);
+                    if (sameOrder(next, current)) continue;
+                    refocus.current = id;
+                    commit(next);
+                    latest.current.onChange?.(next);
+                    return;
+                }
+            },
+            swallow: () => performance.now() < swallowUntil.current,
+            suppressClick: () => {
+                swallowUntil.current = performance.now() + 300;
+            },
+        }),
+        [step, commit, editable, maxColumns],
+    );
 
     const byId = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
-    const domOrder = useRef(items.map((item) => item.id));
-    for (const item of items) if (!domOrder.current.includes(item.id)) domOrder.current.push(item.id);
+    const [domOrder, setDomOrder] = useState<string[]>(() => items.map((item) => item.id));
+    const missingDomIds = items.map((item) => item.id).filter((id) => !domOrder.includes(id));
+    const activeDomOrder = missingDomIds.length > 0 ? [...domOrder, ...missingDomIds] : domOrder;
+    if (missingDomIds.length > 0) {
+        setDomOrder(activeDomOrder);
+    }
     const placementById = new Map(placements.map((p) => [p.id, p]));
-    const visualIndex = new Map([...placements].sort((a, b) => a.row - b.row || a.col - b.col).map((p, i) => [p.id, i]));
+    const visualIndex = new Map(
+        [...placements].sort((a, b) => a.row - b.row || a.col - b.col).map((p, i) => [p.id, i]),
+    );
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className={`${styles.gridWrapper} ${className}`} style={{ '--widget-radius': `${radius}px` } as CSSProperties}>
+            <div
+                className={`${styles.gridWrapper} ${className}`}
+                style={{ '--widget-radius': `${radius}px` } as CSSProperties}
+            >
                 {editable && (
                     <p id={hintId} className={styles.srOnly}>
-                        Drag to rearrange. On touch screens, press and hold first. With a keyboard, hold Alt and press the arrow keys.
+                        Drag to rearrange. On touch screens, press and hold first. With a keyboard, hold Alt and press
+                        the arrow keys.
                     </p>
                 )}
                 <div
@@ -566,18 +673,34 @@ export default function DraggableWidgetGrid({
                     style={{
                         gap,
                         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                        gridAutoRows: metrics.unit ? `${Math.round(metrics.unit)}px` : `minmax(${cellSize * 0.75}px, auto)`,
-                    }}>
-                    {domOrder.current.map((id) => {
+                        gridAutoRows: metrics.unit
+                            ? `${Math.round(metrics.unit)}px`
+                            : `minmax(${cellSize * 0.75}px, auto)`,
+                    }}
+                >
+                    {activeDomOrder.map((id) => {
                         const item = byId.get(id);
                         const p = placementById.get(id);
                         if (!item || !p) return null;
                         return (
                             <Widget
-                                key={id} position={(visualIndex.get(id) ?? 0) + 1} count={placements.length}
-                                item={item} col={p.col} row={p.row} w={p.w} h={p.h} columns={columns} rows={rows}
-                                editable={editable} held={held === p.id} raised={raised === p.id} landed={landed === p.id}
-                                handlers={handlers} hintId={hintId} renderItem={renderItem as (item: never, size: WidgetSize) => ReactNode}
+                                key={id}
+                                position={(visualIndex.get(id) ?? 0) + 1}
+                                count={placements.length}
+                                item={item}
+                                col={p.col}
+                                row={p.row}
+                                w={p.w}
+                                h={p.h}
+                                columns={columns}
+                                rows={rows}
+                                editable={editable}
+                                held={held === p.id}
+                                raised={raised === p.id}
+                                landed={landed === p.id}
+                                handlers={handlers}
+                                hintId={hintId}
+                                renderItem={renderItem as (item: never, size: WidgetSize) => ReactNode}
                             />
                         );
                     })}

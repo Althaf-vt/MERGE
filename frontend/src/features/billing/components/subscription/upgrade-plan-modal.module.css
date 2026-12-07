@@ -18,7 +18,9 @@
     border-radius: 14px;
     width: 100%;
     max-width: 740px;
-    box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 20px 30px -10px rgba(0, 0, 0, 0.12),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04);
     border: 1px solid #e5e7eb;
     padding: 1.75rem 2rem;
     position: relative;
@@ -123,7 +125,9 @@
 .planCardSelected {
     border-color: #7c3aed;
     background-color: #faf5ff;
-    box-shadow: 0 0 0 2px #7c3aed, 0 6px 16px -2px rgba(124, 58, 237, 0.15);
+    box-shadow:
+        0 0 0 2px #7c3aed,
+        0 6px 16px -2px rgba(124, 58, 237, 0.15);
 }
 
 .popularBadge {

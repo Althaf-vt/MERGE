@@ -71,14 +71,15 @@ export const DiscoveryProfilePage: React.FC = () => {
     const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
     const [completedAction, setCompletedAction] = useState<CandidateCompletedAction | null>(null);
+    const [prevCandidateId, setPrevCandidateId] = useState(candidateId);
 
-    const isSubmittingAction =
-        isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
-
-    useEffect(() => {
+    if (candidateId !== prevCandidateId) {
+        setPrevCandidateId(candidateId);
         setCompletedAction(null);
         setActionError(null);
-    }, [candidateId]);
+    }
+
+    const isSubmittingAction = isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
 
     useEffect(() => {
         if (!actionError) return;
@@ -184,12 +185,17 @@ export const DiscoveryProfilePage: React.FC = () => {
             <div className={styles.pageContainer}>
                 <div className={styles.contentWrap}>
                     <div className={styles.topHeader}>
-                        <button
-                            type="button"
-                            className={styles.backBtn}
-                            onClick={handleBackToDiscovery}
-                        >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <button type="button" className={styles.backBtn} onClick={handleBackToDiscovery}>
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <line x1="19" y1="12" x2="5" y2="12" />
                                 <polyline points="12 19 5 12 12 5" />
                             </svg>
@@ -215,12 +221,17 @@ export const DiscoveryProfilePage: React.FC = () => {
             <div className={styles.pageContainer}>
                 <div className={styles.contentWrap}>
                     <div className={styles.topHeader}>
-                        <button
-                            type="button"
-                            className={styles.backBtn}
-                            onClick={handleBackToDiscovery}
-                        >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <button type="button" className={styles.backBtn} onClick={handleBackToDiscovery}>
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <line x1="19" y1="12" x2="5" y2="12" />
                                 <polyline points="12 19 5 12 12 5" />
                             </svg>
@@ -231,24 +242,13 @@ export const DiscoveryProfilePage: React.FC = () => {
                     <div className={styles.errorCard} role="alert">
                         <h1 className={styles.errorTitle}>Profile Unavailable</h1>
                         <p className={styles.errorMessage}>
-                            {getErrorMessage(
-                                error,
-                                'This candidate profile is unavailable or no longer accessible.',
-                            )}
+                            {getErrorMessage(error, 'This candidate profile is unavailable or no longer accessible.')}
                         </p>
                         <div className={styles.errorActions}>
-                            <button
-                                type="button"
-                                className={styles.secondaryBtn}
-                                onClick={() => refetch()}
-                            >
+                            <button type="button" className={styles.secondaryBtn} onClick={() => refetch()}>
                                 Retry
                             </button>
-                            <button
-                                type="button"
-                                className={styles.primaryBtn}
-                                onClick={handleBackToDiscovery}
-                            >
+                            <button type="button" className={styles.primaryBtn} onClick={handleBackToDiscovery}>
                                 Return to Discover
                             </button>
                         </div>
@@ -349,12 +349,17 @@ export const DiscoveryProfilePage: React.FC = () => {
             <div className={styles.contentWrap}>
                 {/* Header Bar */}
                 <header className={styles.topHeader}>
-                    <button
-                        type="button"
-                        className={styles.backBtn}
-                        onClick={handleBackToDiscovery}
-                    >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <button type="button" className={styles.backBtn} onClick={handleBackToDiscovery}>
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <line x1="19" y1="12" x2="5" y2="12" />
                             <polyline points="12 19 5 12 12 5" />
                         </svg>
@@ -378,10 +383,7 @@ export const DiscoveryProfilePage: React.FC = () => {
 
                         {isMenuOpen && (
                             <>
-                                <div
-                                    className={styles.menuBackdrop}
-                                    onClick={() => setIsMenuOpen(false)}
-                                />
+                                <div className={styles.menuBackdrop} onClick={() => setIsMenuOpen(false)} />
                                 <div className={styles.dropdownMenu} role="menu">
                                     <button
                                         type="button"
@@ -392,7 +394,16 @@ export const DiscoveryProfilePage: React.FC = () => {
                                             setIsBlockModalOpen(true);
                                         }}
                                     >
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.1"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
                                             <circle cx="12" cy="12" r="10" />
                                             <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
                                         </svg>
@@ -424,11 +435,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                             <span className={styles.statusPill}>{activeStatusBanner.badge}</span>
                             <span className={styles.statusText}>{activeStatusBanner.message}</span>
                         </div>
-                        <button
-                            type="button"
-                            className={styles.statusBackBtn}
-                            onClick={handleBackToDiscovery}
-                        >
+                        <button type="button" className={styles.statusBackBtn} onClick={handleBackToDiscovery}>
                             Back to Discover
                         </button>
                     </div>
@@ -450,7 +457,17 @@ export const DiscoveryProfilePage: React.FC = () => {
                         <div className={styles.identityHeader}>
                             <h1 className={styles.displayName}>{profile.displayName}</h1>
                             <p className={styles.locationRow}>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                     <circle cx="12" cy="10" r="3" />
                                 </svg>
@@ -463,9 +480,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                                 {profile.genderIdentity && (
                                     <span className={styles.primaryChip}>{profile.genderIdentity}</span>
                                 )}
-                                {profile.pronouns && (
-                                    <span className={styles.neutralChip}>{profile.pronouns}</span>
-                                )}
+                                {profile.pronouns && <span className={styles.neutralChip}>{profile.pronouns}</span>}
                                 {profile.customLabel && (
                                     <span className={styles.neutralChip}>{profile.customLabel}</span>
                                 )}
@@ -475,9 +490,7 @@ export const DiscoveryProfilePage: React.FC = () => {
                                 {profile.age !== null && (
                                     <span className={styles.quickMetaItem}>{profile.age} Years</span>
                                 )}
-                                {heightLabel && (
-                                    <span className={styles.quickMetaItem}>{heightLabel}</span>
-                                )}
+                                {heightLabel && <span className={styles.quickMetaItem}>{heightLabel}</span>}
                                 {profile.occupation && (
                                     <span className={styles.quickMetaItem}>{profile.occupation}</span>
                                 )}
@@ -493,10 +506,11 @@ export const DiscoveryProfilePage: React.FC = () => {
                         />
 
                         {profile.bio && (
-                            <section className={styles.aboutCard} aria-label={DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}>
-                                <h2 className={styles.aboutTitle}>
-                                    {DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}
-                                </h2>
+                            <section
+                                className={styles.aboutCard}
+                                aria-label={DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}
+                            >
+                                <h2 className={styles.aboutTitle}>{DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}</h2>
                                 <p className={styles.bioBody}>{profile.bio}</p>
                             </section>
                         )}
@@ -508,54 +522,87 @@ export const DiscoveryProfilePage: React.FC = () => {
                     <ProfileSectionCard
                         title={DISCOVERY_PROFILE_SECTION_TITLES.LIFESTYLE_BACKGROUND}
                         rows={lifestyleRows}
-                        icon={(
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        icon={
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
                                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                             </svg>
-                        )}
+                        }
                     />
 
                     <ProfileSectionCard
                         title={DISCOVERY_PROFILE_SECTION_TITLES.IDENTITY_DETAILS}
                         rows={identityRows}
-                        icon={(
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        icon={
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
-                        )}
+                        }
                     />
 
                     <ProfileSectionCard
                         title={DISCOVERY_PROFILE_SECTION_TITLES.RELATIONSHIP_FAMILY}
                         rows={relationshipRows}
-                        icon={(
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        icon={
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                                 <circle cx="9" cy="7" r="4" />
                                 <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                             </svg>
-                        )}
+                        }
                     />
 
                     <ProfileSectionCard
                         title={DISCOVERY_PROFILE_SECTION_TITLES.FUTURE_PLANS}
                         rows={futurePlansRows}
-                        icon={(
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        icon={
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
                                 <polygon points="12 2 19 21 12 17 5 21 12 2" />
                             </svg>
-                        )}
+                        }
                     />
 
                     <CandidateMedicalCard medicalRecord={profile.medicalRecord} />
 
-                    <CandidateInterestsCard
-                        interests={profile.interests}
-                        selectedTraits={profile.selectedTraits}
-                    />
+                    <CandidateInterestsCard interests={profile.interests} selectedTraits={profile.selectedTraits} />
                 </div>
             </div>
 

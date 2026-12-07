@@ -1,11 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useGetProfileQuery, useSaveUserFullPreferencesMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
-import type {
-    HealthPreferenceKey,
-    PreferencesFormData,
-    UpdateFullPreferencesRequest,
-} from '../types/profile.types';
+import type { HealthPreferenceKey, PreferencesFormData, UpdateFullPreferencesRequest } from '../types/profile.types';
 import {
     GENDER_ORIENTATION_OPTIONS,
     RELATIONSHIP_INTENT_OPTIONS,
@@ -15,6 +11,19 @@ import {
 } from '../constants/preference-form.constants';
 import styles from './user-preferences.module.css';
 
+const DEFAULT_PREFERENCES_FORM: PreferencesFormData = {
+    preferredGender: [],
+    preferredAgeMin: 18,
+    preferredAgeMax: 45,
+    relationshipGoals: 'LONG_TERM_RELATIONSHIP',
+    openToAdoptionState: 'maybe',
+    diabeteBpPreference: 'no_preference',
+    fertilityPreference: 'no_preference',
+    geneticPreference: 'no_preference',
+    infectiousPreference: 'no_preference',
+    disablilityPreferece: 'no_preference',
+};
+
 export const UserPreferencesPage: React.FC = () => {
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();
     const [savePreferences, { isLoading: isSaving }] = useSaveUserFullPreferencesMutation();
@@ -22,54 +31,44 @@ export const UserPreferencesPage: React.FC = () => {
     const [globalError, setGlobalError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
     const [initialData, setInitialData] = useState<PreferencesFormData | null>(null);
+    const [formData, setFormData] = useState<PreferencesFormData>(DEFAULT_PREFERENCES_FORM);
+    const [prevProfileResponse, setPrevProfileResponse] = useState(profileResponse);
 
-    const [formData, setFormData] = useState<PreferencesFormData>({
-        preferredGender: [],
-        preferredAgeMin: 18,
-        preferredAgeMax: 45,
-        relationshipGoals: 'LONG_TERM_RELATIONSHIP',
-        openToAdoptionState: 'maybe',
-        diabeteBpPreference: 'no_preference',
-        fertilityPreference: 'no_preference',
-        geneticPreference: 'no_preference',
-        infectiousPreference: 'no_preference',
-        disablilityPreferece: 'no_preference',
-    });
+    if (profileResponse !== prevProfileResponse) {
+        setPrevProfileResponse(profileResponse);
+        if (profileResponse?.data) {
+            // Check both potential response keys: preference or preferences
+            const pref = profileResponse.data.preference || profileResponse.data.preferences;
 
-    useEffect(() => {
-        if (!profileResponse?.data) return;
+            if (pref) {
+                let adoptionVal = 'maybe';
+                if (pref.openToAdoption === true) adoptionVal = 'true';
+                if (pref.openToAdoption === false) adoptionVal = 'false';
 
-        // Check both potential response keys: preference or preferences
-        const pref = profileResponse.data.preference || profileResponse.data.preferences;
+                const resolvedGoals = Array.isArray(pref.relationshipGoals)
+                    ? pref.relationshipGoals[0] || 'LONG_TERM_RELATIONSHIP'
+                    : pref.relationShipGoals || pref.relationshipGoals || 'LONG_TERM_RELATIONSHIP';
 
-        if (pref) {
-            let adoptionVal = 'maybe';
-            if (pref.openToAdoption === true) adoptionVal = 'true';
-            if (pref.openToAdoption === false) adoptionVal = 'false';
-
-            const resolvedGoals = Array.isArray(pref.relationshipGoals)
-                ? pref.relationshipGoals[0] || 'LONG_TERM_RELATIONSHIP'
-                : pref.relationShipGoals || pref.relationshipGoals || 'LONG_TERM_RELATIONSHIP';
-
-            const mapped: PreferencesFormData = {
-                preferredGender: pref.preferredGender || ['Women', 'Non-Binary'],
-                preferredAgeMin: pref.preferredAgeMin ?? 18,
-                preferredAgeMax: pref.prefferedAgeMax ?? pref.preferredAgeMax ?? 45,
-                relationshipGoals: resolvedGoals,
-                openToAdoptionState: adoptionVal,
-                diabeteBpPreference: pref.diabeteBpPreference || 'no_preference',
-                fertilityPreference: pref.fertilityPreference || 'no_preference',
-                geneticPreference: pref.geneticPreference || 'no_preference',
-                infectiousPreference: pref.infectiousPreference || 'no_preference',
-                disablilityPreferece: pref.disablilityPreferece || 'no_preference',
-            };
-            setFormData(mapped);
-            setInitialData(mapped);
-        } else {
-            // If user has no preference record yet, baseline initialData with current default formData
-            setInitialData({ ...formData });
+                const mapped: PreferencesFormData = {
+                    preferredGender: pref.preferredGender || ['Women', 'Non-Binary'],
+                    preferredAgeMin: pref.preferredAgeMin ?? 18,
+                    preferredAgeMax: pref.prefferedAgeMax ?? pref.preferredAgeMax ?? 45,
+                    relationshipGoals: resolvedGoals,
+                    openToAdoptionState: adoptionVal,
+                    diabeteBpPreference: pref.diabeteBpPreference || 'no_preference',
+                    fertilityPreference: pref.fertilityPreference || 'no_preference',
+                    geneticPreference: pref.geneticPreference || 'no_preference',
+                    infectiousPreference: pref.infectiousPreference || 'no_preference',
+                    disablilityPreferece: pref.disablilityPreferece || 'no_preference',
+                };
+                setFormData(mapped);
+                setInitialData(mapped);
+            } else {
+                // If user has no preference record yet, baseline initialData with current default formData
+                setInitialData({ ...DEFAULT_PREFERENCES_FORM });
+            }
         }
-    }, [profileResponse]);
+    }
 
     // Sorting arrays ensures order difference doesn't disrupt dirty checking
     const getNormalizedString = (data: PreferencesFormData | null) => {
@@ -85,9 +84,7 @@ export const UserPreferencesPage: React.FC = () => {
     const toggleGender = (item: string) => {
         setFormData((prev) => {
             const exists = prev.preferredGender.includes(item);
-            const updated = exists
-                ? prev.preferredGender.filter((g) => g !== item)
-                : [...prev.preferredGender, item];
+            const updated = exists ? prev.preferredGender.filter((g) => g !== item) : [...prev.preferredGender, item];
             return { ...prev, preferredGender: updated };
         });
     };
@@ -191,7 +188,14 @@ export const UserPreferencesPage: React.FC = () => {
                     {/* Discovery Preferences */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="2"
+                            >
                                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
                             </svg>
                             <h2 className={styles.cardTitle}>Discovery Preferences</h2>
@@ -258,7 +262,14 @@ export const UserPreferencesPage: React.FC = () => {
                     {/* Relationship Preferences */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="2"
+                            >
                                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                             </svg>
                             <h2 className={styles.cardTitle}>Relationship Preferences</h2>
@@ -328,7 +339,14 @@ export const UserPreferencesPage: React.FC = () => {
                     {/* Health & Medical Compatibility */}
                     <div className={styles.card}>
                         <div className={styles.cardHeaderWithIcon}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="2"
+                            >
                                 <rect x="3" y="3" width="18" height="18" rx="2" />
                                 <path d="M12 8v8" />
                                 <path d="M8 12h8" />
@@ -341,7 +359,14 @@ export const UserPreferencesPage: React.FC = () => {
                         </p>
 
                         <div className={styles.noticeBox}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="2"
+                            >
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -409,7 +434,14 @@ export const UserPreferencesPage: React.FC = () => {
                     {/* Promotional Locked Premium Card */}
                     <div className={styles.premiumCard}>
                         <div className={styles.premiumHeader}>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" strokeWidth="2">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#ca8a04"
+                                strokeWidth="2"
+                            >
                                 <circle cx="12" cy="8" r="7" />
                                 <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
                             </svg>
@@ -483,12 +515,7 @@ export const UserPreferencesPage: React.FC = () => {
                 >
                     Reset Preferences
                 </button>
-                <button
-                    type="button"
-                    className={styles.saveBtn}
-                    onClick={handleSave}
-                    disabled={isSaving || !isDirty}
-                >
+                <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={isSaving || !isDirty}>
                     {isSaving ? 'Saving...' : 'Save Preferences'}
                 </button>
             </div>

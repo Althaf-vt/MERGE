@@ -19,7 +19,6 @@ import { GlobalLayout } from './shared/components/layouts/global.layout.componen
 import { ProtectedRoute } from './features/auth/components/protected-route.component';
 import { AdminForgotPasswordPage } from './features/admin/auth/pages/admin-forgot-password.page';
 
-
 import { AdminLoginPage } from './features/admin/auth/pages/admin-login.page';
 import { AdminProtectedRoute } from './features/admin/auth/components/admin-protected-route.component';
 import { AdminLayout } from './features/admin/dashboard/components/admin.layout';
@@ -58,17 +57,14 @@ import {
     CreditHistoryPage,
 } from './features/billing';
 
-
 export const App = () => {
     return (
         <BrowserRouter>
             <Routes>
-
                 {/* =========================================
                     ADMIN PORTAL 
                 ========================================= */}
                 <Route element={<AdminPersistLogin />}>
-
                     <Route element={<AdminPublicRoute />}>
                         <Route path="/admin/login" element={<AdminLoginPage />} />
                         <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
@@ -76,17 +72,17 @@ export const App = () => {
                     </Route>
                     <Route element={<AdminProtectedRoute />}>
                         <Route element={<AdminLayout />}>
-                            <Route path='/admin/dashboard' element={<AdminDashboardPage />} />
-                            <Route path='/admin/users' element={<AdminUsersPage />} />
-                            <Route path='/admin/users/:id' element={<AdminUserDetailsPage />} />
-                            <Route path='/admin/management' element={<AdminManagementPage />} />
-                            <Route path='/admin/management/:id' element={<AdminDetailsPage />} />
-                            <Route path='/admin/photo-verification' element={<PhotoVerificationPage />} />
-                            <Route path='/admin/kyc-escalations' element={<KycEscalationPage />} />
-                            <Route path='/admin/kyc-escalation' element={<KycEscalationPage />} />
-                            <Route path='/admin/scene-partner' element={<ScenePartnerManagementPage />} />
-                            <Route path='/admin/scene-partner/scenarios/:id' element={<ScenarioDetailPage />} />
-                            <Route path='/admin/billing' element={<AdminBillingManagementPage />} />
+                            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                            <Route path="/admin/users" element={<AdminUsersPage />} />
+                            <Route path="/admin/users/:id" element={<AdminUserDetailsPage />} />
+                            <Route path="/admin/management" element={<AdminManagementPage />} />
+                            <Route path="/admin/management/:id" element={<AdminDetailsPage />} />
+                            <Route path="/admin/photo-verification" element={<PhotoVerificationPage />} />
+                            <Route path="/admin/kyc-escalations" element={<KycEscalationPage />} />
+                            <Route path="/admin/kyc-escalation" element={<KycEscalationPage />} />
+                            <Route path="/admin/scene-partner" element={<ScenePartnerManagementPage />} />
+                            <Route path="/admin/scene-partner/scenarios/:id" element={<ScenarioDetailPage />} />
+                            <Route path="/admin/billing" element={<AdminBillingManagementPage />} />
                         </Route>
                     </Route>
                 </Route>
@@ -95,7 +91,6 @@ export const App = () => {
                     USER FACING PLATFORM
                 ========================================= */}
                 <Route element={<PersistLogin />}>
-
                     {/* Public & Landing Routes */}
                     <Route element={<GlobalLayout />}>
                         <Route path="/" element={<LandingComponent />} />
@@ -103,7 +98,7 @@ export const App = () => {
                         <Route element={<PublicRoute />}>
                             <Route path="/register" element={<RegisterPage />} />
                             <Route path="/login" element={<LoginPage />} />
-                            <Route path='/forgot-password' element={<ForgotPasswordPage />} />
+                            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                         </Route>
 
                         <Route path="/handoff" element={<MobileHandoff />} />
@@ -114,25 +109,41 @@ export const App = () => {
                         <Route element={<GlobalLayout />}>
                             {/* Post-onboarding success page */}
                             <Route path="/profile-live" element={<ProfileLivePage />} />
-                            <Route path='/casting-director' element={<CastingDirectorPage />} />
-                            <Route path='/discovery' element={<DiscoveryPage />} />
-                            <Route path='/discovery/profile/:candidateId' element={<DiscoveryProfilePage />} />
-                            <Route path='/connections' element={<ConnectionsPage />} />
-                            <Route path='/scene-partner' element={<ScenePartnerPage />} />
+                            <Route path="/casting-director" element={<CastingDirectorPage />} />
+                            <Route path="/discovery" element={<DiscoveryPage />} />
+                            <Route path="/discovery/profile/:candidateId" element={<DiscoveryProfilePage />} />
+                            <Route path="/connections" element={<ConnectionsPage />} />
+                            <Route path="/scene-partner" element={<ScenePartnerPage />} />
 
                             {/* USER PROFILE MANAGEMENT ROUTES */}
                             <Route path="/profile" element={<ProfileLayout />}>
                                 <Route index element={<Navigate to="/profile/edit" replace />} />
                                 <Route path="edit" element={<EditProfilePage />} />
                                 <Route path="photos" element={<ProfilePhotosPage />} />
-                                <Route path='/profile/preferences' element={<UserPreferencesPage />} />
+                                <Route path="/profile/preferences" element={<UserPreferencesPage />} />
                                 <Route path="/profile/medical" element={<MedicalRecordsPage />} />
                                 <Route path="/profile/privacy" element={<PrivacyPage />} />
                                 <Route path="/profile/security" element={<SecurityPage />} />
                                 <Route path="activity" element={<ActivityPage />} />
-                                <Route path="insights" element={<V2PlaceholderPage title="Profile Insights" subtitle="Understand how others perceive your profile." />} />
-                                <Route path="analytics" element={<V2PlaceholderPage title="Advanced Analytics" subtitle="Deep dive into your matching metrics." />} />
-                                <Route path="blocked" element={<BlockedUsersPage/>} />
+                                <Route
+                                    path="insights"
+                                    element={
+                                        <V2PlaceholderPage
+                                            title="Profile Insights"
+                                            subtitle="Understand how others perceive your profile."
+                                        />
+                                    }
+                                />
+                                <Route
+                                    path="analytics"
+                                    element={
+                                        <V2PlaceholderPage
+                                            title="Advanced Analytics"
+                                            subtitle="Deep dive into your matching metrics."
+                                        />
+                                    }
+                                />
+                                <Route path="blocked" element={<BlockedUsersPage />} />
                                 <Route path="billing" element={<SubscriptionCreditsPage />} />
                                 <Route path="billing/manage" element={<ManageSubscriptionPage />} />
                                 <Route path="billing/history" element={<BillingHistoryPage />} />
@@ -154,7 +165,6 @@ export const App = () => {
                     {/* Catch-all */}
                     <Route path="*" element={<div>404 - Page Not Found</div>} />
                 </Route>
-
             </Routes>
         </BrowserRouter>
     );

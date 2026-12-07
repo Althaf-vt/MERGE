@@ -17,6 +17,9 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
 
     // Initialize the camera when the component mounts
     useEffect(() => {
+        let isMounted = true;
+        let activeStream: MediaStream | null = null;
+
         const startCamera = async () => {
             try {
                 // Request the front-facing camera
@@ -24,22 +27,31 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                     video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
                 });
 
+                if (!isMounted) {
+                    mediaStream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+
+                activeStream = mediaStream;
                 setStream(mediaStream);
                 if (videoRef.current) {
                     videoRef.current.srcObject = mediaStream;
                 }
             } catch (err: unknown) {
                 console.error('Camera access denied: ', err);
-                setError('Camera access is required, Please allow permission in your browser.');
+                if (isMounted) {
+                    setError('Camera access is required, Please allow permission in your browser.');
+                }
             }
         };
 
-        startCamera();
+        void startCamera();
 
         // Cleanup function: Turn off the camera when the user leaves the page
         return () => {
-            if (stream) {
-                stream.getTracks().forEach((track) => track.stop());
+            isMounted = false;
+            if (activeStream) {
+                activeStream.getTracks().forEach((track) => track.stop());
             }
         };
     }, []);
@@ -84,7 +96,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                     }
                 },
                 'image/jpeg',
-                0.9
+                0.9,
             );
         }
     };
@@ -302,7 +314,9 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                                     </div>
                                 )}
                             </div>
-                            {stream && <div className={styles.overlayTextPill}>Position your face inside the frame.</div>}
+                            {stream && (
+                                <div className={styles.overlayTextPill}>Position your face inside the frame.</div>
+                            )}
                         </div>
                         {/* Hidden canvas used purely for extracting the image data */}
                         <canvas ref={canvasRef} style={{ display: 'none' }} />

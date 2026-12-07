@@ -24,15 +24,14 @@ export const MobileHandoff = () => {
     });
 
     // 4. Local State Management
-    const [authSuccess, setAuthSuccess] = useState(false);
     const [mobileStep, setMobileStep] = useState<MobileBiometricStep>('SELFIE');
+    const authSuccess = Boolean(data?.success && data.data);
 
     // 5. Silent Authentication Synchronization
     // Once the token is validated, we securely lock the mobile browser into the user's session
     useEffect(() => {
         if (data?.success && data.data) {
             dispatch(setCredentials({ accessToken: data.data.accessToken }));
-            setAuthSuccess(true);
         }
     }, [data, dispatch]);
 

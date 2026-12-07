@@ -1,10 +1,10 @@
-import { AuthLayout } from "../../../shared/components/layouts/auth.layout.component"
-import { ForgotPassword } from "../components/forgot-password.module"
+import { AuthLayout } from '../../../shared/components/layouts/auth.layout.component';
+import { ForgotPassword } from '../components/forgot-password.module';
 
 export const ForgotPasswordPage = () => {
-    return(
+    return (
         <AuthLayout>
-            <ForgotPassword/>
+            <ForgotPassword />
         </AuthLayout>
-    )
-}
+    );
+};

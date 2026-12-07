@@ -31,8 +31,5 @@ export const castingDirectorApi = rootApi.injectEndpoints({
     overrideExisting: false,
 });
 
-export const {
-    useInitializeSessionMutation,
-    useProcessMessageMutation,
-    useFinalizeSessionMutation,
-} = castingDirectorApi;
+export const { useInitializeSessionMutation, useProcessMessageMutation, useFinalizeSessionMutation } =
+    castingDirectorApi;

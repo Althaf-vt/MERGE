@@ -1,58 +1,58 @@
 .layoutContainer {
-  min-height: 100vh;
-  background-color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+    min-height: 100vh;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
 }
 
 /* Progress bar wrapper pushed safely below the floating TopNav */
 .progressWrapper {
-  width: 100%;
-  padding-top: 6.5rem; /* Pushes the progress bar below the 100px-tall TopNav */
-  background-color: #ffffff;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+    width: 100%;
+    padding-top: 6.5rem; /* Pushes the progress bar below the 100px-tall TopNav */
+    background-color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
 .progressContainer {
-  width: 100%;
-  height: 4px;
-  background-color: #f3f4f6;
+    width: 100%;
+    height: 4px;
+    background-color: #f3f4f6;
 }
 
 .progressBar {
-  height: 100%;
-  background-color: #6d28d9;
-  transition: width 0.4s ease;
+    height: 100%;
+    background-color: #6d28d9;
+    transition: width 0.4s ease;
 }
 
 /* Add clear top clearance for the content */
 .mainContent {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  /* 2.5rem top padding ensures all onboarding headings are fully visible */
-  padding: 2.5rem 2rem 4rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* 2.5rem top padding ensures all onboarding headings are fully visible */
+    padding: 2.5rem 2rem 4rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* If the page doesn't use the progressWrapper (like Persona / Lifestyle / Preferences) */
 .layoutContainer:not(:has(.progressWrapper)) .mainContent {
-  padding-top: 7.5rem;
+    padding-top: 7.5rem;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .progressWrapper {
-    padding-top: 5.5rem;
-  }
-  .mainContent {
-    padding: 1.5rem 1rem 3rem 1rem;
-  }
+    .progressWrapper {
+        padding-top: 5.5rem;
+    }
+    .mainContent {
+        padding: 1.5rem 1rem 3rem 1rem;
+    }
 }

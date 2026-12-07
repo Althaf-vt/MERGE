@@ -26,9 +26,7 @@ export const CoachNoteCard: React.FC<CoachNoteCardProps> = ({ coachNote }) => {
                         </svg>
                         Coach Tip
                     </span>
-                    {!isExpanded && (
-                        <span className={styles.tipSnippet}>{coachNote.nextTip}</span>
-                    )}
+                    {!isExpanded && <span className={styles.tipSnippet}>{coachNote.nextTip}</span>}
                 </div>
 
                 <button
@@ -79,4 +77,3 @@ export const CoachNoteCard: React.FC<CoachNoteCardProps> = ({ coachNote }) => {
         </aside>
     );
 };
-

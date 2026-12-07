@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useGetProfileQuery, useUpdateMedicalRecordMutation } from '../api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import {
@@ -12,6 +12,36 @@ import {
 import styles from './medical-records.module.css';
 import type { MedicalFormData } from '../types/profile.types';
 
+const WarningBanner: React.FC = () => (
+    <div className={styles.warningBanner}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4b5563" strokeWidth="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <div className={styles.warningText}>
+            <strong>Self-Declared Information</strong>
+            <p>
+                You are fully responsible for the accuracy of the medical information you provide. The platform is not
+                liable for any false information or resulting consequences.
+            </p>
+            <a href="#" className={styles.termsLink}>
+                View Terms & Conditions
+            </a>
+        </div>
+    </div>
+);
+
+const DEFAULT_MEDICAL_FORM: MedicalFormData = {
+    diabetes: 'Prefer not to say',
+    bloodPressure: 'Prefer not to say',
+    fertility: { status: 'Prefer not to say', details: '' },
+    genetic: { status: 'Prefer not to say', details: '' },
+    infectious: { hiv: 'Prefer not to say', hepatitis: 'Prefer not to say' },
+    infectiousVisibility: 'MATCH_ONLY',
+    disability: { hasDisability: false, details: '' },
+};
+
 export const MedicalRecordsPage: React.FC = () => {
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();
     const [updateMedicalRecord, { isLoading: isSaving }] = useUpdateMedicalRecordMutation();
@@ -20,21 +50,15 @@ export const MedicalRecordsPage: React.FC = () => {
     const [globalError, setGlobalError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
 
-    const [initialData, setInitialData] = useState<MedicalFormData | null>(null);
-    const [formData, setFormData] = useState<MedicalFormData>({
-        diabetes: 'Prefer not to say',
-        bloodPressure: 'Prefer not to say',
-        fertility: { status: 'Prefer not to say', details: '' },
-        genetic: { status: 'Prefer not to say', details: '' },
-        infectious: { hiv: 'Prefer not to say', hepatitis: 'Prefer not to say' },
-        infectiousVisibility: 'MATCH_ONLY',
-        disability: { hasDisability: false, details: '' },
-    });
+    const [initialData, setInitialData] = useState<MedicalFormData>(DEFAULT_MEDICAL_FORM);
+    const [formData, setFormData] = useState<MedicalFormData>(DEFAULT_MEDICAL_FORM);
 
     const medicalRecord = profileResponse?.data?.medicalRecord;
     const hasData = Boolean(medicalRecord && Object.keys(medicalRecord).length > 0);
+    const [prevMedicalRecord, setPrevMedicalRecord] = useState(medicalRecord);
 
-    useEffect(() => {
+    if (medicalRecord !== prevMedicalRecord) {
+        setPrevMedicalRecord(medicalRecord);
         if (medicalRecord) {
             const mapped: MedicalFormData = {
                 diabetes: medicalRecord.diabetes || 'Prefer not to say',
@@ -60,9 +84,9 @@ export const MedicalRecordsPage: React.FC = () => {
             setFormData(mapped);
             setInitialData(mapped);
         } else {
-            setInitialData({ ...formData });
+            setInitialData({ ...DEFAULT_MEDICAL_FORM });
         }
-    }, [medicalRecord]);
+    }
 
     const isDirty = Boolean(initialData) && JSON.stringify(formData) !== JSON.stringify(initialData);
 
@@ -81,26 +105,6 @@ export const MedicalRecordsPage: React.FC = () => {
             setGlobalError(getErrorMessage(err, 'Failed to update medical records.'));
         }
     };
-
-    const WarningBanner = () => (
-        <div className={styles.warningBanner}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4b5563" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            <div className={styles.warningText}>
-                <strong>Self-Declared Information</strong>
-                <p>
-                    You are fully responsible for the accuracy of the medical information you provide. The platform is
-                    not liable for any false information or resulting consequences.
-                </p>
-                <a href="#" className={styles.termsLink}>
-                    View Terms & Conditions
-                </a>
-            </div>
-        </div>
-    );
 
     if (isLoadingProfile) return <div className={styles.loadingState}>Loading medical records...</div>;
 
@@ -249,9 +253,7 @@ export const MedicalRecordsPage: React.FC = () => {
                                 key={opt}
                                 type="button"
                                 onClick={() => setFormData((p) => ({ ...p, diabetes: opt }))}
-                                className={`${styles.pillBtn} ${
-                                    formData.diabetes === opt ? styles.pillBtnActive : ''
-                                }`}
+                                className={`${styles.pillBtn} ${formData.diabetes === opt ? styles.pillBtnActive : ''}`}
                             >
                                 {opt}
                             </button>
@@ -284,9 +286,7 @@ export const MedicalRecordsPage: React.FC = () => {
                         <button
                             key={opt}
                             type="button"
-                            onClick={() =>
-                                setFormData((p) => ({ ...p, fertility: { ...p.fertility, status: opt } }))
-                            }
+                            onClick={() => setFormData((p) => ({ ...p, fertility: { ...p.fertility, status: opt } }))}
                             className={`${styles.pillBtn} ${
                                 formData.fertility.status === opt ? styles.pillBtnActive : ''
                             }`}
@@ -460,12 +460,7 @@ export const MedicalRecordsPage: React.FC = () => {
                 >
                     Cancel
                 </button>
-                <button
-                    type="button"
-                    className={styles.saveBtn}
-                    onClick={handleSave}
-                    disabled={isSaving || !isDirty}
-                >
+                <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={isSaving || !isDirty}>
                     {isSaving ? 'Saving...' : 'Save Changes'}
                 </button>
             </div>

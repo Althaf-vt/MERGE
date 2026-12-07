@@ -23,38 +23,39 @@ export const BILLING_PAGINATION = {
 
 export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'muted';
 
-export const SUBSCRIPTION_STATUS_CONFIG: Record<string, { label: string; variant: BadgeVariant; description: string }> = {
-    ACTIVE: {
-        label: 'Active',
-        variant: 'success',
-        description: 'Your membership is active with full access to all premium features.',
-    },
-    TRIALING: {
-        label: 'Trial',
-        variant: 'info',
-        description: 'You are currently on an introductory trial period.',
-    },
-    PAST_DUE: {
-        label: 'Past Due',
-        variant: 'danger',
-        description: 'Payment renewal was unsuccessful. Please update your payment method.',
-    },
-    CANCELED: {
-        label: 'Cancelling',
-        variant: 'warning',
-        description: 'Auto-renewal is paused. Your access remains active until the end of the current period.',
-    },
-    EXPIRED: {
-        label: 'Expired',
-        variant: 'muted',
-        description: 'Your subscription has ended. Upgrade anytime to restore premium features.',
-    },
-    INACTIVE: {
-        label: 'Free',
-        variant: 'muted',
-        description: 'You are currently on the Free tier.',
-    },
-};
+export const SUBSCRIPTION_STATUS_CONFIG: Record<string, { label: string; variant: BadgeVariant; description: string }> =
+    {
+        ACTIVE: {
+            label: 'Active',
+            variant: 'success',
+            description: 'Your membership is active with full access to all premium features.',
+        },
+        TRIALING: {
+            label: 'Trial',
+            variant: 'info',
+            description: 'You are currently on an introductory trial period.',
+        },
+        PAST_DUE: {
+            label: 'Past Due',
+            variant: 'danger',
+            description: 'Payment renewal was unsuccessful. Please update your payment method.',
+        },
+        CANCELED: {
+            label: 'Cancelling',
+            variant: 'warning',
+            description: 'Auto-renewal is paused. Your access remains active until the end of the current period.',
+        },
+        EXPIRED: {
+            label: 'Expired',
+            variant: 'muted',
+            description: 'Your subscription has ended. Upgrade anytime to restore premium features.',
+        },
+        INACTIVE: {
+            label: 'Free',
+            variant: 'muted',
+            description: 'You are currently on the Free tier.',
+        },
+    };
 
 export const ENTITLEMENT_DETAILS: Record<string, { title: string; description: string; icon: string }> = {
     SCENE_PARTNER_ACCESS: {
@@ -84,30 +85,31 @@ export const ENTITLEMENT_DETAILS: Record<string, { title: string; description: s
     },
 };
 
-export const TRANSACTION_TYPE_CONFIG: Record<string, { label: string; isCredit: boolean; isCreditAddition?: boolean }> = {
-    SUBSCRIPTION_PURCHASE: {
-        label: 'Subscription Purchase',
-        isCredit: false,
-    },
-    SUBSCRIPTION_RENEWAL: {
-        label: 'Subscription Renewal',
-        isCredit: false,
-    },
-    CREDIT_PURCHASE: {
-        label: 'Credits Purchased',
-        isCredit: true,
-        isCreditAddition: true,
-    },
-    CREDIT_SPENT: {
-        label: 'Priority Introduction',
-        isCredit: true,
-        isCreditAddition: false,
-    },
-    REFUND: {
-        label: 'Payment Refund',
-        isCredit: false,
-    },
-};
+export const TRANSACTION_TYPE_CONFIG: Record<string, { label: string; isCredit: boolean; isCreditAddition?: boolean }> =
+    {
+        SUBSCRIPTION_PURCHASE: {
+            label: 'Subscription Purchase',
+            isCredit: false,
+        },
+        SUBSCRIPTION_RENEWAL: {
+            label: 'Subscription Renewal',
+            isCredit: false,
+        },
+        CREDIT_PURCHASE: {
+            label: 'Credits Purchased',
+            isCredit: true,
+            isCreditAddition: true,
+        },
+        CREDIT_SPENT: {
+            label: 'Priority Introduction',
+            isCredit: true,
+            isCreditAddition: false,
+        },
+        REFUND: {
+            label: 'Payment Refund',
+            isCredit: false,
+        },
+    };
 
 export const TRANSACTION_STATUS_CONFIG: Record<string, { label: string; variant: BadgeVariant }> = {
     COMPLETED: {
@@ -136,7 +138,9 @@ export const BILLING_UI_TEXT = {
     BUY_CREDITS_TITLE: 'Buy Credits',
     BUY_CREDITS_SUBTITLE: 'Bypass the algorithmic queue with Priority Introductions directly to inboxes.',
     PROMO_BANNER_TEXT: 'Need more credits? Grab a credit pack to unlock more meaningful introductions.',
-    CANCEL_WARNING: 'If you cancel, your Premium benefits will remain fully available until the end of your current billing period. Auto-renewal will be turned off and no further charges will occur.',
+    CANCEL_WARNING:
+        'If you cancel, your Premium benefits will remain fully available until the end of your current billing period. Auto-renewal will be turned off and no further charges will occur.',
     AUTO_RENEW_ENABLED_TEXT: (renewalDate: string) => `Your subscription will automatically renew on ${renewalDate}.`,
-    AUTO_RENEW_DISABLED_TEXT: (expiryDate: string) => `Auto-renewal is paused. Your access remains active until ${expiryDate}.`,
+    AUTO_RENEW_DISABLED_TEXT: (expiryDate: string) =>
+        `Auto-renewal is paused. Your access remains active until ${expiryDate}.`,
 } as const;

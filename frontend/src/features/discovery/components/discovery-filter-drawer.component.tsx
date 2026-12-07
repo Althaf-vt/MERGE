@@ -17,11 +17,7 @@ import {
     DISCOVERY_RELATIONSHIP_GOAL_OPTIONS,
     DISCOVERY_SMOKING_OPTIONS,
 } from '../constants/discovery.constants';
-import type {
-    DiscoveryChipOption,
-    DiscoveryFilterDrawerProps,
-    DiscoveryFilters,
-} from '../types/discovery.types';
+import type { DiscoveryChipOption, DiscoveryFilterDrawerProps, DiscoveryFilters } from '../types/discovery.types';
 import {
     sanitizeAppliedDiscoveryFilters,
     toDiscoveryChipOptions,
@@ -29,7 +25,12 @@ import {
 } from '../utils/discovery-filter.util';
 import styles from './discovery-filter-drawer.module.css';
 
-export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
+export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <DiscoveryFilterDrawerContent {...props} />;
+};
+
+const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
     isOpen,
     onClose,
     currentFilters,
@@ -39,12 +40,6 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
 }) => {
     const navigate = useNavigate();
     const [draft, setDraft] = useState<DiscoveryFilters>(currentFilters);
-
-    useEffect(() => {
-        if (isOpen) {
-            setDraft(currentFilters);
-        }
-    }, [isOpen, currentFilters]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,8 +66,6 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
 
     const educationOptions = useMemo(() => toDiscoveryChipOptions(DISCOVERY_EDUCATION_OPTIONS), []);
     const incomeOptions = useMemo(() => toDiscoveryChipOptions(DISCOVERY_INCOME_OPTIONS), []);
-
-    if (!isOpen) return null;
 
     const ageMin = draft.ageMin ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_AGE_MIN;
     const ageMax = draft.ageMax ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_AGE_MAX;
@@ -128,9 +121,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                         <button
                             key={option.value}
                             type="button"
-                            className={`${styles.chipButton} ${
-                                isActive ? styles.chipButtonActive : ''
-                            }`}
+                            className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                             onClick={() => onToggle(option.value)}
                         >
                             {option.label}
@@ -155,16 +146,9 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                         <h2 id="discovery-filter-title" className={styles.title}>
                             Filters
                         </h2>
-                        <span className={styles.subtitle}>
-                            Refine your discovery experience
-                        </span>
+                        <span className={styles.subtitle}>Refine your discovery experience</span>
                     </div>
-                    <button
-                        type="button"
-                        className={styles.closeButton}
-                        onClick={onClose}
-                        aria-label="Close filters"
-                    >
+                    <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close filters">
                         <svg
                             width="20"
                             height="20"
@@ -186,19 +170,13 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Discovery Scope</h3>
                             <span
-                                className={`${styles.scopeBadge} ${
-                                    !draft.isGlobal ? styles.scopeBadgeInactive : ''
-                                }`}
+                                className={`${styles.scopeBadge} ${!draft.isGlobal ? styles.scopeBadgeInactive : ''}`}
                             >
                                 {draft.isGlobal ? 'Worldwide' : 'Local Radius'}
                             </span>
                         </div>
 
-                        <div
-                            className={`${styles.cardControl} ${
-                                draft.isGlobal ? styles.cardControlActive : ''
-                            }`}
-                        >
+                        <div className={`${styles.cardControl} ${draft.isGlobal ? styles.cardControlActive : ''}`}>
                             <div className={styles.controlText}>
                                 <label htmlFor="global-discovery-toggle" className={styles.controlLabel}>
                                     Global Vector Matching
@@ -213,9 +191,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     type="checkbox"
                                     className={styles.switchInput}
                                     checked={Boolean(draft.isGlobal)}
-                                    onChange={(e) =>
-                                        setDraft((prev) => ({ ...prev, isGlobal: e.target.checked }))
-                                    }
+                                    onChange={(e) => setDraft((prev) => ({ ...prev, isGlobal: e.target.checked }))}
                                 />
                                 <span className={styles.switchSlider} />
                             </label>
@@ -386,9 +362,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                 <button
                                     type="button"
                                     className={styles.chipButton}
-                                    onClick={() =>
-                                        setDraft((prev) => ({ ...prev, preferredGenders: [] }))
-                                    }
+                                    onClick={() => setDraft((prev) => ({ ...prev, preferredGenders: [] }))}
                                 >
                                     Clear
                                 </button>
@@ -404,9 +378,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     <button
                                         key={option}
                                         type="button"
-                                        className={`${styles.chipButton} ${
-                                            isActive ? styles.chipButtonActive : ''
-                                        }`}
+                                        className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                                         onClick={() =>
                                             setDraft((prev) => ({
                                                 ...prev,
@@ -430,16 +402,12 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                         </div>
                         <div className={styles.chipGroup}>
                             {DISCOVERY_RELATIONSHIP_GOAL_OPTIONS.map((option) => {
-                                const isActive = Boolean(
-                                    draft.relationshipGoals?.includes(option.value),
-                                );
+                                const isActive = Boolean(draft.relationshipGoals?.includes(option.value));
                                 return (
                                     <button
                                         key={option.value}
                                         type="button"
-                                        className={`${styles.chipButton} ${
-                                            isActive ? styles.chipButtonActive : ''
-                                        }`}
+                                        className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                                         onClick={() =>
                                             setDraft((prev) => ({
                                                 ...prev,
@@ -484,9 +452,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     key={level}
                                     type="button"
                                     className={`${styles.chipButton} ${
-                                        draft.minimumOutnessLevel === level
-                                            ? styles.chipButtonActive
-                                            : ''
+                                        draft.minimumOutnessLevel === level ? styles.chipButtonActive : ''
                                     }`}
                                     onClick={() =>
                                         setDraft((prev) => ({
@@ -502,11 +468,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                     </section>
 
                     <section className={styles.filterSection}>
-                        <div
-                            className={`${styles.cardControl} ${
-                                draft.hasPhotosOnly ? styles.cardControlActive : ''
-                            }`}
-                        >
+                        <div className={`${styles.cardControl} ${draft.hasPhotosOnly ? styles.cardControlActive : ''}`}>
                             <div className={styles.controlText}>
                                 <label htmlFor="has-photos-toggle" className={styles.controlLabel}>
                                     Has Profile Photos
@@ -561,25 +523,15 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     (value) =>
                                         setDraft((prev) => ({
                                             ...prev,
-                                            immigrationReady: toggleDiscoveryFilterValue(
-                                                prev.immigrationReady,
-                                                value,
-                                            ),
+                                            immigrationReady: toggleDiscoveryFilterValue(prev.immigrationReady, value),
                                         })),
                                 )}
 
-                                {renderChipField(
-                                    'Education Level',
-                                    educationOptions,
-                                    draft.educationLevels,
-                                    (value) =>
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            educationLevels: toggleDiscoveryFilterValue(
-                                                prev.educationLevels,
-                                                value,
-                                            ),
-                                        })),
+                                {renderChipField('Education Level', educationOptions, draft.educationLevels, (value) =>
+                                    setDraft((prev) => ({
+                                        ...prev,
+                                        educationLevels: toggleDiscoveryFilterValue(prev.educationLevels, value),
+                                    })),
                                 )}
 
                                 <div className={styles.fieldStack}>
@@ -602,15 +554,11 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     />
                                 </div>
 
-                                {renderChipField(
-                                    'Income Range',
-                                    incomeOptions,
-                                    draft.incomeRanges,
-                                    (value) =>
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            incomeRanges: toggleDiscoveryFilterValue(prev.incomeRanges, value),
-                                        })),
+                                {renderChipField('Income Range', incomeOptions, draft.incomeRanges, (value) =>
+                                    setDraft((prev) => ({
+                                        ...prev,
+                                        incomeRanges: toggleDiscoveryFilterValue(prev.incomeRanges, value),
+                                    })),
                                 )}
 
                                 <div className={styles.fieldStack}>
@@ -624,9 +572,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                             min={DISCOVERY_FILTER_BOUNDS.MIN_HEIGHT_CM}
                                             max={DISCOVERY_FILTER_BOUNDS.MAX_HEIGHT_CM}
                                             value={draft.heightMinCm ?? ''}
-                                            onChange={(e) =>
-                                                handleHeightChange('heightMinCm', e.target.value)
-                                            }
+                                            onChange={(e) => handleHeightChange('heightMinCm', e.target.value)}
                                         />
                                         <input
                                             type="number"
@@ -636,22 +582,16 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                             min={DISCOVERY_FILTER_BOUNDS.MIN_HEIGHT_CM}
                                             max={DISCOVERY_FILTER_BOUNDS.MAX_HEIGHT_CM}
                                             value={draft.heightMaxCm ?? ''}
-                                            onChange={(e) =>
-                                                handleHeightChange('heightMaxCm', e.target.value)
-                                            }
+                                            onChange={(e) => handleHeightChange('heightMaxCm', e.target.value)}
                                         />
                                     </div>
                                 </div>
 
-                                {renderChipField(
-                                    'Diet',
-                                    DISCOVERY_DIET_OPTIONS,
-                                    draft.diets,
-                                    (value) =>
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            diets: toggleDiscoveryFilterValue(prev.diets, value),
-                                        })),
+                                {renderChipField('Diet', DISCOVERY_DIET_OPTIONS, draft.diets, (value) =>
+                                    setDraft((prev) => ({
+                                        ...prev,
+                                        diets: toggleDiscoveryFilterValue(prev.diets, value),
+                                    })),
                                 )}
 
                                 {renderChipField(
@@ -672,10 +612,7 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     (value) =>
                                         setDraft((prev) => ({
                                             ...prev,
-                                            drinkingHabits: toggleDiscoveryFilterValue(
-                                                prev.drinkingHabits,
-                                                value,
-                                            ),
+                                            drinkingHabits: toggleDiscoveryFilterValue(prev.drinkingHabits, value),
                                         })),
                                 )}
                             </div>
@@ -736,14 +673,10 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                                     </svg>
                                     <h4 className={styles.upsellTitle}>Unlock MERGE Premium</h4>
                                     <p className={styles.upsellDescription}>
-                                        Gain access to deep compatibility filters for lifestyle, education,
-                                        adoption, and relocation readiness.
+                                        Gain access to deep compatibility filters for lifestyle, education, adoption,
+                                        and relocation readiness.
                                     </p>
-                                    <button
-                                        type="button"
-                                        className={styles.upgradeButton}
-                                        onClick={handleUpgradeClick}
-                                    >
+                                    <button type="button" className={styles.upgradeButton} onClick={handleUpgradeClick}>
                                         Upgrade Now
                                     </button>
                                 </div>
@@ -753,18 +686,10 @@ export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = ({
                 </div>
 
                 <div className={styles.drawerFooter}>
-                    <button
-                        type="button"
-                        className={styles.resetButton}
-                        onClick={handleReset}
-                    >
+                    <button type="button" className={styles.resetButton} onClick={handleReset}>
                         Reset
                     </button>
-                    <button
-                        type="button"
-                        className={styles.applyButton}
-                        onClick={handleApply}
-                    >
+                    <button type="button" className={styles.applyButton} onClick={handleApply}>
                         Apply Filters
                     </button>
                 </div>

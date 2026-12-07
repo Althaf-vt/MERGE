@@ -1,9 +1,9 @@
-import { type NormalizedLandmark } from "@mediapipe/face_mesh";
+import { type NormalizedLandmark } from '@mediapipe/face_mesh';
 
 // Calculates the 2D Euclidean distance between two MediaPipe landmarks
 const getDistance = (p1: NormalizedLandmark, p2: NormalizedLandmark): number => {
     return Math.hypot(p1.x - p2.x, p1.y - p2.y);
-}
+};
 
 // Computes the Eye Aspect Ratio (EAR) to detect blinking
 export const calculateEAR = (landmarks: NormalizedLandmark[]): number => {
@@ -18,7 +18,7 @@ export const calculateEAR = (landmarks: NormalizedLandmark[]): number => {
     const rightEar = rightHorizontal > 0 ? rightVertical / rightHorizontal : 0;
 
     return (leftEar + rightEar) / 2.0;
-}
+};
 
 // Calculates horizontal head rotation relative to cheek boundaries
 export const calculateYawRatio = (landmarks: NormalizedLandmark[]): number => {
@@ -27,14 +27,14 @@ export const calculateYawRatio = (landmarks: NormalizedLandmark[]): number => {
     const leftCheek = landmarks[454].x;
 
     const totalSpan = Math.abs(leftCheek - rightCheek);
-    if(totalSpan === 0) return 0.5;
+    if (totalSpan === 0) return 0.5;
 
     const rawRatio = (nose - Math.min(rightCheek, leftCheek)) / totalSpan;
 
     // Invert the ratio to synchronize the raw camera matrix with the mirrored UI.
     // Physical Left turn now correctly outputs < 0.35, Physical Right outputs > 0.65.
     return 1.0 - rawRatio;
-}
+};
 
 // Computes mouth width normalized by outer eye distance to detect smiling
 export const calculateSmileRatio = (landmarks: NormalizedLandmark[]): number => {
@@ -42,4 +42,4 @@ export const calculateSmileRatio = (landmarks: NormalizedLandmark[]): number => 
     const eyeSpan = getDistance(landmarks[33], landmarks[263]);
 
     return eyeSpan > 0 ? mouthWidth / eyeSpan : 0;
-}
+};

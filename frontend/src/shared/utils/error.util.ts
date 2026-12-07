@@ -15,7 +15,7 @@ const isObject = (val: unknown): val is Record<string, unknown> => {
  */
 export const getErrorMessage = (
     err: unknown,
-    fallback: string = 'An unexpected error occurred. Please try again.'
+    fallback: string = 'An unexpected error occurred. Please try again.',
 ): string => {
     if (!err) return fallback;
 

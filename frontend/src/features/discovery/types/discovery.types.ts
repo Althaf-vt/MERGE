@@ -79,32 +79,17 @@ export interface DiscoveryCandidateProfileDto {
 }
 
 export type BlockCandidateReason =
-    | 'PERSONAL_PREFERENCE'
-    | 'INAPPROPRIATE_MESSAGING'
-    | 'HARASSMENT'
-    | 'FAKE_PROFILE'
-    | 'OTHER';
+    'PERSONAL_PREFERENCE' | 'INAPPROPRIATE_MESSAGING' | 'HARASSMENT' | 'FAKE_PROFILE' | 'OTHER';
 
 export type RelationshipGoalFilter =
-    | 'LONG_TERM_RELATIONSHIP'
-    | 'MARRIAGE'
-    | 'CASUAL_DATING'
-    | 'FRIENDSHIP'
-    | 'OPEN_TO_OPTIONS';
+    'LONG_TERM_RELATIONSHIP' | 'MARRIAGE' | 'CASUAL_DATING' | 'FRIENDSHIP' | 'OPEN_TO_OPTIONS';
 
 export type AdoptionPreferenceFilter = 'YES' | 'MAYBE' | 'NO';
 
 export type ImmigrationReadinessFilter = 'YES' | 'OPEN_TO_DISCUSSION' | 'NO';
 
 export type DietTypeFilter =
-    | 'VEGETARIAN'
-    | 'NON_VEGETARIAN'
-    | 'VEGAN'
-    | 'PESCATARIAN'
-    | 'EGGETARIAN'
-    | 'HALAL'
-    | 'KETO'
-    | 'OTHER';
+    'VEGETARIAN' | 'NON_VEGETARIAN' | 'VEGAN' | 'PESCATARIAN' | 'EGGETARIAN' | 'HALAL' | 'KETO' | 'OTHER';
 
 export type SmokingHabitFilter = 'NO' | 'YES' | 'OCCASIONALLY';
 
@@ -246,12 +231,7 @@ export interface CandidateInterestsCardProps {
     selectedTraits: string[];
 }
 
-export type CandidateCompletedAction =
-    | 'REVIEW_LATER'
-    | 'SHORTLISTED'
-    | 'CONNECTED'
-    | 'MATCHED'
-    | 'PRIORITY_INTRO_SENT';
+export type CandidateCompletedAction = 'REVIEW_LATER' | 'SHORTLISTED' | 'CONNECTED' | 'MATCHED' | 'PRIORITY_INTRO_SENT';
 
 export interface CandidateDetailActionsProps {
     onPass: () => void;
