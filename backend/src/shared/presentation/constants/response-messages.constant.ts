@@ -5,8 +5,7 @@ export const RESPONSE_MESSAGES = {
     REGISTER_SUCCESS: 'Registration step completed. OTP sent.',
     OTP_VERIFIED: 'OTP verified successfully.',
     OTP_RESENT: 'A new verification code has been sent to your email.',
-    PASSWORD_RESET_OTP_SENT:
-      'If an account exists, a reset code has been sent.',
+    PASSWORD_RESET_OTP_SENT: 'If an account exists, a reset code has been sent.',
     PASSWORD_RESET_SUCCESS: 'Password reset successfully. You can now log in.',
     EMAIL_VERIFIED: 'Email successfully verified.',
     TOKEN_REFRESHED: 'Token refreshed successfully.',
@@ -35,10 +34,8 @@ export const RESPONSE_MESSAGES = {
     PERSONA_UPDATED: 'Persona details updated successfully.',
     MEDICAL_UPDATED: 'Medical record updated successfully.',
     PRIVACY_UPDATED: 'Privacy settings updated successfully.',
-    USER_BLOCKED:
-      'Profile blocked successfully. They will no longer be able to see you.',
-    USER_UNBLOCKED:
-      'Profile unblocked. They may appear in your matching pool again.',
+    USER_BLOCKED: 'Profile blocked successfully. They will no longer be able to see you.',
+    USER_UNBLOCKED: 'Profile unblocked. They may appear in your matching pool again.',
     BLOCKED_USERS_FETCHED: 'Blocked users retrieved successfully.',
     BIO_GENERATED: 'Bio generated successfully.',
     PROFILE_FETCHED: 'Profile retrieved successfully.',
@@ -59,10 +56,8 @@ export const RESPONSE_MESSAGES = {
     TURN_PROCESSED: 'Simulation turn processed successfully.',
     SESSION_PAUSED: 'Scene rehearsal session paused.',
     SESSION_RESUMED: 'Scene rehearsal session resumed.',
-    SESSION_ENDED:
-      'Scene rehearsal session concluded and performance evaluation generated.',
-    ACTIVE_SESSION_FETCHED:
-      'Active scene rehearsal session retrieved successfully.',
+    SESSION_ENDED: 'Scene rehearsal session concluded and performance evaluation generated.',
+    ACTIVE_SESSION_FETCHED: 'Active scene rehearsal session retrieved successfully.',
     SESSION_FETCHED: 'Scene rehearsal session retrieved successfully.',
     HISTORY_FETCHED: 'Scene rehearsal session history retrieved successfully.',
     SCENARIOS_FETCHED: 'Rehearsal scenarios retrieved successfully.',
@@ -72,8 +67,7 @@ export const RESPONSE_MESSAGES = {
   CASTING_DIRECTOR: {
     SESSION_INITIALIZED: 'Casting session initialized.',
     MESSAGE_PROCESSED: 'Casting message processed.',
-    SESSION_FINALIZED:
-      'Casting session finalized and personality vector generated.',
+    SESSION_FINALIZED: 'Casting session finalized and personality vector generated.',
   },
   DISCOVERY: {
     RECOMMENDATIONS_FETCHED: 'Discovery recommendations fetched successfully.',
@@ -83,8 +77,7 @@ export const RESPONSE_MESSAGES = {
   CONNECTIONS: {
     REQUEST_SENT: 'Connection request sent successfully.',
     MUTUAL_MATCH: "It's a match! You are now connected.",
-    PRIORITY_INTRO_SENT:
-      'Priority introduction sent! Your message is in their inbox.',
+    PRIORITY_INTRO_SENT: 'Priority introduction sent! Your message is in their inbox.',
     ACCEPTED: 'Connection request accepted. You are now matched!',
     DECLINED: 'Connection request declined.',
     CANCELLED: 'Connection request cancelled.',
@@ -143,21 +136,16 @@ export const RESPONSE_MESSAGES = {
       SCENARIO_UPDATED: 'Scenario updated successfully.',
       SCENARIO_STATUS_UPDATED: 'Scenario status updated successfully.',
       SCENARIO_FETCHED: 'Scenario fetched successfully.',
-      SCENARIO_IN_DEPTH_FETCHED:
-        'Scenario in-depth details retrieved successfully.',
-      SCENARIO_ACTIVITY_HISTORY_FETCHED:
-        'Scenario activity history retrieved successfully.',
+      SCENARIO_IN_DEPTH_FETCHED: 'Scenario in-depth details retrieved successfully.',
+      SCENARIO_ACTIVITY_HISTORY_FETCHED: 'Scenario activity history retrieved successfully.',
       SCENARIOS_FETCHED: 'Admin scenarios fetched successfully.',
       SCENARIOS_EXPORTED: 'Scenarios exported successfully.',
       SESSIONS_FETCHED: 'Admin rehearsal sessions fetched successfully.',
-      SESSION_DETAILS_FETCHED:
-        'Session inspection details fetched successfully.',
+      SESSION_DETAILS_FETCHED: 'Session inspection details fetched successfully.',
       ANALYTICS_FETCHED: 'Scene Partner analytics fetched successfully.',
       PREVIEW_STARTED: 'Live preview simulation session started successfully.',
-      PREVIEW_TURN_PROCESSED:
-        'Live preview simulation turn processed successfully.',
-      PREVIEW_COACHING_UPDATED:
-        'Live preview simulation coaching mode updated successfully.',
+      PREVIEW_TURN_PROCESSED: 'Live preview simulation turn processed successfully.',
+      PREVIEW_COACHING_UPDATED: 'Live preview simulation coaching mode updated successfully.',
     },
     BILLING: {
       PLANS_FETCHED: 'Admin subscription plans retrieved successfully.',
@@ -166,8 +154,7 @@ export const RESPONSE_MESSAGES = {
       CREDIT_PACKS_FETCHED: 'Admin credit packs retrieved successfully.',
       CREDIT_PACK_CREATED: 'Credit pack created successfully.',
       CREDIT_PACK_UPDATED: 'Credit pack updated successfully.',
-      TRANSACTIONS_FETCHED:
-        'Admin billing transactions retrieved successfully.',
+      TRANSACTIONS_FETCHED: 'Admin billing transactions retrieved successfully.',
     },
     SETTINGS: {
       PUBLIC_FETCHED: 'Public platform settings retrieved successfully.',
@@ -188,10 +175,8 @@ export const RESPONSE_MESSAGES = {
       PASSWORD_CHANGED: 'Password changed successfully.',
       SESSIONS_FETCHED: 'Active admin sessions retrieved successfully.',
       SESSION_REVOKED: 'Admin session revoked successfully.',
-      OTHER_SESSIONS_REVOKED:
-        'Other active admin sessions revoked successfully.',
-      SUPPORT_AVAILABILITY_UPDATED:
-        'Support availability status updated successfully.',
+      OTHER_SESSIONS_REVOKED: 'Other active admin sessions revoked successfully.',
+      SUPPORT_AVAILABILITY_UPDATED: 'Support availability status updated successfully.',
     },
   },
 } as const;
