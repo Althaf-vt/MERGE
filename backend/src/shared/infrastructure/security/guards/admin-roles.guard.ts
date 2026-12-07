@@ -12,10 +12,10 @@ export class AdminRolesGuard implements CanActivate {
   constructor(private readonly _reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this._reflector.getAllAndOverride<AdminRole[]>(
-      ROLES_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const requiredRoles = this._reflector.getAllAndOverride<AdminRole[]>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
     if (!requiredRoles || requiredRoles.length === 0) {
       return true;
@@ -25,17 +25,11 @@ export class AdminRolesGuard implements CanActivate {
     const user = request.user;
 
     if (!user) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        SHARED_ERROR_MESSAGES.AUTH_PAYLOAD_MISSING,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.AUTH_PAYLOAD_MISSING);
     }
 
     if (!requiredRoles.includes(user.role as AdminRole)) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        SHARED_ERROR_MESSAGES.INSUFFICIENT_ROLE,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, SHARED_ERROR_MESSAGES.INSUFFICIENT_ROLE);
     }
 
     return true;
