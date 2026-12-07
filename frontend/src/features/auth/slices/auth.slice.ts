@@ -1,11 +1,6 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
-import type {
-    AuthState,
-    AuthUser,
-    RegistrationStep,
-    SetCredentialsPayload,
-} from '../types';
+import type { AuthState, AuthUser, RegistrationStep, SetCredentialsPayload } from '../types';
 
 // Initial state of the registration flow
 const initialState: AuthState = {

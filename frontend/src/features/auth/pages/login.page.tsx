@@ -1,10 +1,10 @@
-import { AuthLayout } from "../../../shared/components/layouts/auth.layout.component"
-import { LoginForm } from "../components/login-form.component"
+import { AuthLayout } from '../../../shared/components/layouts/auth.layout.component';
+import { LoginForm } from '../components/login-form.component';
 
 export const LoginPage = () => {
-    return(
+    return (
         <AuthLayout>
-            <LoginForm/>
+            <LoginForm />
         </AuthLayout>
-    )
-}
+    );
+};

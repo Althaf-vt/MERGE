@@ -32,7 +32,7 @@ export const GoogleAuthButton: React.FC = () => {
                 setCredentials({
                     accessToken: response.data.accessToken,
                     user: response.data.user,
-                })
+                }),
             );
 
             // Redirect according to the user's progress
