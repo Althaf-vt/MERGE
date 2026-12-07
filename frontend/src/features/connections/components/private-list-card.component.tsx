@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { PrivateListType } from '../../../shared/types/connections.types';
 import type { PrivateListCardProps } from '../types/connections.types';
+import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './private-list-card.module.css';
 
 export const PrivateListCard: React.FC<PrivateListCardProps> = ({
@@ -16,6 +17,7 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
     disabled = false,
 }) => {
     const [imageError, setImageError] = useState(false);
+    const [nowMs] = useState(() => Date.now());
 
     const isShortlist = item.listType === 'SHORTLIST';
     const isRequestPending = Boolean(item.hasPendingConnectionRequest);
@@ -23,33 +25,16 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
     const isIncomingMatch = hasIncoming && !isRequestPending;
     const initial = item.targetName?.trim()?.charAt(0)?.toUpperCase() || '?';
 
-    const formatTimestamp = (dateString: string): string => {
-        try {
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) return 'Recently';
-
-            const diffMs = Date.now() - date.getTime();
-            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-            const diffDays = Math.floor(diffHours / 24);
-
-            if (diffHours < 1) return 'Just now';
-            if (diffHours < 24) return `${diffHours}h ago`;
-            if (diffDays === 1) return 'Yesterday';
-            if (diffDays < 7) return `${diffDays}d ago`;
-
-            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch {
-            return 'Recently';
-        }
-    };
-
     const handleToggleList = () => {
         const nextType: PrivateListType = isShortlist ? 'REVIEW_LATER' : 'SHORTLIST';
         onMove(item.targetUserId, nextType);
     };
 
     return (
-        <article className={styles.card} aria-label={`${isShortlist ? 'Shortlisted' : 'Saved'} profile: ${item.targetName}`}>
+        <article
+            className={styles.card}
+            aria-label={`${isShortlist ? 'Shortlisted' : 'Saved'} profile: ${item.targetName}`}
+        >
             {/* Media Container */}
             <div className={styles.imageContainer}>
                 {item.targetPhotoUrl && !imageError ? (
@@ -67,9 +52,7 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                 )}
 
                 {/* Status Tag Pill */}
-                <span className={styles.statusBadge}>
-                    {isShortlist ? 'Shortlisted' : 'Review Later'}
-                </span>
+                <span className={styles.statusBadge}>{isShortlist ? 'Shortlisted' : 'Review Later'}</span>
             </div>
 
             {/* Information & Action Body */}
@@ -79,7 +62,7 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                         {item.targetName}
                     </h3>
                     <span className={styles.timestamp}>
-                        {isShortlist ? 'Shortlisted' : 'Saved'} {formatTimestamp(item.createdAt)}
+                        {isShortlist ? 'Shortlisted' : 'Saved'} {formatRelativeTimestamp(item.createdAt, nowMs)}
                     </span>
                 </div>
 
@@ -94,8 +77,8 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                             isRequestPending
                                 ? `Connection request already sent to ${item.targetName}`
                                 : isIncomingMatch
-                                    ? `Accept connection request and match with ${item.targetName}`
-                                    : `Send connection request to ${item.targetName}`
+                                  ? `Accept connection request and match with ${item.targetName}`
+                                  : `Send connection request to ${item.targetName}`
                         }
                     >
                         {isConnecting ? (
@@ -105,21 +88,48 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                             </>
                         ) : isRequestPending ? (
                             <>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
                                 <span>Request Sent</span>
                             </>
                         ) : isIncomingMatch ? (
                             <>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
                                 </svg>
                                 <span>Match!</span>
                             </>
                         ) : (
                             <>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <line x1="22" y1="2" x2="11" y2="13" />
                                     <polygon points="22 2 15 22 11 13 2 9 22 2" />
                                 </svg>
@@ -166,7 +176,16 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                             <span className={styles.spinnerSmall} />
                         ) : isShortlist ? (
                             <>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <circle cx="12" cy="12" r="10" />
                                     <polyline points="12 6 12 12 16 14" />
                                 </svg>
@@ -174,7 +193,16 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                             </>
                         ) : (
                             <>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
                                     <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
                                 </svg>
                                 <span>Shortlist</span>

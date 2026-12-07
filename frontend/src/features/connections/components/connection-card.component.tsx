@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { ConnectionCardProps } from '../types/connections.types';
+import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './connection-card.module.css';
 
 export const ConnectionCard: React.FC<ConnectionCardProps> = ({
@@ -11,26 +12,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
 }) => {
     const [imageError, setImageError] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-    const formatMatchedDate = (dateString: string): string => {
-        try {
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) return 'Recently';
-
-            const diffMs = Date.now() - date.getTime();
-            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-            const diffDays = Math.floor(diffHours / 24);
-
-            if (diffHours < 1) return 'Just now';
-            if (diffHours < 24) return `${diffHours}h ago`;
-            if (diffDays === 1) return 'Yesterday';
-            if (diffDays < 7) return `${diffDays}d ago`;
-
-            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch {
-            return 'Recently';
-        }
-    };
+    const [nowMs] = useState(() => Date.now());
 
     const initial = connection.partnerName?.trim()?.charAt(0)?.toUpperCase() || '?';
 
@@ -81,7 +63,16 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                                         onRevoke(connection.id, connection.partnerName);
                                     }}
                                 >
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
                                         <line x1="18" y1="6" x2="6" y2="18" />
                                         <line x1="6" y1="6" x2="18" y2="18" />
                                     </svg>
@@ -100,7 +91,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                         {connection.partnerName}
                     </h3>
                     <span className={styles.matchedTimestamp}>
-                        Matched {formatMatchedDate(connection.createdAt)}
+                        Matched {formatRelativeTimestamp(connection.createdAt, nowMs)}
                     </span>
                 </div>
 
@@ -112,7 +103,16 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                         onClick={() => onMessage(connection.partnerId, connection.partnerName)}
                         disabled={disabled}
                     >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                         <span>Message</span>
