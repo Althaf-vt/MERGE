@@ -9,9 +9,5 @@ export interface AdminLoginResponse {
 }
 
 export interface IAdminLoginUseCase {
-  execute(
-    dto: AdminLoginDto,
-    deviceInfo: string,
-    ipAddress: string,
-  ): Promise<AdminLoginResponse>;
+  execute(dto: AdminLoginDto, deviceInfo: string, ipAddress: string): Promise<AdminLoginResponse>;
 }

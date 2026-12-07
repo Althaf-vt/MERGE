@@ -1,8 +1,5 @@
 import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { AdminStatus } from '../../domain/enums/admin.enums';
 
 export class AdminLoginDto {

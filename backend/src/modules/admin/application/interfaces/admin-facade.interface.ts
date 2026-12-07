@@ -1,7 +1,4 @@
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 
 export const ADMIN_FACADE = 'ADMIN_FACADE';
 
@@ -23,9 +20,7 @@ export interface FacadeAdminSummaryDto {
 }
 
 export interface IAdminFacade {
-  getEligibleSupportAdmins(
-    requiredPermissions: AdminPermission[],
-  ): Promise<FacadeSupportAdminDto[]>;
+  getEligibleSupportAdmins(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
   getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]>;
   invalidateAdminAuthCache(adminId: string): Promise<void>;
   revokeAllAdminSessions(adminId: string): Promise<void>;
