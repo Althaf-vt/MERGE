@@ -1,7 +1,6 @@
 import type { BillingPeriod } from '../types/admin-billing.types';
 
 export class BillingNormalizationUtil {
-    
     public static normalizeName(text: string): string {
         if (!text) return '';
         return text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();

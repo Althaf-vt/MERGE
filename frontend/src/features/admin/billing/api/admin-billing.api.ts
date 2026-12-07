@@ -90,20 +90,22 @@ export const adminBillingApi = adminRootApi.injectEndpoints({
             ],
         }),
 
-        getAdminTransactions: builder.query<ApiResponse<AdminBillingTransactionDto[]>, AdminBillingHistoryQuery | void>({
-            query: (params) => ({
-                url: API_ENDPOINTS.ADMIN.BILLING.TRANSACTIONS,
-                method: 'GET',
-                params: params || undefined,
-            }),
-            providesTags: (result) =>
-                result?.data
-                    ? [
-                          ...result.data.map(({ id }) => ({ type: 'AdminBillingTransaction' as const, id })),
-                          { type: 'AdminBillingTransaction' as const, id: 'LIST' },
-                      ]
-                    : [{ type: 'AdminBillingTransaction' as const, id: 'LIST' }],
-        }),
+        getAdminTransactions: builder.query<ApiResponse<AdminBillingTransactionDto[]>, AdminBillingHistoryQuery | void>(
+            {
+                query: (params) => ({
+                    url: API_ENDPOINTS.ADMIN.BILLING.TRANSACTIONS,
+                    method: 'GET',
+                    params: params || undefined,
+                }),
+                providesTags: (result) =>
+                    result?.data
+                        ? [
+                              ...result.data.map(({ id }) => ({ type: 'AdminBillingTransaction' as const, id })),
+                              { type: 'AdminBillingTransaction' as const, id: 'LIST' },
+                          ]
+                        : [{ type: 'AdminBillingTransaction' as const, id: 'LIST' }],
+            },
+        ),
     }),
 });
 

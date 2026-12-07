@@ -7,10 +7,7 @@ import type { OffersSummary } from '../types/admin-billing.types';
 //  - EXPIRED: The offer validity window has elapsed (now > validUntil).
 //  - ACTIVE: The offer is currently active and within its date window.
 
-export const getOfferStatus = (
-    offer: OfferTemporalCheckable,
-    now: Date = new Date(),
-): OfferStatus => {
+export const getOfferStatus = (offer: OfferTemporalCheckable, now: Date = new Date()): OfferStatus => {
     if (!offer.isActive) return 'DISABLED';
     const currentTime = now.getTime();
     const startTime = new Date(offer.validFrom).getTime();
@@ -23,10 +20,7 @@ export const getOfferStatus = (
 
 //  Aggregates count summaries across an array of promotional offers.
 
-export const getOffersSummary = (
-    offers?: OfferTemporalCheckable[],
-    now: Date = new Date(),
-): OffersSummary => {
+export const getOffersSummary = (offers?: OfferTemporalCheckable[], now: Date = new Date()): OffersSummary => {
     if (!offers || offers.length === 0) {
         return {
             activeCount: 0,

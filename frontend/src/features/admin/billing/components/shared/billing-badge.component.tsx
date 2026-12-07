@@ -62,10 +62,7 @@ export const PaymentEnvironmentBadge: React.FC<{ environment: PaymentEnvironment
     );
 };
 
-export const PlanStatusBadge: React.FC<{ isActive: boolean; className?: string }> = ({
-    isActive,
-    className,
-}) => {
+export const PlanStatusBadge: React.FC<{ isActive: boolean; className?: string }> = ({ isActive, className }) => {
     return (
         <BillingBadge variant={isActive ? 'success' : 'muted'} dot className={className}>
             {isActive ? 'ACTIVE' : 'INACTIVE'}

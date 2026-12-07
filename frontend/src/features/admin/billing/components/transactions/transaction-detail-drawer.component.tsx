@@ -10,11 +10,7 @@ import {
 import { APP_ROUTES } from '../../../../../shared/constants/app-routes.constant';
 import styles from './transaction-detail-drawer.module.css';
 
-export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({
-    isOpen,
-    transaction,
-    onClose,
-}) => {
+export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ isOpen, transaction, onClose }) => {
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     useEffect(() => {
@@ -253,11 +249,7 @@ export const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = (
                                         <div key={key} className={styles.metadataItem}>
                                             <span className={styles.metadataKey}>{key}:</span>
                                             <span className={styles.metadataVal}>
-                                                {typeof val === 'boolean'
-                                                    ? val
-                                                        ? 'true'
-                                                        : 'false'
-                                                    : String(val)}
+                                                {typeof val === 'boolean' ? (val ? 'true' : 'false') : String(val)}
                                             </span>
                                         </div>
                                     ))}

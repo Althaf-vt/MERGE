@@ -1,16 +1,9 @@
 import React from 'react';
-import type {
-    PlanOfferInputPayload,
-    PlanOffersModalProps,
-} from '../../types/admin-billing.types';
+import type { PlanOfferInputPayload, PlanOffersModalProps } from '../../types/admin-billing.types';
 import { useUpdateAdminPlanMutation } from '../../api/admin-billing.api';
 import { PromotionalOffersModal } from '../shared/promotional-offers-modal.component';
 
-export const PlanOffersModal: React.FC<PlanOffersModalProps> = ({
-    isOpen,
-    plan,
-    onClose,
-}) => {
+export const PlanOffersModal: React.FC<PlanOffersModalProps> = ({ isOpen, plan, onClose }) => {
     const [updatePlan, { isLoading: isUpdating }] = useUpdateAdminPlanMutation();
 
     const handleUpdateOffers = async (id: string, offers: PlanOfferInputPayload[]) => {

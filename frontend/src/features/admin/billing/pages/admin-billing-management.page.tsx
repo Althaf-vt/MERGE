@@ -39,9 +39,7 @@ export const AdminBillingManagementPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const tabParam = searchParams.get('tab') as AdminBillingTab | null;
     const initialTab: AdminBillingTab =
-        tabParam && Object.values(ADMIN_BILLING_TABS).includes(tabParam)
-            ? tabParam
-            : ADMIN_BILLING_TABS.OVERVIEW;
+        tabParam && Object.values(ADMIN_BILLING_TABS).includes(tabParam) ? tabParam : ADMIN_BILLING_TABS.OVERVIEW;
 
     const [activeTab, setActiveTab] = useState<AdminBillingTab>(initialTab);
 
@@ -108,10 +106,8 @@ export const AdminBillingManagementPage: React.FC = () => {
     const transactions = txnsData?.data || [];
     const totalTransactions = txnsData?.meta?.total || transactions.length;
 
-    const selectedPlanForOffers =
-        plans.find((p) => p.id === selectedPlanIdForOffers) || null;
-    const selectedCreditPackForOffers =
-        creditPacks.find((c) => c.id === selectedCreditPackIdForOffers) || null;
+    const selectedPlanForOffers = plans.find((p) => p.id === selectedPlanIdForOffers) || null;
+    const selectedCreditPackForOffers = creditPacks.find((c) => c.id === selectedCreditPackIdForOffers) || null;
 
     const isGlobalRefreshing = isPlansFetching || isCreditPacksFetching || isTxnsFetching;
 
@@ -245,21 +241,13 @@ export const AdminBillingManagementPage: React.FC = () => {
                         </button>
 
                         {activeTab === ADMIN_BILLING_TABS.PLANS && (
-                            <button
-                                type="button"
-                                className={styles.primaryBtn}
-                                onClick={handleOpenCreatePlan}
-                            >
+                            <button type="button" className={styles.primaryBtn} onClick={handleOpenCreatePlan}>
                                 + CREATE PLAN
                             </button>
                         )}
 
                         {activeTab === ADMIN_BILLING_TABS.CREDITS && (
-                            <button
-                                type="button"
-                                className={styles.primaryBtn}
-                                onClick={handleOpenCreateCreditPack}
-                            >
+                            <button type="button" className={styles.primaryBtn} onClick={handleOpenCreateCreditPack}>
                                 + CREATE CREDIT PACK
                             </button>
                         )}
@@ -272,9 +260,7 @@ export const AdminBillingManagementPage: React.FC = () => {
                         <button
                             key={tab.key}
                             type="button"
-                            className={`${styles.tabBtn} ${
-                                activeTab === tab.key ? styles.tabBtnActive : ''
-                            }`}
+                            className={`${styles.tabBtn} ${activeTab === tab.key ? styles.tabBtnActive : ''}`}
                             onClick={() => handleTabChange(tab.key)}
                             title={tab.description}
                         >
@@ -356,7 +342,7 @@ export const AdminBillingManagementPage: React.FC = () => {
                                 }}
                                 onResetFilters={handleResetFilters}
                                 hasActiveFilters={Boolean(
-                                    txnUserId || txnType || txnStatus || txnFromDate || txnToDate
+                                    txnUserId || txnType || txnStatus || txnFromDate || txnToDate,
                                 )}
                             />
 

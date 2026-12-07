@@ -2,7 +2,7 @@ import type { AdminBillingTransactionDto } from '../types/admin-billing.types';
 
 export const exportTransactionsToCsv = (
     transactions: AdminBillingTransactionDto[],
-    filenamePrefix: string = 'merge_billing_transactions'
+    filenamePrefix: string = 'merge_billing_transactions',
 ): void => {
     if (!transactions || transactions.length === 0) {
         return;
