@@ -30,15 +30,19 @@ export class AdminSessionGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = request.user?.userId; // Set by JwtAuthGuard previously
+    const sessionId = request.user?.sessionId;
 
-    if (!userId) {
+    if (!userId || !sessionId) {
       throw new DomainException(
         ErrorCode.UNAUTHORIZED,
         ADMIN_ERROR_MESSAGES.AUTH_CONTEXT_MISSING,
       );
     }
 
-    const hasSession = await this._sessionService.hasValidSession(userId);
+    const hasSession = await this._sessionService.validateSession(
+      userId,
+      sessionId,
+    );
     if (!hasSession) {
       throw new DomainException(
         ErrorCode.UNAUTHORIZED,
