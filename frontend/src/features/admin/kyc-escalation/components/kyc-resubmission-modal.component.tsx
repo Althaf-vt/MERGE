@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styles from './kyc-resubmission-modal.module.css';
 import type { KycResubmissionModalProps, KycResubmissionReason } from '../types/kyc-escalation.types';
 import { KYC_RESUBMISSION_OPTIONS } from '../constants/kyc-escalation.constants';
@@ -6,36 +6,22 @@ import { useRequestResubmissionKycTaskMutation } from '../api/kyc-escalation.api
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 
-export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = ({
-    isOpen,
-    taskId,
-    onClose,
-    onSuccess,
-}) => {
+export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <KycResubmissionModalContent key={props.taskId} {...props} />;
+};
+
+const KycResubmissionModalContent: React.FC<KycResubmissionModalProps> = ({ isOpen, taskId, onClose, onSuccess }) => {
     const [selectedReasons, setSelectedReasons] = useState<KycResubmissionReason[]>([]);
     const [message, setMessage] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
 
     const [requestResubmission, { isLoading }] = useRequestResubmissionKycTaskMutation();
 
-    useEffect(() => {
-        if (isOpen) {
-            setSelectedReasons([]);
-            setMessage('');
-            setErrorMsg('');
-        }
-    }, [isOpen]);
-
-    if (!isOpen) return null;
-
     const toggleReason = (reason: KycResubmissionReason) => {
         if (isLoading) return;
         setErrorMsg('');
-        setSelectedReasons((prev) =>
-            prev.includes(reason)
-                ? prev.filter((r) => r !== reason)
-                : [...prev, reason]
-        );
+        setSelectedReasons((prev) => (prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -94,7 +80,9 @@ export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = ({
                                             }
                                         }}
                                     >
-                                        <div className={`${styles.customCheckbox} ${isSelected ? styles.checkboxChecked : ''}`}>
+                                        <div
+                                            className={`${styles.customCheckbox} ${isSelected ? styles.checkboxChecked : ''}`}
+                                        >
                                             {isSelected && (
                                                 <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
                                                     <path
@@ -127,21 +115,14 @@ export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = ({
                             disabled={isLoading}
                             maxLength={500}
                         />
-                        <div className={styles.charCount}>
-                            {message.length} / 500
-                        </div>
+                        <div className={styles.charCount}>{message.length} / 500</div>
                     </div>
 
                     {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
                 </div>
 
                 <footer className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.btnCancel}
-                        onClick={onClose}
-                        disabled={isLoading}
-                    >
+                    <button type="button" className={styles.btnCancel} onClick={onClose} disabled={isLoading}>
                         CANCEL
                     </button>
                     <button
@@ -156,4 +137,3 @@ export const KycResubmissionModal: React.FC<KycResubmissionModalProps> = ({
         </AdminModal>
     );
 };
-
