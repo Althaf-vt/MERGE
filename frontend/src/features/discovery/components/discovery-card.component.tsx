@@ -2,20 +2,15 @@ import React, { useState } from 'react';
 import type { DiscoveryCardProps } from '../types/discovery.types';
 import styles from './discovery-card.module.css';
 
-export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
-    profile,
-    onViewProfile,
-    children,
-}) => {
+export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, onViewProfile, children }) => {
     const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
     const imageError = Boolean(profile.primaryPhotoUrl && failedPhotoUrl === profile.primaryPhotoUrl);
 
     const displayName = profile.displayName?.trim() || 'Anonymous';
     const fallbackInitial = displayName.charAt(0).toUpperCase() || 'U';
 
-    const locationText = [profile.city, profile.state || profile.country]
-        .filter(Boolean)
-        .join(', ') || 'Location hidden';
+    const locationText =
+        [profile.city, profile.state || profile.country].filter(Boolean).join(', ') || 'Location hidden';
 
     return (
         <article className={styles.cardContainer} aria-label={`Profile card for ${displayName}`}>
@@ -38,12 +33,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
             {/* Floating Top Badge & View Profile Trigger */}
             <div className={styles.floatingTopStrip}>
                 <div className={styles.matchScoreBadge}>
-                    <svg
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                    >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                     </svg>
                     <span>{profile.matchScore}% Match</span>
@@ -79,9 +69,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
             <div className={styles.bottomScrim}>
                 <div className={styles.identityRow}>
                     <h2 className={styles.displayName}>{displayName}</h2>
-                    {profile.customLabel && (
-                        <span className={styles.customLabel}>{profile.customLabel}</span>
-                    )}
+                    {profile.customLabel && <span className={styles.customLabel}>{profile.customLabel}</span>}
                 </div>
 
                 <div className={styles.metaRow}>
@@ -113,16 +101,11 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({
                     <span className={styles.metaItem}>{profile.distanceKm} km away</span>
                 </div>
 
-                {profile.bio && (
-                    <p className={styles.bioText}>{profile.bio}</p>
-                )}
+                {profile.bio && <p className={styles.bioText}>{profile.bio}</p>}
 
                 {/* Nested Action Controls — stop pointer propagation so button presses never initiate card drag */}
                 {children && (
-                    <div
-                        className={styles.actionsSlot}
-                        onPointerDown={(e) => e.stopPropagation()}
-                    >
+                    <div className={styles.actionsSlot} onPointerDown={(e) => e.stopPropagation()}>
                         {children}
                     </div>
                 )}

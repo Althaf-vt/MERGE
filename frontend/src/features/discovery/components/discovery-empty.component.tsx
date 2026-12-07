@@ -39,25 +39,21 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
                     {isFilterActive
                         ? 'No Matches Found'
                         : hasSkippedProfiles
-                            ? 'End of current stack'
-                            : 'You\u2019ve caught up.'}
+                          ? 'End of current stack'
+                          : 'You\u2019ve caught up.'}
                 </h2>
                 <p className={styles.description}>
                     {isFilterActive
                         ? 'No profiles match your active filter settings. Try expanding your search scope or clearing filters.'
                         : hasSkippedProfiles
-                            ? `You scrolled past ${skippedCount} ${skippedCount === 1 ? 'profile' : 'profiles'} without deciding yet. Jump back anytime to take another look.`
-                            : 'You\u2019ve reviewed all available profiles that match your exact vector. We\u2019ll notify you when new souls join.'}
+                          ? `You scrolled past ${skippedCount} ${skippedCount === 1 ? 'profile' : 'profiles'} without deciding yet. Jump back anytime to take another look.`
+                          : 'You\u2019ve reviewed all available profiles that match your exact vector. We\u2019ll notify you when new souls join.'}
                 </p>
             </div>
 
             <div className={styles.actionsRow}>
                 {hasSkippedProfiles && onReviewSkipped && (
-                    <button
-                        type="button"
-                        onClick={onReviewSkipped}
-                        className={styles.primaryButton}
-                    >
+                    <button type="button" onClick={onReviewSkipped} className={styles.primaryButton}>
                         <svg
                             width="17"
                             height="17"
@@ -106,11 +102,7 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
                 )}
 
                 {isFilterActive && onResetFilters && (
-                    <button
-                        type="button"
-                        onClick={onResetFilters}
-                        className={styles.secondaryButton}
-                    >
+                    <button type="button" onClick={onResetFilters} className={styles.secondaryButton}>
                         Reset All Filters
                     </button>
                 )}

@@ -244,5 +244,3 @@ export const formatHeightDisplay = (heightCm: number | null | undefined): string
     const inches = totalInches % 12;
     return `${feet}'${inches}" (${heightCm} cm)`;
 };
-
-

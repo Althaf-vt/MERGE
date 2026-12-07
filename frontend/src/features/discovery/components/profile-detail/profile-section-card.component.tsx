@@ -9,12 +9,7 @@ const hasRowValue = (row: ProfileSectionRow): boolean => {
     return typeof row.value === 'string' && row.value.trim().length > 0;
 };
 
-export const ProfileSectionCard: React.FC<ProfileSectionCardProps> = ({
-    title,
-    icon,
-    rows,
-    emptyText,
-}) => {
+export const ProfileSectionCard: React.FC<ProfileSectionCardProps> = ({ title, icon, rows, emptyText }) => {
     const visibleRows = rows.filter(hasRowValue);
 
     if (visibleRows.length === 0 && !emptyText) {

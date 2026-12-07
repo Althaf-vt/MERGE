@@ -132,7 +132,9 @@
     font-family: inherit;
     resize: none;
     outline: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     background-color: #fafafa;
 }
 
@@ -250,5 +252,3 @@
     cursor: pointer;
     padding: 0;
 }
-
-

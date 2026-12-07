@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-    DISCOVERY_MEDICAL_DISCLAIMER,
-    DISCOVERY_PROFILE_SECTION_TITLES,
-} from '../../constants/discovery.constants';
+import { DISCOVERY_MEDICAL_DISCLAIMER, DISCOVERY_PROFILE_SECTION_TITLES } from '../../constants/discovery.constants';
 import type { CandidateMedicalCardProps } from '../../types/discovery.types';
 import styles from './candidate-medical-card.module.css';
 
@@ -21,9 +18,7 @@ const isPreferNotToSay = (value: string | null | undefined): boolean => {
     return !value || value.trim().toLowerCase() === 'prefer not to say';
 };
 
-export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({
-    medicalRecord,
-}) => {
+export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({ medicalRecord }) => {
     const formattedDate = formatUpdatedDate(medicalRecord?.updatedAt ?? null);
 
     return (
@@ -31,7 +26,16 @@ export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({
             <header className={styles.header}>
                 <div className={styles.titleGroup}>
                     <span className={styles.headerIcon} aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <rect x="3" y="7" width="18" height="14" rx="2" ry="2" />
                             <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                             <line x1="12" y1="11" x2="12" y2="17" />
@@ -41,13 +45,20 @@ export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({
                     <h2 className={styles.cardTitle}>{DISCOVERY_PROFILE_SECTION_TITLES.MEDICAL_INFO}</h2>
                 </div>
 
-                {formattedDate && (
-                    <span className={styles.updatedAt}>Last updated: {formattedDate}</span>
-                )}
+                {formattedDate && <span className={styles.updatedAt}>Last updated: {formattedDate}</span>}
             </header>
 
             <div className={styles.disclaimerBox} role="note">
-                <svg className={styles.disclaimerIcon} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                <svg
+                    className={styles.disclaimerIcon}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    aria-hidden="true"
+                >
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="16" x2="12" y2="12" />
                     <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -104,9 +115,7 @@ export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({
                             <div className={styles.pillRow}>
                                 <span
                                     className={
-                                        isPreferNotToSay(medicalRecord.genetic.status)
-                                            ? styles.pillMuted
-                                            : styles.pill
+                                        isPreferNotToSay(medicalRecord.genetic.status) ? styles.pillMuted : styles.pill
                                     }
                                 >
                                     {medicalRecord.genetic.status === 'None'
@@ -129,9 +138,7 @@ export const CandidateMedicalCard: React.FC<CandidateMedicalCardProps> = ({
                                     <span className={styles.pill}>HIV: {medicalRecord.infectious.hiv}</span>
                                 )}
                                 {!isPreferNotToSay(medicalRecord.infectious.hepatitis) && (
-                                    <span className={styles.pill}>
-                                        Hep B/C: {medicalRecord.infectious.hepatitis}
-                                    </span>
+                                    <span className={styles.pill}>Hep B/C: {medicalRecord.infectious.hepatitis}</span>
                                 )}
                                 {isPreferNotToSay(medicalRecord.infectious.hiv) &&
                                     isPreferNotToSay(medicalRecord.infectious.hepatitis) && (
