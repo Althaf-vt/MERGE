@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetActiveSessionQuery, useStartSessionMutation, useEndSessionMutation } from '../api/scene-partner.api';
 import { useSceneScenarios } from '../hooks/use-scene-scenarios.hook';
@@ -84,6 +84,34 @@ export const ScenePartnerPage: React.FC = () => {
     } = useSceneSession(activeSessionId || undefined);
 
     const hasAutoEndedRef = useRef(false);
+    const [prevCompletedSessionId, setPrevCompletedSessionId] = useState<string | null>(null);
+
+    if (
+        currentSimSession?.status === 'COMPLETED' &&
+        currentSimSession.summary &&
+        currentSimSession.id !== prevCompletedSessionId &&
+        !isSummaryModalOpen
+    ) {
+        setPrevCompletedSessionId(currentSimSession.id);
+        setSummaryModalSession(currentSimSession);
+        setIsSummaryModalOpen(true);
+        setActiveSessionId(null);
+    }
+
+    const handleEndCurrentSimulation = useCallback(async () => {
+        try {
+            const ended = await handleEnd();
+            if (ended?.data) {
+                setSummaryModalSession(ended.data);
+                setIsSummaryModalOpen(true);
+            }
+            setActiveSessionId(null);
+        } catch (err: unknown) {
+            const errorMsg = getErrorMessage(err, 'Failed to end practice session.');
+            toast.error(errorMsg);
+            console.error('Failed to end current simulation:', err);
+        }
+    }, [handleEnd]);
 
     useEffect(() => {
         hasAutoEndedRef.current = false;
@@ -100,22 +128,9 @@ export const ScenePartnerPage: React.FC = () => {
         ) {
             hasAutoEndedRef.current = true;
             toast.info('Session duration reached. Concluding your rehearsal and generating debrief...');
-            handleEndCurrentSimulation();
+            void handleEndCurrentSimulation();
         }
-    }, [isTimerExpired, activeSessionId, currentSimSession?.status, isEnding]);
-
-    // Automatically open summary debrief if active session arrives with COMPLETED status
-    useEffect(() => {
-        if (
-            currentSimSession?.status === 'COMPLETED' &&
-            currentSimSession.summary &&
-            !isSummaryModalOpen
-        ) {
-            setSummaryModalSession(currentSimSession);
-            setIsSummaryModalOpen(true);
-            setActiveSessionId(null);
-        }
-    }, [currentSimSession, isSummaryModalOpen]);
+    }, [isTimerExpired, activeSessionId, currentSimSession?.status, isEnding, handleEndCurrentSimulation]);
 
     const handleStartPracticeFromHome = async (payload: {
         scenarioId?: string;
@@ -154,21 +169,6 @@ export const ScenePartnerPage: React.FC = () => {
             console.error('Failed to start scene session:', err);
         } finally {
             setStartingScenarioId(null);
-        }
-    };
-
-    const handleEndCurrentSimulation = async () => {
-        try {
-            const ended = await handleEnd();
-            if (ended?.data) {
-                setSummaryModalSession(ended.data);
-                setIsSummaryModalOpen(true);
-            }
-            setActiveSessionId(null);
-        } catch (err: unknown) {
-            const errorMsg = getErrorMessage(err, 'Failed to end practice session.');
-            toast.error(errorMsg);
-            console.error('Failed to end current simulation:', err);
         }
     };
 
@@ -237,13 +237,27 @@ export const ScenePartnerPage: React.FC = () => {
         return (
             <main className={styles.pageContainer}>
                 <ScenePartnerToastContainer />
-                <div className={styles.contentWrapper} style={{ maxWidth: '760px', padding: '3rem 1rem', textAlign: 'center' }}>
-                    <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '10px', padding: '1.5rem', color: '#991B1B' }}>
+                <div
+                    className={styles.contentWrapper}
+                    style={{ maxWidth: '760px', padding: '3rem 1rem', textAlign: 'center' }}
+                >
+                    <div
+                        style={{
+                            background: '#FEF2F2',
+                            border: '1px solid #FCA5A5',
+                            borderRadius: '10px',
+                            padding: '1.5rem',
+                            color: '#991B1B',
+                        }}
+                    >
                         <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem', fontWeight: 700 }}>
                             Unable to Load Rehearsal Session
                         </h3>
                         <p style={{ margin: '0 0 1.25rem 0', fontSize: '0.82rem', color: '#6B7280', lineHeight: 1.4 }}>
-                            {getErrorMessage(simSessionError, 'The requested practice session could not be found or loaded from the server.')}
+                            {getErrorMessage(
+                                simSessionError,
+                                'The requested practice session could not be found or loaded from the server.',
+                            )}
                         </p>
                         <button
                             type="button"
@@ -323,11 +337,7 @@ export const ScenePartnerPage: React.FC = () => {
                 {mainTab === 'HISTORY' && (
                     <section aria-label="Practice History">
                         <div style={{ marginBottom: '1.5rem' }}>
-                            <button
-                                type="button"
-                                className={styles.backButton}
-                                onClick={() => setMainTab('SCENARIOS')}
-                            >
+                            <button type="button" className={styles.backButton} onClick={() => setMainTab('SCENARIOS')}>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
                                 </svg>

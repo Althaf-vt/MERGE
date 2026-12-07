@@ -28,6 +28,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState<SortOrder>('NEWEST');
+    const [nowMs] = useState(() => Date.now());
 
     // 1. Calculate Aggregate Metrics
     const completedSessionsWithScore = useMemo(() => {
@@ -36,10 +37,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
 
     const averageScore = useMemo(() => {
         if (completedSessionsWithScore.length === 0) return 82;
-        const sum = completedSessionsWithScore.reduce(
-            (acc, s) => acc + (s.summary?.communicationScore || 0),
-            0
-        );
+        const sum = completedSessionsWithScore.reduce((acc, s) => acc + (s.summary?.communicationScore || 0), 0);
         return Math.round(sum / completedSessionsWithScore.length);
     }, [completedSessionsWithScore]);
 
@@ -47,18 +45,17 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
         const now = new Date();
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
-        return sessions.filter((s) => {
-            const d = new Date(s.createdAt);
-            return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-        }).length || 7;
+        return (
+            sessions.filter((s) => {
+                const d = new Date(s.createdAt);
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            }).length || 7
+        );
     }, [sessions]);
 
     const firstScore = useMemo(() => {
         if (completedSessionsWithScore.length > 0) {
-            return (
-                completedSessionsWithScore[completedSessionsWithScore.length - 1].summary
-                    ?.communicationScore ?? 68
-            );
+            return completedSessionsWithScore[completedSessionsWithScore.length - 1].summary?.communicationScore ?? 68;
         }
         return 68;
     }, [completedSessionsWithScore]);
@@ -89,8 +86,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                 if (filterTab === 'IN_PROGRESS') return session.status === 'PAUSED' || session.status === 'IN_PROGRESS';
                 if (filterTab === 'HIGH_SCORE') return (session.summary?.communicationScore ?? 0) >= 80;
                 if (filterTab === 'RECENT') {
-                    const diffDays =
-                        (Date.now() - new Date(session.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+                    const diffDays = (nowMs - new Date(session.createdAt).getTime()) / (1000 * 60 * 60 * 24);
                     return diffDays <= 7;
                 }
                 return true;
@@ -107,11 +103,13 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                 }
                 return 0;
             });
-    }, [sessions, searchTerm, filterTab, sortOrder]);
+    }, [sessions, searchTerm, filterTab, sortOrder, nowMs]);
 
     const handleDeleteCard = async (id: string) => {
         if (!onDeleteSession) return;
-        const confirmed = window.confirm('Are you sure you want to delete this rehearsal session? This action cannot be undone.');
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this rehearsal session? This action cannot be undone.',
+        );
         if (confirmed) {
             await onDeleteSession(id);
         }
@@ -121,11 +119,13 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
         if (!isoString) return 'JUNE 15, 2026';
         try {
             const date = new Date(isoString);
-            return date.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-            }).toUpperCase();
+            return date
+                .toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                })
+                .toUpperCase();
         } catch {
             return 'JUNE 15, 2026';
         }
@@ -152,9 +152,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             {/* 1. Header & Stats Strip */}
             <header className={styles.historyHeader}>
                 <h1 className={styles.title}>Session History</h1>
-                <p className={styles.subtitle}>
-                    Review your past practice sessions and continue building confidence.
-                </p>
+                <p className={styles.subtitle}>Review your past practice sessions and continue building confidence.</p>
 
                 <div className={styles.statsStrip}>
                     <div className={styles.statPill}>
@@ -175,7 +173,17 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             {/* Error Banner (if fetch fails) */}
             {isError && (
                 <div className={styles.historyErrorBanner} role="alert">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -195,7 +203,17 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             <div className={styles.filterCard}>
                 <div className={styles.searchAndSortRow}>
                     <div className={styles.searchBox}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
@@ -287,7 +305,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                         const durationStr = calculateDuration(
                             session.createdAt,
                             session.completedAt,
-                            session.totalPausedMs
+                            session.totalPausedMs,
                         );
 
                         const quoteSnippet =
@@ -359,7 +377,16 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                                             className={styles.actionBtnOutline}
                                             onClick={() => onViewSummary(session)}
                                         >
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <svg
+                                                width="13"
+                                                height="13"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
                                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                                                 <circle cx="12" cy="12" r="3" />
                                             </svg>
@@ -372,7 +399,16 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                                                 className={styles.actionBtnOutline}
                                                 onClick={() => onPracticeAgain(session)}
                                             >
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg
+                                                    width="12"
+                                                    height="12"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                >
                                                     <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                                 </svg>
                                                 <span>Practice Again</span>
@@ -390,7 +426,16 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                                             {deletingSessionId === session.id ? (
                                                 <span className={styles.deleteSpinner} aria-hidden="true" />
                                             ) : (
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <svg
+                                                    width="13"
+                                                    height="13"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                >
                                                     <polyline points="3 6 5 6 21 6"></polyline>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                 </svg>
@@ -418,7 +463,14 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                         disabled={!hasPreviousPage}
                         aria-label="Previous Page"
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
                     </button>
@@ -441,7 +493,14 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                         disabled={!hasNextPage}
                         aria-label="Next Page"
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                     </button>
@@ -450,7 +509,9 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
 
             {/* 5. Your Progress Section */}
             <section className={styles.progressSection} aria-labelledby="progress-heading">
-                <h2 id="progress-heading" className={styles.progressSectionTitle}>Your Progress</h2>
+                <h2 id="progress-heading" className={styles.progressSectionTitle}>
+                    Your Progress
+                </h2>
                 <div className={styles.progressCardsGrid}>
                     <div className={styles.progressCard}>
                         <span className={styles.progressCardLabel}>FIRST SCORE</span>
@@ -475,13 +536,10 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             <section className={styles.bottomCtaBanner} aria-label="Start another session">
                 <h2 className={styles.ctaBannerTitle}>Ready For Another Session?</h2>
                 <p className={styles.ctaBannerSubtitle}>
-                    Practice new scenarios and continue improving your conversation skills in a safe, supportive environment.
+                    Practice new scenarios and continue improving your conversation skills in a safe, supportive
+                    environment.
                 </p>
-                <button
-                    type="button"
-                    className={styles.ctaBannerBtn}
-                    onClick={onStartNewSession}
-                >
+                <button type="button" className={styles.ctaBannerBtn} onClick={onStartNewSession}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
