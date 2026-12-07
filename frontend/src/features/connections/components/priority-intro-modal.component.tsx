@@ -3,7 +3,12 @@ import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import type { PriorityIntroModalProps } from '../types/connections.types';
 import styles from './priority-intro-modal.module.css';
 
-export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
+export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = (props) => {
+    if (!props.isOpen) return null;
+    return <PriorityIntroModalContent key={props.recipientName} {...props} />;
+};
+
+const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     isOpen,
     recipientName,
     recipientPhotoUrl,
@@ -18,14 +23,6 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
     const [imageError, setImageError] = useState(false);
 
     const hasSufficientCredits = availableCredits >= PRIORITY_INTRO_LIMITS.CREDIT_COST;
-
-    // Reset state on open
-    useEffect(() => {
-        if (isOpen) {
-            setMessage('');
-            setImageError(false);
-        }
-    }, [isOpen]);
 
     // Handle Escape key
     useEffect(() => {
@@ -45,8 +42,6 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
             document.body.style.overflow = 'unset';
         };
     }, [isOpen, isSubmitting, onClose]);
-
-    if (!isOpen) return null;
 
     const fallbackInitial = recipientName.trim().charAt(0).toUpperCase() || '?';
 
@@ -71,10 +66,7 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
             aria-modal="true"
             aria-labelledby="priority-intro-title"
         >
-            <div
-                className={styles.modalContent}
-                onClick={(e) => e.stopPropagation()}
-            >
+            <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
                 {/* Header */}
                 <div className={styles.modalHeader}>
                     <div className={styles.headerLeft}>
@@ -86,9 +78,7 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
                                 onError={() => setImageError(true)}
                             />
                         ) : (
-                            <div className={styles.avatarFallback}>
-                                {fallbackInitial}
-                            </div>
+                            <div className={styles.avatarFallback}>{fallbackInitial}</div>
                         )}
                         <div className={styles.headerText}>
                             <h3 id="priority-intro-title" className={styles.title}>
@@ -106,7 +96,16 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
                         disabled={isSubmitting}
                         aria-label="Close dialog"
                     >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
@@ -136,7 +135,9 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
                     {/* Footer */}
                     <div className={styles.modalFooter}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                            <div className={`${styles.creditBadge} ${!hasSufficientCredits && !isCreditLoading ? styles.creditBadgeWarning : ''}`}>
+                            <div
+                                className={`${styles.creditBadge} ${!hasSufficientCredits && !isCreditLoading ? styles.creditBadgeWarning : ''}`}
+                            >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                                 </svg>
@@ -147,11 +148,7 @@ export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = ({
                             </div>
 
                             {!hasSufficientCredits && !isCreditLoading && onBuyCredits && (
-                                <button
-                                    type="button"
-                                    className={styles.buyCreditsCta}
-                                    onClick={onBuyCredits}
-                                >
+                                <button type="button" className={styles.buyCreditsCta} onClick={onBuyCredits}>
                                     Buy Credits
                                 </button>
                             )}
