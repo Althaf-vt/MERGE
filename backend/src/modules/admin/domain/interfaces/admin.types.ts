@@ -1,8 +1,5 @@
 import { AdminStatus } from '../enums/admin.enums';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 
 export interface AdminStatusLog {

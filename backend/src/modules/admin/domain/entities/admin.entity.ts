@@ -2,18 +2,10 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { AdminStatus } from '../enums/admin.enums';
 import { AdminSuspensionDurationVO } from '../value-objects/admin-suspension-duration.vo';
-import {
-  AdminAggregateProps,
-  AdminSnapshot,
-  AdminStatusLog,
-  InternalAdminProps,
-} from '../interfaces/admin.types';
+import { AdminAggregateProps, AdminSnapshot, AdminStatusLog, InternalAdminProps } from '../interfaces/admin.types';
 import { ADMIN_ERROR_MESSAGES } from '../constants/admin-error-messages.constant';
 import { ADMIN_POLICY } from '../constants/admin.constants';
 
@@ -101,10 +93,7 @@ export class AdminAggregate extends AggregateRoot {
   // Encapsulate Behaviors
   recordLogin(): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.INVALID_CREDENTIALS,
-        ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN,
-      );
+      throw new DomainException(ErrorCode.INVALID_CREDENTIALS, ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN);
     }
     this._props.lastLoginAt = new Date();
     this._markUpdatedAt();
@@ -117,21 +106,12 @@ export class AdminAggregate extends AggregateRoot {
 
   updateOwnProfile(fullName: string): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN);
     }
 
     const trimmed = fullName.trim();
-    if (
-      trimmed.length < ADMIN_POLICY.FULL_NAME_MIN_LENGTH ||
-      trimmed.length > ADMIN_POLICY.FULL_NAME_MAX_LENGTH
-    ) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.INVALID_FULL_NAME_LENGTH,
-      );
+    if (trimmed.length < ADMIN_POLICY.FULL_NAME_MIN_LENGTH || trimmed.length > ADMIN_POLICY.FULL_NAME_MAX_LENGTH) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.INVALID_FULL_NAME_LENGTH);
     }
 
     this._props.fullName = trimmed;
@@ -140,10 +120,7 @@ export class AdminAggregate extends AggregateRoot {
 
   updateProfilePhoto(photoKey: string | null): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.INACTIVE_ACCOUNT_LOGIN);
     }
 
     const normalized = photoKey ? photoKey.trim() : '';
@@ -151,22 +128,12 @@ export class AdminAggregate extends AggregateRoot {
     this._markUpdatedAt();
   }
 
-  suspendAccount(
-    durationVO: AdminSuspensionDurationVO,
-    reason: string,
-    actionBy: string,
-  ): void {
+  suspendAccount(durationVO: AdminSuspensionDurationVO, reason: string, actionBy: string): void {
     if (this._props.status === AdminStatus.DEACTIVATED) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.CANNOT_SUSPEND_DEACTIVATED,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.CANNOT_SUSPEND_DEACTIVATED);
     }
     if (this._props.role === AdminRole.SUPER_ADMIN) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.CANNOT_SUSPEND_SUPER_ADMIN,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.CANNOT_SUSPEND_SUPER_ADMIN);
     }
     this._props.status = AdminStatus.SUSPENDED;
     this._props.suspendedUntil = durationVO.getExpiresAt();
@@ -177,10 +144,7 @@ export class AdminAggregate extends AggregateRoot {
 
   deactivateAccount(reason: string, actionBy: string): void {
     if (this._props.role === AdminRole.SUPER_ADMIN) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.CANNOT_DEACTIVATE_SUPER_ADMIN,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.CANNOT_DEACTIVATE_SUPER_ADMIN);
     }
 
     this._props.status = AdminStatus.DEACTIVATED;
@@ -192,10 +156,7 @@ export class AdminAggregate extends AggregateRoot {
 
   reactivateAccount(reason: string, actionBy: string): void {
     if (this._props.status === AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.ACCOUNT_ALREADY_ACTIVE,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.ACCOUNT_ALREADY_ACTIVE);
     }
     this._props.status = AdminStatus.ACTIVE;
     this._props.suspendedUntil = null;
@@ -216,10 +177,7 @@ export class AdminAggregate extends AggregateRoot {
 
   changeRole(newRole: AdminRole): void {
     if (this._props.status === AdminStatus.DEACTIVATED) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.CANNOT_CHANGE_ROLE_DEACTIVATED,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.CANNOT_CHANGE_ROLE_DEACTIVATED);
     }
     this._props.role = newRole;
     this._syncSupportAvailabilityWithPermissions();
@@ -228,17 +186,11 @@ export class AdminAggregate extends AggregateRoot {
 
   setSupportAvailability(isAvailable: boolean): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.INACTIVE_ADMIN_SUPPORT_AVAILABILITY,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.INACTIVE_ADMIN_SUPPORT_AVAILABILITY);
     }
 
     if (isAvailable && !this._hasSupportPermissions()) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.SUPPORT_PERMISSION_REQUIRED,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.SUPPORT_PERMISSION_REQUIRED);
     }
 
     this._props.isAvailableForSupport = isAvailable;
@@ -247,10 +199,7 @@ export class AdminAggregate extends AggregateRoot {
 
   acceptInvitation(newPasswordHash: string): void {
     if (this._props.status !== AdminStatus.INVITED) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.NOT_PENDING_INVITATION,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.NOT_PENDING_INVITATION);
     }
     this._props.passwordHash = newPasswordHash;
     this._props.status = AdminStatus.ACTIVE;
@@ -260,20 +209,11 @@ export class AdminAggregate extends AggregateRoot {
 
   renewInvitation(newExpiryDate: Date): void {
     if (this._props.status !== AdminStatus.INVITED) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.ONLY_PENDING_INVITATIONS_RENEWED,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.ONLY_PENDING_INVITATIONS_RENEWED);
     }
 
-    if (
-      this._props.inviteExpiresAt &&
-      this._props.inviteExpiresAt.getTime() > new Date().getTime()
-    ) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.INVITATION_STILL_ACTIVE,
-      );
+    if (this._props.inviteExpiresAt && this._props.inviteExpiresAt.getTime() > new Date().getTime()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.INVITATION_STILL_ACTIVE);
     }
 
     this._props.inviteExpiresAt = newExpiryDate;
@@ -282,18 +222,12 @@ export class AdminAggregate extends AggregateRoot {
 
   validateCanCancelInvitation(): void {
     if (this._props.status !== AdminStatus.INVITED) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        ADMIN_ERROR_MESSAGES.ONLY_PENDING_INVITATIONS_CANCELLED,
-      );
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.ONLY_PENDING_INVITATIONS_CANCELLED);
     }
   }
 
   private _hasSupportPermissions(): boolean {
-    return (
-      this.hasPermission(AdminPermission.SUPPORT_VIEW) &&
-      this.hasPermission(AdminPermission.SUPPORT_MANAGE)
-    );
+    return this.hasPermission(AdminPermission.SUPPORT_VIEW) && this.hasPermission(AdminPermission.SUPPORT_MANAGE);
   }
 
   private _syncSupportAvailabilityWithPermissions(): void {
@@ -306,11 +240,7 @@ export class AdminAggregate extends AggregateRoot {
     this._props.updatedAt = new Date();
   }
 
-  private _recordStatusLog(
-    status: AdminStatus,
-    reason: string,
-    actionBy: string,
-  ) {
+  private _recordStatusLog(status: AdminStatus, reason: string, actionBy: string) {
     this._props.statusHistory.push({
       status,
       reason,
