@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     useGetUserSubscriptionQuery,
@@ -26,52 +26,35 @@ export const SubscriptionCreditsPage: React.FC = () => {
     const navigate = useNavigate();
     const storeRef = useRef<HTMLDivElement>(null);
 
-    const [selectedPack, setSelectedPack] = useState<CreditPackDto | null>(null);
+    const [userSelectedPack, setUserSelectedPack] = useState<CreditPackDto | null>(null);
     const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
     const paymentHook = useBillingPayment();
 
-    const {
-        data: subscriptionResponse,
-        isLoading: isSubscriptionLoading,
-    } = useGetUserSubscriptionQuery();
+    const { data: subscriptionResponse, isLoading: isSubscriptionLoading } = useGetUserSubscriptionQuery();
 
-    const {
-        data: plansResponse,
-        isLoading: isPlansLoading,
-    } = useGetPlansQuery();
+    const { data: plansResponse, isLoading: isPlansLoading } = useGetPlansQuery();
 
-    const {
-        data: packsResponse,
-        isLoading: isPacksLoading,
-    } = useGetCreditPacksQuery();
+    const { data: packsResponse, isLoading: isPacksLoading } = useGetCreditPacksQuery();
 
-    const {
-        data: balanceResponse,
-        isLoading: isBalanceLoading,
-    } = useGetUserCreditBalanceQuery();
+    const { data: balanceResponse, isLoading: isBalanceLoading } = useGetUserCreditBalanceQuery();
 
-    const {
-        data: historyResponse,
-        isLoading: isHistoryLoading,
-    } = useGetBillingHistoryQuery({ page: 1, limit: 10 });
+    const { data: historyResponse, isLoading: isHistoryLoading } = useGetBillingHistoryQuery({ page: 1, limit: 10 });
 
     const subscription = subscriptionResponse?.data ?? null;
     const plans = plansResponse?.data ?? [];
     const packs = packsResponse?.data ?? [];
     const balance = balanceResponse?.data?.balance ?? 0;
     const transactions = historyResponse?.data ?? [];
+    const selectedPack =
+        userSelectedPack ??
+        packs.find((p) => p.badge?.toLowerCase().includes('popular')) ??
+        packs[1] ??
+        packs[0] ??
+        null;
 
     const activePlan = plans.find((p) => p.id === subscription?.planId);
     const planName = activePlan?.name || (subscription?.isActive ? 'MERGE Premium' : 'Free Tier');
-
-    // Default select popular or second pack if available, otherwise first
-    useEffect(() => {
-        if (packs.length > 0 && !selectedPack) {
-            const popularPack = packs.find((p) => p.badge?.toLowerCase().includes('popular')) || packs[1] || packs[0];
-            setSelectedPack(popularPack);
-        }
-    }, [packs, selectedPack]);
 
     const handleScrollToStore = () => {
         storeRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -80,7 +63,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
     const handleSelectPromoPack = () => {
         const promoPack = packs.find((p) => p.creditsCount === 20) || packs[1] || packs[0];
         if (promoPack) {
-            setSelectedPack(promoPack);
+            setUserSelectedPack(promoPack);
         }
         handleScrollToStore();
     };
@@ -91,7 +74,9 @@ export const SubscriptionCreditsPage: React.FC = () => {
             itemId: selectedPack.id,
             itemType: 'CREDIT_PACK',
             itemName: selectedPack.name.replace(/\s*\(\d+\s*Credits\)/i, '').trim(),
-            amountFormatted: formatCurrencyDisplay(selectedPack.effectivePrice?.formatted || selectedPack.price.formatted),
+            amountFormatted: formatCurrencyDisplay(
+                selectedPack.effectivePrice?.formatted || selectedPack.price.formatted,
+            ),
         });
     };
 
@@ -123,11 +108,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     onUpgrade={() => setIsUpgradeModalOpen(true)}
                 />
 
-                <CreditBalanceCard
-                    balance={balance}
-                    isLoading={isBalanceLoading}
-                    onBuyCredits={handleScrollToStore}
-                />
+                <CreditBalanceCard balance={balance} isLoading={isBalanceLoading} onBuyCredits={handleScrollToStore} />
             </div>
 
             <div ref={storeRef} className={styles.storeSection}>
@@ -135,13 +116,15 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     <CreditStoreCatalog
                         packs={packs}
                         selectedPackId={selectedPack?.id}
-                        onSelectPack={(pack) => setSelectedPack(pack)}
+                        onSelectPack={(pack) => setUserSelectedPack(pack)}
                         isLoading={isPacksLoading}
                     />
 
                     <CheckoutSummaryCard
                         itemName={selectedPack?.name}
-                        itemDescription={selectedPack ? `${selectedPack.creditsCount} Priority Introductions` : undefined}
+                        itemDescription={
+                            selectedPack ? `${selectedPack.creditsCount} Priority Introductions` : undefined
+                        }
                         amountFormatted={selectedPack?.effectivePrice?.formatted || selectedPack?.price.formatted}
                         isProcessing={paymentHook.isProcessing}
                         onContinueToPayment={handleCheckoutPack}
@@ -167,7 +150,16 @@ export const SubscriptionCreditsPage: React.FC = () => {
             <div className={styles.promoBanner}>
                 <div className={styles.promoContent}>
                     <div className={styles.promoIcon}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                         </svg>
                     </div>
@@ -179,13 +171,18 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    className={styles.promoButton}
-                    onClick={handleSelectPromoPack}
-                >
+                <button type="button" className={styles.promoButton} onClick={handleSelectPromoPack}>
                     <span>Get 20 Credits</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
