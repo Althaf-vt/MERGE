@@ -76,11 +76,21 @@
     color: var(--admin-text-primary);
 }
 
-.suspendBtn { color: var(--badge-ban-text); border-color: var(--admin-danger-border); }
-.suspendBtn:hover { background: var(--badge-ban-bg); }
+.suspendBtn {
+    color: var(--badge-ban-text);
+    border-color: var(--admin-danger-border);
+}
+.suspendBtn:hover {
+    background: var(--badge-ban-bg);
+}
 
-.reactivateBtn { color: var(--badge-active-text); border-color: rgba(22, 163, 74, 0.3); }
-.reactivateBtn:hover { background: var(--badge-active-bg); }
+.reactivateBtn {
+    color: var(--badge-active-text);
+    border-color: rgba(22, 163, 74, 0.3);
+}
+.reactivateBtn:hover {
+    background: var(--badge-active-bg);
+}
 
 .pendingText {
     font-size: 11px;
@@ -209,13 +219,30 @@
     font-size: 11px;
     font-weight: 600;
 }
-.role_SUPER_ADMIN { background-color: var(--admin-accent-bg); color: var(--admin-accent-text); }
-.role_ADMIN { border: 1px solid var(--admin-border-focus); color: var(--admin-text-secondary); }
-.status_ACTIVE { background-color: var(--badge-active-bg); color: var(--badge-active-text); }
-.status_INVITED { background-color: rgba(234, 179, 8, 0.15); color: #facc15; }
-.status_SUSPENDED, .status_DEACTIVATED { background-color: var(--badge-ban-bg); color: var(--badge-ban-text); }
+.role_SUPER_ADMIN {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+.role_ADMIN {
+    border: 1px solid var(--admin-border-focus);
+    color: var(--admin-text-secondary);
+}
+.status_ACTIVE {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+.status_INVITED {
+    background-color: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+.status_SUSPENDED,
+.status_DEACTIVATED {
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
+}
 
-.loading, .error {
+.loading,
+.error {
     padding: 48px;
     text-align: center;
     color: var(--admin-text-secondary);

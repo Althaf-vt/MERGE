@@ -27,12 +27,7 @@ export const AdminForceLogoutModal: React.FC<AdminForceLogoutModalProps> = ({
     };
 
     return (
-        <AdminModal
-            isOpen={isOpen}
-            onClose={onClose}
-            title="FORCE LOGOUT"
-            size="sm"
-        >
+        <AdminModal isOpen={isOpen} onClose={onClose} title="FORCE LOGOUT" size="sm">
             {errorMsg && <div className={styles.errorMessage}>{errorMsg}</div>}
 
             <form onSubmit={handleSubmit} className={styles.form}>

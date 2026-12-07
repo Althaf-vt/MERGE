@@ -75,7 +75,7 @@ export const AdminManagementPage = () => {
             isOpen: true,
             adminId: id,
             adminName: name,
-            actionType
+            actionType,
         });
     };
 
@@ -84,12 +84,12 @@ export const AdminManagementPage = () => {
             isOpen: true,
             adminId: id,
             adminName: name,
-            actionType
+            actionType,
         });
     };
 
     // Filter out the currently logged-in admin
-    const displayedAdmins = (data?.data || []).filter(admin => admin.id !== currentAdmin?.id);
+    const displayedAdmins = (data?.data || []).filter((admin) => admin.id !== currentAdmin?.id);
 
     const columns: AdminTableColumn<AdminDetails>[] = [
         {
@@ -118,9 +118,7 @@ export const AdminManagementPage = () => {
         {
             header: 'STATUS',
             render: (admin) => (
-                <span className={`${styles.badge} ${styles[`status_${admin.status}`]}`}>
-                    {admin.status}
-                </span>
+                <span className={`${styles.badge} ${styles[`status_${admin.status}`]}`}>{admin.status}</span>
             ),
         },
         {
@@ -149,7 +147,15 @@ export const AdminManagementPage = () => {
                                     RE-INVITE
                                 </button>
                             ) : (
-                                <span style={{ fontSize: '11px', color: 'var(--admin-text-subtle)', alignSelf: 'center', marginRight: '4px', fontWeight: 600 }}>
+                                <span
+                                    style={{
+                                        fontSize: '11px',
+                                        color: 'var(--admin-text-subtle)',
+                                        alignSelf: 'center',
+                                        marginRight: '4px',
+                                        fontWeight: 600,
+                                    }}
+                                >
                                     PENDING
                                 </span>
                             )}
@@ -163,10 +169,7 @@ export const AdminManagementPage = () => {
                         </>
                     ) : (
                         <>
-                            <button
-                                className={styles.actionBtn}
-                                onClick={() => setSelectedAdmin(admin)}
-                            >
+                            <button className={styles.actionBtn} onClick={() => setSelectedAdmin(admin)}>
                                 EDIT
                             </button>
 
@@ -175,7 +178,13 @@ export const AdminManagementPage = () => {
                                     {admin.status === 'ACTIVE' && (
                                         <button
                                             className={styles.actionBtn}
-                                            onClick={() => setForceLogoutConfig({ isOpen: true, adminId: admin.id, adminName: admin.fullName })}
+                                            onClick={() =>
+                                                setForceLogoutConfig({
+                                                    isOpen: true,
+                                                    adminId: admin.id,
+                                                    adminName: admin.fullName,
+                                                })
+                                            }
                                             title="Revoke session token"
                                         >
                                             LOGOUT
@@ -232,7 +241,10 @@ export const AdminManagementPage = () => {
                     />
                     <select
                         value={roleFilter}
-                        onChange={(e) => { setRoleFilter(e.target.value as AdminRole | ''); setPage(1); }}
+                        onChange={(e) => {
+                            setRoleFilter(e.target.value as AdminRole | '');
+                            setPage(1);
+                        }}
                         className={styles.select}
                     >
                         <option value="">ALL ROLES</option>
@@ -241,7 +253,10 @@ export const AdminManagementPage = () => {
                     </select>
                     <select
                         value={statusFilter}
-                        onChange={(e) => { setStatusFilter(e.target.value as AdminStatus | ''); setPage(1); }}
+                        onChange={(e) => {
+                            setStatusFilter(e.target.value as AdminStatus | '');
+                            setPage(1);
+                        }}
                         className={styles.select}
                     >
                         <option value="">ALL STATUSES</option>
@@ -253,10 +268,7 @@ export const AdminManagementPage = () => {
                     <button className={styles.actionBtn} onClick={() => refetch()}>
                         REFRESH
                     </button>
-                    <button
-                        className={styles.primaryBtn}
-                        onClick={() => setInviteModalOpen(true)}
-                    >
+                    <button className={styles.primaryBtn} onClick={() => setInviteModalOpen(true)}>
                         + INVITE ADMIN
                     </button>
                 </div>
@@ -281,10 +293,7 @@ export const AdminManagementPage = () => {
 
             <AnimatePresence>
                 {isInviteModalOpen && (
-                    <InviteAdminModal
-                        isOpen={isInviteModalOpen}
-                        onClose={() => setInviteModalOpen(false)}
-                    />
+                    <InviteAdminModal isOpen={isInviteModalOpen} onClose={() => setInviteModalOpen(false)} />
                 )}
 
                 {selectedAdmin && (
