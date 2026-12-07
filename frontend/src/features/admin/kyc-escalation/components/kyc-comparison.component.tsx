@@ -15,7 +15,8 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
 
     // Determine biometric visual indicators based on distance and confidence thresholds
     const isStrictMatch = faceMatchScore <= 20.0 || faceMatchScore >= 80.0;
-    const isMarginal = (faceMatchScore > 20.0 && faceMatchScore <= 35.0) || (faceMatchScore >= 60.0 && faceMatchScore < 80.0);
+    const isMarginal =
+        (faceMatchScore > 20.0 && faceMatchScore <= 35.0) || (faceMatchScore >= 60.0 && faceMatchScore < 80.0);
 
     let matchScoreClass = styles.scoreDanger;
     let matchBadgeClass = styles.badgeDanger;
@@ -31,7 +32,7 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
         matchBadgeText = 'MARGINAL';
     }
 
-    const isLivenessPass = livenessScore >= 0.70 || livenessScore >= 70;
+    const isLivenessPass = livenessScore >= 0.7 || livenessScore >= 70;
     const livenessScoreClass = isLivenessPass ? styles.scoreGood : styles.scoreDanger;
     const livenessBadgeClass = isLivenessPass ? styles.badgeGood : styles.badgeDanger;
     const livenessBadgeText = isLivenessPass ? 'LIVENESS PASS' : 'LIVENESS FAIL';
@@ -63,9 +64,11 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
                         <span className={styles.imageLabel}>LIVE SELFIE CAPTURE</span>
                         <span className={styles.zoomHint}>CLICK TO ZOOM</span>
                     </div>
-                    <div 
+                    <div
                         className={styles.imageBox}
-                        onClick={() => kycSelfieUrl && setEnlargedImage({ src: kycSelfieUrl, title: 'Live Selfie Capture' })}
+                        onClick={() =>
+                            kycSelfieUrl && setEnlargedImage({ src: kycSelfieUrl, title: 'Live Selfie Capture' })
+                        }
                     >
                         {kycSelfieUrl ? (
                             <img src={kycSelfieUrl} alt="Live Selfie" className={styles.photo} />
@@ -80,9 +83,12 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
                         <span className={styles.imageLabel}>GOVERNMENT ID DOCUMENT</span>
                         <span className={styles.zoomHint}>CLICK TO ZOOM</span>
                     </div>
-                    <div 
+                    <div
                         className={styles.imageBox}
-                        onClick={() => uploadedDocumentUrl && setEnlargedImage({ src: uploadedDocumentUrl, title: `${documentType || 'ID'} Document` })}
+                        onClick={() =>
+                            uploadedDocumentUrl &&
+                            setEnlargedImage({ src: uploadedDocumentUrl, title: `${documentType || 'ID'} Document` })
+                        }
                     >
                         {uploadedDocumentUrl ? (
                             <img src={uploadedDocumentUrl} alt="Government Document" className={styles.photo} />
@@ -111,8 +117,10 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
                         <span className={`${styles.scoreBadge} ${livenessBadgeClass}`}>{livenessBadgeText}</span>
                     </div>
                     <span className={`${styles.scoreValue} ${livenessScoreClass}`}>
-                        {typeof livenessScore === 'number' 
-                            ? (livenessScore <= 1 ? `${(livenessScore * 100).toFixed(1)}%` : `${livenessScore.toFixed(1)}%`)
+                        {typeof livenessScore === 'number'
+                            ? livenessScore <= 1
+                                ? `${(livenessScore * 100).toFixed(1)}%`
+                                : `${livenessScore.toFixed(1)}%`
                             : livenessScore}
                     </span>
                 </div>
@@ -137,4 +145,3 @@ export const KycComparison: React.FC<KycComparisonProps> = ({
         </div>
     );
 };
-

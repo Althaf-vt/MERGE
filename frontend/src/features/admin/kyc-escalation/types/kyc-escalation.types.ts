@@ -9,7 +9,7 @@ export type KycReviewDecision =
     | 'MANUAL_REJECTED'
     | 'RESUBMISSION_REQUESTED';
 
-export type KycResubmissionReason = 
+export type KycResubmissionReason =
     | 'RETAKE_SELFIE'
     | 'UPLOAD_CORRECT_DOCUMENT'
     | 'COUNTRY_SELECTION_CORRECTION'
@@ -33,7 +33,7 @@ export interface KycEscalationTask {
     rejectionReason?: string;
     resubmissionReasons?: KycResubmissionReason[];
     resubmissionMessage?: string | null;
-    resolvedAt: string | null; 
+    resolvedAt: string | null;
     createdAt: string;
 }
 
