@@ -1,17 +1,6 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
-import {
-  ADMIN_SESSION_SERVICE,
-  IAdminSessionService,
-} from '../../../domain/interfaces/admin-session.interface';
-import {
-  ADMIN_REPOSITORY,
-  IAdminRepository,
-} from '../../../domain/interfaces/admin-repository.interface';
+import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
+import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../../domain/interfaces/admin-session.interface';
+import { ADMIN_REPOSITORY, IAdminRepository } from '../../../domain/interfaces/admin-repository.interface';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
@@ -33,31 +22,19 @@ export class AdminSessionGuard implements CanActivate {
     const sessionId = request.user?.sessionId;
 
     if (!userId || !sessionId) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        ADMIN_ERROR_MESSAGES.AUTH_CONTEXT_MISSING,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, ADMIN_ERROR_MESSAGES.AUTH_CONTEXT_MISSING);
     }
 
-    const hasSession = await this._sessionService.validateSession(
-      userId,
-      sessionId,
-    );
+    const hasSession = await this._sessionService.validateSession(userId, sessionId);
     if (!hasSession) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        ADMIN_ERROR_MESSAGES.SESSION_EXPIRED_OR_TERMINATED,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, ADMIN_ERROR_MESSAGES.SESSION_EXPIRED_OR_TERMINATED);
     }
 
     let rbacSnapshot = await this._sessionService.getRbacSnapshot(userId);
     if (!rbacSnapshot) {
       const admin = await this._adminRepository.findById(userId);
       if (!admin) {
-        throw new DomainException(
-          ErrorCode.UNAUTHORIZED,
-          ADMIN_ERROR_MESSAGES.ACCOUNT_INACTIVE_OR_DELETED,
-        );
+        throw new DomainException(ErrorCode.UNAUTHORIZED, ADMIN_ERROR_MESSAGES.ACCOUNT_INACTIVE_OR_DELETED);
       }
 
       rbacSnapshot = {
@@ -69,10 +46,7 @@ export class AdminSessionGuard implements CanActivate {
     }
 
     if (rbacSnapshot.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.FORBIDDEN,
-        ADMIN_ERROR_MESSAGES.ACCOUNT_SUSPENDED_OR_DEACTIVATED,
-      );
+      throw new DomainException(ErrorCode.FORBIDDEN, ADMIN_ERROR_MESSAGES.ACCOUNT_SUSPENDED_OR_DEACTIVATED);
     }
 
     // Hydrate request context with live Redis/DB RBAC claims

@@ -1,10 +1,7 @@
 import { EmailVO } from '../../../../../shared/domain/value-objects/email.vo';
 import { AdminAggregate } from '../../../domain/entities/admin.entity';
 import { AdminStatusLog } from '../../../domain/interfaces/admin.types';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { AdminStatus } from '../../../domain/enums/admin.enums';
 import { AdminDocument } from '../admin.schema';
 
@@ -24,19 +21,11 @@ export class AdminPersistenceMapper {
       lastLoginAt: raw.lastLoginAt,
       suspendedUntil: raw.suspendedUntil ?? null,
       statusHistory: (raw.statusHistory ?? []).map(
-        (log: {
-          status: string;
-          reason: string;
-          actionBy: string;
-          timestamp: Date | string;
-        }): AdminStatusLog => ({
+        (log: { status: string; reason: string; actionBy: string; timestamp: Date | string }): AdminStatusLog => ({
           status: log.status as AdminStatus,
           reason: log.reason,
           actionBy: log.actionBy,
-          timestamp:
-            log.timestamp instanceof Date
-              ? log.timestamp
-              : new Date(log.timestamp),
+          timestamp: log.timestamp instanceof Date ? log.timestamp : new Date(log.timestamp),
         }),
       ),
       createdBy: raw.createdBy ? raw.createdBy.toString() : undefined,

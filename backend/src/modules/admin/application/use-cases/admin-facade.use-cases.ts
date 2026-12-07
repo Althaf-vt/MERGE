@@ -6,18 +6,9 @@ import {
 } from '../../../../shared/domain/interfaces/private-s3-storage.interface';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
-import {
-  ADMIN_REPOSITORY,
-  IAdminRepository,
-} from '../../domain/interfaces/admin-repository.interface';
-import {
-  ADMIN_SESSION_SERVICE,
-  IAdminSessionService,
-} from '../../domain/interfaces/admin-session.interface';
-import {
-  FacadeAdminSummaryDto,
-  FacadeSupportAdminDto,
-} from '../interfaces/admin-facade.interface';
+import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
+import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
+import { FacadeAdminSummaryDto, FacadeSupportAdminDto } from '../interfaces/admin-facade.interface';
 import {
   IGetAdminSummariesByIdsUseCase,
   IGetEligibleSupportAdminsUseCase,
@@ -33,16 +24,11 @@ export class GetEligibleSupportAdminsUseCase implements IGetEligibleSupportAdmin
     private readonly _adminRepository: IAdminRepository,
   ) {}
 
-  async execute(
-    requiredPermissions: AdminPermission[],
-  ): Promise<FacadeSupportAdminDto[]> {
-    const availableAdmins =
-      await this._adminRepository.findAvailableSupportAdmins();
+  async execute(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]> {
+    const availableAdmins = await this._adminRepository.findAvailableSupportAdmins();
 
     const eligibleAdmins = availableAdmins.filter((admin) =>
-      requiredPermissions.every((permission) =>
-        admin.hasPermission(permission),
-      ),
+      requiredPermissions.every((permission) => admin.hasPermission(permission)),
     );
 
     return AdminFacadeMapper.toSupportAdminDtoList(eligibleAdmins);
@@ -75,9 +61,7 @@ export class GetAdminSummariesByIdsUseCase implements IGetAdminSummariesByIdsUse
           return;
         }
 
-        const resolvedUrl = await this._resolveProfilePhotoUrl(
-          admin.profilePhotoUrl,
-        );
+        const resolvedUrl = await this._resolveProfilePhotoUrl(admin.profilePhotoUrl);
         if (resolvedUrl) {
           resolvedPhotoUrls.set(admin.id, resolvedUrl);
         }
@@ -87,13 +71,8 @@ export class GetAdminSummariesByIdsUseCase implements IGetAdminSummariesByIdsUse
     return AdminFacadeMapper.toSummaryDtoList(admins, resolvedPhotoUrls);
   }
 
-  private async _resolveProfilePhotoUrl(
-    storedValue: string,
-  ): Promise<string | null> {
-    if (
-      storedValue.startsWith('http://') ||
-      storedValue.startsWith('https://')
-    ) {
+  private async _resolveProfilePhotoUrl(storedValue: string): Promise<string | null> {
+    if (storedValue.startsWith('http://') || storedValue.startsWith('https://')) {
       return storedValue;
     }
 
@@ -104,9 +83,7 @@ export class GetAdminSummariesByIdsUseCase implements IGetAdminSummariesByIdsUse
       );
     } catch (error: unknown) {
       const { message } = normalizeError(error);
-      this._logger.warn(
-        `Failed to presign admin profile photo key "${storedValue}": ${message}`,
-      );
+      this._logger.warn(`Failed to presign admin profile photo key "${storedValue}": ${message}`);
       return null;
     }
   }

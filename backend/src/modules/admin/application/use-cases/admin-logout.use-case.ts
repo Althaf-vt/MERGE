@@ -1,13 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { IAdminLogoutUseCase } from '../interfaces/admin-logout.use-case.interface';
-import {
-  type ITokenservice,
-  TOKEN_SERVICE,
-} from '../../../../shared/domain/interfaces/token-service.interface';
-import {
-  ADMIN_SESSION_SERVICE,
-  type IAdminSessionService,
-} from '../../domain/interfaces/admin-session.interface';
+import { type ITokenservice, TOKEN_SERVICE } from '../../../../shared/domain/interfaces/token-service.interface';
+import { ADMIN_SESSION_SERVICE, type IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
 
 @Injectable()
 export class AdminLogoutUseCase implements IAdminLogoutUseCase {
@@ -26,17 +20,12 @@ export class AdminLogoutUseCase implements IAdminLogoutUseCase {
 
     const payload = this._tokenService.verifyRefreshToken(token);
     if (!payload) {
-      this._logger.debug(
-        'Admin refresh token invalid during logout; proceeding with cookie cleanup.',
-      );
+      this._logger.debug('Admin refresh token invalid during logout; proceeding with cookie cleanup.');
       return;
     }
 
     if (payload.userId && payload.sessionId) {
-      await this._sessionService.revokeSession(
-        payload.userId,
-        payload.sessionId,
-      );
+      await this._sessionService.revokeSession(payload.userId, payload.sessionId);
     }
   }
 }

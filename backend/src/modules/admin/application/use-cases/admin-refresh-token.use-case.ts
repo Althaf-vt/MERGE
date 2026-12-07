@@ -3,27 +3,15 @@ import {
   AdminRefreshTokenResponse,
   IAdminRefreshTokenUseCase,
 } from '../interfaces/admin-refresh-token.use-case.interface';
-import {
-  ADMIN_REPOSITORY,
-  IAdminRepository,
-} from '../../domain/interfaces/admin-repository.interface';
-import {
-  ITokenservice,
-  TOKEN_SERVICE,
-} from '../../../../shared/domain/interfaces/token-service.interface';
-import {
-  ADMIN_SESSION_SERVICE,
-  IAdminSessionService,
-} from '../../domain/interfaces/admin-session.interface';
+import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
+import { ITokenservice, TOKEN_SERVICE } from '../../../../shared/domain/interfaces/token-service.interface';
+import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
 import { AdminStatus } from '../../domain/enums/admin.enums';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AdminDtoMapper } from '../mappers/admin-dto.mapper';
 import { ADMIN_ERROR_MESSAGES } from '../../domain/constants/admin-error-messages.constant';
-import {
-  ADMIN_APP_CONFIG,
-  IAdminAppConfig,
-} from '../interfaces/admin-app-config.interface';
+import { ADMIN_APP_CONFIG, IAdminAppConfig } from '../interfaces/admin-app-config.interface';
 
 @Injectable()
 export class AdminRefreshTokenUseCase implements IAdminRefreshTokenUseCase {
@@ -39,38 +27,23 @@ export class AdminRefreshTokenUseCase implements IAdminRefreshTokenUseCase {
   async execute(token: string): Promise<AdminRefreshTokenResponse> {
     const payload = this._tokenService.verifyRefreshToken(token);
     if (!payload) {
-      throw new DomainException(
-        ErrorCode.TOKEN_INVALID,
-        ADMIN_ERROR_MESSAGES.INVALID_REFRESH_TOKEN,
-      );
+      throw new DomainException(ErrorCode.TOKEN_INVALID, ADMIN_ERROR_MESSAGES.INVALID_REFRESH_TOKEN);
     }
 
     if (!payload.sessionId) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        ADMIN_ERROR_MESSAGES.SESSION_ID_MISSING,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, ADMIN_ERROR_MESSAGES.SESSION_ID_MISSING);
     }
 
     // 1. STRICT CHECK: Does the per-device Redis session still exist?
-    const hasSession = await this._sessionService.validateSession(
-      payload.userId,
-      payload.sessionId,
-    );
+    const hasSession = await this._sessionService.validateSession(payload.userId, payload.sessionId);
     if (!hasSession) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        ADMIN_ERROR_MESSAGES.SESSION_FORCEFULLY_TERMINATED,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, ADMIN_ERROR_MESSAGES.SESSION_FORCEFULLY_TERMINATED);
     }
 
     const admin = await this._adminRepository.findById(payload.userId);
 
     if (!admin || admin.status !== AdminStatus.ACTIVE) {
-      throw new DomainException(
-        ErrorCode.INVALID_CREDENTIALS,
-        ADMIN_ERROR_MESSAGES.ACCOUNT_INACTIVE_OR_DELETED,
-      );
+      throw new DomainException(ErrorCode.INVALID_CREDENTIALS, ADMIN_ERROR_MESSAGES.ACCOUNT_INACTIVE_OR_DELETED);
     }
 
     const newPayload = {
@@ -84,11 +57,7 @@ export class AdminRefreshTokenUseCase implements IAdminRefreshTokenUseCase {
     // 2. Keep the session alive for another 7 days and warm live RBAC cache
     const ttlSeconds = this._config.refreshExpirationSeconds;
     await Promise.all([
-      this._sessionService.refreshSession(
-        admin.id!,
-        payload.sessionId,
-        ttlSeconds,
-      ),
+      this._sessionService.refreshSession(admin.id!, payload.sessionId, ttlSeconds),
       this._sessionService.setRbacSnapshot(admin.id!, {
         status: admin.status,
         role: admin.role,

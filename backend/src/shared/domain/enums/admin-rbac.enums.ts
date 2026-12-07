@@ -42,5 +42,4 @@ export const AdminPermission = {
   MODERATION_MANAGE: 'moderation:manage',
 } as const;
 
-export type AdminPermission =
-  (typeof AdminPermission)[keyof typeof AdminPermission];
+export type AdminPermission = (typeof AdminPermission)[keyof typeof AdminPermission];

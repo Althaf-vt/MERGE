@@ -1,21 +1,6 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Inject,
-  Post,
-  Req,
-  Res,
-} from '@nestjs/common';
-import {
-  ADMIN_LOGIN_USE_CASE,
-  IAdminLoginUseCase,
-} from '../../application/interfaces/admin-login.use-case.interface';
-import {
-  AdminLoginDto,
-  AdminResponseDto,
-} from '../../application/dtos/admin-login.dto';
+import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req, Res } from '@nestjs/common';
+import { ADMIN_LOGIN_USE_CASE, IAdminLoginUseCase } from '../../application/interfaces/admin-login.use-case.interface';
+import { AdminLoginDto, AdminResponseDto } from '../../application/dtos/admin-login.dto';
 import { Request, Response } from 'express';
 import {
   ADMIN_FORGOT_PASSWORD_USE_CASE,
@@ -44,10 +29,7 @@ import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/res
 import { SHARED_ERROR_MESSAGES } from '../../../../shared/domain/constants/shared-error-messages.constant';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
-import {
-  CookieUtil,
-  COOKIE_NAMES,
-} from '../../../../shared/presentation/utils/cookie.util';
+import { CookieUtil, COOKIE_NAMES } from '../../../../shared/presentation/utils/cookie.util';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
 import {
   ClientInfo,
@@ -78,17 +60,9 @@ export class AdminAuthController {
     @ClientInfo() client: ClientInfoData,
     @Res({ passthrough: true }) res: Response,
   ): Promise<ApiResponse<{ accessToken: string; admin: AdminResponseDto }>> {
-    const result = await this._adminLoginUseCase.execute(
-      dto,
-      client.deviceInfo,
-      client.ipAddress,
-    );
+    const result = await this._adminLoginUseCase.execute(dto, client.deviceInfo, client.ipAddress);
 
-    CookieUtil.setAuthCookie(
-      res,
-      COOKIE_NAMES.ADMIN_REFRESH_TOKEN,
-      result.refreshToken,
-    );
+    CookieUtil.setAuthCookie(res, COOKIE_NAMES.ADMIN_REFRESH_TOKEN, result.refreshToken);
 
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.LOGIN_SUCCESS, {
       accessToken: result.accessToken,
@@ -102,25 +76,15 @@ export class AdminAuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<ApiResponse<{ accessToken: string; admin: AdminResponseDto }>> {
-    const refreshToken = CookieUtil.getAuthCookie(
-      req,
-      COOKIE_NAMES.ADMIN_REFRESH_TOKEN,
-    );
+    const refreshToken = CookieUtil.getAuthCookie(req, COOKIE_NAMES.ADMIN_REFRESH_TOKEN);
 
     if (!refreshToken) {
-      throw new DomainException(
-        ErrorCode.UNAUTHORIZED,
-        SHARED_ERROR_MESSAGES.REFRESH_TOKEN_MISSING,
-      );
+      throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.REFRESH_TOKEN_MISSING);
     }
 
     const result = await this._adminRefreshTokenUseCase.execute(refreshToken);
 
-    CookieUtil.setAuthCookie(
-      res,
-      COOKIE_NAMES.ADMIN_REFRESH_TOKEN,
-      result.refreshToken,
-    );
+    CookieUtil.setAuthCookie(res, COOKIE_NAMES.ADMIN_REFRESH_TOKEN, result.refreshToken);
 
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.TOKEN_REFRESHED, {
       accessToken: result.accessToken,
@@ -130,45 +94,29 @@ export class AdminAuthController {
 
   @Post(API_ENDPOINTS.ADMIN.AUTH.FORGOT_PASSWORD)
   @HttpCode(HttpStatus.OK)
-  async forgotPassword(
-    @Body() dto: AdminForgotPasswordDto,
-  ): Promise<ApiResponse<undefined>> {
+  async forgotPassword(@Body() dto: AdminForgotPasswordDto): Promise<ApiResponse<undefined>> {
     await this._forgotPasswordUseCase.execute(dto);
-    return ApiResponseHelper.success(
-      RESPONSE_MESSAGES.AUTH.PASSWORD_RESET_OTP_SENT,
-    );
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.PASSWORD_RESET_OTP_SENT);
   }
 
   @Post(API_ENDPOINTS.ADMIN.AUTH.VERIFY_RESET_OTP)
   @HttpCode(HttpStatus.OK)
-  async verifyResetOtp(
-    @Body() dto: AdminVerifyResetOtpDto,
-  ): Promise<ApiResponse<undefined>> {
+  async verifyResetOtp(@Body() dto: AdminVerifyResetOtpDto): Promise<ApiResponse<undefined>> {
     await this._adminVerifyResetOtpUseCase.execute(dto);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.OTP_VERIFIED);
   }
 
   @Post(API_ENDPOINTS.ADMIN.AUTH.RESET_PASSWORD)
   @HttpCode(HttpStatus.OK)
-  async resetPassword(
-    @Body() dto: AdminResetPasswordDto,
-  ): Promise<ApiResponse<undefined>> {
+  async resetPassword(@Body() dto: AdminResetPasswordDto): Promise<ApiResponse<undefined>> {
     await this._resetPasswordUseCase.execute(dto);
-    return ApiResponseHelper.success(
-      RESPONSE_MESSAGES.AUTH.PASSWORD_RESET_SUCCESS,
-    );
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.PASSWORD_RESET_SUCCESS);
   }
 
   @Post(API_ENDPOINTS.ADMIN.AUTH.LOGOUT)
   @HttpCode(HttpStatus.OK)
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<ApiResponse<undefined>> {
-    const refreshToken = CookieUtil.getAuthCookie(
-      req,
-      COOKIE_NAMES.ADMIN_REFRESH_TOKEN,
-    );
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<ApiResponse<undefined>> {
+    const refreshToken = CookieUtil.getAuthCookie(req, COOKIE_NAMES.ADMIN_REFRESH_TOKEN);
 
     await this._adminLogoutUseCase.execute(refreshToken);
 
