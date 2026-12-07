@@ -9,7 +9,10 @@ import type {
 
 const normalizeSortedArray = (values?: readonly string[]): string[] | undefined => {
     if (values === undefined) return undefined;
-    return [...values].map((item) => item.trim()).filter(Boolean).sort();
+    return [...values]
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .sort();
 };
 
 const areStringArraysEqual = (a?: readonly string[], b?: readonly string[]): boolean => {
@@ -114,16 +117,13 @@ export const buildDiscoveryQueryParams = (
     return query;
 };
 
-export const buildBaselineDiscoveryFilters = (
-    preference?: UserPreferenceDetails | null,
-): DiscoveryFilters => {
+export const buildBaselineDiscoveryFilters = (preference?: UserPreferenceDetails | null): DiscoveryFilters => {
     const rawGoal = Array.isArray(preference?.relationshipGoals)
         ? preference.relationshipGoals[0]
-        : preference?.relationshipGoals ?? preference?.relationShipGoals;
+        : (preference?.relationshipGoals ?? preference?.relationShipGoals);
 
-    const relationshipGoals = rawGoal && VALID_DISCOVERY_RELATIONSHIP_GOALS.has(rawGoal)
-        ? [rawGoal as RelationshipGoalFilter]
-        : undefined;
+    const relationshipGoals =
+        rawGoal && VALID_DISCOVERY_RELATIONSHIP_GOALS.has(rawGoal) ? [rawGoal as RelationshipGoalFilter] : undefined;
 
     return {
         isGlobal: Boolean(preference?.immigrationReady),
@@ -137,18 +137,19 @@ export const buildBaselineDiscoveryFilters = (
     };
 };
 
-export const hasActiveDiscoveryFilterOverrides = (
-    filters: DiscoveryFilters,
-    baseline: DiscoveryFilters,
-): boolean => {
+export const hasActiveDiscoveryFilterOverrides = (filters: DiscoveryFilters, baseline: DiscoveryFilters): boolean => {
     if (Boolean(filters.isGlobal) !== Boolean(baseline.isGlobal)) return true;
-    if ((filters.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM) !== (baseline.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM)) return true;
+    if (
+        (filters.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM) !==
+        (baseline.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM)
+    )
+        return true;
     if (filters.country || filters.state || filters.city) return true;
     if (filters.ageMin !== baseline.ageMin || filters.ageMax !== baseline.ageMax) return true;
     if (!areStringArraysEqual(filters.preferredGenders, baseline.preferredGenders)) return true;
     if (!areStringArraysEqual(filters.relationshipGoals, baseline.relationshipGoals)) return true;
     if (filters.minimumOutnessLevel !== baseline.minimumOutnessLevel) return true;
-    if (Boolean(filters.hasPhotosOnly)) return true;
+    if (filters.hasPhotosOnly) return true;
 
     return Boolean(
         (filters.openToAdoption && filters.openToAdoption.length > 0) ||
@@ -164,18 +165,12 @@ export const hasActiveDiscoveryFilterOverrides = (
     );
 };
 
-export const toDiscoveryChipOptions = (
-    values: readonly string[],
-): DiscoveryChipOption<string>[] => values.map((value) => ({ value, label: value }));
+export const toDiscoveryChipOptions = (values: readonly string[]): DiscoveryChipOption<string>[] =>
+    values.map((value) => ({ value, label: value }));
 
-export const toggleDiscoveryFilterValue = <T extends string>(
-    current: T[] | undefined,
-    value: T,
-): T[] => {
+export const toggleDiscoveryFilterValue = <T extends string>(current: T[] | undefined, value: T): T[] => {
     const list = current ?? [];
-    return list.includes(value)
-        ? list.filter((item) => item !== value)
-        : [...list, value];
+    return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 };
 
 export const sanitizeAppliedDiscoveryFilters = (
