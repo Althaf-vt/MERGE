@@ -1,5 +1,14 @@
 import { z } from 'zod';
 import { ADMIN_SETTINGS_BOUNDS } from '../constants/admin-settings.constants';
+import type {
+    AiFeaturesSettingsDto,
+    AuthSettingsDto,
+    GeneralSettingsDto,
+    ModerationSettingsDto,
+    MonetizationSettingsDto,
+    NotificationSettingsDto,
+    SupportSettingsDto,
+} from '../types/admin-settings.types';
 
 const optionalHttpUrlSchema = (fieldLabel: string) =>
     z
@@ -26,7 +35,7 @@ const boundedInt = (min: number, max: number | undefined, fieldLabel: string) =>
     return max !== undefined ? base.max(max, `${fieldLabel} cannot exceed ${max}.`) : base;
 };
 
-export const generalSettingsSchema = z.object({
+export const generalSettingsSchema: z.ZodType<GeneralSettingsDto> = z.object({
     platformName: z
         .string()
         .trim()
@@ -63,7 +72,7 @@ export const generalSettingsSchema = z.object({
     contactAddress: z.string().trim(),
 });
 
-export const authSettingsSchema = z
+export const authSettingsSchema: z.ZodType<AuthSettingsDto> = z
     .object({
         allowRegistrations: z.boolean(),
         requireEmailVerification: z.boolean(),
@@ -96,7 +105,7 @@ export const authSettingsSchema = z
         path: ['enableEmailLogin'],
     });
 
-export const monetizationSettingsSchema = z
+export const monetizationSettingsSchema: z.ZodType<MonetizationSettingsDto> = z
     .object({
         subscriptionsEnabled: z.boolean(),
         priorityCreditsEnabled: z.boolean(),
@@ -125,7 +134,7 @@ export const monetizationSettingsSchema = z
         }
     });
 
-export const aiFeaturesSettingsSchema = z
+export const aiFeaturesSettingsSchema: z.ZodType<AiFeaturesSettingsDto> = z
     .object({
         lumenEnabled: z.boolean(),
         lumenDraftGenerationEnabled: z.boolean(),
@@ -164,7 +173,7 @@ export const aiFeaturesSettingsSchema = z
         path: ['lumenPremiumDailyQuota'],
     });
 
-export const moderationSettingsSchema = z.object({
+export const moderationSettingsSchema: z.ZodType<ModerationSettingsDto> = z.object({
     sentinelEnabled: z.boolean(),
     toxicityThreshold: z.coerce
         .number()
@@ -188,7 +197,7 @@ const slaWindowSchema = z
         path: ['resolutionMinutes'],
     });
 
-export const supportSettingsSchema = z.object({
+export const supportSettingsSchema: z.ZodType<SupportSettingsDto> = z.object({
     supportMaxActiveTicketsPerAdmin: boundedInt(
         ADMIN_SETTINGS_BOUNDS.SUPPORT_MAX_TICKETS_MIN,
         ADMIN_SETTINGS_BOUNDS.SUPPORT_MAX_TICKETS_MAX,
@@ -231,7 +240,7 @@ const notificationTemplateCopySchema = z.object({
         ),
 });
 
-export const notificationSettingsSchema = z.object({
+export const notificationSettingsSchema: z.ZodType<NotificationSettingsDto> = z.object({
     pushNotificationsEnabled: z.boolean(),
     emailNotificationsEnabled: z.boolean(),
     recommendationRemindersEnabled: z.boolean(),
