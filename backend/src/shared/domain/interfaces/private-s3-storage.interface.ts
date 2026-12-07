@@ -14,9 +14,7 @@ export interface PrivateFileUploadResult {
 }
 
 export interface IPrivateS3StorageService {
-  uploadPrivateFile(
-    input: PrivateFileUploadInput,
-  ): Promise<PrivateFileUploadResult>;
+  uploadPrivateFile(input: PrivateFileUploadInput): Promise<PrivateFileUploadResult>;
   getPresignedUrl(key: string, expiresInSeconds?: number): Promise<string>;
   deletePrivateFile(key: string): Promise<void>;
 }

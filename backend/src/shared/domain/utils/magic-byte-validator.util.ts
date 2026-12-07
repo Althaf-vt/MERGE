@@ -12,11 +12,7 @@ export interface MagicByteValidationResult {
   readonly detectedMimeType: string | null;
 }
 
-function matchesBytesAtOffset(
-  buffer: Buffer,
-  offset: number,
-  expectedBytes: readonly number[],
-): boolean {
+function matchesBytesAtOffset(buffer: Buffer, offset: number, expectedBytes: readonly number[]): boolean {
   if (buffer.length < offset + expectedBytes.length) {
     return false;
   }
@@ -60,13 +56,9 @@ export function detectMimeTypeFromMagicBytes(buffer: Buffer): string | null {
 
 // Validates that a file buffer matches one of the allowed MIME types via its
 // binary magic-byte header.
-export function validateFileMagicBytes(
-  buffer: Buffer,
-  allowedMimeTypes: readonly string[],
-): MagicByteValidationResult {
+export function validateFileMagicBytes(buffer: Buffer, allowedMimeTypes: readonly string[]): MagicByteValidationResult {
   const detectedMimeType = detectMimeTypeFromMagicBytes(buffer);
-  const valid =
-    detectedMimeType !== null && allowedMimeTypes.includes(detectedMimeType);
+  const valid = detectedMimeType !== null && allowedMimeTypes.includes(detectedMimeType);
 
   return { valid, detectedMimeType };
 }
