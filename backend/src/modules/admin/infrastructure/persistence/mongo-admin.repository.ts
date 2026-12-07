@@ -15,14 +15,8 @@ import { AdminStatus } from '../../domain/enums/admin.enums';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
-export class AdminRepository
-  extends BaseRepository<AdminAggregate, AdminDocument>
-  implements IAdminRepository
-{
-  constructor(
-    @InjectModel(Admin.name) model: Model<AdminDocument>,
-    eventEmitter: EventEmitter2,
-  ) {
+export class AdminRepository extends BaseRepository<AdminAggregate, AdminDocument> implements IAdminRepository {
+  constructor(@InjectModel(Admin.name) model: Model<AdminDocument>, eventEmitter: EventEmitter2) {
     super(model, eventEmitter);
   }
 
@@ -45,9 +39,7 @@ export class AdminRepository
     return count > 0;
   }
 
-  async findAllPaginated(
-    filters: GetAdminsFilters,
-  ): Promise<PaginatedAdminsResult> {
+  async findAllPaginated(filters: GetAdminsFilters): Promise<PaginatedAdminsResult> {
     const page = filters.page || 1;
     const limit = filters.limit || 10;
     const skip = (page - 1) * limit;
@@ -90,16 +82,12 @@ export class AdminRepository
   }
 
   async findByIds(ids: string[]): Promise<AdminAggregate[]> {
-    const uniqueIds = Array.from(
-      new Set(ids.filter((id) => Types.ObjectId.isValid(id))),
-    );
+    const uniqueIds = Array.from(new Set(ids.filter((id) => Types.ObjectId.isValid(id))));
     if (uniqueIds.length === 0) {
       return [];
     }
 
-    const documents = await this._model
-      .find({ _id: { $in: uniqueIds } })
-      .exec();
+    const documents = await this._model.find({ _id: { $in: uniqueIds } }).exec();
     return AdminPersistenceMapper.toDomainList(documents);
   }
 

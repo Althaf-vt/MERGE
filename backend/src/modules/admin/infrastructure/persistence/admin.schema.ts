@@ -1,8 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import {
-  AdminPermission,
-  AdminRole,
-} from '../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { AdminStatus } from '../../domain/enums/admin.enums';
 import { Document, Types } from 'mongoose';
 

@@ -30,12 +30,7 @@ export class AdminRedisSessionService implements IAdminSessionService {
     return `${ADMIN_REDIS_KEYS.RBAC_PREFIX}:${adminId}`;
   }
 
-  async createSession(
-    adminId: string,
-    deviceInfo: string,
-    ipAddress: string,
-    ttlSeconds: number,
-  ): Promise<string> {
+  async createSession(adminId: string, deviceInfo: string, ipAddress: string, ttlSeconds: number): Promise<string> {
     const sessionId = uuidv4();
     const now = new Date();
     const sessionData: AdminSessionData = {
@@ -49,21 +44,14 @@ export class AdminRedisSessionService implements IAdminSessionService {
 
     const pipeline = this._redis.pipeline();
     pipeline.sadd(this._getAdminSetKey(adminId), sessionId);
-    pipeline.set(
-      this._getSessionKey(sessionId),
-      JSON.stringify(sessionData),
-      'EX',
-      ttlSeconds,
-    );
+    pipeline.set(this._getSessionKey(sessionId), JSON.stringify(sessionData), 'EX', ttlSeconds);
     await pipeline.exec();
 
     return sessionId;
   }
 
   async getSessions(adminId: string): Promise<AdminSessionData[]> {
-    const sessionIds = await this._redis.smembers(
-      this._getAdminSetKey(adminId),
-    );
+    const sessionIds = await this._redis.smembers(this._getAdminSetKey(adminId));
     if (!sessionIds.length) {
       return [];
     }
@@ -88,16 +76,10 @@ export class AdminRedisSessionService implements IAdminSessionService {
     });
 
     if (expiredSessionIds.length > 0) {
-      await this._redis.srem(
-        this._getAdminSetKey(adminId),
-        ...expiredSessionIds,
-      );
+      await this._redis.srem(this._getAdminSetKey(adminId), ...expiredSessionIds);
     }
 
-    return activeSessions.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    return activeSessions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async validateSession(adminId: string, sessionId: string): Promise<boolean> {
@@ -117,11 +99,7 @@ export class AdminRedisSessionService implements IAdminSessionService {
     return false;
   }
 
-  async refreshSession(
-    adminId: string,
-    sessionId: string,
-    ttlSeconds: number,
-  ): Promise<void> {
+  async refreshSession(adminId: string, sessionId: string, ttlSeconds: number): Promise<void> {
     const sessionKey = this._getSessionKey(sessionId);
     const raw = await this._redis.get(sessionKey);
     if (!raw) {
@@ -150,19 +128,12 @@ export class AdminRedisSessionService implements IAdminSessionService {
     await pipeline.exec();
   }
 
-  async revokeAllOtherSessions(
-    adminId: string,
-    currentSessionId: string,
-  ): Promise<void> {
-    const sessionIds = await this._redis.smembers(
-      this._getAdminSetKey(adminId),
-    );
+  async revokeAllOtherSessions(adminId: string, currentSessionId: string): Promise<void> {
+    const sessionIds = await this._redis.smembers(this._getAdminSetKey(adminId));
     const sessionsToRemove = sessionIds.filter((id) => id !== currentSessionId);
 
     if (sessionsToRemove.length > 0) {
-      const keysToRemove = sessionsToRemove.map((id) =>
-        this._getSessionKey(id),
-      );
+      const keysToRemove = sessionsToRemove.map((id) => this._getSessionKey(id));
       const pipeline = this._redis.pipeline();
       pipeline.srem(this._getAdminSetKey(adminId), ...sessionsToRemove);
       pipeline.del(...keysToRemove);
@@ -171,9 +142,7 @@ export class AdminRedisSessionService implements IAdminSessionService {
   }
 
   async revokeAllSessions(adminId: string): Promise<void> {
-    const sessionIds = await this._redis.smembers(
-      this._getAdminSetKey(adminId),
-    );
+    const sessionIds = await this._redis.smembers(this._getAdminSetKey(adminId));
     if (sessionIds.length > 0) {
       const keysToRemove = sessionIds.map((id) => this._getSessionKey(id));
       const pipeline = this._redis.pipeline();
@@ -185,9 +154,7 @@ export class AdminRedisSessionService implements IAdminSessionService {
     }
   }
 
-  async getRbacSnapshot(
-    adminId: string,
-  ): Promise<AdminLiveRbacSnapshot | null> {
+  async getRbacSnapshot(adminId: string): Promise<AdminLiveRbacSnapshot | null> {
     const key = this._getRbacKey(adminId);
     const raw = await this._redis.get(key);
     if (!raw) {
@@ -207,12 +174,7 @@ export class AdminRedisSessionService implements IAdminSessionService {
     snapshot: AdminLiveRbacSnapshot,
     ttlSeconds: number = ADMIN_POLICY.RBAC_CACHE_TTL_SECONDS,
   ): Promise<void> {
-    await this._redis.set(
-      this._getRbacKey(adminId),
-      JSON.stringify(snapshot),
-      'EX',
-      ttlSeconds,
-    );
+    await this._redis.set(this._getRbacKey(adminId), JSON.stringify(snapshot), 'EX', ttlSeconds);
   }
 
   async invalidateRbacSnapshot(adminId: string): Promise<void> {
