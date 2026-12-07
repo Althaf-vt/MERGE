@@ -1,0 +1,232 @@
+.container {
+    padding: 24px;
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: calc(100vh - 60px);
+    box-sizing: border-box;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.titleArea {
+    display: flex;
+    flex-direction: column;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--admin-text-subtle);
+    font-size: 11px;
+    margin: 6px 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.headerControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.metaPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--admin-text-secondary);
+}
+
+.versionPill {
+    color: var(--admin-accent-text);
+    background-color: var(--admin-accent-bg);
+    border-color: var(--admin-accent-text);
+    font-weight: 700;
+}
+
+.refreshBtn {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.refreshBtn:hover:not(:disabled) {
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+    background-color: var(--admin-hover);
+}
+
+.refreshBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.bannerStack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.readOnlyBanner,
+.conflictBanner,
+.successBanner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.45;
+    flex-wrap: wrap;
+}
+
+.readOnlyBanner {
+    background-color: var(--badge-suspend-bg);
+    border: 1px solid rgba(234, 88, 12, 0.35);
+    color: var(--badge-suspend-text);
+}
+
+.conflictBanner {
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.successBanner {
+    background-color: var(--badge-active-bg);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    color: var(--badge-active-text);
+}
+
+.reloadConflictBtn {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--admin-danger-border);
+    background-color: transparent;
+    color: var(--admin-danger-text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.layoutGrid {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .layoutGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.navRail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+}
+
+.navTab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+}
+
+.navTab:hover {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border);
+}
+
+.navTabActive {
+    background-color: var(--admin-accent-bg);
+    border-color: var(--admin-accent-text);
+}
+
+.navTabLabel {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--admin-text-primary);
+}
+
+.navTabActive .navTabLabel {
+    color: var(--admin-accent-text);
+}
+
+.navTabDesc {
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--admin-text-subtle);
+}
+
+.panelCard {
+    padding: 22px;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+}
+
+.stateCard {
+    padding: 36px 24px;
+    text-align: center;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
