@@ -7,7 +7,6 @@ import {
   Post,
   Req,
   Res,
-  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ADMIN_LOGIN_USE_CASE,
@@ -42,6 +41,9 @@ import {
 import { API_ENDPOINTS } from '../../../../shared/presentation/constants/api-endpoints.constant';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/response-messages.constant';
+import { SHARED_ERROR_MESSAGES } from '../../../../shared/domain/constants/shared-error-messages.constant';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import {
   CookieUtil,
   COOKIE_NAMES,
@@ -106,7 +108,10 @@ export class AdminAuthController {
     );
 
     if (!refreshToken) {
-      throw new UnauthorizedException('No refresh token found');
+      throw new DomainException(
+        ErrorCode.UNAUTHORIZED,
+        SHARED_ERROR_MESSAGES.REFRESH_TOKEN_MISSING,
+      );
     }
 
     const result = await this._adminRefreshTokenUseCase.execute(refreshToken);
