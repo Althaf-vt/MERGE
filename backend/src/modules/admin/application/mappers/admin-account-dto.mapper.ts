@@ -5,7 +5,7 @@ import { AdminAccountProfileDto, AdminSessionItemDto } from '../dtos/admin-accou
 export class AdminAccountDtoMapper {
   public static toProfileDto(entity: AdminAggregate, resolvedPhotoUrl: string | null): AdminAccountProfileDto {
     return {
-      id: entity.id as string,
+      id: entity.id ?? '',
       email: entity.email.getValue(),
       fullName: entity.fullName,
       role: entity.role,
