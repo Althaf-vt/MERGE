@@ -7,8 +7,15 @@ export interface AdminUser {
     role: string;
     status: string;
     permissions: string[];
-    profilePhotoUrl?: string;
+    isAvailableForSupport?: boolean;
+    profilePhotoUrl?: string | null;
     lastLoginAt?: string;
+}
+
+export interface SyncAdminAccountProfilePayload {
+    fullName?: string;
+    profilePhotoUrl?: string | null;
+    isAvailableForSupport?: boolean;
 }
 
 export interface AdminAuthState {
