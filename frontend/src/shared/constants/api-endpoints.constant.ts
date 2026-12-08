@@ -106,6 +106,10 @@ export const API_ENDPOINTS = {
             VERIFY: '/billing/payments/verify',
         },
     },
+    SETTINGS: {
+        BASE: '/settings',
+        PUBLIC: '/settings/public',
+    },
     ADMIN: {
         AUTH: {
             BASE: '/admin/auth',
