@@ -7,7 +7,7 @@ import { MaintenancePage } from './maintenance-page.component';
 export const UserMaintenanceGate = () => {
     const { isInitializing } = useAppSelector((state) => state.auth);
     const { publicSettings, isLoading, isFetching, isMaintenanceActive, maintenanceMessage, refetchPublicSettings } =
-        usePublicSettings();
+        usePublicSettings({ syncMetadata: true });
 
     if (isInitializing || (isLoading && !publicSettings)) {
         return <AuthLoadingScreen />;

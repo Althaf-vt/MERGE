@@ -4,7 +4,12 @@ import { useGetPublicSettingsQuery } from '../api/public-settings.api';
 import { PUBLIC_SETTINGS_DEFAULTS } from '../constants/public-settings.constant';
 import { clearRuntimeMaintenance } from '../slices/public-settings.slice';
 
-export const usePublicSettings = () => {
+export interface UsePublicSettingsOptions {
+    syncMetadata?: boolean;
+}
+
+export const usePublicSettings = (options?: UsePublicSettingsOptions) => {
+    const syncMetadata = options?.syncMetadata ?? false;
     const dispatch = useAppDispatch();
     const { maintenanceDetected, maintenanceMessageOverride } = useAppSelector((state) => state.publicSettings);
 
@@ -14,12 +19,14 @@ export const usePublicSettings = () => {
     });
 
     useEffect(() => {
-        if (data && !data.maintenanceMode && maintenanceDetected) {
+        if (syncMetadata && data && !data.maintenanceMode && maintenanceDetected) {
             dispatch(clearRuntimeMaintenance());
         }
-    }, [data, maintenanceDetected, dispatch]);
+    }, [syncMetadata, data, maintenanceDetected, dispatch]);
 
     useEffect(() => {
+        if (!syncMetadata) return;
+
         const nextTitle = data?.platformName?.trim();
         if (nextTitle) {
             document.title = nextTitle;
@@ -32,7 +39,7 @@ export const usePublicSettings = () => {
                 existingLink.href = nextFavicon;
             }
         }
-    }, [data?.platformName, data?.faviconUrl]);
+    }, [syncMetadata, data?.platformName, data?.faviconUrl]);
 
     const isMaintenanceActive = Boolean(data?.maintenanceMode || maintenanceDetected);
     const maintenanceMessage =
