@@ -5,6 +5,7 @@ import { adminRootApi } from '../features/admin/auth/api/admin-base-api';
 // Client State (Redux Slices)
 import authReducer from '../features/auth/slices/auth.slice';
 import adminAuthReducer from '../features/admin/auth/slices/admin-auth.slice';
+import publicSettingsReducer from '../shared/slices/public-settings.slice';
 import kycReducer from '../features/onboarding/slices/kyc.slice';
 import discoveryReducer from '../features/discovery/slices/discovery.slice';
 import { KycEscalationApi } from '../features/admin/kyc-escalation/api/kyc-escalation.api';
@@ -18,6 +19,7 @@ export const store = configureStore({
         // 1. Client State (Redux Slices)
         auth: authReducer,
         adminAuth: adminAuthReducer,
+        publicSettings: publicSettingsReducer,
         kyc: kycReducer,
         discovery: discoveryReducer,
 
