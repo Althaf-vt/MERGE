@@ -17,6 +17,7 @@ import { ProfileLivePage } from './features/onboarding/components/profile-live.p
 import { ForgotPasswordPage } from './features/auth/pages/forgot-password.page';
 import { GlobalLayout } from './shared/components/layouts/global.layout.component';
 import { ProtectedRoute } from './features/auth/components/protected-route.component';
+import { UserMaintenanceGate } from './shared/components/maintenance/user-maintenance-gate.component';
 import { AdminForgotPasswordPage } from './features/admin/auth/pages/admin-forgot-password.page';
 
 import { AdminLoginPage } from './features/admin/auth/pages/admin-login.page';
@@ -96,79 +97,81 @@ export const App = () => {
                     USER FACING PLATFORM
                 ========================================= */}
                 <Route element={<PersistLogin />}>
-                    {/* Public & Landing Routes */}
-                    <Route element={<GlobalLayout />}>
-                        <Route path="/" element={<LandingComponent />} />
-
-                        <Route element={<PublicRoute />}>
-                            <Route path="/register" element={<RegisterPage />} />
-                            <Route path="/login" element={<LoginPage />} />
-                            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                        </Route>
-
-                        <Route path="/handoff" element={<MobileHandoff />} />
-                    </Route>
-
-                    {/* Protected Routes */}
-                    <Route element={<ProtectedRoute />}>
+                    <Route element={<UserMaintenanceGate />}>
+                        {/* Public & Landing Routes */}
                         <Route element={<GlobalLayout />}>
-                            {/* Post-onboarding success page */}
-                            <Route path="/profile-live" element={<ProfileLivePage />} />
-                            <Route path="/casting-director" element={<CastingDirectorPage />} />
-                            <Route path="/discovery" element={<DiscoveryPage />} />
-                            <Route path="/discovery/profile/:candidateId" element={<DiscoveryProfilePage />} />
-                            <Route path="/connections" element={<ConnectionsPage />} />
-                            <Route path="/scene-partner" element={<ScenePartnerPage />} />
+                            <Route path="/" element={<LandingComponent />} />
 
-                            {/* USER PROFILE MANAGEMENT ROUTES */}
-                            <Route path="/profile" element={<ProfileLayout />}>
-                                <Route index element={<Navigate to="/profile/edit" replace />} />
-                                <Route path="edit" element={<EditProfilePage />} />
-                                <Route path="photos" element={<ProfilePhotosPage />} />
-                                <Route path="/profile/preferences" element={<UserPreferencesPage />} />
-                                <Route path="/profile/medical" element={<MedicalRecordsPage />} />
-                                <Route path="/profile/privacy" element={<PrivacyPage />} />
-                                <Route path="/profile/security" element={<SecurityPage />} />
-                                <Route path="activity" element={<ActivityPage />} />
-                                <Route
-                                    path="insights"
-                                    element={
-                                        <V2PlaceholderPage
-                                            title="Profile Insights"
-                                            subtitle="Understand how others perceive your profile."
-                                        />
-                                    }
-                                />
-                                <Route
-                                    path="analytics"
-                                    element={
-                                        <V2PlaceholderPage
-                                            title="Advanced Analytics"
-                                            subtitle="Deep dive into your matching metrics."
-                                        />
-                                    }
-                                />
-                                <Route path="blocked" element={<BlockedUsersPage />} />
-                                <Route path="billing" element={<SubscriptionCreditsPage />} />
-                                <Route path="billing/manage" element={<ManageSubscriptionPage />} />
-                                <Route path="billing/history" element={<BillingHistoryPage />} />
-                                <Route path="billing/credits/history" element={<CreditHistoryPage />} />
+                            <Route element={<PublicRoute />}>
+                                <Route path="/register" element={<RegisterPage />} />
+                                <Route path="/login" element={<LoginPage />} />
+                                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                             </Route>
 
-                            {/* ONBOARDING ROUTES
-                            Nested inside OnboardingGuard so completed users are automatically redirected to /profile-live */}
-                            <Route element={<OnboardingGuard />}>
-                                <Route path="/onboarding/kyc" element={<KycPage />} />
-                                <Route path="/onboarding/profile" element={<PersonaPage />} />
-                                <Route path="/onboarding/lifestyle" element={<LifestylePage />} />
-                                <Route path="/onboarding/preferences" element={<PreferencesPage />} />
-                                <Route path="/onboarding/bio" element={<GenerateBioPage />} />
+                            <Route path="/handoff" element={<MobileHandoff />} />
+                        </Route>
+
+                        {/* Protected Routes */}
+                        <Route element={<ProtectedRoute />}>
+                            <Route element={<GlobalLayout />}>
+                                {/* Post-onboarding success page */}
+                                <Route path="/profile-live" element={<ProfileLivePage />} />
+                                <Route path="/casting-director" element={<CastingDirectorPage />} />
+                                <Route path="/discovery" element={<DiscoveryPage />} />
+                                <Route path="/discovery/profile/:candidateId" element={<DiscoveryProfilePage />} />
+                                <Route path="/connections" element={<ConnectionsPage />} />
+                                <Route path="/scene-partner" element={<ScenePartnerPage />} />
+
+                                {/* USER PROFILE MANAGEMENT ROUTES */}
+                                <Route path="/profile" element={<ProfileLayout />}>
+                                    <Route index element={<Navigate to="/profile/edit" replace />} />
+                                    <Route path="edit" element={<EditProfilePage />} />
+                                    <Route path="photos" element={<ProfilePhotosPage />} />
+                                    <Route path="/profile/preferences" element={<UserPreferencesPage />} />
+                                    <Route path="/profile/medical" element={<MedicalRecordsPage />} />
+                                    <Route path="/profile/privacy" element={<PrivacyPage />} />
+                                    <Route path="/profile/security" element={<SecurityPage />} />
+                                    <Route path="activity" element={<ActivityPage />} />
+                                    <Route
+                                        path="insights"
+                                        element={
+                                            <V2PlaceholderPage
+                                                title="Profile Insights"
+                                                subtitle="Understand how others perceive your profile."
+                                            />
+                                        }
+                                    />
+                                    <Route
+                                        path="analytics"
+                                        element={
+                                            <V2PlaceholderPage
+                                                title="Advanced Analytics"
+                                                subtitle="Deep dive into your matching metrics."
+                                            />
+                                        }
+                                    />
+                                    <Route path="blocked" element={<BlockedUsersPage />} />
+                                    <Route path="billing" element={<SubscriptionCreditsPage />} />
+                                    <Route path="billing/manage" element={<ManageSubscriptionPage />} />
+                                    <Route path="billing/history" element={<BillingHistoryPage />} />
+                                    <Route path="billing/credits/history" element={<CreditHistoryPage />} />
+                                </Route>
+
+                                {/* ONBOARDING ROUTES
+                                Nested inside OnboardingGuard so completed users are automatically redirected to /profile-live */}
+                                <Route element={<OnboardingGuard />}>
+                                    <Route path="/onboarding/kyc" element={<KycPage />} />
+                                    <Route path="/onboarding/profile" element={<PersonaPage />} />
+                                    <Route path="/onboarding/lifestyle" element={<LifestylePage />} />
+                                    <Route path="/onboarding/preferences" element={<PreferencesPage />} />
+                                    <Route path="/onboarding/bio" element={<GenerateBioPage />} />
+                                </Route>
                             </Route>
                         </Route>
-                    </Route>
 
-                    {/* Catch-all */}
-                    <Route path="*" element={<div>404 - Page Not Found</div>} />
+                        {/* Catch-all */}
+                        <Route path="*" element={<div>404 - Page Not Found</div>} />
+                    </Route>
                 </Route>
             </Routes>
         </BrowserRouter>
