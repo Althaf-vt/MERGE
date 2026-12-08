@@ -7,7 +7,7 @@ import {
 } from '../../../domain/interfaces/support-transaction.interface';
 
 @Injectable()
-export class MongoSupportTransactionRunner implements ISupportTransactionRunner {
+export class SupportTransactionRunner implements ISupportTransactionRunner {
   constructor(@InjectConnection() private readonly _connection: Connection) {}
 
   public static unwrapSession(session?: SupportTransactionSession): ClientSession | undefined {

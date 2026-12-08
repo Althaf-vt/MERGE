@@ -7,17 +7,17 @@ import { ISupportMessageRepository } from '../../../domain/interfaces/support-me
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import { SupportMessagePersistenceMapper } from '../mappers/support-message-persistence.mapper';
 import { SupportMessageDocument, SupportMessageSchemaClass } from '../schemas/support-message.schema';
-import { MongoSupportTransactionRunner } from '../services/mongo-support-transaction.runner';
+import { SupportTransactionRunner } from '../services/support-transaction.runner';
 
 @Injectable()
-export class MongoSupportMessageRepository implements ISupportMessageRepository {
+export class SupportMessageRepository implements ISupportMessageRepository {
   constructor(
     @InjectModel(SupportMessageSchemaClass.name)
     private readonly _model: Model<SupportMessageDocument>,
   ) {}
 
   async create(message: SupportMessage, session?: SupportTransactionSession): Promise<SupportMessage> {
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const data = SupportMessagePersistenceMapper.toPersistence(message);
     const [saved] = await this._model.create([data], mongoSession ? { session: mongoSession } : undefined);
     return SupportMessagePersistenceMapper.toDomain(saved);

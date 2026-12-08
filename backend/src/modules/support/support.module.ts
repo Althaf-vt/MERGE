@@ -8,11 +8,11 @@ import {
   SUPPORT_AGENT_WORKLOAD_REPOSITORY,
   SUPPORT_ROTATION_POOL_REPOSITORY,
 } from './domain/interfaces/support-workload-pool-repository.interface';
-import { MongoSupportAgentWorkloadRepository } from './infrastructure/persistence/repositories/mongo-support-agent-workload.repository';
-import { MongoSupportMessageRepository } from './infrastructure/persistence/repositories/mongo-support-message.repository';
-import { MongoSupportRotationPoolRepository } from './infrastructure/persistence/repositories/mongo-support-rotation-pool.repository';
-import { MongoSupportTicketActivityRepository } from './infrastructure/persistence/repositories/mongo-support-ticket-activity.repository';
-import { MongoSupportTicketRepository } from './infrastructure/persistence/repositories/mongo-support-ticket.repository';
+import { SupportAgentWorkloadRepository } from './infrastructure/persistence/repositories/support-agent-workload.repository';
+import { SupportMessageRepository } from './infrastructure/persistence/repositories/support-message.repository';
+import { SupportRotationPoolRepository } from './infrastructure/persistence/repositories/support-rotation-pool.repository';
+import { SupportTicketActivityRepository } from './infrastructure/persistence/repositories/support-ticket-activity.repository';
+import { SupportTicketRepository } from './infrastructure/persistence/repositories/support-ticket.repository';
 import {
   SupportAgentWorkloadSchema,
   SupportAgentWorkloadSchemaClass,
@@ -33,7 +33,7 @@ import {
   SupportTicketSchema,
   SupportTicketSchemaClass,
 } from './infrastructure/persistence/schemas/support-ticket.schema';
-import { MongoSupportTransactionRunner } from './infrastructure/persistence/services/mongo-support-transaction.runner';
+import { SupportTransactionRunner } from './infrastructure/persistence/services/support-transaction.runner';
 
 @Module({
   imports: [
@@ -46,12 +46,12 @@ import { MongoSupportTransactionRunner } from './infrastructure/persistence/serv
     ]),
   ],
   providers: [
-    { provide: SUPPORT_TRANSACTION_RUNNER, useClass: MongoSupportTransactionRunner },
-    { provide: SUPPORT_TICKET_REPOSITORY, useClass: MongoSupportTicketRepository },
-    { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: MongoSupportMessageRepository },
-    { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useClass: MongoSupportAgentWorkloadRepository },
-    { provide: SUPPORT_ROTATION_POOL_REPOSITORY, useClass: MongoSupportRotationPoolRepository },
-    { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: MongoSupportTicketActivityRepository },
+    { provide: SUPPORT_TRANSACTION_RUNNER, useClass: SupportTransactionRunner },
+    { provide: SUPPORT_TICKET_REPOSITORY, useClass: SupportTicketRepository },
+    { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },
+    { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useClass: SupportAgentWorkloadRepository },
+    { provide: SUPPORT_ROTATION_POOL_REPOSITORY, useClass: SupportRotationPoolRepository },
+    { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
   ],
   exports: [
     SUPPORT_TRANSACTION_RUNNER,

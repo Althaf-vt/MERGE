@@ -9,10 +9,10 @@ import {
   SupportAgentWorkloadDocument,
   SupportAgentWorkloadSchemaClass,
 } from '../schemas/support-agent-workload.schema';
-import { MongoSupportTransactionRunner } from '../services/mongo-support-transaction.runner';
+import { SupportTransactionRunner } from '../services/support-transaction.runner';
 
 @Injectable()
-export class MongoSupportAgentWorkloadRepository implements ISupportAgentWorkloadRepository {
+export class SupportAgentWorkloadRepository implements ISupportAgentWorkloadRepository {
   constructor(
     @InjectModel(SupportAgentWorkloadSchemaClass.name)
     private readonly _model: Model<SupportAgentWorkloadDocument>,
@@ -36,7 +36,7 @@ export class MongoSupportAgentWorkloadRepository implements ISupportAgentWorkloa
     allowOverride: boolean,
     session: SupportTransactionSession,
   ): Promise<SupportAgentWorkload | null> {
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
 
     await this._model
       .findOneAndUpdate(
@@ -58,7 +58,7 @@ export class MongoSupportAgentWorkloadRepository implements ISupportAgentWorkloa
   }
 
   async releaseSlot(adminId: string, session: SupportTransactionSession): Promise<SupportAgentWorkload | null> {
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const updated = await this._model
       .findOneAndUpdate(
         { adminId, activeCount: { $gt: 0 } },

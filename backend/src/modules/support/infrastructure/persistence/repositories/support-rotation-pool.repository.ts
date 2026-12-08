@@ -8,7 +8,7 @@ import { SupportRotationPoolPersistenceMapper } from '../mappers/support-rotatio
 import { SupportRotationPoolDocument, SupportRotationPoolSchemaClass } from '../schemas/support-rotation-pool.schema';
 
 @Injectable()
-export class MongoSupportRotationPoolRepository implements ISupportRotationPoolRepository {
+export class SupportRotationPoolRepository implements ISupportRotationPoolRepository {
   constructor(
     @InjectModel(SupportRotationPoolSchemaClass.name)
     private readonly _model: Model<SupportRotationPoolDocument>,

@@ -9,17 +9,17 @@ import {
   SupportTicketActivityDocument,
   SupportTicketActivitySchemaClass,
 } from '../schemas/support-ticket-activity.schema';
-import { MongoSupportTransactionRunner } from '../services/mongo-support-transaction.runner';
+import { SupportTransactionRunner } from '../services/support-transaction.runner';
 
 @Injectable()
-export class MongoSupportTicketActivityRepository implements ISupportTicketActivityRepository {
+export class SupportTicketActivityRepository implements ISupportTicketActivityRepository {
   constructor(
     @InjectModel(SupportTicketActivitySchemaClass.name)
     private readonly _model: Model<SupportTicketActivityDocument>,
   ) {}
 
   async append(activity: SupportTicketActivity, session?: SupportTransactionSession): Promise<SupportTicketActivity> {
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const data = SupportTicketActivityPersistenceMapper.toPersistence(activity);
     const [saved] = await this._model.create([data], mongoSession ? { session: mongoSession } : undefined);
     return SupportTicketActivityPersistenceMapper.toDomain(saved);

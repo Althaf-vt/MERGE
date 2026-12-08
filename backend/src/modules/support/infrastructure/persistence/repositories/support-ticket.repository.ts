@@ -20,17 +20,17 @@ import { ISupportTicketRepository } from '../../../domain/interfaces/support-tic
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import { SupportTicketPersistenceMapper } from '../mappers/support-ticket-persistence.mapper';
 import { SupportTicketDocument, SupportTicketSchemaClass } from '../schemas/support-ticket.schema';
-import { MongoSupportTransactionRunner } from '../services/mongo-support-transaction.runner';
+import { SupportTransactionRunner } from '../services/support-transaction.runner';
 
 @Injectable()
-export class MongoSupportTicketRepository implements ISupportTicketRepository {
+export class SupportTicketRepository implements ISupportTicketRepository {
   constructor(
     @InjectModel(SupportTicketSchemaClass.name)
     private readonly _model: Model<SupportTicketDocument>,
   ) {}
 
   async create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket> {
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const data = SupportTicketPersistenceMapper.toPersistence(ticket);
     const [saved] = await this._model.create([data], mongoSession ? { session: mongoSession } : undefined);
     return SupportTicketPersistenceMapper.toDomain(saved);
@@ -38,7 +38,7 @@ export class MongoSupportTicketRepository implements ISupportTicketRepository {
 
   async findById(ticketId: string, session?: SupportTransactionSession): Promise<SupportTicket | null> {
     if (!Types.ObjectId.isValid(ticketId)) return null;
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const doc = await this._model.findById(ticketId, null, mongoSession ? { session: mongoSession } : undefined).exec();
     return doc ? SupportTicketPersistenceMapper.toDomain(doc) : null;
   }
@@ -131,7 +131,7 @@ export class MongoSupportTicketRepository implements ISupportTicketRepository {
     if (!ticket.id || !Types.ObjectId.isValid(ticket.id)) {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, SUPPORT_ERROR_MESSAGES.TICKET_NOT_FOUND);
     }
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const updateFields = SupportTicketPersistenceMapper.toOptimisticUpdateFields(ticket);
     const updated = await this._model
       .findOneAndUpdate(
@@ -155,7 +155,7 @@ export class MongoSupportTicketRepository implements ISupportTicketRepository {
     if (!ticket.id || !Types.ObjectId.isValid(ticket.id)) {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, SUPPORT_ERROR_MESSAGES.TICKET_NOT_FOUND);
     }
-    const mongoSession = MongoSupportTransactionRunner.unwrapSession(session);
+    const mongoSession = SupportTransactionRunner.unwrapSession(session);
     const updateFields = SupportTicketPersistenceMapper.toOptimisticUpdateFields(ticket);
     const updated = await this._model
       .findOneAndUpdate(
