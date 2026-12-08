@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './top-nav.module.css';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout } from '../../features/auth/slices/auth.slice';
 import { authApi, useLogoutUserMutation } from '../../features/auth/api/auth.api';
+import { PUBLIC_SETTINGS_DEFAULTS } from '../constants/public-settings.constant';
+import { usePublicSettings } from '../hooks/use-public-settings.hook';
 
 // 1. Import the full logo with the text
 import LogoFull from '../../assets/logos/merge-logo-full.svg';
@@ -16,6 +19,19 @@ export const TopNav = () => {
 
     // Logout mutation hook
     const [logoutUser, { isLoading }] = useLogoutUserMutation();
+    const { publicSettings } = usePublicSettings();
+    const [logoLoadError, setLogoLoadError] = useState(false);
+
+    const platformName = publicSettings?.platformName?.trim() || PUBLIC_SETTINGS_DEFAULTS.PLATFORM_NAME;
+    const customLogoUrl = publicSettings?.logoUrl?.trim();
+    const isCustomLogo = Boolean(customLogoUrl && !logoLoadError);
+    const logoSrc = isCustomLogo && customLogoUrl ? customLogoUrl : LogoFull;
+
+    const showCoachingLink = publicSettings ? publicSettings.scenePartnerEnabled : true;
+    const showRegisterButton = publicSettings ? publicSettings.allowRegistrations : true;
+    const safetyHref = publicSettings?.privacyPolicyUrl?.trim() || '';
+    const supportEmail = publicSettings?.supportEmail?.trim();
+    const supportHref = publicSettings?.helpCenterUrl?.trim() || (supportEmail ? `mailto:${supportEmail}` : '');
 
     const handleLogout = async () => {
         try {
@@ -41,22 +57,47 @@ export const TopNav = () => {
                         <Link to="/connections" className={styles.logoLink}>
                             <span className={styles.navLink}>Connections</span>
                         </Link>
-                        <Link to="/scene-partner" className={styles.logoLink}>
-                            <span className={styles.navLink}>Coaching</span>
-                        </Link>
+                        {showCoachingLink && (
+                            <Link to="/scene-partner" className={styles.logoLink}>
+                                <span className={styles.navLink}>Coaching</span>
+                            </Link>
+                        )}
                     </>
                 )}
                 <Link to="/profile/edit" className={styles.logoLink}>
                     <span className={styles.navLink}>Account</span>
                 </Link>
-                <span className={styles.navLink}>Safety</span>
-                <span className={styles.navLink}>Support</span>
+                {safetyHref ? (
+                    <a href={safetyHref} target="_blank" rel="noopener noreferrer" className={styles.navLink}>
+                        Safety
+                    </a>
+                ) : (
+                    <span className={styles.navLink}>Safety</span>
+                )}
+                {supportHref ? (
+                    <a
+                        href={supportHref}
+                        target={supportHref.startsWith('mailto:') ? undefined : '_blank'}
+                        rel={supportHref.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                        className={styles.navLink}
+                    >
+                        Support
+                    </a>
+                ) : (
+                    <span className={styles.navLink}>Support</span>
+                )}
             </div>
 
             {/* Center: Replaced Text with the SVG Logo */}
             <div className={styles.logoContainer}>
                 <Link to="/" className={styles.logoLink}>
-                    <img src={LogoFull} alt="MERGE" className={styles.logoImage} />
+                    <img
+                        src={logoSrc}
+                        alt={platformName}
+                        className={styles.logoImage}
+                        style={isCustomLogo ? { transform: 'none', maxHeight: '36px' } : undefined}
+                        onError={() => setLogoLoadError(true)}
+                    />
                 </Link>
             </div>
 
@@ -73,9 +114,11 @@ export const TopNav = () => {
                         <Link to="/login" className={styles.textBtn}>
                             Login
                         </Link>
-                        <Link to="/register" className={styles.primaryBtn}>
-                            Register
-                        </Link>
+                        {showRegisterButton && (
+                            <Link to="/register" className={styles.primaryBtn}>
+                                Register
+                            </Link>
+                        )}
                     </>
                 )}
             </div>
