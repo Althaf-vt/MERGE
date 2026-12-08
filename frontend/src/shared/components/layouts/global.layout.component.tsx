@@ -1,7 +1,18 @@
 import { Outlet } from 'react-router-dom';
+import { usePublicSettings } from '../../hooks/use-public-settings.hook';
 import { TopNav } from '../../navigation/top-nav.component';
+import { getPlatformName } from '../../utils/public-settings.util';
 
 export const GlobalLayout = () => {
+    const { publicSettings } = usePublicSettings();
+
+    const platformName = getPlatformName(publicSettings);
+    const supportEmail = publicSettings?.supportEmail?.trim();
+    const helpCenterUrl = publicSettings?.helpCenterUrl?.trim();
+    const privacyPolicyUrl = publicSettings?.privacyPolicyUrl?.trim();
+    const termsOfServiceUrl = publicSettings?.termsOfServiceUrl?.trim();
+    const hasFooterLinks = Boolean(supportEmail || helpCenterUrl || privacyPolicyUrl || termsOfServiceUrl);
+
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <TopNav />
@@ -9,6 +20,59 @@ export const GlobalLayout = () => {
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Outlet />
             </main>
+            {hasFooterLinks && (
+                <footer
+                    style={{
+                        padding: '0.85rem 1.5rem',
+                        borderTop: '1px solid #f3f4f6',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '1.25rem',
+                        fontSize: '0.8125rem',
+                        color: '#6b7280',
+                        backgroundColor: '#ffffff',
+                    }}
+                >
+                    <span>{platformName}</span>
+                    {helpCenterUrl && (
+                        <a
+                            href={helpCenterUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#4b5563', textDecoration: 'none' }}
+                        >
+                            Help Center
+                        </a>
+                    )}
+                    {privacyPolicyUrl && (
+                        <a
+                            href={privacyPolicyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#4b5563', textDecoration: 'none' }}
+                        >
+                            Privacy Policy
+                        </a>
+                    )}
+                    {termsOfServiceUrl && (
+                        <a
+                            href={termsOfServiceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#4b5563', textDecoration: 'none' }}
+                        >
+                            Terms of Service
+                        </a>
+                    )}
+                    {supportEmail && (
+                        <a href={`mailto:${supportEmail}`} style={{ color: '#6d28d9', textDecoration: 'none' }}>
+                            {supportEmail}
+                        </a>
+                    )}
+                </footer>
+            )}
         </div>
     );
 };
