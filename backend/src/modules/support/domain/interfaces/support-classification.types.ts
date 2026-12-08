@@ -19,6 +19,12 @@ export interface DeterministicSafetyAssessment {
   reason: string | null;
 }
 
+export interface PiiRedactionRule {
+  readonly category: string;
+  readonly pattern: RegExp;
+  readonly replacement: string;
+}
+
 export interface PiiSanitizationResult {
   sanitizedSubject: string;
   sanitizedDescription: string;

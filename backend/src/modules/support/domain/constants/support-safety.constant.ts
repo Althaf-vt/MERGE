@@ -1,4 +1,5 @@
 import { SupportTopic, TicketPriority } from '../enums/support.enums';
+import { PiiRedactionRule } from '../interfaces/support-classification.types';
 
 export interface SupportSafetyRuleDefinition {
   readonly key: string;
@@ -82,6 +83,55 @@ export const SUPPORT_EXTERNAL_AI_LIMITS = {
   MAX_SUBJECT_CHARS: 200,
   MAX_DESCRIPTION_CHARS: 2000,
   MIN_MEANINGFUL_CHARS: 5,
+  REDACTED_PLACEHOLDER_PATTERN: /\[REDACTED_[A-Z_]+\]/g,
   HIGH_RISK_SENSITIVE_MARKER:
     /\b(?:aadhaar\s*(?:number|card|pdf|scan)|pan\s*card\s*number|passport\s*(?:number|scan)|medical\s*(?:record|diagnosis|prescription)|my\s*password\s*is)\b/i,
 } as const;
+
+export const SUPPORT_PII_REDACTION_PIPELINE: readonly PiiRedactionRule[] = [
+  {
+    category: 'URL_QUERY',
+    pattern: SUPPORT_PII_PATTERNS.URL_WITH_QUERY,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.URL_QUERY,
+  },
+  {
+    category: 'TOKEN',
+    pattern: SUPPORT_PII_PATTERNS.JWT_OR_BEARER,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.TOKEN,
+  },
+  {
+    category: 'SECRET_KV',
+    pattern: SUPPORT_PII_PATTERNS.SECRET_KV,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.TOKEN,
+  },
+  {
+    category: 'EMAIL',
+    pattern: SUPPORT_PII_PATTERNS.EMAIL,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.EMAIL,
+  },
+  {
+    category: 'CARD',
+    pattern: SUPPORT_PII_PATTERNS.CARD_NUMBER,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.CARD,
+  },
+  {
+    category: 'GOV_ID',
+    pattern: SUPPORT_PII_PATTERNS.AADHAAR,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.GOV_ID,
+  },
+  {
+    category: 'GOV_ID',
+    pattern: SUPPORT_PII_PATTERNS.PAN,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.GOV_ID,
+  },
+  {
+    category: 'PHONE',
+    pattern: SUPPORT_PII_PATTERNS.PHONE,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.PHONE,
+  },
+  {
+    category: 'IP_ADDRESS',
+    pattern: SUPPORT_PII_PATTERNS.IPV4,
+    replacement: SUPPORT_PII_REDACTION_TOKENS.IP_ADDRESS,
+  },
+] as const;
