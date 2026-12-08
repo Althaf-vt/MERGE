@@ -74,6 +74,17 @@ export enum ClassificationStatus {
   CONFIRMED = 'CONFIRMED',
 }
 
+export enum ClassificationSource {
+  PRIMARY_AI = 'PRIMARY_AI',
+  FALLBACK_AI = 'FALLBACK_AI',
+}
+
+export enum SupportClassificationAction {
+  ESCALATE_P0 = 'ESCALATE_P0',
+  NEEDS_MANUAL_TRIAGE = 'NEEDS_MANUAL_TRIAGE',
+  CLASSIFIED = 'CLASSIFIED',
+}
+
 export enum SubmissionChannel {
   AUTHENTICATED_IN_APP = 'AUTHENTICATED_IN_APP',
   PUBLIC_OTP = 'PUBLIC_OTP',
