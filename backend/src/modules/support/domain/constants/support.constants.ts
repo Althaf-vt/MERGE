@@ -30,6 +30,11 @@ export const SUPPORT_POLICY = {
   MESSAGE_BODY_MAX_LENGTH: 5000,
 } as const;
 
+export const SUPPORT_TIME_MS = {
+  MS_PER_MINUTE: 60_000,
+  MS_PER_DAY: 86_400_000,
+} as const;
+
 export const SUPPORT_ACTIVE_USER_TICKET_STATUSES: readonly TicketStatus[] = [
   TicketStatus.OPEN,
   TicketStatus.IN_PROGRESS,
