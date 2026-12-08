@@ -1,0 +1,425 @@
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
+import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
+import {
+  SUPPORT_CATEGORY_TO_POOL,
+  SUPPORT_DEFAULT_SLA_MINUTES,
+  SUPPORT_POLICY,
+  SUPPORT_PRIORITY_SCORE_MAP,
+  SUPPORT_TIME_MS,
+  SUPPORT_TOPIC_TO_CATEGORY,
+} from '../constants/support.constants';
+import {
+  ClassificationStatus,
+  SubmissionChannel,
+  SupportRoutingPoolKey,
+  TicketCategory,
+  TicketPriority,
+  TicketStatus,
+} from '../enums/support.enums';
+import {
+  ApplyClassificationParams,
+  CreateSupportTicketParams,
+  ResolveTicketParams,
+  SlaWindowConfig,
+  SupportTicketClassification,
+  SupportTicketProps,
+  SupportTicketRelatedEntityRef,
+  SupportTicketSla,
+  SupportTicketSnapshot,
+} from '../interfaces/support-ticket.types';
+import { AssignManualParams } from '../interfaces/ticket-assignment.types';
+import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
+
+export class SupportTicket extends AggregateRoot {
+  private _props: SupportTicketProps;
+  private _assignment: TicketAssignmentVO;
+
+  private constructor(props: SupportTicketProps) {
+    super();
+    this._props = {
+      ...props,
+      classification: { ...props.classification },
+      sla: { ...props.sla, slaFlags: { ...props.sla.slaFlags } },
+      relatedEntityRef: props.relatedEntityRef ? { ...props.relatedEntityRef } : null,
+    };
+    this._assignment = TicketAssignmentVO.fromSnapshot(props.assignment);
+  }
+
+  public static create(params: CreateSupportTicketParams): SupportTicket {
+    const now = params.now ?? new Date();
+    const ticketCode = params.ticketCode.trim();
+    const idempotencyKey = params.idempotencyKey.trim();
+    const subject = params.subject.trim();
+    const description = params.description.trim();
+
+    if (!ticketCode)
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.TICKET_CODE_REQUIRED);
+    if (!idempotencyKey)
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.IDEMPOTENCY_KEY_REQUIRED);
+    if (!subject)
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.TICKET_SUBJECT_REQUIRED);
+    if (subject.length > SUPPORT_POLICY.SUBJECT_MAX_LENGTH) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.TICKET_SUBJECT_TOO_LONG);
+    }
+    if (!description)
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.TICKET_DESCRIPTION_REQUIRED);
+    if (description.length > SUPPORT_POLICY.DESCRIPTION_MAX_LENGTH) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.TICKET_DESCRIPTION_TOO_LONG);
+    }
+
+    const emailVo = new EmailVO(params.requesterEmail);
+    const priority = params.initialPriority ?? TicketPriority.P3;
+    const slaWindow = params.slaWindow ?? SUPPORT_DEFAULT_SLA_MINUTES[priority];
+    const assignment = TicketAssignmentVO.unassigned().toJSON();
+
+    return new SupportTicket({
+      ticketCode,
+      userId: params.userId,
+      requesterEmail: emailVo.getValue(),
+      submissionChannel: params.submissionChannel,
+      idempotencyKey,
+      parentTicketId: params.parentTicketId ?? null,
+      relatedEntityRef: params.relatedEntityRef ?? null,
+      subject,
+      description,
+      status: TicketStatus.OPEN,
+      assignment,
+      classification: {
+        status: ClassificationStatus.PENDING,
+        topic: null,
+        category: null,
+        routingPool: null,
+        confidence: null,
+        safetyScore: null,
+        urgentScore: null,
+        severityScore: null,
+        hintCategory: params.hintCategory ?? null,
+        triagedByAdminId: null,
+        triagedAt: null,
+      },
+      priority,
+      effectivePriorityScore: SUPPORT_PRIORITY_SCORE_MAP[priority],
+      isEscalated: priority === TicketPriority.P0,
+      sla: {
+        firstResponseDueAt: new Date(now.getTime() + slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE),
+        resolutionDueAt: new Date(now.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE),
+        firstRespondedAt: null,
+        slaBreached: false,
+        slaFlags: { firstResponseBreachedAt: null, resolutionBreachedAt: null, agedAt: null },
+      },
+      resolutionSummary: null,
+      messageCount: 1,
+      lastMessageAt: now,
+      resolvedAt: null,
+      reopenedAt: null,
+      closedAt: null,
+      version: SUPPORT_POLICY.INITIAL_VERSION,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  public static restore(snapshot: SupportTicketSnapshot): SupportTicket {
+    return new SupportTicket(snapshot);
+  }
+
+  get id(): string | undefined {
+    return this._props.id;
+  }
+  get ticketCode(): string {
+    return this._props.ticketCode;
+  }
+  get userId(): string | null {
+    return this._props.userId;
+  }
+  get requesterEmail(): string {
+    return this._props.requesterEmail;
+  }
+  get submissionChannel(): SubmissionChannel {
+    return this._props.submissionChannel;
+  }
+  get idempotencyKey(): string {
+    return this._props.idempotencyKey;
+  }
+  get parentTicketId(): string | null {
+    return this._props.parentTicketId;
+  }
+  get relatedEntityRef(): SupportTicketRelatedEntityRef | null {
+    return this._props.relatedEntityRef ? { ...this._props.relatedEntityRef } : null;
+  }
+  get subject(): string {
+    return this._props.subject;
+  }
+  get description(): string {
+    return this._props.description;
+  }
+  get status(): TicketStatus {
+    return this._props.status;
+  }
+  get assignment(): TicketAssignmentVO {
+    return this._assignment;
+  }
+  get classification(): SupportTicketClassification {
+    return { ...this._props.classification };
+  }
+  get priority(): TicketPriority {
+    return this._props.priority;
+  }
+  get effectivePriorityScore(): number {
+    return this._props.effectivePriorityScore;
+  }
+  get isEscalated(): boolean {
+    return this._props.isEscalated;
+  }
+  get sla(): SupportTicketSla {
+    return { ...this._props.sla, slaFlags: { ...this._props.sla.slaFlags } };
+  }
+  get resolutionSummary(): string | null {
+    return this._props.resolutionSummary;
+  }
+  get messageCount(): number {
+    return this._props.messageCount;
+  }
+  get lastMessageAt(): Date {
+    return new Date(this._props.lastMessageAt);
+  }
+  get resolvedAt(): Date | null {
+    return this._props.resolvedAt ? new Date(this._props.resolvedAt) : null;
+  }
+  get reopenedAt(): Date | null {
+    return this._props.reopenedAt ? new Date(this._props.reopenedAt) : null;
+  }
+  get closedAt(): Date | null {
+    return this._props.closedAt ? new Date(this._props.closedAt) : null;
+  }
+  get version(): number {
+    return this._props.version;
+  }
+  get createdAt(): Date {
+    return new Date(this._props.createdAt);
+  }
+  get updatedAt(): Date {
+    return new Date(this._props.updatedAt);
+  }
+
+  public isTerminal(): boolean {
+    return this._props.status === TicketStatus.RESOLVED || this._props.status === TicketStatus.CLOSED;
+  }
+
+  public applyClassification(params: ApplyClassificationParams): void {
+    const now = params.now ?? new Date();
+    const category = SUPPORT_TOPIC_TO_CATEGORY[params.topic];
+    const routingPool = SUPPORT_CATEGORY_TO_POOL[category];
+    const isConfirmed = Boolean(params.confirmedByAdminId);
+
+    this._props.classification = {
+      ...this._props.classification,
+      status: isConfirmed ? ClassificationStatus.CONFIRMED : ClassificationStatus.CLASSIFIED,
+      topic: params.topic,
+      category,
+      routingPool,
+      confidence: params.confidence,
+      safetyScore: params.safetyScore,
+      urgentScore: params.urgentScore,
+      severityScore: params.severityScore,
+      triagedByAdminId: params.confirmedByAdminId ?? null,
+      triagedAt: isConfirmed ? now : null,
+    };
+    this._props.priority = params.priority;
+    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[params.priority];
+    if (params.priority === TicketPriority.P0) this._props.isEscalated = true;
+    this._props.sla.firstResponseDueAt = new Date(
+      this._props.createdAt.getTime() + params.slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
+    );
+    this._props.sla.resolutionDueAt = new Date(
+      this._props.createdAt.getTime() + params.slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
+    );
+    this._props.updatedAt = now;
+  }
+
+  public markNeedsManualTriage(
+    safetyScore: number | null = null,
+    confidence: number | null = null,
+    now: Date = new Date(),
+  ): void {
+    this._props.classification.status = ClassificationStatus.NEEDS_MANUAL_TRIAGE;
+    this._props.classification.safetyScore = safetyScore;
+    this._props.classification.confidence = confidence;
+    this._props.updatedAt = now;
+  }
+
+  public escalateToSafetyP0(
+    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    now: Date = new Date(),
+  ): void {
+    this._props.priority = TicketPriority.P0;
+    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P0];
+    this._props.isEscalated = true;
+    this._props.classification.category = TicketCategory.SAFETY_AND_APPEALS;
+    this._props.classification.routingPool = SupportRoutingPoolKey.SAFETY;
+    this._props.sla.firstResponseDueAt = new Date(
+      this._props.createdAt.getTime() + slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
+    );
+    this._props.sla.resolutionDueAt = new Date(
+      this._props.createdAt.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
+    );
+    this._props.updatedAt = now;
+  }
+
+  public assignRoundRobin(assigneeId: string, now: Date = new Date()): void {
+    this._assertNonTerminal();
+    this._assignment = this._assignment.assignRoundRobin(assigneeId, now);
+    this._props.assignment = this._assignment.toJSON();
+    this._props.updatedAt = now;
+  }
+
+  public assignManual(params: AssignManualParams): void {
+    this._assertNonTerminal();
+    this._assignment = this._assignment.assignManual(params);
+    this._props.assignment = this._assignment.toJSON();
+    this._props.updatedAt = params.assignedAt ?? new Date();
+  }
+
+  public releaseAssignment(now: Date = new Date()): void {
+    this._assertNonTerminal();
+    this._assignment = this._assignment.release();
+    this._props.assignment = this._assignment.toJSON();
+    this._props.updatedAt = now;
+  }
+
+  public startInvestigation(now: Date = new Date()): void {
+    if (this._props.status !== TicketStatus.OPEN) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_STATUS_TRANSITION);
+    }
+    this._props.status = TicketStatus.IN_PROGRESS;
+    this._props.updatedAt = now;
+  }
+
+  public requestUserInformation(now: Date = new Date()): void {
+    if (this.isTerminal() || this._props.status === TicketStatus.WAITING_FOR_USER) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_STATUS_TRANSITION);
+    }
+    this._props.status = TicketStatus.WAITING_FOR_USER;
+    this._props.updatedAt = now;
+  }
+
+  public resumeFromUserReply(now: Date = new Date()): void {
+    if (this._props.status !== TicketStatus.WAITING_FOR_USER) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_STATUS_TRANSITION);
+    }
+    this._props.status = TicketStatus.IN_PROGRESS;
+    this._props.updatedAt = now;
+  }
+
+  public markWaitingForInternal(now: Date = new Date()): void {
+    if (this._props.status !== TicketStatus.IN_PROGRESS) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_STATUS_TRANSITION);
+    }
+    this._props.status = TicketStatus.WAITING_FOR_INTERNAL;
+    this._props.updatedAt = now;
+  }
+
+  public recordFirstPublicAdminReply(now: Date = new Date()): void {
+    if (!this._props.sla.firstRespondedAt) {
+      this._props.sla.firstRespondedAt = now;
+      this._props.updatedAt = now;
+    }
+  }
+
+  public recordMessageActivity(now: Date = new Date()): void {
+    this._props.messageCount += 1;
+    this._props.lastMessageAt = now;
+    this._props.updatedAt = now;
+  }
+
+  public applySlaPriorityAging(now: Date = new Date()): boolean {
+    if (
+      this._assignment.isAssigned() ||
+      this.isTerminal() ||
+      this._props.priority === TicketPriority.P0 ||
+      this._props.sla.slaFlags.agedAt
+    ) {
+      return false;
+    }
+    const anchor = this._props.reopenedAt ?? this._props.createdAt;
+    const totalWindowMs = this._props.sla.resolutionDueAt.getTime() - anchor.getTime();
+    if (totalWindowMs <= 0) return false;
+    if ((now.getTime() - anchor.getTime()) / totalWindowMs < SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO) {
+      return false;
+    }
+    this._props.effectivePriorityScore = Math.min(
+      SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P1],
+      this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
+    );
+    this._props.sla.slaFlags.agedAt = now;
+    this._props.updatedAt = now;
+    return true;
+  }
+
+  public resolve(params: ResolveTicketParams): void {
+    if (this.isTerminal()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_STATUS_TRANSITION);
+    }
+    const summary = params.resolutionSummary.trim();
+    if (!summary) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.RESOLUTION_SUMMARY_REQUIRED);
+    }
+    const now = params.now ?? new Date();
+    this._props.status = TicketStatus.RESOLVED;
+    this._props.resolutionSummary = summary;
+    this._props.resolvedAt = now;
+    this._props.updatedAt = now;
+  }
+
+  public reopen(slaWindow: SlaWindowConfig, now: Date = new Date()): void {
+    if (this._props.status !== TicketStatus.RESOLVED || !this._props.resolvedAt) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.REOPEN_ONLY_FROM_RESOLVED);
+    }
+    const maxReopenMs = SUPPORT_POLICY.REOPEN_WINDOW_DAYS * SUPPORT_TIME_MS.MS_PER_DAY;
+    if (now.getTime() - this._props.resolvedAt.getTime() > maxReopenMs) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.REOPEN_WINDOW_EXPIRED);
+    }
+    this._props.status = TicketStatus.OPEN;
+    this._props.reopenedAt = now;
+    this._props.resolvedAt = null;
+    this._props.sla.resolutionDueAt = new Date(
+      now.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
+    );
+    this._props.sla.slaFlags.agedAt = null;
+    this._props.updatedAt = now;
+  }
+
+  public close(now: Date = new Date()): void {
+    if (this._props.status !== TicketStatus.RESOLVED) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.CLOSE_ONLY_FROM_RESOLVED);
+    }
+    this._props.status = TicketStatus.CLOSED;
+    this._props.closedAt = now;
+    this._props.updatedAt = now;
+  }
+
+  private _assertNonTerminal(): void {
+    if (this.isTerminal()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.CANNOT_ASSIGN_TERMINAL_TICKET);
+    }
+  }
+
+  public toJSON(): SupportTicketSnapshot {
+    return {
+      ...this._props,
+      assignment: this._assignment.toJSON(),
+      classification: { ...this._props.classification },
+      sla: { ...this._props.sla, slaFlags: { ...this._props.sla.slaFlags } },
+      relatedEntityRef: this._props.relatedEntityRef ? { ...this._props.relatedEntityRef } : null,
+      lastMessageAt: new Date(this._props.lastMessageAt),
+      resolvedAt: this._props.resolvedAt ? new Date(this._props.resolvedAt) : null,
+      reopenedAt: this._props.reopenedAt ? new Date(this._props.reopenedAt) : null,
+      closedAt: this._props.closedAt ? new Date(this._props.closedAt) : null,
+      createdAt: new Date(this._props.createdAt),
+      updatedAt: new Date(this._props.updatedAt),
+    };
+  }
+}
