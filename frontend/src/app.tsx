@@ -100,40 +100,43 @@ export const App = () => {
                     <Route element={<UserMaintenanceGate />}>
                         {/* Public & Landing Routes */}
                         <Route element={<GlobalLayout />}>
-                            <Route path="/" element={<LandingComponent />} />
+                            <Route path={APP_ROUTES.PUBLIC.LANDING} element={<LandingComponent />} />
 
                             <Route element={<PublicRoute />}>
-                                <Route path="/register" element={<RegisterPage />} />
-                                <Route path="/login" element={<LoginPage />} />
-                                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                                <Route path={APP_ROUTES.PUBLIC.REGISTER} element={<RegisterPage />} />
+                                <Route path={APP_ROUTES.PUBLIC.LOGIN} element={<LoginPage />} />
+                                <Route path={APP_ROUTES.PUBLIC.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
                             </Route>
 
-                            <Route path="/handoff" element={<MobileHandoff />} />
+                            <Route path={APP_ROUTES.PUBLIC.MOBILE_HANDOFF} element={<MobileHandoff />} />
                         </Route>
 
                         {/* Protected Routes */}
                         <Route element={<ProtectedRoute />}>
                             <Route element={<GlobalLayout />}>
                                 {/* Post-onboarding success page */}
-                                <Route path="/profile-live" element={<ProfileLivePage />} />
-                                <Route path="/casting-director" element={<CastingDirectorPage />} />
-                                <Route path="/discovery" element={<DiscoveryPage />} />
-                                <Route path="/discovery/profile/:candidateId" element={<DiscoveryProfilePage />} />
-                                <Route path="/connections" element={<ConnectionsPage />} />
-                                <Route path="/scene-partner" element={<ScenePartnerPage />} />
+                                <Route path={APP_ROUTES.APP.PROFILE_LIVE} element={<ProfileLivePage />} />
+                                <Route path={APP_ROUTES.APP.CASTING_DIRECTOR} element={<CastingDirectorPage />} />
+                                <Route path={APP_ROUTES.APP.DISCOVERY} element={<DiscoveryPage />} />
+                                <Route
+                                    path={APP_ROUTES.APP.DISCOVERY_PROFILE(':candidateId')}
+                                    element={<DiscoveryProfilePage />}
+                                />
+                                <Route path={APP_ROUTES.APP.CONNECTIONS} element={<ConnectionsPage />} />
+                                <Route path={APP_ROUTES.APP.SCENE_PARTNER} element={<ScenePartnerPage />} />
 
                                 {/* USER PROFILE MANAGEMENT ROUTES */}
-                                <Route path="/profile" element={<ProfileLayout />}>
-                                    <Route index element={<Navigate to="/profile/edit" replace />} />
-                                    <Route path="edit" element={<EditProfilePage />} />
-                                    <Route path="photos" element={<ProfilePhotosPage />} />
-                                    <Route path="/profile/preferences" element={<UserPreferencesPage />} />
-                                    <Route path="/profile/medical" element={<MedicalRecordsPage />} />
-                                    <Route path="/profile/privacy" element={<PrivacyPage />} />
-                                    <Route path="/profile/security" element={<SecurityPage />} />
-                                    <Route path="activity" element={<ActivityPage />} />
+                                <Route path={APP_ROUTES.PROFILE.ROOT} element={<ProfileLayout />}>
+                                    <Route index element={<Navigate to={APP_ROUTES.PROFILE.EDIT} replace />} />
+                                    <Route path={APP_ROUTES.PROFILE.EDIT} element={<EditProfilePage />} />
+                                    <Route path={APP_ROUTES.PROFILE.PHOTOS} element={<ProfilePhotosPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.PREFERENCES} element={<UserPreferencesPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.MEDICAL} element={<MedicalRecordsPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.PRIVACY} element={<PrivacyPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.SECURITY} element={<SecurityPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.ACTIVITY} element={<ActivityPage />} />
                                     <Route
-                                        path="insights"
+                                        path={APP_ROUTES.PROFILE.INSIGHTS}
                                         element={
                                             <V2PlaceholderPage
                                                 title="Profile Insights"
@@ -142,7 +145,7 @@ export const App = () => {
                                         }
                                     />
                                     <Route
-                                        path="analytics"
+                                        path={APP_ROUTES.PROFILE.ANALYTICS}
                                         element={
                                             <V2PlaceholderPage
                                                 title="Advanced Analytics"
@@ -150,21 +153,24 @@ export const App = () => {
                                             />
                                         }
                                     />
-                                    <Route path="blocked" element={<BlockedUsersPage />} />
-                                    <Route path="billing" element={<SubscriptionCreditsPage />} />
-                                    <Route path="billing/manage" element={<ManageSubscriptionPage />} />
-                                    <Route path="billing/history" element={<BillingHistoryPage />} />
-                                    <Route path="billing/credits/history" element={<CreditHistoryPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.BLOCKED} element={<BlockedUsersPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.BILLING} element={<SubscriptionCreditsPage />} />
+                                    <Route
+                                        path={APP_ROUTES.PROFILE.MANAGE_BILLING}
+                                        element={<ManageSubscriptionPage />}
+                                    />
+                                    <Route path={APP_ROUTES.PROFILE.BILLING_HISTORY} element={<BillingHistoryPage />} />
+                                    <Route path={APP_ROUTES.PROFILE.CREDIT_HISTORY} element={<CreditHistoryPage />} />
                                 </Route>
 
                                 {/* ONBOARDING ROUTES
                                 Nested inside OnboardingGuard so completed users are automatically redirected to /profile-live */}
                                 <Route element={<OnboardingGuard />}>
-                                    <Route path="/onboarding/kyc" element={<KycPage />} />
-                                    <Route path="/onboarding/profile" element={<PersonaPage />} />
-                                    <Route path="/onboarding/lifestyle" element={<LifestylePage />} />
-                                    <Route path="/onboarding/preferences" element={<PreferencesPage />} />
-                                    <Route path="/onboarding/bio" element={<GenerateBioPage />} />
+                                    <Route path={APP_ROUTES.ONBOARDING.KYC} element={<KycPage />} />
+                                    <Route path={APP_ROUTES.ONBOARDING.PROFILE} element={<PersonaPage />} />
+                                    <Route path={APP_ROUTES.ONBOARDING.LIFESTYLE} element={<LifestylePage />} />
+                                    <Route path={APP_ROUTES.ONBOARDING.PREFERENCES} element={<PreferencesPage />} />
+                                    <Route path={APP_ROUTES.ONBOARDING.BIO} element={<GenerateBioPage />} />
                                 </Route>
                             </Route>
                         </Route>
