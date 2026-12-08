@@ -34,11 +34,22 @@ export interface PublicSettingsResponseDto {
   helpCenterUrl: string;
   privacyPolicyUrl: string;
   termsOfServiceUrl: string;
+  contactPhone: string;
+  contactAddress: string;
   allowRegistrations: boolean;
+  requireEmailVerification: boolean;
+  requireProfileCompletion: boolean;
   enableEmailLogin: boolean;
   enableGoogleLogin: boolean;
   lumenEnabled: boolean;
   scenePartnerEnabled: boolean;
+  coachingModeEnabled: boolean;
+  allowGenericSimulation: boolean;
+  allowMatchBasedSimulation: boolean;
+  maxSessionDurationMinutes: number;
   subscriptionsEnabled: boolean;
+  allowSubscriptionPurchases: boolean;
   priorityCreditsEnabled: boolean;
+  allowCreditPurchases: boolean;
+  priorityIntroCreditCost: number;
 }
