@@ -21,6 +21,12 @@ export const SUPPORT_DECISION_QUESTION_KEYS = {
   SEVERITY: 'severity',
 } as const;
 
+export const SUPPORT_HIGH_URGENCY_BLOCKING_TOPICS: ReadonlySet<SupportTopic> = new Set([
+  SupportTopic.ACCOUNT_LOGIN_LOCKOUT,
+  SupportTopic.BILLING_PAYMENT_FAILED,
+  SupportTopic.BILLING_SUBSCRIPTION_NOT_ACTIVE,
+]);
+
 export const SUPPORT_TOPIC_DECISION_CRITERIA: Readonly<Record<SupportTopic, string>> = {
   [SupportTopic.ACCOUNT_LOGIN_LOCKOUT]:
     'User cannot sign in, is locked out after failed attempts, or has session/OTP login failure.',
