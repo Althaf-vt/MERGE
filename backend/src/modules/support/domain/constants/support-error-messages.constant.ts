@@ -30,4 +30,8 @@ export const SUPPORT_ERROR_MESSAGES = {
   WORKLOAD_COUNT_NEGATIVE: 'Active support ticket workload count cannot be negative.',
   POOL_KEY_REQUIRED: 'Support rotation pool key is required.',
   ACTIVITY_SUMMARY_REQUIRED: 'Support ticket activity summary is required.',
+  CLASSIFIER_CONFIG_ERROR: 'Support AI classifier API key is missing or invalid in server configuration.',
+  CLASSIFIER_UNAVAILABLE: 'Support AI classifier is temporarily unavailable; manual triage required.',
+  CLASSIFIER_INVALID_OUTPUT: 'Support AI classifier returned an invalid or unrecognized classification payload.',
+  UNSAFE_EXTERNAL_AI_PAYLOAD: 'Support ticket payload contains sensitive data unsuitable for external AI processing.',
 } as const;
