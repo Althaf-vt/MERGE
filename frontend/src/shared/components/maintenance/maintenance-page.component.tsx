@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import LogoFull from '../../../assets/logos/merge-logo-full.svg';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import { authApi, useLogoutUserMutation } from '../../../features/auth/api/auth.api';
+import { useLogoutUserMutation } from '../../../features/auth/api/auth.api';
 import { logout } from '../../../features/auth/slices/auth.slice';
-import { PUBLIC_SETTINGS_DEFAULTS } from '../../constants/public-settings.constant';
+import { resetAllApiCaches } from '../../api/base-api';
 import type { PublicSettingsDto } from '../../types/public-settings.types';
+import { getPlatformName, resolveBrandLogo } from '../../utils/public-settings.util';
 import styles from './maintenance-page.module.css';
 
 export interface MaintenancePageProps {
@@ -23,11 +24,10 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
     const dispatch = useAppDispatch();
     const { isAuthenticated, user } = useAppSelector((state) => state.auth);
     const [logoutUser, { isLoading: isLoggingOut }] = useLogoutUserMutation();
-    const [logoLoadError, setLogoLoadError] = useState(false);
+    const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
-    const platformName = publicSettings?.platformName?.trim() || PUBLIC_SETTINGS_DEFAULTS.PLATFORM_NAME;
-    const customLogoUrl = publicSettings?.logoUrl?.trim();
-    const logoSrc = customLogoUrl && !logoLoadError ? customLogoUrl : LogoFull;
+    const platformName = getPlatformName(publicSettings);
+    const { customLogoUrl, isCustomLogo, logoSrc } = resolveBrandLogo(publicSettings, failedLogoUrl, LogoFull);
 
     const supportEmail = publicSettings?.supportEmail?.trim();
     const helpCenterUrl = publicSettings?.helpCenterUrl?.trim();
@@ -41,7 +41,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
             // Best-effort server revocation; clear local session state either way.
         } finally {
             dispatch(logout());
-            dispatch(authApi.util.resetApiState());
+            resetAllApiCaches(dispatch);
         }
     };
 
@@ -53,7 +53,11 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                         src={logoSrc}
                         alt={platformName}
                         className={styles.brandLogo}
-                        onError={() => setLogoLoadError(true)}
+                        onError={() => {
+                            if (isCustomLogo && customLogoUrl) {
+                                setFailedLogoUrl(customLogoUrl);
+                            }
+                        }}
                     />
                 </div>
 

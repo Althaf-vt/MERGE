@@ -1,12 +1,12 @@
 import { Outlet } from 'react-router-dom';
-import { PUBLIC_SETTINGS_DEFAULTS } from '../../constants/public-settings.constant';
 import { usePublicSettings } from '../../hooks/use-public-settings.hook';
 import { TopNav } from '../../navigation/top-nav.component';
+import { getPlatformName } from '../../utils/public-settings.util';
 
 export const GlobalLayout = () => {
     const { publicSettings } = usePublicSettings();
 
-    const platformName = publicSettings?.platformName?.trim() || PUBLIC_SETTINGS_DEFAULTS.PLATFORM_NAME;
+    const platformName = getPlatformName(publicSettings);
     const supportEmail = publicSettings?.supportEmail?.trim();
     const helpCenterUrl = publicSettings?.helpCenterUrl?.trim();
     const privacyPolicyUrl = publicSettings?.privacyPolicyUrl?.trim();

@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import styles from './top-nav.module.css';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout } from '../../features/auth/slices/auth.slice';
-import { authApi, useLogoutUserMutation } from '../../features/auth/api/auth.api';
-import { PUBLIC_SETTINGS_DEFAULTS } from '../constants/public-settings.constant';
+import { useLogoutUserMutation } from '../../features/auth/api/auth.api';
+import { resetAllApiCaches } from '../api/base-api';
 import { usePublicSettings } from '../hooks/use-public-settings.hook';
+import { getPlatformName, resolveBrandLogo } from '../utils/public-settings.util';
 
 // 1. Import the full logo with the text
 import LogoFull from '../../assets/logos/merge-logo-full.svg';
@@ -20,12 +21,10 @@ export const TopNav = () => {
     // Logout mutation hook
     const [logoutUser, { isLoading }] = useLogoutUserMutation();
     const { publicSettings } = usePublicSettings();
-    const [logoLoadError, setLogoLoadError] = useState(false);
+    const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
-    const platformName = publicSettings?.platformName?.trim() || PUBLIC_SETTINGS_DEFAULTS.PLATFORM_NAME;
-    const customLogoUrl = publicSettings?.logoUrl?.trim();
-    const isCustomLogo = Boolean(customLogoUrl && !logoLoadError);
-    const logoSrc = isCustomLogo && customLogoUrl ? customLogoUrl : LogoFull;
+    const platformName = getPlatformName(publicSettings);
+    const { customLogoUrl, isCustomLogo, logoSrc } = resolveBrandLogo(publicSettings, failedLogoUrl, LogoFull);
 
     const showCoachingLink = publicSettings ? publicSettings.scenePartnerEnabled : true;
     const showRegisterButton = publicSettings ? publicSettings.allowRegistrations : true;
@@ -40,7 +39,7 @@ export const TopNav = () => {
             console.error('Logout failed on server:', err instanceof Error ? err.message : String(err));
         } finally {
             dispatch(logout());
-            dispatch(authApi.util.resetApiState());
+            resetAllApiCaches(dispatch);
             navigate('/login', { replace: true });
         }
     };
@@ -96,7 +95,11 @@ export const TopNav = () => {
                         alt={platformName}
                         className={styles.logoImage}
                         style={isCustomLogo ? { transform: 'none', maxHeight: '36px' } : undefined}
-                        onError={() => setLogoLoadError(true)}
+                        onError={() => {
+                            if (isCustomLogo && customLogoUrl) {
+                                setFailedLogoUrl(customLogoUrl);
+                            }
+                        }}
                     />
                 </Link>
             </div>

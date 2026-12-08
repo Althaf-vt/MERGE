@@ -26,7 +26,7 @@ const baseQuery = fetchBaseQuery({
     },
 });
 
-const resetAllApiCaches = (dispatch: ThunkDispatch<unknown, unknown, UnknownAction>) => {
+export const resetAllApiCaches = (dispatch: ThunkDispatch<unknown, unknown, UnknownAction>) => {
     dispatch({ type: 'api/resetApiState' });
     dispatch({ type: 'discoveryApi/resetApiState' });
     dispatch({ type: 'connectionsApi/resetApiState' });
