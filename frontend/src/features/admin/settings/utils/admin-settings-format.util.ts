@@ -1,0 +1,48 @@
+import { getErrorMessage } from '../../../../shared/utils/error.util';
+
+export const formatSlaDuration = (minutes: number): string => {
+    if (!Number.isFinite(minutes) || minutes <= 0) return '—';
+    const wholeMinutes = Math.round(minutes);
+    if (wholeMinutes < 60) return `${wholeMinutes}m`;
+
+    const hours = Math.floor(wholeMinutes / 60);
+    const remainingMinutes = wholeMinutes % 60;
+    if (hours < 24) {
+        return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+    }
+
+    const days = Math.floor(hours / 24);
+    const remainingHours = hours % 24;
+    return remainingHours > 0 ? `${days}d ${remainingHours}h` : `${days}d`;
+};
+
+export const isSettingsConflictError = (err: unknown): boolean => {
+    if (!err || typeof err !== 'object') return false;
+    const record = err as Record<string, unknown>;
+    if (record.status === 409) return true;
+    const nested = record.error;
+    if (nested && typeof nested === 'object' && (nested as Record<string, unknown>).status === 409) {
+        return true;
+    }
+    return false;
+};
+
+export const getSettingsErrorMessage = (err: unknown, fallback = 'Failed to update settings.'): string => {
+    if (isSettingsConflictError(err)) {
+        return 'Settings were modified by another administrator. Reload the latest configuration before saving.';
+    }
+    return getErrorMessage(err, fallback);
+};
+
+export const formatSettingsTimestamp = (iso: string | null): string => {
+    if (!iso) return 'Never updated';
+    const date = new Date(iso);
+    if (isNaN(date.getTime())) return 'Never updated';
+    return date.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+};

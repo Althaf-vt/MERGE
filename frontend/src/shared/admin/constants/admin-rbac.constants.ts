@@ -17,12 +17,21 @@ export const ADMIN_PERMISSIONS = {
     ADMINS_INVITE: 'admins:invite',
     ADMINS_SUSPEND: 'admins:suspend',
     ADMINS_ASSIGN_PERMISSIONS: 'admins:assign_permissions',
+    ADMINS_FORCE_LOGOUT: 'admins:force_logout',
     SCENE_PARTNER_MANAGE: 'scene_partner:manage',
     LUMEN_MANAGE: 'lumen:manage',
+    AUDIT_LOGS_VIEW: 'audit_logs:view',
     SETTINGS_VIEW: 'settings:view',
     SETTINGS_EDIT: 'settings:edit',
     BILLING_VIEW: 'billing:view',
     BILLING_EDIT: 'billing:edit',
+    SUPPORT_VIEW: 'support:view',
+    SUPPORT_MANAGE: 'support:manage',
+    SUPPORT_OVERRIDE: 'support:override',
+    REPORTS_VIEW: 'reports:view',
+    REPORTS_MANAGE: 'reports:manage',
+    MODERATION_VIEW: 'moderation:view',
+    MODERATION_MANAGE: 'moderation:manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[keyof typeof ADMIN_PERMISSIONS];

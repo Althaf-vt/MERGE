@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { AdminAuthState, AdminUser } from '../types';
+import type { AdminAuthState, AdminUser, SyncAdminAccountProfilePayload } from '../types';
 
 const initialState: AdminAuthState = {
     accessToken: null,
@@ -28,8 +28,21 @@ const adminAuthSlice = createSlice({
         setAdminInitialized: (state) => {
             state.isInitializing = false;
         },
+        syncAdminAccountProfile: (state, action: PayloadAction<SyncAdminAccountProfilePayload>) => {
+            if (!state.admin) return;
+            if (action.payload.fullName !== undefined) {
+                state.admin.fullName = action.payload.fullName;
+            }
+            if (action.payload.profilePhotoUrl !== undefined) {
+                state.admin.profilePhotoUrl = action.payload.profilePhotoUrl;
+            }
+            if (action.payload.isAvailableForSupport !== undefined) {
+                state.admin.isAvailableForSupport = action.payload.isAvailableForSupport;
+            }
+        },
     },
 });
 
-export const { setAdminCredentials, adminLogout, setAdminInitialized } = adminAuthSlice.actions;
+export const { setAdminCredentials, adminLogout, setAdminInitialized, syncAdminAccountProfile } =
+    adminAuthSlice.actions;
 export default adminAuthSlice.reducer;

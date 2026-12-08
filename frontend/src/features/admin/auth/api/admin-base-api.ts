@@ -98,6 +98,9 @@ export const adminRootApi = createApi({
         'AdminBillingPlan',
         'AdminCreditPack',
         'AdminBillingTransaction',
+        'AdminSettings',
+        'AdminAccount',
+        'AdminAccountSessions',
     ],
     endpoints: () => ({}),
 });

@@ -54,5 +54,7 @@ export const APP_ROUTES = {
         SCENE_PARTNER: '/admin/scene-partner',
         SCENARIO_DETAIL: (id: string) => `/admin/scene-partner/scenarios/${id}`,
         BILLING: '/admin/billing',
+        SETTINGS: '/admin/settings',
+        ACCOUNT: '/admin/account',
     },
 } as const;

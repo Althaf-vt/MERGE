@@ -184,12 +184,28 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: right;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.adminProfile:hover {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border);
 }
 
 .adminInfo {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    gap: 2px;
 }
 
 .adminName {
@@ -198,9 +214,27 @@
     color: var(--admin-text-primary);
 }
 
+.adminMetaRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .adminRole {
     font-size: 0.7rem;
     color: var(--admin-text-secondary);
+}
+
+.supportDutyBadge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+    border: 1px solid rgba(74, 222, 128, 0.3);
 }
 
 .avatar {
@@ -215,6 +249,14 @@
     font-weight: 700;
     font-size: 1rem;
     border: 1px solid var(--admin-border-hover);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatarImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .contentScroll {
