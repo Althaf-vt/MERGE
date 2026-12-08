@@ -16,6 +16,13 @@ export const AdminLayout: React.FC = () => {
     const { admin } = useAppSelector((state) => state.adminAuth);
     const [logoutApi] = useAdminLogoutMutation();
 
+    const [avatarImageError, setAvatarImageError] = useState(false);
+    const [prevAvatarUrl, setPrevAvatarUrl] = useState(admin?.profilePhotoUrl);
+    if (admin?.profilePhotoUrl !== prevAvatarUrl) {
+        setPrevAvatarUrl(admin?.profilePhotoUrl);
+        setAvatarImageError(false);
+    }
+
     // Theme State Initialization
     const [theme, setTheme] = useState<Theme>(() => {
         const saved = localStorage.getItem('merge-admin-theme');
@@ -242,7 +249,7 @@ export const AdminLayout: React.FC = () => {
 
                     {hasPermission(ADMIN_PERMISSIONS.SETTINGS_VIEW) && (
                         <NavLink
-                            to="/admin/settings"
+                            to={APP_ROUTES.ADMIN.SETTINGS}
                             className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
                         >
                             <svg
@@ -329,13 +336,37 @@ export const AdminLayout: React.FC = () => {
                             )}
                         </button>
 
-                        <div className={styles.adminProfile}>
+                        <button
+                            type="button"
+                            className={styles.adminProfile}
+                            onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}
+                            aria-label="Open administrator account settings"
+                            title="Account & Security"
+                        >
                             <div className={styles.adminInfo}>
                                 <span className={styles.adminName}>{admin?.fullName || 'Administrator'}</span>
-                                <span className={styles.adminRole}>{admin?.role?.replace('_', ' ') || 'Admin'}</span>
+                                <div className={styles.adminMetaRow}>
+                                    <span className={styles.adminRole}>
+                                        {admin?.role?.replace(/_/g, ' ') || 'Admin'}
+                                    </span>
+                                    {admin?.isAvailableForSupport && (
+                                        <span className={styles.supportDutyBadge}>On Duty</span>
+                                    )}
+                                </div>
                             </div>
-                            <div className={styles.avatar}>{admin?.fullName?.charAt(0).toUpperCase() || 'A'}</div>
-                        </div>
+                            <div className={styles.avatar}>
+                                {admin?.profilePhotoUrl && !avatarImageError ? (
+                                    <img
+                                        src={admin.profilePhotoUrl}
+                                        alt={admin.fullName}
+                                        className={styles.avatarImage}
+                                        onError={() => setAvatarImageError(true)}
+                                    />
+                                ) : (
+                                    admin?.fullName?.charAt(0).toUpperCase() || 'A'
+                                )}
+                            </div>
+                        </button>
                     </div>
                 </header>
 
