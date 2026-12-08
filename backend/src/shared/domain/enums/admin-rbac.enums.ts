@@ -33,6 +33,9 @@ export const AdminPermission = {
 
   SUPPORT_VIEW: 'support:view',
   SUPPORT_MANAGE: 'support:manage',
+  SUPPORT_ASSIGN: 'support:assign',
+  SUPPORT_TRIAGE: 'support:triage',
+  SUPPORT_SAFETY_REVIEW: 'support:safety_review',
   SUPPORT_OVERRIDE: 'support:override',
 
   REPORTS_VIEW: 'reports:view',
