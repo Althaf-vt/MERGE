@@ -9,11 +9,17 @@ import {
   SUPPORT_DECISION_QUESTION_KEYS,
   SUPPORT_TOPIC_DECISION_CRITERIA,
 } from '../../domain/constants/support-classification.constant';
-import { ClassificationSource, SupportTopic } from '../../domain/enums/support.enums';
+import { ClassificationSource } from '../../domain/enums/support.enums';
 import {
   TicketClassificationPrediction,
   TicketClassifierRequest,
 } from '../../domain/interfaces/support-classification.types';
+import {
+  buildTicketClassifierInput,
+  clampClassifierScore,
+  parseSupportTopic,
+  retryOnTransientAiError,
+} from './support-classifier-adapter.helper';
 
 @Injectable()
 export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierPort {
@@ -40,10 +46,10 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
 
     const client = this._client;
     const model = this._modelName.startsWith('models/') ? this._modelName : `models/${this._modelName}`;
-    const input = this._buildInput(request);
+    const input = buildTicketClassifierInput(request);
 
     try {
-      const response = await this._retryOnTransient(() =>
+      const response = await retryOnTransientAiError(() =>
         client.decisions.create(
           {
             model,
@@ -91,16 +97,6 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
     }
   }
 
-  private _buildInput(request: TicketClassifierRequest): string {
-    const hint = request.hintCategory ?? 'NONE';
-    return [
-      `Channel: ${request.submissionChannel}`,
-      `User Hint Category (non-authoritative): ${hint}`,
-      `Subject: ${request.sanitizedSubject}`,
-      `Description: ${request.sanitizedDescription}`,
-    ].join('\n');
-  }
-
   private _parseResponse(
     response: Decisions.CreateDecisionResponse,
     ticketCode: string,
@@ -121,7 +117,7 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
       return null;
     }
 
-    const topic = this._parseTopic(topicAnswer.choice);
+    const topic = parseSupportTopic(topicAnswer.choice);
     if (!topic) {
       this._logger.warn(`Decision 1 returned unrecognized topic "${topicAnswer.choice}" for ${ticketCode}.`);
       return null;
@@ -129,12 +125,12 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
 
     return {
       topic,
-      confidence: this._clamp(topicAnswer.confidence, 0, 1),
-      safetyScore: safetyAnswer?.type === 'noul' ? this._clamp(safetyAnswer.noul, 0, 1) : 0,
-      urgentScore: urgentAnswer?.type === 'noul' ? this._clamp(urgentAnswer.noul, 0, 1) : 0,
+      confidence: clampClassifierScore(topicAnswer.confidence, 0, 1),
+      safetyScore: safetyAnswer?.type === 'noul' ? clampClassifierScore(safetyAnswer.noul, 0, 1) : 0,
+      urgentScore: urgentAnswer?.type === 'noul' ? clampClassifierScore(urgentAnswer.noul, 0, 1) : 0,
       severityScore:
         severityAnswer?.type === 'score'
-          ? this._clamp(
+          ? clampClassifierScore(
               severityAnswer.score,
               SUPPORT_CLASSIFICATION_POLICY.MIN_SEVERITY_SCORE,
               SUPPORT_CLASSIFICATION_POLICY.MAX_SEVERITY_SCORE,
@@ -143,45 +139,5 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
       source: ClassificationSource.PRIMARY_AI,
       model: this._modelName,
     };
-  }
-
-  private _parseTopic(raw: string): SupportTopic | null {
-    for (const candidate of Object.values(SupportTopic)) {
-      if (String(candidate) === raw) {
-        return candidate;
-      }
-    }
-    return null;
-  }
-
-  private _clamp(value: number, min: number, max: number): number {
-    if (!Number.isFinite(value)) return min;
-    return Math.min(max, Math.max(min, value));
-  }
-
-  private async _retryOnTransient<T>(operation: () => Promise<T>): Promise<T> {
-    let lastError: unknown;
-    const maxAttempts = SUPPORT_CLASSIFICATION_POLICY.MAX_RETRY_ATTEMPTS;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        return await operation();
-      } catch (error: unknown) {
-        lastError = error;
-        const message = getErrorMessage(error).toLowerCase();
-        const isTransient =
-          message.includes('429') ||
-          message.includes('503') ||
-          message.includes('rate') ||
-          message.includes('timeout') ||
-          message.includes('network');
-        if (!isTransient || attempt === maxAttempts) {
-          throw error;
-        }
-        const delayMs = SUPPORT_CLASSIFICATION_POLICY.RETRY_BASE_DELAY_MS * attempt;
-        await new Promise((resolve) => setTimeout(resolve, delayMs));
-      }
-    }
-    throw lastError;
   }
 }
