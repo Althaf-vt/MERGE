@@ -6,6 +6,7 @@ import { ITicketClassifierPort } from '../../application/interfaces/ticket-class
 import {
   SUPPORT_CLASSIFICATION_POLICY,
   SUPPORT_JSON_FALLBACK_INSTRUCTIONS,
+  SUPPORT_JSON_FALLBACK_REQUIRED_FIELDS,
   SUPPORT_TOPIC_DECISION_CRITERIA,
 } from '../../domain/constants/support-classification.constant';
 import { ClassificationSource, SupportTopic } from '../../domain/enums/support.enums';
@@ -35,7 +36,7 @@ export class GeminiStructuredJsonFallbackClassifierAdapter implements ITicketCla
     this._timeoutMs = EnvConfig.gemini.supportClassifierTimeoutMs;
     this._responseSchema = {
       type: Type.OBJECT,
-      required: ['topic', 'confidence', 'safetyScore', 'urgentScore', 'severityScore'],
+      required: SUPPORT_JSON_FALLBACK_REQUIRED_FIELDS,
       properties: {
         topic: { type: Type.STRING, format: 'enum', enum: Object.values(SupportTopic) },
         confidence: { type: Type.NUMBER },

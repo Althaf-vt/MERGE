@@ -1,5 +1,8 @@
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
-import { SUPPORT_CLASSIFICATION_POLICY } from '../../domain/constants/support-classification.constant';
+import {
+  SUPPORT_AI_TRANSIENT_ERROR_TOKENS,
+  SUPPORT_CLASSIFICATION_POLICY,
+} from '../../domain/constants/support-classification.constant';
 import { SupportTopic } from '../../domain/enums/support.enums';
 import { TicketClassifierRequest } from '../../domain/interfaces/support-classification.types';
 
@@ -37,12 +40,7 @@ export async function retryOnTransientAiError<T>(operation: () => Promise<T>): P
     } catch (error: unknown) {
       lastError = error;
       const message = getErrorMessage(error).toLowerCase();
-      const isTransient =
-        message.includes('429') ||
-        message.includes('503') ||
-        message.includes('rate') ||
-        message.includes('timeout') ||
-        message.includes('network');
+      const isTransient = SUPPORT_AI_TRANSIENT_ERROR_TOKENS.some((token) => message.includes(token));
       if (!isTransient || attempt === maxAttempts) {
         throw error;
       }
