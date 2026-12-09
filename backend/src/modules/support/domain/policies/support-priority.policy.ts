@@ -21,15 +21,22 @@ export class SupportPriorityPolicy {
     const urgentThreshold = thresholds?.urgentThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_URGENT_THRESHOLD;
 
     if (prediction.safetyScore >= safetyThreshold || prediction.topic === SupportTopic.SAFETY_URGENT_SAFETY) {
+      const isSafetyCategory = SUPPORT_TOPIC_TO_CATEGORY[prediction.topic] === TicketCategory.SAFETY_AND_APPEALS;
+      const isConfidentSafetyTopic = isSafetyCategory && prediction.confidence >= confidenceThreshold;
+
       return {
-        action: SupportClassificationAction.ESCALATE_P0,
+        action: isConfidentSafetyTopic
+          ? SupportClassificationAction.CLASSIFIED
+          : SupportClassificationAction.ESCALATE_P0,
         topic: prediction.topic,
         priority: TicketPriority.P0,
         confidence: prediction.confidence,
         safetyScore: prediction.safetyScore,
         urgentScore: prediction.urgentScore,
         severityScore: prediction.severityScore,
-        reason: 'Safety threshold triggered immediate P0 escalation.',
+        reason: isConfidentSafetyTopic
+          ? 'High-confidence safety classification triggered immediate P0 routing.'
+          : 'Safety threshold triggered immediate P0 escalation requiring topic triage.',
       };
     }
 
