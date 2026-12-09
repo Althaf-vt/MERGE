@@ -58,12 +58,21 @@ export class SupportTicketRepository implements ISupportTicketRepository {
   }
 
   async findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]> {
+    const baseFilter = {
+      'classification.routingPool': poolKey,
+      'assignment.status': TicketAssignmentStatus.UNASSIGNED,
+      status: TicketStatus.OPEN,
+    };
+    const filter =
+      poolKey === SupportRoutingPoolKey.SAFETY
+        ? baseFilter
+        : {
+            ...baseFilter,
+            'classification.status': { $in: [ClassificationStatus.CLASSIFIED, ClassificationStatus.CONFIRMED] },
+          };
+
     const docs = await this._model
-      .find({
-        'classification.routingPool': poolKey,
-        'assignment.status': TicketAssignmentStatus.UNASSIGNED,
-        status: TicketStatus.OPEN,
-      })
+      .find(filter)
       .sort({
         effectivePriorityScore: -1,
         'sla.slaBreached': -1,
