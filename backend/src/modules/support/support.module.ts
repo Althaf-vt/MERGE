@@ -1,5 +1,16 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { EnvConfig } from '../../shared/infrastructure/config/env.config';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
+import { CLASSIFY_SUPPORT_TICKET_USE_CASE } from './application/interfaces/classify-support-ticket.use-case.interface';
+import {
+  FALLBACK_TICKET_CLASSIFIER,
+  ISupportClassifierConfig,
+  PRIMARY_TICKET_CLASSIFIER,
+  SUPPORT_CLASSIFIER_CONFIG,
+  TICKET_CLASSIFIER_PORT,
+} from './application/interfaces/ticket-classifier-port.interface';
+import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from './domain/interfaces/support-ticket-activity-repository.interface';
 import { SUPPORT_TICKET_REPOSITORY } from './domain/interfaces/support-ticket-repository.interface';
@@ -8,6 +19,9 @@ import {
   SUPPORT_AGENT_WORKLOAD_REPOSITORY,
   SUPPORT_ROTATION_POOL_REPOSITORY,
 } from './domain/interfaces/support-workload-pool-repository.interface';
+import { GeminiDecisionTicketClassifierAdapter } from './infrastructure/ai/gemini-decision-ticket-classifier.adapter';
+import { GeminiStructuredJsonFallbackClassifierAdapter } from './infrastructure/ai/gemini-structured-json-fallback-classifier.adapter';
+import { ResilientTicketClassifierAdapter } from './infrastructure/ai/resilient-ticket-classifier.adapter';
 import { SupportAgentWorkloadRepository } from './infrastructure/persistence/repositories/support-agent-workload.repository';
 import { SupportMessageRepository } from './infrastructure/persistence/repositories/support-message.repository';
 import { SupportRotationPoolRepository } from './infrastructure/persistence/repositories/support-rotation-pool.repository';
@@ -37,6 +51,7 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
 
 @Module({
   imports: [
+    SystemSettingsModule,
     MongooseModule.forFeature([
       { name: SupportTicketSchemaClass.name, schema: SupportTicketSchema },
       { name: SupportMessageSchemaClass.name, schema: SupportMessageSchema },
@@ -52,6 +67,17 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useClass: SupportAgentWorkloadRepository },
     { provide: SUPPORT_ROTATION_POOL_REPOSITORY, useClass: SupportRotationPoolRepository },
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
+    { provide: PRIMARY_TICKET_CLASSIFIER, useClass: GeminiDecisionTicketClassifierAdapter },
+    { provide: FALLBACK_TICKET_CLASSIFIER, useClass: GeminiStructuredJsonFallbackClassifierAdapter },
+    { provide: TICKET_CLASSIFIER_PORT, useClass: ResilientTicketClassifierAdapter },
+    {
+      provide: SUPPORT_CLASSIFIER_CONFIG,
+      useFactory: (): ISupportClassifierConfig => ({
+        confidenceThreshold: EnvConfig.gemini.supportClassifierConfidenceThreshold,
+        safetyThreshold: EnvConfig.gemini.supportClassifierSafetyThreshold,
+      }),
+    },
+    { provide: CLASSIFY_SUPPORT_TICKET_USE_CASE, useClass: ClassifySupportTicketUseCase },
   ],
   exports: [
     SUPPORT_TRANSACTION_RUNNER,
@@ -60,6 +86,8 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     SUPPORT_AGENT_WORKLOAD_REPOSITORY,
     SUPPORT_ROTATION_POOL_REPOSITORY,
     SUPPORT_TICKET_ACTIVITY_REPOSITORY,
+    TICKET_CLASSIFIER_PORT,
+    CLASSIFY_SUPPORT_TICKET_USE_CASE,
   ],
 })
 export class SupportModule {}

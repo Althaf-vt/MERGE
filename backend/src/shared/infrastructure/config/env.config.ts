@@ -178,6 +178,23 @@ export const EnvConfig = {
         get coachTemperature(): number {
             return Number(process.env.GEMINI_COACH_TEMPERATURE) || 0.3;
         },
+        get supportDecisionModel(): string {
+            return process.env.GEMINI_SUPPORT_DECISION_MODEL || 'gemini-decision-1';
+        },
+        get supportFallbackModel(): string {
+            return process.env.GEMINI_SUPPORT_FALLBACK_MODEL || process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+        },
+        get supportClassifierTimeoutMs(): number {
+            return Number(process.env.GEMINI_SUPPORT_TIMEOUT_MS) || 8000;
+        },
+        get supportClassifierConfidenceThreshold(): number {
+            const parsed = Number(process.env.SUPPORT_CLASSIFIER_CONFIDENCE_THRESHOLD);
+            return Number.isFinite(parsed) && parsed > 0 && parsed <= 1 ? parsed : 0.7;
+        },
+        get supportClassifierSafetyThreshold(): number {
+            const parsed = Number(process.env.SUPPORT_CLASSIFIER_SAFETY_THRESHOLD);
+            return Number.isFinite(parsed) && parsed > 0 && parsed <= 1 ? parsed : 0.65;
+        },
     },
 
     // Razorpay Payment Gateway

@@ -2,6 +2,7 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
+import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import {
   SUPPORT_CATEGORY_TO_POOL,
@@ -14,11 +15,14 @@ import {
 import {
   ClassificationStatus,
   SubmissionChannel,
+  SupportClassificationAction,
   SupportRoutingPoolKey,
+  SupportTopic,
   TicketCategory,
   TicketPriority,
   TicketStatus,
 } from '../enums/support.enums';
+import { SupportClassificationOutcome } from '../interfaces/support-classification.types';
 import {
   ApplyClassificationParams,
   CreateSupportTicketParams,
@@ -267,6 +271,50 @@ export class SupportTicket extends AggregateRoot {
       this._props.createdAt.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
     );
     this._props.updatedAt = now;
+  }
+
+  public escalateDeterministicSafetyRisk(
+    suggestedTopic: SupportTopic | null,
+    safetyScore: number,
+    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    now: Date = new Date(),
+  ): void {
+    this.applyClassification({
+      topic: suggestedTopic ?? SupportTopic.SAFETY_URGENT_SAFETY,
+      priority: TicketPriority.P0,
+      slaWindow,
+      confidence: 1,
+      safetyScore,
+      urgentScore: 1,
+      severityScore: SUPPORT_CLASSIFICATION_POLICY.MAX_SEVERITY_SCORE,
+      now,
+    });
+  }
+
+  public applyClassificationOutcome(
+    outcome: SupportClassificationOutcome,
+    slaWindow: SlaWindowConfig,
+    now: Date = new Date(),
+  ): void {
+    if (outcome.action === SupportClassificationAction.ESCALATE_P0) {
+      this.escalateToSafetyP0(slaWindow, now);
+      this.markNeedsManualTriage(outcome.safetyScore, outcome.confidence, now);
+      return;
+    }
+    if (outcome.action === SupportClassificationAction.NEEDS_MANUAL_TRIAGE) {
+      this.markNeedsManualTriage(outcome.safetyScore, outcome.confidence, now);
+      return;
+    }
+    this.applyClassification({
+      topic: outcome.topic,
+      priority: outcome.priority,
+      slaWindow,
+      confidence: outcome.confidence,
+      safetyScore: outcome.safetyScore,
+      urgentScore: outcome.urgentScore,
+      severityScore: outcome.severityScore,
+      now,
+    });
   }
 
   public assignRoundRobin(assigneeId: string, now: Date = new Date()): void {
