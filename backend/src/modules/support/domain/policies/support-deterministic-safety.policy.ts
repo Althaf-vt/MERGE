@@ -1,5 +1,5 @@
-import { SUPPORT_SAFETY_RULES, SupportSafetyRuleDefinition } from '../constants/support-safety.constant';
-import { DeterministicSafetyAssessment } from '../interfaces/support-classification.types';
+import { SUPPORT_SAFETY_RULES } from '../constants/support-safety.constant';
+import { DeterministicSafetyAssessment, SupportSafetyRuleDefinition } from '../interfaces/support-classification.types';
 
 export class SupportDeterministicSafetyPolicy {
   public static assess(subject: string, description: string): DeterministicSafetyAssessment {

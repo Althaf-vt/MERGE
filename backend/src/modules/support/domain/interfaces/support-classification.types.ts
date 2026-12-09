@@ -9,6 +9,15 @@ import {
   TicketPriority,
 } from '../enums/support.enums';
 
+export interface SupportSafetyRuleDefinition {
+  readonly key: string;
+  readonly pattern: RegExp;
+  readonly suggestedTopic: SupportTopic;
+  readonly priority: TicketPriority;
+  readonly safetyScore: number;
+  readonly reason: string;
+}
+
 export interface DeterministicSafetyAssessment {
   isCriticalRisk: boolean;
   matchedRuleKey: string | null;

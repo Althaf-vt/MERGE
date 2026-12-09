@@ -1,14 +1,5 @@
 import { SupportTopic, TicketPriority } from '../enums/support.enums';
-import { PiiRedactionRule } from '../interfaces/support-classification.types';
-
-export interface SupportSafetyRuleDefinition {
-  readonly key: string;
-  readonly pattern: RegExp;
-  readonly suggestedTopic: SupportTopic;
-  readonly priority: TicketPriority;
-  readonly safetyScore: number;
-  readonly reason: string;
-}
+import { PiiRedactionRule, SupportSafetyRuleDefinition } from '../interfaces/support-classification.types';
 
 export const SUPPORT_SAFETY_RULES: readonly SupportSafetyRuleDefinition[] = [
   {
