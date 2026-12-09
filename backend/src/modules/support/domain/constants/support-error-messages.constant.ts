@@ -34,4 +34,5 @@ export const SUPPORT_ERROR_MESSAGES = {
   CLASSIFIER_UNAVAILABLE: 'Support AI classifier is temporarily unavailable; manual triage required.',
   CLASSIFIER_INVALID_OUTPUT: 'Support AI classifier returned an invalid or unrecognized classification payload.',
   UNSAFE_EXTERNAL_AI_PAYLOAD: 'Support ticket payload contains sensitive data unsuitable for external AI processing.',
+  DETERMINISTIC_SAFETY_ESCALATION: 'Deterministic safety check triggered immediate P0 safety escalation.',
 } as const;
