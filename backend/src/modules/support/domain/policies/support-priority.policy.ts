@@ -13,14 +13,14 @@ import {
 export class SupportPriorityPolicy {
   public static evaluate(
     prediction: TicketClassificationPrediction,
-    thresholds: SupportClassificationThresholds,
+    thresholds?: Partial<SupportClassificationThresholds>,
   ): SupportClassificationOutcome {
-    const urgentThreshold = thresholds.urgentThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_URGENT_THRESHOLD;
+    const confidenceThreshold =
+      thresholds?.confidenceThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_CONFIDENCE_THRESHOLD;
+    const safetyThreshold = thresholds?.safetyThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_SAFETY_THRESHOLD;
+    const urgentThreshold = thresholds?.urgentThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_URGENT_THRESHOLD;
 
-    if (
-      prediction.safetyScore >= thresholds.safetyThreshold ||
-      prediction.topic === SupportTopic.SAFETY_URGENT_SAFETY
-    ) {
+    if (prediction.safetyScore >= safetyThreshold || prediction.topic === SupportTopic.SAFETY_URGENT_SAFETY) {
       return {
         action: SupportClassificationAction.ESCALATE_P0,
         topic: prediction.topic,
@@ -35,7 +35,7 @@ export class SupportPriorityPolicy {
 
     const priority = SupportPriorityPolicy._determineNonP0Priority(prediction, urgentThreshold);
 
-    if (prediction.confidence < thresholds.confidenceThreshold) {
+    if (prediction.confidence < confidenceThreshold) {
       return {
         action: SupportClassificationAction.NEEDS_MANUAL_TRIAGE,
         topic: prediction.topic,
