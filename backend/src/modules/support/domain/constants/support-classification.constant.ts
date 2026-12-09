@@ -91,3 +91,26 @@ export const SUPPORT_DECISION_INSTRUCTIONS = {
 
 export const SUPPORT_JSON_FALLBACK_INSTRUCTIONS =
   'You are the MERGE Support triage classifier. Return strict JSON matching the schema with keys: topic (exact SupportTopic string), confidence (0..1), safetyScore (0..1), urgentScore (0..1), severityScore (0..3). Never invent topics outside the enum.';
+
+export const SUPPORT_CLASSIFICATION_OUTCOME_REASONS = {
+  CONFIDENT_SAFETY_P0: 'High-confidence safety classification triggered immediate P0 routing.',
+  SAFETY_TRIAGE_P0: 'Safety threshold triggered immediate P0 escalation requiring topic triage.',
+  LOW_CONFIDENCE_TRIAGE: 'Classification confidence below automated routing threshold.',
+  CLASSIFIED: 'Automated classification passed confidence and safety thresholds.',
+} as const;
+
+export const SUPPORT_AI_TRANSIENT_ERROR_TOKENS: readonly string[] = [
+  '429',
+  '503',
+  'rate',
+  'timeout',
+  'network',
+] as const;
+
+export const SUPPORT_JSON_FALLBACK_REQUIRED_FIELDS: string[] = [
+  'topic',
+  'confidence',
+  'safetyScore',
+  'urgentScore',
+  'severityScore',
+];

@@ -1,4 +1,5 @@
 import {
+  SUPPORT_CLASSIFICATION_OUTCOME_REASONS,
   SUPPORT_CLASSIFICATION_POLICY,
   SUPPORT_HIGH_URGENCY_BLOCKING_TOPICS,
 } from '../constants/support-classification.constant';
@@ -35,8 +36,8 @@ export class SupportPriorityPolicy {
         urgentScore: prediction.urgentScore,
         severityScore: prediction.severityScore,
         reason: isConfidentSafetyTopic
-          ? 'High-confidence safety classification triggered immediate P0 routing.'
-          : 'Safety threshold triggered immediate P0 escalation requiring topic triage.',
+          ? SUPPORT_CLASSIFICATION_OUTCOME_REASONS.CONFIDENT_SAFETY_P0
+          : SUPPORT_CLASSIFICATION_OUTCOME_REASONS.SAFETY_TRIAGE_P0,
       };
     }
 
@@ -51,7 +52,7 @@ export class SupportPriorityPolicy {
         safetyScore: prediction.safetyScore,
         urgentScore: prediction.urgentScore,
         severityScore: prediction.severityScore,
-        reason: 'Classification confidence below automated routing threshold.',
+        reason: SUPPORT_CLASSIFICATION_OUTCOME_REASONS.LOW_CONFIDENCE_TRIAGE,
       };
     }
 
@@ -63,7 +64,7 @@ export class SupportPriorityPolicy {
       safetyScore: prediction.safetyScore,
       urgentScore: prediction.urgentScore,
       severityScore: prediction.severityScore,
-      reason: 'Automated classification passed confidence and safety thresholds.',
+      reason: SUPPORT_CLASSIFICATION_OUTCOME_REASONS.CLASSIFIED,
     };
   }
 
