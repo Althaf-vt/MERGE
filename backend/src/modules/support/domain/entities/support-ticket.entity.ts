@@ -2,6 +2,7 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
+import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import {
   SUPPORT_CATEGORY_TO_POOL,
@@ -16,6 +17,7 @@ import {
   SubmissionChannel,
   SupportClassificationAction,
   SupportRoutingPoolKey,
+  SupportTopic,
   TicketCategory,
   TicketPriority,
   TicketStatus,
@@ -272,12 +274,21 @@ export class SupportTicket extends AggregateRoot {
   }
 
   public escalateDeterministicSafetyRisk(
+    suggestedTopic: SupportTopic | null,
     safetyScore: number,
     slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
     now: Date = new Date(),
   ): void {
-    this.escalateToSafetyP0(slaWindow, now);
-    this.markNeedsManualTriage(safetyScore, 1, now);
+    this.applyClassification({
+      topic: suggestedTopic ?? SupportTopic.SAFETY_URGENT_SAFETY,
+      priority: TicketPriority.P0,
+      slaWindow,
+      confidence: 1,
+      safetyScore,
+      urgentScore: 1,
+      severityScore: SUPPORT_CLASSIFICATION_POLICY.MAX_SEVERITY_SCORE,
+      now,
+    });
   }
 
   public applyClassificationOutcome(

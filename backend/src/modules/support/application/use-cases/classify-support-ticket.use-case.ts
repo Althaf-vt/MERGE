@@ -94,11 +94,16 @@ export class ClassifySupportTicketUseCase implements IClassifySupportTicketUseCa
   ): Promise<ClassificationTransitionRecord> {
     const safety = SupportDeterministicSafetyPolicy.assess(ticket.subject, ticket.description);
     if (safety.isCriticalRisk) {
-      ticket.escalateDeterministicSafetyRisk(safety.safetyScore, slaDefaults.P0, now);
+      ticket.escalateDeterministicSafetyRisk(safety.suggestedTopic, safety.safetyScore, slaDefaults.P0, now);
       return {
-        activityType: SupportActivityType.MANUAL_TRIAGE_REQUIRED,
-        summary: safety.reason ?? SUPPORT_ERROR_MESSAGES.CLASSIFIER_UNAVAILABLE,
-        metadata: { ruleKey: safety.matchedRuleKey, priority: TicketPriority.P0, deterministicSafetyEscalation: true },
+        activityType: SupportActivityType.CLASSIFICATION_APPLIED,
+        summary: safety.reason ?? SUPPORT_ERROR_MESSAGES.DETERMINISTIC_SAFETY_ESCALATION,
+        metadata: {
+          ruleKey: safety.matchedRuleKey,
+          topic: ticket.classification.topic,
+          priority: TicketPriority.P0,
+          deterministicSafetyEscalation: true,
+        },
         source: null,
       };
     }
