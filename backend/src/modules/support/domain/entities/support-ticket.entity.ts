@@ -14,11 +14,13 @@ import {
 import {
   ClassificationStatus,
   SubmissionChannel,
+  SupportClassificationAction,
   SupportRoutingPoolKey,
   TicketCategory,
   TicketPriority,
   TicketStatus,
 } from '../enums/support.enums';
+import { SupportClassificationOutcome } from '../interfaces/support-classification.types';
 import {
   ApplyClassificationParams,
   CreateSupportTicketParams,
@@ -267,6 +269,41 @@ export class SupportTicket extends AggregateRoot {
       this._props.createdAt.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
     );
     this._props.updatedAt = now;
+  }
+
+  public escalateDeterministicSafetyRisk(
+    safetyScore: number,
+    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    now: Date = new Date(),
+  ): void {
+    this.escalateToSafetyP0(slaWindow, now);
+    this.markNeedsManualTriage(safetyScore, 1, now);
+  }
+
+  public applyClassificationOutcome(
+    outcome: SupportClassificationOutcome,
+    slaWindow: SlaWindowConfig,
+    now: Date = new Date(),
+  ): void {
+    if (outcome.action === SupportClassificationAction.ESCALATE_P0) {
+      this.escalateToSafetyP0(slaWindow, now);
+      this.markNeedsManualTriage(outcome.safetyScore, outcome.confidence, now);
+      return;
+    }
+    if (outcome.action === SupportClassificationAction.NEEDS_MANUAL_TRIAGE) {
+      this.markNeedsManualTriage(outcome.safetyScore, outcome.confidence, now);
+      return;
+    }
+    this.applyClassification({
+      topic: outcome.topic,
+      priority: outcome.priority,
+      slaWindow,
+      confidence: outcome.confidence,
+      safetyScore: outcome.safetyScore,
+      urgentScore: outcome.urgentScore,
+      severityScore: outcome.severityScore,
+      now,
+    });
   }
 
   public assignRoundRobin(assigneeId: string, now: Date = new Date()): void {
