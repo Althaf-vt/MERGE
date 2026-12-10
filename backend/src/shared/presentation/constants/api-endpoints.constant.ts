@@ -108,6 +108,7 @@ export const API_ENDPOINTS = {
     },
     PLANS: 'plans',
     SUBSCRIPTION: 'subscription',
+    UPGRADE_PREVIEW: 'subscription/upgrade-preview',
     AUTO_RENEW: 'subscription/auto-renew',
     CANCEL: 'subscription/cancel',
     CREDITS_PACKS: 'credits/packs',
