@@ -65,14 +65,6 @@ export const SubscriptionCreditsPage: React.FC = () => {
         storeRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    const handleSelectPromoPack = () => {
-        const promoPack = packs.find((p) => p.creditsCount === 20) || packs[1] || packs[0];
-        if (promoPack) {
-            setUserSelectedPack(promoPack);
-        }
-        handleScrollToStore();
-    };
-
     const handleCheckoutPack = () => {
         if (!selectedPack) return;
         paymentHook.startCheckout({
@@ -151,48 +143,6 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     isLoading={isHistoryLoading}
                     onViewAll={() => navigate(BILLING_ROUTES.CREDIT_HISTORY)}
                 />
-            </div>
-
-            <div className={styles.promoBanner}>
-                <div className={styles.promoContent}>
-                    <div className={styles.promoIcon}>
-                        <svg
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                        </svg>
-                    </div>
-                    <div className={styles.promoTexts}>
-                        <h4 className={styles.promoTitle}>Need more credits?</h4>
-                        <p className={styles.promoSubtitle}>
-                            Get 20 Credits and unlock more meaningful connections with direct Priority Introductions.
-                        </p>
-                    </div>
-                </div>
-
-                <button type="button" className={styles.promoButton} onClick={handleSelectPromoPack}>
-                    <span>Get 20 Credits</span>
-                    <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </button>
             </div>
 
             <UpgradePlanModal
