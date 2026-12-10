@@ -379,7 +379,6 @@ export interface PaymentSuccessModalProps {
     referenceId?: string;
     isSubscription?: boolean;
     onPrimaryAction?: () => void;
-    onSecondaryAction?: () => void;
 }
 
 export interface CancelSubscriptionModalProps {

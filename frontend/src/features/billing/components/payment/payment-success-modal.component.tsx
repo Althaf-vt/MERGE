@@ -11,7 +11,6 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     referenceId,
     isSubscription = false,
     onPrimaryAction,
-    onSecondaryAction,
 }) => {
     const [copied, setCopied] = useState(false);
 
@@ -109,11 +108,6 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                     <button type="button" className={styles.primaryButton} onClick={handlePrimaryClick}>
                         Return to Dashboard
                     </button>
-                    {onSecondaryAction && isSubscription && (
-                        <button type="button" className={styles.secondaryButton} onClick={onSecondaryAction}>
-                            Try the AI Coach
-                        </button>
-                    )}
                 </div>
             </div>
         </div>

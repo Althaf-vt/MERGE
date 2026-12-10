@@ -213,10 +213,6 @@ export const SubscriptionCreditsPage: React.FC = () => {
                 referenceId={paymentHook.successDetails?.referenceId}
                 isSubscription={Boolean(paymentHook.successDetails?.isSubscription)}
                 onPrimaryAction={paymentHook.closeSuccessModal}
-                onSecondaryAction={() => {
-                    paymentHook.closeSuccessModal();
-                    navigate(BILLING_ROUTES.CREDIT_HISTORY);
-                }}
             />
 
             <PaymentFailedModal

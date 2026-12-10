@@ -160,10 +160,6 @@ export const ManageSubscriptionPage: React.FC = () => {
                 referenceId={paymentHook.successDetails?.referenceId}
                 isSubscription={true}
                 onPrimaryAction={paymentHook.closeSuccessModal}
-                onSecondaryAction={() => {
-                    paymentHook.closeSuccessModal();
-                    navigate('/scene-partner');
-                }}
             />
 
             <PaymentFailedModal
