@@ -1,7 +1,7 @@
-import { ResendOtpDto } from "../dtos/resend-otp.dto";
+import { ResendOtpDto } from '../dtos/resend-otp.dto';
 
 export const RESEND_OTP_USE_CASE = Symbol('RESEND_OTP_USE_CASE');
 
 export interface IResendOtpUseCase {
-    execute(dto: ResendOtpDto): Promise<void>;
+  execute(dto: ResendOtpDto): Promise<void>;
 }

@@ -1,26 +1,22 @@
-import { 
-  IsString, 
-  IsOptional, 
-  IsNumber, 
-  IsArray, 
-  IsEnum, 
-  IsNotEmpty, 
-  Matches, 
-  Min, 
-  Max, 
-  ArrayMinSize, 
-  IsIn, 
-  Length
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  Matches,
+  Min,
+  Max,
+  ArrayMinSize,
+  IsIn,
+  Length,
 } from 'class-validator';
-import { 
-  IntersexOption, 
-  MaritalStatus, 
-  RelationshipStatus 
-} from '../../domain/enums/user.enums';
-import { 
-  AdoptionPreference, 
-  ImmigrationReadiness, 
-  RelationshipGoal, 
+import { IntersexOption, MaritalStatus, RelationshipStatus } from '../../domain/enums/user.enums';
+import {
+  AdoptionPreference,
+  ImmigrationReadiness,
+  RelationshipGoal,
 } from '../../../../shared/domain/enums/profile-preferences.enums';
 import { USER_VALIDATION_PATTERNS } from '../../domain/constants/user.constants';
 

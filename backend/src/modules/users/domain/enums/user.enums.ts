@@ -112,12 +112,12 @@ export enum BlockReason {
   HARASSMENT = 'HARASSMENT',
   FAKE_PROFILE = 'FAKE_PROFILE',
   PERSONAL_PREFERENCE = 'PERSONAL_PREFERENCE',
-  OTHER = 'OTHER'
+  OTHER = 'OTHER',
 }
 
 export enum SortOrder {
   RECENT = 'RECENT',
-  OLDEST = 'OLDEST'
+  OLDEST = 'OLDEST',
 }
 
 export enum SupportedCountry {

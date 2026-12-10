@@ -9,21 +9,19 @@ import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.
 
 @Injectable()
 export class UpdateMedicalRecordUseCase implements IUpdateMedicalRecordUseCase {
-    constructor(
-        @Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository,
-    ) { }
+  constructor(@Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository) {}
 
-    async execute(userId: string, dto: UpdateMedicalRecordDto): Promise<void> {
-        const user = await this._userRepository.findById(userId);
-        if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
+  async execute(userId: string, dto: UpdateMedicalRecordDto): Promise<void> {
+    const user = await this._userRepository.findById(userId);
+    if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
 
-        // Retrieve existing entity or initialize a new one
-        const medicalRecord = user.medicalRecord || new UserMedical({ infectiousVisibility: 'HIDDEN' });
+    // Retrieve existing entity or initialize a new one
+    const medicalRecord = user.medicalRecord || new UserMedical({ infectiousVisibility: 'HIDDEN' });
 
-        medicalRecord.updateMedicalInfo(dto);
+    medicalRecord.updateMedicalInfo(dto);
 
-        // Attach and save
-        user.attachMedicalRecord(medicalRecord);
-        await this._userRepository.update(user);
-    }
+    // Attach and save
+    user.attachMedicalRecord(medicalRecord);
+    await this._userRepository.update(user);
+  }
 }

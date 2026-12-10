@@ -8,16 +8,15 @@ import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.
 
 @Injectable()
 export class SetPrimaryPhotoUseCase implements ISetPrimaryPhotoUseCase {
-    constructor(@Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository) {}
+  constructor(@Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository) {}
 
-    async execute(userId: string, dto: SetPrimaryPhotoDto): Promise<void> {
-        const user = await this._userRepository.findById(userId);
-        if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
+  async execute(userId: string, dto: SetPrimaryPhotoDto): Promise<void> {
+    const user = await this._userRepository.findById(userId);
+    if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
 
-        // Delegates the validation and state manipulation strictly to the aggregate
-        user.setPrimaryPhoto(dto.photoId);
-        
-        await this._userRepository.update(user);
-    }
+    // Delegates the validation and state manipulation strictly to the aggregate
+    user.setPrimaryPhoto(dto.photoId);
+
+    await this._userRepository.update(user);
+  }
 }
-

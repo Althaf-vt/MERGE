@@ -9,17 +9,17 @@ import { UserResponseMapper } from '../mappers/user-response.mapper';
 
 @Injectable()
 export class GetProfileUseCase implements IGetProfileUseCase {
-    constructor(
-        @Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository,
-        @Inject(STORAGE_SERVICE) private readonly _storageService: IStorageService,
-    ) {}
+  constructor(
+    @Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository,
+    @Inject(STORAGE_SERVICE) private readonly _storageService: IStorageService,
+  ) {}
 
-    async execute(userId: string): Promise<GetProfileDataResult> {
-        const user = await this._userRepository.findById(userId);
-        if (!user) {
-            throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
-        }
-
-        return UserResponseMapper.toProfileDataResult(user, this._storageService);
+  async execute(userId: string): Promise<GetProfileDataResult> {
+    const user = await this._userRepository.findById(userId);
+    if (!user) {
+      throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
     }
+
+    return UserResponseMapper.toProfileDataResult(user, this._storageService);
+  }
 }
