@@ -105,6 +105,12 @@
     box-shadow: 0 4px 12px rgba(109, 40, 217, 0.3);
 }
 
+.actionsGroup {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
 .entitlementsList {
     display: flex;
     flex-wrap: wrap;

@@ -92,7 +92,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                 </div>
 
                 {isActive ? (
-                    <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                    <div className={styles.actionsGroup}>
                         {canUpgrade && onUpgrade && (
                             <button type="button" className={styles.actionButton} onClick={onUpgrade}>
                                 Upgrade Plan
