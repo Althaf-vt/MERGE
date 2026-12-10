@@ -25,6 +25,7 @@ export const BILLING_PERIOD_RANK: Record<BillingPeriod, number> = {
 export const PRORATION_POLICY = {
     MIN_PAYABLE_GATEWAY_AMOUNT_INR: 1,
     CURRENCY_PRECISION_FACTOR: 100,
+    MS_PER_DAY: 1000 * 60 * 60 * 24,
 } as const;
 
 export const BILLING_POLICY = {
