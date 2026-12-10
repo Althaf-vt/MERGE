@@ -12,7 +12,7 @@ import { CancelSubscriptionModal } from '../components/subscription/cancel-subsc
 import { UpgradePlanModal } from '../components/subscription/upgrade-plan-modal.component';
 import { PaymentSuccessModal } from '../components/payment/payment-success-modal.component';
 import { PaymentFailedModal } from '../components/payment/payment-failed-modal.component';
-import { BILLING_ROUTES } from '../constants/billing.constants';
+import { BILLING_PERIOD_RANK, BILLING_ROUTES } from '../constants/billing.constants';
 import type { SubscriptionPlanDto } from '../types/billing.types';
 import { toast } from '../../../shared/utils/toast.util';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -39,6 +39,11 @@ export const ManageSubscriptionPage: React.FC = () => {
 
     // Find active plan details
     const activePlan = plans.find((p) => p.id === subscription?.planId);
+    const canUpgrade = Boolean(
+        subscription?.isActive &&
+        activePlan &&
+        plans.some((p) => BILLING_PERIOD_RANK[p.billingPeriod] > BILLING_PERIOD_RANK[activePlan.billingPeriod]),
+    );
     const planName = activePlan?.name || 'PREMIUM';
     const rawPrice = activePlan?.effectivePrice?.formatted || activePlan?.price.formatted;
     const planPriceFormatted = rawPrice ? formatCurrencyDisplay(rawPrice) : '₹999 / month';
@@ -122,6 +127,7 @@ export const ManageSubscriptionPage: React.FC = () => {
                 billingPeriodLabel={billingPeriodLabel}
                 isLoading={isSubscriptionLoading}
                 isUpdatingAutoRenew={isUpdatingAutoRenew}
+                canUpgrade={canUpgrade}
                 onToggleAutoRenew={handleToggleAutoRenew}
                 onViewBillingHistory={() => navigate(BILLING_ROUTES.HISTORY)}
                 onCancelSubscription={() => setIsCancelModalOpen(true)}
@@ -140,6 +146,7 @@ export const ManageSubscriptionPage: React.FC = () => {
                 isOpen={isUpgradeModalOpen}
                 onClose={() => setIsUpgradeModalOpen(false)}
                 plans={plans}
+                currentSubscription={subscription}
                 isLoading={isPlansLoading}
                 isProcessing={paymentHook.isProcessing}
                 onUpgrade={handleUpgradePlan}

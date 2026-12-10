@@ -10,6 +10,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     billingPeriodLabel = 'Monthly Billing',
     isLoading = false,
     isUpdatingAutoRenew = false,
+    canUpgrade = false,
     onToggleAutoRenew,
     onViewBillingHistory,
     onCancelSubscription,
@@ -183,6 +184,12 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                     <button type="button" className={styles.historyButton} onClick={onViewBillingHistory}>
                         View Billing History
                     </button>
+
+                    {isActive && canUpgrade && onUpgrade && (
+                        <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
+                            Upgrade Plan
+                        </button>
+                    )}
 
                     {isActive ? (
                         autoRenew ? (
