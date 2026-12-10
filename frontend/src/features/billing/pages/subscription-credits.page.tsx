@@ -17,7 +17,7 @@ import { MiniCreditHistory } from '../components/hub/mini-credit-history.compone
 import { UpgradePlanModal } from '../components/subscription/upgrade-plan-modal.component';
 import { PaymentSuccessModal } from '../components/payment/payment-success-modal.component';
 import { PaymentFailedModal } from '../components/payment/payment-failed-modal.component';
-import { BILLING_ROUTES } from '../constants/billing.constants';
+import { BILLING_PERIOD_RANK, BILLING_ROUTES } from '../constants/billing.constants';
 import type { CreditPackDto, SubscriptionPlanDto } from '../types/billing.types';
 import { formatCurrencyDisplay } from '../utils/currency.util';
 import styles from './subscription-credits.module.css';
@@ -55,6 +55,11 @@ export const SubscriptionCreditsPage: React.FC = () => {
 
     const activePlan = plans.find((p) => p.id === subscription?.planId);
     const planName = activePlan?.name || (subscription?.isActive ? 'MERGE Premium' : 'Free Tier');
+    const canUpgrade = Boolean(
+        subscription?.isActive &&
+        activePlan &&
+        plans.some((p) => BILLING_PERIOD_RANK[p.billingPeriod] > BILLING_PERIOD_RANK[activePlan.billingPeriod]),
+    );
 
     const handleScrollToStore = () => {
         storeRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -104,6 +109,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     subscription={subscription}
                     planName={planName}
                     isLoading={isSubscriptionLoading}
+                    canUpgrade={canUpgrade}
                     onManageSubscription={() => navigate(BILLING_ROUTES.MANAGE)}
                     onUpgrade={() => setIsUpgradeModalOpen(true)}
                 />
@@ -193,6 +199,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                 isOpen={isUpgradeModalOpen}
                 onClose={() => setIsUpgradeModalOpen(false)}
                 plans={plans}
+                currentSubscription={subscription}
                 isLoading={isPlansLoading}
                 isProcessing={paymentHook.isProcessing}
                 onUpgrade={handleUpgradePlan}
@@ -204,7 +211,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                 itemName={paymentHook.successDetails?.itemName || 'MERGE Credits'}
                 amountFormatted={paymentHook.successDetails?.amountFormatted}
                 referenceId={paymentHook.successDetails?.referenceId}
-                isSubscription={false}
+                isSubscription={Boolean(paymentHook.successDetails?.isSubscription)}
                 onPrimaryAction={paymentHook.closeSuccessModal}
                 onSecondaryAction={() => {
                     paymentHook.closeSuccessModal();

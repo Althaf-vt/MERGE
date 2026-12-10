@@ -7,6 +7,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
     subscription,
     planName,
     isLoading = false,
+    canUpgrade = false,
     onManageSubscription,
     onUpgrade,
 }) => {
@@ -91,9 +92,16 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                 </div>
 
                 {isActive ? (
-                    <button type="button" className={styles.actionButton} onClick={onManageSubscription}>
-                        Manage Subscription
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                        {canUpgrade && onUpgrade && (
+                            <button type="button" className={styles.actionButton} onClick={onUpgrade}>
+                                Upgrade Plan
+                            </button>
+                        )}
+                        <button type="button" className={styles.actionButton} onClick={onManageSubscription}>
+                            Manage Subscription
+                        </button>
+                    </div>
                 ) : (
                     <button type="button" className={styles.actionButton} onClick={onUpgrade}>
                         Upgrade to Premium
