@@ -27,5 +27,6 @@ export interface IBillingTransactionRepository extends IBaseRepository<BillingTr
         userId: string,
         pagination?: { page?: number; limit?: number },
     ): Promise<PaginatedBillingTransactionsResult>;
+    findLatestCompletedSubscriptionTransaction(userId: string, planId: string): Promise<BillingTransaction | null>;
     findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult>;
 }

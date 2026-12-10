@@ -6,6 +6,7 @@ import { DomainException } from '../../../../../shared/domain/exceptions/domain.
 import { BILLING_POLICY } from '../../../domain/constants/billing.constants';
 import { BILLING_ERROR_MESSAGES } from '../../../domain/constants/billing-error-messages.constants';
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
+import { BillingTransactionType, TransactionStatus } from '../../../domain/enums/billing.enums';
 import { BillingHistoryFilter, IBillingTransactionRepository, PaginatedBillingTransactionsResult } from '../../../domain/interfaces/billing-transaction-repository.interface';
 import { BillingTransactionPersistenceMapper } from '../mappers/billing-transaction-persistence.mapper';
 import { BillingTransactionDocument, BillingTransactionSchemaClass } from '../schemas/billing-transaction.schema';
@@ -59,6 +60,31 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
             items: BillingTransactionPersistenceMapper.toDomainList(documents),
             total,
         };
+    }
+
+    async findLatestCompletedSubscriptionTransaction(
+        userId: string,
+        planId: string,
+    ): Promise<BillingTransaction | null> {
+        const document = await this._model
+            .findOne({
+                userId,
+                referenceId: planId,
+                status: TransactionStatus.COMPLETED,
+                type: {
+                    $in: [
+                        BillingTransactionType.SUBSCRIPTION_PURCHASE,
+                        BillingTransactionType.SUBSCRIPTION_RENEWAL,
+                        BillingTransactionType.SUBSCRIPTION_UPGRADE,
+                    ],
+                },
+                amount: { $ne: null },
+            })
+            .sort({ createdAt: -1 })
+            .exec();
+
+        if (!document) return null;
+        return BillingTransactionPersistenceMapper.toDomain(document);
     }
 
     async findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult> {
