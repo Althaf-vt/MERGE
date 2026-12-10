@@ -12,53 +12,47 @@ import { CreditAccountDocument, CreditAccountSchemaClass } from '../schemas/cred
 
 @Injectable()
 export class CreditAccountRepository implements ICreditAccountRepository {
-    constructor(
-        @InjectModel(CreditAccountSchemaClass.name) private readonly _model: Model<CreditAccountDocument>,
-    ) { }
+  constructor(@InjectModel(CreditAccountSchemaClass.name) private readonly _model: Model<CreditAccountDocument>) {}
 
-    async findById(id: string): Promise<CreditAccount | null> {
-        const document = await this._model.findById(id).exec();
-        if (!document) return null;
-        return CreditAccountPersistenceMapper.toDomain(document);
+  async findById(id: string): Promise<CreditAccount | null> {
+    const document = await this._model.findById(id).exec();
+    if (!document) return null;
+    return CreditAccountPersistenceMapper.toDomain(document);
+  }
+
+  async findByUserId(userId: string): Promise<CreditAccount | null> {
+    const document = await this._model.findOne({ userId }).exec();
+    if (!document) return null;
+    return CreditAccountPersistenceMapper.toDomain(document);
+  }
+
+  async getOrCreate(userId: string): Promise<CreditAccount> {
+    const existing = await this.findByUserId(userId);
+    if (existing) {
+      return existing;
     }
 
-    async findByUserId(userId: string): Promise<CreditAccount | null> {
-        const document = await this._model.findOne({ userId }).exec();
-        if (!document) return null;
-        return CreditAccountPersistenceMapper.toDomain(document);
+    const newAccount = CreditAccount.initialize(generateBillingId(BILLING_ID_PREFIXES.CREDIT_ACCOUNT), userId, 0);
+    return this.create(newAccount);
+  }
+
+  async create(account: CreditAccount): Promise<CreditAccount> {
+    const persistenceData = CreditAccountPersistenceMapper.toPersistence(account);
+    const created = new this._model(persistenceData);
+    const saved = await created.save();
+    return CreditAccountPersistenceMapper.toDomain(saved);
+  }
+
+  async update(account: CreditAccount): Promise<CreditAccount> {
+    const persistenceData = CreditAccountPersistenceMapper.toPersistence(account);
+    const updated = await this._model
+      .findByIdAndUpdate(account.id, persistenceData, { returnDocument: 'after' })
+      .exec();
+
+    if (!updated) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.ACCOUNT_ID_REQUIRED);
     }
 
-    async getOrCreate(userId: string): Promise<CreditAccount> {
-        const existing = await this.findByUserId(userId);
-        if (existing) {
-            return existing;
-        }
-
-        const newAccount = CreditAccount.initialize(
-            generateBillingId(BILLING_ID_PREFIXES.CREDIT_ACCOUNT),
-            userId,
-            0,
-        );
-        return this.create(newAccount);
-    }
-
-    async create(account: CreditAccount): Promise<CreditAccount> {
-        const persistenceData = CreditAccountPersistenceMapper.toPersistence(account);
-        const created = new this._model(persistenceData);
-        const saved = await created.save();
-        return CreditAccountPersistenceMapper.toDomain(saved);
-    }
-
-    async update(account: CreditAccount): Promise<CreditAccount> {
-        const persistenceData = CreditAccountPersistenceMapper.toPersistence(account);
-        const updated = await this._model
-            .findByIdAndUpdate(account.id, persistenceData, { returnDocument: 'after' })
-            .exec();
-
-        if (!updated) {
-            throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.ACCOUNT_ID_REQUIRED);
-        }
-
-        return CreditAccountPersistenceMapper.toDomain(updated);
-    }
+    return CreditAccountPersistenceMapper.toDomain(updated);
+  }
 }

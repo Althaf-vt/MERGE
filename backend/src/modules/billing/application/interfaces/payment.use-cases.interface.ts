@@ -7,9 +7,9 @@ export const CREATE_PAYMENT_ORDER_USE_CASE = 'CREATE_PAYMENT_ORDER_USE_CASE';
 export const VERIFY_PAYMENT_USE_CASE = 'VERIFY_PAYMENT_USE_CASE';
 
 export interface ICreatePaymentOrderUseCase {
-    execute(userId: string, dto: CreatePaymentOrderDto): Promise<PaymentOrderResponseDto>;
+  execute(userId: string, dto: CreatePaymentOrderDto): Promise<PaymentOrderResponseDto>;
 }
 
 export interface IVerifyPaymentUseCase {
-    execute(userId: string, dto: VerifyPaymentDto): Promise<PaymentVerificationResponseDto>;
+  execute(userId: string, dto: VerifyPaymentDto): Promise<PaymentVerificationResponseDto>;
 }
