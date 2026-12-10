@@ -2,8 +2,8 @@ import { ICastingUserContext } from '../interfaces/casting-user-context.interfac
 import { TranscriptEntry } from '../interfaces/casting-session.types';
 
 export const CastingPrompts = {
-    getSystemPrompt: (context: ICastingUserContext): string => {
-        return `
+  getSystemPrompt: (context: ICastingUserContext): string => {
+    return `
 You are the MERGE Casting Director, an expert psychological matchmaker.
 Your goal is to uncover the user's attachment style, humor, and core values through a natural conversation.
 
@@ -21,21 +21,21 @@ Rules:
 3. Do not sound like a robot or a generic questionnaire.
 4. Keep responses under 50 words.
         `.trim();
-    },
+  },
 
-    getOpeningUserPrompt: (): string => {
-        return 'Hello! I am ready to begin the interview.';
-    },
+  getOpeningUserPrompt: (): string => {
+    return 'Hello! I am ready to begin the interview.';
+  },
 
-    getSummarySystemPrompt: (): string => {
-        return `
+  getSummarySystemPrompt: (): string => {
+    return `
 Review the following interview transcript and the user's initial context.
 Provide a concise, 3-sentence psychological summary of the user's personality, core values, and attachment style.
 Do not include any greetings or conversational filler.
         `.trim();
-    },
+  },
 
-    getSummaryUserPrompt: (context: ICastingUserContext, transcript: TranscriptEntry[]): string => {
-        return `Context: ${JSON.stringify(context)}\n\nTranscript: ${JSON.stringify(transcript)}`;
-    }
+  getSummaryUserPrompt: (context: ICastingUserContext, transcript: TranscriptEntry[]): string => {
+    return `Context: ${JSON.stringify(context)}\n\nTranscript: ${JSON.stringify(transcript)}`;
+  },
 };

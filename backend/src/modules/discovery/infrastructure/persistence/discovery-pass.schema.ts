@@ -1,18 +1,18 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document } from "mongoose";
-import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
+import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 
 export type DiscoveryPassDocument = DiscoveryPassSchemaClass & Document;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'discovery_passes' })
 export class DiscoveryPassSchemaClass {
-    @Prop({ required: true, index: true })
-    userId: string;
+  @Prop({ required: true, index: true })
+  userId: string;
 
-    @Prop({ required: true, index: true })
-    targetUserId: string;
+  @Prop({ required: true, index: true })
+  targetUserId: string;
 
-    createdAt: Date;
+  createdAt: Date;
 }
 
 export const DiscoveryPassSchema = SchemaFactory.createForClass(DiscoveryPassSchemaClass);
@@ -21,7 +21,4 @@ export const DiscoveryPassSchema = SchemaFactory.createForClass(DiscoveryPassSch
 DiscoveryPassSchema.index({ userId: 1, targetUserId: 1 }, { unique: true });
 
 // Automatic MongoDB TTL index for pass expiration
-DiscoveryPassSchema.index(
-    { createdAt: 1 },
-    { expireAfterSeconds: EnvConfig.discovery.passTtlSeconds }
-);
+DiscoveryPassSchema.index({ createdAt: 1 }, { expireAfterSeconds: EnvConfig.discovery.passTtlSeconds });
