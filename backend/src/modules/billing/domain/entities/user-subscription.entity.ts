@@ -6,15 +6,25 @@ import { BILLING_TRANSACTION_DESCRIPTIONS } from '../constants/billing.constants
 import { SubscriptionStatus } from '../enums/billing.enums';
 import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { RenewSubscriptionParams, SubscribeUserParams, SwitchPlanParams, UserSubscriptionData, UserSubscriptionProps, UserSubscriptionSnapshot } from '../interfaces/user-subscription.types';
+import { MoneyVO } from '../value-objects/money.vo';
 
 export class UserSubscription extends AggregateRoot {
     private readonly _props: UserSubscriptionData;
+    private _effectiveValueVO: MoneyVO | null;
+    private _amountPaidVO: MoneyVO | null;
+    private _prorationCreditAppliedVO: MoneyVO | null;
 
     constructor(props: UserSubscriptionProps) {
         super();
         this._validateCreationInvariants(props);
 
         const now = new Date();
+        this._effectiveValueVO = props.effectiveValue ? MoneyVO.create(props.effectiveValue) : null;
+        this._amountPaidVO = props.amountPaid ? MoneyVO.create(props.amountPaid) : null;
+        this._prorationCreditAppliedVO = props.prorationCreditApplied
+            ? MoneyVO.create(props.prorationCreditApplied)
+            : null;
+
         this._props = {
             id: props.id.trim(),
             userId: props.userId.trim(),
@@ -27,6 +37,12 @@ export class UserSubscription extends AggregateRoot {
             cancelReason: props.cancelReason?.trim() ?? null,
             paymentMethodRef: props.paymentMethodRef?.trim() ?? null,
             entitlements: Array.from(new Set(props.entitlements)),
+            effectiveValue: this._effectiveValueVO ? this._effectiveValueVO.toJSON() : null,
+            amountPaid: this._amountPaidVO ? this._amountPaidVO.toJSON() : null,
+            prorationCreditApplied: this._prorationCreditAppliedVO ? this._prorationCreditAppliedVO.toJSON() : null,
+            previousSubscriptionId: props.previousSubscriptionId?.trim() ?? null,
+            upgradedToSubscriptionId: props.upgradedToSubscriptionId?.trim() ?? null,
+            upgradedAt: props.upgradedAt ? new Date(props.upgradedAt) : null,
             createdAt: props.createdAt ? new Date(props.createdAt) : now,
             updatedAt: props.updatedAt ? new Date(props.updatedAt) : now,
         };
@@ -49,6 +65,12 @@ export class UserSubscription extends AggregateRoot {
             cancelReason: null,
             paymentMethodRef: params.paymentMethodRef ?? null,
             entitlements: params.entitlements,
+            effectiveValue: params.effectiveValue ?? null,
+            amountPaid: params.amountPaid ?? null,
+            prorationCreditApplied: params.prorationCreditApplied ?? null,
+            previousSubscriptionId: params.previousSubscriptionId ?? null,
+            upgradedToSubscriptionId: null,
+            upgradedAt: null,
         });
     }
 
@@ -97,6 +119,12 @@ export class UserSubscription extends AggregateRoot {
     get cancelReason(): string | null { return this._props.cancelReason; }
     get paymentMethodRef(): string | null { return this._props.paymentMethodRef; }
     get entitlements(): SubscriptionEntitlement[] { return [...this._props.entitlements]; }
+    get effectiveValue(): MoneyVO | null { return this._effectiveValueVO; }
+    get amountPaid(): MoneyVO | null { return this._amountPaidVO; }
+    get prorationCreditApplied(): MoneyVO | null { return this._prorationCreditAppliedVO; }
+    get previousSubscriptionId(): string | null { return this._props.previousSubscriptionId; }
+    get upgradedToSubscriptionId(): string | null { return this._props.upgradedToSubscriptionId; }
+    get upgradedAt(): Date | null { return this._props.upgradedAt ? new Date(this._props.upgradedAt) : null; }
     get createdAt(): Date { return new Date(this._props.createdAt); }
     get updatedAt(): Date { return new Date(this._props.updatedAt); }
 
@@ -157,7 +185,41 @@ export class UserSubscription extends AggregateRoot {
         if (params.paymentMethodRef) {
             this._props.paymentMethodRef = params.paymentMethodRef.trim();
         }
+        if (params.effectiveValue !== undefined) {
+            this._effectiveValueVO = params.effectiveValue ? MoneyVO.create(params.effectiveValue) : null;
+            this._props.effectiveValue = this._effectiveValueVO ? this._effectiveValueVO.toJSON() : null;
+        }
+        if (params.amountPaid !== undefined) {
+            this._amountPaidVO = params.amountPaid ? MoneyVO.create(params.amountPaid) : null;
+            this._props.amountPaid = this._amountPaidVO ? this._amountPaidVO.toJSON() : null;
+        }
+        this._prorationCreditAppliedVO = null;
+        this._props.prorationCreditApplied = null;
         this._props.updatedAt = new Date();
+    }
+
+    public markUpgraded(upgradedToSubscriptionId: string, atDate: Date = new Date()): void {
+        if (!upgradedToSubscriptionId || upgradedToSubscriptionId.trim().length === 0) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.SUBSCRIPTION_NOT_FOUND);
+        }
+
+        if (this._props.status === SubscriptionStatus.UPGRADED) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.SUBSCRIPTION_ALREADY_UPGRADED);
+        }
+
+        if (this._props.status === SubscriptionStatus.EXPIRED || this._props.status === SubscriptionStatus.INACTIVE) {
+            throw new DomainException(
+                ErrorCode.VALIDATION_FAILED,
+                BILLING_ERROR_MESSAGES.SUBSCRIPTION_EXPIRED_FOR_PRORATION,
+            );
+        }
+
+        const timestamp = new Date(atDate);
+        this._props.status = SubscriptionStatus.UPGRADED;
+        this._props.autoRenew = false;
+        this._props.upgradedToSubscriptionId = upgradedToSubscriptionId.trim();
+        this._props.upgradedAt = timestamp;
+        this._props.updatedAt = timestamp;
     }
 
     public switchPlan(params: SwitchPlanParams): void {
@@ -208,6 +270,14 @@ export class UserSubscription extends AggregateRoot {
             cancelReason: this._props.cancelReason,
             paymentMethodRef: this._props.paymentMethodRef,
             entitlements: [...this._props.entitlements],
+            effectiveValue: this._props.effectiveValue ? { ...this._props.effectiveValue } : null,
+            amountPaid: this._props.amountPaid ? { ...this._props.amountPaid } : null,
+            prorationCreditApplied: this._props.prorationCreditApplied
+                ? { ...this._props.prorationCreditApplied }
+                : null,
+            previousSubscriptionId: this._props.previousSubscriptionId,
+            upgradedToSubscriptionId: this._props.upgradedToSubscriptionId,
+            upgradedAt: this._props.upgradedAt ? new Date(this._props.upgradedAt) : null,
             createdAt: new Date(this._props.createdAt),
             updatedAt: new Date(this._props.updatedAt),
         };
