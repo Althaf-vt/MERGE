@@ -45,6 +45,11 @@ export const SUBSCRIPTION_STATUS_CONFIG: Record<string, { label: string; variant
             variant: 'warning',
             description: 'Auto-renewal is paused. Your access remains active until the end of the current period.',
         },
+        UPGRADED: {
+            label: 'Upgraded',
+            variant: 'info',
+            description: 'This plan was upgraded to a higher membership tier.',
+        },
         EXPIRED: {
             label: 'Expired',
             variant: 'muted',
@@ -93,6 +98,10 @@ export const TRANSACTION_TYPE_CONFIG: Record<string, { label: string; isCredit: 
         },
         SUBSCRIPTION_RENEWAL: {
             label: 'Subscription Renewal',
+            isCredit: false,
+        },
+        SUBSCRIPTION_UPGRADE: {
+            label: 'Subscription Upgrade',
             isCredit: false,
         },
         CREDIT_PURCHASE: {

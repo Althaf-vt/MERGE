@@ -95,6 +95,7 @@ export const API_ENDPOINTS = {
         BASE: '/billing',
         PLANS: '/billing/plans',
         SUBSCRIPTION: '/billing/subscription',
+        UPGRADE_PREVIEW: '/billing/subscription/upgrade-preview',
         AUTO_RENEW: '/billing/subscription/auto-renew',
         CANCEL: '/billing/subscription/cancel',
         CREDITS_PACKS: '/billing/credits/packs',

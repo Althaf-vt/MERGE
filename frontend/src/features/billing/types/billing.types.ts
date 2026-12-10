@@ -1,4 +1,4 @@
-export type SubscriptionStatus = 'INACTIVE' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
+export type SubscriptionStatus = 'INACTIVE' | 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'UPGRADED' | 'EXPIRED';
 
 export type BillingPeriod = 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
@@ -10,7 +10,12 @@ export type SubscriptionEntitlement =
     | 'UNLIMITED_MESSAGES';
 
 export type BillingTransactionType =
-    'SUBSCRIPTION_PURCHASE' | 'SUBSCRIPTION_RENEWAL' | 'CREDIT_PURCHASE' | 'CREDIT_SPENT' | 'REFUND';
+    | 'SUBSCRIPTION_PURCHASE'
+    | 'SUBSCRIPTION_RENEWAL'
+    | 'SUBSCRIPTION_UPGRADE'
+    | 'CREDIT_PURCHASE'
+    | 'CREDIT_SPENT'
+    | 'REFUND';
 
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
 
@@ -68,6 +73,8 @@ export interface UserSubscriptionDto {
     cancelReason: string | null;
     paymentMethodRef: string | null;
     entitlements: SubscriptionEntitlement[];
+    effectiveValue?: PlanPriceDto | null;
+    prorationCreditApplied?: PlanPriceDto | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -139,6 +146,31 @@ export interface PaymentOrderResponseDto {
     itemName: string;
     itemType: BillingItemType;
     receipt: string;
+    isUpgrade?: boolean;
+    prorationCreditAmount?: number;
+    originalPlanPrice?: number;
+}
+
+export interface UpgradePreviewPlanSummaryDto {
+    id: string;
+    name: string;
+    code: string;
+    billingPeriod: BillingPeriod;
+}
+
+export interface UpgradePreviewDto {
+    isEligible: boolean;
+    ineligibleReason: string | null;
+    currentPlan: UpgradePreviewPlanSummaryDto | null;
+    targetPlan: UpgradePreviewPlanSummaryDto;
+    currency: Currency;
+    currentEffectiveValue: number;
+    unusedCreditAmount: number;
+    targetPlanPrice: number;
+    payableAmount: number;
+    remainingDaysApprox: number;
+    newPeriodStart: string;
+    newPeriodEnd: string;
 }
 
 export interface PaymentVerificationResponseDto {
@@ -327,6 +359,7 @@ export interface SubscriptionStatusCardProps {
     subscription?: UserSubscriptionDto | null;
     planName?: string;
     isLoading?: boolean;
+    canUpgrade?: boolean;
     onManageSubscription?: () => void;
     onUpgrade?: () => void;
 }
@@ -364,6 +397,7 @@ export interface ManageSubscriptionCardProps {
     billingPeriodLabel?: string;
     isLoading?: boolean;
     isUpdatingAutoRenew?: boolean;
+    canUpgrade?: boolean;
     onToggleAutoRenew: (autoRenew: boolean) => void;
     onViewBillingHistory: () => void;
     onCancelSubscription: () => void;
@@ -374,6 +408,7 @@ export interface UpgradePlanModalProps {
     isOpen: boolean;
     onClose: () => void;
     plans?: SubscriptionPlanDto[];
+    currentSubscription?: UserSubscriptionDto | null;
     isLoading?: boolean;
     isProcessing?: boolean;
     onUpgrade: (plan: SubscriptionPlanDto) => void;
