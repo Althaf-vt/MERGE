@@ -7,46 +7,46 @@ export type BillingTransactionDocument = BillingTransactionSchemaClass & Documen
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'billing_transactions' })
 export class BillingTransactionSchemaClass {
-    @Prop({ type: String, required: true })
-    _id: string;
+  @Prop({ type: String, required: true })
+  _id: string;
 
-    @Prop({ required: true, index: true })
-    userId: string;
+  @Prop({ required: true, index: true })
+  userId: string;
 
-    @Prop({ required: true, type: String, enum: BillingTransactionType, index: true })
-    type: BillingTransactionType;
+  @Prop({ required: true, type: String, enum: BillingTransactionType, index: true })
+  type: BillingTransactionType;
 
-    @Prop({ required: true, type: String, enum: TransactionStatus, index: true })
-    status: TransactionStatus;
+  @Prop({ required: true, type: String, enum: TransactionStatus, index: true })
+  status: TransactionStatus;
 
-    @Prop({ type: MoneySchema, default: null })
-    amount?: MoneySchemaClass | null;
+  @Prop({ type: MoneySchema, default: null })
+  amount?: MoneySchemaClass | null;
 
-    @Prop({ required: true, type: Number, default: 0 })
-    creditsDelta: number;
+  @Prop({ required: true, type: Number, default: 0 })
+  creditsDelta: number;
 
-    @Prop({ required: true })
-    description: string;
+  @Prop({ required: true })
+  description: string;
 
-    @Prop({ type: String, default: null, index: true })
-    referenceId?: string | null;
+  @Prop({ type: String, default: null, index: true })
+  referenceId?: string | null;
 
-    @Prop({ type: String, default: null })
-    gatewayPaymentId?: string | null;
+  @Prop({ type: String, default: null })
+  gatewayPaymentId?: string | null;
 
-    @Prop({ type: String, default: null })
-    gatewayOrderId?: string | null;
+  @Prop({ type: String, default: null })
+  gatewayOrderId?: string | null;
 
-    @Prop({ type: String, default: null })
-    receiptNumber?: string | null;
+  @Prop({ type: String, default: null })
+  receiptNumber?: string | null;
 
-    @Prop({ required: true, type: String, enum: PaymentEnvironment, default: PaymentEnvironment.TEST })
-    environment: PaymentEnvironment;
+  @Prop({ required: true, type: String, enum: PaymentEnvironment, default: PaymentEnvironment.TEST })
+  environment: PaymentEnvironment;
 
-    @Prop({ type: MongooseSchema.Types.Mixed, default: null })
-    metadata?: Record<string, string | number | boolean> | null;
+  @Prop({ type: MongooseSchema.Types.Mixed, default: null })
+  metadata?: Record<string, string | number | boolean> | null;
 
-    createdAt: Date;
+  createdAt: Date;
 }
 
 export const BillingTransactionSchema = SchemaFactory.createForClass(BillingTransactionSchemaClass);

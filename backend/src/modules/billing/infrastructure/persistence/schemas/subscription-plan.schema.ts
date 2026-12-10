@@ -6,11 +6,11 @@ import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subs
 // Subdocument Schema: Money
 @Schema({ _id: false })
 export class MoneySchemaClass {
-    @Prop({ required: true, type: Number })
-    amount: number;
+  @Prop({ required: true, type: Number })
+  amount: number;
 
-    @Prop({ required: true, type: String, enum: Currency })
-    currency: Currency;
+  @Prop({ required: true, type: String, enum: Currency })
+  currency: Currency;
 }
 
 export const MoneySchema = SchemaFactory.createForClass(MoneySchemaClass);
@@ -18,26 +18,26 @@ export const MoneySchema = SchemaFactory.createForClass(MoneySchemaClass);
 // Subdocument Schema: Plan Offer
 @Schema({ _id: false })
 export class PlanOfferSchemaClass {
-    @Prop({ type: String, required: false })
-    id?: string;
+  @Prop({ type: String, required: false })
+  id?: string;
 
-    @Prop({ type: String, required: false, trim: true })
-    name?: string;
+  @Prop({ type: String, required: false, trim: true })
+  name?: string;
 
-    @Prop({ type: String, required: false, trim: true, uppercase: true })
-    code?: string;
+  @Prop({ type: String, required: false, trim: true, uppercase: true })
+  code?: string;
 
-    @Prop({ required: true, type: Number })
-    discountPercentage: number;
+  @Prop({ required: true, type: Number })
+  discountPercentage: number;
 
-    @Prop({ required: true, type: Date })
-    validFrom: Date;
+  @Prop({ required: true, type: Date })
+  validFrom: Date;
 
-    @Prop({ required: true, type: Date })
-    validUntil: Date;
+  @Prop({ required: true, type: Date })
+  validUntil: Date;
 
-    @Prop({ required: true, type: Boolean, default: true })
-    isActive: boolean;
+  @Prop({ required: true, type: Boolean, default: true })
+  isActive: boolean;
 }
 
 export const PlanOfferSchema = SchemaFactory.createForClass(PlanOfferSchemaClass);
@@ -47,38 +47,38 @@ export type SubscriptionPlanDocument = SubscriptionPlanSchemaClass & Document;
 
 @Schema({ timestamps: true, collection: 'subscription_plans' })
 export class SubscriptionPlanSchemaClass {
-    @Prop({ type: String, required: true })
-    _id: string;
+  @Prop({ type: String, required: true })
+  _id: string;
 
-    @Prop({ required: true, trim: true })
-    name: string;
+  @Prop({ required: true, trim: true })
+  name: string;
 
-    @Prop({ required: true, trim: true, uppercase: true })
-    normalizedName: string;
+  @Prop({ required: true, trim: true, uppercase: true })
+  normalizedName: string;
 
-    @Prop({ required: true, trim: true, uppercase: true, unique: true })
-    code: string;
+  @Prop({ required: true, trim: true, uppercase: true, unique: true })
+  code: string;
 
-    @Prop({ required: true, type: String, enum: BillingPeriod })
-    billingPeriod: BillingPeriod;
+  @Prop({ required: true, type: String, enum: BillingPeriod })
+  billingPeriod: BillingPeriod;
 
-    @Prop({ required: true, type: MoneySchema })
-    price: MoneySchemaClass;
+  @Prop({ required: true, type: MoneySchema })
+  price: MoneySchemaClass;
 
-    @Prop({ required: true, type: [String], enum: SubscriptionEntitlement })
-    entitlements: SubscriptionEntitlement[];
+  @Prop({ required: true, type: [String], enum: SubscriptionEntitlement })
+  entitlements: SubscriptionEntitlement[];
 
-    @Prop({ type: [PlanOfferSchema], default: [] })
-    offers: PlanOfferSchemaClass[];
+  @Prop({ type: [PlanOfferSchema], default: [] })
+  offers: PlanOfferSchemaClass[];
 
-    @Prop({ required: true, type: Number, default: 0 })
-    sortOrder: number;
+  @Prop({ required: true, type: Number, default: 0 })
+  sortOrder: number;
 
-    @Prop({ required: true, type: Boolean, default: true })
-    isActive: boolean;
+  @Prop({ required: true, type: Boolean, default: true })
+  isActive: boolean;
 
-    createdAt: Date;
-    updatedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const SubscriptionPlanSchema = SchemaFactory.createForClass(SubscriptionPlanSchemaClass);

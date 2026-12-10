@@ -1,4 +1,11 @@
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import type { BillingPeriod } from '../types/billing.types';
+
+export const BILLING_PERIOD_RANK: Record<BillingPeriod, number> = {
+    MONTHLY: 1,
+    QUARTERLY: 2,
+    ANNUAL: 3,
+} as const;
 
 export const BILLING_ROUTES = {
     HUB: APP_ROUTES.PROFILE.BILLING,
@@ -44,6 +51,11 @@ export const SUBSCRIPTION_STATUS_CONFIG: Record<string, { label: string; variant
             label: 'Cancelling',
             variant: 'warning',
             description: 'Auto-renewal is paused. Your access remains active until the end of the current period.',
+        },
+        UPGRADED: {
+            label: 'Upgraded',
+            variant: 'info',
+            description: 'This plan was upgraded to a higher membership tier.',
         },
         EXPIRED: {
             label: 'Expired',
@@ -93,6 +105,10 @@ export const TRANSACTION_TYPE_CONFIG: Record<string, { label: string; isCredit: 
         },
         SUBSCRIPTION_RENEWAL: {
             label: 'Subscription Renewal',
+            isCredit: false,
+        },
+        SUBSCRIPTION_UPGRADE: {
+            label: 'Subscription Upgrade',
             isCredit: false,
         },
         CREDIT_PURCHASE: {

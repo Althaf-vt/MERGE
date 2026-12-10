@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { usePreviewSubscriptionUpgradeQuery } from '../../api/billing.api';
+import { BILLING_PERIOD_RANK } from '../../constants/billing.constants';
 import type { UpgradePlanModalProps } from '../../types/billing.types';
-import { formatCurrencyDisplay } from '../../utils/currency.util';
+import { formatCurrencyAmount, formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './upgrade-plan-modal.module.css';
 
@@ -8,6 +10,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     isOpen,
     onClose,
     plans = [],
+    currentSubscription = null,
     isLoading = false,
     isProcessing = false,
     onUpgrade,
@@ -27,17 +30,42 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, isProcessing, onClose]);
 
-    if (!isOpen) return null;
+    const isActiveSubscriber = Boolean(currentSubscription?.isActive);
+    const currentPlan = isActiveSubscriber ? plans.find((p) => p.id === currentSubscription?.planId) || null : null;
+    const currentRank = currentPlan ? BILLING_PERIOD_RANK[currentPlan.billingPeriod] : 0;
+
+    const eligiblePlans = plans.filter(
+        (p) => !isActiveSubscriber || !currentPlan || BILLING_PERIOD_RANK[p.billingPeriod] > currentRank,
+    );
 
     const selectedPlan =
-        plans.find((p) => p.id === selectedPlanId) || plans.find((p) => p.billingPeriod === 'ANNUAL') || plans[0];
+        eligiblePlans.find((p) => p.id === selectedPlanId) ||
+        eligiblePlans.find((p) => p.billingPeriod === 'ANNUAL') ||
+        eligiblePlans[0] ||
+        null;
     const resolvedSelectedPlanId = selectedPlan?.id ?? null;
 
+    const shouldFetchPreview = Boolean(isOpen && isActiveSubscriber && currentPlan && selectedPlan);
+    const { data: previewResponse, isFetching: isPreviewLoading } = usePreviewSubscriptionUpgradeQuery(
+        selectedPlan?.id ?? '',
+        { skip: !shouldFetchPreview },
+    );
+    const preview = shouldFetchPreview ? (previewResponse?.data ?? null) : null;
+
+    if (!isOpen) return null;
+
     const handleUpgradeClick = () => {
-        if (selectedPlan && !isProcessing) {
+        if (selectedPlan && !isProcessing && (!isActiveSubscriber || preview?.isEligible)) {
             onUpgrade(selectedPlan);
         }
     };
+
+    const ctaAmountFormatted =
+        isActiveSubscriber && preview?.isEligible
+            ? formatCurrencyAmount(preview.payableAmount, preview.currency)
+            : formatCurrencyDisplay(selectedPlan?.effectivePrice?.formatted || selectedPlan?.price.formatted);
+
+    const isHighestTier = Boolean(isActiveSubscriber && currentPlan && eligiblePlans.length === 0);
 
     return (
         <div className={styles.overlay} onClick={isProcessing ? undefined : onClose} role="dialog" aria-modal="true">
@@ -64,10 +92,13 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                 </button>
 
                 <div className={styles.header}>
-                    <h2 className={styles.title}>Invest In Your Eternity</h2>
+                    <h2 className={styles.title}>
+                        {isActiveSubscriber ? 'Upgrade Your Membership' : 'Invest In Your Eternity'}
+                    </h2>
                     <p className={styles.subtitle}>
-                        Unlock deeper connections, smarter matchmaking, AI coaching rehearsals, and advanced
-                        relationship filters.
+                        {isActiveSubscriber
+                            ? 'Switch to a higher plan anytime — your unused subscription value is automatically credited.'
+                            : 'Unlock deeper connections, smarter matchmaking, AI coaching rehearsals, and advanced relationship filters.'}
                     </p>
                 </div>
 
@@ -79,7 +110,13 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                     <>
                         <div className={styles.plansGrid}>
                             {plans.map((plan) => {
-                                const isSelected = resolvedSelectedPlanId === plan.id;
+                                const planRank = BILLING_PERIOD_RANK[plan.billingPeriod];
+                                const isCurrentPlan = Boolean(isActiveSubscriber && currentPlan?.id === plan.id);
+                                const isLowerTier = Boolean(
+                                    isActiveSubscriber && currentPlan && planRank < currentRank,
+                                );
+                                const isPlanDisabled = isCurrentPlan || isLowerTier;
+                                const isSelected = !isPlanDisabled && resolvedSelectedPlanId === plan.id;
                                 const isAnnual = plan.billingPeriod === 'ANNUAL';
                                 const activeOffer = getEffectiveOffer(plan.offers);
                                 const hasDiscount = Boolean(
@@ -98,19 +135,30 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                 return (
                                     <div
                                         key={plan.id}
-                                        className={`${styles.planCard} ${isSelected ? styles.planCardSelected : ''}`}
-                                        onClick={() => setSelectedPlanId(plan.id)}
+                                        className={`${styles.planCard} ${isSelected ? styles.planCardSelected : ''} ${
+                                            isPlanDisabled ? styles.planCardDisabled : ''
+                                        }`}
+                                        onClick={() => {
+                                            if (!isPlanDisabled) {
+                                                setSelectedPlanId(plan.id);
+                                            }
+                                        }}
                                         role="button"
-                                        tabIndex={0}
+                                        tabIndex={isPlanDisabled ? -1 : 0}
                                         onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === ' ') {
+                                            if (!isPlanDisabled && (e.key === 'Enter' || e.key === ' ')) {
                                                 e.preventDefault();
                                                 setSelectedPlanId(plan.id);
                                             }
                                         }}
                                         aria-pressed={isSelected}
+                                        aria-disabled={isPlanDisabled}
                                     >
-                                        {isAnnual && <span className={styles.popularBadge}>Best Value</span>}
+                                        {isCurrentPlan ? (
+                                            <span className={styles.currentBadge}>Current Plan</span>
+                                        ) : (
+                                            isAnnual && <span className={styles.popularBadge}>Best Value</span>
+                                        )}
 
                                         <h3 className={styles.planName}>{plan.name}</h3>
 
@@ -211,24 +259,89 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                         <button
                                             type="button"
                                             className={styles.selectButton}
+                                            disabled={isPlanDisabled}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                setSelectedPlanId(plan.id);
+                                                if (!isPlanDisabled) {
+                                                    setSelectedPlanId(plan.id);
+                                                }
                                             }}
                                         >
-                                            {isSelected ? 'Selected' : 'Select Plan'}
+                                            {isCurrentPlan
+                                                ? 'Current Plan'
+                                                : isLowerTier
+                                                  ? 'Lower Tier'
+                                                  : isSelected
+                                                    ? 'Selected'
+                                                    : 'Select Plan'}
                                         </button>
                                     </div>
                                 );
                             })}
                         </div>
 
+                        {isHighestTier && (
+                            <div className={styles.highestTierNotice}>
+                                You are already subscribed to our highest membership tier.
+                            </div>
+                        )}
+
+                        {isActiveSubscriber && selectedPlan && !isHighestTier && (
+                            <div className={styles.breakdownCard}>
+                                {isPreviewLoading ? (
+                                    <p className={styles.breakdownLoading}>
+                                        Calculating your remaining balance credit...
+                                    </p>
+                                ) : preview?.isEligible ? (
+                                    <>
+                                        <div className={styles.breakdownRow}>
+                                            <span>{selectedPlan.name}</span>
+                                            <span>
+                                                {formatCurrencyAmount(preview.targetPlanPrice, preview.currency)}
+                                            </span>
+                                        </div>
+                                        <div className={`${styles.breakdownRow} ${styles.breakdownCredit}`}>
+                                            <span>
+                                                Unused {preview.currentPlan?.name || 'Current Plan'} Credit (
+                                                {preview.remainingDaysApprox} days left)
+                                            </span>
+                                            <span>
+                                                −{formatCurrencyAmount(preview.unusedCreditAmount, preview.currency)}
+                                            </span>
+                                        </div>
+                                        <div className={styles.breakdownTotal}>
+                                            <span>Payable Today</span>
+                                            <span>{formatCurrencyAmount(preview.payableAmount, preview.currency)}</span>
+                                        </div>
+                                        <p className={styles.breakdownNote}>
+                                            Starts immediately and stays valid until{' '}
+                                            {new Date(preview.newPeriodEnd).toLocaleDateString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                            })}
+                                            .
+                                        </p>
+                                    </>
+                                ) : (
+                                    preview?.ineligibleReason && (
+                                        <p className={styles.breakdownError}>{preview.ineligibleReason}</p>
+                                    )
+                                )}
+                            </div>
+                        )}
+
                         <div className={styles.footerActions}>
                             <button
                                 type="button"
                                 className={styles.upgradeButton}
                                 onClick={handleUpgradeClick}
-                                disabled={!selectedPlan || isProcessing}
+                                disabled={
+                                    !selectedPlan ||
+                                    isProcessing ||
+                                    isHighestTier ||
+                                    (isActiveSubscriber && (isPreviewLoading || !preview?.isEligible))
+                                }
                             >
                                 {isProcessing ? (
                                     <>
@@ -237,11 +350,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                     </>
                                 ) : (
                                     <span>
-                                        Upgrade to {selectedPlan?.name || 'Premium'} (
-                                        {formatCurrencyDisplay(
-                                            selectedPlan?.effectivePrice?.formatted || selectedPlan?.price.formatted,
-                                        )}
-                                        )
+                                        Upgrade to {selectedPlan?.name || 'Premium'} ({ctaAmountFormatted})
                                     </span>
                                 )}
                             </button>

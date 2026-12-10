@@ -6,41 +6,41 @@ export type CreditPackDocument = CreditPackSchemaClass & Document;
 
 @Schema({ timestamps: true, collection: 'credit_packs' })
 export class CreditPackSchemaClass {
-    @Prop({ type: String, required: true })
-    _id: string;
+  @Prop({ type: String, required: true })
+  _id: string;
 
-    @Prop({ required: true, trim: true })
-    name: string;
+  @Prop({ required: true, trim: true })
+  name: string;
 
-    @Prop({ required: true, trim: true, uppercase: true, unique: true })
-    normalizedName: string;
+  @Prop({ required: true, trim: true, uppercase: true, unique: true })
+  normalizedName: string;
 
-    @Prop({ required: true, trim: true, uppercase: true, unique: true })
-    code: string;
+  @Prop({ required: true, trim: true, uppercase: true, unique: true })
+  code: string;
 
-    @Prop({ required: true, type: Number })
-    creditsCount: number;
+  @Prop({ required: true, type: Number })
+  creditsCount: number;
 
-    @Prop({ required: true, type: MoneySchema })
-    price: MoneySchemaClass;
+  @Prop({ required: true, type: MoneySchema })
+  price: MoneySchemaClass;
 
-    @Prop({ type: [PlanOfferSchema], default: [] })
-    offers: PlanOfferSchemaClass[];
+  @Prop({ type: [PlanOfferSchema], default: [] })
+  offers: PlanOfferSchemaClass[];
 
-    @Prop({ type: String, default: null })
-    badge?: string | null;
+  @Prop({ type: String, default: null })
+  badge?: string | null;
 
-    @Prop({ required: true, type: Number, default: 0 })
-    sortOrder: number;
+  @Prop({ required: true, type: Number, default: 0 })
+  sortOrder: number;
 
-    @Prop({ required: true, type: Boolean, default: true })
-    isListed: boolean;
+  @Prop({ required: true, type: Boolean, default: true })
+  isListed: boolean;
 
-    @Prop({ required: true, type: Boolean, default: true })
-    isActive: boolean;
+  @Prop({ required: true, type: Boolean, default: true })
+  isActive: boolean;
 
-    createdAt: Date;
-    updatedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const CreditPackSchema = SchemaFactory.createForClass(CreditPackSchemaClass);

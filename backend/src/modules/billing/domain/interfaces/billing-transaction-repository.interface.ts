@@ -5,27 +5,28 @@ import { BillingTransactionType, TransactionStatus } from '../enums/billing.enum
 export const BILLING_TRANSACTION_REPOSITORY = 'BILLING_TRANSACTION_REPOSITORY';
 
 export interface BillingHistoryFilter {
-    userId?: string;
-    type?: BillingTransactionType;
-    status?: TransactionStatus;
-    fromDate?: Date;
-    toDate?: Date;
-    page?: number;
-    limit?: number;
+  userId?: string;
+  type?: BillingTransactionType;
+  status?: TransactionStatus;
+  fromDate?: Date;
+  toDate?: Date;
+  page?: number;
+  limit?: number;
 }
 
 export interface PaginatedBillingTransactionsResult {
-    items: BillingTransaction[];
-    total: number;
+  items: BillingTransaction[];
+  total: number;
 }
 
 export interface IBillingTransactionRepository extends IBaseRepository<BillingTransaction> {
-    findByGatewayOrderId(orderId: string): Promise<BillingTransaction | null>;
-    findByGatewayPaymentId(paymentId: string): Promise<BillingTransaction | null>;
-    findByReceiptNumber(receiptNumber: string): Promise<BillingTransaction | null>;
-    findByUserId(
-        userId: string,
-        pagination?: { page?: number; limit?: number },
-    ): Promise<PaginatedBillingTransactionsResult>;
-    findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult>;
+  findByGatewayOrderId(orderId: string): Promise<BillingTransaction | null>;
+  findByGatewayPaymentId(paymentId: string): Promise<BillingTransaction | null>;
+  findByReceiptNumber(receiptNumber: string): Promise<BillingTransaction | null>;
+  findByUserId(
+    userId: string,
+    pagination?: { page?: number; limit?: number },
+  ): Promise<PaginatedBillingTransactionsResult>;
+  findLatestCompletedSubscriptionTransaction(userId: string, planId: string): Promise<BillingTransaction | null>;
+  findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult>;
 }

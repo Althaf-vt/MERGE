@@ -7,17 +7,17 @@ export const CREATE_SUBSCRIPTION_PLAN_USE_CASE = 'CREATE_SUBSCRIPTION_PLAN_USE_C
 export const UPDATE_SUBSCRIPTION_PLAN_USE_CASE = 'UPDATE_SUBSCRIPTION_PLAN_USE_CASE';
 
 export interface IGetSubscriptionPlansUseCase {
-    execute(includeInactive?: boolean): Promise<SubscriptionPlanResponseDto[]>;
+  execute(includeInactive?: boolean): Promise<SubscriptionPlanResponseDto[]>;
 }
 
 export interface IGetSubscriptionPlanByIdUseCase {
-    execute(idOrCode: string): Promise<SubscriptionPlanResponseDto>;
+  execute(idOrCode: string): Promise<SubscriptionPlanResponseDto>;
 }
 
 export interface ICreateSubscriptionPlanUseCase {
-    execute(dto: CreateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
+  execute(dto: CreateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
 }
 
 export interface IUpdateSubscriptionPlanUseCase {
-    execute(id: string, dto: UpdateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
+  execute(id: string, dto: UpdateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
 }

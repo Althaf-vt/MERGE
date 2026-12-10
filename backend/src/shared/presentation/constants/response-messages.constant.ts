@@ -94,6 +94,7 @@ export const RESPONSE_MESSAGES = {
     PAYMENT_VERIFIED: 'Payment verified and item successfully activated.',
     PLANS_FETCHED: 'Subscription plans retrieved successfully.',
     SUBSCRIPTION_FETCHED: 'User subscription retrieved successfully.',
+    UPGRADE_PREVIEW_FETCHED: 'Subscription upgrade preview calculated successfully.',
     AUTO_RENEW_UPDATED: 'Auto-renewal preference updated successfully.',
     SUBSCRIPTION_CANCELLED: 'Subscription cancelled successfully.',
     CREDIT_PACKS_FETCHED: 'Credit packs retrieved successfully.',

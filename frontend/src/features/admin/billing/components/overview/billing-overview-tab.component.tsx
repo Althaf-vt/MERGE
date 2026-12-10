@@ -33,7 +33,10 @@ export const BillingOverviewTab: React.FC<BillingOverviewTabProps> = ({
 
     // 2. Subscription Revenue vs Priority Credit Revenue
     const subscriptionTransactions = completedTransactions.filter(
-        (t) => t.type === 'SUBSCRIPTION_PURCHASE' || t.type === 'SUBSCRIPTION_RENEWAL',
+        (t) =>
+            t.type === 'SUBSCRIPTION_PURCHASE' ||
+            t.type === 'SUBSCRIPTION_RENEWAL' ||
+            t.type === 'SUBSCRIPTION_UPGRADE',
     );
     const subRevenueAmount = subscriptionTransactions.reduce((sum, t) => sum + (t.amount?.amount ?? 0), 0);
     const subSharePercent = totalGrossRevenue > 0 ? ((subRevenueAmount / totalGrossRevenue) * 100).toFixed(1) : '0.0';

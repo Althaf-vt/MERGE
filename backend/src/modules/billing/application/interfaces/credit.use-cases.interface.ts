@@ -9,21 +9,21 @@ export const CREATE_CREDIT_PACK_USE_CASE = 'CREATE_CREDIT_PACK_USE_CASE';
 export const UPDATE_CREDIT_PACK_USE_CASE = 'UPDATE_CREDIT_PACK_USE_CASE';
 
 export interface IGetCreditPacksUseCase {
-    execute(includeUnlisted?: boolean): Promise<CreditPackResponseDto[]>;
+  execute(includeUnlisted?: boolean): Promise<CreditPackResponseDto[]>;
 }
 
 export interface IGetUserCreditBalanceUseCase {
-    execute(userId: string): Promise<CreditBalanceResponseDto>;
+  execute(userId: string): Promise<CreditBalanceResponseDto>;
 }
 
 export interface IDeductPriorityCreditUseCase {
-    execute(userId: string, reason?: string, referenceId?: string): Promise<CreditBalanceResponseDto>;
+  execute(userId: string, reason?: string, referenceId?: string): Promise<CreditBalanceResponseDto>;
 }
 
 export interface ICreateCreditPackUseCase {
-    execute(dto: CreateCreditPackDto): Promise<CreditPackResponseDto>;
+  execute(dto: CreateCreditPackDto): Promise<CreditPackResponseDto>;
 }
 
 export interface IUpdateCreditPackUseCase {
-    execute(id: string, dto: UpdateCreditPackDto): Promise<CreditPackResponseDto>;
+  execute(id: string, dto: UpdateCreditPackDto): Promise<CreditPackResponseDto>;
 }

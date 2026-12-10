@@ -10,6 +10,7 @@ import type {
     BillingTransactionDto,
     PaymentOrderResponseDto,
     PaymentVerificationResponseDto,
+    UpgradePreviewDto,
     GetBillingHistoryQuery,
     CreatePaymentOrderPayload,
     VerifyPaymentPayload,
@@ -36,6 +37,14 @@ export const billingApi = createApi({
                 method: 'GET',
             }),
             providesTags: ['UserSubscription'],
+        }),
+
+        previewSubscriptionUpgrade: builder.query<ApiResponse<UpgradePreviewDto>, string>({
+            query: (targetPlanId) => ({
+                url: API_ENDPOINTS.BILLING.UPGRADE_PREVIEW,
+                method: 'GET',
+                params: { targetPlanId },
+            }),
         }),
 
         getCreditPacks: builder.query<ApiResponse<CreditPackDto[]>, void>({
@@ -103,6 +112,8 @@ export const billingApi = createApi({
 export const {
     useGetPlansQuery,
     useGetUserSubscriptionQuery,
+    usePreviewSubscriptionUpgradeQuery,
+    useLazyPreviewSubscriptionUpgradeQuery,
     useGetCreditPacksQuery,
     useGetUserCreditBalanceQuery,
     useGetBillingHistoryQuery,

@@ -17,7 +17,7 @@ import { MiniCreditHistory } from '../components/hub/mini-credit-history.compone
 import { UpgradePlanModal } from '../components/subscription/upgrade-plan-modal.component';
 import { PaymentSuccessModal } from '../components/payment/payment-success-modal.component';
 import { PaymentFailedModal } from '../components/payment/payment-failed-modal.component';
-import { BILLING_ROUTES } from '../constants/billing.constants';
+import { BILLING_PERIOD_RANK, BILLING_ROUTES } from '../constants/billing.constants';
 import type { CreditPackDto, SubscriptionPlanDto } from '../types/billing.types';
 import { formatCurrencyDisplay } from '../utils/currency.util';
 import styles from './subscription-credits.module.css';
@@ -55,17 +55,14 @@ export const SubscriptionCreditsPage: React.FC = () => {
 
     const activePlan = plans.find((p) => p.id === subscription?.planId);
     const planName = activePlan?.name || (subscription?.isActive ? 'MERGE Premium' : 'Free Tier');
+    const canUpgrade = Boolean(
+        subscription?.isActive &&
+        activePlan &&
+        plans.some((p) => BILLING_PERIOD_RANK[p.billingPeriod] > BILLING_PERIOD_RANK[activePlan.billingPeriod]),
+    );
 
     const handleScrollToStore = () => {
         storeRef.current?.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    const handleSelectPromoPack = () => {
-        const promoPack = packs.find((p) => p.creditsCount === 20) || packs[1] || packs[0];
-        if (promoPack) {
-            setUserSelectedPack(promoPack);
-        }
-        handleScrollToStore();
     };
 
     const handleCheckoutPack = () => {
@@ -104,6 +101,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     subscription={subscription}
                     planName={planName}
                     isLoading={isSubscriptionLoading}
+                    canUpgrade={canUpgrade}
                     onManageSubscription={() => navigate(BILLING_ROUTES.MANAGE)}
                     onUpgrade={() => setIsUpgradeModalOpen(true)}
                 />
@@ -147,52 +145,11 @@ export const SubscriptionCreditsPage: React.FC = () => {
                 />
             </div>
 
-            <div className={styles.promoBanner}>
-                <div className={styles.promoContent}>
-                    <div className={styles.promoIcon}>
-                        <svg
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                        </svg>
-                    </div>
-                    <div className={styles.promoTexts}>
-                        <h4 className={styles.promoTitle}>Need more credits?</h4>
-                        <p className={styles.promoSubtitle}>
-                            Get 20 Credits and unlock more meaningful connections with direct Priority Introductions.
-                        </p>
-                    </div>
-                </div>
-
-                <button type="button" className={styles.promoButton} onClick={handleSelectPromoPack}>
-                    <span>Get 20 Credits</span>
-                    <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </button>
-            </div>
-
             <UpgradePlanModal
                 isOpen={isUpgradeModalOpen}
                 onClose={() => setIsUpgradeModalOpen(false)}
                 plans={plans}
+                currentSubscription={subscription}
                 isLoading={isPlansLoading}
                 isProcessing={paymentHook.isProcessing}
                 onUpgrade={handleUpgradePlan}
@@ -204,12 +161,8 @@ export const SubscriptionCreditsPage: React.FC = () => {
                 itemName={paymentHook.successDetails?.itemName || 'MERGE Credits'}
                 amountFormatted={paymentHook.successDetails?.amountFormatted}
                 referenceId={paymentHook.successDetails?.referenceId}
-                isSubscription={false}
+                isSubscription={Boolean(paymentHook.successDetails?.isSubscription)}
                 onPrimaryAction={paymentHook.closeSuccessModal}
-                onSecondaryAction={() => {
-                    paymentHook.closeSuccessModal();
-                    navigate(BILLING_ROUTES.CREDIT_HISTORY);
-                }}
             />
 
             <PaymentFailedModal
