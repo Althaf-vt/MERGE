@@ -1,4 +1,4 @@
-import { Currency } from '../enums/billing.enums';
+import { BillingPeriod, Currency } from '../enums/billing.enums';
 
 export const BILLING_NAME_LIMITS = {
     MIN_LENGTH: 2,
@@ -14,6 +14,17 @@ export const BILLING_CATALOG_LIMITS = {
     CREDIT_PACK_NAME_MAX_LENGTH: 50,
     CREDIT_PACK_CODE_MIN_LENGTH: 2,
     CREDIT_PACK_CODE_MAX_LENGTH: 30,
+} as const;
+
+export const BILLING_PERIOD_RANK: Record<BillingPeriod, number> = {
+    [BillingPeriod.MONTHLY]: 1,
+    [BillingPeriod.QUARTERLY]: 2,
+    [BillingPeriod.ANNUAL]: 3,
+} as const;
+
+export const PRORATION_POLICY = {
+    MIN_PAYABLE_GATEWAY_AMOUNT_INR: 1,
+    CURRENCY_PRECISION_FACTOR: 100,
 } as const;
 
 export const BILLING_POLICY = {
@@ -45,6 +56,8 @@ export const BILLING_KILL_SWITCHES_DEFAULT = {
 export const BILLING_TRANSACTION_DESCRIPTIONS = {
     SUBSCRIPTION_PURCHASE: (planName: string) => `Subscription purchase: ${planName}`,
     SUBSCRIPTION_RENEWAL: (planName: string) => `Subscription renewal: ${planName}`,
+    SUBSCRIPTION_UPGRADE: (fromPlanName: string, toPlanName: string) =>
+        `Subscription upgrade: ${fromPlanName} to ${toPlanName}`,
     CREDIT_PURCHASE: (packName: string, count: number) => `Purchased credit pack: ${packName} (+${count} credits)`,
     PRIORITY_INTRO_SPEND: 'Priority Introduction consumption',
     DEFAULT_CANCEL_REASON: 'User requested cancellation',
