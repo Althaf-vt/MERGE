@@ -5,9 +5,7 @@ export interface NormalizedError {
 
 export function getErrorMessage(error: unknown, fallback?: string): string {
   if (error instanceof Error) {
-    return error.message.trim().length > 0
-      ? error.message
-      : (fallback ?? 'Unknown error');
+    return error.message.trim().length > 0 ? error.message : (fallback ?? 'Unknown error');
   }
 
   if (typeof error === 'string' && error.trim().length > 0) {
@@ -47,10 +45,7 @@ export function getErrorStack(error: unknown): string | undefined {
   return error instanceof Error ? error.stack : undefined;
 }
 
-export function normalizeError(
-  error: unknown,
-  fallbackMessage?: string,
-): NormalizedError {
+export function normalizeError(error: unknown, fallbackMessage?: string): NormalizedError {
   return {
     message: getErrorMessage(error, fallbackMessage),
     stack: getErrorStack(error),

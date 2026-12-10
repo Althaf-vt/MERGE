@@ -1,6 +1,6 @@
 export const PASSWORD_HASHER = Symbol('PASSWORD_HASHER');
 
-export interface IPasswordHasher{
-    hash(plainText: string): Promise<string>;
-    compare(plainText: string, hashedText: string): Promise<boolean>;
+export interface IPasswordHasher {
+  hash(plainText: string): Promise<string>;
+  compare(plainText: string, hashedText: string): Promise<boolean>;
 }
