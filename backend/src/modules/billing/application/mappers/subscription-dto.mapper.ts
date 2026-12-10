@@ -15,6 +15,20 @@ export class SubscriptionDtoMapper {
             cancelReason: entity.cancelReason,
             paymentMethodRef: entity.paymentMethodRef,
             entitlements: entity.entitlements,
+            effectiveValue: entity.effectiveValue
+                ? {
+                    amount: entity.effectiveValue.amount,
+                    currency: entity.effectiveValue.currency,
+                    formatted: entity.effectiveValue.format(),
+                }
+                : null,
+            prorationCreditApplied: entity.prorationCreditApplied
+                ? {
+                    amount: entity.prorationCreditApplied.amount,
+                    currency: entity.prorationCreditApplied.currency,
+                    formatted: entity.prorationCreditApplied.format(),
+                }
+                : null,
             isActive: entity.isActive(atDate),
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt,
