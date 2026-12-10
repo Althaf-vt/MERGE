@@ -72,6 +72,73 @@ export class BillingTransaction extends AggregateRoot {
         });
     }
 
+    public static createPendingPlanOrder(params: {
+        id: string;
+        userId: string;
+        planId: string;
+        planName: string;
+        fromPlanName?: string | null;
+        isUpgrade: boolean;
+        payableAmount: MoneyVO;
+        gatewayOrderId: string;
+        receiptNumber?: string | null;
+        environment?: PaymentEnvironment;
+        metadata?: Record<string, string | number | boolean> | null;
+    }): BillingTransaction {
+        return new BillingTransaction({
+            id: params.id,
+            userId: params.userId,
+            type: params.isUpgrade
+                ? BillingTransactionType.SUBSCRIPTION_UPGRADE
+                : BillingTransactionType.SUBSCRIPTION_PURCHASE,
+            status: TransactionStatus.PENDING,
+            amount: params.payableAmount.toJSON(),
+            creditsDelta: 0,
+            description:
+                params.isUpgrade && params.fromPlanName
+                    ? BILLING_TRANSACTION_DESCRIPTIONS.SUBSCRIPTION_UPGRADE(params.fromPlanName, params.planName)
+                    : BILLING_TRANSACTION_DESCRIPTIONS.SUBSCRIPTION_PURCHASE(params.planName),
+            referenceId: params.planId,
+            gatewayOrderId: params.gatewayOrderId,
+            gatewayPaymentId: null,
+            receiptNumber: params.receiptNumber ?? null,
+            environment: params.environment ?? PaymentEnvironment.TEST,
+            metadata: params.metadata ?? null,
+            createdAt: new Date(),
+        });
+    }
+
+    public static createSubscriptionUpgrade(params: {
+        id: string;
+        userId: string;
+        planId: string;
+        fromPlanName: string;
+        toPlanName: string;
+        amountPaid: MoneyVO;
+        gatewayOrderId?: string | null;
+        gatewayPaymentId?: string | null;
+        receiptNumber?: string | null;
+        environment?: PaymentEnvironment;
+        metadata?: Record<string, string | number | boolean> | null;
+    }): BillingTransaction {
+        return new BillingTransaction({
+            id: params.id,
+            userId: params.userId,
+            type: BillingTransactionType.SUBSCRIPTION_UPGRADE,
+            status: TransactionStatus.COMPLETED,
+            amount: params.amountPaid.toJSON(),
+            creditsDelta: 0,
+            description: BILLING_TRANSACTION_DESCRIPTIONS.SUBSCRIPTION_UPGRADE(params.fromPlanName, params.toPlanName),
+            referenceId: params.planId,
+            gatewayOrderId: params.gatewayOrderId ?? null,
+            gatewayPaymentId: params.gatewayPaymentId ?? null,
+            receiptNumber: params.receiptNumber ?? null,
+            environment: params.environment ?? PaymentEnvironment.TEST,
+            metadata: params.metadata ?? null,
+            createdAt: new Date(),
+        });
+    }
+
     public static createSubscriptionRenewal(params: {
         id: string;
         userId: string;
@@ -192,13 +259,27 @@ export class BillingTransaction extends AggregateRoot {
     }
     get createdAt(): Date { return new Date(this._props.createdAt); }
 
-    public markCompleted(gatewayPaymentId?: string, receiptNumber?: string): void {
+    public markCompleted(
+        gatewayPaymentId?: string,
+        receiptNumber?: string,
+        referenceId?: string,
+        metadata?: Record<string, string | number | boolean>,
+    ): void {
         this._props.status = TransactionStatus.COMPLETED;
         if (gatewayPaymentId) {
             this._props.gatewayPaymentId = gatewayPaymentId.trim();
         }
         if (receiptNumber) {
             this._props.receiptNumber = receiptNumber.trim();
+        }
+        if (referenceId) {
+            this._props.referenceId = referenceId.trim();
+        }
+        if (metadata) {
+            this._props.metadata = {
+                ...(this._props.metadata ?? {}),
+                ...metadata,
+            };
         }
     }
 
