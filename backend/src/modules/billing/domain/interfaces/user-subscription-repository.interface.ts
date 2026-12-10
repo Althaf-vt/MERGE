@@ -8,4 +8,5 @@ export interface IUserSubscriptionRepository extends IBaseRepository<UserSubscri
     findActiveByUserId(userId: string): Promise<UserSubscription | null>;
     findSubscriptionsDueForRenewal(cutoffDate: Date): Promise<UserSubscription[]>;
     findExpiredSubscriptions(now: Date): Promise<UserSubscription[]>;
+    markAsUpgradedAtomically(subscription: UserSubscription): Promise<UserSubscription | null>;
 }

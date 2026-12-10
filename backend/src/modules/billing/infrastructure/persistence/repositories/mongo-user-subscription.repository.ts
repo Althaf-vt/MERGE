@@ -100,4 +100,23 @@ export class UserSubscriptionRepository implements IUserSubscriptionRepository {
 
         return UserSubscriptionPersistenceMapper.toDomain(updated);
     }
+
+    async markAsUpgradedAtomically(subscription: UserSubscription): Promise<UserSubscription | null> {
+        const persistenceData = UserSubscriptionPersistenceMapper.toPersistence(subscription);
+        const { _id: _omitId, ...updateFields } = persistenceData;
+        void _omitId;
+        const filter: Record<string, unknown> = {
+            _id: subscription.id,
+            status: { $ne: SubscriptionStatus.UPGRADED },
+        };
+        const updated = await this._model
+            .findOneAndUpdate(filter, { $set: updateFields }, { returnDocument: 'after' })
+            .exec();
+
+        if (!updated) {
+            return null;
+        }
+
+        return UserSubscriptionPersistenceMapper.toDomain(updated);
+    }
 }
