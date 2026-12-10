@@ -72,6 +72,12 @@ export const TRANSACTION_TYPE_CONFIG: Record<
         badgeVariant: 'accent',
         isCreditDelta: false,
     },
+    SUBSCRIPTION_UPGRADE: {
+        label: 'Subscription Upgrade',
+        color: '#7c3aed',
+        badgeVariant: 'accent',
+        isCreditDelta: false,
+    },
     CREDIT_PURCHASE: {
         label: 'Credit Pack Purchase',
         color: '#10b981',
@@ -122,6 +128,7 @@ export const TRANSACTION_TYPE_FILTER_OPTIONS = [
     { value: '', label: 'ALL TYPES' },
     { value: 'SUBSCRIPTION_PURCHASE', label: 'Subscription Purchase' },
     { value: 'SUBSCRIPTION_RENEWAL', label: 'Subscription Renewal' },
+    { value: 'SUBSCRIPTION_UPGRADE', label: 'Subscription Upgrade' },
     { value: 'CREDIT_PURCHASE', label: 'Credit Pack Purchase' },
     { value: 'CREDIT_SPENT', label: 'Credit Consumed' },
     { value: 'REFUND', label: 'Refund Issued' },
