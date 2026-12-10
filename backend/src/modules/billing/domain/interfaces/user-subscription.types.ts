@@ -1,5 +1,6 @@
 import { SubscriptionStatus } from '../enums/billing.enums';
 import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
+import { MoneyProps } from './billing-value-objects.types';
 
 export interface SubscribeUserParams {
     id: string;
@@ -10,11 +11,17 @@ export interface SubscribeUserParams {
     periodEnd: Date;
     autoRenew?: boolean;
     paymentMethodRef?: string | null;
+    effectiveValue?: MoneyProps | null;
+    amountPaid?: MoneyProps | null;
+    prorationCreditApplied?: MoneyProps | null;
+    previousSubscriptionId?: string | null;
 }
 
 export interface RenewSubscriptionParams {
     newPeriodEnd: Date;
     paymentMethodRef?: string | null;
+    effectiveValue?: MoneyProps | null;
+    amountPaid?: MoneyProps | null;
 }
 
 export interface SwitchPlanParams {
@@ -36,6 +43,12 @@ export interface UserSubscriptionProps {
     cancelReason?: string | null;
     paymentMethodRef?: string | null;
     entitlements: SubscriptionEntitlement[];
+    effectiveValue?: MoneyProps | null;
+    amountPaid?: MoneyProps | null;
+    prorationCreditApplied?: MoneyProps | null;
+    previousSubscriptionId?: string | null;
+    upgradedToSubscriptionId?: string | null;
+    upgradedAt?: Date | null;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -52,6 +65,12 @@ export interface UserSubscriptionData {
     cancelReason: string | null;
     paymentMethodRef: string | null;
     entitlements: SubscriptionEntitlement[];
+    effectiveValue: MoneyProps | null;
+    amountPaid: MoneyProps | null;
+    prorationCreditApplied: MoneyProps | null;
+    previousSubscriptionId: string | null;
+    upgradedToSubscriptionId: string | null;
+    upgradedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -68,6 +87,12 @@ export interface UserSubscriptionSnapshot {
     cancelReason: string | null;
     paymentMethodRef: string | null;
     entitlements: SubscriptionEntitlement[];
+    effectiveValue: MoneyProps | null;
+    amountPaid: MoneyProps | null;
+    prorationCreditApplied: MoneyProps | null;
+    previousSubscriptionId: string | null;
+    upgradedToSubscriptionId: string | null;
+    upgradedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
 }
