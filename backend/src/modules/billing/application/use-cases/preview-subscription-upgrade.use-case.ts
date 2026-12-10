@@ -18,6 +18,7 @@ import { SubscriptionProrationPolicy } from '../../domain/policies/subscription-
 import { UpgradePreviewResponseDto } from '../dtos/upgrade-preview.dto';
 import { IPreviewSubscriptionUpgradeUseCase } from '../interfaces/subscription-lifecycle.use-cases.interface';
 import { UpgradePreviewDtoMapper } from '../mappers/upgrade-preview-dto.mapper';
+import { resolveEffectiveSubscriptionValue } from '../utils/subscription-effective-value.util';
 
 @Injectable()
 export class PreviewSubscriptionUpgradeUseCase implements IPreviewSubscriptionUpgradeUseCase {
@@ -81,15 +82,11 @@ export class PreviewSubscriptionUpgradeUseCase implements IPreviewSubscriptionUp
       });
     }
 
-    const currentEffectiveValue =
-      activeSub.effectiveValue ??
-      (
-        await this._billingTransactionRepository.findLatestCompletedSubscriptionTransaction(
-          activeSub.userId,
-          currentPlan.id,
-        )
-      )?.amount ??
-      currentPlan.price;
+    const currentEffectiveValue = await resolveEffectiveSubscriptionValue(
+      activeSub,
+      currentPlan,
+      this._billingTransactionRepository,
+    );
 
     const proration = SubscriptionProrationPolicy.calculate({
       currentSubscription: activeSub,
