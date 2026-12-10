@@ -1,122 +1,123 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
-import { isAxiosError } from "axios";
-import { lastValueFrom } from "rxjs";
-import FormData from "form-data";
-import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
-import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
-import { getErrorMessage, getErrorStack, normalizeError } from "../../../../shared/domain/utils/error.util";
-import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
-import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { isAxiosError } from 'axios';
+import { lastValueFrom } from 'rxjs';
+import FormData from 'form-data';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { getErrorMessage, getErrorStack, normalizeError } from '../../../../shared/domain/utils/error.util';
+import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
+import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import {
-    IExtractionResult,
-    IBiometricService,
-    ILivenessResult
-} from "../../domain/interfaces/biometric-service.interface";
-import { HTTP_CLIENT } from "../tokens/http-client.token";
+  IExtractionResult,
+  IBiometricService,
+  ILivenessResult,
+} from '../../domain/interfaces/biometric-service.interface';
+import { HTTP_CLIENT } from '../tokens/http-client.token';
 
 interface IMlWorkerErrorResponse {
-    detail?: string;
+  detail?: string;
 }
 
 @Injectable()
 export class HttpBiometricService implements IBiometricService {
-    private readonly _logger = new Logger(HttpBiometricService.name);
+  private readonly _logger = new Logger(HttpBiometricService.name);
 
-    constructor(
-        @Inject(HTTP_CLIENT) private readonly _httpService: HttpService,
-    ) {}
+  constructor(@Inject(HTTP_CLIENT) private readonly _httpService: HttpService) {}
 
-    private _handleWorkerError(error: unknown, fallbackMessage: string): never {
-        let status: number | undefined;
-        let detail: string | undefined;
-        let errorMessage = fallbackMessage;
+  private _handleWorkerError(error: unknown, fallbackMessage: string): never {
+    let status: number | undefined;
+    let detail: string | undefined;
+    let errorMessage = fallbackMessage;
 
-        if (isAxiosError<IMlWorkerErrorResponse>(error)) {
-            status = error.response?.status;
-            detail = error.response?.data?.detail;
-            errorMessage = error.message || fallbackMessage;
-        } else {
-            errorMessage = getErrorMessage(error, fallbackMessage);
-        }
-
-        this._logger.error(`ML Worker error: ${errorMessage}`, getErrorStack(error));
-
-        if (status === 400) {
-            throw new DomainException(ErrorCode.LIVENESS_CHECK_FAILED, detail || USER_ERROR_MESSAGES.BIOMETRIC_VALIDATION_FAILED);
-        }
-
-        throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, detail || fallbackMessage);
+    if (isAxiosError<IMlWorkerErrorResponse>(error)) {
+      status = error.response?.status;
+      detail = error.response?.data?.detail;
+      errorMessage = error.message || fallbackMessage;
+    } else {
+      errorMessage = getErrorMessage(error, fallbackMessage);
     }
 
-    async extractEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
-        try {
-            const formData = new FormData();
+    this._logger.error(`ML Worker error: ${errorMessage}`, getErrorStack(error));
 
-            // Attach the raw image buffer as a multipart file
-            formData.append('file', imageBuffer, { filename: 'selfie.jpg' });
-
-            // Connects to the FastAPI ML Worker inside the Docker network
-            const mlServiceUrl = EnvConfig.services.mlServiceUrl;
-
-            // lastValueFrom converts the Axios Observable into a standard Promise
-            const response = await lastValueFrom(
-                this._httpService.post(mlServiceUrl, formData, {
-                    headers: formData.getHeaders(),
-                })
-            );
-
-            return {
-                confidence: response.data.confidence,
-                faceEmbedding: response.data.faceEmbedding,
-            };
-        } catch (error: unknown) {
-            this._handleWorkerError(error, 'Failed to communicate with the biometric ML worker.');
-        }
+    if (status === 400) {
+      throw new DomainException(
+        ErrorCode.LIVENESS_CHECK_FAILED,
+        detail || USER_ERROR_MESSAGES.BIOMETRIC_VALIDATION_FAILED,
+      );
     }
 
-    async extractProfileEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
-        try {
-            const formData = new FormData();
-            formData.append('file', imageBuffer, { filename: 'profile.jpg' });
+    throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, detail || fallbackMessage);
+  }
 
-            const mlProfileUrl = `${EnvConfig.services.mlServiceBaseUrl}/extract-profile-embedding`;
-            const response = await lastValueFrom(
-                this._httpService.post(mlProfileUrl, formData, {
-                    headers: formData.getHeaders(),
-                })
-            );
+  async extractEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
+    try {
+      const formData = new FormData();
 
-            return {
-                confidence: response.data.confidence || 0,
-                faceEmbedding: response.data.faceEmbedding || [],
-            };
-        } catch (error: unknown) {
-            const { message, stack } = normalizeError(error);
-            this._logger.warn(`ML Worker profile embedding extraction failed: ${message}`, stack);
-            return { confidence: 0, faceEmbedding: [] };
-        }
+      // Attach the raw image buffer as a multipart file
+      formData.append('file', imageBuffer, { filename: 'selfie.jpg' });
+
+      // Connects to the FastAPI ML Worker inside the Docker network
+      const mlServiceUrl = EnvConfig.services.mlServiceUrl;
+
+      // lastValueFrom converts the Axios Observable into a standard Promise
+      const response = await lastValueFrom(
+        this._httpService.post<{ confidence: number; faceEmbedding: number[] }>(mlServiceUrl, formData, {
+          headers: formData.getHeaders(),
+        }),
+      );
+
+      return {
+        confidence: response.data.confidence,
+        faceEmbedding: response.data.faceEmbedding,
+      };
+    } catch (error: unknown) {
+      this._handleWorkerError(error, 'Failed to communicate with the biometric ML worker.');
     }
+  }
 
-    async analyzeLiveness(videoBuffer: Buffer, promptType: string): Promise<ILivenessResult> {
-        try {
-            const formData = new FormData();
-            formData.append('file', videoBuffer, { filename: 'liveness.webm' });
-            formData.append('promptType', promptType);
+  async extractProfileEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
+    try {
+      const formData = new FormData();
+      formData.append('file', imageBuffer, { filename: 'profile.jpg' });
 
-            const mlLivenessUrl = `${EnvConfig.services.mlServiceBaseUrl}/analyze-liveness`;
-            const response = await lastValueFrom(
-                this._httpService.post(mlLivenessUrl, formData, {
-                    headers: formData.getHeaders(),
-                })
-            );
+      const mlProfileUrl = `${EnvConfig.services.mlServiceBaseUrl}/extract-profile-embedding`;
+      const response = await lastValueFrom(
+        this._httpService.post<{ confidence?: number; faceEmbedding?: number[] }>(mlProfileUrl, formData, {
+          headers: formData.getHeaders(),
+        }),
+      );
 
-            return {
-                livenessScore: response.data.livenessScore,
-                passed: response.data.passed,
-            };
-        } catch (error: unknown) {
-            this._handleWorkerError(error, 'Failed to communicate with the liveness ML worker.');
-        }
+      return {
+        confidence: response.data.confidence || 0,
+        faceEmbedding: response.data.faceEmbedding || [],
+      };
+    } catch (error: unknown) {
+      const { message, stack } = normalizeError(error);
+      this._logger.warn(`ML Worker profile embedding extraction failed: ${message}`, stack);
+      return { confidence: 0, faceEmbedding: [] };
     }
+  }
+
+  async analyzeLiveness(videoBuffer: Buffer, promptType: string): Promise<ILivenessResult> {
+    try {
+      const formData = new FormData();
+      formData.append('file', videoBuffer, { filename: 'liveness.webm' });
+      formData.append('promptType', promptType);
+
+      const mlLivenessUrl = `${EnvConfig.services.mlServiceBaseUrl}/analyze-liveness`;
+      const response = await lastValueFrom(
+        this._httpService.post<{ livenessScore: number; passed: boolean }>(mlLivenessUrl, formData, {
+          headers: formData.getHeaders(),
+        }),
+      );
+
+      return {
+        livenessScore: response.data.livenessScore,
+        passed: response.data.passed,
+      };
+    } catch (error: unknown) {
+      this._handleWorkerError(error, 'Failed to communicate with the liveness ML worker.');
+    }
+  }
 }

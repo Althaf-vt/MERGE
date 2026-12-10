@@ -1,8 +1,7 @@
-import { SetMetadata } from "@nestjs/common";
-import { AdminPermission } from "../../../domain/enums/admin-rbac.enums";
+import { SetMetadata } from '@nestjs/common';
+import { AdminPermission } from '../../../domain/enums/admin-rbac.enums';
 
 export const PERMISSION_KEY = 'permissions';
 
 // Accepts one or more permissions required to access a route
-export const RequirePermissions = (...permissions: AdminPermission[]) => 
-    SetMetadata(PERMISSION_KEY, permissions);
+export const RequirePermissions = (...permissions: AdminPermission[]) => SetMetadata(PERMISSION_KEY, permissions);

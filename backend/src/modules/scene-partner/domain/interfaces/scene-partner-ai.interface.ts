@@ -1,48 +1,51 @@
-import { ScenarioCategory, SimulationType } from "../../../../shared/domain/enums/scene-partner.enums";
-import { CoachNoteProps } from "./coach-note.types";
-import { SceneTurnSnapshot } from "./scene-session.types";
+import { ScenarioCategory, SimulationType } from '../../../../shared/domain/enums/scene-partner.enums';
+import { CoachNoteProps } from './coach-note.types';
+import { SceneTurnSnapshot } from './scene-session.types';
 
 export interface SceneSimulationContext {
-    scenarioTitle: string;
-    scenarioCategory: ScenarioCategory;
-    scenarioPrompt: string;
-    simulationType: SimulationType;
-    userProfile: {
-        displayName: string;
-        relationshipGoals?: string;
-        selectedTraits?: string[];
-    };
-    partnerProfile?: {
-        displayName: string;
-        bio?: string;
-        selectedTraits?: string[];
-        relationshipGoals?: string;
-        personalitySummary?: string;
-    };
+  scenarioTitle: string;
+  scenarioCategory: ScenarioCategory;
+  scenarioPrompt: string;
+  simulationType: SimulationType;
+  userProfile: {
+    displayName: string;
+    relationshipGoals?: string;
+    selectedTraits?: string[];
+  };
+  partnerProfile?: {
+    displayName: string;
+    bio?: string;
+    selectedTraits?: string[];
+    relationshipGoals?: string;
+    personalitySummary?: string;
+  };
 }
 
 export interface GenerateTurnResult {
-    personaReply: string;
-    coachNote: CoachNoteProps | null;
+  personaReply: string;
+  coachNote: CoachNoteProps | null;
 }
 
 export interface SceneSessionSummaryData {
-    summary: string;
-    thingsToNote: string[];
-    takeaways: string[];
-    coachingNotes: string;
-    communicationScore?: number;
+  summary: string;
+  thingsToNote: string[];
+  takeaways: string[];
+  coachingNotes: string;
+  communicationScore?: number;
 }
 
 export const SCENE_PARTNER_AI_SERVICE = 'SCENE_PARTNER_AI_SERVICE';
 
 export interface IScenePartnerAiService {
-    generateInitialGreeting(context: SceneSimulationContext): Promise<string>;
-    generateTurn(
-        context: SceneSimulationContext,
-        userMessage: string,
-        transcript: SceneTurnSnapshot[],
-        isCoachingEnabled?: boolean,
-    ): Promise<GenerateTurnResult>;
-    generateSessionSummary(context: SceneSimulationContext, transcript: SceneTurnSnapshot[]): Promise<SceneSessionSummaryData>;
+  generateInitialGreeting(context: SceneSimulationContext): Promise<string>;
+  generateTurn(
+    context: SceneSimulationContext,
+    userMessage: string,
+    transcript: SceneTurnSnapshot[],
+    isCoachingEnabled?: boolean,
+  ): Promise<GenerateTurnResult>;
+  generateSessionSummary(
+    context: SceneSimulationContext,
+    transcript: SceneTurnSnapshot[],
+  ): Promise<SceneSessionSummaryData>;
 }

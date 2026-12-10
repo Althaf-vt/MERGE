@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 import Redis from 'ioredis';
-import {
-  IUserSessionService,
-  UserSessionData,
-} from '../../../domain/interfaces/user-session.interface';
+import { IUserSessionService, UserSessionData } from '../../../domain/interfaces/user-session.interface';
 import { EnvConfig } from '../../config/env.config';
 import { USER_REDIS_KEYS } from '../../constants/user-redis.constant';
 
@@ -24,12 +21,7 @@ export class UserRedisSessionService implements IUserSessionService {
     return `${USER_REDIS_KEYS.SESSION_DATA_PREFIX}:${sessionId}`;
   }
 
-  async createSession(
-    userId: string,
-    deviceInfo: string,
-    ipAddress: string,
-    ttlSeconds: number,
-  ): Promise<string> {
+  async createSession(userId: string, deviceInfo: string, ipAddress: string, ttlSeconds: number): Promise<string> {
     const sessionId = uuidv4();
     const sessionData: UserSessionData = {
       sessionId,
@@ -42,12 +34,7 @@ export class UserRedisSessionService implements IUserSessionService {
 
     const pipeline = this._redis.pipeline();
     pipeline.sadd(this._getUserSetKey(userId), sessionId);
-    pipeline.set(
-      this._getSessionKey(sessionId),
-      JSON.stringify(sessionData),
-      'EX',
-      ttlSeconds,
-    );
+    pipeline.set(this._getSessionKey(sessionId), JSON.stringify(sessionData), 'EX', ttlSeconds);
     await pipeline.exec();
 
     return sessionId;
@@ -82,17 +69,11 @@ export class UserRedisSessionService implements IUserSessionService {
     }
 
     // sort by most recently created
-    return activeSessions.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    return activeSessions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async validateSession(userId: string, sessionId: string): Promise<boolean> {
-    const isMember = await this._redis.sismember(
-      this._getUserSetKey(userId),
-      sessionId,
-    );
+    const isMember = await this._redis.sismember(this._getUserSetKey(userId), sessionId);
     return isMember === 1;
   }
 
@@ -103,10 +84,7 @@ export class UserRedisSessionService implements IUserSessionService {
     await pipeline.exec();
   }
 
-  async revokeAllOtherSessions(
-    userId: string,
-    currentSessionId: string,
-  ): Promise<void> {
+  async revokeAllOtherSessions(userId: string, currentSessionId: string): Promise<void> {
     const sessionIds = await this._redis.smembers(this._getUserSetKey(userId));
     const sessionToRemove = sessionIds.filter((id) => id !== currentSessionId);
 

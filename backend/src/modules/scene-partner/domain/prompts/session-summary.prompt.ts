@@ -1,6 +1,6 @@
-import { SceneSimulationContext } from "../interfaces/scene-partner-ai.interface";
-import { SceneTurnSnapshot } from "../interfaces/scene-session.types";
-import { SceneSpeakerRole, SimulationType } from "../../../../shared/domain/enums/scene-partner.enums";
+import { SceneSimulationContext } from '../interfaces/scene-partner-ai.interface';
+import { SceneTurnSnapshot } from '../interfaces/scene-session.types';
+import { SceneSpeakerRole, SimulationType } from '../../../../shared/domain/enums/scene-partner.enums';
 
 export const SessionSummaryPrompt = {
   getPrompt(context: SceneSimulationContext, transcript: SceneTurnSnapshot[]): string {
@@ -12,8 +12,7 @@ export const SessionSummaryPrompt = {
 
     const transcriptText = transcript
       .map((t, index) => {
-        const speaker =
-          t.role === SceneSpeakerRole.USER ? `USER [${userName}]` : `SIMULATED PARTNER [${partnerName}]`;
+        const speaker = t.role === SceneSpeakerRole.USER ? `USER [${userName}]` : `SIMULATED PARTNER [${partnerName}]`;
         return `${index + 1}. ${speaker}: "${t.content}"`;
       })
       .join('\n');

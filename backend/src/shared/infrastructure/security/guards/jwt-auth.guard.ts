@@ -7,26 +7,24 @@ import { AuthenticatedRequest } from '../interfaces/authenticated-request.interf
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-    constructor(
-        @Inject(TOKEN_SERVICE) private readonly _tokenService: ITokenservice
-    ) {}
+  constructor(@Inject(TOKEN_SERVICE) private readonly _tokenService: ITokenservice) {}
 
-    canActivate(context: ExecutionContext): boolean {
-        const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-        const authHeader = request.headers.authorization;
+  canActivate(context: ExecutionContext): boolean {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const authHeader = request.headers.authorization;
 
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.MISSING_OR_INVALID_AUTH_HEADER);
-        }
-
-        const token = authHeader.split(' ')[1];
-        
-        const payload = this._tokenService.verifyAccessToken(token);
-        if (!payload) {
-            throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.INVALID_OR_EXPIRED_ACCESS_TOKEN);
-        }
-
-        request.user = payload;
-        return true;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.MISSING_OR_INVALID_AUTH_HEADER);
     }
+
+    const token = authHeader.split(' ')[1];
+
+    const payload = this._tokenService.verifyAccessToken(token);
+    if (!payload) {
+      throw new DomainException(ErrorCode.UNAUTHORIZED, SHARED_ERROR_MESSAGES.INVALID_OR_EXPIRED_ACCESS_TOKEN);
+    }
+
+    request.user = payload;
+    return true;
+  }
 }

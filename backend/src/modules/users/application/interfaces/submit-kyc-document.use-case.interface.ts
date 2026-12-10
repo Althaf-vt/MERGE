@@ -1,18 +1,18 @@
-import { SubmitKycDto } from "../dtos/submit-kyc.dto";
+import { SubmitKycDto } from '../dtos/submit-kyc.dto';
 
 export const SUBMIT_KYC_DOCUMENT_USE_CASE = Symbol('SUBMIT_KYC_DOCUMENT_USE_CASE');
 
 export interface SubmitKycPayload extends SubmitKycDto {
-    fileBuffer: Buffer;
+  fileBuffer: Buffer;
 }
 
 export interface SubmitKycDocumentResult {
-    extractedData: {
-        legalName: string;
-        dateOfBirth: Date;
-    };
+  extractedData: {
+    legalName: string;
+    dateOfBirth: Date;
+  };
 }
 
 export interface ISubmitKycDocumentUseCase {
-    execute(userId: string, payload: SubmitKycPayload): Promise<SubmitKycDocumentResult>;
+  execute(userId: string, payload: SubmitKycPayload): Promise<SubmitKycDocumentResult>;
 }

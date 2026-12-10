@@ -1,18 +1,18 @@
 import { EnvConfig } from '../../config/env.config';
 
 export interface EmailRenderOutput {
-    fromName: string;
-    subject: string;
-    html: string;
+  fromName: string;
+  subject: string;
+  html: string;
 }
 
 export const EmailTemplates = {
-    userOtp(otp: string): EmailRenderOutput {
-        const appName = EnvConfig.app.name;
-        return {
-            fromName: appName,
-            subject: `Your ${appName} Verification Code`,
-            html: `
+  userOtp(otp: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: appName,
+      subject: `Your ${appName} Verification Code`,
+      html: `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="font-weight: 600; font-size: 24px; margin-bottom: 24px;">Verify your email</h2>
     <p style="font-size: 16px; line-height: 1.5; margin-bottom: 32px;">
@@ -26,15 +26,15 @@ export const EmailTemplates = {
     </p>
 </div>
             `.trim(),
-        };
-    },
+    };
+  },
 
-    adminResetOtp(otp: string): EmailRenderOutput {
-        const appName = EnvConfig.app.name;
-        return {
-            fromName: `${appName} Security`,
-            subject: `${appName} Admin Portal - Password Reset Code`,
-            html: `
+  adminResetOtp(otp: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Security`,
+      subject: `${appName} Admin Portal - Password Reset Code`,
+      html: `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
     <div style="background-color: #0a0a0a; padding: 20px; text-align: center;">
         <h1 style="color: #ffffff; margin: 0; font-size: 18px; letter-spacing: 1px;">${appName} <span style="color: #d8b4fe;">ADMIN PORTAL</span></h1>
@@ -53,15 +53,15 @@ export const EmailTemplates = {
     </div>
 </div>
             `.trim(),
-        };
-    },
+    };
+  },
 
-    banNotification(reason: string): EmailRenderOutput {
-        const appName = EnvConfig.app.name;
-        return {
-            fromName: `${appName} Trust & Safety`,
-            subject: `Important Notice Regarding Your ${appName} Account`,
-            html: `
+  banNotification(reason: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Trust & Safety`,
+      subject: `Important Notice Regarding Your ${appName} Account`,
+      html: `
 <div style="font-family: sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="color: #dc2626; font-size: 24px; margin-bottom: 24px;">Account Banned</h2>
     <p style="font-size: 16px; line-height: 1.5; margin-bottom: 24px;">
@@ -75,15 +75,15 @@ export const EmailTemplates = {
     </p>
 </div>
             `.trim(),
-        };
-    },
+    };
+  },
 
-    suspensionNotification(reason: string, until: Date): EmailRenderOutput {
-        const appName = EnvConfig.app.name;
-        return {
-            fromName: `${appName} Trust & Safety`,
-            subject: 'Notice of Temporary Account Suspension',
-            html: `
+  suspensionNotification(reason: string, until: Date): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Trust & Safety`,
+      subject: 'Notice of Temporary Account Suspension',
+      html: `
 <div style="font-family: sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="color: #ea580c; font-size: 24px; margin-bottom: 24px;">Account Temporarily Suspended</h2>
     <p style="font-size: 16px; line-height: 1.5; margin-bottom: 24px;">
@@ -97,16 +97,16 @@ export const EmailTemplates = {
     </p>
 </div>
             `.trim(),
-        };
-    },
+    };
+  },
 
-    adminInvite(token: string, inviterName: string): EmailRenderOutput {
-        const appName = EnvConfig.app.name;
-        const inviteUrl = `${EnvConfig.app.frontendUrl}/admin/accept-invite?token=${token}`;
-        return {
-            fromName: `${appName} Security`,
-            subject: `${appName} Admin Portal - Secure Invitation`,
-            html: `
+  adminInvite(token: string, inviterName: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    const inviteUrl = `${EnvConfig.app.frontendUrl}/admin/accept-invite?token=${token}`;
+    return {
+      fromName: `${appName} Security`,
+      subject: `${appName} Admin Portal - Secure Invitation`,
+      html: `
 <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
     <div style="background-color: #0a0a0a; padding: 20px; text-align: center;">
         <h1 style="color: #ffffff; margin: 0; font-size: 18px; letter-spacing: 1px;">${appName} <span style="color: #d8b4fe;">ADMIN PORTAL</span></h1>
@@ -126,7 +126,6 @@ export const EmailTemplates = {
     </div>
 </div>
             `.trim(),
-        };
-    },
+    };
+  },
 };
-

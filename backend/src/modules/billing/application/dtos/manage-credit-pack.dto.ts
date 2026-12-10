@@ -25,7 +25,7 @@ export class CreateCreditPackDto {
   @Matches(BILLING_NAME_REGEX, {
     message: BILLING_ERROR_MESSAGES.INVALID_CREDIT_PACK_NAME_FORMAT,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   name!: string;
 
   @IsOptional()
@@ -36,7 +36,7 @@ export class CreateCreditPackDto {
   @Matches(/^[A-Z0-9_]+$/, {
     message: 'Credit pack code must consist of uppercase letters, numbers, and underscores.',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
   code?: string;
 
   @IsInt()
@@ -55,7 +55,7 @@ export class CreateCreditPackDto {
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   badge?: string;
 
   @IsOptional()
@@ -80,7 +80,7 @@ export class UpdateCreditPackDto {
   @Matches(BILLING_NAME_REGEX, {
     message: BILLING_ERROR_MESSAGES.INVALID_CREDIT_PACK_NAME_FORMAT,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   name?: string;
 
   @IsOptional()
@@ -101,7 +101,7 @@ export class UpdateCreditPackDto {
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   badge?: string;
 
   @IsOptional()

@@ -1,13 +1,13 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { v4 as uuidv4 } from "uuid";
-import { IStorageService } from "../../application/interfaces/storage-service.interface";
-import { DomainException } from "../../../../shared/domain/exceptions/domain.exception";
-import { ErrorCode } from "../../../../shared/domain/enums/error-code.enum";
-import { getErrorMessage } from "../../../../shared/domain/utils/error.util";
-import { EnvConfig } from "../../../../shared/infrastructure/config/env.config";
-import { USER_ERROR_MESSAGES } from "../../domain/constants/user-error-messages.constant";
+import { Inject, Injectable } from '@nestjs/common';
+import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { v4 as uuidv4 } from 'uuid';
+import { IStorageService } from '../../application/interfaces/storage-service.interface';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
+import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
+import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 export const S3_CLIENT = 'S3_CLIENT';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class S3StorageService implements IStorageService {
 
   constructor(
     @Inject(S3_CLIENT)
-    private readonly _s3Client: S3Client
+    private readonly _s3Client: S3Client,
   ) {
     const region = EnvConfig.aws.region;
     const bucketName = EnvConfig.aws.bucketName;
@@ -33,12 +33,14 @@ export class S3StorageService implements IStorageService {
   async uploadSelfie(userId: string, fileBuffer: Buffer, mimeType = 'image/jpeg'): Promise<string> {
     const uniqueFilename = `selfies/${userId}-${uuidv4()}.jpg`;
 
-    await this._s3Client.send(new PutObjectCommand({
-      Bucket: this._bucketName,
-      Key: uniqueFilename,
-      Body: fileBuffer,
-      ContentType: mimeType,
-    }));
+    await this._s3Client.send(
+      new PutObjectCommand({
+        Bucket: this._bucketName,
+        Key: uniqueFilename,
+        Body: fileBuffer,
+        ContentType: mimeType,
+      }),
+    );
 
     return `https://${this._bucketName}.s3.${this._region}.amazonaws.com/${uniqueFilename}`;
   }
@@ -47,12 +49,14 @@ export class S3StorageService implements IStorageService {
     const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
     const uniqueFilename = `liveness-video/${userId}-${uuidv4()}.${extension}`;
 
-    await this._s3Client.send(new PutObjectCommand({
-      Bucket: this._bucketName,
-      Key: uniqueFilename,
-      Body: fileBuffer,
-      ContentType: mimeType,
-    }));
+    await this._s3Client.send(
+      new PutObjectCommand({
+        Bucket: this._bucketName,
+        Key: uniqueFilename,
+        Body: fileBuffer,
+        ContentType: mimeType,
+      }),
+    );
 
     return `https://${this._bucketName}.s3.${this._region}.amazonaws.com/${uniqueFilename}`;
   }

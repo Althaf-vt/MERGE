@@ -1,7 +1,10 @@
-import { GetUsersFilters, PaginatedUsersResult } from "../../../users/application/interfaces/user-management-facade.interface";
+import {
+  GetUsersFilters,
+  PaginatedUsersResult,
+} from '../../../users/application/interfaces/user-management-facade.interface';
 
 export const GET_ADMIN_USERS_USE_CASE = 'GET_ADMIN_USERS_USE_CASE';
 
 export interface IGetAdminUsersUseCase {
-    execute(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
+  execute(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
 }

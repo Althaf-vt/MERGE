@@ -1,26 +1,32 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { IGetPhotoTasksUseCase, PaginatedHydratedPhotoTasks } from "../interfaces/photo-verification.use-case.interface";
-import { IPhotoVerificationTaskRepository, PHOTO_VERIFICATION_TASK_REPOSITORY } from "../../domain/interfaces/photo-verification-task-repository.interface";
-import { GetPhotoTasksQueryDto } from "../dtos/photo-verification.dto";
-import { IMediaFacade, MEDIA_FACADE } from "../../../users/application/interfaces/media-facade.interface";
-import { PhotoTaskDtoMapper } from "../mappers/photo-task-dto.mapper";
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  IGetPhotoTasksUseCase,
+  PaginatedHydratedPhotoTasks,
+} from '../interfaces/photo-verification.use-case.interface';
+import {
+  IPhotoVerificationTaskRepository,
+  PHOTO_VERIFICATION_TASK_REPOSITORY,
+} from '../../domain/interfaces/photo-verification-task-repository.interface';
+import { GetPhotoTasksQueryDto } from '../dtos/photo-verification.dto';
+import { IMediaFacade, MEDIA_FACADE } from '../../../users/application/interfaces/media-facade.interface';
+import { PhotoTaskDtoMapper } from '../mappers/photo-task-dto.mapper';
 
 @Injectable()
 export class GetPhotoTasksUseCase implements IGetPhotoTasksUseCase {
-    constructor(
-        @Inject(PHOTO_VERIFICATION_TASK_REPOSITORY) private readonly _repository: IPhotoVerificationTaskRepository,
-        @Inject(MEDIA_FACADE) private readonly _mediaFacade: IMediaFacade
-    ) {}
+  constructor(
+    @Inject(PHOTO_VERIFICATION_TASK_REPOSITORY) private readonly _repository: IPhotoVerificationTaskRepository,
+    @Inject(MEDIA_FACADE) private readonly _mediaFacade: IMediaFacade,
+  ) {}
 
-    async execute(query: GetPhotoTasksQueryDto): Promise<PaginatedHydratedPhotoTasks> {
-        const result = await this._repository.findAllPaginated({
-            page: query.page ?? 1,
-            limit: query.limit ?? 20,
-            status: query.status,
-            claimStatus: query.claimStatus,
-            claimedBy: query.claimedBy,
-        });
+  async execute(query: GetPhotoTasksQueryDto): Promise<PaginatedHydratedPhotoTasks> {
+    const result = await this._repository.findAllPaginated({
+      page: query.page ?? 1,
+      limit: query.limit ?? 20,
+      status: query.status,
+      claimStatus: query.claimStatus,
+      claimedBy: query.claimedBy,
+    });
 
-        return PhotoTaskDtoMapper.toPaginatedResponseDto(result, this._mediaFacade);
-    }
+    return PhotoTaskDtoMapper.toPaginatedResponseDto(result, this._mediaFacade);
+  }
 }

@@ -5,7 +5,7 @@ import { BillingItemType } from '../../domain/enums/billing.enums';
 export class CreatePaymentOrderDto {
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   itemId!: string;
 
   @IsEnum(BillingItemType)
@@ -14,6 +14,6 @@ export class CreatePaymentOrderDto {
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   promoCode?: string;
 }

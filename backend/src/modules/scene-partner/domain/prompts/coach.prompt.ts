@@ -1,28 +1,29 @@
-import { SceneSimulationContext } from "../interfaces/scene-partner-ai.interface";
-import { SceneTurnSnapshot } from "../interfaces/scene-session.types";
-import { SceneSpeakerRole } from "../../../../shared/domain/enums/scene-partner.enums";
+import { SceneSimulationContext } from '../interfaces/scene-partner-ai.interface';
+import { SceneTurnSnapshot } from '../interfaces/scene-session.types';
+import { SceneSpeakerRole } from '../../../../shared/domain/enums/scene-partner.enums';
 
 export interface CoachEvaluationRawResult {
-    shouldIntervene: boolean;
-    observation: string;
-    tone: string;
-    pacing: string;
-    nextTip: string;
+  shouldIntervene: boolean;
+  observation: string;
+  tone: string;
+  pacing: string;
+  nextTip: string;
 }
 
 export const CoachPrompt = {
-    getSystemPrompt(context: SceneSimulationContext): string {
-        const partnerName = context.partnerProfile?.displayName || 'Alex';
-        const userName = context.userProfile?.displayName || 'User';
-        const partnerBio = context.partnerProfile?.bio || 'Friendly, thoughtful, and looking for a meaningful relationship.';
-        const partnerTraits = context.partnerProfile?.selectedTraits?.length 
-            ? context.partnerProfile.selectedTraits.join(', ')
-            : 'Open-minded, kind, thoughtful';
-        const userTraits = context.userProfile?.selectedTraits?.length
-            ? context.userProfile.selectedTraits.join(', ')
-            : 'Indie music, hiking, rescue dogs';
+  getSystemPrompt(context: SceneSimulationContext): string {
+    const partnerName = context.partnerProfile?.displayName || 'Alex';
+    const userName = context.userProfile?.displayName || 'User';
+    const partnerBio =
+      context.partnerProfile?.bio || 'Friendly, thoughtful, and looking for a meaningful relationship.';
+    const partnerTraits = context.partnerProfile?.selectedTraits?.length
+      ? context.partnerProfile.selectedTraits.join(', ')
+      : 'Open-minded, kind, thoughtful';
+    const userTraits = context.userProfile?.selectedTraits?.length
+      ? context.userProfile.selectedTraits.join(', ')
+      : 'Indie music, hiking, rescue dogs';
 
-        return `
+    return `
 You are the MERGE AI Dating Coach, an expert in interpersonal communication, emotional intelligence, and relationship dynamics.
 Your purpose is to provide timely, high-value guidance on USER [${userName}]'s dating conversation skills without being intrusive, pedantic, or nagging.
 
@@ -77,22 +78,25 @@ You MUST respond ONLY with a valid JSON object matching this structure without m
   "nextTip": "One concrete, actionable tip addressed directly to the user ('you') for your next reply (if intervening, else empty string)"
 }
 `.trim();
-    },
+  },
 
-    getTurnEvaluationPrompt(
-        userMessage: string,
-        recentTranscript: SceneTurnSnapshot[],
-        context?: SceneSimulationContext
-    ): string {
-        const userName = context?.userProfile?.displayName || 'User';
-        const partnerName = context?.partnerProfile?.displayName || 'Partner';
+  getTurnEvaluationPrompt(
+    userMessage: string,
+    recentTranscript: SceneTurnSnapshot[],
+    context?: SceneSimulationContext,
+  ): string {
+    const userName = context?.userProfile?.displayName || 'User';
+    const partnerName = context?.partnerProfile?.displayName || 'Partner';
 
-        const conversationHistoryText = recentTranscript
-            .slice(-6)
-            .map((t) => `${t.role === SceneSpeakerRole.USER ? `User [${userName}]` : `Partner [${partnerName}]`}: "${t.content}"`)
-            .join('\n');
+    const conversationHistoryText = recentTranscript
+      .slice(-6)
+      .map(
+        (t) =>
+          `${t.role === SceneSpeakerRole.USER ? `User [${userName}]` : `Partner [${partnerName}]`}: "${t.content}"`,
+      )
+      .join('\n');
 
-        return `
+    return `
 Recent Conversation Context:
 ${conversationHistoryText || '(Starting of conversation)'}
 
@@ -105,5 +109,5 @@ Did ${userName}'s message actually stall the conversation or create a genuine co
 - Do NOT intervene merely because ${userName} didn't ask a question back or didn't address every topic.
 - Return ONLY the JSON object.
 `.trim();
-    },
+  },
 };
