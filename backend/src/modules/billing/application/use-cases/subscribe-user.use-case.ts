@@ -51,6 +51,7 @@ export class SubscribeUserUseCase implements ISubscribeUserUseCase {
         }
 
         const periodEnd = PlanBillingPeriod.create(plan.billingPeriod).calculatePeriodEnd(now);
+        const effectivePrice = plan.calculateEffectivePrice(now);
 
         const subscription = UserSubscription.subscribe({
             id: generateBillingId(BILLING_ID_PREFIXES.SUBSCRIPTION),
@@ -61,9 +62,10 @@ export class SubscribeUserUseCase implements ISubscribeUserUseCase {
             autoRenew: dto.autoRenew ?? true,
             paymentMethodRef: dto.paymentMethodRef?.trim(),
             entitlements: plan.entitlements,
+            effectiveValue: effectivePrice.toJSON(),
+            amountPaid: effectivePrice.toJSON(),
         });
 
-        const effectivePrice = plan.calculateEffectivePrice(now);
         const transaction = BillingTransaction.createSubscriptionPurchase({
             id: generateBillingId(BILLING_ID_PREFIXES.TRANSACTION),
             userId: userId.trim(),

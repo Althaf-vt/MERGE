@@ -115,13 +115,15 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
             const newEnd = PlanBillingPeriod.create(plan.billingPeriod).calculatePeriodEnd(
                 subscription.currentPeriodEnd,
             );
+            const effectivePrice = plan.calculateEffectivePrice(now);
 
             subscription.renewPeriod({
                 newPeriodEnd: newEnd,
                 paymentMethodRef: subscription.paymentMethodRef ?? undefined,
+                effectiveValue: effectivePrice.toJSON(),
+                amountPaid: effectivePrice.toJSON(),
             });
 
-            const effectivePrice = plan.calculateEffectivePrice(now);
             const renewalTx = BillingTransaction.createSubscriptionRenewal({
                 id: generateBillingId(BILLING_ID_PREFIXES.TRANSACTION),
                 userId: subscription.userId,
