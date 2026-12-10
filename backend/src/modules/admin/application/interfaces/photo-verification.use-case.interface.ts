@@ -1,4 +1,8 @@
-import { GetPhotoTasksQueryDto, PhotoVerificationTaskResponseDto, RejectPhotoTaskDto } from "../dtos/photo-verification.dto";
+import {
+  GetPhotoTasksQueryDto,
+  PhotoVerificationTaskResponseDto,
+  RejectPhotoTaskDto,
+} from '../dtos/photo-verification.dto';
 
 export const GET_PHOTO_TASKS_USE_CASE = 'GET_PHOTO_TASKS_USE_CASE';
 export const CLAIM_PHOTO_TASK_USE_CASE = 'CLAIM_PHOTO_TASK_USE_CASE';
@@ -9,36 +13,42 @@ export const REJECT_PHOTO_VERIFICATION_USE_CASE = 'REJECT_PHOTO_VERIFICATION_USE
 export const CREATE_PHOTO_VERIFICATION_TASK_USE_CASE = 'CREATE_PHOTO_VERIFICATION_TASK_USE_CASE';
 
 export interface PaginatedHydratedPhotoTasks {
-    data: PhotoVerificationTaskResponseDto[],
-    total: number;
-    page: number;
-    limit: number;
+  data: PhotoVerificationTaskResponseDto[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface IGetPhotoTasksUseCase {
-    execute(query: GetPhotoTasksQueryDto): Promise<PaginatedHydratedPhotoTasks>;
+  execute(query: GetPhotoTasksQueryDto): Promise<PaginatedHydratedPhotoTasks>;
 }
 
 export interface IClaimPhotoTaskUseCase {
-    execute(taskId: string, adminId: string): Promise<void>;
+  execute(taskId: string, adminId: string): Promise<void>;
 }
 
 export interface IReleasePhotoTaskClaimUseCase {
-    execute(taskId: string, adminId: string, role: string): Promise<void>;
+  execute(taskId: string, adminId: string, role: string): Promise<void>;
 }
 
 export interface ITakeoverPhotoTaskClaimUseCase {
-    execute(taskId: string, superAdminId: string): Promise<void>;
+  execute(taskId: string, superAdminId: string): Promise<void>;
 }
 
 export interface IApprovePhotoVerificationUseCase {
-    execute(taskId: string, adminId: string, role: string): Promise<void>;
+  execute(taskId: string, adminId: string, role: string): Promise<void>;
 }
 
 export interface IRejectPhotoVerificationUseCase {
-    execute(taskId: string, adminId: string, role: string, dto: RejectPhotoTaskDto): Promise<void>;
+  execute(taskId: string, adminId: string, role: string, dto: RejectPhotoTaskDto): Promise<void>;
 }
 
 export interface ICreatePhotoVerificationTaskUseCase {
-    execute(targetUserId: string, photoId: string, kycSelfieUrl: string, uploadedPhotoUrl: string, faceMatchScore: number): Promise<void>;
+  execute(
+    targetUserId: string,
+    photoId: string,
+    kycSelfieUrl: string,
+    uploadedPhotoUrl: string,
+    faceMatchScore: number,
+  ): Promise<void>;
 }
