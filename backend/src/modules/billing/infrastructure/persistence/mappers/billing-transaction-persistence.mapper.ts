@@ -1,4 +1,4 @@
-import { BillingTransactionType, PaymentEnvironment, TransactionStatus } from '../../../domain/enums/billing.enums';
+import { PaymentEnvironment } from '../../../domain/enums/billing.enums';
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
 import { BillingTransactionDocument } from '../schemas/billing-transaction.schema';
 
@@ -7,8 +7,8 @@ export class BillingTransactionPersistenceMapper {
     return new BillingTransaction({
       id: raw._id ? raw._id.toString() : '',
       userId: raw.userId,
-      type: raw.type as BillingTransactionType,
-      status: raw.status as TransactionStatus,
+      type: raw.type,
+      status: raw.status,
       amount: raw.amount
         ? {
             amount: raw.amount.amount,
@@ -21,7 +21,7 @@ export class BillingTransactionPersistenceMapper {
       gatewayPaymentId: raw.gatewayPaymentId ?? null,
       gatewayOrderId: raw.gatewayOrderId ?? null,
       receiptNumber: raw.receiptNumber ?? null,
-      environment: (raw.environment as PaymentEnvironment) ?? PaymentEnvironment.TEST,
+      environment: raw.environment ?? PaymentEnvironment.TEST,
       metadata: raw.metadata ?? null,
       createdAt: raw.createdAt,
     });

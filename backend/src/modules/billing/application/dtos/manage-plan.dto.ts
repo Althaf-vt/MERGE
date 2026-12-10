@@ -33,17 +33,17 @@ export class PlanPriceDto {
 export class PlanOfferInputDto {
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   id?: string;
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   name?: string;
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
   code?: string;
 
   @IsNumber()
@@ -73,7 +73,7 @@ export class CreateSubscriptionPlanDto {
   @Matches(BILLING_NAME_REGEX, {
     message: BILLING_ERROR_MESSAGES.INVALID_PLAN_NAME_FORMAT,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   name!: string;
 
   @IsOptional()
@@ -84,7 +84,7 @@ export class CreateSubscriptionPlanDto {
   @Matches(/^[A-Z0-9_]+$/, {
     message: 'Plan code must consist of uppercase letters, numbers, and underscores.',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
   code?: string;
 
   @IsEnum(BillingPeriod)
@@ -123,7 +123,7 @@ export class UpdateSubscriptionPlanDto {
   @Matches(BILLING_NAME_REGEX, {
     message: BILLING_ERROR_MESSAGES.INVALID_PLAN_NAME_FORMAT,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   name?: string;
 
   @IsOptional()

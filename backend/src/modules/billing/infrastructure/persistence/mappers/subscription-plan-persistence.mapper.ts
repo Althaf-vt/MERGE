@@ -1,5 +1,3 @@
-import { BillingPeriod } from '../../../domain/enums/billing.enums';
-import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 import { SubscriptionPlan } from '../../../domain/entities/subscription-plan.entity';
 import { SubscriptionPlanDocument } from '../schemas/subscription-plan.schema';
 
@@ -9,12 +7,12 @@ export class SubscriptionPlanPersistenceMapper {
       id: raw._id ? raw._id.toString() : '',
       name: raw.name,
       code: raw.code,
-      billingPeriod: raw.billingPeriod as BillingPeriod,
+      billingPeriod: raw.billingPeriod,
       price: {
         amount: raw.price.amount,
         currency: raw.price.currency,
       },
-      entitlements: (raw.entitlements ?? []) as SubscriptionEntitlement[],
+      entitlements: raw.entitlements ?? [],
       offers: (raw.offers ?? []).map((o) => ({
         id: o.id,
         name: o.name ?? o.code,
