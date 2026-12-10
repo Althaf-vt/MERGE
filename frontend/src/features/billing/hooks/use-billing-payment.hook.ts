@@ -54,6 +54,9 @@ export const useBillingPayment = () => {
                     throw new Error('Failed to create payment order from gateway.');
                 }
 
+                const currencySymbol = order.currency === 'INR' ? '₹' : '$';
+                const resolvedAmountFormatted = `${currencySymbol}${order.amount.toFixed(2)}`;
+
                 // Step 2: Launch the Razorpay modal
                 const launched = await launchRazorpayCheckout({
                     orderId: order.orderId,
@@ -81,7 +84,7 @@ export const useBillingPayment = () => {
 
                             setSuccessDetails({
                                 itemName: params.itemName,
-                                amountFormatted: params.amountFormatted,
+                                amountFormatted: resolvedAmountFormatted || params.amountFormatted,
                                 referenceId: razorpayResponse.razorpay_payment_id || verifyResponse.data?.referenceId,
                                 isSubscription: params.itemType === 'PLAN',
                             });
