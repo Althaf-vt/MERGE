@@ -1,6 +1,7 @@
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BILLING_ERROR_MESSAGES } from '../constants/billing-error-messages.constants';
+import { BILLING_PERIOD_RANK } from '../constants/billing.constants';
 import { BillingPeriod } from '../enums/billing.enums';
 import { PlanBillingPeriodProps } from '../interfaces/billing-value-objects.types';
 
@@ -39,6 +40,24 @@ export class PlanBillingPeriod {
     }
 
     get period(): BillingPeriod { return this._period; }
+
+    get tierRank(): number {
+        return BILLING_PERIOD_RANK[this._period];
+    }
+
+    public isHigherThan(other: PlanBillingPeriod): boolean {
+        if (!other) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.PERIOD_REQUIRED);
+        }
+        return this.tierRank > other.tierRank;
+    }
+
+    public isSameOrLowerThan(other: PlanBillingPeriod): boolean {
+        if (!other) {
+            throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.PERIOD_REQUIRED);
+        }
+        return this.tierRank <= other.tierRank;
+    }
 
     get durationInDays(): number {
         switch (this._period) {
