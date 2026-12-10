@@ -1,4 +1,11 @@
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import type { BillingPeriod } from '../types/billing.types';
+
+export const BILLING_PERIOD_RANK: Record<BillingPeriod, number> = {
+    MONTHLY: 1,
+    QUARTERLY: 2,
+    ANNUAL: 3,
+} as const;
 
 export const BILLING_ROUTES = {
     HUB: APP_ROUTES.PROFILE.BILLING,
