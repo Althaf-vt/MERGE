@@ -2,6 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import { SubscriptionStatus } from '../../../domain/enums/billing.enums';
 import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
+import { MoneySchema, MoneySchemaClass } from './subscription-plan.schema';
 
 export type UserSubscriptionDocument = UserSubscriptionSchemaClass & Document;
 
@@ -39,6 +40,24 @@ export class UserSubscriptionSchemaClass {
 
     @Prop({ required: true, type: [String], enum: SubscriptionEntitlement })
     entitlements: SubscriptionEntitlement[];
+
+    @Prop({ type: MoneySchema, default: null })
+    effectiveValue?: MoneySchemaClass | null;
+
+    @Prop({ type: MoneySchema, default: null })
+    amountPaid?: MoneySchemaClass | null;
+
+    @Prop({ type: MoneySchema, default: null })
+    prorationCreditApplied?: MoneySchemaClass | null;
+
+    @Prop({ type: String, default: null })
+    previousSubscriptionId?: string | null;
+
+    @Prop({ type: String, default: null })
+    upgradedToSubscriptionId?: string | null;
+
+    @Prop({ type: Date, default: null })
+    upgradedAt?: Date | null;
 
     createdAt: Date;
     updatedAt: Date;
