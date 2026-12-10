@@ -1,25 +1,25 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document } from "mongoose";
-import { ConnectionStatus } from "../../domain/enums/connection.enums";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
+import { ConnectionStatus } from '../../domain/enums/connection.enums';
 
 export type ConnectionDocument = ConnectionSchemaClass & Document;
 
 @Schema({ timestamps: true, collection: 'connections' })
 export class ConnectionSchemaClass {
-    @Prop({ required: true, index: true })
-    requesterId: string;
+  @Prop({ required: true, index: true })
+  requesterId: string;
 
-    @Prop({ required: true, index: true })
-    recipientId: string;
+  @Prop({ required: true, index: true })
+  recipientId: string;
 
-    @Prop({ type: String, enum: ConnectionStatus, required: true, index: true })
-    status: string;
+  @Prop({ type: String, enum: ConnectionStatus, required: true, index: true })
+  status: string;
 
-    @Prop({ type: Date, default: null })
-    respondedAt?: Date | null;
+  @Prop({ type: Date, default: null })
+  respondedAt?: Date | null;
 
-    createdAt: Date;
-    updatedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const ConnectionSchema = SchemaFactory.createForClass(ConnectionSchemaClass);

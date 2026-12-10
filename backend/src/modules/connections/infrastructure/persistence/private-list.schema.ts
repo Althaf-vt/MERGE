@@ -1,22 +1,21 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document } from "mongoose";
-import { PrivateListType } from "../../domain/enums/private-list.enums";
-
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
+import { PrivateListType } from '../../domain/enums/private-list.enums';
 
 export type PrivateListDocument = PrivateListSchemaClass & Document;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'private_lists' })
 export class PrivateListSchemaClass {
-    @Prop({ required: true, index: true })
-    userId: string;
+  @Prop({ required: true, index: true })
+  userId: string;
 
-    @Prop({ required: true, index: true })
-    targetUserId: string;
+  @Prop({ required: true, index: true })
+  targetUserId: string;
 
-    @Prop({ type: String, enum: PrivateListType, required: true, index: true })
-    listType: string;
+  @Prop({ type: String, enum: PrivateListType, required: true, index: true })
+  listType: string;
 
-    createdAt: Date;
+  createdAt: Date;
 }
 
 export const PrivateListSchema = SchemaFactory.createForClass(PrivateListSchemaClass);

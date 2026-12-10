@@ -1,4 +1,4 @@
-import { GetConnectionsQueryDto, PaginatedConnectionsResponseDto, TargetUserDto } from "../dtos/connection.dto";
+import { GetConnectionsQueryDto, PaginatedConnectionsResponseDto, TargetUserDto } from '../dtos/connection.dto';
 
 export const GET_CONNECTIONS_USE_CASE = 'GET_CONNECTIONS_USE_CASE';
 export const SEND_CONNECTION_REQUEST_USE_CASE = 'SEND_CONNECTION_REQUEST_USE_CASE';
@@ -8,29 +8,29 @@ export const CANCEL_CONNECTION_USE_CASE = 'CANCEL_CONNECTION_USE_CASE';
 export const REVOKE_MATCH_USE_CASE = 'REVOKE_MATCH_USE_CASE';
 
 export interface SendConnectionRequestResult {
-    isMatch: boolean;
+  isMatch: boolean;
 }
 
 export interface IGetConnectionsUseCase {
-    execute(userId: string, query: GetConnectionsQueryDto): Promise<PaginatedConnectionsResponseDto>;
+  execute(userId: string, query: GetConnectionsQueryDto): Promise<PaginatedConnectionsResponseDto>;
 }
 
 export interface ISendConnectionRequestUseCase {
-    execute(requesterId: string, dto: TargetUserDto): Promise<SendConnectionRequestResult>;
+  execute(requesterId: string, dto: TargetUserDto): Promise<SendConnectionRequestResult>;
 }
 
 export interface IAcceptConnectionUseCase {
-    execute(userId: string, connectionId: string): Promise<void>;
+  execute(userId: string, connectionId: string): Promise<void>;
 }
 
 export interface IDeclineConnectionUseCase {
-    execute(userId: string, connectionId: string): Promise<void>;
+  execute(userId: string, connectionId: string): Promise<void>;
 }
 
 export interface ICancelConnectionUseCase {
-    execute(userId: string, connectionId: string): Promise<void>;
+  execute(userId: string, connectionId: string): Promise<void>;
 }
 
 export interface IRevokeMatchUseCase {
-    execute(userId: string, connectionId: string): Promise<void>;
+  execute(userId: string, connectionId: string): Promise<void>;
 }
