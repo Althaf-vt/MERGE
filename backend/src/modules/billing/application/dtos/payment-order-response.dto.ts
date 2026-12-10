@@ -8,4 +8,7 @@ export interface PaymentOrderResponseDto {
     itemName: string;
     itemType: BillingItemType;
     receipt: string;
+    isUpgrade?: boolean;
+    prorationCreditAmount?: number;
+    originalPlanPrice?: number;
 }
