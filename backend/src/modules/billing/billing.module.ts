@@ -28,9 +28,10 @@ import { GetSubscriptionPlanByIdUseCase } from './application/use-cases/get-subs
 import { GetSubscriptionPlansUseCase } from './application/use-cases/get-subscription-plans.use-case';
 import { UpdateSubscriptionPlanUseCase } from './application/use-cases/update-subscription-plan.use-case';
 
-import { CANCEL_SUBSCRIPTION_USE_CASE, GET_USER_SUBSCRIPTION_USE_CASE, PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE, SUBSCRIBE_USER_USE_CASE, TOGGLE_AUTO_RENEWAL_USE_CASE } from './application/interfaces/subscription-lifecycle.use-cases.interface';
+import { CANCEL_SUBSCRIPTION_USE_CASE, GET_USER_SUBSCRIPTION_USE_CASE, PREVIEW_SUBSCRIPTION_UPGRADE_USE_CASE, PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE, SUBSCRIBE_USER_USE_CASE, TOGGLE_AUTO_RENEWAL_USE_CASE } from './application/interfaces/subscription-lifecycle.use-cases.interface';
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription.use-case';
 import { GetUserSubscriptionUseCase } from './application/use-cases/get-user-subscription.use-case';
+import { PreviewSubscriptionUpgradeUseCase } from './application/use-cases/preview-subscription-upgrade.use-case';
 import { ProcessSubscriptionRenewalsUseCase } from './application/use-cases/process-subscription-renewals.use-case';
 import { SubscribeUserUseCase } from './application/use-cases/subscribe-user.use-case';
 import { ToggleAutoRenewalUseCase } from './application/use-cases/toggle-auto-renewal.use-case';
@@ -101,6 +102,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
         { provide: CANCEL_SUBSCRIPTION_USE_CASE, useClass: CancelSubscriptionUseCase },
         { provide: TOGGLE_AUTO_RENEWAL_USE_CASE, useClass: ToggleAutoRenewalUseCase },
         { provide: PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE, useClass: ProcessSubscriptionRenewalsUseCase },
+        { provide: PREVIEW_SUBSCRIPTION_UPGRADE_USE_CASE, useClass: PreviewSubscriptionUpgradeUseCase },
 
         { provide: CREATE_PAYMENT_ORDER_USE_CASE, useClass: CreatePaymentOrderUseCase },
         { provide: VERIFY_PAYMENT_USE_CASE, useClass: VerifyPaymentUseCase },
