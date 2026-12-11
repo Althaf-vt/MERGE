@@ -1,7 +1,6 @@
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { ISystemSettingsFacade } from '../../../../system-settings/application/interfaces/system-settings-facade.interface';
-import { SupportSettingsProps } from '../../../../system-settings/domain/interfaces/system-settings.types';
 import { SupportTicketActivity } from '../../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import {
@@ -21,16 +20,16 @@ import { ISupportTicketActivityRepository } from '../../../domain/interfaces/sup
 import { ISupportTicketRepository } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { ClassifySupportTicketUseCase } from '../classify-support-ticket.use-case';
 
-function makeSupportPolicy(): SupportSettingsProps {
+function makeSupportPolicy() {
   return {
     supportMaxActiveTicketsPerAdmin: 10,
     supportWaitingForUserAutoResolveDays: 5,
     supportResolvedAutoCloseDays: 7,
     supportSlaDefaults: {
-      P0: { firstResponseMinutes: 15, resolutionMinutes: 120 },
-      P1: { firstResponseMinutes: 60, resolutionMinutes: 480 },
-      P2: { firstResponseMinutes: 240, resolutionMinutes: 1440 },
-      P3: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
+      P0: { firstResponseMinutes: 12, resolutionMinutes: 95 },
+      P1: { firstResponseMinutes: 48, resolutionMinutes: 360 },
+      P2: { firstResponseMinutes: 180, resolutionMinutes: 960 },
+      P3: { firstResponseMinutes: 900, resolutionMinutes: 3000 },
     },
   };
 }
@@ -57,7 +56,6 @@ describe('ClassifySupportTicketUseCase', () => {
   let findByIdMock: jest.Mock<Promise<SupportTicket | null>, [string]>;
   let saveWithLockMock: jest.Mock<Promise<SupportTicket>, [SupportTicket, number]>;
   let appendActivityMock: jest.Mock<Promise<SupportTicketActivity>, [SupportTicketActivity]>;
-  let getSupportPolicyMock: jest.Mock<Promise<SupportSettingsProps>, []>;
   let classifyMock: jest.Mock<Promise<TicketClassificationPrediction | null>, [TicketClassifierRequest]>;
   let useCase: ClassifySupportTicketUseCase;
 
@@ -69,7 +67,6 @@ describe('ClassifySupportTicketUseCase', () => {
     appendActivityMock = jest
       .fn<Promise<SupportTicketActivity>, [SupportTicketActivity]>()
       .mockImplementation((activity: SupportTicketActivity) => Promise.resolve(activity));
-    getSupportPolicyMock = jest.fn<Promise<SupportSettingsProps>, []>().mockResolvedValue(makeSupportPolicy());
     classifyMock = jest.fn<Promise<TicketClassificationPrediction | null>, [TicketClassifierRequest]>();
 
     const ticketRepo: ISupportTicketRepository = {
@@ -101,7 +98,7 @@ describe('ClassifySupportTicketUseCase', () => {
       getMonetizationPolicy: jest.fn(),
       getAiFeaturesPolicy: jest.fn(),
       getModerationPolicy: jest.fn(),
-      getSupportPolicy: getSupportPolicyMock,
+      getSupportPolicy: () => Promise.resolve(makeSupportPolicy()),
       getNotificationPolicy: jest.fn(),
     };
 
@@ -138,6 +135,7 @@ describe('ClassifySupportTicketUseCase', () => {
     expect(result.priority).toBe(TicketPriority.P0);
     expect(result.routingPool).toBe(SupportRoutingPoolKey.SAFETY);
     expect(result.requiresSupervisorAlert).toBe(true);
+    expect(ticket.sla.resolutionDueAt.getTime() - ticket.createdAt.getTime()).toBe(95 * 60_000);
     expect(appendActivityMock.mock.calls[0]?.[0].activityType).toBe(SupportActivityType.CLASSIFICATION_APPLIED);
   });
 
@@ -190,4 +188,30 @@ describe('ClassifySupportTicketUseCase', () => {
     expect(result.classificationStatus).toBe(ClassificationStatus.NEEDS_MANUAL_TRIAGE);
     expect(appendActivityMock.mock.calls[0]?.[0].activityType).toBe(SupportActivityType.MANUAL_TRIAGE_REQUIRED);
   });
+
+  it.each([
+    [TicketPriority.P0, SupportTopic.SAFETY_URGENT_SAFETY, 0, 12, 95],
+    [TicketPriority.P1, SupportTopic.GENERAL_OTHER_INQUIRY, 2, 48, 360],
+    [TicketPriority.P2, SupportTopic.BILLING_PAYMENT_FAILED, 0, 180, 960],
+    [TicketPriority.P3, SupportTopic.GENERAL_OTHER_INQUIRY, 0, 900, 3000],
+  ])(
+    'applies the configured %s SLA after classification',
+    async (priority, topic, severityScore, first, resolution) => {
+      const ticket = makeTicket('Help request', 'Please review my request.');
+      findByIdMock.mockResolvedValue(ticket);
+      classifyMock.mockResolvedValue({
+        topic,
+        severityScore,
+        confidence: 0.95,
+        safetyScore: 0.02,
+        urgentScore: 0.02,
+        source: ClassificationSource.PRIMARY_AI,
+        model: 'gemini-decision-1',
+      });
+
+      expect((await useCase.execute('ticket-2001')).priority).toBe(priority);
+      expect(ticket.sla.firstResponseDueAt.getTime() - ticket.createdAt.getTime()).toBe(first * 60_000);
+      expect(ticket.sla.resolutionDueAt.getTime() - ticket.createdAt.getTime()).toBe(resolution * 60_000);
+    },
+  );
 });

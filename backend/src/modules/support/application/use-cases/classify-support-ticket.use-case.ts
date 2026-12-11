@@ -6,7 +6,6 @@ import {
   ISystemSettingsFacade,
   SYSTEM_SETTINGS_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-facade.interface';
-import { SupportSlaDefaults } from '../../../system-settings/domain/interfaces/system-settings.types';
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
 import { SupportTicketActivity } from '../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
@@ -30,8 +29,10 @@ import {
   ISupportTicketRepository,
   SUPPORT_TICKET_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-repository.interface';
+import { SlaWindowsByPriority } from '../../domain/interfaces/support-ticket.types';
 import { SupportDeterministicSafetyPolicy } from '../../domain/policies/support-deterministic-safety.policy';
 import { SupportPiiSanitizerPolicy } from '../../domain/policies/support-pii-sanitizer.policy';
+import { SupportPrioritySlaPolicy } from '../../domain/policies/support-priority-sla.policy';
 import { SupportPriorityPolicy } from '../../domain/policies/support-priority.policy';
 import {
   ClassificationTransitionRecord,
@@ -89,12 +90,13 @@ export class ClassifySupportTicketUseCase implements IClassifySupportTicketUseCa
   private async _evaluateTicket(
     ticket: SupportTicket,
     ticketId: string,
-    slaDefaults: SupportSlaDefaults,
+    slaDefaults: SlaWindowsByPriority,
     now: Date,
   ): Promise<ClassificationTransitionRecord> {
     const safety = SupportDeterministicSafetyPolicy.assess(ticket.subject, ticket.description);
     if (safety.isCriticalRisk) {
-      ticket.escalateDeterministicSafetyRisk(safety.suggestedTopic, safety.safetyScore, slaDefaults.P0, now);
+      const slaWindow = SupportPrioritySlaPolicy.slaWindowForPriority(TicketPriority.P0, slaDefaults);
+      ticket.escalateDeterministicSafetyRisk(safety.suggestedTopic, safety.safetyScore, slaWindow, now);
       return {
         activityType: SupportActivityType.CLASSIFICATION_APPLIED,
         summary: safety.reason ?? SUPPORT_ERROR_MESSAGES.DETERMINISTIC_SAFETY_ESCALATION,
@@ -141,7 +143,11 @@ export class ClassifySupportTicketUseCase implements IClassifySupportTicketUseCa
     }
 
     const outcome = SupportPriorityPolicy.evaluate(prediction, this._classifierConfig);
-    ticket.applyClassificationOutcome(outcome, slaDefaults[outcome.priority], now);
+    ticket.applyClassificationOutcome(
+      outcome,
+      SupportPrioritySlaPolicy.slaWindowForPriority(outcome.priority, slaDefaults),
+      now,
+    );
     return {
       activityType:
         outcome.action === SupportClassificationAction.CLASSIFIED
