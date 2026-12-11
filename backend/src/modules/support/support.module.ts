@@ -108,15 +108,5 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     { provide: RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE, useClass: ResumeSupportTicketFromUserReplyUseCase },
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
   ],
-  exports: [
-    SUPPORT_TRANSACTION_RUNNER,
-    SUPPORT_TICKET_REPOSITORY,
-    SUPPORT_MESSAGE_REPOSITORY,
-    SUPPORT_AGENT_WORKLOAD_REPOSITORY,
-    SUPPORT_ROTATION_POOL_REPOSITORY,
-    SUPPORT_TICKET_ACTIVITY_REPOSITORY,
-    TICKET_CLASSIFIER_PORT,
-    CLASSIFY_SUPPORT_TICKET_USE_CASE,
-  ],
 })
 export class SupportModule {}
