@@ -1,13 +1,18 @@
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
-import { FacadeAdminSummaryDto, FacadeSupportAdminDto } from './admin-facade.interface';
+import { FacadeAdminSummaryDto, FacadeSupportAdminDto, SupportAdminAuthorizationQuery } from './admin-facade.interface';
 
 export const GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE = 'GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE';
+export const CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE = 'CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE';
 export const GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE = 'GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE';
 export const INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE = 'INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE';
 export const REVOKE_ALL_ADMIN_SESSIONS_USE_CASE = 'REVOKE_ALL_ADMIN_SESSIONS_USE_CASE';
 
 export interface IGetEligibleSupportAdminsUseCase {
   execute(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
+}
+
+export interface ICheckSupportAdminAuthorizationUseCase {
+  execute(query: SupportAdminAuthorizationQuery): Promise<boolean>;
 }
 
 export interface IGetAdminSummariesByIdsUseCase {

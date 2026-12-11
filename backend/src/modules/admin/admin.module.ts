@@ -5,12 +5,14 @@ import { AdminSeederService } from './infrastructure/services/admin-seeder.servi
 import { ADMIN_FACADE } from './application/interfaces/admin-facade.interface';
 import { AdminFacade } from './application/services/admin.facade';
 import {
+  CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
   GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
   INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE,
   REVOKE_ALL_ADMIN_SESSIONS_USE_CASE,
 } from './application/interfaces/admin-facade-use-cases.interface';
 import {
+  CheckSupportAdminAuthorizationUseCase,
   GetAdminSummariesByIdsUseCase,
   GetEligibleSupportAdminsUseCase,
   InvalidateAdminAuthCacheUseCase,
@@ -422,6 +424,10 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     {
       provide: GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
       useClass: GetEligibleSupportAdminsUseCase,
+    },
+    {
+      provide: CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
+      useClass: CheckSupportAdminAuthorizationUseCase,
     },
     {
       provide: GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,

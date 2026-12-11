@@ -8,8 +8,13 @@ import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
 import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
-import { FacadeAdminSummaryDto, FacadeSupportAdminDto } from '../interfaces/admin-facade.interface';
 import {
+  FacadeAdminSummaryDto,
+  FacadeSupportAdminDto,
+  SupportAdminAuthorizationQuery,
+} from '../interfaces/admin-facade.interface';
+import {
+  ICheckSupportAdminAuthorizationUseCase,
   IGetAdminSummariesByIdsUseCase,
   IGetEligibleSupportAdminsUseCase,
   IInvalidateAdminAuthCacheUseCase,
@@ -32,6 +37,23 @@ export class GetEligibleSupportAdminsUseCase implements IGetEligibleSupportAdmin
     );
 
     return AdminFacadeMapper.toSupportAdminDtoList(eligibleAdmins);
+  }
+}
+
+@Injectable()
+export class CheckSupportAdminAuthorizationUseCase implements ICheckSupportAdminAuthorizationUseCase {
+  constructor(
+    @Inject(ADMIN_REPOSITORY)
+    private readonly _adminRepository: Pick<IAdminRepository, 'findByIds'>,
+  ) {}
+
+  async execute({
+    adminId,
+    requiredPermissions,
+    requireAvailability,
+  }: SupportAdminAuthorizationQuery): Promise<boolean> {
+    const [admin] = await this._adminRepository.findByIds([adminId]);
+    return admin?.isAuthorizedForSupport(requiredPermissions, requireAvailability) ?? false;
   }
 }
 

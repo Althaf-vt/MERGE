@@ -19,8 +19,15 @@ export interface FacadeAdminSummaryDto {
   profilePhotoUrl: string | null;
 }
 
+export interface SupportAdminAuthorizationQuery {
+  readonly adminId: string;
+  readonly requiredPermissions: readonly AdminPermission[];
+  readonly requireAvailability?: boolean;
+}
+
 export interface IAdminFacade {
   getEligibleSupportAdmins(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
+  isAdminAuthorizedForSupport(query: SupportAdminAuthorizationQuery): Promise<boolean>;
   getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]>;
   invalidateAdminAuthCache(adminId: string): Promise<void>;
   revokeAllAdminSessions(adminId: string): Promise<void>;
