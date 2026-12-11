@@ -5,5 +5,6 @@ export const SUPPORT_TICKET_ACTIVITY_REPOSITORY = 'SUPPORT_TICKET_ACTIVITY_REPOS
 
 export interface ISupportTicketActivityRepository {
   append(activity: SupportTicketActivity, session?: SupportTransactionSession): Promise<SupportTicketActivity>;
+  findById(activityId: string): Promise<SupportTicketActivity | null>;
   findByTicketId(ticketId: string): Promise<SupportTicketActivity[]>;
 }

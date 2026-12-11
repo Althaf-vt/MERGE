@@ -36,6 +36,10 @@ export const SUPPORT_ERROR_MESSAGES = {
   WORKLOAD_COUNT_NEGATIVE: 'Active support ticket workload count cannot be negative.',
   POOL_KEY_REQUIRED: 'Support rotation pool key is required.',
   ACTIVITY_SUMMARY_REQUIRED: 'Support ticket activity summary is required.',
+  ASSIGNMENT_ACTIVITY_NOT_FOUND: 'Support assignment activity not found.',
+  ACTIVITY_NOT_AUDITABLE: 'The activity cannot be replayed as a supervisor assignment.',
+  ASSIGNMENT_AUDIT_PUBLISH_FAILED: (activityId: string) =>
+    `Failed to publish the audit event for Support activity ${activityId}.`,
   CLASSIFIER_CONFIG_ERROR: 'Support AI classifier API key is missing or invalid in server configuration.',
   CLASSIFIER_UNAVAILABLE: 'Support AI classifier is temporarily unavailable; manual triage required.',
   CLASSIFIER_INVALID_OUTPUT: 'Support AI classifier returned an invalid or unrecognized classification payload.',

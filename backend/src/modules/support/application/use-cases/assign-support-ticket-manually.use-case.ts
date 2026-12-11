@@ -1,6 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  IDomainEventPublisher,
+} from '../../../../shared/domain/events/domain-event-publisher.interface';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { ADMIN_FACADE, IAdminFacade } from '../../../admin/application/interfaces/admin-facade.interface';
 import {
@@ -34,16 +38,21 @@ import {
   ManualSupportTicketAssignmentResult,
 } from '../interfaces/assign-support-ticket-manually.use-case.interface';
 import { SupportTicketDtoMapper } from '../mappers/support-ticket-dto.mapper';
+import { SupportTicketActivityEventMapper } from '../mappers/support-ticket-activity-event.mapper';
 
 @Injectable()
 export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketManuallyUseCase {
+  private readonly _logger = new Logger(AssignSupportTicketManuallyUseCase.name);
+
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportTicketRepository,
     @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY) private readonly _workloads: ISupportAgentWorkloadRepository,
-    @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY) private readonly _activities: ISupportTicketActivityRepository,
+    @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
+    private readonly _activities: Pick<ISupportTicketActivityRepository, 'append'>,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_FACADE) private readonly _admins: IAdminFacade,
     @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
+    @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
   ) {}
 
   async execute(command: AssignSupportTicketManuallyCommand): Promise<ManualSupportTicketAssignmentResult> {
@@ -101,10 +110,14 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
         capacityOverridden,
         metadata: { assigneeId, previousAssigneeId, reason },
       });
-      await this._activities.append(activity, session);
-      return updated;
+      return { ticket: updated, activity: await this._activities.append(activity, session) };
     });
 
-    return SupportTicketDtoMapper.toManualAssignmentResult(saved);
+    try {
+      await this._events.publish(SupportTicketActivityEventMapper.toAssignmentCommitted(saved.activity));
+    } catch {
+      this._logger.warn(SUPPORT_ERROR_MESSAGES.ASSIGNMENT_AUDIT_PUBLISH_FAILED(saved.activity.id ?? command.ticketId));
+    }
+    return SupportTicketDtoMapper.toManualAssignmentResult(saved.ticket);
   }
 }

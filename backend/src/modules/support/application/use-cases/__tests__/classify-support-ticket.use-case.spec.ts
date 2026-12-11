@@ -88,6 +88,7 @@ describe('ClassifySupportTicketUseCase', () => {
       assignUnassignedAtomically: jest.fn(),
     };
     const activityRepo: ISupportTicketActivityRepository = {
+      findById: jest.fn(),
       append: appendActivityMock,
       findByTicketId: jest.fn(),
     };
