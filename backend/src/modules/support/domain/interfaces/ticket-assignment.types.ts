@@ -22,5 +22,6 @@ export interface AssignManualParams {
   assigneeId: string;
   assignedBy: string;
   capacityOverridden: boolean;
+  reason?: string | null;
   assignedAt?: Date;
 }

@@ -1,6 +1,7 @@
 import { AdminPermission } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
+import { SUPPORT_ERROR_MESSAGES } from '../../constants/support-error-messages.constant';
 import {
   AttachmentScanStatus,
   ClassificationStatus,
@@ -48,13 +49,33 @@ describe('Support domain entities and value objects', () => {
         assigneeId: 'admin-2',
         assignedBy: 'supervisor-1',
         capacityOverridden: true,
+        reason: '  Cover the safety queue  ',
       });
       expect(manualReassigned.isAssignedTo('admin-2')).toBe(true);
       expect(manualReassigned.capacityOverridden).toBe(true);
+      expect(TicketAssignmentVO.fromSnapshot(manualReassigned.toJSON()).equals(manualReassigned)).toBe(true);
 
       const released = manualReassigned.release();
       expect(released.isAssigned()).toBe(false);
       expect(() => released.release()).toThrow(DomainException);
+    });
+
+    it.each([undefined, null, ' \t\n '])('rejects a capacity override with reason %p', (reason) => {
+      const { CAPACITY_OVERRIDE_REASON_REQUIRED } = SUPPORT_ERROR_MESSAGES;
+      const params = { assigneeId: 'admin-1', assignedBy: 'supervisor-1', capacityOverridden: true, reason };
+      const ticket = createBaseTicket();
+
+      expect(() => TicketAssignmentVO.unassigned().assignManual(params)).toThrow(CAPACITY_OVERRIDE_REASON_REQUIRED);
+      expect(() => ticket.assignManual(params)).toThrow(CAPACITY_OVERRIDE_REASON_REQUIRED);
+      expect(ticket.assignment.isAssigned()).toBe(false);
+    });
+
+    it('allows an ordinary manual assignment without a reason', () => {
+      const ticket = createBaseTicket();
+      ticket.assignManual({ assigneeId: 'admin-1', assignedBy: 'supervisor-1', capacityOverridden: false });
+
+      expect(ticket.assignment.isAssignedTo('admin-1')).toBe(true);
+      expect(ticket.assignment.capacityOverridden).toBe(false);
     });
   });
 

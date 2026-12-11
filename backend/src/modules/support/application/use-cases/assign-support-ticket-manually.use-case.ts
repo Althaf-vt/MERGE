@@ -32,6 +32,7 @@ import {
   ISupportAgentWorkloadRepository,
   SUPPORT_AGENT_WORKLOAD_REPOSITORY,
 } from '../../domain/interfaces/support-workload-pool-repository.interface';
+import { SupportCapacityOverrideReasonVO } from '../../domain/value-objects/support-capacity-override-reason.vo';
 import {
   AssignSupportTicketManuallyCommand,
   IAssignSupportTicketManuallyUseCase,
@@ -59,7 +60,6 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
     const actorId = command.actorId.trim().toLowerCase();
     const assigneeId = command.assigneeId.trim().toLowerCase();
     const force = command.force === true;
-    const reason = command.reason?.trim() || null;
     if (
       !(await this._admins.isAdminAuthorizedForSupport({
         adminId: actorId,
@@ -68,9 +68,7 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
     ) {
       throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.MANUAL_ASSIGNMENT_FORBIDDEN);
     }
-    if (force && !reason) {
-      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.CAPACITY_OVERRIDE_REASON_REQUIRED);
-    }
+    const reason = SupportCapacityOverrideReasonVO.forAssignment(command.reason, force)?.value ?? null;
 
     const ticket = await this._tickets.findById(command.ticketId);
     if (!ticket) throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, SUPPORT_ERROR_MESSAGES.TICKET_NOT_FOUND);
@@ -99,7 +97,7 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
       }
 
       const assignedTicket = SupportTicket.restore(snapshot);
-      assignedTicket.assignManual({ assigneeId, assignedBy: actorId, capacityOverridden });
+      assignedTicket.assignManual({ assigneeId, assignedBy: actorId, capacityOverridden, reason });
       const updated = await this._tickets.saveWithOptimisticLock(assignedTicket, snapshot.version, session);
       const activity = SupportTicketActivity.create({
         ticketId: updated.id ?? command.ticketId,

@@ -7,6 +7,7 @@ import {
   TicketAssignmentProps,
   TicketAssignmentSnapshot,
 } from '../interfaces/ticket-assignment.types';
+import { SupportCapacityOverrideReasonVO } from './support-capacity-override-reason.vo';
 
 export class TicketAssignmentVO {
   private readonly _status: TicketAssignmentStatus;
@@ -109,6 +110,7 @@ export class TicketAssignmentVO {
     if (!normalizedAssignerId) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ASSIGNER_ID_REQUIRED);
     }
+    SupportCapacityOverrideReasonVO.forAssignment(params.reason, params.capacityOverridden);
 
     return new TicketAssignmentVO({
       status: TicketAssignmentStatus.ASSIGNED,
