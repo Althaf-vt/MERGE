@@ -5,7 +5,12 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
-import { SUPPORT_CAPACITY_CONSUMING_STATUSES, SUPPORT_POLICY, SUPPORT_TIME_MS } from '../constants/support.constants';
+import {
+  SUPPORT_CAPACITY_CONSUMING_STATUSES,
+  SUPPORT_POLICY,
+  SUPPORT_TIMED_LIFECYCLE_SUMMARIES,
+  SUPPORT_TIME_MS,
+} from '../constants/support.constants';
 import {
   ClassificationStatus,
   SubmissionChannel,
@@ -479,6 +484,25 @@ export class SupportTicket extends AggregateRoot {
     this._props.resolutionSummary = summary;
     this._props.resolvedAt = now;
     this._props.updatedAt = now;
+  }
+
+  public resolveAfterUserInactivity(cutoff: Date, now: Date): boolean {
+    if (this._props.status !== TicketStatus.WAITING_FOR_USER || this._props.lastMessageAt > cutoff) {
+      return false;
+    }
+
+    this.resolve({ resolutionSummary: SUPPORT_TIMED_LIFECYCLE_SUMMARIES.RESOLVED_FOR_INACTIVITY, now });
+    return true;
+  }
+
+  public closeAfterResolutionTimeout(cutoff: Date, now: Date): boolean {
+    const { status, resolvedAt } = this._props;
+    if (status !== TicketStatus.RESOLVED || !resolvedAt || resolvedAt > cutoff) {
+      return false;
+    }
+
+    this.close(now);
+    return true;
   }
 
   public reopen(slaWindow: SlaWindowConfig, now: Date = new Date()): void {

@@ -27,6 +27,11 @@ export const SUPPORT_POLICY = {
 
 export const SUPPORT_MANUAL_ASSIGNMENT_SUMMARY = 'Ticket assigned by a support supervisor.';
 
+export const SUPPORT_TIMED_LIFECYCLE_SUMMARIES = {
+  RESOLVED_FOR_INACTIVITY: 'Ticket resolved automatically after no reply from the requester.',
+  CLOSED_AFTER_RESOLUTION: 'Ticket closed automatically after the configured resolution period.',
+} as const;
+
 export const SUPPORT_ROUND_ROBIN_MESSAGES = {
   ASSIGNED: 'Ticket assigned through round-robin routing.',
   CURSOR_ADVANCE_FAILED: (ticketId: string) => `Failed to advance the routing cursor for assigned ticket ${ticketId}.`,
