@@ -1,6 +1,7 @@
 export const SUPPORT_ERROR_MESSAGES = {
   TICKET_NOT_FOUND: 'Support ticket not found.',
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',
+  INVALID_LIFECYCLE_SWEEP_LIMIT: 'Support lifecycle sweep limit must be a positive integer.',
   TICKET_CODE_REQUIRED: 'Support ticket code is required.',
   TICKET_SUBJECT_REQUIRED: 'Support ticket subject is required.',
   TICKET_SUBJECT_TOO_LONG: 'Support ticket subject exceeds the maximum allowed length.',
