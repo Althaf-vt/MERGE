@@ -116,6 +116,7 @@ import {
   TakeoverPhotoTaskClaimUseCase,
 } from './application/use-cases/manage-photo-verification.use-case';
 import { UserPhotoFlaggedListener } from './application/listeners/user-photo-flagged.listener';
+import { SupportAssignmentAuditListener } from './application/listeners/support-assignment-audit.listener';
 import { PhotoVerificationController } from './presentation/controllers/photo-verification.controller';
 import {
   PhotoVerificationTaskSchema,
@@ -450,6 +451,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: ADMIN_FACADE, useClass: AdminFacade },
     AdminAuditInterceptor,
     // Register Event Listener
+    SupportAssignmentAuditListener,
     UserPhotoFlaggedListener,
     UserKycEscalatedListener,
     UserKycAutoApprovedListener,
