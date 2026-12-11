@@ -7,6 +7,7 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
 import { SupportTicketActivity } from '../../domain/entities/support-ticket-activity.entity';
 import { SupportActivityType, SupportSenderType } from '../../domain/enums/support.enums';
+import { SupportCapacityOverrideReasonVO } from '../../domain/value-objects/support-capacity-override-reason.vo';
 
 export class SupportTicketActivityEventMapper {
   public static toAssignmentCommitted(activity: SupportTicketActivity): SupportAssignmentCommittedEvent {
@@ -17,7 +18,6 @@ export class SupportTicketActivityEventMapper {
       activityType === SupportActivityType.TICKET_REASSIGNED &&
       typeof previousAssigneeId === 'string' &&
       Boolean(previousAssigneeId);
-    const auditReason = typeof reason === 'string' ? reason.trim() || null : null;
     if (
       !activityId ||
       !actorId ||
@@ -25,8 +25,7 @@ export class SupportTicketActivityEventMapper {
       !ticketId ||
       typeof assigneeId !== 'string' ||
       !assigneeId ||
-      (!isAssignment && !isReassignment) ||
-      (capacityOverridden && !auditReason)
+      (!isAssignment && !isReassignment)
     ) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ACTIVITY_NOT_AUDITABLE);
     }
@@ -40,7 +39,16 @@ export class SupportTicketActivityEventMapper {
       assigneeId,
       previousAssigneeId: isReassignment ? previousAssigneeId : null,
       capacityOverridden,
-      reason: auditReason,
+      reason: SupportTicketActivityEventMapper.toAuditReason(reason, capacityOverridden),
     };
+  }
+
+  private static toAuditReason(reason: unknown, capacityOverridden: boolean): string | null {
+    try {
+      return SupportCapacityOverrideReasonVO.forAssignment(reason, capacityOverridden)?.value ?? null;
+    } catch (error: unknown) {
+      if (!(error instanceof DomainException) || error.code !== ErrorCode.VALIDATION_FAILED) throw error;
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ACTIVITY_NOT_AUDITABLE);
+    }
   }
 }
