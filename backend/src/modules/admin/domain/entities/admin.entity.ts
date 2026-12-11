@@ -90,6 +90,19 @@ export class AdminAggregate extends AggregateRoot {
     return this._props.permissions.includes(permission);
   }
 
+  isAuthorizedForSupport(requiredPermissions: readonly AdminPermission[], requireAvailability = false): boolean {
+    if (this._props.status !== AdminStatus.ACTIVE || (requireAvailability && !this._props.isAvailableForSupport)) {
+      return false;
+    }
+
+    // Safety ticket assignment requires an explicit grant, including for Super Admins.
+    return requiredPermissions.every((permission) =>
+      permission === AdminPermission.SUPPORT_SAFETY_REVIEW
+        ? this._props.permissions.includes(permission)
+        : this.hasPermission(permission),
+    );
+  }
+
   // Encapsulate Behaviors
   recordLogin(): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
