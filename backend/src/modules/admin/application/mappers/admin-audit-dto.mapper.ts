@@ -2,6 +2,7 @@ import { SupportAssignmentCommittedEvent } from '../../../../shared/domain/event
 import { AdminAuditLog } from '../../domain/entities/admin-audit-log.entity';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import { PaginatedAdminAuditLogsResult } from '../../domain/interfaces/admin-audit-log-repository.interface';
+import { CreateAdminAuditLogProps } from '../../domain/interfaces/admin-audit-log.types';
 import {
   AdminAuditLogResponseDto,
   PaginatedAdminAuditLogsResponseDto,
@@ -9,6 +10,22 @@ import {
 } from '../dtos/admin-audit-log.dto';
 
 export class AdminAuditDtoMapper {
+  public static toCreateProps(dto: RecordAdminAuditLogDto): CreateAdminAuditLogProps {
+    return {
+      supportActivityId: dto.supportActivityId,
+      createdAt: dto.createdAt,
+      adminId: dto.adminId,
+      adminEmail: dto.adminEmail,
+      adminName: dto.adminName,
+      action: dto.action,
+      resourceType: dto.resourceType,
+      resourceId: dto.resourceId,
+      details: dto.details,
+      ipAddress: dto.ipAddress,
+      userAgent: dto.userAgent,
+    };
+  }
+
   public static fromSupportAssignment(event: SupportAssignmentCommittedEvent): RecordAdminAuditLogDto {
     const { activityId, ticketId, actorId, assigneeId, previousAssigneeId, reason, capacityOverridden } = event;
     return {
