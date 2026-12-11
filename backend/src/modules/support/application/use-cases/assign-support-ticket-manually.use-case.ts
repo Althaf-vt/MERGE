@@ -49,13 +49,18 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
   private readonly _logger = new Logger(AssignSupportTicketManuallyUseCase.name);
 
   constructor(
-    @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportTicketRepository,
-    @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY) private readonly _workloads: ISupportAgentWorkloadRepository,
+    @Inject(SUPPORT_TICKET_REPOSITORY)
+    private readonly _tickets: Pick<ISupportTicketRepository, 'findById' | 'saveWithOptimisticLock'>,
+    @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY)
+    private readonly _workloads: Pick<
+      ISupportAgentWorkloadRepository,
+      'ensureWorkloadExists' | 'tryReserveSlot' | 'releaseSlot'
+    >,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
     private readonly _activities: Pick<ISupportTicketActivityRepository, 'append'>,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportAuthorizationFacade,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: Pick<ISystemSettingsFacade, 'getSupportPolicy'>,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
   ) {}
 
