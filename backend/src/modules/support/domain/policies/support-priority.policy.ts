@@ -3,13 +3,13 @@ import {
   SUPPORT_CLASSIFICATION_POLICY,
   SUPPORT_HIGH_URGENCY_BLOCKING_TOPICS,
 } from '../constants/support-classification.constant';
-import { SUPPORT_TOPIC_TO_CATEGORY } from '../constants/support.constants';
 import { SupportClassificationAction, SupportTopic, TicketCategory, TicketPriority } from '../enums/support.enums';
 import {
   SupportClassificationOutcome,
   SupportClassificationThresholds,
   TicketClassificationPrediction,
 } from '../interfaces/support-classification.types';
+import { SupportClassificationRoutingPolicy } from './support-classification-routing.policy';
 
 export class SupportPriorityPolicy {
   public static evaluate(
@@ -22,7 +22,8 @@ export class SupportPriorityPolicy {
     const urgentThreshold = thresholds?.urgentThreshold ?? SUPPORT_CLASSIFICATION_POLICY.DEFAULT_URGENT_THRESHOLD;
 
     if (prediction.safetyScore >= safetyThreshold || prediction.topic === SupportTopic.SAFETY_URGENT_SAFETY) {
-      const isSafetyCategory = SUPPORT_TOPIC_TO_CATEGORY[prediction.topic] === TicketCategory.SAFETY_AND_APPEALS;
+      const isSafetyCategory =
+        SupportClassificationRoutingPolicy.categoryForTopic(prediction.topic) === TicketCategory.SAFETY_AND_APPEALS;
       const isConfidentSafetyTopic = isSafetyCategory && prediction.confidence >= confidenceThreshold;
 
       return {
@@ -81,7 +82,7 @@ export class SupportPriorityPolicy {
       return TicketPriority.P1;
     }
 
-    const category = SUPPORT_TOPIC_TO_CATEGORY[prediction.topic];
+    const category = SupportClassificationRoutingPolicy.categoryForTopic(prediction.topic);
     if (
       prediction.severityScore >= SUPPORT_CLASSIFICATION_POLICY.MEDIUM_SEVERITY_MIN_SCORE ||
       prediction.urgentScore >= urgentThreshold ||

@@ -7,13 +7,11 @@ import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classificati
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import {
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
-  SUPPORT_CATEGORY_TO_POOL,
   SUPPORT_DEFAULT_SLA_MINUTES,
   SUPPORT_POLICY,
   SUPPORT_POOL_REQUIRED_PERMISSIONS,
   SUPPORT_PRIORITY_SCORE_MAP,
   SUPPORT_TIME_MS,
-  SUPPORT_TOPIC_TO_CATEGORY,
 } from '../constants/support.constants';
 import {
   ClassificationStatus,
@@ -39,6 +37,7 @@ import {
   SupportTicketSnapshot,
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
+import { SupportClassificationRoutingPolicy } from '../policies/support-classification-routing.policy';
 import { SupportRoundRobinEligibilityVO } from '../value-objects/support-round-robin-eligibility.vo';
 import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
 
@@ -273,8 +272,8 @@ export class SupportTicket extends AggregateRoot {
 
   public applyClassification(params: ApplyClassificationParams): void {
     const now = params.now ?? new Date();
-    const category = SUPPORT_TOPIC_TO_CATEGORY[params.topic];
-    const routingPool = SUPPORT_CATEGORY_TO_POOL[category];
+    const category = SupportClassificationRoutingPolicy.categoryForTopic(params.topic);
+    const routingPool = SupportClassificationRoutingPolicy.poolForCategory(category);
     const isConfirmed = Boolean(params.confirmedByAdminId);
 
     this._props.classification = {
