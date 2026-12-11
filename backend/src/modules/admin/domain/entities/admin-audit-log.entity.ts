@@ -17,6 +17,7 @@ export class AdminAuditLog {
 
     this._props = {
       id: props.id?.trim() || undefined,
+      supportActivityId: props.supportActivityId?.trim() || undefined,
       adminId: props.adminId.trim(),
       adminEmail: props.adminEmail?.trim() || undefined,
       adminName: props.adminName?.trim() || undefined,
@@ -61,6 +62,7 @@ export class AdminAuditLog {
   public static restore(snapshot: AdminAuditLogSnapshot): AdminAuditLog {
     return new AdminAuditLog({
       id: snapshot.id,
+      supportActivityId: snapshot.supportActivityId,
       adminId: snapshot.adminId,
       adminEmail: snapshot.adminEmail,
       adminName: snapshot.adminName,
@@ -76,6 +78,10 @@ export class AdminAuditLog {
 
   public get id(): string | undefined {
     return this._props.id;
+  }
+
+  public get supportActivityId(): string | undefined {
+    return this._props.supportActivityId;
   }
 
   public get adminId(): string {
@@ -121,6 +127,7 @@ export class AdminAuditLog {
   public toSnapshot(): AdminAuditLogSnapshot {
     return {
       id: this._props.id,
+      supportActivityId: this._props.supportActivityId,
       adminId: this._props.adminId,
       adminEmail: this._props.adminEmail,
       adminName: this._props.adminName,
@@ -137,6 +144,7 @@ export class AdminAuditLog {
   public toData(): AdminAuditLogData {
     return {
       id: this._props.id,
+      supportActivityId: this._props.supportActivityId,
       adminId: this._props.adminId,
       adminEmail: this._props.adminEmail,
       adminName: this._props.adminName,

@@ -2,6 +2,7 @@ import { AdminAuditAction, AdminAuditResourceType } from '../enums/admin-audit.e
 
 export interface CreateAdminAuditLogProps {
   id?: string;
+  supportActivityId?: string;
   adminId: string;
   adminEmail?: string;
   adminName?: string;
@@ -16,6 +17,7 @@ export interface CreateAdminAuditLogProps {
 
 export interface AdminAuditLogProps {
   id?: string;
+  supportActivityId?: string;
   adminId: string;
   adminEmail?: string;
   adminName?: string;
@@ -30,6 +32,7 @@ export interface AdminAuditLogProps {
 
 export interface AdminAuditLogData {
   id?: string;
+  supportActivityId?: string;
   adminId: string;
   adminEmail?: string;
   adminName?: string;
@@ -44,6 +47,7 @@ export interface AdminAuditLogData {
 
 export interface AdminAuditLogSnapshot {
   id?: string;
+  supportActivityId?: string;
   adminId: string;
   adminEmail?: string;
   adminName?: string;

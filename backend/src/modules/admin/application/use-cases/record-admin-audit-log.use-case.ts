@@ -14,6 +14,8 @@ export class RecordAdminAuditLogUseCase implements IRecordAdminAuditLogUseCase {
 
   async execute(dto: RecordAdminAuditLogDto): Promise<AdminAuditLogResponseDto> {
     const auditLog = AdminAuditLog.create({
+      supportActivityId: dto.supportActivityId,
+      createdAt: dto.createdAt,
       adminId: dto.adminId,
       adminEmail: dto.adminEmail,
       adminName: dto.adminName,
