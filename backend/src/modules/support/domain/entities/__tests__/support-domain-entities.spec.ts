@@ -1,7 +1,9 @@
+import { AdminPermission } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import {
   AttachmentScanStatus,
+  ClassificationStatus,
   SubmissionChannel,
   SupportMessageVisibility,
   SupportRoutingPoolKey,
@@ -57,6 +59,56 @@ describe('Support domain entities and value objects', () => {
   });
 
   describe('SupportTicket', () => {
+    it.each([
+      [TicketStatus.OPEN, true],
+      [TicketStatus.IN_PROGRESS, true],
+      [TicketStatus.WAITING_FOR_INTERNAL, true],
+      [TicketStatus.WAITING_FOR_USER, false],
+      [TicketStatus.RESOLVED, false],
+      [TicketStatus.CLOSED, false],
+    ])('counts assigned capacity for %s as %s', (status, consumesCapacity) => {
+      const snapshot = createBaseTicket().toJSON();
+      const assignment = TicketAssignmentVO.unassigned().assignRoundRobin('admin-1').toJSON();
+
+      expect(SupportTicket.restore({ ...snapshot, status }).consumesAgentCapacity()).toBe(false);
+      expect(SupportTicket.restore({ ...snapshot, status, assignment }).consumesAgentCapacity()).toBe(consumesCapacity);
+    });
+
+    it.each([
+      [ClassificationStatus.PENDING, null],
+      [ClassificationStatus.NEEDS_MANUAL_TRIAGE, null],
+      [ClassificationStatus.CLASSIFIED, SupportRoutingPoolKey.BILLING],
+      [ClassificationStatus.CONFIRMED, SupportRoutingPoolKey.BILLING],
+    ])('resolves the round-robin pool for a billing ticket in %s', (status, expectedPool) => {
+      const snapshot = createBaseTicket().toJSON();
+      const classification = { ...snapshot.classification, status, routingPool: SupportRoutingPoolKey.BILLING };
+      const ticket = SupportTicket.restore({ ...snapshot, status: TicketStatus.IN_PROGRESS, classification });
+
+      expect(ticket.getRoundRobinRoutingPool()).toBe(expectedPool);
+      ticket.requestUserInformation();
+      expect(ticket.getRoundRobinRoutingPool()).toBeNull();
+    });
+
+    it('assigns a safety P0 during triage and keeps a P0 out of ordinary pools', () => {
+      const ticket = createBaseTicket();
+      expect(() => ticket.assignRoundRobin('admin-1')).toThrow(DomainException);
+      ticket.escalateToSafetyP0();
+      ticket.markNeedsManualTriage();
+      expect(ticket.getRoundRobinRoutingPool()).toBe(SupportRoutingPoolKey.SAFETY);
+
+      const snapshot = ticket.toJSON();
+      const classification = {
+        ...snapshot.classification,
+        status: ClassificationStatus.CONFIRMED,
+        routingPool: SupportRoutingPoolKey.BILLING,
+      };
+      expect(SupportTicket.restore({ ...snapshot, classification }).getRoundRobinRoutingPool()).toBeNull();
+
+      ticket.assignRoundRobin('admin-1');
+      expect(ticket.consumesAgentCapacity()).toBe(true);
+      expect(ticket.getRoundRobinRoutingPool()).toBeNull();
+    });
+
     it('supports lifecycle transitions, 7-day reopen, and close invariants', () => {
       const createdAt = new Date('2026-12-01T00:00:00Z');
       const ticket = createBaseTicket(TicketPriority.P2, createdAt);
@@ -129,6 +181,22 @@ describe('Support domain entities and value objects', () => {
         'admin-a',
         'admin-b',
       ]);
+    });
+
+    it('starts after a removed cursor owner and wraps when the cursor is largest', () => {
+      const pool = SupportRotationPool.create(SupportRoutingPoolKey.SAFETY);
+      pool.advanceCursor('admin-b');
+      expect(pool.orderCandidatesAfterCursor(['admin-c', 'admin-a', 'admin-B', 'admin-c'])).toEqual([
+        'admin-c',
+        'admin-B',
+        'admin-a',
+      ]);
+      expect(pool.lastAssignedAdminId).toBe('admin-b');
+
+      pool.advanceCursor('admin-z');
+      expect(pool.orderCandidatesAfterCursor(['admin-c', 'admin-A'])).toEqual(['admin-A', 'admin-c']);
+      expect(pool.orderCandidatesAfterCursor([])).toEqual([]);
+      expect(pool.requiredPermissions).toContain(AdminPermission.SUPPORT_SAFETY_REVIEW);
     });
   });
 
