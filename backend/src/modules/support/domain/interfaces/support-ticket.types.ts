@@ -47,6 +47,8 @@ export interface SlaWindowConfig {
   resolutionMinutes: number;
 }
 
+export type SlaWindowsByPriority = Readonly<Record<TicketPriority, Readonly<SlaWindowConfig>>>;
+
 export interface SupportTicketProps {
   id?: string;
   ticketCode: string;
