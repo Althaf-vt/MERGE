@@ -80,6 +80,37 @@ describe('Support domain entities and value objects', () => {
   });
 
   describe('SupportTicket', () => {
+    it.each<[SupportRoutingPoolKey, AdminPermission[]]>([
+      [SupportRoutingPoolKey.ACCOUNT, [AdminPermission.USERS_VIEW]],
+      [SupportRoutingPoolKey.KYC, [AdminPermission.KYC_VIEW]],
+      [SupportRoutingPoolKey.BILLING, [AdminPermission.BILLING_VIEW]],
+      [SupportRoutingPoolKey.SCENE_PARTNER, [AdminPermission.SCENE_PARTNER_MANAGE]],
+      [SupportRoutingPoolKey.LUMEN, [AdminPermission.LUMEN_MANAGE]],
+      [SupportRoutingPoolKey.SAFETY, [AdminPermission.SUPPORT_SAFETY_REVIEW]],
+      [SupportRoutingPoolKey.GENERAL, []],
+    ])('preserves routing and manual assignment permissions for %s', (routingPool, additionalPermissions) => {
+      const expected = [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, ...additionalPermissions];
+      const snapshot = createBaseTicket().toJSON();
+      const classification = { ...snapshot.classification, routingPool };
+      const ticket = SupportTicket.restore({ ...snapshot, classification });
+      const p0Ticket = SupportTicket.restore({ ...snapshot, classification, priority: TicketPriority.P0 });
+      const p0Expected =
+        routingPool === SupportRoutingPoolKey.SAFETY ? expected : [...expected, AdminPermission.SUPPORT_SAFETY_REVIEW];
+
+      expect(SupportRotationPool.create(routingPool).requiredPermissions).toEqual(expected);
+      expect(ticket.getManualAssignmentPermissions()).toEqual(expected);
+      expect(p0Ticket.getManualAssignmentPermissions()).toEqual(p0Expected);
+    });
+
+    it('uses safety permissions for unclassified P0 tickets', () => {
+      expect(createBaseTicket().getAssignmentPermissions()).toBeNull();
+      expect(createBaseTicket(TicketPriority.P0).getManualAssignmentPermissions()).toEqual([
+        AdminPermission.SUPPORT_VIEW,
+        AdminPermission.SUPPORT_MANAGE,
+        AdminPermission.SUPPORT_SAFETY_REVIEW,
+      ]);
+    });
+
     it.each([
       [TicketStatus.OPEN, true],
       [TicketStatus.IN_PROGRESS, true],
