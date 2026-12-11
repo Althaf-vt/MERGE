@@ -1,9 +1,8 @@
-import { SUPPORT_CAPACITY_CONSUMING_STATUSES } from '../../../domain/constants/support.constants';
-import { TicketAssignmentStatus } from '../../../domain/enums/support.enums';
+import { SUPPORT_ROUND_ROBIN_BASE_ELIGIBILITY } from '../../../domain/constants/support.constants';
 
 export const SUPPORT_UNASSIGNED_ROUTING_FILTER = {
-  'assignment.status': TicketAssignmentStatus.UNASSIGNED,
-  status: { $in: SUPPORT_CAPACITY_CONSUMING_STATUSES },
+  'assignment.status': SUPPORT_ROUND_ROBIN_BASE_ELIGIBILITY.assignmentStatus,
+  status: { $in: SUPPORT_ROUND_ROBIN_BASE_ELIGIBILITY.ticketStatuses },
 };
 
 export const SUPPORT_ROUTING_QUEUE_SORT = {

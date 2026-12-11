@@ -1,13 +1,37 @@
+import { QueryFilter } from 'mongoose';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
+import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
 import {
   SupportTicketClassification,
   SupportTicketRelatedEntityRef,
   SupportTicketSla,
 } from '../../../domain/interfaces/support-ticket.types';
 import { TicketAssignmentSnapshot } from '../../../domain/interfaces/ticket-assignment.types';
+import { SupportRoundRobinEligibilityVO } from '../../../domain/value-objects/support-round-robin-eligibility.vo';
 import { SupportTicketDocument } from '../schemas/support-ticket.schema';
 
 export class SupportTicketPersistenceMapper {
+  public static toRoundRobinCandidatesFilter(poolKey: SupportRoutingPoolKey): QueryFilter<SupportTicketDocument> {
+    const { assignmentStatus, ticketStatuses, classificationStatuses, excludedPriority, triageException } =
+      SupportRoundRobinEligibilityVO.forPool(poolKey).criteria;
+    const readyClassification = { 'classification.status': { $in: classificationStatuses } };
+
+    return {
+      'assignment.status': assignmentStatus,
+      status: { $in: ticketStatuses },
+      'classification.routingPool': poolKey,
+      ...(excludedPriority === undefined ? {} : { priority: { $ne: excludedPriority } }),
+      ...(triageException
+        ? {
+            $or: [
+              readyClassification,
+              { priority: triageException.priority, 'classification.status': triageException.classificationStatus },
+            ],
+          }
+        : readyClassification),
+    };
+  }
+
   public static toDomain(raw: SupportTicketDocument): SupportTicket {
     const assignment: TicketAssignmentSnapshot = {
       status: raw.assignment.status,
