@@ -80,6 +80,21 @@ describe('Support domain entities and value objects', () => {
   });
 
   describe('SupportTicket', () => {
+    it.each([
+      [TicketPriority.P0, 400, 15, 120],
+      [TicketPriority.P1, 300, 60, 480],
+      [TicketPriority.P2, 200, 240, 1440],
+      [TicketPriority.P3, 100, 1440, 4320],
+    ])('uses the baseline score and deadlines for %s', (priority, score, firstResponseMinutes, resolutionMinutes) => {
+      const createdAt = new Date('2026-12-01T00:00:00Z');
+      const ticket = createBaseTicket(priority, createdAt);
+      const elapsedMinutes = (deadline: Date) => (deadline.getTime() - createdAt.getTime()) / 60_000;
+
+      expect(ticket.effectivePriorityScore).toBe(score);
+      expect(elapsedMinutes(ticket.sla.firstResponseDueAt)).toBe(firstResponseMinutes);
+      expect(elapsedMinutes(ticket.sla.resolutionDueAt)).toBe(resolutionMinutes);
+    });
+
     it.each<[SupportRoutingPoolKey, AdminPermission[]]>([
       [SupportRoutingPoolKey.ACCOUNT, [AdminPermission.USERS_VIEW]],
       [SupportRoutingPoolKey.KYC, [AdminPermission.KYC_VIEW]],
@@ -213,6 +228,43 @@ describe('Support domain entities and value objects', () => {
       expect(ticket.applySlaPriorityAging(after75)).toBe(true);
       expect(ticket.effectivePriorityScore).toBe(200);
       expect(ticket.applySlaPriorityAging(after75)).toBe(false);
+    });
+
+    it('resets aging and resolution SLA on reopen while retaining first-response history', () => {
+      const ticket = createBaseTicket(TicketPriority.P3, new Date('2026-12-01T00:00:00Z'));
+      const replyAt = new Date('2026-12-02T01:00:00Z');
+      ticket.recordFirstPublicAdminReply(replyAt);
+      expect(ticket.applySlaPriorityAging(new Date('2026-12-03T12:00:00Z'))).toBe(true);
+      ticket.resolve({ resolutionSummary: 'Issue resolved', now: new Date('2026-12-04T01:00:00Z') });
+
+      const snapshot = ticket.toJSON();
+      const reopened = SupportTicket.restore({
+        ...snapshot,
+        sla: {
+          ...snapshot.sla,
+          slaBreached: true,
+          slaFlags: {
+            ...snapshot.sla.slaFlags,
+            firstResponseBreachedAt: snapshot.sla.firstResponseDueAt,
+            resolutionBreachedAt: snapshot.sla.resolutionDueAt,
+          },
+        },
+      });
+      reopened.reopen({ firstResponseMinutes: 30, resolutionMinutes: 90 }, new Date('2026-12-05T02:00:00Z'));
+
+      expect(reopened.priority).toBe(TicketPriority.P3);
+      expect(reopened.effectivePriorityScore).toBe(100);
+      expect(reopened.sla).toEqual({
+        firstResponseDueAt: snapshot.sla.firstResponseDueAt,
+        resolutionDueAt: new Date('2026-12-05T03:30:00Z'),
+        firstRespondedAt: replyAt,
+        slaBreached: true,
+        slaFlags: {
+          firstResponseBreachedAt: snapshot.sla.firstResponseDueAt,
+          resolutionBreachedAt: null,
+          agedAt: null,
+        },
+      });
     });
   });
 
