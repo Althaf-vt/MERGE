@@ -10,22 +10,13 @@ import { AdminAuditDtoMapper } from '../mappers/admin-audit-dto.mapper';
 
 @Injectable()
 export class RecordAdminAuditLogUseCase implements IRecordAdminAuditLogUseCase {
-  constructor(@Inject(ADMIN_AUDIT_LOG_REPOSITORY) private readonly _auditLogRepository: IAdminAuditLogRepository) {}
+  constructor(
+    @Inject(ADMIN_AUDIT_LOG_REPOSITORY)
+    private readonly _auditLogRepository: Pick<IAdminAuditLogRepository, 'save'>,
+  ) {}
 
   async execute(dto: RecordAdminAuditLogDto): Promise<AdminAuditLogResponseDto> {
-    const auditLog = AdminAuditLog.create({
-      supportActivityId: dto.supportActivityId,
-      createdAt: dto.createdAt,
-      adminId: dto.adminId,
-      adminEmail: dto.adminEmail,
-      adminName: dto.adminName,
-      action: dto.action,
-      resourceType: dto.resourceType,
-      resourceId: dto.resourceId,
-      details: dto.details,
-      ipAddress: dto.ipAddress,
-      userAgent: dto.userAgent,
-    });
+    const auditLog = AdminAuditLog.create(AdminAuditDtoMapper.toCreateProps(dto));
 
     const savedLog = await this._auditLogRepository.save(auditLog);
     return AdminAuditDtoMapper.toResponseDto(savedLog);
