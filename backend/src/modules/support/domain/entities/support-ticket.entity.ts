@@ -5,10 +5,12 @@ import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import {
+  SUPPORT_CAPACITY_CONSUMING_STATUSES,
   SUPPORT_CATEGORY_TO_POOL,
   SUPPORT_DEFAULT_SLA_MINUTES,
   SUPPORT_POLICY,
   SUPPORT_PRIORITY_SCORE_MAP,
+  SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES,
   SUPPORT_TIME_MS,
   SUPPORT_TOPIC_TO_CATEGORY,
 } from '../constants/support.constants';
@@ -18,6 +20,7 @@ import {
   SupportClassificationAction,
   SupportRoutingPoolKey,
   SupportTopic,
+  TicketAssignmentStatus,
   TicketCategory,
   TicketPriority,
   TicketStatus,
@@ -213,6 +216,30 @@ export class SupportTicket extends AggregateRoot {
     return this._props.status === TicketStatus.RESOLVED || this._props.status === TicketStatus.CLOSED;
   }
 
+  public consumesAgentCapacity(): boolean {
+    return this._assignment.isAssigned() && this._hasCapacityConsumingStatus();
+  }
+
+  public getRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
+    const { status: classificationStatus, routingPool } = this._props.classification;
+    if (
+      !routingPool ||
+      this._assignment.status !== TicketAssignmentStatus.UNASSIGNED ||
+      !this._hasCapacityConsumingStatus()
+    ) {
+      return null;
+    }
+    if (this._props.priority === TicketPriority.P0 && routingPool !== SupportRoutingPoolKey.SAFETY) {
+      return null;
+    }
+
+    const canRouteDuringTriage =
+      this._props.priority === TicketPriority.P0 && classificationStatus === ClassificationStatus.NEEDS_MANUAL_TRIAGE;
+    return canRouteDuringTriage || SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES.includes(classificationStatus)
+      ? routingPool
+      : null;
+  }
+
   public applyClassification(params: ApplyClassificationParams): void {
     const now = params.now ?? new Date();
     const category = SUPPORT_TOPIC_TO_CATEGORY[params.topic];
@@ -319,7 +346,14 @@ export class SupportTicket extends AggregateRoot {
 
   public assignRoundRobin(assigneeId: string, now: Date = new Date()): void {
     this._assertNonTerminal();
-    this._assignment = this._assignment.assignRoundRobin(assigneeId, now);
+    const assignment = this._assignment.assignRoundRobin(assigneeId, now);
+    if (this.getRoundRobinRoutingPool() === null) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN,
+      );
+    }
+    this._assignment = assignment;
     this._props.assignment = this._assignment.toJSON();
     this._props.updatedAt = now;
   }
@@ -447,6 +481,10 @@ export class SupportTicket extends AggregateRoot {
     this._props.status = TicketStatus.CLOSED;
     this._props.closedAt = now;
     this._props.updatedAt = now;
+  }
+
+  private _hasCapacityConsumingStatus(): boolean {
+    return SUPPORT_CAPACITY_CONSUMING_STATUSES.includes(this._props.status);
   }
 
   private _assertNonTerminal(): void {

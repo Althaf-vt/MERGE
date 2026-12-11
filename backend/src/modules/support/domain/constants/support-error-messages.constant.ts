@@ -13,6 +13,7 @@ export const SUPPORT_ERROR_MESSAGES = {
   ASSIGNEE_ID_REQUIRED: 'Assigned admin ID is required.',
   ASSIGNER_ID_REQUIRED: 'Assigning admin ID is required for manual assignment.',
   CANNOT_ASSIGN_TERMINAL_TICKET: 'Cannot assign or reassign a resolved or closed ticket.',
+  TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN: 'Support ticket is not eligible for round-robin assignment.',
   INVALID_STATUS_TRANSITION: 'Requested support ticket status transition is not permitted.',
   RESOLUTION_SUMMARY_REQUIRED: 'A resolution summary is required to resolve this ticket.',
   REOPEN_WINDOW_EXPIRED: 'Support tickets can only be reopened within the allowed post-resolution window.',

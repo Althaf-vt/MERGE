@@ -4,6 +4,7 @@ import {
 } from '../../../../shared/domain/constants/file-validation.constant';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import {
+  ClassificationStatus,
   SupportRoutingPoolKey,
   SupportTopic,
   TicketCategory,
@@ -47,6 +48,11 @@ export const SUPPORT_CAPACITY_CONSUMING_STATUSES: readonly TicketStatus[] = [
   TicketStatus.IN_PROGRESS,
   TicketStatus.WAITING_FOR_INTERNAL,
 ] as const;
+
+export const SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES: readonly ClassificationStatus[] = [
+  ClassificationStatus.CLASSIFIED,
+  ClassificationStatus.CONFIRMED,
+];
 
 export const SUPPORT_PRIORITY_SCORE_MAP: Readonly<Record<TicketPriority, number>> = {
   [TicketPriority.P0]: 400,
