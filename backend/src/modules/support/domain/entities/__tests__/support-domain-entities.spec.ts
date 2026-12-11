@@ -107,6 +107,19 @@ describe('Support domain entities and value objects', () => {
       ticket.assignRoundRobin('admin-1');
       expect(ticket.consumesAgentCapacity()).toBe(true);
       expect(ticket.getRoundRobinRoutingPool()).toBeNull();
+      expect(ticket.getAssignedRoundRobinRoutingPool()).toBe(SupportRoutingPoolKey.SAFETY);
+    });
+
+    it.each([
+      [TicketPriority.P0, ClassificationStatus.PENDING, null],
+      [TicketPriority.P0, ClassificationStatus.CLASSIFIED, SupportRoutingPoolKey.SAFETY],
+      [TicketPriority.P1, ClassificationStatus.NEEDS_MANUAL_TRIAGE, null],
+      [TicketPriority.P1, ClassificationStatus.CONFIRMED, SupportRoutingPoolKey.SAFETY],
+    ])('resolves the safety round-robin pool for %s with %s classification', (priority, status, expectedPool) => {
+      const snapshot = createBaseTicket(priority).toJSON();
+      const classification = { ...snapshot.classification, status, routingPool: SupportRoutingPoolKey.SAFETY };
+      const ticket = SupportTicket.restore({ ...snapshot, status: TicketStatus.WAITING_FOR_INTERNAL, classification });
+      expect(ticket.getRoundRobinRoutingPool()).toBe(expectedPool);
     });
 
     it('supports lifecycle transitions, 7-day reopen, and close invariants', () => {
