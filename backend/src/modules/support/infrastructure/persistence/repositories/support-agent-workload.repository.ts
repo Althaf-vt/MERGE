@@ -30,6 +30,16 @@ export class SupportAgentWorkloadRepository implements ISupportAgentWorkloadRepo
     return SupportAgentWorkloadPersistenceMapper.toDomainList(docs);
   }
 
+  async ensureWorkloadExists(adminId: string): Promise<void> {
+    await this._model
+      .updateOne(
+        { adminId },
+        { $setOnInsert: { activeCount: 0, updatedAt: new Date() } },
+        { upsert: true, timestamps: false },
+      )
+      .exec();
+  }
+
   async tryReserveSlot(
     adminId: string,
     maxCapacity: number,
@@ -37,14 +47,6 @@ export class SupportAgentWorkloadRepository implements ISupportAgentWorkloadRepo
     session: SupportTransactionSession,
   ): Promise<SupportAgentWorkload | null> {
     const mongoSession = SupportTransactionRunner.unwrapSession(session);
-
-    await this._model
-      .findOneAndUpdate(
-        { adminId },
-        { $setOnInsert: { adminId, activeCount: 0 } },
-        { upsert: true, returnDocument: 'after', session: mongoSession },
-      )
-      .exec();
 
     const filter: Record<string, unknown> = allowOverride
       ? { adminId }

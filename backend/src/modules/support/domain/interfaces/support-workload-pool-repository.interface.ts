@@ -9,6 +9,7 @@ export const SUPPORT_ROTATION_POOL_REPOSITORY = 'SUPPORT_ROTATION_POOL_REPOSITOR
 export interface ISupportAgentWorkloadRepository {
   findByAdminId(adminId: string): Promise<SupportAgentWorkload | null>;
   findByAdminIds(adminIds: readonly string[]): Promise<SupportAgentWorkload[]>;
+  ensureWorkloadExists(adminId: string): Promise<void>;
   tryReserveSlot(
     adminId: string,
     maxCapacity: number,
