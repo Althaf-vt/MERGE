@@ -18,6 +18,10 @@ import {
 } from '../../../domain/enums/support.enums';
 import { ISupportTicketRepository } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
+import {
+  SUPPORT_AUTO_CLOSURE_SORT,
+  SUPPORT_AUTO_RESOLUTION_SORT,
+} from '../constants/support-ticket-lifecycle.constant';
 import { SUPPORT_ROUTING_QUEUE_SORT } from '../constants/support-ticket-routing.constant';
 import { SupportTicketPersistenceMapper } from '../mappers/support-ticket-persistence.mapper';
 import { SupportTicketDocument, SupportTicketSchemaClass } from '../schemas/support-ticket.schema';
@@ -83,6 +87,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
   async findWaitingForUserAutoResolve(cutoffDate: Date, limit: number): Promise<SupportTicket[]> {
     const docs = await this._model
       .find({ status: TicketStatus.WAITING_FOR_USER, lastMessageAt: { $lte: cutoffDate } })
+      .sort(SUPPORT_AUTO_RESOLUTION_SORT)
       .limit(limit)
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
@@ -91,6 +96,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
   async findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]> {
     const docs = await this._model
       .find({ status: TicketStatus.RESOLVED, resolvedAt: { $lte: cutoffDate } })
+      .sort(SUPPORT_AUTO_CLOSURE_SORT)
       .limit(limit)
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
