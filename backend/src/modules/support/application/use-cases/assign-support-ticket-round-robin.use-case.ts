@@ -43,15 +43,15 @@ export class AssignSupportTicketRoundRobinUseCase implements IAssignSupportTicke
 
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY)
-    private readonly _tickets: Pick<ISupportTicketRepository, 'findById' | 'assignUnassignedAtomically'>,
+    private readonly _tickets: ISupportTicketRepository,
     @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY)
-    private readonly _workloads: Pick<ISupportAgentWorkloadRepository, 'ensureWorkloadExists' | 'tryReserveSlot'>,
+    private readonly _workloads: ISupportAgentWorkloadRepository,
     @Inject(SUPPORT_ROTATION_POOL_REPOSITORY) private readonly _pools: ISupportRotationPoolRepository,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
-    private readonly _activities: Pick<ISupportTicketActivityRepository, 'append'>,
+    private readonly _activities: ISupportTicketActivityRepository,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportFacade,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: Pick<ISystemSettingsFacade, 'getSupportPolicy'>,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
   ) {}
 
   async execute(ticketId: string, poolKey: SupportRoutingPoolKey): Promise<RoundRobinAssignmentOutcome> {
