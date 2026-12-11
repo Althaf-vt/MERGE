@@ -34,15 +34,12 @@ import { SupportTicketDtoMapper } from '../mappers/support-ticket-dto.mapper';
 export class SupportTicketLifecycleTransactionService implements ISupportTicketLifecycleTransaction {
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY)
-    private readonly _tickets: Pick<ISupportTicketRepository, 'findById' | 'saveWithOptimisticLock'>,
+    private readonly _tickets: ISupportTicketRepository,
     @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY)
-    private readonly _workloads: Pick<
-      ISupportAgentWorkloadRepository,
-      'ensureWorkloadExists' | 'releaseSlot' | 'tryReserveSlot'
-    >,
+    private readonly _workloads: ISupportAgentWorkloadRepository,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportAuthorizationFacade,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: Pick<ISystemSettingsFacade, 'getSupportPolicy'>,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
   ) {}
 
   public async applyTransition(

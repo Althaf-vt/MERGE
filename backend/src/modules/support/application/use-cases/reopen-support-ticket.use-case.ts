@@ -14,7 +14,7 @@ import {
 export class ReopenSupportTicketUseCase implements IReopenSupportTicketUseCase {
   constructor(
     @Inject(SUPPORT_TICKET_LIFECYCLE_TRANSACTION) private readonly _lifecycle: ISupportTicketLifecycleTransaction,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: Pick<ISystemSettingsFacade, 'getSupportPolicy'>,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
   ) {}
 
   public execute(ticketId: string): Promise<SupportTicketLifecycleResult> {
