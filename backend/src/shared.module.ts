@@ -1,4 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DOMAIN_EVENT_PUBLISHER, IDomainEventPublisher } from './shared/domain/events/domain-event-publisher.interface';
 import { EMAIL_SERVICE } from './shared/domain/interfaces/email-service.interface';
 import { NodeMailerEmailService } from './shared/infrastructure/email/nodemailer-email.service';
 import { PASSWORD_HASHER } from './shared/domain/interfaces/password-hasher.interface';
@@ -30,6 +32,15 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     }),
   ],
   providers: [
+    {
+      provide: DOMAIN_EVENT_PUBLISHER,
+      inject: [EventEmitter2],
+      useFactory: (emitter: EventEmitter2): IDomainEventPublisher => ({
+        async publish(event): Promise<void> {
+          await emitter.emitAsync(event.eventName, event);
+        },
+      }),
+    },
     { provide: PASSWORD_HASHER, useClass: BcryptService },
     { provide: TOKEN_SERVICE, useClass: JwtTokenService },
     { provide: EMAIL_SERVICE, useClass: NodeMailerEmailService },
@@ -39,6 +50,7 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     { provide: PRIVATE_S3_STORAGE_SERVICE, useClass: PrivateS3StorageService },
   ],
   exports: [
+    DOMAIN_EVENT_PUBLISHER,
     PASSWORD_HASHER,
     EMAIL_SERVICE,
     TOKEN_SERVICE,
