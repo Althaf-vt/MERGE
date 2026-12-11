@@ -8,11 +8,7 @@ import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
 import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
-import {
-  FacadeAdminSummaryDto,
-  FacadeSupportAdminDto,
-  SupportAdminAuthorizationQuery,
-} from '../interfaces/admin-facade.interface';
+import { FacadeAdminSummaryDto } from '../interfaces/admin-facade.interface';
 import {
   ICheckSupportAdminAuthorizationUseCase,
   IGetAdminSummariesByIdsUseCase,
@@ -20,6 +16,7 @@ import {
   IInvalidateAdminAuthCacheUseCase,
   IRevokeAllAdminSessionsUseCase,
 } from '../interfaces/admin-facade-use-cases.interface';
+import { FacadeSupportAdminDto, SupportAdminAuthorizationQuery } from '../interfaces/admin-support-facade.interface';
 import { AdminFacadeMapper } from '../mappers/admin-facade.mapper';
 
 @Injectable()

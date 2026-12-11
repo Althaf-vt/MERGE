@@ -1,5 +1,6 @@
 import { AdminAggregate } from '../../domain/entities/admin.entity';
-import { FacadeAdminSummaryDto, FacadeSupportAdminDto } from '../interfaces/admin-facade.interface';
+import { FacadeAdminSummaryDto } from '../interfaces/admin-facade.interface';
+import { FacadeSupportAdminDto } from '../interfaces/admin-support-facade.interface';
 
 export class AdminFacadeMapper {
   public static toSupportAdminDto(entity: AdminAggregate): FacadeSupportAdminDto {
