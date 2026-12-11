@@ -1,7 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
-import { ADMIN_FACADE, IAdminFacade } from '../../../admin/application/interfaces/admin-facade.interface';
+import {
+  ADMIN_SUPPORT_FACADE,
+  IAdminSupportFacade,
+} from '../../../admin/application/interfaces/admin-support-facade.interface';
 import {
   ISystemSettingsFacade,
   SYSTEM_SETTINGS_FACADE,
@@ -44,7 +47,7 @@ export class AssignSupportTicketRoundRobinUseCase implements IAssignSupportTicke
     @Inject(SUPPORT_ROTATION_POOL_REPOSITORY) private readonly _pools: ISupportRotationPoolRepository,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY) private readonly _activities: ISupportTicketActivityRepository,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
-    @Inject(ADMIN_FACADE) private readonly _admins: IAdminFacade,
+    @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportFacade,
     @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
   ) {}
 

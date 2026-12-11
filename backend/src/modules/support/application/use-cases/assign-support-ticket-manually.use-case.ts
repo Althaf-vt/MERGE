@@ -6,7 +6,10 @@ import {
   IDomainEventPublisher,
 } from '../../../../shared/domain/events/domain-event-publisher.interface';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
-import { ADMIN_FACADE, IAdminFacade } from '../../../admin/application/interfaces/admin-facade.interface';
+import {
+  ADMIN_SUPPORT_FACADE,
+  IAdminSupportAuthorizationFacade,
+} from '../../../admin/application/interfaces/admin-support-facade.interface';
 import {
   ISystemSettingsFacade,
   SYSTEM_SETTINGS_FACADE,
@@ -51,7 +54,7 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
     private readonly _activities: Pick<ISupportTicketActivityRepository, 'append'>,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
-    @Inject(ADMIN_FACADE) private readonly _admins: IAdminFacade,
+    @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportAuthorizationFacade,
     @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
   ) {}
