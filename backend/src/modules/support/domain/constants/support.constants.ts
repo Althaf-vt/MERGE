@@ -17,6 +17,7 @@ export const SUPPORT_POLICY = {
   INITIAL_VERSION: 1,
   MAX_ACTIVE_TICKETS_PER_USER: 5,
   DEFAULT_MAX_ACTIVE_TICKETS_PER_ADMIN: 10,
+  ROUND_ROBIN_ASSIGNMENT_ATTEMPTS: 2,
   DEFAULT_WAITING_FOR_USER_AUTO_RESOLVE_DAYS: 5,
   DEFAULT_RESOLVED_AUTO_CLOSE_DAYS: 7,
   REOPEN_WINDOW_DAYS: 7,
@@ -29,6 +30,12 @@ export const SUPPORT_POLICY = {
   SUBJECT_MAX_LENGTH: 200,
   DESCRIPTION_MAX_LENGTH: 5000,
   MESSAGE_BODY_MAX_LENGTH: 5000,
+} as const;
+
+export const SUPPORT_ROUND_ROBIN_MESSAGES = {
+  ASSIGNED: 'Ticket assigned through round-robin routing.',
+  CURSOR_ADVANCE_FAILED: (ticketId: string) => `Failed to advance the routing cursor for assigned ticket ${ticketId}.`,
+  ACTIVITY_RECORD_FAILED: (ticketId: string) => `Failed to record the round-robin assignment for ticket ${ticketId}.`,
 } as const;
 
 export const SUPPORT_TIME_MS = {
