@@ -1,3 +1,4 @@
+import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
@@ -9,6 +10,7 @@ import {
   SUPPORT_CATEGORY_TO_POOL,
   SUPPORT_DEFAULT_SLA_MINUTES,
   SUPPORT_POLICY,
+  SUPPORT_POOL_REQUIRED_PERMISSIONS,
   SUPPORT_PRIORITY_SCORE_MAP,
   SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES,
   SUPPORT_TIME_MS,
@@ -217,7 +219,24 @@ export class SupportTicket extends AggregateRoot {
   }
 
   public consumesAgentCapacity(): boolean {
-    return this._assignment.isAssigned() && this._hasCapacityConsumingStatus();
+    return this._assignment.isAssigned() && this.requiresAgentCapacity();
+  }
+
+  public requiresAgentCapacity(): boolean {
+    return SUPPORT_CAPACITY_CONSUMING_STATUSES.includes(this._props.status);
+  }
+
+  public getManualAssignmentPermissions(): readonly AdminPermission[] {
+    this._assertNonTerminal();
+    const isP0 = this._props.priority === TicketPriority.P0;
+    const poolKey = this._props.classification.routingPool ?? (isP0 ? SupportRoutingPoolKey.SAFETY : null);
+    if (!poolKey) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ASSIGNMENT_POOL_REQUIRED);
+    }
+    const permissions = SUPPORT_POOL_REQUIRED_PERMISSIONS[poolKey];
+    return isP0 && poolKey !== SupportRoutingPoolKey.SAFETY
+      ? [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW]
+      : permissions;
   }
 
   public getRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
@@ -225,7 +244,7 @@ export class SupportTicket extends AggregateRoot {
     if (
       !routingPool ||
       this._assignment.status !== TicketAssignmentStatus.UNASSIGNED ||
-      !this._hasCapacityConsumingStatus()
+      !this.requiresAgentCapacity()
     ) {
       return null;
     }
@@ -481,10 +500,6 @@ export class SupportTicket extends AggregateRoot {
     this._props.status = TicketStatus.CLOSED;
     this._props.closedAt = now;
     this._props.updatedAt = now;
-  }
-
-  private _hasCapacityConsumingStatus(): boolean {
-    return SUPPORT_CAPACITY_CONSUMING_STATUSES.includes(this._props.status);
   }
 
   private _assertNonTerminal(): void {

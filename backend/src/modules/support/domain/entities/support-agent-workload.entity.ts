@@ -47,6 +47,10 @@ export class SupportAgentWorkload {
     return this._props.activeCount < maxCapacity;
   }
 
+  public exceedsCapacity(maxCapacity: number): boolean {
+    return this._props.activeCount > maxCapacity;
+  }
+
   public reserveSlot(maxCapacity: number, allowOverride: boolean = false, now: Date = new Date()): void {
     if (!allowOverride && this._props.activeCount >= maxCapacity) {
       throw new DomainException(ErrorCode.CONFLICT, SUPPORT_ERROR_MESSAGES.WORKLOAD_CAPACITY_EXCEEDED);
