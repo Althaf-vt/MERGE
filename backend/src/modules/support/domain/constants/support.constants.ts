@@ -6,9 +6,7 @@ import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enum
 import {
   ClassificationStatus,
   SupportRoutingPoolKey,
-  SupportTopic,
   TicketAssignmentStatus,
-  TicketCategory,
   TicketPriority,
   TicketStatus,
 } from '../enums/support.enums';
@@ -84,39 +82,6 @@ export const SUPPORT_DEFAULT_SLA_MINUTES: Readonly<
   [TicketPriority.P1]: { firstResponseMinutes: 60, resolutionMinutes: 480 },
   [TicketPriority.P2]: { firstResponseMinutes: 240, resolutionMinutes: 1440 },
   [TicketPriority.P3]: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
-};
-
-export const SUPPORT_TOPIC_TO_CATEGORY: Readonly<Record<SupportTopic, TicketCategory>> = {
-  [SupportTopic.ACCOUNT_LOGIN_LOCKOUT]: TicketCategory.ACCOUNT_ACCESS,
-  [SupportTopic.ACCOUNT_PASSWORD_RESET]: TicketCategory.ACCOUNT_ACCESS,
-  [SupportTopic.ACCOUNT_EMAIL_OR_PROFILE]: TicketCategory.ACCOUNT_ACCESS,
-  [SupportTopic.KYC_SUBMISSION_FAILED]: TicketCategory.KYC_VERIFICATION,
-  [SupportTopic.KYC_PENDING_REVIEW]: TicketCategory.KYC_VERIFICATION,
-  [SupportTopic.KYC_REJECTION_APPEAL]: TicketCategory.KYC_VERIFICATION,
-  [SupportTopic.BILLING_PAYMENT_FAILED]: TicketCategory.BILLING_PAYMENTS,
-  [SupportTopic.BILLING_SUBSCRIPTION_NOT_ACTIVE]: TicketCategory.BILLING_PAYMENTS,
-  [SupportTopic.BILLING_CREDITS_MISSING]: TicketCategory.BILLING_PAYMENTS,
-  [SupportTopic.BILLING_REFUND_OR_INVOICE]: TicketCategory.BILLING_PAYMENTS,
-  [SupportTopic.SCENE_PARTNER_SESSION_ISSUE]: TicketCategory.SCENE_PARTNER,
-  [SupportTopic.SCENE_PARTNER_FEEDBACK_OR_AUDIO]: TicketCategory.SCENE_PARTNER,
-  [SupportTopic.LUMEN_QUOTA_OR_SCHEDULE]: TicketCategory.LUMEN_MATCHMAKING,
-  [SupportTopic.LUMEN_MATCH_QUALITY]: TicketCategory.LUMEN_MATCHMAKING,
-  [SupportTopic.SAFETY_BAN_OR_SUSPENSION_APPEAL]: TicketCategory.SAFETY_AND_APPEALS,
-  [SupportTopic.SAFETY_THREAT_OR_HARASSMENT]: TicketCategory.SAFETY_AND_APPEALS,
-  [SupportTopic.SAFETY_ACCOUNT_TAKEOVER]: TicketCategory.SAFETY_AND_APPEALS,
-  [SupportTopic.SAFETY_URGENT_SAFETY]: TicketCategory.SAFETY_AND_APPEALS,
-  [SupportTopic.GENERAL_APP_BUG]: TicketCategory.GENERAL_TECHNICAL,
-  [SupportTopic.GENERAL_OTHER_INQUIRY]: TicketCategory.GENERAL_TECHNICAL,
-};
-
-export const SUPPORT_CATEGORY_TO_POOL: Readonly<Record<TicketCategory, SupportRoutingPoolKey>> = {
-  [TicketCategory.ACCOUNT_ACCESS]: SupportRoutingPoolKey.ACCOUNT,
-  [TicketCategory.KYC_VERIFICATION]: SupportRoutingPoolKey.KYC,
-  [TicketCategory.BILLING_PAYMENTS]: SupportRoutingPoolKey.BILLING,
-  [TicketCategory.SCENE_PARTNER]: SupportRoutingPoolKey.SCENE_PARTNER,
-  [TicketCategory.LUMEN_MATCHMAKING]: SupportRoutingPoolKey.LUMEN,
-  [TicketCategory.SAFETY_AND_APPEALS]: SupportRoutingPoolKey.SAFETY,
-  [TicketCategory.GENERAL_TECHNICAL]: SupportRoutingPoolKey.GENERAL,
 };
 
 export const SUPPORT_POOL_REQUIRED_PERMISSIONS: Readonly<Record<SupportRoutingPoolKey, readonly AdminPermission[]>> = {
