@@ -5,13 +5,7 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
-import {
-  SUPPORT_CAPACITY_CONSUMING_STATUSES,
-  SUPPORT_DEFAULT_SLA_MINUTES,
-  SUPPORT_POLICY,
-  SUPPORT_PRIORITY_SCORE_MAP,
-  SUPPORT_TIME_MS,
-} from '../constants/support.constants';
+import { SUPPORT_CAPACITY_CONSUMING_STATUSES, SUPPORT_POLICY, SUPPORT_TIME_MS } from '../constants/support.constants';
 import {
   ClassificationStatus,
   SubmissionChannel,
@@ -37,6 +31,7 @@ import {
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
 import { SupportClassificationRoutingPolicy } from '../policies/support-classification-routing.policy';
+import { SupportPrioritySlaPolicy } from '../policies/support-priority-sla.policy';
 import { SupportRoutingPoolPermissionsPolicy } from '../policies/support-routing-pool-permissions.policy';
 import { SupportRoundRobinEligibilityVO } from '../value-objects/support-round-robin-eligibility.vo';
 import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
@@ -80,7 +75,7 @@ export class SupportTicket extends AggregateRoot {
 
     const emailVo = new EmailVO(params.requesterEmail);
     const priority = params.initialPriority ?? TicketPriority.P3;
-    const slaWindow = params.slaWindow ?? SUPPORT_DEFAULT_SLA_MINUTES[priority];
+    const slaWindow = params.slaWindow ?? SupportPrioritySlaPolicy.slaWindowForPriority(priority);
     const assignment = TicketAssignmentVO.unassigned().toJSON();
 
     return new SupportTicket({
@@ -109,7 +104,7 @@ export class SupportTicket extends AggregateRoot {
         triagedAt: null,
       },
       priority,
-      effectivePriorityScore: SUPPORT_PRIORITY_SCORE_MAP[priority],
+      effectivePriorityScore: SupportPrioritySlaPolicy.baseScoreForPriority(priority),
       isEscalated: priority === TicketPriority.P0,
       sla: {
         firstResponseDueAt: new Date(now.getTime() + slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE),
@@ -290,7 +285,7 @@ export class SupportTicket extends AggregateRoot {
       triagedAt: isConfirmed ? now : null,
     };
     this._props.priority = params.priority;
-    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[params.priority];
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(params.priority);
     if (params.priority === TicketPriority.P0) this._props.isEscalated = true;
     this._props.sla.firstResponseDueAt = new Date(
       this._props.createdAt.getTime() + params.slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
@@ -313,11 +308,11 @@ export class SupportTicket extends AggregateRoot {
   }
 
   public escalateToSafetyP0(
-    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    slaWindow: SlaWindowConfig = SupportPrioritySlaPolicy.slaWindowForPriority(TicketPriority.P0),
     now: Date = new Date(),
   ): void {
     this._props.priority = TicketPriority.P0;
-    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P0];
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P0);
     this._props.isEscalated = true;
     this._props.classification.category = TicketCategory.SAFETY_AND_APPEALS;
     this._props.classification.routingPool = SupportRoutingPoolKey.SAFETY;
@@ -333,7 +328,7 @@ export class SupportTicket extends AggregateRoot {
   public escalateDeterministicSafetyRisk(
     suggestedTopic: SupportTopic | null,
     safetyScore: number,
-    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    slaWindow: SlaWindowConfig = SupportPrioritySlaPolicy.slaWindowForPriority(TicketPriority.P0),
     now: Date = new Date(),
   ): void {
     this.applyClassification({
@@ -463,7 +458,7 @@ export class SupportTicket extends AggregateRoot {
       return false;
     }
     this._props.effectivePriorityScore = Math.min(
-      SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P1],
+      SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P1),
       this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
     );
     this._props.sla.slaFlags.agedAt = now;
@@ -503,7 +498,7 @@ export class SupportTicket extends AggregateRoot {
     this._props.sla.slaFlags.resolutionBreachedAt = null;
     this._props.sla.slaFlags.agedAt = null;
     this._props.sla.slaBreached = this._props.sla.slaFlags.firstResponseBreachedAt !== null;
-    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[this._props.priority];
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(this._props.priority);
     this._props.updatedAt = now;
   }
 

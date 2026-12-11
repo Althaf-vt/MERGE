@@ -3,7 +3,7 @@ import {
   DEFAULT_MAX_ATTACHMENT_BYTES,
 } from '../../../../shared/domain/constants/file-validation.constant';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
-import { ClassificationStatus, TicketAssignmentStatus, TicketPriority, TicketStatus } from '../enums/support.enums';
+import { ClassificationStatus, TicketAssignmentStatus, TicketStatus } from '../enums/support.enums';
 
 export const SUPPORT_POLICY = {
   TICKET_CODE_PREFIX: 'MRG-TKT',
@@ -62,21 +62,19 @@ export const SUPPORT_ROUND_ROBIN_BASE_ELIGIBILITY = {
   classificationStatuses: SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES,
 } as const;
 
-export const SUPPORT_PRIORITY_SCORE_MAP: Readonly<Record<TicketPriority, number>> = {
-  [TicketPriority.P0]: 400,
-  [TicketPriority.P1]: 300,
-  [TicketPriority.P2]: 200,
-  [TicketPriority.P3]: 100,
-};
+export const SUPPORT_BASE_PRIORITY_SCORES = {
+  P0: 400,
+  P1: 300,
+  P2: 200,
+  P3: 100,
+} as const;
 
-export const SUPPORT_DEFAULT_SLA_MINUTES: Readonly<
-  Record<TicketPriority, { readonly firstResponseMinutes: number; readonly resolutionMinutes: number }>
-> = {
-  [TicketPriority.P0]: { firstResponseMinutes: 15, resolutionMinutes: 120 },
-  [TicketPriority.P1]: { firstResponseMinutes: 60, resolutionMinutes: 480 },
-  [TicketPriority.P2]: { firstResponseMinutes: 240, resolutionMinutes: 1440 },
-  [TicketPriority.P3]: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
-};
+export const SUPPORT_DEFAULT_SLA_MINUTES = {
+  P0: { firstResponseMinutes: 15, resolutionMinutes: 120 },
+  P1: { firstResponseMinutes: 60, resolutionMinutes: 480 },
+  P2: { firstResponseMinutes: 240, resolutionMinutes: 1440 },
+  P3: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
+} as const;
 
 export const SUPPORT_POOL_REQUIRED_PERMISSIONS = {
   ACCOUNT: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.USERS_VIEW],
