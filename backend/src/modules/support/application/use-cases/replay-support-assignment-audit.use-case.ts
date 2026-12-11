@@ -17,7 +17,7 @@ import { SupportTicketActivityEventMapper } from '../mappers/support-ticket-acti
 export class ReplaySupportAssignmentAuditUseCase implements IReplaySupportAssignmentAuditUseCase {
   constructor(
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
-    private readonly _activities: Pick<ISupportTicketActivityRepository, 'findById'>,
+    private readonly _activities: ISupportTicketActivityRepository,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
   ) {}
 

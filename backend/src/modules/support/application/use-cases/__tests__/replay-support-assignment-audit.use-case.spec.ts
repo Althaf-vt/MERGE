@@ -23,7 +23,8 @@ describe('ReplaySupportAssignmentAuditUseCase', () => {
     });
     const publish = jest.fn<Promise<void>, [DomainEvent]>().mockResolvedValue(undefined);
     const findById = jest.fn<Promise<SupportTicketActivity | null>, [string]>().mockResolvedValue(activity);
-    return { publish, replay: new ReplaySupportAssignmentAuditUseCase({ findById }, { publish }) };
+    const activities = { append: jest.fn(), findById, findByTicketId: jest.fn() };
+    return { publish, replay: new ReplaySupportAssignmentAuditUseCase(activities, { publish }) };
   }
 
   it.each([
