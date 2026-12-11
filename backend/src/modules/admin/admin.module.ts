@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Admin, AdminSchema } from './infrastructure/persistence/admin.schema';
 import { AdminSeederService } from './infrastructure/services/admin-seeder.service';
 import { ADMIN_FACADE } from './application/interfaces/admin-facade.interface';
+import { ADMIN_SUPPORT_FACADE } from './application/interfaces/admin-support-facade.interface';
+import { AdminSupportFacade } from './application/services/admin-support.facade';
 import { AdminFacade } from './application/services/admin.facade';
 import {
   CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
@@ -449,6 +451,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: REVOKE_OTHER_OWN_SESSIONS_USE_CASE, useClass: RevokeOtherOwnSessionsUseCase },
     { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
+    { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
     AdminAuditInterceptor,
     // Register Event Listener
     SupportAssignmentAuditListener,
@@ -456,6 +459,6 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     UserKycEscalatedListener,
     UserKycAutoApprovedListener,
   ],
-  exports: [ADMIN_FACADE],
+  exports: [ADMIN_FACADE, ADMIN_SUPPORT_FACADE],
 })
 export class AdminModule {}
