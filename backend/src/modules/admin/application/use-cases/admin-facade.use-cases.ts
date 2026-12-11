@@ -23,7 +23,7 @@ import { AdminFacadeMapper } from '../mappers/admin-facade.mapper';
 export class GetEligibleSupportAdminsUseCase implements IGetEligibleSupportAdminsUseCase {
   constructor(
     @Inject(ADMIN_REPOSITORY)
-    private readonly _adminRepository: IAdminRepository,
+    private readonly _adminRepository: Pick<IAdminRepository, 'findAvailableSupportAdmins'>,
   ) {}
 
   async execute(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]> {
