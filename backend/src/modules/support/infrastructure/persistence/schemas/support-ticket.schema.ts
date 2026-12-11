@@ -17,6 +17,11 @@ import {
   SupportTicketSla,
 } from '../../../domain/interfaces/support-ticket.types';
 import { TicketAssignmentSnapshot } from '../../../domain/interfaces/ticket-assignment.types';
+import {
+  SUPPORT_ROUND_ROBIN_QUEUE_INDEX,
+  SUPPORT_ROUTING_QUEUE_SORT,
+  SUPPORT_UNASSIGNED_ROUTING_FILTER,
+} from '../constants/support-ticket-routing.constant';
 
 export type SupportTicketDocument = SupportTicketSchemaClass & Document;
 
@@ -125,15 +130,10 @@ export class SupportTicketSchemaClass {
 export const SupportTicketSchema = SchemaFactory.createForClass(SupportTicketSchemaClass);
 
 SupportTicketSchema.index({ userId: 1, status: 1 });
-SupportTicketSchema.index({
-  'classification.routingPool': 1,
-  'assignment.status': 1,
-  status: 1,
-  effectivePriorityScore: -1,
-  'sla.slaBreached': -1,
-  'sla.resolutionDueAt': 1,
-  createdAt: 1,
-});
+SupportTicketSchema.index(
+  { 'classification.routingPool': 1, ...SUPPORT_ROUTING_QUEUE_SORT },
+  { name: SUPPORT_ROUND_ROBIN_QUEUE_INDEX, partialFilterExpression: SUPPORT_UNASSIGNED_ROUTING_FILTER },
+);
 SupportTicketSchema.index({ 'assignment.assignedTo': 1, status: 1, updatedAt: -1 });
 SupportTicketSchema.index({ 'classification.status': 1, createdAt: 1 });
 SupportTicketSchema.index({ status: 1, lastMessageAt: 1 });
