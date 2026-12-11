@@ -12,7 +12,6 @@ import {
   SUPPORT_POLICY,
   SUPPORT_POOL_REQUIRED_PERMISSIONS,
   SUPPORT_PRIORITY_SCORE_MAP,
-  SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES,
   SUPPORT_TIME_MS,
   SUPPORT_TOPIC_TO_CATEGORY,
 } from '../constants/support.constants';
@@ -22,7 +21,7 @@ import {
   SupportClassificationAction,
   SupportRoutingPoolKey,
   SupportTopic,
-  TicketAssignmentStatus,
+  TicketAssignmentMethod,
   TicketCategory,
   TicketPriority,
   TicketStatus,
@@ -40,6 +39,7 @@ import {
   SupportTicketSnapshot,
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
+import { SupportRoundRobinEligibilityVO } from '../value-objects/support-round-robin-eligibility.vo';
 import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
 
 export class SupportTicket extends AggregateRoot {
@@ -247,22 +247,28 @@ export class SupportTicket extends AggregateRoot {
 
   public getRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
     const { status: classificationStatus, routingPool } = this._props.classification;
-    if (
-      !routingPool ||
-      this._assignment.status !== TicketAssignmentStatus.UNASSIGNED ||
-      !this.requiresAgentCapacity()
-    ) {
-      return null;
-    }
-    if (this._props.priority === TicketPriority.P0 && routingPool !== SupportRoutingPoolKey.SAFETY) {
-      return null;
-    }
+    if (!routingPool) return null;
 
-    const canRouteDuringTriage =
-      this._props.priority === TicketPriority.P0 && classificationStatus === ClassificationStatus.NEEDS_MANUAL_TRIAGE;
-    return canRouteDuringTriage || SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES.includes(classificationStatus)
-      ? routingPool
-      : null;
+    const eligible = SupportRoundRobinEligibilityVO.forPool(routingPool).matches({
+      ticketStatus: this._props.status,
+      assignmentStatus: this._assignment.status,
+      classificationStatus,
+      priority: this._props.priority,
+    });
+    return eligible ? routingPool : null;
+  }
+
+  public getAssignedRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
+    if (this._assignment.assignmentMethod !== TicketAssignmentMethod.ROUND_ROBIN) return null;
+
+    const { routingPool } = this._props.classification;
+    if (!routingPool || !this.consumesAgentCapacity()) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN,
+      );
+    }
+    return routingPool;
   }
 
   public applyClassification(params: ApplyClassificationParams): void {

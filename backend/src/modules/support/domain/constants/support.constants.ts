@@ -7,6 +7,7 @@ import {
   ClassificationStatus,
   SupportRoutingPoolKey,
   SupportTopic,
+  TicketAssignmentStatus,
   TicketCategory,
   TicketPriority,
   TicketStatus,
@@ -62,6 +63,12 @@ export const SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES: readonly Classificatio
   ClassificationStatus.CLASSIFIED,
   ClassificationStatus.CONFIRMED,
 ];
+
+export const SUPPORT_ROUND_ROBIN_BASE_ELIGIBILITY = {
+  assignmentStatus: TicketAssignmentStatus.UNASSIGNED,
+  ticketStatuses: SUPPORT_CAPACITY_CONSUMING_STATUSES,
+  classificationStatuses: SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES,
+} as const;
 
 export const SUPPORT_PRIORITY_SCORE_MAP: Readonly<Record<TicketPriority, number>> = {
   [TicketPriority.P0]: 400,
