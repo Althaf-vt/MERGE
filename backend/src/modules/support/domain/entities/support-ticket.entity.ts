@@ -228,11 +228,17 @@ export class SupportTicket extends AggregateRoot {
 
   public getManualAssignmentPermissions(): readonly AdminPermission[] {
     this._assertNonTerminal();
-    const isP0 = this._props.priority === TicketPriority.P0;
-    const poolKey = this._props.classification.routingPool ?? (isP0 ? SupportRoutingPoolKey.SAFETY : null);
-    if (!poolKey) {
+    const permissions = this.getAssignmentPermissions();
+    if (!permissions) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ASSIGNMENT_POOL_REQUIRED);
     }
+    return permissions;
+  }
+
+  public getAssignmentPermissions(): readonly AdminPermission[] | null {
+    const isP0 = this._props.priority === TicketPriority.P0;
+    const poolKey = this._props.classification.routingPool ?? (isP0 ? SupportRoutingPoolKey.SAFETY : null);
+    if (!poolKey) return null;
     const permissions = SUPPORT_POOL_REQUIRED_PERMISSIONS[poolKey];
     return isP0 && poolKey !== SupportRoutingPoolKey.SAFETY
       ? [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW]
@@ -489,7 +495,10 @@ export class SupportTicket extends AggregateRoot {
     this._props.sla.resolutionDueAt = new Date(
       now.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
     );
+    this._props.sla.slaFlags.resolutionBreachedAt = null;
     this._props.sla.slaFlags.agedAt = null;
+    this._props.sla.slaBreached = this._props.sla.slaFlags.firstResponseBreachedAt !== null;
+    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[this._props.priority];
     this._props.updatedAt = now;
   }
 
