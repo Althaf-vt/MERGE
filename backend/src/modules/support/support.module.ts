@@ -7,6 +7,12 @@ import { ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE } from './application/interface
 import { ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE } from './application/interfaces/assign-support-ticket-round-robin.use-case.interface';
 import { CLASSIFY_SUPPORT_TICKET_USE_CASE } from './application/interfaces/classify-support-ticket.use-case.interface';
 import { REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE } from './application/interfaces/replay-support-assignment-audit.use-case.interface';
+import { RELEASE_SUPPORT_TICKET_ASSIGNMENT_USE_CASE } from './application/interfaces/release-support-ticket-assignment.use-case.interface';
+import { REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE } from './application/interfaces/request-support-ticket-information.use-case.interface';
+import { RESOLVE_SUPPORT_TICKET_USE_CASE } from './application/interfaces/resolve-support-ticket.use-case.interface';
+import { RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE } from './application/interfaces/resume-support-ticket-from-user-reply.use-case.interface';
+import { REOPEN_SUPPORT_TICKET_USE_CASE } from './application/interfaces/reopen-support-ticket.use-case.interface';
+import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
 import {
   FALLBACK_TICKET_CLASSIFIER,
   ISupportClassifierConfig,
@@ -16,7 +22,13 @@ import {
 } from './application/interfaces/ticket-classifier-port.interface';
 import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assign-support-ticket-manually.use-case';
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
+import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
+import { ReleaseSupportTicketAssignmentUseCase } from './application/use-cases/release-support-ticket-assignment.use-case';
+import { RequestSupportTicketInformationUseCase } from './application/use-cases/request-support-ticket-information.use-case';
+import { ResolveSupportTicketUseCase } from './application/use-cases/resolve-support-ticket.use-case';
+import { ResumeSupportTicketFromUserReplyUseCase } from './application/use-cases/resume-support-ticket-from-user-reply.use-case';
+import { ReopenSupportTicketUseCase } from './application/use-cases/reopen-support-ticket.use-case';
 import { ReplaySupportAssignmentAuditUseCase } from './application/use-cases/replay-support-assignment-audit.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from './domain/interfaces/support-ticket-activity-repository.interface';
@@ -89,6 +101,12 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     { provide: ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE, useClass: AssignSupportTicketRoundRobinUseCase },
     { provide: ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE, useClass: AssignSupportTicketManuallyUseCase },
     { provide: REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE, useClass: ReplaySupportAssignmentAuditUseCase },
+    { provide: SUPPORT_TICKET_LIFECYCLE_TRANSACTION, useClass: SupportTicketLifecycleTransactionService },
+    { provide: RELEASE_SUPPORT_TICKET_ASSIGNMENT_USE_CASE, useClass: ReleaseSupportTicketAssignmentUseCase },
+    { provide: REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE, useClass: RequestSupportTicketInformationUseCase },
+    { provide: RESOLVE_SUPPORT_TICKET_USE_CASE, useClass: ResolveSupportTicketUseCase },
+    { provide: RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE, useClass: ResumeSupportTicketFromUserReplyUseCase },
+    { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
   ],
   exports: [
     SUPPORT_TRANSACTION_RUNNER,
