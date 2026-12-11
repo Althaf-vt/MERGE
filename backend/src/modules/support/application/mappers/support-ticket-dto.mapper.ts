@@ -1,8 +1,13 @@
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
 import { ClassificationSource } from '../../domain/enums/support.enums';
 import { ClassifyTicketResult } from '../../domain/interfaces/support-classification.types';
+import { ManualSupportTicketAssignmentResult } from '../interfaces/assign-support-ticket-manually.use-case.interface';
 
 export class SupportTicketDtoMapper {
+  public static toManualAssignmentResult(ticket: SupportTicket): ManualSupportTicketAssignmentResult {
+    return { ticketId: ticket.id ?? '', assignment: ticket.assignment.toJSON(), version: ticket.version };
+  }
+
   public static toClassificationResult(
     ticket: SupportTicket,
     requiresSupervisorAlert: boolean,

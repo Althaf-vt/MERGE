@@ -32,6 +32,8 @@ export const SUPPORT_POLICY = {
   MESSAGE_BODY_MAX_LENGTH: 5000,
 } as const;
 
+export const SUPPORT_MANUAL_ASSIGNMENT_SUMMARY = 'Ticket assigned by a support supervisor.';
+
 export const SUPPORT_ROUND_ROBIN_MESSAGES = {
   ASSIGNED: 'Ticket assigned through round-robin routing.',
   CURSOR_ADVANCE_FAILED: (ticketId: string) => `Failed to advance the routing cursor for assigned ticket ${ticketId}.`,

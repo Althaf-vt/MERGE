@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { EnvConfig } from '../../shared/infrastructure/config/env.config';
 import { AdminModule } from '../admin/admin.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
+import { ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE } from './application/interfaces/assign-support-ticket-manually.use-case.interface';
 import { ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE } from './application/interfaces/assign-support-ticket-round-robin.use-case.interface';
 import { CLASSIFY_SUPPORT_TICKET_USE_CASE } from './application/interfaces/classify-support-ticket.use-case.interface';
 import {
@@ -12,6 +13,7 @@ import {
   SUPPORT_CLASSIFIER_CONFIG,
   TICKET_CLASSIFIER_PORT,
 } from './application/interfaces/ticket-classifier-port.interface';
+import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assign-support-ticket-manually.use-case';
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
@@ -83,6 +85,7 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     },
     { provide: CLASSIFY_SUPPORT_TICKET_USE_CASE, useClass: ClassifySupportTicketUseCase },
     { provide: ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE, useClass: AssignSupportTicketRoundRobinUseCase },
+    { provide: ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE, useClass: AssignSupportTicketManuallyUseCase },
   ],
   exports: [
     SUPPORT_TRANSACTION_RUNNER,
