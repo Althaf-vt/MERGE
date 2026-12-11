@@ -120,4 +120,8 @@ export class SupportTicketPersistenceMapper {
     delete data.version;
     return data;
   }
+
+  public static toAssignmentUpdateFields(entity: SupportTicket): { assignment: TicketAssignmentSnapshot } {
+    return { assignment: entity.assignment.toJSON() };
+  }
 }
