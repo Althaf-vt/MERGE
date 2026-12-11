@@ -9,7 +9,6 @@ import {
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
   SUPPORT_DEFAULT_SLA_MINUTES,
   SUPPORT_POLICY,
-  SUPPORT_POOL_REQUIRED_PERMISSIONS,
   SUPPORT_PRIORITY_SCORE_MAP,
   SUPPORT_TIME_MS,
 } from '../constants/support.constants';
@@ -38,6 +37,7 @@ import {
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
 import { SupportClassificationRoutingPolicy } from '../policies/support-classification-routing.policy';
+import { SupportRoutingPoolPermissionsPolicy } from '../policies/support-routing-pool-permissions.policy';
 import { SupportRoundRobinEligibilityVO } from '../value-objects/support-round-robin-eligibility.vo';
 import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
 
@@ -238,7 +238,7 @@ export class SupportTicket extends AggregateRoot {
     const isP0 = this._props.priority === TicketPriority.P0;
     const poolKey = this._props.classification.routingPool ?? (isP0 ? SupportRoutingPoolKey.SAFETY : null);
     if (!poolKey) return null;
-    const permissions = SUPPORT_POOL_REQUIRED_PERMISSIONS[poolKey];
+    const permissions = SupportRoutingPoolPermissionsPolicy.requiredForPool(poolKey);
     return isP0 && poolKey !== SupportRoutingPoolKey.SAFETY
       ? [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW]
       : permissions;

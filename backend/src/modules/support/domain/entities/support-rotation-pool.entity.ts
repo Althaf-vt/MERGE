@@ -2,9 +2,9 @@ import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enum
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
-import { SUPPORT_POOL_REQUIRED_PERMISSIONS } from '../constants/support.constants';
 import { SupportRoutingPoolKey } from '../enums/support.enums';
 import { SupportRotationPoolProps, SupportRotationPoolSnapshot } from '../interfaces/support-workload-pool.types';
+import { SupportRoutingPoolPermissionsPolicy } from '../policies/support-routing-pool-permissions.policy';
 
 export class SupportRotationPool {
   private readonly _props: SupportRotationPoolProps;
@@ -46,7 +46,7 @@ export class SupportRotationPool {
   }
 
   get requiredPermissions(): readonly AdminPermission[] {
-    return SUPPORT_POOL_REQUIRED_PERMISSIONS[this._props.poolKey];
+    return SupportRoutingPoolPermissionsPolicy.requiredForPool(this._props.poolKey);
   }
 
   public orderCandidatesAfterCursor(candidateAdminIds: readonly string[]): string[] {

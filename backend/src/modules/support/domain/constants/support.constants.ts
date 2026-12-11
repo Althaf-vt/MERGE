@@ -3,13 +3,7 @@ import {
   DEFAULT_MAX_ATTACHMENT_BYTES,
 } from '../../../../shared/domain/constants/file-validation.constant';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
-import {
-  ClassificationStatus,
-  SupportRoutingPoolKey,
-  TicketAssignmentStatus,
-  TicketPriority,
-  TicketStatus,
-} from '../enums/support.enums';
+import { ClassificationStatus, TicketAssignmentStatus, TicketPriority, TicketStatus } from '../enums/support.enums';
 
 export const SUPPORT_POLICY = {
   TICKET_CODE_PREFIX: 'MRG-TKT',
@@ -84,32 +78,12 @@ export const SUPPORT_DEFAULT_SLA_MINUTES: Readonly<
   [TicketPriority.P3]: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
 };
 
-export const SUPPORT_POOL_REQUIRED_PERMISSIONS: Readonly<Record<SupportRoutingPoolKey, readonly AdminPermission[]>> = {
-  [SupportRoutingPoolKey.ACCOUNT]: [
-    AdminPermission.SUPPORT_VIEW,
-    AdminPermission.SUPPORT_MANAGE,
-    AdminPermission.USERS_VIEW,
-  ],
-  [SupportRoutingPoolKey.KYC]: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.KYC_VIEW],
-  [SupportRoutingPoolKey.BILLING]: [
-    AdminPermission.SUPPORT_VIEW,
-    AdminPermission.SUPPORT_MANAGE,
-    AdminPermission.BILLING_VIEW,
-  ],
-  [SupportRoutingPoolKey.SCENE_PARTNER]: [
-    AdminPermission.SUPPORT_VIEW,
-    AdminPermission.SUPPORT_MANAGE,
-    AdminPermission.SCENE_PARTNER_MANAGE,
-  ],
-  [SupportRoutingPoolKey.LUMEN]: [
-    AdminPermission.SUPPORT_VIEW,
-    AdminPermission.SUPPORT_MANAGE,
-    AdminPermission.LUMEN_MANAGE,
-  ],
-  [SupportRoutingPoolKey.SAFETY]: [
-    AdminPermission.SUPPORT_VIEW,
-    AdminPermission.SUPPORT_MANAGE,
-    AdminPermission.SUPPORT_SAFETY_REVIEW,
-  ],
-  [SupportRoutingPoolKey.GENERAL]: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE],
-};
+export const SUPPORT_POOL_REQUIRED_PERMISSIONS = {
+  ACCOUNT: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.USERS_VIEW],
+  KYC: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.KYC_VIEW],
+  BILLING: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.BILLING_VIEW],
+  SCENE_PARTNER: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.SCENE_PARTNER_MANAGE],
+  LUMEN: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.LUMEN_MANAGE],
+  SAFETY: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.SUPPORT_SAFETY_REVIEW],
+  GENERAL: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE],
+} as const;
