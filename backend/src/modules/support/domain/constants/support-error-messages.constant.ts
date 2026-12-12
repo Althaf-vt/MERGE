@@ -25,6 +25,7 @@ export const SUPPORT_ERROR_MESSAGES = {
   TICKET_DESCRIPTION_REQUIRED: 'Support ticket description is required.',
   TICKET_DESCRIPTION_TOO_LONG: 'Support ticket description exceeds the maximum allowed length.',
   REQUESTER_EMAIL_REQUIRED: 'A valid requester email address is required.',
+  REQUESTER_ACCOUNT_NOT_FOUND: 'The authenticated support requester could not be found.',
   USER_ID_REQUIRED: 'A user ID is required to query Support tickets.',
   IDEMPOTENCY_KEY_REQUIRED: 'Idempotency key is required for ticket submission.',
   TICKET_ALREADY_ASSIGNED: 'Support ticket is already assigned.',
@@ -66,6 +67,10 @@ export const SUPPORT_ERROR_MESSAGES = {
   DETERMINISTIC_SAFETY_ESCALATION: 'Deterministic safety check triggered immediate P0 safety escalation.',
   MAX_ACTIVE_TICKETS_REACHED: 'You have reached the maximum number of active support tickets.',
   IDEMPOTENCY_KEY_CONFLICT: 'Idempotency key has already been used for a different support request.',
+  POST_COMMIT_INTAKE_OPERATION_FAILED: (operation: string, ticketCode: string) =>
+    `Support ticket ${ticketCode} was created, but the post-commit ${operation} operation failed.`,
+  INTAKE_ATTACHMENT_CLEANUP_FAILED: (ticketId: string) =>
+    `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
   PARENT_TICKET_INVALID: 'Follow-up tickets can only reference a closed ticket belonging to the same requester.',
   TICKET_ACCESS_FORBIDDEN: 'You do not have permission to access this support ticket.',
   SAFETY_REVIEW_PERMISSION_REQUIRED: 'Safety review permission is required to access this support ticket.',
