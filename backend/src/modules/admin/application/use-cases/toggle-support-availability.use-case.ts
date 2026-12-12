@@ -13,7 +13,6 @@ import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
 import { ADMIN_ERROR_MESSAGES } from '../../domain/constants/admin-error-messages.constant';
 import { AdminSupportAvailabilityChangedDomainEvent } from '../../domain/events/admin-support-availability-changed.domain-event';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
-import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
 import { AdminAccountProfileDto, ToggleSupportAvailabilityDto } from '../dtos/admin-account.dto';
 import { IToggleSupportAvailabilityUseCase } from '../interfaces/admin-account.use-cases.interface';
 import { BaseAdminAccountProfileUseCase } from './base-admin-account-profile.use-case';
@@ -28,7 +27,6 @@ export class ToggleSupportAvailabilityUseCase
   constructor(
     @Inject(ADMIN_REPOSITORY) adminRepository: IAdminRepository,
     @Inject(PRIVATE_S3_STORAGE_SERVICE) privateS3StorageService: IPrivateS3StorageService,
-    @Inject(ADMIN_SESSION_SERVICE) private readonly _sessionService: IAdminSessionService,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
   ) {
     super(adminRepository, privateS3StorageService);
@@ -52,11 +50,6 @@ export class ToggleSupportAvailabilityUseCase
         this._availabilityLogger.warn(ADMIN_ERROR_MESSAGES.SUPPORT_AVAILABILITY_PUBLISH_FAILED(adminId));
       }
 
-      await this._sessionService.setRbacSnapshot(
-        adminId,
-        { status: saved.status, role: saved.role, permissions: [...saved.permissions] },
-        ADMIN_POLICY.RBAC_CACHE_TTL_SECONDS,
-      );
       return this._toProfileDto(saved);
     }
 
