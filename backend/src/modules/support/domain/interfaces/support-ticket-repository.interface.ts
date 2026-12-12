@@ -46,7 +46,6 @@ export interface SupportRoutingPoolTicketPage {
 }
 
 export interface ISupportRoutingPoolTicketReader {
-  findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
   findUnassignedPageForPool(
     poolKey: SupportRoutingPoolKey,
     limit: number,

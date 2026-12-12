@@ -75,16 +75,6 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return this._model.countDocuments({ userId, status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES } }).exec();
   }
 
-  async findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]> {
-    if (!Number.isSafeInteger(limit) || limit <= 0) return [];
-    const docs = await this._model
-      .find(SupportTicketPersistenceMapper.toRoundRobinCandidatesFilter(poolKey))
-      .sort(SUPPORT_ROUTING_QUEUE_SORT)
-      .limit(limit)
-      .exec();
-    return SupportTicketPersistenceMapper.toDomainList(docs);
-  }
-
   async findUnassignedPageForPool(
     poolKey: SupportRoutingPoolKey,
     limit: number,

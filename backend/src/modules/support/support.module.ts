@@ -55,6 +55,7 @@ import { SweepSupportTicketLifecycleUseCase } from './application/use-cases/swee
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
 import { SUPPORT_SUPERVISOR_ALERT_REPOSITORY } from './domain/interfaces/support-supervisor-alert-repository.interface';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from './domain/interfaces/support-ticket-activity-repository.interface';
+import { SUPPORT_ROUTING_PROGRESS_REPOSITORY } from './domain/interfaces/support-routing-progress.interface';
 import { SUPPORT_TICKET_REPOSITORY } from './domain/interfaces/support-ticket-repository.interface';
 import { SUPPORT_TRANSACTION_RUNNER } from './domain/interfaces/support-transaction.interface';
 import {
@@ -67,6 +68,7 @@ import { ResilientTicketClassifierAdapter } from './infrastructure/ai/resilient-
 import { SupportAgentWorkloadRepository } from './infrastructure/persistence/repositories/support-agent-workload.repository';
 import { SupportMessageRepository } from './infrastructure/persistence/repositories/support-message.repository';
 import { SupportRotationPoolRepository } from './infrastructure/persistence/repositories/support-rotation-pool.repository';
+import { SupportRoutingProgressRepository } from './infrastructure/persistence/repositories/support-routing-progress.repository';
 import { SupportSupervisorAlertRepository } from './infrastructure/persistence/repositories/support-supervisor-alert.repository';
 import { SupportTicketActivityRepository } from './infrastructure/persistence/repositories/support-ticket-activity.repository';
 import { SupportTicketRepository } from './infrastructure/persistence/repositories/support-ticket.repository';
@@ -82,6 +84,10 @@ import {
   SupportRotationPoolSchema,
   SupportRotationPoolSchemaClass,
 } from './infrastructure/persistence/schemas/support-rotation-pool.schema';
+import {
+  SupportRoutingProgressSchema,
+  SupportRoutingProgressSchemaClass,
+} from './infrastructure/persistence/schemas/support-routing-progress.schema';
 import {
   SupportSupervisorAlertSchema,
   SupportSupervisorAlertSchemaClass,
@@ -116,6 +122,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
       { name: SupportMessageSchemaClass.name, schema: SupportMessageSchema },
       { name: SupportAgentWorkloadSchemaClass.name, schema: SupportAgentWorkloadSchema },
       { name: SupportRotationPoolSchemaClass.name, schema: SupportRotationPoolSchema },
+      { name: SupportRoutingProgressSchemaClass.name, schema: SupportRoutingProgressSchema },
       { name: SupportTicketActivitySchemaClass.name, schema: SupportTicketActivitySchema },
       { name: SupportSupervisorAlertSchemaClass.name, schema: SupportSupervisorAlertSchema },
     ]),
@@ -126,6 +133,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },
     { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useClass: SupportAgentWorkloadRepository },
     { provide: SUPPORT_ROTATION_POOL_REPOSITORY, useClass: SupportRotationPoolRepository },
+    { provide: SUPPORT_ROUTING_PROGRESS_REPOSITORY, useClass: SupportRoutingProgressRepository },
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
     BullMqSupportJobQueueAdapter,
