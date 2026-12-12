@@ -23,6 +23,13 @@ import {
   SUPPORT_UNASSIGNED_ROUTING_FILTER,
 } from '../constants/support-ticket-routing.constant';
 import {
+  SUPPORT_ALERT_RECOVERY_FILTER,
+  SUPPORT_ALERT_RECOVERY_INDEX,
+  SUPPORT_ALERT_RECOVERY_INDEX_KEYS,
+  SUPPORT_CLASSIFICATION_RECOVERY_INDEX,
+  SUPPORT_CLASSIFICATION_RECOVERY_INDEX_KEYS,
+} from '../constants/support-ticket-recovery.constant';
+import {
   SUPPORT_AGING_CURSOR_INDEX,
   SUPPORT_AGING_CURSOR_INDEX_KEYS,
   SUPPORT_AGING_PENDING_FILTER,
@@ -146,7 +153,7 @@ SupportTicketSchema.index(
   { name: SUPPORT_ROUND_ROBIN_QUEUE_INDEX, partialFilterExpression: SUPPORT_UNASSIGNED_ROUTING_FILTER },
 );
 SupportTicketSchema.index({ 'assignment.assignedTo': 1, status: 1, updatedAt: -1 });
-SupportTicketSchema.index({ 'classification.status': 1, createdAt: 1 });
+SupportTicketSchema.index(SUPPORT_CLASSIFICATION_RECOVERY_INDEX_KEYS, { name: SUPPORT_CLASSIFICATION_RECOVERY_INDEX });
 SupportTicketSchema.index({ status: 1, lastMessageAt: 1 });
 SupportTicketSchema.index({ status: 1, resolvedAt: 1 });
 SupportTicketSchema.index(SUPPORT_FIRST_RESPONSE_DUE_SORT, {
@@ -160,4 +167,8 @@ SupportTicketSchema.index(SUPPORT_RESOLUTION_DUE_SORT, {
 SupportTicketSchema.index(SUPPORT_AGING_CURSOR_INDEX_KEYS, {
   name: SUPPORT_AGING_CURSOR_INDEX,
   partialFilterExpression: SUPPORT_AGING_PENDING_FILTER,
+});
+SupportTicketSchema.index(SUPPORT_ALERT_RECOVERY_INDEX_KEYS, {
+  name: SUPPORT_ALERT_RECOVERY_INDEX,
+  partialFilterExpression: SUPPORT_ALERT_RECOVERY_FILTER,
 });
