@@ -10,6 +10,15 @@ import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-mes
 import { SUPPORT_RECOVERY_OPERATION } from '../../domain/constants/support-recovery.constant';
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
 import {
+  ISupportRecoveryProgressRepository,
+  SUPPORT_RECOVERY_PROGRESS_REPOSITORY,
+  SupportRecoveryCursorUpdate,
+} from '../../domain/interfaces/support-recovery-progress.interface';
+import {
+  ISupportSupervisorAlertOccurrenceRepository,
+  SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY,
+} from '../../domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
+import {
   ISupportSupervisorAlertRecoveryReader,
   SUPPORT_SUPERVISOR_ALERT_REPOSITORY,
 } from '../../domain/interfaces/support-supervisor-alert-repository.interface';
@@ -33,10 +42,21 @@ import {
   IEnqueueSupportTicketSlaCheckJob,
 } from '../interfaces/support-job-queue.interface';
 import {
+  ISupportSupervisorAlertEligibilityService,
+  SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE,
+} from '../interfaces/support-supervisor-alert-eligibility.service.interface';
+import {
   ISweepSupportTicketLifecycleUseCase,
   SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE,
 } from '../interfaces/sweep-support-ticket-lifecycle.use-case.interface';
 import { SupportSupervisorAlertDeliveryMapper } from '../mappers/support-supervisor-alert-delivery.mapper';
+
+interface RecoveryRunContext {
+  readonly ownerToken: string;
+  readonly leaseDurationMs: number;
+  readonly pageBudgetPerSource: number;
+  leaseActive: boolean;
+}
 
 @Injectable()
 export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
@@ -45,6 +65,11 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportTicketRecoveryReader,
     @Inject(SUPPORT_SUPERVISOR_ALERT_REPOSITORY) private readonly _deliveries: ISupportSupervisorAlertRecoveryReader,
+    @Inject(SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY)
+    private readonly _occurrences: ISupportSupervisorAlertOccurrenceRepository,
+    @Inject(SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE)
+    private readonly _alertEligibility: ISupportSupervisorAlertEligibilityService,
+    @Inject(SUPPORT_RECOVERY_PROGRESS_REPOSITORY) private readonly _progress: ISupportRecoveryProgressRepository,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportSupervisorRecipientFacade,
     @Inject(ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB)
     private readonly _classification: IEnqueueSupportTicketClassificationJob,
@@ -54,72 +79,182 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
     @Inject(SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE) private readonly _lifecycle: ISweepSupportTicketLifecycleUseCase,
   ) {}
 
-  public async execute({ pageSize, lifecycleLimitPerTransition, poolKeys }: SupportWorkRecoveryOptions): Promise<void> {
+  public async execute({
+    pageSize,
+    pageBudgetPerSource,
+    leaseDurationMs,
+    lifecycleLimitPerTransition,
+    poolKeys,
+  }: SupportWorkRecoveryOptions): Promise<void> {
     if (
       !Number.isSafeInteger(pageSize) ||
       pageSize <= 0 ||
+      !Number.isSafeInteger(pageBudgetPerSource) ||
+      pageBudgetPerSource <= 0 ||
+      !Number.isSafeInteger(leaseDurationMs) ||
+      leaseDurationMs <= 0 ||
       !Number.isSafeInteger(lifecycleLimitPerTransition) ||
       lifecycleLimitPerTransition <= 0
     ) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_RECOVERY_LIMITS);
     }
 
-    const now = new Date();
+    const lease = await this._progress.tryAcquireLease(new Date(), leaseDurationMs);
+    if (!lease) return;
+
+    const run: RecoveryRunContext = {
+      ownerToken: lease.ownerToken,
+      leaseDurationMs,
+      pageBudgetPerSource,
+      leaseActive: true,
+    };
+    const runCutoff = new Date();
     const operation = SUPPORT_RECOVERY_OPERATION;
-    await Promise.all([
-      this._scanTickets<SupportTicketDatedCursor>(
+
+    try {
+      await this._scanDatedTickets(
+        run,
         operation.CLASSIFICATION,
+        lease.cursors.classification,
         (after) => this._tickets.findPendingClassification(pageSize, after),
         (_ticket, id) => this._classification.enqueueClassification(id),
-      ),
-      this._scanTickets<SupportTicketDatedCursor>(
+        (cursor) => ({ source: 'classification', cursor }),
+      );
+      await this._scanDatedTickets(
+        run,
         operation.FIRST_RESPONSE_SLA,
-        (after) => this._tickets.findDueForFirstResponseBreach(now, pageSize, after),
+        lease.cursors.firstResponseSla,
+        (after) => this._tickets.findDueForFirstResponseBreach(runCutoff, pageSize, after),
         (_ticket, id) => this._sla.enqueueSlaCheck(id),
-      ),
-      this._scanTickets<SupportTicketDatedCursor>(
+        (cursor) => ({ source: 'firstResponseSla', cursor }),
+      );
+      await this._scanDatedTickets(
+        run,
         operation.RESOLUTION_SLA,
-        (after) => this._tickets.findDueForResolutionBreach(now, pageSize, after),
+        lease.cursors.resolutionSla,
+        (after) => this._tickets.findDueForResolutionBreach(runCutoff, pageSize, after),
         (_ticket, id) => this._sla.enqueueSlaCheck(id),
-      ),
-      this._scanTickets<string>(
+        (cursor) => ({ source: 'resolutionSla', cursor }),
+      );
+      await this._scanIdTickets(
+        run,
         operation.AGING,
+        lease.cursors.aging,
         (after) => this._tickets.findUnassignedForAgingSweep(pageSize, after),
         async (ticket, id) => {
-          if (ticket.isDueForSlaPriorityAging(now)) await this._sla.enqueueSlaCheck(id);
+          if (ticket.isDueForSlaPriorityAging(runCutoff)) await this._sla.enqueueSlaCheck(id);
         },
-      ),
-      this._recoverAlertConditions(pageSize),
-      this._attempt(operation.PENDING_DELIVERIES, () => this._recoverPendingDeliveries(now, pageSize)),
-      this._attempt(operation.LIFECYCLE_SWEEP, () => this._lifecycle.execute(lifecycleLimitPerTransition)),
-      ...Array.from(new Set(poolKeys), (poolKey) =>
-        this._attempt(operation.POOL_DRAIN, () => this._drain.enqueuePoolDrain(poolKey), poolKey),
-      ),
-    ]);
+        (cursor) => ({ source: 'aging', cursor }),
+      );
+      await this._recoverStoredOccurrences(run, pageSize, lease.cursors.storedOccurrences);
+      await this._recoverAlertConditions(run, pageSize, lease.cursors.legacyAlertConditions);
+      await this._recoverPendingDeliveries(run, runCutoff, pageSize, lease.cursors.pendingDeliveries);
+
+      if (run.leaseActive) {
+        await this._attempt(operation.LIFECYCLE_SWEEP, () => this._lifecycle.execute(lifecycleLimitPerTransition));
+        for (const poolKey of new Set(poolKeys)) {
+          if (!run.leaseActive) break;
+          await this._attempt(operation.POOL_DRAIN, () => this._drain.enqueuePoolDrain(poolKey), poolKey);
+        }
+      }
+    } finally {
+      await this._attempt(operation.LIFECYCLE_SWEEP, () => this._progress.releaseLease(lease.ownerToken, new Date()));
+    }
   }
 
-  private async _scanTickets<Cursor>(
+  private async _scanDatedTickets(
+    run: RecoveryRunContext,
     operation: string,
-    readPage: (after?: Cursor) => Promise<{ candidates: SupportTicket[]; nextCursor: Cursor | null }>,
+    initialCursor: SupportTicketDatedCursor | null,
+    readPage: (
+      after?: SupportTicketDatedCursor,
+    ) => Promise<{ candidates: SupportTicket[]; nextCursor: SupportTicketDatedCursor | null }>,
     schedule: (ticket: SupportTicket, id: string) => Promise<void>,
+    toUpdate: (cursor: SupportTicketDatedCursor | null) => SupportRecoveryCursorUpdate,
   ): Promise<void> {
-    await this._attempt(operation, async () => {
-      let cursor: Cursor | null = null;
-      do {
-        const page = await readPage(cursor ?? undefined);
+    await this._scanBounded<
+      SupportTicketDatedCursor,
+      { candidates: SupportTicket[]; nextCursor: SupportTicketDatedCursor | null }
+    >(
+      run,
+      operation,
+      initialCursor,
+      readPage,
+      (page) => page.nextCursor,
+      async (page) => {
         for (const ticket of page.candidates) {
           const ticketId = ticket.id;
           if (ticketId) await this._attempt(operation, () => schedule(ticket, ticketId), ticketId);
         }
-        cursor = page.nextCursor;
-      } while (cursor !== null);
-    });
+      },
+      toUpdate,
+    );
   }
 
-  private _recoverAlertConditions(pageSize: number): Promise<void> {
+  private async _scanIdTickets(
+    run: RecoveryRunContext,
+    operation: string,
+    initialCursor: string | null,
+    readPage: (after?: string) => Promise<{ candidates: SupportTicket[]; nextCursor: string | null }>,
+    schedule: (ticket: SupportTicket, id: string) => Promise<void>,
+    toUpdate: (cursor: string | null) => SupportRecoveryCursorUpdate,
+  ): Promise<void> {
+    await this._scanBounded<string, { candidates: SupportTicket[]; nextCursor: string | null }>(
+      run,
+      operation,
+      initialCursor,
+      readPage,
+      (page) => page.nextCursor,
+      async (page) => {
+        for (const ticket of page.candidates) {
+          const ticketId = ticket.id;
+          if (ticketId) await this._attempt(operation, () => schedule(ticket, ticketId), ticketId);
+        }
+      },
+      toUpdate,
+    );
+  }
+
+  private async _recoverStoredOccurrences(
+    run: RecoveryRunContext,
+    pageSize: number,
+    initialCursor: string | null,
+  ): Promise<void> {
+    const operation = SUPPORT_RECOVERY_OPERATION.STORED_OCCURRENCES;
+    await this._scanBounded(
+      run,
+      operation,
+      initialCursor,
+      (after) => this._occurrences.findOccurrencesPage(pageSize, after),
+      (page) => page.nextCursor,
+      async (page) => {
+        const ticketIds = new Set(page.occurrences.map((occurrence) => occurrence.ticketId));
+        for (const ticketId of ticketIds) {
+          await this._attempt(
+            operation,
+            async () => {
+              if (await this._alertEligibility.hasOutstandingAlerts(ticketId)) {
+                await this._alerts.enqueueSupervisorAlert(ticketId);
+              }
+            },
+            ticketId,
+          );
+        }
+      },
+      (cursor) => ({ source: 'storedOccurrences', cursor }),
+    );
+  }
+
+  private async _recoverAlertConditions(
+    run: RecoveryRunContext,
+    pageSize: number,
+    initialCursor: string | null,
+  ): Promise<void> {
     const recipientsByScope = new Map<boolean, Promise<SupportSupervisorRecipientDto[]>>();
-    return this._scanTickets<string>(
+    await this._scanIdTickets(
+      run,
       SUPPORT_RECOVERY_OPERATION.ALERT_CONDITIONS,
+      initialCursor,
       (after) => this._tickets.findSupervisorAlertRecoveryCandidates(pageSize, after),
       async (ticket, ticketId) => {
         const occurrences = ticket.getSupervisorAlertOccurrences();
@@ -140,24 +275,89 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
           }
         }
       },
+      (cursor) => ({ source: 'legacyAlertConditions', cursor }),
     );
   }
 
-  private async _recoverPendingDeliveries(now: Date, limit: number): Promise<void> {
-    let cursor: string | null = null;
-    do {
-      const page = await this._deliveries.findPendingDeliveries({ now, limit, afterDeliveryId: cursor ?? undefined });
-      const ticketIds = new Set<string>();
-      for (const delivery of page.deliveries) ticketIds.add(delivery.ticketId);
-      for (const ticketId of ticketIds) {
-        await this._attempt(
-          SUPPORT_RECOVERY_OPERATION.PENDING_DELIVERIES,
-          () => this._alerts.enqueueSupervisorAlert(ticketId),
-          ticketId,
-        );
+  private async _recoverPendingDeliveries(
+    run: RecoveryRunContext,
+    now: Date,
+    limit: number,
+    initialCursor: string | null,
+  ): Promise<void> {
+    const operation = SUPPORT_RECOVERY_OPERATION.PENDING_DELIVERIES;
+    await this._scanBounded(
+      run,
+      operation,
+      initialCursor,
+      (afterDeliveryId) => this._deliveries.findPendingDeliveries({ now, limit, afterDeliveryId }),
+      (page) => page.nextCursor,
+      async (page) => {
+        const ticketIds = new Set(page.deliveries.map((delivery) => delivery.ticketId));
+        for (const ticketId of ticketIds) {
+          await this._attempt(operation, () => this._alerts.enqueueSupervisorAlert(ticketId), ticketId);
+        }
+      },
+      (cursor) => ({ source: 'pendingDeliveries', cursor }),
+    );
+  }
+
+  private async _scanBounded<Cursor, Page>(
+    run: RecoveryRunContext,
+    operation: string,
+    initialCursor: Cursor | null,
+    readPage: (after?: Cursor) => Promise<Page>,
+    getNextCursor: (page: Page) => Cursor | null,
+    processPage: (page: Page) => Promise<void>,
+    toUpdate: (cursor: Cursor | null) => SupportRecoveryCursorUpdate,
+  ): Promise<void> {
+    let cursor = initialCursor;
+    for (let pageIndex = 0; pageIndex < run.pageBudgetPerSource && run.leaseActive; pageIndex += 1) {
+      if (!(await this._renewLease(run, operation))) break;
+
+      let page: Page;
+      try {
+        page = await readPage(cursor ?? undefined);
+      } catch {
+        this._logger.warn(SUPPORT_ERROR_MESSAGES.RECOVERY_OPERATION_FAILED(operation));
+        break;
       }
-      cursor = page.nextCursor;
-    } while (cursor !== null);
+
+      await processPage(page);
+
+      const nextCursor = getNextCursor(page);
+      if (nextCursor !== null || cursor !== null) {
+        if (!(await this._checkpoint(run, operation, toUpdate(nextCursor)))) break;
+      }
+      cursor = nextCursor;
+      if (cursor === null) break;
+    }
+  }
+
+  private async _renewLease(run: RecoveryRunContext, operation: string): Promise<boolean> {
+    try {
+      const renewed = await this._progress.renewLease(run.ownerToken, new Date(), run.leaseDurationMs);
+      if (renewed) return true;
+    } catch {
+      this._logger.warn(SUPPORT_ERROR_MESSAGES.RECOVERY_OPERATION_FAILED(operation));
+    }
+    run.leaseActive = false;
+    return false;
+  }
+
+  private async _checkpoint(
+    run: RecoveryRunContext,
+    operation: string,
+    update: SupportRecoveryCursorUpdate,
+  ): Promise<boolean> {
+    try {
+      const saved = await this._progress.checkpointCursor(run.ownerToken, new Date(), update);
+      if (saved) return true;
+    } catch {
+      this._logger.warn(SUPPORT_ERROR_MESSAGES.RECOVERY_OPERATION_FAILED(operation));
+    }
+    run.leaseActive = false;
+    return false;
   }
 
   private async _attempt(operation: string, work: () => Promise<unknown>, reference?: string): Promise<void> {
