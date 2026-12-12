@@ -87,18 +87,34 @@ describe('AdminSupportEligibilityListener & RequeueIneligibleSupportAssignmentsU
     const publishedEvents: AdminSupportEligibilityChangedEvent[] = [];
     const drainedPools: SupportRoutingPoolKey[] = [];
 
-    const adminRepo = {
-      findById: jest.fn(() => Promise.resolve(storedAdmin)),
-      findByIds: jest.fn(() => Promise.resolve([storedAdmin])),
+    const adminRepo: jest.Mocked<IAdminRepository> = {
+      findById: jest.fn<Promise<AdminAggregate | null>, [string]>(() => Promise.resolve(storedAdmin)),
+      findByIds: jest.fn<Promise<AdminAggregate[]>, [string[]]>(() => Promise.resolve([storedAdmin])),
+      findByEmail: jest.fn(),
+      existsByRole: jest.fn(),
+      findAllPaginated: jest.fn(),
+      findAvailableSupportAdmins: jest.fn(),
+      saveSupportAvailabilityChange: jest.fn(),
+      findActiveAdmins: jest.fn(),
+      create: jest.fn(),
       update: jest.fn((changed: AdminAggregate) => {
         storedAdmin = changed;
         return Promise.resolve(changed);
       }),
-    } as unknown as jest.Mocked<IAdminRepository>;
-    const sessionService = {
+      delete: jest.fn(),
+    };
+    const sessionService: jest.Mocked<IAdminSessionService> = {
+      createSession: jest.fn(),
+      getSessions: jest.fn(),
+      validateSession: jest.fn(),
+      refreshSession: jest.fn(),
+      revokeSession: jest.fn(),
+      revokeAllOtherSessions: jest.fn(),
       revokeAllSessions: jest.fn().mockResolvedValue(undefined),
+      getRbacSnapshot: jest.fn(),
+      setRbacSnapshot: jest.fn(),
       invalidateRbacSnapshot: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<IAdminSessionService>;
+    };
 
     const checkAuth = new CheckSupportAdminAuthorizationUseCase(adminRepo);
     const ticketRepo: jest.Mocked<ISupportTicketRequeueRepository> = {
@@ -123,7 +139,7 @@ describe('AdminSupportEligibilityListener & RequeueIneligibleSupportAssignmentsU
         return Promise.resolve(saved);
       }),
     };
-    const releaseSlotMock = jest.fn((): Promise<SupportAgentWorkload | null> => {
+    const releaseSlotMock = jest.fn<Promise<SupportAgentWorkload | null>, [string, SupportTransactionSession]>(() => {
       if (activeWorkloadCount <= 0) return Promise.resolve(null);
       activeWorkloadCount -= 1;
       return Promise.resolve(
