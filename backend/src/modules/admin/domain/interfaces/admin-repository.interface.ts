@@ -30,6 +30,7 @@ export interface IAdminRepository extends IBaseRepository<AdminAggregate>, IActi
   existsByRole(role: AdminRole): Promise<boolean>;
   findAllPaginated(filters: GetAdminsFilters): Promise<PaginatedAdminsResult>;
   findAvailableSupportAdmins(): Promise<AdminAggregate[]>;
+  saveSupportAvailabilityChange(admin: AdminAggregate): Promise<AdminAggregate | null>;
   findByIds(ids: string[]): Promise<AdminAggregate[]>;
   delete(id: string): Promise<void>;
 }
