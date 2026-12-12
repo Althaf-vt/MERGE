@@ -6,7 +6,7 @@ export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
 export interface SupportTicketAgingPage {
   readonly candidates: SupportTicket[];
-  /** Resume after this ID even when the current page contains no tickets due for aging. */
+  // Resume after this ID even when the current page contains no tickets due for aging 
   readonly nextCursor: string | null;
 }
 
@@ -23,9 +23,11 @@ export interface ISupportTicketLifecycleSweepRepository extends ISupportTicketVe
   findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
 }
 
-export interface ISupportTicketSlaRepository extends ISupportTicketVersionWriter {
+export interface ISupportTicketReader {
   findById(ticketId: string, session?: SupportTransactionSession): Promise<SupportTicket | null>;
 }
+
+export interface ISupportTicketSlaRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
 
 export interface ISupportTicketRepository extends ISupportTicketLifecycleSweepRepository, ISupportTicketSlaRepository {
   create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;
