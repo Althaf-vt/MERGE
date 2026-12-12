@@ -1,3 +1,4 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EnvConfig } from '../../shared/infrastructure/config/env.config';
@@ -5,14 +6,27 @@ import { AdminModule } from '../admin/admin.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE } from './application/interfaces/assign-support-ticket-manually.use-case.interface';
 import { ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE } from './application/interfaces/assign-support-ticket-round-robin.use-case.interface';
+import { CHECK_SUPPORT_TICKET_SLA_USE_CASE } from './application/interfaces/check-support-ticket-sla.use-case.interface';
 import { CLASSIFY_SUPPORT_TICKET_USE_CASE } from './application/interfaces/classify-support-ticket.use-case.interface';
+import { DRAIN_SUPPORT_ROUTING_POOL_USE_CASE } from './application/interfaces/drain-support-routing-pool.use-case.interface';
+import { NOTIFY_SUPPORT_SUPERVISORS_USE_CASE } from './application/interfaces/notify-support-supervisors.use-case.interface';
+import { PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE } from './application/interfaces/process-support-classification-job.use-case.interface';
+import { PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE } from './application/interfaces/process-support-ticket-sla-job.use-case.interface';
+import { RECOVER_SUPPORT_WORK_USE_CASE } from './application/interfaces/recover-support-work.use-case.interface';
 import { REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE } from './application/interfaces/replay-support-assignment-audit.use-case.interface';
 import { RELEASE_SUPPORT_TICKET_ASSIGNMENT_USE_CASE } from './application/interfaces/release-support-ticket-assignment.use-case.interface';
 import { REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE } from './application/interfaces/request-support-ticket-information.use-case.interface';
 import { RESOLVE_SUPPORT_TICKET_USE_CASE } from './application/interfaces/resolve-support-ticket.use-case.interface';
 import { RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE } from './application/interfaces/resume-support-ticket-from-user-reply.use-case.interface';
 import { REOPEN_SUPPORT_TICKET_USE_CASE } from './application/interfaces/reopen-support-ticket.use-case.interface';
+import {
+  ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
+  ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
+  ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
+  ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
+} from './application/interfaces/support-job-queue.interface';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
+import { SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE } from './application/interfaces/sweep-support-ticket-lifecycle.use-case.interface';
 import {
   FALLBACK_TICKET_CLASSIFIER,
   ISupportClassifierConfig,
@@ -22,15 +36,23 @@ import {
 } from './application/interfaces/ticket-classifier-port.interface';
 import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assign-support-ticket-manually.use-case';
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
+import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-support-ticket-sla.use-case';
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
+import { DrainSupportRoutingPoolUseCase } from './application/use-cases/drain-support-routing-pool.use-case';
+import { NotifySupportSupervisorsUseCase } from './application/use-cases/notify-support-supervisors.use-case';
+import { ProcessSupportClassificationJobUseCase } from './application/use-cases/process-support-classification-job.use-case';
+import { ProcessSupportTicketSlaJobUseCase } from './application/use-cases/process-support-ticket-sla-job.use-case';
+import { RecoverSupportWorkUseCase } from './application/use-cases/recover-support-work.use-case';
 import { ReleaseSupportTicketAssignmentUseCase } from './application/use-cases/release-support-ticket-assignment.use-case';
 import { RequestSupportTicketInformationUseCase } from './application/use-cases/request-support-ticket-information.use-case';
 import { ResolveSupportTicketUseCase } from './application/use-cases/resolve-support-ticket.use-case';
 import { ResumeSupportTicketFromUserReplyUseCase } from './application/use-cases/resume-support-ticket-from-user-reply.use-case';
 import { ReopenSupportTicketUseCase } from './application/use-cases/reopen-support-ticket.use-case';
 import { ReplaySupportAssignmentAuditUseCase } from './application/use-cases/replay-support-assignment-audit.use-case';
+import { SweepSupportTicketLifecycleUseCase } from './application/use-cases/sweep-support-ticket-lifecycle.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
+import { SUPPORT_SUPERVISOR_ALERT_REPOSITORY } from './domain/interfaces/support-supervisor-alert-repository.interface';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from './domain/interfaces/support-ticket-activity-repository.interface';
 import { SUPPORT_TICKET_REPOSITORY } from './domain/interfaces/support-ticket-repository.interface';
 import { SUPPORT_TRANSACTION_RUNNER } from './domain/interfaces/support-transaction.interface';
@@ -44,6 +66,7 @@ import { ResilientTicketClassifierAdapter } from './infrastructure/ai/resilient-
 import { SupportAgentWorkloadRepository } from './infrastructure/persistence/repositories/support-agent-workload.repository';
 import { SupportMessageRepository } from './infrastructure/persistence/repositories/support-message.repository';
 import { SupportRotationPoolRepository } from './infrastructure/persistence/repositories/support-rotation-pool.repository';
+import { SupportSupervisorAlertRepository } from './infrastructure/persistence/repositories/support-supervisor-alert.repository';
 import { SupportTicketActivityRepository } from './infrastructure/persistence/repositories/support-ticket-activity.repository';
 import { SupportTicketRepository } from './infrastructure/persistence/repositories/support-ticket.repository';
 import {
@@ -59,6 +82,10 @@ import {
   SupportRotationPoolSchemaClass,
 } from './infrastructure/persistence/schemas/support-rotation-pool.schema';
 import {
+  SupportSupervisorAlertSchema,
+  SupportSupervisorAlertSchemaClass,
+} from './infrastructure/persistence/schemas/support-supervisor-alert.schema';
+import {
   SupportTicketActivitySchema,
   SupportTicketActivitySchemaClass,
 } from './infrastructure/persistence/schemas/support-ticket-activity.schema';
@@ -67,17 +94,29 @@ import {
   SupportTicketSchemaClass,
 } from './infrastructure/persistence/schemas/support-ticket.schema';
 import { SupportTransactionRunner } from './infrastructure/persistence/services/support-transaction.runner';
+import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
+import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
+import { SupportJobProcessor } from './infrastructure/queue/support-job.processor';
+import { SupportJobScheduler } from './infrastructure/queue/support-job.scheduler';
 
 @Module({
   imports: [
     AdminModule,
     SystemSettingsModule,
+    BullModule.registerQueueAsync({
+      name: SUPPORT_QUEUE_NAME,
+      useFactory: () => ({
+        connection: { url: EnvConfig.redis.uri },
+        defaultJobOptions: EnvConfig.supportQueue.jobOptions,
+      }),
+    }),
     MongooseModule.forFeature([
       { name: SupportTicketSchemaClass.name, schema: SupportTicketSchema },
       { name: SupportMessageSchemaClass.name, schema: SupportMessageSchema },
       { name: SupportAgentWorkloadSchemaClass.name, schema: SupportAgentWorkloadSchema },
       { name: SupportRotationPoolSchemaClass.name, schema: SupportRotationPoolSchema },
       { name: SupportTicketActivitySchemaClass.name, schema: SupportTicketActivitySchema },
+      { name: SupportSupervisorAlertSchemaClass.name, schema: SupportSupervisorAlertSchema },
     ]),
   ],
   providers: [
@@ -87,6 +126,14 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
     { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useClass: SupportAgentWorkloadRepository },
     { provide: SUPPORT_ROTATION_POOL_REPOSITORY, useClass: SupportRotationPoolRepository },
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
+    { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
+    BullMqSupportJobQueueAdapter,
+    { provide: ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB, useExisting: BullMqSupportJobQueueAdapter },
+    { provide: ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB, useExisting: BullMqSupportJobQueueAdapter },
+    { provide: ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB, useExisting: BullMqSupportJobQueueAdapter },
+    { provide: ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB, useExisting: BullMqSupportJobQueueAdapter },
+    SupportJobProcessor,
+    SupportJobScheduler,
     { provide: PRIMARY_TICKET_CLASSIFIER, useClass: GeminiDecisionTicketClassifierAdapter },
     { provide: FALLBACK_TICKET_CLASSIFIER, useClass: GeminiStructuredJsonFallbackClassifierAdapter },
     { provide: TICKET_CLASSIFIER_PORT, useClass: ResilientTicketClassifierAdapter },
@@ -98,6 +145,13 @@ import { SupportTransactionRunner } from './infrastructure/persistence/services/
       }),
     },
     { provide: CLASSIFY_SUPPORT_TICKET_USE_CASE, useClass: ClassifySupportTicketUseCase },
+    { provide: PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE, useClass: ProcessSupportClassificationJobUseCase },
+    { provide: DRAIN_SUPPORT_ROUTING_POOL_USE_CASE, useClass: DrainSupportRoutingPoolUseCase },
+    { provide: CHECK_SUPPORT_TICKET_SLA_USE_CASE, useClass: CheckSupportTicketSlaUseCase },
+    { provide: PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE, useClass: ProcessSupportTicketSlaJobUseCase },
+    { provide: NOTIFY_SUPPORT_SUPERVISORS_USE_CASE, useClass: NotifySupportSupervisorsUseCase },
+    { provide: RECOVER_SUPPORT_WORK_USE_CASE, useClass: RecoverSupportWorkUseCase },
+    { provide: SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE, useClass: SweepSupportTicketLifecycleUseCase },
     { provide: ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE, useClass: AssignSupportTicketRoundRobinUseCase },
     { provide: ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE, useClass: AssignSupportTicketManuallyUseCase },
     { provide: REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE, useClass: ReplaySupportAssignmentAuditUseCase },
