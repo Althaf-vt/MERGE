@@ -80,6 +80,10 @@ export class SupportMessageReplyCoreService implements ISupportMessageReplyCoreS
     const uploadedAttachments = await this._uploadAttachments(ticketId, attachments);
     const expectedVersion = ticket.version;
     const changedTicket = SupportTicket.restore(ticket.toJSON());
+    if (request.senderType === SupportSenderType.ADMIN && request.visibility === SupportMessageVisibility.PUBLIC) {
+      changedTicket.recordFirstPublicAdminReply(now);
+      if (ticket.status === TicketStatus.OPEN) changedTicket.startInvestigation(now);
+    }
     changedTicket.recordMessageActivity(now);
 
     let savedReply: SupportMessage;

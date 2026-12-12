@@ -140,6 +140,41 @@ describe('SupportMessageReplyCoreService', () => {
     expect(response.attachments[0]).not.toHaveProperty('s3Key');
   });
 
+  it('records an admin public first response and starts an open ticket in the same transaction', async () => {
+    const fixture = await createFixture(makeTicket(TicketStatus.OPEN));
+    const repliedAt = new Date();
+
+    await fixture.service.reply({
+      ticketId,
+      senderType: SupportSenderType.ADMIN,
+      senderId: 'admin-1',
+      visibility: SupportMessageVisibility.PUBLIC,
+      body: 'We are looking into this.',
+    });
+
+    const [savedTicket] = fixture.tickets.saveWithOptimisticLock.mock.calls[0];
+    expect(savedTicket.status).toBe(TicketStatus.IN_PROGRESS);
+    expect(savedTicket.sla.firstRespondedAt).toBeInstanceOf(Date);
+    expect(savedTicket.sla.firstRespondedAt?.getTime()).toBeGreaterThanOrEqual(repliedAt.getTime());
+    expect(fixture.order).toEqual(['ticket', 'message', 'activity']);
+  });
+
+  it('does not count an internal note as a public first response or start an open ticket', async () => {
+    const fixture = await createFixture(makeTicket(TicketStatus.OPEN));
+
+    await fixture.service.reply({
+      ticketId,
+      senderType: SupportSenderType.ADMIN,
+      senderId: 'admin-1',
+      visibility: SupportMessageVisibility.INTERNAL_NOTE,
+      body: 'Internal investigation note.',
+    });
+
+    const [savedTicket] = fixture.tickets.saveWithOptimisticLock.mock.calls[0];
+    expect(savedTicket.status).toBe(TicketStatus.OPEN);
+    expect(savedTicket.sla.firstRespondedAt).toBeNull();
+  });
+
   it('cleans uploaded files if the message transaction fails', async () => {
     const fixture = await createFixture(makeTicket(TicketStatus.IN_PROGRESS), true);
 
