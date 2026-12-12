@@ -28,6 +28,9 @@ import {
 } from './application/interfaces/support-job-queue.interface';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
 import { SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE } from './application/interfaces/support-supervisor-alert-eligibility.service.interface';
+import { SUPPORT_APPEAL_OTP_STORE } from './application/interfaces/support-appeal-otp-store.interface';
+import { SUPPORT_ATTACHMENT_STORAGE_SERVICE } from './application/interfaces/support-attachment-storage.interface';
+import { SUPPORT_RATE_LIMITER } from './application/interfaces/support-rate-limiter.interface';
 import { SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE } from './application/interfaces/sweep-support-ticket-lifecycle.use-case.interface';
 import {
   FALLBACK_TICKET_CLASSIFIER,
@@ -127,6 +130,9 @@ import {
 } from './infrastructure/queue/interfaces/support-queue-bridge.interface';
 import { SupportJobProcessor } from './infrastructure/queue/support-job.processor';
 import { SupportJobScheduler } from './infrastructure/queue/support-job.scheduler';
+import { RedisSupportAppealOtpService } from './infrastructure/security/redis-support-appeal-otp.service';
+import { RedisSupportRateLimiterService } from './infrastructure/security/redis-support-rate-limiter.service';
+import { SupportAttachmentStorageService } from './infrastructure/storage/support-attachment-storage.service';
 
 @Module({
   imports: [
@@ -162,6 +168,9 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useClass: SupportSupervisorAlertOccurrenceRepository },
+    { provide: SUPPORT_ATTACHMENT_STORAGE_SERVICE, useClass: SupportAttachmentStorageService },
+    { provide: SUPPORT_RATE_LIMITER, useClass: RedisSupportRateLimiterService },
+    { provide: SUPPORT_APPEAL_OTP_STORE, useClass: RedisSupportAppealOtpService },
     BullMqSupportQueueBridge,
     { provide: SUPPORT_JOB_SUBMITTER, useExisting: BullMqSupportQueueBridge },
     { provide: SUPPORT_JOB_SCHEDULER_CLIENT, useExisting: BullMqSupportQueueBridge },
