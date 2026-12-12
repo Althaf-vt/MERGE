@@ -53,6 +53,7 @@ import { ReopenSupportTicketUseCase } from './application/use-cases/reopen-suppo
 import { ReplaySupportAssignmentAuditUseCase } from './application/use-cases/replay-support-assignment-audit.use-case';
 import { SweepSupportTicketLifecycleUseCase } from './application/use-cases/sweep-support-ticket-lifecycle.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
+import { SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY } from './domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
 import { SUPPORT_SUPERVISOR_ALERT_REPOSITORY } from './domain/interfaces/support-supervisor-alert-repository.interface';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from './domain/interfaces/support-ticket-activity-repository.interface';
 import { SUPPORT_ROUTING_PROGRESS_REPOSITORY } from './domain/interfaces/support-routing-progress.interface';
@@ -69,6 +70,7 @@ import { SupportAgentWorkloadRepository } from './infrastructure/persistence/rep
 import { SupportMessageRepository } from './infrastructure/persistence/repositories/support-message.repository';
 import { SupportRotationPoolRepository } from './infrastructure/persistence/repositories/support-rotation-pool.repository';
 import { SupportRoutingProgressRepository } from './infrastructure/persistence/repositories/support-routing-progress.repository';
+import { SupportSupervisorAlertOccurrenceRepository } from './infrastructure/persistence/repositories/support-supervisor-alert-occurrence.repository';
 import { SupportSupervisorAlertRepository } from './infrastructure/persistence/repositories/support-supervisor-alert.repository';
 import { SupportTicketActivityRepository } from './infrastructure/persistence/repositories/support-ticket-activity.repository';
 import { SupportTicketRepository } from './infrastructure/persistence/repositories/support-ticket.repository';
@@ -88,6 +90,10 @@ import {
   SupportRoutingProgressSchema,
   SupportRoutingProgressSchemaClass,
 } from './infrastructure/persistence/schemas/support-routing-progress.schema';
+import {
+  SupportSupervisorAlertOccurrenceSchema,
+  SupportSupervisorAlertOccurrenceSchemaClass,
+} from './infrastructure/persistence/schemas/support-supervisor-alert-occurrence.schema';
 import {
   SupportSupervisorAlertSchema,
   SupportSupervisorAlertSchemaClass,
@@ -125,6 +131,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
       { name: SupportRoutingProgressSchemaClass.name, schema: SupportRoutingProgressSchema },
       { name: SupportTicketActivitySchemaClass.name, schema: SupportTicketActivitySchema },
       { name: SupportSupervisorAlertSchemaClass.name, schema: SupportSupervisorAlertSchema },
+      { name: SupportSupervisorAlertOccurrenceSchemaClass.name, schema: SupportSupervisorAlertOccurrenceSchema },
     ]),
   ],
   providers: [
@@ -136,6 +143,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: SUPPORT_ROUTING_PROGRESS_REPOSITORY, useClass: SupportRoutingProgressRepository },
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
+    { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useClass: SupportSupervisorAlertOccurrenceRepository },
     BullMqSupportJobQueueAdapter,
     { provide: ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB, useExisting: BullMqSupportJobQueueAdapter },
     { provide: ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB, useExisting: BullMqSupportJobQueueAdapter },
