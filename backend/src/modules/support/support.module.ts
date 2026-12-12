@@ -164,6 +164,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
 import { RedisSupportAppealOtpService } from './infrastructure/security/redis-support-appeal-otp.service';
 import { RedisSupportRateLimiterService } from './infrastructure/security/redis-support-rate-limiter.service';
 import { SupportAttachmentStorageService } from './infrastructure/storage/support-attachment-storage.service';
+import { SupportController } from './presentation/controllers/support.controller';
 
 @Module({
   imports: [
@@ -269,5 +270,6 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
     { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
   ],
+  controllers: [SupportController],
 })
 export class SupportModule {}
