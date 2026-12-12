@@ -506,6 +506,17 @@ export class SupportTicket extends AggregateRoot {
   }
 
   public applySlaPriorityAging(now: Date = new Date()): boolean {
+    if (!this.isDueForSlaPriorityAging(now)) return false;
+    this._props.effectivePriorityScore = Math.min(
+      SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P1),
+      this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
+    );
+    this._props.sla.slaFlags.agedAt = now;
+    this._props.updatedAt = now;
+    return true;
+  }
+
+  public isDueForSlaPriorityAging(now: Date): boolean {
     const { status, priority } = this._props;
     const eligibility = SUPPORT_SLA_AGING_ELIGIBILITY;
     if (
@@ -518,17 +529,9 @@ export class SupportTicket extends AggregateRoot {
     }
     const anchor = this._props.reopenedAt ?? this._props.createdAt;
     const totalWindowMs = this._props.sla.resolutionDueAt.getTime() - anchor.getTime();
-    if (totalWindowMs <= 0) return false;
-    if (now.getTime() - anchor.getTime() < totalWindowMs * SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO) {
-      return false;
-    }
-    this._props.effectivePriorityScore = Math.min(
-      SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P1),
-      this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
+    return (
+      totalWindowMs > 0 && now.getTime() - anchor.getTime() >= totalWindowMs * SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO
     );
-    this._props.sla.slaFlags.agedAt = now;
-    this._props.updatedAt = now;
-    return true;
   }
 
   public resolve(params: ResolveTicketParams): void {
