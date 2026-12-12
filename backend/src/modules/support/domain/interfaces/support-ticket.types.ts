@@ -144,3 +144,11 @@ export interface ResolveTicketParams {
   resolutionSummary: string;
   now?: Date;
 }
+
+export interface ConfirmManualTriageParams {
+  topic: SupportTopic;
+  priority: TicketPriority;
+  slaWindow: SlaWindowConfig;
+  triagedByAdminId: string;
+  now?: Date;
+}

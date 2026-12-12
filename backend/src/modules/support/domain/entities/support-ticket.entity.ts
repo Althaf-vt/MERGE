@@ -31,6 +31,7 @@ import { SupportClassificationOutcome } from '../interfaces/support-classificati
 import { SupportSupervisorAlertOccurrence } from '../interfaces/support-supervisor-alert.types';
 import {
   ApplyClassificationParams,
+  ConfirmManualTriageParams,
   CreateSupportTicketParams,
   ResolveTicketParams,
   SlaWindowConfig,
@@ -222,6 +223,75 @@ export class SupportTicket extends AggregateRoot {
 
   public isTerminal(): boolean {
     return this._props.status === TicketStatus.RESOLVED || this._props.status === TicketStatus.CLOSED;
+  }
+
+  public isOwnedByUser(userId: string): boolean {
+    return this._props.userId !== null && this._props.userId === userId.trim();
+  }
+
+  public isRequestedByEmail(email: string): boolean {
+    return this._props.requesterEmail === email.trim().toLowerCase();
+  }
+
+  public assertOwnedByUser(userId: string): void {
+    if (!this.isOwnedByUser(userId)) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.TICKET_ACCESS_FORBIDDEN);
+    }
+  }
+
+  public assertAcceptsUserReply(): void {
+    if (this.isTerminal()) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.REPLY_NOT_ALLOWED_ON_TERMINAL_TICKET,
+      );
+    }
+  }
+
+  public assertValidFollowUpParent(userId: string | null, requesterEmail: string): void {
+    const sameRequester = userId ? this.isOwnedByUser(userId) : this.isRequestedByEmail(requesterEmail);
+    if (!sameRequester || this._props.status !== TicketStatus.CLOSED) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.PARENT_TICKET_INVALID);
+    }
+  }
+
+  public canAdminAccess(permissions: readonly AdminPermission[], isSuperAdmin: boolean): boolean {
+    if (isSuperAdmin) return true;
+    if (this.requiresSafetyOversightForSupervisorAlerts()) {
+      return permissions.includes(AdminPermission.SUPPORT_SAFETY_REVIEW);
+    }
+    return permissions.includes(AdminPermission.SUPPORT_VIEW);
+  }
+
+  public assertAdminCanAccess(permissions: readonly AdminPermission[], isSuperAdmin: boolean): void {
+    if (!this.canAdminAccess(permissions, isSuperAdmin)) {
+      throw new DomainException(
+        ErrorCode.FORBIDDEN,
+        this.requiresSafetyOversightForSupervisorAlerts()
+          ? SUPPORT_ERROR_MESSAGES.SAFETY_REVIEW_PERMISSION_REQUIRED
+          : SUPPORT_ERROR_MESSAGES.TICKET_ACCESS_FORBIDDEN,
+      );
+    }
+  }
+
+  public confirmManualTriage(params: ConfirmManualTriageParams): void {
+    if (this.isTerminal()) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.TRIAGE_NOT_ALLOWED_ON_TERMINAL_TICKET,
+      );
+    }
+    this.applyClassification({
+      topic: params.topic,
+      priority: params.priority,
+      slaWindow: params.slaWindow,
+      confidence: this._props.classification.confidence,
+      safetyScore: this._props.classification.safetyScore,
+      urgentScore: this._props.classification.urgentScore,
+      severityScore: this._props.classification.severityScore,
+      confirmedByAdminId: params.triagedByAdminId.trim(),
+      now: params.now,
+    });
   }
 
   public consumesAgentCapacity(): boolean {
