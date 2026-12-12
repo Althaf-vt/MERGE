@@ -37,6 +37,16 @@ import {
   VERIFY_APPEAL_OTP_USE_CASE,
 } from './application/interfaces/appeal-otp.use-cases.interface';
 import {
+  CREATE_APPEAL_SUPPORT_TICKET_USE_CASE,
+  GET_APPEAL_SUPPORT_TICKET_DETAIL_USE_CASE,
+  PRESIGN_APPEAL_SUPPORT_ATTACHMENT_USE_CASE,
+  REPLY_APPEAL_SUPPORT_TICKET_USE_CASE,
+  REOPEN_APPEAL_SUPPORT_TICKET_USE_CASE,
+  SUPPORT_APPEAL_TICKET_CONFIG,
+  SupportAppealTicketConfig,
+} from './application/interfaces/appeal-support-ticket.use-cases.interface';
+import { APPEAL_SUPPORT_TICKET_ACCESS_SERVICE } from './application/interfaces/appeal-support-ticket-access.interface';
+import {
   GET_USER_SUPPORT_TICKET_DETAIL_USE_CASE,
   GET_USER_SUPPORT_TICKETS_USE_CASE,
   PRESIGN_USER_SUPPORT_ATTACHMENT_USE_CASE,
@@ -152,6 +162,12 @@ import { ReplyUserSupportTicketUseCase } from './application/use-cases/reply-use
 import { ReopenUserSupportTicketUseCase } from './application/use-cases/reopen-user-support-ticket.use-case';
 import { RequestAppealOtpUseCase } from './application/use-cases/request-appeal-otp.use-case';
 import { VerifyAppealOtpUseCase } from './application/use-cases/verify-appeal-otp.use-case';
+import { CreateAppealSupportTicketUseCase } from './application/use-cases/create-appeal-support-ticket.use-case';
+import { GetAppealSupportTicketDetailUseCase } from './application/use-cases/get-appeal-support-ticket-detail.use-case';
+import { ReplyAppealSupportTicketUseCase } from './application/use-cases/reply-appeal-support-ticket.use-case';
+import { ReopenAppealSupportTicketUseCase } from './application/use-cases/reopen-appeal-support-ticket.use-case';
+import { PresignAppealSupportAttachmentUseCase } from './application/use-cases/presign-appeal-support-attachment.use-case';
+import { AppealSupportTicketAccessService } from './application/services/appeal-support-ticket-access.service';
 import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
 import { BullMqSupportQueueBridge } from './infrastructure/queue/bullmq-support-queue.bridge';
 import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
@@ -165,6 +181,7 @@ import { RedisSupportAppealOtpService } from './infrastructure/security/redis-su
 import { RedisSupportRateLimiterService } from './infrastructure/security/redis-support-rate-limiter.service';
 import { SupportAttachmentStorageService } from './infrastructure/storage/support-attachment-storage.service';
 import { SupportController } from './presentation/controllers/support.controller';
+import { SupportAppealController } from './presentation/controllers/support-appeal.controller';
 
 @Module({
   imports: [
@@ -213,8 +230,21 @@ import { SupportController } from './presentation/controllers/support.controller
         rateLimitWindowSeconds: EnvConfig.support.appealRateLimitWindowSeconds,
       }),
     },
+    {
+      provide: SUPPORT_APPEAL_TICKET_CONFIG,
+      useFactory: (): SupportAppealTicketConfig => ({
+        rateLimitMaxRequests: EnvConfig.support.appealRateLimitMaxRequests,
+        rateLimitWindowSeconds: EnvConfig.support.appealRateLimitWindowSeconds,
+      }),
+    },
     { provide: REQUEST_APPEAL_OTP_USE_CASE, useClass: RequestAppealOtpUseCase },
     { provide: VERIFY_APPEAL_OTP_USE_CASE, useClass: VerifyAppealOtpUseCase },
+    { provide: APPEAL_SUPPORT_TICKET_ACCESS_SERVICE, useClass: AppealSupportTicketAccessService },
+    { provide: CREATE_APPEAL_SUPPORT_TICKET_USE_CASE, useClass: CreateAppealSupportTicketUseCase },
+    { provide: GET_APPEAL_SUPPORT_TICKET_DETAIL_USE_CASE, useClass: GetAppealSupportTicketDetailUseCase },
+    { provide: REPLY_APPEAL_SUPPORT_TICKET_USE_CASE, useClass: ReplyAppealSupportTicketUseCase },
+    { provide: REOPEN_APPEAL_SUPPORT_TICKET_USE_CASE, useClass: ReopenAppealSupportTicketUseCase },
+    { provide: PRESIGN_APPEAL_SUPPORT_ATTACHMENT_USE_CASE, useClass: PresignAppealSupportAttachmentUseCase },
     { provide: SUPPORT_TRANSACTION_RUNNER, useClass: SupportTransactionRunner },
     { provide: SUPPORT_TICKET_REPOSITORY, useClass: SupportTicketRepository },
     { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },
@@ -270,6 +300,6 @@ import { SupportController } from './presentation/controllers/support.controller
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
     { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
   ],
-  controllers: [SupportController],
+  controllers: [SupportController, SupportAppealController],
 })
 export class SupportModule {}
