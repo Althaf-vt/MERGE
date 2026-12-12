@@ -2,13 +2,20 @@ import { Test } from '@nestjs/testing';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
+import { SupportTicketActivity } from '../../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
+import { SupportSupervisorAlertCondition } from '../../../domain/enums/support-supervisor-alert.enum';
 import {
   SubmissionChannel,
   SupportActivityType,
   SupportSenderType,
   TicketPriority,
 } from '../../../domain/enums/support.enums';
+import {
+  ISupportSupervisorAlertOccurrenceRepository,
+  SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY,
+} from '../../../domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
+import { SupportSupervisorAlertOccurrenceKey } from '../../../domain/interfaces/support-supervisor-alert.types';
 import {
   ISupportTicketActivityWriter,
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
@@ -47,6 +54,10 @@ describe('CheckSupportTicketSlaUseCase', () => {
   function createDependencies(ticket: SupportTicket | null) {
     let stored = ticket?.toJSON();
     let pending: SupportTicket | undefined;
+    const committedActivities: SupportTicketActivity[] = [];
+    let pendingActivities: SupportTicketActivity[] = [];
+    const committedOccurrences = new Map<string, { key: SupportSupervisorAlertOccurrenceKey; recordedAt: Date }>();
+    let pendingOccurrences = new Map<string, { key: SupportSupervisorAlertOccurrenceKey; recordedAt: Date }>();
     const tickets = {
       findById: jest.fn<
         ReturnType<ISupportVersionedTicketRepository['findById']>,
@@ -64,35 +75,66 @@ describe('CheckSupportTicketSlaUseCase', () => {
       append: jest.fn<
         ReturnType<ISupportTicketActivityWriter['append']>,
         Parameters<ISupportTicketActivityWriter['append']>
-      >((activity) => Promise.resolve(activity)),
+      >((activity) => {
+        pendingActivities.push(activity);
+        return Promise.resolve(activity);
+      }),
     };
-    function commitPendingTicket(): void {
+    const recordOccurrence = jest.fn<
+      ReturnType<ISupportSupervisorAlertOccurrenceRepository['recordOccurrence']>,
+      Parameters<ISupportSupervisorAlertOccurrenceRepository['recordOccurrence']>
+    >((key, recordedAt) => {
+      const id = `${key.ticketId}:${key.condition}:${key.episodeKey}`;
+      if (!pendingOccurrences.has(id)) {
+        pendingOccurrences.set(id, { key, recordedAt });
+      }
+      return Promise.resolve();
+    });
+    const occurrences: ISupportSupervisorAlertOccurrenceRepository = {
+      recordOccurrence,
+      findByTicketId: jest.fn(),
+      findOccurrencesPage: jest.fn(),
+    };
+    function commitPendingState(): void {
       if (pending) stored = pending.toJSON();
+      committedActivities.push(...pendingActivities);
+      for (const [id, entry] of pendingOccurrences) {
+        if (!committedOccurrences.has(id)) committedOccurrences.set(id, entry);
+      }
     }
     const transactions: ISupportTransactionRunner = {
       async runInTransaction(work) {
         pending = undefined;
+        pendingActivities = [];
+        pendingOccurrences = new Map(committedOccurrences);
         const result = await work(session);
-        commitPendingTicket();
+        commitPendingState();
         return result;
       },
     };
     return {
       tickets,
       activities,
+      occurrences,
+      recordOccurrence,
+      committedActivities,
+      committedOccurrences,
+      getStoredTicket: () => (stored ? SupportTicket.restore(stored) : null),
       transactions,
-      useCase: new CheckSupportTicketSlaUseCase(tickets, activities, transactions),
+      useCase: new CheckSupportTicketSlaUseCase(tickets, activities, occurrences, transactions),
     };
   }
 
   it('saves once and appends exactly the new activities in the same transaction', async () => {
     const ticket = createTicket();
-    const { tickets, activities, transactions } = createDependencies(ticket);
+    const { tickets, activities, occurrences, recordOccurrence, committedOccurrences, transactions } =
+      createDependencies(ticket);
     const module = await Test.createTestingModule({
       providers: [
         CheckSupportTicketSlaUseCase,
         { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
         { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useValue: activities },
+        { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useValue: occurrences },
         { provide: SUPPORT_TRANSACTION_RUNNER, useValue: transactions },
       ],
     }).compile();
@@ -144,6 +186,29 @@ describe('CheckSupportTicketSlaUseCase', () => {
       });
       expect(tickets.saveWithOptimisticLock).toHaveBeenCalledTimes(1);
       expect(activities.append).toHaveBeenCalledTimes(3);
+      expect(
+        recordOccurrence.mock.calls.map(([key, recordedAt, occSession]) => ({ key, recordedAt, occSession })),
+      ).toEqual([
+        {
+          key: {
+            ticketId,
+            condition: SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH,
+            episodeKey: `initial:${createdAt.toISOString()}`,
+          },
+          recordedAt: now,
+          occSession: session,
+        },
+        {
+          key: {
+            ticketId,
+            condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH,
+            episodeKey: `initial:${createdAt.toISOString()}`,
+          },
+          recordedAt: now,
+          occSession: session,
+        },
+      ]);
+      expect(committedOccurrences.size).toBe(2);
     } finally {
       await module.close();
     }
@@ -191,18 +256,54 @@ describe('CheckSupportTicketSlaUseCase', () => {
     expect(activities.append).not.toHaveBeenCalled();
   });
 
-  it('propagates an activity failure so the transaction aborts and the job can retry', async () => {
+  it('propagates an activity or occurrence failure so the transaction aborts and the job can retry', async () => {
     const ticket = createTicket();
-    const { useCase, activities } = createDependencies(ticket);
-    const failure = new Error('Activity write failed');
-    activities.append.mockRejectedValueOnce(failure);
+    const { useCase, activities, recordOccurrence, committedActivities, committedOccurrences, getStoredTicket } =
+      createDependencies(ticket);
+    const activityFailure = new Error('Activity write failed');
+    activities.append.mockRejectedValueOnce(activityFailure);
     const now = ticket.sla.resolutionDueAt;
-    await expect(useCase.execute(ticketId, now)).rejects.toBe(failure);
+    await expect(useCase.execute(ticketId, now)).rejects.toBe(activityFailure);
+    expect(committedActivities).toHaveLength(0);
+    expect(committedOccurrences.size).toBe(0);
+    expect(getStoredTicket()?.version).toBe(ticket.version);
+
+    const occurrenceFailure = new Error('Occurrence write failed');
+    recordOccurrence.mockRejectedValueOnce(occurrenceFailure);
+    await expect(useCase.execute(ticketId, now)).rejects.toBe(occurrenceFailure);
+    expect(committedActivities).toHaveLength(0);
+    expect(committedOccurrences.size).toBe(0);
+    expect(getStoredTicket()?.version).toBe(ticket.version);
+
     await expect(useCase.execute(ticketId, now)).resolves.toMatchObject({
       version: ticket.version + 1,
       firstResponseBreached: true,
       resolutionBreached: true,
       priorityAged: true,
     });
+    expect(committedOccurrences.size).toBe(2);
+  });
+
+  it('retains earlier resolution occurrence alongside a new reopened resolution episode', async () => {
+    const ticket = createTicket();
+    ticket.recordFirstPublicAdminReply(createdAt);
+    const firstDeadline = ticket.sla.resolutionDueAt;
+    const { useCase, committedOccurrences, getStoredTicket } = createDependencies(ticket);
+
+    await useCase.execute(ticketId, firstDeadline);
+    const reopened = getStoredTicket()!;
+    reopened.resolve({ resolutionSummary: 'Resolved', now: firstDeadline });
+    reopened.reopen({ firstResponseMinutes: 10, resolutionMinutes: 30 }, firstDeadline);
+    const reopenedDeps = createDependencies(reopened);
+    for (const [id, entry] of committedOccurrences) {
+      reopenedDeps.committedOccurrences.set(id, entry);
+    }
+
+    await reopenedDeps.useCase.execute(ticketId, reopened.sla.resolutionDueAt);
+    expect(reopenedDeps.committedOccurrences.size).toBe(2);
+    expect([...reopenedDeps.committedOccurrences.values()].map((entry) => entry.key.episodeKey)).toEqual([
+      `initial:${createdAt.toISOString()}`,
+      `reopened:${firstDeadline.toISOString()}`,
+    ]);
   });
 });
