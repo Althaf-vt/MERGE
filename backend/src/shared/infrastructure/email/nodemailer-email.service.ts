@@ -5,6 +5,7 @@ import { ErrorCode } from '../../domain/enums/error-code.enum';
 import { DomainException } from '../../domain/exceptions/domain.exception';
 import { normalizeError } from '../../domain/utils/error.util';
 import { EnvConfig } from '../config/env.config';
+import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from './constants/support-supervisor-alert-email.constant';
 import { EmailRenderOutput, EmailTemplates } from './templates/email.templates';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class NodeMailerEmailService implements IEmailService {
         to,
         subject: output.subject,
         html: output.html,
+        text: output.text,
       });
       this._logger.log(`Email dispatched successfully to ${to} [${output.subject}]`);
     } catch (error: unknown) {
@@ -67,6 +69,19 @@ export class NodeMailerEmailService implements IEmailService {
       to,
       EmailTemplates.adminInvite(token, inviterName),
       'Failed to dispatch administrative invite email.',
+    );
+  }
+
+  async sendSupportSupervisorAlertEmail(to: string, ticketReference: string): Promise<void> {
+    const staffPortalUrl = EnvConfig.support.staffPortalUrl;
+    if (!staffPortalUrl) {
+      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, SUPPORT_SUPERVISOR_ALERT_EMAIL.INVALID_STAFF_URL);
+    }
+
+    await this._sendEmail(
+      to,
+      EmailTemplates.supportSupervisorAlert(ticketReference, staffPortalUrl),
+      SUPPORT_SUPERVISOR_ALERT_EMAIL.DELIVERY_FAILED,
     );
   }
 }
