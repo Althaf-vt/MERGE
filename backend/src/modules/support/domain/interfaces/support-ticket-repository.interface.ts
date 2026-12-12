@@ -1,5 +1,6 @@
 import { SupportTicket } from '../entities/support-ticket.entity';
 import { SupportRoutingPoolKey } from '../enums/support.enums';
+import { SupportRoutingPosition } from './support-routing-position.types';
 import { SupportTransactionSession } from './support-transaction.interface';
 
 export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
@@ -39,8 +40,18 @@ export interface ISupportTicketReader {
 
 export interface ISupportVersionedTicketRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
 
+export interface SupportRoutingPoolTicketPage {
+  readonly candidates: SupportTicket[];
+  readonly nextPosition: SupportRoutingPosition | null;
+}
+
 export interface ISupportRoutingPoolTicketReader {
   findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
+  findUnassignedPageForPool(
+    poolKey: SupportRoutingPoolKey,
+    limit: number,
+    after?: SupportRoutingPosition,
+  ): Promise<SupportRoutingPoolTicketPage>;
 }
 
 export interface ISupportTicketRecoveryReader {

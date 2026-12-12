@@ -12,10 +12,12 @@ import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import { SupportRoutingPoolKey, TicketAssignmentStatus, TicketStatus } from '../../../domain/enums/support.enums';
 import {
   ISupportTicketRepository,
+  SupportRoutingPoolTicketPage,
   SupportTicketDatedCursor,
   SupportTicketDatedPage,
   SupportTicketIdPage,
 } from '../../../domain/interfaces/support-ticket-repository.interface';
+import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import {
   SUPPORT_AUTO_CLOSURE_SORT,
@@ -74,12 +76,35 @@ export class SupportTicketRepository implements ISupportTicketRepository {
   }
 
   async findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) return [];
     const docs = await this._model
       .find(SupportTicketPersistenceMapper.toRoundRobinCandidatesFilter(poolKey))
       .sort(SUPPORT_ROUTING_QUEUE_SORT)
       .limit(limit)
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
+  }
+
+  async findUnassignedPageForPool(
+    poolKey: SupportRoutingPoolKey,
+    limit: number,
+    after?: SupportRoutingPosition,
+  ): Promise<SupportRoutingPoolTicketPage> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) {
+      return { candidates: [], nextPosition: null };
+    }
+    if (after && !Types.ObjectId.isValid(after.ticketId)) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_ROUTING_POSITION);
+    }
+
+    const filter = SupportTicketPersistenceMapper.toRoundRobinContinuationFilter(poolKey, after);
+    const docs = await this._model.find(filter).sort(SUPPORT_ROUTING_QUEUE_SORT).limit(limit).exec();
+    const candidates = SupportTicketPersistenceMapper.toDomainList(docs);
+    const lastDoc = docs.length === limit ? docs.at(-1) : undefined;
+    return {
+      candidates,
+      nextPosition: lastDoc ? SupportTicketPersistenceMapper.toRoutingPosition(lastDoc) : null,
+    };
   }
 
   async findDueForFirstResponseBreach(

@@ -14,3 +14,13 @@ export const SUPPORT_ROUTING_QUEUE_SORT = {
 } as const;
 
 export const SUPPORT_ROUND_ROBIN_QUEUE_INDEX = 'support_round_robin_queue';
+
+export const SUPPORT_ROUTING_QUEUE_FIELDS = {
+  EFFECTIVE_PRIORITY_SCORE: 'effectivePriorityScore',
+  SLA_BREACHED: 'sla.slaBreached',
+  RESOLUTION_DUE_AT: 'sla.resolutionDueAt',
+  CREATED_AT: 'createdAt',
+  ID: '_id',
+} as const;
+
+export const SUPPORT_ROUTING_BSON_DATE_TYPE = 'date';

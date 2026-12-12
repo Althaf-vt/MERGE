@@ -6,6 +6,7 @@ export const SUPPORT_ERROR_MESSAGES = {
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',
   INVALID_LIFECYCLE_SWEEP_LIMIT: 'Support lifecycle sweep limit must be a positive integer.',
   INVALID_ROUTING_DRAIN_LIMIT: 'Support routing drain limit must be a positive integer.',
+  INVALID_ROUTING_POSITION: 'Support routing cursor position is invalid.',
   INVALID_RECOVERY_LIMITS: 'Support recovery page size and lifecycle limit must be positive integers.',
   RECOVERY_OPERATION_FAILED: (operation: string, reference?: string) =>
     `Support recovery failed during ${operation}${reference ? ` for ${reference}` : ''}.`,
