@@ -79,4 +79,6 @@ export const SUPPORT_ERROR_MESSAGES = {
   ATTACHMENT_NOT_FOUND: 'Requested support attachment was not found.',
   ATTACHMENT_QUARANTINED: 'This attachment has been quarantined and cannot be downloaded.',
   ATTACHMENT_SCAN_PENDING: 'This attachment is still pending security scanning.',
+  SUPPORT_ATTACHMENT_STORAGE_INVALID_TICKET: 'A valid Support ticket ID is required for attachment storage.',
+  SUPPORT_REDIS_UNAVAILABLE: 'Support Redis storage is temporarily unavailable.',
 } as const;
