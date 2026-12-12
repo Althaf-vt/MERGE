@@ -51,6 +51,18 @@ export const EnvConfig = {
         SUPPORT_QUEUE_DEFAULTS.RECOVERY_PAGE_SIZE,
       );
     },
+    get recoveryPagesPerSource(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_QUEUE_RECOVERY_PAGES_PER_SOURCE,
+        SUPPORT_QUEUE_DEFAULTS.RECOVERY_PAGES_PER_SOURCE,
+      );
+    },
+    get recoveryLeaseDurationMs(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_QUEUE_RECOVERY_LEASE_DURATION_MS,
+        SUPPORT_QUEUE_DEFAULTS.RECOVERY_LEASE_DURATION_MS,
+      );
+    },
     get lifecycleLimit(): number {
       return readPositiveInteger(process.env.SUPPORT_QUEUE_LIFECYCLE_LIMIT, SUPPORT_QUEUE_DEFAULTS.LIFECYCLE_LIMIT);
     },

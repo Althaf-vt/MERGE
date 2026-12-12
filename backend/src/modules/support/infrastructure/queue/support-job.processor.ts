@@ -72,6 +72,8 @@ export class SupportJobProcessor extends WorkerHost implements OnApplicationBoot
       case SUPPORT_JOB_NAMES.RECOVER_WORK:
         return this._recovery.execute({
           pageSize: settings.recoveryPageSize,
+          pageBudgetPerSource: settings.recoveryPagesPerSource,
+          leaseDurationMs: settings.recoveryLeaseDurationMs,
           lifecycleLimitPerTransition: settings.lifecycleLimit,
           poolKeys: Object.values(SupportRoutingPoolKey),
         });
