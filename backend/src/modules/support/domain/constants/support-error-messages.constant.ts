@@ -71,6 +71,8 @@ export const SUPPORT_ERROR_MESSAGES = {
     `Support ticket ${ticketCode} was created, but the post-commit ${operation} operation failed.`,
   INTAKE_ATTACHMENT_CLEANUP_FAILED: (ticketId: string) =>
     `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
+  POST_COMMIT_REPLY_RESUME_FAILED: (ticketId: string) =>
+    `Support ticket ${ticketId} received a user reply, but its waiting-state resume failed.`,
   PARENT_TICKET_INVALID: 'Follow-up tickets can only reference a closed ticket belonging to the same requester.',
   TICKET_ACCESS_FORBIDDEN: 'You do not have permission to access this support ticket.',
   SAFETY_REVIEW_PERMISSION_REQUIRED: 'Safety review permission is required to access this support ticket.',
