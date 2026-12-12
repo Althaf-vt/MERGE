@@ -21,7 +21,11 @@ export interface PaginatedAdminsResult {
   limit: number;
 }
 
-export interface IAdminRepository extends IBaseRepository<AdminAggregate> {
+export interface IActiveAdminReader {
+  findActiveAdmins(): Promise<AdminAggregate[]>;
+}
+
+export interface IAdminRepository extends IBaseRepository<AdminAggregate>, IActiveAdminReader {
   findByEmail(email: string): Promise<AdminAggregate | null>;
   existsByRole(role: AdminRole): Promise<boolean>;
   findAllPaginated(filters: GetAdminsFilters): Promise<PaginatedAdminsResult>;

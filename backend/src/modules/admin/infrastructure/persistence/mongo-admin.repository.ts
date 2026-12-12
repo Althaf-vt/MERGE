@@ -81,6 +81,11 @@ export class AdminRepository extends BaseRepository<AdminAggregate, AdminDocumen
     return AdminPersistenceMapper.toDomainList(documents);
   }
 
+  async findActiveAdmins(): Promise<AdminAggregate[]> {
+    const documents = await this._model.find({ status: AdminStatus.ACTIVE }).exec();
+    return AdminPersistenceMapper.toDomainList(documents);
+  }
+
   async findByIds(ids: string[]): Promise<AdminAggregate[]> {
     const uniqueIds = Array.from(new Set(ids.filter((id) => Types.ObjectId.isValid(id))));
     if (uniqueIds.length === 0) {
