@@ -115,6 +115,12 @@ export interface AdminSupportTicketDetailResponseDto extends SupportTicketDetail
   };
 }
 
+export interface AdminSupportTicketThreadDetailResponseDto {
+  readonly ticket: AdminSupportTicketDetailResponseDto;
+  readonly messages: SupportMessageResponseDto[];
+  readonly activities: SupportTicketActivityResponseDto[];
+}
+
 export interface SupportAttachmentResponseDto {
   readonly fileName: string;
   readonly mimeType: string;
@@ -148,6 +154,11 @@ export interface SupportAgentWorkloadSummaryResponseDto {
   readonly activeCount: number;
   readonly maxCapacity: number;
   readonly isAvailableForSupport: boolean;
+}
+
+export interface SupportAgentWorkloadCountResponseDto {
+  readonly adminId: string;
+  readonly activeCount: number;
 }
 
 export interface SupportOperationalResponseTimeMetricDto {
