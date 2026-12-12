@@ -1,4 +1,10 @@
 import * as path from 'path';
+import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
+
+function readPositiveInteger(value: string | undefined, fallback: number, minimum = 1): number {
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= minimum ? parsed : fallback;
+}
 
 // Centralized infrastructure and environment configuration.
 // Encapsulates environment variable retrieval with validated fallbacks and type-coercion.
@@ -24,6 +30,44 @@ export const EnvConfig = {
     },
     get port(): number {
       return Number(process.env.REDIS_PORT) || 6379;
+    },
+  },
+
+  supportQueue: {
+    recoveryIntervalMs: SUPPORT_QUEUE_DEFAULTS.RECOVERY_INTERVAL_MS,
+    get concurrency(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_QUEUE_CONCURRENCY,
+        SUPPORT_QUEUE_DEFAULTS.CONCURRENCY,
+        SUPPORT_QUEUE_DEFAULTS.MIN_CONCURRENCY,
+      );
+    },
+    get drainLimit(): number {
+      return readPositiveInteger(process.env.SUPPORT_QUEUE_DRAIN_LIMIT, SUPPORT_QUEUE_DEFAULTS.DRAIN_LIMIT);
+    },
+    get recoveryPageSize(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_QUEUE_RECOVERY_PAGE_SIZE,
+        SUPPORT_QUEUE_DEFAULTS.RECOVERY_PAGE_SIZE,
+      );
+    },
+    get lifecycleLimit(): number {
+      return readPositiveInteger(process.env.SUPPORT_QUEUE_LIFECYCLE_LIMIT, SUPPORT_QUEUE_DEFAULTS.LIFECYCLE_LIMIT);
+    },
+    get alertPageSize(): number {
+      return readPositiveInteger(process.env.SUPPORT_QUEUE_ALERT_PAGE_SIZE, SUPPORT_QUEUE_DEFAULTS.ALERT_PAGE_SIZE);
+    },
+    get alertClaimDurationMs(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_QUEUE_ALERT_CLAIM_DURATION_MS,
+        SUPPORT_QUEUE_DEFAULTS.ALERT_CLAIM_DURATION_MS,
+      );
+    },
+    jobOptions: {
+      attempts: SUPPORT_QUEUE_DEFAULTS.ATTEMPTS,
+      backoff: { type: SUPPORT_QUEUE_DEFAULTS.BACKOFF_TYPE, delay: SUPPORT_QUEUE_DEFAULTS.RETRY_DELAY_MS },
+      removeOnComplete: true,
+      removeOnFail: true,
     },
   },
 
