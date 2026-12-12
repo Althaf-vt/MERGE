@@ -49,6 +49,11 @@ export interface SupportTicketDetailResponseDto extends SupportTicketSummaryResp
   readonly sla: SupportTicketSlaResponseDto;
 }
 
+export interface UserSupportTicketDetailResponseDto {
+  readonly ticket: SupportTicketDetailResponseDto;
+  readonly messages: SupportMessageResponseDto[];
+}
+
 export interface PaginatedSupportTicketResponseDto {
   readonly items: SupportTicketSummaryResponseDto[];
   readonly total: number;

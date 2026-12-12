@@ -1,7 +1,11 @@
 import { SUPPORT_POLICY } from '../../domain/constants/support.constants';
 import { SupportMessage } from '../../domain/entities/support-message.entity';
 import { SupportMessageVisibility, SupportSenderType } from '../../domain/enums/support.enums';
-import { SupportAttachmentResponseDto, SupportMessageResponseDto } from '../dtos/support-ticket-response.dto';
+import {
+  SupportAttachmentPresignedUrlResponseDto,
+  SupportAttachmentResponseDto,
+  SupportMessageResponseDto,
+} from '../dtos/support-ticket-response.dto';
 
 export class SupportMessageDtoMapper {
   public static toResponseDto(message: SupportMessage): SupportMessageResponseDto {
@@ -28,6 +32,13 @@ export class SupportMessageDtoMapper {
       sizeBytes: attachment.sizeBytes,
       scanStatus: attachment.scanStatus,
     }));
+  }
+
+  public static toAttachmentPresignedUrlResponseDto(
+    url: string,
+    expiresInSeconds: number,
+  ): SupportAttachmentPresignedUrlResponseDto {
+    return { url, expiresInSeconds };
   }
 
   private static _toSafeSenderAlias(message: SupportMessage): string {

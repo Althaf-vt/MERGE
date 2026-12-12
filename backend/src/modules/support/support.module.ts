@@ -29,6 +29,12 @@ import {
   ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
 } from './application/interfaces/support-job-queue.interface';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
+import { SUPPORT_MESSAGE_REPLY_CORE_SERVICE } from './application/interfaces/support-message-reply-core.interface';
+import {
+  GET_USER_SUPPORT_TICKET_DETAIL_USE_CASE,
+  GET_USER_SUPPORT_TICKETS_USE_CASE,
+  PRESIGN_USER_SUPPORT_ATTACHMENT_USE_CASE,
+} from './application/interfaces/user-support-ticket.use-cases.interface';
 import { SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE } from './application/interfaces/support-supervisor-alert-eligibility.service.interface';
 import { SUPPORT_APPEAL_OTP_STORE } from './application/interfaces/support-appeal-otp-store.interface';
 import { SUPPORT_ATTACHMENT_STORAGE_SERVICE } from './application/interfaces/support-attachment-storage.interface';
@@ -50,6 +56,7 @@ import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assi
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
 import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-support-ticket-sla.use-case';
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
+import { SupportMessageReplyCoreService } from './application/services/support-message-reply-core.service';
 import { SubmitSupportTicketCoreService } from './application/services/submit-support-ticket-core.service';
 import { SupportSupervisorAlertEligibilityService } from './application/services/support-supervisor-alert-eligibility.service';
 import { AdminSupportAvailabilityListener } from './application/listeners/admin-support-availability.listener';
@@ -130,6 +137,9 @@ import {
 } from './infrastructure/persistence/schemas/support-ticket.schema';
 import { SupportTransactionRunner } from './infrastructure/persistence/services/support-transaction.runner';
 import { CreateUserSupportTicketUseCase } from './application/use-cases/create-user-support-ticket.use-case';
+import { GetUserSupportTicketsUseCase } from './application/use-cases/get-user-support-tickets.use-case';
+import { GetUserSupportTicketDetailUseCase } from './application/use-cases/get-user-support-ticket-detail.use-case';
+import { PresignUserSupportAttachmentUseCase } from './application/use-cases/presign-user-support-attachment.use-case';
 import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
 import { BullMqSupportQueueBridge } from './infrastructure/queue/bullmq-support-queue.bridge';
 import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
@@ -176,6 +186,10 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
     },
     { provide: SUBMIT_SUPPORT_TICKET_CORE_SERVICE, useClass: SubmitSupportTicketCoreService },
     { provide: CREATE_USER_SUPPORT_TICKET_USE_CASE, useClass: CreateUserSupportTicketUseCase },
+    { provide: SUPPORT_MESSAGE_REPLY_CORE_SERVICE, useClass: SupportMessageReplyCoreService },
+    { provide: GET_USER_SUPPORT_TICKETS_USE_CASE, useClass: GetUserSupportTicketsUseCase },
+    { provide: GET_USER_SUPPORT_TICKET_DETAIL_USE_CASE, useClass: GetUserSupportTicketDetailUseCase },
+    { provide: PRESIGN_USER_SUPPORT_ATTACHMENT_USE_CASE, useClass: PresignUserSupportAttachmentUseCase },
     { provide: SUPPORT_TRANSACTION_RUNNER, useClass: SupportTransactionRunner },
     { provide: SUPPORT_TICKET_REPOSITORY, useClass: SupportTicketRepository },
     { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },
