@@ -10,6 +10,7 @@ import {
   CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
   GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
+  GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
   INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE,
   REVOKE_ALL_ADMIN_SESSIONS_USE_CASE,
 } from './application/interfaces/admin-facade-use-cases.interface';
@@ -20,6 +21,7 @@ import {
   InvalidateAdminAuthCacheUseCase,
   RevokeAllAdminSessionsUseCase,
 } from './application/use-cases/admin-facade.use-cases';
+import { GetSupportSupervisorRecipientsUseCase } from './application/use-cases/get-support-supervisor-recipients.use-case';
 import { ADMIN_REPOSITORY } from './domain/interfaces/admin-repository.interface';
 import { AdminRepository } from './infrastructure/persistence/mongo-admin.repository';
 import { AdminAuthController } from './presentation/controllers/admin-auth.controller';
@@ -431,6 +433,10 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     {
       provide: CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
       useClass: CheckSupportAdminAuthorizationUseCase,
+    },
+    {
+      provide: GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
+      useClass: GetSupportSupervisorRecipientsUseCase,
     },
     {
       provide: GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
