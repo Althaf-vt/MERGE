@@ -1,4 +1,5 @@
 import * as path from 'path';
+import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
 
 function readPositiveInteger(value: string | undefined, fallback: number, minimum = 1): number {
@@ -80,6 +81,36 @@ export const EnvConfig = {
       backoff: { type: SUPPORT_QUEUE_DEFAULTS.BACKOFF_TYPE, delay: SUPPORT_QUEUE_DEFAULTS.RETRY_DELAY_MS },
       removeOnComplete: true,
       removeOnFail: true,
+    },
+  },
+
+  support: {
+    get appealTokenSecret(): string | undefined {
+      return process.env.SUPPORT_APPEAL_TOKEN_SECRET || process.env.JWT_ACCESS_SECRET;
+    },
+    get appealTokenTtlSeconds(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_APPEAL_TOKEN_TTL_SECONDS,
+        SUPPORT_API_DEFAULTS.APPEAL_TOKEN_TTL_SECONDS,
+      );
+    },
+    get appealOtpTtlSeconds(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_APPEAL_OTP_TTL_SECONDS,
+        SUPPORT_API_DEFAULTS.APPEAL_OTP_TTL_SECONDS,
+      );
+    },
+    get appealRateLimitWindowSeconds(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_APPEAL_RATE_LIMIT_WINDOW_SECONDS,
+        SUPPORT_API_DEFAULTS.APPEAL_RATE_LIMIT_WINDOW_SECONDS,
+      );
+    },
+    get appealRateLimitMaxRequests(): number {
+      return readPositiveInteger(
+        process.env.SUPPORT_APPEAL_RATE_LIMIT_MAX_REQUESTS,
+        SUPPORT_API_DEFAULTS.APPEAL_RATE_LIMIT_MAX_REQUESTS,
+      );
     },
   },
 
