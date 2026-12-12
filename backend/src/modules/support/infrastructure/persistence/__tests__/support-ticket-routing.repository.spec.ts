@@ -183,7 +183,11 @@ describe('SupportTicketRepository routing candidate pages', () => {
       createdAt: t0,
     });
 
-    const singleReadIds = (await repository.findUnassignedForPool(SupportRoutingPoolKey.GENERAL, 50)).map((t) => t.id);
+    const singleReadDocs = await model
+      .find(SupportTicketPersistenceMapper.toRoundRobinCandidatesFilter(SupportRoutingPoolKey.GENERAL))
+      .sort(SUPPORT_ROUTING_QUEUE_SORT)
+      .exec();
+    const singleReadIds = singleReadDocs.map((doc) => doc._id.toString());
     expect(singleReadIds).toEqual(expectedOrder);
 
     for (const pageSize of [1, 2, 3]) {

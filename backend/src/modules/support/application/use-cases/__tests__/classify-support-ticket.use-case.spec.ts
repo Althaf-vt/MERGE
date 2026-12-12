@@ -75,7 +75,7 @@ describe('ClassifySupportTicketUseCase', () => {
       findByTicketCode: jest.fn(),
       findByIdempotencyKey: jest.fn(),
       countActiveByUserId: jest.fn(),
-      findUnassignedForPool: jest.fn(),
+      findUnassignedPageForPool: jest.fn(),
       findDueForFirstResponseBreach: jest.fn(),
       findDueForResolutionBreach: jest.fn(),
       findUnassignedForAgingSweep: jest.fn(),

@@ -1,8 +1,14 @@
 import { EventEmitter } from 'node:events';
+import { Logger } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
-import { UnrecoverableError } from 'bullmq';
+import { Job, UnrecoverableError } from 'bullmq';
 import { EnvConfig } from '../../../../../shared/infrastructure/config/env.config';
+import { DRAIN_SUPPORT_ROUTING_POOL_USE_CASE } from '../../../application/interfaces/drain-support-routing-pool.use-case.interface';
+import { NOTIFY_SUPPORT_SUPERVISORS_USE_CASE } from '../../../application/interfaces/notify-support-supervisors.use-case.interface';
+import { PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE } from '../../../application/interfaces/process-support-classification-job.use-case.interface';
+import { PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE } from '../../../application/interfaces/process-support-ticket-sla-job.use-case.interface';
+import { RECOVER_SUPPORT_WORK_USE_CASE } from '../../../application/interfaces/recover-support-work.use-case.interface';
 import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
 import { BullMqSupportJobQueueAdapter } from '../bullmq-support-job-queue.adapter';
 import {
@@ -11,12 +17,19 @@ import {
   SUPPORT_RECOVERY_SCHEDULER_ID,
 } from '../constants/support-jobs.constant';
 import { SupportJobDecoder } from '../support-job.decoder';
+import { SupportJobProcessor } from '../support-job.processor';
 import { SupportJobScheduler } from '../support-job.scheduler';
 
 jest.mock('@nestjs/bullmq', () => {
   const { Inject } = jest.requireActual<typeof import('@nestjs/common')>('@nestjs/common');
   const getQueueToken = (name: string) => `test-support-queue-${name}`;
-  return { getQueueToken, InjectQueue: (name: string) => Inject(getQueueToken(name)) };
+  return {
+    getQueueToken,
+    InjectQueue: (name: string) => Inject(getQueueToken(name)),
+    Processor: () => () => undefined,
+    OnWorkerEvent: () => () => undefined,
+    WorkerHost: class {},
+  };
 });
 
 describe('Support queue infrastructure', () => {
@@ -116,5 +129,55 @@ describe('Support queue infrastructure', () => {
     );
     expect(() => SupportJobDecoder.decode(SUPPORT_JOB_NAMES.RECOVER_WORK, { ticketId })).toThrow(UnrecoverableError);
     expect(() => SupportJobDecoder.decode('unknown', {})).toThrow(UnrecoverableError);
+  });
+
+  it('logs routing drain counts including partial failures and propagates job-wide errors to BullMQ', async () => {
+    const drainExecute = jest.fn();
+    const module = await Test.createTestingModule({
+      providers: [
+        SupportJobProcessor,
+        { provide: PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE, useValue: { execute: jest.fn() } },
+        { provide: DRAIN_SUPPORT_ROUTING_POOL_USE_CASE, useValue: { execute: drainExecute } },
+        { provide: PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE, useValue: { execute: jest.fn() } },
+        { provide: NOTIFY_SUPPORT_SUPERVISORS_USE_CASE, useValue: { execute: jest.fn() } },
+        { provide: RECOVER_SUPPORT_WORK_USE_CASE, useValue: { execute: jest.fn() } },
+      ],
+    }).compile();
+
+    const logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    try {
+      const processor = module.get(SupportJobProcessor);
+      const job = {
+        name: SUPPORT_JOB_NAMES.DRAIN_ROUTING_POOL,
+        data: { poolKey: SupportRoutingPoolKey.GENERAL },
+      } as Job<unknown>;
+
+      drainExecute.mockResolvedValueOnce({
+        assignedCount: 2,
+        skippedCount: 1,
+        failedCount: 0,
+        stoppedForCapacity: false,
+      });
+      await processor.process(job);
+      expect(logSpy).toHaveBeenCalledTimes(1);
+
+      drainExecute.mockResolvedValueOnce({
+        assignedCount: 0,
+        skippedCount: 0,
+        failedCount: 2,
+        stoppedForCapacity: false,
+      });
+      await processor.process(job);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+
+      const storageFailure = new Error('Progress store unavailable');
+      drainExecute.mockRejectedValueOnce(storageFailure);
+      await expect(processor.process(job)).rejects.toBe(storageFailure);
+    } finally {
+      logSpy.mockRestore();
+      warnSpy.mockRestore();
+      await module.close();
+    }
   });
 });
