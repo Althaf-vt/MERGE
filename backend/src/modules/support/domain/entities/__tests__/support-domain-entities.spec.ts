@@ -218,16 +218,53 @@ describe('Support domain entities and value objects', () => {
       expect(ticket.status).toBe(TicketStatus.CLOSED);
     });
 
-    it('ages unassigned P3 priority at 75% SLA window and caps below P0', () => {
+    it.each([
+      [TicketPriority.P0, 400, false],
+      [TicketPriority.P1, 300, false],
+      [TicketPriority.P2, 300, true],
+      [TicketPriority.P3, 200, true],
+    ])('applies the aging rule for %s', (priority, expectedScore, eligible) => {
       const createdAt = new Date('2026-12-01T00:00:00Z');
-      const ticket = createBaseTicket(TicketPriority.P3, createdAt);
-      const before75 = new Date('2026-12-02T00:00:00Z');
-      expect(ticket.applySlaPriorityAging(before75)).toBe(false);
+      const ticket = createBaseTicket(priority, createdAt);
+      const threshold = new Date((createdAt.getTime() + ticket.sla.resolutionDueAt.getTime() * 3) / 4);
+      expect(ticket.applySlaPriorityAging(new Date(threshold.getTime() - 1))).toBe(false);
+      expect(ticket.applySlaPriorityAging(threshold)).toBe(eligible);
+      expect(ticket.effectivePriorityScore).toBe(expectedScore);
+      expect(ticket.sla.slaFlags.agedAt).toEqual(eligible ? threshold : null);
+      expect(ticket.applySlaPriorityAging(threshold)).toBe(false);
+    });
 
-      const after75 = new Date('2026-12-03T12:00:00Z');
-      expect(ticket.applySlaPriorityAging(after75)).toBe(true);
-      expect(ticket.effectivePriorityScore).toBe(200);
-      expect(ticket.applySlaPriorityAging(after75)).toBe(false);
+    it('records the two breaches independently and only once per SLA episode', () => {
+      const ticket = createBaseTicket(TicketPriority.P0);
+      const { firstResponseDueAt, resolutionDueAt } = ticket.sla;
+      ticket.requestUserInformation();
+      expect(ticket.recordSlaBreaches(new Date(firstResponseDueAt.getTime() - 1))).toEqual({
+        firstResponseBreached: false,
+        resolutionBreached: false,
+      });
+      expect(ticket.recordSlaBreaches(firstResponseDueAt)).toEqual({
+        firstResponseBreached: true,
+        resolutionBreached: false,
+      });
+      expect(ticket.recordSlaBreaches(resolutionDueAt)).toEqual({
+        firstResponseBreached: false,
+        resolutionBreached: true,
+      });
+      expect(ticket.recordSlaBreaches(resolutionDueAt)).toEqual({
+        firstResponseBreached: false,
+        resolutionBreached: false,
+      });
+      expect(ticket.sla.slaBreached).toBe(true);
+    });
+
+    it('suppresses first-response breaches after a reply and stops monitoring terminal tickets', () => {
+      const ticket = createBaseTicket();
+      ticket.recordFirstPublicAdminReply(ticket.createdAt);
+      const cutoff = ticket.sla.resolutionDueAt;
+      expect(ticket.recordSlaBreaches(cutoff)).toEqual({ firstResponseBreached: false, resolutionBreached: true });
+      const terminal = createBaseTicket();
+      terminal.resolve({ resolutionSummary: 'Issue resolved.', now: terminal.createdAt });
+      expect(terminal.recordSlaBreaches(cutoff)).toEqual({ firstResponseBreached: false, resolutionBreached: false });
     });
 
     it('resets aging and resolution SLA on reopen while retaining first-response history', () => {
