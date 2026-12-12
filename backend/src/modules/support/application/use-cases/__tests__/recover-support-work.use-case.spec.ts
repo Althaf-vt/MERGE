@@ -4,7 +4,13 @@ import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import { SupportSupervisorAlertCondition } from '../../../domain/enums/support-supervisor-alert.enum';
 import { SubmissionChannel, SupportRoutingPoolKey, TicketPriority } from '../../../domain/enums/support.enums';
 import {
+  ISupportRecoveryProgressRepository,
+  SupportRecoveryCursors,
+  SupportRecoveryLeaseState,
+} from '../../../domain/interfaces/support-recovery-progress.interface';
+import {
   SupportSupervisorAlertDeliveryKey,
+  SupportSupervisorAlertOccurrencePage,
   SupportSupervisorAlertPendingPage,
   SupportSupervisorAlertPendingQuery,
 } from '../../../domain/interfaces/support-supervisor-alert.types';
@@ -30,8 +36,23 @@ function ticket(id: string, createdAt: Date, priority: TicketPriority = TicketPr
   return SupportTicket.restore({ ...snapshot, id });
 }
 
+function emptyCursors(): SupportRecoveryCursors {
+  return {
+    classification: null,
+    firstResponseSla: null,
+    resolutionSla: null,
+    aging: null,
+    storedOccurrences: null,
+    legacyAlertConditions: null,
+    pendingDeliveries: null,
+  };
+}
+
 function fixture() {
   const empty = { candidates: [], nextCursor: null };
+  let cursors: SupportRecoveryCursors = emptyCursors();
+  let activeOwner: string | null = null;
+
   const tickets = {
     findPendingClassification: jest
       .fn<Promise<SupportTicketDatedPage>, [number, SupportTicketDatedCursor?]>()
@@ -51,6 +72,35 @@ function fixture() {
     .fn<Promise<SupportSupervisorAlertPendingPage>, [SupportSupervisorAlertPendingQuery]>()
     .mockResolvedValue({ deliveries: [], nextCursor: null });
   const hasDelivery = jest.fn<Promise<boolean>, [SupportSupervisorAlertDeliveryKey]>().mockResolvedValue(false);
+  const findOccurrencesPage = jest
+    .fn<Promise<SupportSupervisorAlertOccurrencePage>, [number, string?]>()
+    .mockResolvedValue({ occurrences: [], nextCursor: null });
+  const hasOutstandingAlerts = jest.fn<Promise<boolean>, [string]>().mockResolvedValue(false);
+  const progress: jest.Mocked<ISupportRecoveryProgressRepository> = {
+    tryAcquireLease: jest.fn((now: Date, leaseDurationMs: number): Promise<SupportRecoveryLeaseState | null> => {
+      if (activeOwner) return Promise.resolve(null);
+      activeOwner = 'owner-1';
+      return Promise.resolve({
+        ownerToken: activeOwner,
+        leaseExpiresAt: new Date(now.getTime() + leaseDurationMs),
+        cursors: { ...cursors },
+      });
+    }),
+    renewLease: jest.fn((ownerToken: string, now: Date, leaseDurationMs: number) =>
+      Promise.resolve(ownerToken === activeOwner ? new Date(now.getTime() + leaseDurationMs) : null),
+    ),
+    checkpointCursor: jest.fn((ownerToken, _now, update) => {
+      if (ownerToken !== activeOwner) return Promise.resolve(false);
+      cursors = { ...cursors, [update.source]: update.cursor };
+      return Promise.resolve(true);
+    }),
+    releaseLease: jest.fn<Promise<boolean>, [string, Date]>((ownerToken) => {
+      if (ownerToken !== activeOwner) return Promise.resolve(false);
+      activeOwner = null;
+      return Promise.resolve(true);
+    }),
+  };
+
   const recipients = [{ id: 'admin', email: 'supervisor@example.com' }];
   const admins = {
     getSupportSupervisorRecipients: jest.fn<Promise<typeof recipients>, [boolean]>().mockResolvedValue(recipients),
@@ -62,9 +112,13 @@ function fixture() {
   const sweep = jest
     .fn<Promise<{ resolvedCount: number; closedCount: number }>, [number]>()
     .mockResolvedValue({ resolvedCount: 0, closedCount: 0 });
+
   const useCase = new RecoverSupportWorkUseCase(
     tickets,
-    { findPendingDeliveries, hasDelivery },
+    { findPendingDeliveries, hasDelivery, hasOutstandingDelivery: jest.fn().mockResolvedValue(true) },
+    { recordOccurrence: jest.fn(), findByTicketId: jest.fn(), findOccurrencesPage },
+    { hasOutstandingAlerts },
+    progress,
     admins,
     { enqueueClassification },
     { enqueuePoolDrain },
@@ -78,6 +132,13 @@ function fixture() {
     admins,
     findPendingDeliveries,
     hasDelivery,
+    findOccurrencesPage,
+    hasOutstandingAlerts,
+    progress,
+    getCursors: () => cursors,
+    expireLease: () => {
+      activeOwner = 'other-owner';
+    },
     enqueueClassification,
     enqueuePoolDrain,
     enqueueSlaCheck,
@@ -90,6 +151,8 @@ describe('RecoverSupportWorkUseCase', () => {
   const now = new Date('2026-12-12T00:00:00Z');
   const options = {
     pageSize: 1,
+    pageBudgetPerSource: 5,
+    leaseDurationMs: 60_000,
     lifecycleLimitPerTransition: 2,
     poolKeys: [SupportRoutingPoolKey.SAFETY, SupportRoutingPoolKey.GENERAL],
   };
@@ -124,31 +187,90 @@ describe('RecoverSupportWorkUseCase', () => {
     expect(deps.enqueueSlaCheck.mock.calls).toEqual([['sla']]);
     expect(deps.enqueuePoolDrain.mock.calls).toEqual(options.poolKeys.map((poolKey) => [poolKey]));
     expect(deps.sweep).toHaveBeenCalledWith(2);
+    expect(deps.getCursors().classification).toBeNull();
   });
 
-  it('advances past a page with no aging changes and repeats from persisted state on the next run', async () => {
+  it('bounds each source to pageBudgetPerSource and resumes from saved checkpoint after restart', async () => {
     const deps = fixture();
-    const earlier = new Date('2026-12-10T00:00:00Z');
-    const aged = ticket('age-due', earlier);
-    deps.tickets.findUnassignedForAgingSweep.mockImplementation((_size, cursor) =>
-      Promise.resolve(
-        cursor
-          ? { candidates: [aged], nextCursor: null }
-          : { candidates: [ticket('not-due', now)], nextCursor: 'not-due' },
-      ),
-    );
-    deps.enqueueSlaCheck.mockRejectedValueOnce(new Error('job lost'));
+    const c1 = { sortAt: now, ticketId: 't1' };
+    const c2 = { sortAt: now, ticketId: 't2' };
+    deps.tickets.findPendingClassification
+      .mockResolvedValueOnce({ candidates: [ticket('t1', now)], nextCursor: c1 })
+      .mockResolvedValueOnce({ candidates: [ticket('t2', now)], nextCursor: c2 })
+      .mockResolvedValueOnce({ candidates: [ticket('t3', now)], nextCursor: null });
+
+    await deps.useCase.execute({ ...options, pageBudgetPerSource: 2 });
+    expect(deps.tickets.findPendingClassification.mock.calls).toEqual([
+      [1, undefined],
+      [1, c1],
+    ]);
+    expect(deps.getCursors().classification).toEqual(c2);
+
+    await deps.useCase.execute({ ...options, pageBudgetPerSource: 2 });
+    expect(deps.tickets.findPendingClassification.mock.calls[2]).toEqual([1, c2]);
+    expect(deps.getCursors().classification).toBeNull();
+    expect(deps.enqueueClassification.mock.calls).toEqual([['t1'], ['t2'], ['t3']]);
+  });
+
+  it('stops reading new pages on lease loss and preserves checkpoints on page read failure', async () => {
+    const deps = fixture();
+    const c1 = { sortAt: now, ticketId: 't1' };
+    deps.tickets.findPendingClassification
+      .mockResolvedValueOnce({ candidates: [ticket('t1', now)], nextCursor: c1 })
+      .mockRejectedValueOnce(new Error('Read error on page 2'));
 
     await deps.useCase.execute(options);
+    expect(deps.getCursors().classification).toEqual(c1);
+
+    // Next run loses lease during renewal before reading page 2.
+    deps.tickets.findDueForFirstResponseBreach.mockClear();
+    deps.sweep.mockClear();
+    deps.tickets.findPendingClassification.mockResolvedValueOnce({
+      candidates: [ticket('t2', now)],
+      nextCursor: { sortAt: now, ticketId: 't2' },
+    });
+    deps.progress.renewLease.mockResolvedValueOnce(new Date(now.getTime() + 60_000)).mockResolvedValueOnce(null);
     await deps.useCase.execute(options);
-    expect(deps.tickets.findUnassignedForAgingSweep.mock.calls).toEqual([
+    expect(deps.tickets.findDueForFirstResponseBreach).not.toHaveBeenCalled();
+    expect(deps.sweep).not.toHaveBeenCalled();
+  });
+
+  it('scans stored occurrences incrementally and re-schedules lost alerts using live eligibility', async () => {
+    const deps = fixture();
+    deps.findOccurrencesPage
+      .mockResolvedValueOnce({
+        occurrences: [
+          {
+            id: 'occ-1',
+            ticketId: 'reopened-lost',
+            condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH,
+            episodeKey: 'initial',
+            recordedAt: now,
+          },
+        ],
+        nextCursor: 'occ-1',
+      })
+      .mockResolvedValueOnce({
+        occurrences: [
+          {
+            id: 'occ-2',
+            ticketId: 'already-acked',
+            condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH,
+            episodeKey: 'initial',
+            recordedAt: now,
+          },
+        ],
+        nextCursor: null,
+      });
+    deps.hasOutstandingAlerts.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    await deps.useCase.execute(options);
+    expect(deps.findOccurrencesPage.mock.calls).toEqual([
       [1, undefined],
-      [1, 'not-due'],
-      [1, undefined],
-      [1, 'not-due'],
+      [1, 'occ-1'],
     ]);
-    expect(deps.enqueueSlaCheck.mock.calls).toEqual([['age-due'], ['age-due']]);
-    expect(aged.sla.slaFlags.agedAt).toBeNull();
+    expect(deps.hasOutstandingAlerts.mock.calls).toEqual([['reopened-lost'], ['already-acked']]);
+    expect(deps.enqueueSupervisorAlert.mock.calls).toEqual([['reopened-lost']]);
   });
 
   it('recovers an unmaterialized parked P0 alert and skips a previously recorded delivery', async () => {
@@ -192,9 +314,12 @@ describe('RecoverSupportWorkUseCase', () => {
     expect(deps.enqueueSupervisorAlert.mock.calls).toEqual([['failed'], ['next']]);
   });
 
-  it('rejects an unbounded page size before reading or scheduling work', async () => {
+  it('rejects invalid options before acquiring a lease or reading work', async () => {
     const deps = fixture();
     await expect(deps.useCase.execute({ ...options, pageSize: 0 })).rejects.toMatchObject({
+      code: ErrorCode.VALIDATION_FAILED,
+    });
+    await expect(deps.useCase.execute({ ...options, pageBudgetPerSource: 0 })).rejects.toMatchObject({
       code: ErrorCode.VALIDATION_FAILED,
     });
     expect(deps.tickets.findPendingClassification).not.toHaveBeenCalled();
