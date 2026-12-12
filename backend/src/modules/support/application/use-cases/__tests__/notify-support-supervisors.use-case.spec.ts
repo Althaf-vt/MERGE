@@ -2,9 +2,11 @@ import { SupportSupervisorRecipientDto } from '../../../../admin/application/int
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import { SupportSupervisorAlertCondition } from '../../../domain/enums/support-supervisor-alert.enum';
 import { SubmissionChannel, TicketPriority } from '../../../domain/enums/support.enums';
+import { ISupportSupervisorAlertOccurrenceRepository } from '../../../domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
 import { ISupportSupervisorAlertRepository } from '../../../domain/interfaces/support-supervisor-alert-repository.interface';
 import {
   SupportSupervisorAlertDeliveryKey,
+  SupportSupervisorAlertOccurrenceRecord,
   SupportSupervisorAlertPendingDelivery,
 } from '../../../domain/interfaces/support-supervisor-alert.types';
 import { NotifySupportSupervisorsUseCase } from '../notify-support-supervisors.use-case';
@@ -94,17 +96,31 @@ describe('NotifySupportSupervisorsUseCase', () => {
       id: ticketId,
     });
     const deliveries = createDeliveryStore();
+    const findByTicketId = jest.fn<Promise<SupportSupervisorAlertOccurrenceRecord[]>, [string]>().mockResolvedValue([]);
+    const occurrences: ISupportSupervisorAlertOccurrenceRepository = {
+      recordOccurrence: jest.fn(),
+      findByTicketId,
+      findOccurrencesPage: jest.fn(),
+    };
     const getSupportSupervisorRecipients = jest
       .fn<Promise<SupportSupervisorRecipientDto[]>, [boolean]>()
       .mockResolvedValue([primary]);
     const sendSupportSupervisorAlertEmail = jest.fn<Promise<void>, [string, string]>().mockResolvedValue(undefined);
     const useCase = new NotifySupportSupervisorsUseCase(
       { findById: () => Promise.resolve(ticket) },
+      occurrences,
       deliveries,
       { getSupportSupervisorRecipients },
       { sendSupportSupervisorAlertEmail },
     );
-    return { useCase, ticket, deliveries, getSupportSupervisorRecipients, sendSupportSupervisorAlertEmail };
+    return {
+      useCase,
+      ticket,
+      deliveries,
+      findByTicketId,
+      getSupportSupervisorRecipients,
+      sendSupportSupervisorAlertEmail,
+    };
   }
 
   it('sends an unassigned P0 before any SLA breach and deduplicates concurrent jobs', async () => {
@@ -174,5 +190,55 @@ describe('NotifySupportSupervisorsUseCase', () => {
     await useCase.execute(ticketId, options);
     expect(getSupportSupervisorRecipients.mock.calls).toEqual([[false], [true]]);
     expect(sendSupportSupervisorAlertEmail).not.toHaveBeenCalled();
+  });
+
+  it('deduplicates identical stored and current occurrences, delivers prior episodes, and suppresses acknowledged ones', async () => {
+    const {
+      useCase,
+      ticket,
+      findByTicketId,
+      deliveries,
+      getSupportSupervisorRecipients,
+      sendSupportSupervisorAlertEmail,
+    } = createFixture(TicketPriority.P2);
+    getSupportSupervisorRecipients.mockResolvedValue([primary, secondary]);
+    const initialDeadline = ticket.sla.resolutionDueAt;
+    ticket.recordSlaBreaches(initialDeadline);
+    const currentOccurrences = ticket.getSupervisorAlertOccurrences();
+    const firstResponseOccurrence = currentOccurrences.find(
+      (occurrence) => occurrence.condition === SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH,
+    )!;
+    const priorResolutionOccurrence = currentOccurrences.find(
+      (occurrence) => occurrence.condition === SupportSupervisorAlertCondition.RESOLUTION_BREACH,
+    )!;
+
+    // Pre-acknowledge primary's first-response delivery; reopen clears current resolution breach on the ticket.
+    await deliveries.ensureDelivery({ ticketId, ...firstResponseOccurrence, recipientAdminId: primary.id });
+    const claimToken = await deliveries.claimDelivery(
+      { ticketId, ...firstResponseOccurrence, recipientAdminId: primary.id },
+      startAt,
+      new Date(startAt.getTime() + options.claimDurationMs),
+    );
+    await deliveries.acknowledgeDelivery(
+      { ticketId, ...firstResponseOccurrence, recipientAdminId: primary.id },
+      claimToken!,
+      startAt,
+    );
+    ticket.resolve({ resolutionSummary: 'Resolved', now: initialDeadline });
+    ticket.reopen({ firstResponseMinutes: 10, resolutionMinutes: 30 }, initialDeadline);
+
+    findByTicketId.mockResolvedValue([
+      { id: 'occ-1', ticketId, ...firstResponseOccurrence, recordedAt: initialDeadline },
+      { id: 'occ-2', ticketId, ...priorResolutionOccurrence, recordedAt: initialDeadline },
+    ]);
+
+    await useCase.execute(ticketId, options);
+
+    // 1 email for secondary's first-response + 2 emails for prior resolution episode (primary + secondary) = 3 total.
+    expect(sendSupportSupervisorAlertEmail.mock.calls).toEqual([
+      [secondary.email, ticketCode],
+      [primary.email, ticketCode],
+      [secondary.email, ticketCode],
+    ]);
   });
 });
