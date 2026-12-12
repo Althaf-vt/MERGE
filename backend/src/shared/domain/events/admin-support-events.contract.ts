@@ -1,0 +1,9 @@
+import { DomainEvent } from './domain-events.interface';
+
+export const ADMIN_SUPPORT_AVAILABILITY_CHANGED = 'admin.support.availability.changed';
+
+export interface AdminSupportAvailabilityChangedEvent extends DomainEvent {
+  readonly eventName: typeof ADMIN_SUPPORT_AVAILABILITY_CHANGED;
+  readonly adminId: string;
+  readonly isAvailableForSupport: boolean;
+}
