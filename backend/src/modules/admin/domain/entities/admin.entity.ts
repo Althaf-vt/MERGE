@@ -103,6 +103,13 @@ export class AdminAggregate extends AggregateRoot {
     );
   }
 
+  canReceiveSupportSupervisorAlerts(requiresSafetyOversight: boolean): boolean {
+    return (
+      this.hasPermission(AdminPermission.SUPPORT_ASSIGN) &&
+      (!requiresSafetyOversight || this.hasPermission(AdminPermission.SUPPORT_SAFETY_REVIEW))
+    );
+  }
+
   // Encapsulate Behaviors
   recordLogin(): void {
     if (this._props.status !== AdminStatus.ACTIVE) {
