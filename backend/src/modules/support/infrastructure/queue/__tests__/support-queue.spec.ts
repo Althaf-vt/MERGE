@@ -11,11 +11,13 @@ import { PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE } from '../../../application/in
 import { RECOVER_SUPPORT_WORK_USE_CASE } from '../../../application/interfaces/recover-support-work.use-case.interface';
 import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
 import { BullMqSupportJobQueueAdapter } from '../bullmq-support-job-queue.adapter';
+import { BullMqSupportQueueBridge } from '../bullmq-support-queue.bridge';
 import {
   SUPPORT_JOB_NAMES,
   SUPPORT_QUEUE_NAME,
   SUPPORT_RECOVERY_SCHEDULER_ID,
 } from '../constants/support-jobs.constant';
+import { SUPPORT_JOB_SCHEDULER_CLIENT, SUPPORT_JOB_SUBMITTER } from '../interfaces/support-queue-bridge.interface';
 import { SupportJobDecoder } from '../support-job.decoder';
 import { SupportJobProcessor } from '../support-job.processor';
 import { SupportJobScheduler } from '../support-job.scheduler';
@@ -35,10 +37,15 @@ jest.mock('@nestjs/bullmq', () => {
 describe('Support queue infrastructure', () => {
   const ticketId = '507f1f77bcf86cd799439011';
 
-  it('sends identifier-only payloads and stable colon-free IDs', async () => {
+  it('sends identifier-only payloads and stable colon-free IDs through the queue bridge', async () => {
     const add = jest.fn().mockResolvedValue(undefined);
     const module = await Test.createTestingModule({
-      providers: [BullMqSupportJobQueueAdapter, { provide: getQueueToken(SUPPORT_QUEUE_NAME), useValue: { add } }],
+      providers: [
+        BullMqSupportQueueBridge,
+        { provide: SUPPORT_JOB_SUBMITTER, useExisting: BullMqSupportQueueBridge },
+        BullMqSupportJobQueueAdapter,
+        { provide: getQueueToken(SUPPORT_QUEUE_NAME), useValue: { add } },
+      ],
     }).compile();
     try {
       const adapter = module.get(BullMqSupportJobQueueAdapter);
@@ -85,11 +92,13 @@ describe('Support queue infrastructure', () => {
     }
   });
 
-  it('upserts the same 90-second scheduler on startup and reconnect', async () => {
+  it('upserts the same 90-second scheduler on startup and reconnect via the bridge and removes the listener on shutdown', async () => {
     const client = new EventEmitter();
     const upsertJobScheduler = jest.fn().mockResolvedValue(undefined);
     const module = await Test.createTestingModule({
       providers: [
+        BullMqSupportQueueBridge,
+        { provide: SUPPORT_JOB_SCHEDULER_CLIENT, useExisting: BullMqSupportQueueBridge },
         SupportJobScheduler,
         {
           provide: getQueueToken(SUPPORT_QUEUE_NAME),
