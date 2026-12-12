@@ -19,6 +19,7 @@ import { REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE } from './application/inter
 import { RESOLVE_SUPPORT_TICKET_USE_CASE } from './application/interfaces/resolve-support-ticket.use-case.interface';
 import { RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE } from './application/interfaces/resume-support-ticket-from-user-reply.use-case.interface';
 import { REOPEN_SUPPORT_TICKET_USE_CASE } from './application/interfaces/reopen-support-ticket.use-case.interface';
+import { REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE } from './application/interfaces/requeue-ineligible-support-assignments.use-case.interface';
 import {
   ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
@@ -41,6 +42,7 @@ import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-supp
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
 import { SupportSupervisorAlertEligibilityService } from './application/services/support-supervisor-alert-eligibility.service';
 import { AdminSupportAvailabilityListener } from './application/listeners/admin-support-availability.listener';
+import { AdminSupportEligibilityListener } from './application/listeners/admin-support-eligibility.listener';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
 import { DrainSupportRoutingPoolUseCase } from './application/use-cases/drain-support-routing-pool.use-case';
 import { NotifySupportSupervisorsUseCase } from './application/use-cases/notify-support-supervisors.use-case';
@@ -52,6 +54,7 @@ import { RequestSupportTicketInformationUseCase } from './application/use-cases/
 import { ResolveSupportTicketUseCase } from './application/use-cases/resolve-support-ticket.use-case';
 import { ResumeSupportTicketFromUserReplyUseCase } from './application/use-cases/resume-support-ticket-from-user-reply.use-case';
 import { ReopenSupportTicketUseCase } from './application/use-cases/reopen-support-ticket.use-case';
+import { RequeueIneligibleSupportAssignmentsUseCase } from './application/use-cases/requeue-ineligible-support-assignments.use-case';
 import { ReplaySupportAssignmentAuditUseCase } from './application/use-cases/replay-support-assignment-audit.use-case';
 import { SweepSupportTicketLifecycleUseCase } from './application/use-cases/sweep-support-ticket-lifecycle.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
@@ -170,6 +173,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     SupportJobProcessor,
     SupportJobScheduler,
     AdminSupportAvailabilityListener,
+    AdminSupportEligibilityListener,
     { provide: PRIMARY_TICKET_CLASSIFIER, useClass: GeminiDecisionTicketClassifierAdapter },
     { provide: FALLBACK_TICKET_CLASSIFIER, useClass: GeminiStructuredJsonFallbackClassifierAdapter },
     { provide: TICKET_CLASSIFIER_PORT, useClass: ResilientTicketClassifierAdapter },
@@ -198,6 +202,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: RESOLVE_SUPPORT_TICKET_USE_CASE, useClass: ResolveSupportTicketUseCase },
     { provide: RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE, useClass: ResumeSupportTicketFromUserReplyUseCase },
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
+    { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
   ],
 })
 export class SupportModule {}

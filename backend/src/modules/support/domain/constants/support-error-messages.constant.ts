@@ -1,6 +1,8 @@
 export const SUPPORT_ERROR_MESSAGES = {
   TICKET_NOT_FOUND: 'Support ticket not found.',
   POST_COMMIT_DRAIN_ENQUEUE_FAILED: (poolKey: string) => `Failed to enqueue a Support drain for ${poolKey}.`,
+  ELIGIBILITY_REQUEUE_FAILED: (ticketId: string, adminId: string) =>
+    `Failed to requeue Support ticket ${ticketId} after eligibility change for Admin ${adminId}.`,
   AVAILABILITY_DRAIN_FAILED: (adminId: string, poolKey: string) =>
     `Failed to schedule Support pool ${poolKey} after Admin ${adminId} opted in.`,
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',

@@ -82,7 +82,9 @@ describe('ClassifySupportTicketUseCase', () => {
       findWaitingForUserAutoResolve: jest.fn(),
       findResolvedForAutoClose: jest.fn(),
       findActiveAssignedToAdmin: jest.fn(),
+      findNonTerminalAssignedToAdmin: jest.fn(),
       findPendingClassification: jest.fn(),
+      findSupervisorAlertRecoveryCandidates: jest.fn(),
       saveWithOptimisticLock: saveWithLockMock,
       assignUnassignedAtomically: jest.fn(),
     };

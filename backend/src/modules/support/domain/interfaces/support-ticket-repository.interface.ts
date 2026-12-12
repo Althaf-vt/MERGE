@@ -40,6 +40,13 @@ export interface ISupportTicketReader {
 
 export interface ISupportVersionedTicketRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
 
+export interface ISupportAssignedTicketReader {
+  findNonTerminalAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
+}
+
+export interface ISupportTicketRequeueRepository
+  extends ISupportAssignedTicketReader, ISupportVersionedTicketRepository {}
+
 export interface SupportRoutingPoolTicketPage {
   readonly candidates: SupportTicket[];
   readonly nextPosition: SupportRoutingPosition | null;
@@ -72,7 +79,7 @@ export interface ISupportTicketRecoveryReader {
 export interface ISupportTicketRepository
   extends
     ISupportTicketLifecycleSweepRepository,
-    ISupportVersionedTicketRepository,
+    ISupportTicketRequeueRepository,
     ISupportRoutingPoolTicketReader,
     ISupportTicketRecoveryReader {
   create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;

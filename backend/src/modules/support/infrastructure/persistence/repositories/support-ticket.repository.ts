@@ -217,6 +217,16 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
+  async findNonTerminalAssignedToAdmin(adminId: string): Promise<SupportTicket[]> {
+    const docs = await this._model
+      .find({
+        'assignment.assignedTo': adminId,
+        status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES },
+      })
+      .exec();
+    return SupportTicketPersistenceMapper.toDomainList(docs);
+  }
+
   async findPendingClassification(limit: number, after?: SupportTicketDatedCursor): Promise<SupportTicketDatedPage> {
     return this._findRecoveryPageByDate(
       SUPPORT_CLASSIFICATION_RECOVERY_FILTER,
