@@ -6,6 +6,10 @@ import { SUPPORT_SLA_ACTIVITIES } from '../../domain/constants/support-sla-activ
 import { SupportTicketActivity } from '../../domain/entities/support-ticket-activity.entity';
 import { SupportSenderType } from '../../domain/enums/support.enums';
 import {
+  ISupportSupervisorAlertOccurrenceRepository,
+  SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY,
+} from '../../domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
+import {
   ISupportTicketActivityWriter,
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-activity-repository.interface';
@@ -28,6 +32,8 @@ export class CheckSupportTicketSlaUseCase implements ICheckSupportTicketSlaUseCa
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportVersionedTicketRepository,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY) private readonly _activities: ISupportTicketActivityWriter,
+    @Inject(SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY)
+    private readonly _occurrences: ISupportSupervisorAlertOccurrenceRepository,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
   ) {}
 
@@ -62,6 +68,9 @@ export class CheckSupportTicketSlaUseCase implements ICheckSupportTicketSlaUseCa
           SupportTicketActivity.create({ ...activity, ...SUPPORT_SLA_ACTIVITIES.PRIORITY_AGED }),
           session,
         );
+      }
+      for (const occurrence of saved.getRecordedBreachAlertOccurrences(breaches)) {
+        await this._occurrences.recordOccurrence({ ticketId: ticket.id, ...occurrence }, now, session);
       }
       return SupportTicketDtoMapper.toSlaCheckResult(saved, breaches, priorityAged);
     });

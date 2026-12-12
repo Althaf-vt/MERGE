@@ -500,6 +500,17 @@ export class SupportTicket extends AggregateRoot {
     return occurrences;
   }
 
+  public getRecordedBreachAlertOccurrences(
+    breaches: SupportTicketSlaBreachChanges,
+  ): SupportSupervisorAlertOccurrence[] {
+    return this.getSupervisorAlertOccurrences().filter(
+      (occurrence) =>
+        (breaches.firstResponseBreached &&
+          occurrence.condition === SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH) ||
+        (breaches.resolutionBreached && occurrence.condition === SupportSupervisorAlertCondition.RESOLUTION_BREACH),
+    );
+  }
+
   public requiresSafetyOversightForSupervisorAlerts(): boolean {
     const { priority, isEscalated, classification } = this._props;
     return (
