@@ -52,9 +52,16 @@ export class SupportJobProcessor extends WorkerHost implements OnApplicationBoot
     switch (job.name) {
       case SUPPORT_JOB_NAMES.CLASSIFY_TICKET:
         return this._classification.execute(job.payload.ticketId);
-      case SUPPORT_JOB_NAMES.DRAIN_ROUTING_POOL:
-        await this._drain.execute(job.payload.poolKey, settings.drainLimit);
+      case SUPPORT_JOB_NAMES.DRAIN_ROUTING_POOL: {
+        const result = await this._drain.execute(job.payload.poolKey, settings.drainLimit);
+        const summary = SUPPORT_QUEUE_MESSAGES.ROUTING_DRAIN_SUMMARY(job.payload.poolKey, result);
+        if (result.failedCount > 0) {
+          this._logger.warn(summary);
+        } else {
+          this._logger.log(summary);
+        }
         return;
+      }
       case SUPPORT_JOB_NAMES.CHECK_TICKET_SLA:
         return this._sla.execute(job.payload.ticketId);
       case SUPPORT_JOB_NAMES.NOTIFY_SUPERVISORS:
