@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { ISupportSupervisorAlertRepository } from '../../../domain/interfaces/support-supervisor-alert-repository.interface';
+import {
+  ISupportSupervisorAlertRecoveryReader,
+  ISupportSupervisorAlertRepository,
+} from '../../../domain/interfaces/support-supervisor-alert-repository.interface';
 import {
   SupportSupervisorAlertDeliveryKey,
   SupportSupervisorAlertPendingPage,
@@ -19,7 +22,9 @@ import {
 } from '../schemas/support-supervisor-alert.schema';
 
 @Injectable()
-export class SupportSupervisorAlertRepository implements ISupportSupervisorAlertRepository {
+export class SupportSupervisorAlertRepository
+  implements ISupportSupervisorAlertRepository, ISupportSupervisorAlertRecoveryReader
+{
   constructor(
     @InjectModel(SupportSupervisorAlertSchemaClass.name) private readonly _model: Model<SupportSupervisorAlertDocument>,
   ) {}
@@ -35,6 +40,11 @@ export class SupportSupervisorAlertRepository implements ISupportSupervisorAlert
         { upsert: true, runValidators: true },
       )
       .exec();
+  }
+
+  public async hasDelivery(key: SupportSupervisorAlertDeliveryKey): Promise<boolean> {
+    const delivery = await this._model.exists(SupportSupervisorAlertPersistenceMapper.toDeliveryFilter(key));
+    return delivery !== null;
   }
 
   public async findPendingDeliveries({
