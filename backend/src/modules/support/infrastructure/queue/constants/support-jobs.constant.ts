@@ -1,0 +1,7 @@
+export const SUPPORT_JOB_NAMES = {
+  CLASSIFY_TICKET: 'classify-support-ticket',
+  DRAIN_ROUTING_POOL: 'drain-support-routing-pool',
+  CHECK_TICKET_SLA: 'check-support-ticket-sla',
+  NOTIFY_SUPERVISORS: 'notify-support-supervisors',
+  RECOVER_WORK: 'recover-support-work',
+} as const;
