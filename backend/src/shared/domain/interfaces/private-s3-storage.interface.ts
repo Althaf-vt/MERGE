@@ -13,8 +13,12 @@ export interface PrivateFileUploadResult {
   readonly sizeBytes: number;
 }
 
+export interface PresignedUrlOptions {
+  readonly responseContentDisposition?: string;
+}
+
 export interface IPrivateS3StorageService {
   uploadPrivateFile(input: PrivateFileUploadInput): Promise<PrivateFileUploadResult>;
-  getPresignedUrl(key: string, expiresInSeconds?: number): Promise<string>;
+  getPresignedUrl(key: string, expiresInSeconds?: number, options?: PresignedUrlOptions): Promise<string>;
   deletePrivateFile(key: string): Promise<void>;
 }
