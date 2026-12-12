@@ -92,6 +92,7 @@ export class SupportTicket extends AggregateRoot {
     const assignment = TicketAssignmentVO.unassigned().toJSON();
 
     return new SupportTicket({
+      id: params.id,
       ticketCode,
       userId: params.userId,
       requesterEmail: emailVo.getValue(),

@@ -173,6 +173,7 @@ export interface SupportTicketSnapshot {
 }
 
 export interface CreateSupportTicketParams {
+  id?: string;
   ticketCode: string;
   userId: string | null;
   requesterEmail: string;

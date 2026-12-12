@@ -317,6 +317,14 @@ export class SupportTicketPersistenceMapper {
     };
   }
 
+  public static toCreatePersistence(entity: SupportTicket): Record<string, unknown> {
+    const snapshot = entity.toJSON();
+    return {
+      ...(snapshot.id ? { _id: snapshot.id } : {}),
+      ...SupportTicketPersistenceMapper.toPersistence(entity),
+    };
+  }
+
   public static toOptimisticUpdateFields(entity: SupportTicket): Record<string, unknown> {
     const data = SupportTicketPersistenceMapper.toPersistence(entity);
     delete data.version;

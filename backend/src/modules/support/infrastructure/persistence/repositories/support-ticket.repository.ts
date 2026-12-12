@@ -70,7 +70,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
 
   async create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket> {
     const mongoSession = SupportTransactionRunner.unwrapSession(session);
-    const data = SupportTicketPersistenceMapper.toPersistence(ticket);
+    const data = SupportTicketPersistenceMapper.toCreatePersistence(ticket);
     const [saved] = await this._model.create([data], mongoSession ? { session: mongoSession } : undefined);
     return SupportTicketPersistenceMapper.toDomain(saved);
   }
