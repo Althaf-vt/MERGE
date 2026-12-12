@@ -116,7 +116,12 @@ import {
 } from './infrastructure/persistence/schemas/support-ticket.schema';
 import { SupportTransactionRunner } from './infrastructure/persistence/services/support-transaction.runner';
 import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
+import { BullMqSupportQueueBridge } from './infrastructure/queue/bullmq-support-queue.bridge';
 import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
+import {
+  SUPPORT_JOB_SCHEDULER_CLIENT,
+  SUPPORT_JOB_SUBMITTER,
+} from './infrastructure/queue/interfaces/support-queue-bridge.interface';
 import { SupportJobProcessor } from './infrastructure/queue/support-job.processor';
 import { SupportJobScheduler } from './infrastructure/queue/support-job.scheduler';
 
@@ -154,6 +159,9 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY, useClass: SupportTicketActivityRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useClass: SupportSupervisorAlertOccurrenceRepository },
+    BullMqSupportQueueBridge,
+    { provide: SUPPORT_JOB_SUBMITTER, useExisting: BullMqSupportQueueBridge },
+    { provide: SUPPORT_JOB_SCHEDULER_CLIENT, useExisting: BullMqSupportQueueBridge },
     BullMqSupportJobQueueAdapter,
     { provide: ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB, useExisting: BullMqSupportJobQueueAdapter },
     { provide: ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB, useExisting: BullMqSupportJobQueueAdapter },

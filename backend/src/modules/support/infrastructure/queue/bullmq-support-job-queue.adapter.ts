@@ -1,6 +1,4 @@
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
-import { Queue } from 'bullmq';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   IEnqueueSupportRoutingPoolDrainJob,
   IEnqueueSupportSupervisorAlertJob,
@@ -8,8 +6,9 @@ import {
   IEnqueueSupportTicketSlaCheckJob,
 } from '../../application/interfaces/support-job-queue.interface';
 import { SupportRoutingPoolKey } from '../../domain/enums/support.enums';
-import { SUPPORT_JOB_NAMES, SUPPORT_QUEUE_NAME } from './constants/support-jobs.constant';
+import { SUPPORT_JOB_NAMES } from './constants/support-jobs.constant';
 import { SupportJob } from './interfaces/support-job.types';
+import { ISupportJobSubmitter, SUPPORT_JOB_SUBMITTER } from './interfaces/support-queue-bridge.interface';
 
 @Injectable()
 export class BullMqSupportJobQueueAdapter
@@ -19,7 +18,7 @@ export class BullMqSupportJobQueueAdapter
     IEnqueueSupportTicketSlaCheckJob,
     IEnqueueSupportSupervisorAlertJob
 {
-  constructor(@InjectQueue(SUPPORT_QUEUE_NAME) private readonly _queue: Queue<SupportJob['payload'], void>) {}
+  constructor(@Inject(SUPPORT_JOB_SUBMITTER) private readonly _submitter: ISupportJobSubmitter) {}
 
   public enqueueClassification(ticketId: string): Promise<void> {
     return this._enqueue({ name: SUPPORT_JOB_NAMES.CLASSIFY_TICKET, payload: { ticketId } }, ticketId);
@@ -38,6 +37,6 @@ export class BullMqSupportJobQueueAdapter
   }
 
   private async _enqueue(job: SupportJob, key: string): Promise<void> {
-    await this._queue.add(job.name, job.payload, { jobId: `${job.name}-${encodeURIComponent(key)}` });
+    await this._submitter.submitJob(job.name, job.payload, { jobId: `${job.name}-${encodeURIComponent(key)}` });
   }
 }
