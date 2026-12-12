@@ -1,0 +1,10 @@
+export const SUPPORT_RECOVERY_OPERATION = {
+  CLASSIFICATION: 'classification',
+  FIRST_RESPONSE_SLA: 'first-response SLA',
+  RESOLUTION_SLA: 'resolution SLA',
+  AGING: 'priority aging',
+  ALERT_CONDITIONS: 'supervisor alert conditions',
+  PENDING_DELIVERIES: 'pending supervisor alert deliveries',
+  POOL_DRAIN: 'routing pool drain',
+  LIFECYCLE_SWEEP: 'timed ticket lifecycle sweep',
+} as const;
