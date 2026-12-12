@@ -49,6 +49,21 @@ export const EnvConfig = {
     },
   },
 
+  support: {
+    get staffPortalUrl(): string | undefined {
+      const configured = process.env.SUPPORT_STAFF_PORTAL_URL?.trim();
+      if (!configured) return undefined;
+
+      try {
+        const url = new URL(configured);
+        const isHttp = url.protocol === 'https:' || url.protocol === 'http:';
+        return isHttp && !url.username && !url.password ? url.href : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+  },
+
   // App & Server
   app: {
     get url(): string {
