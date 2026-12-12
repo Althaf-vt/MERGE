@@ -119,6 +119,8 @@ export const SUPPORT_PAGINATION_DEFAULTS = {
 export const SUPPORT_ATTACHMENT_STORAGE = {
   FOLDER_PREFIX: 'support-attachments',
   PRESIGN_EXPIRY_SECONDS: 900,
+  CONTENT_DISPOSITION: 'attachment',
+  ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const,
 } as const;
 
 export const SUPPORT_APPEAL_OTP_LENGTH = 6;
