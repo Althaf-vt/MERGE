@@ -5,6 +5,7 @@ import { ErrorCode } from '../../domain/enums/error-code.enum';
 import { DomainException } from '../../domain/exceptions/domain.exception';
 import { normalizeError } from '../../domain/utils/error.util';
 import { EnvConfig } from '../config/env.config';
+import { FRONTEND_ROUTES } from '../constants/frontend-routes.constant';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from './constants/support-supervisor-alert-email.constant';
 import { EmailRenderOutput, EmailTemplates } from './templates/email.templates';
 
@@ -73,11 +74,18 @@ export class NodeMailerEmailService implements IEmailService {
   }
 
   async sendSupportSupervisorAlertEmail(to: string, ticketReference: string): Promise<void> {
-    const staffPortalUrl = EnvConfig.support.staffPortalUrl;
-    if (!staffPortalUrl) {
-      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, SUPPORT_SUPERVISOR_ALERT_EMAIL.INVALID_STAFF_URL);
+    const configuredUrl = EnvConfig.app.frontendUrl;
+    const frontend = URL.canParse(configuredUrl) ? new URL(configuredUrl) : null;
+    if (
+      !frontend ||
+      (frontend.protocol !== 'https:' && frontend.protocol !== 'http:') ||
+      frontend.username ||
+      frontend.password
+    ) {
+      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, SUPPORT_SUPERVISOR_ALERT_EMAIL.INVALID_FRONTEND_URL);
     }
 
+    const staffPortalUrl = new URL(FRONTEND_ROUTES.ADMIN_SUPPORT, frontend.origin).href;
     await this._sendEmail(
       to,
       EmailTemplates.supportSupervisorAlert(ticketReference, staffPortalUrl),
