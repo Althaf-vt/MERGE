@@ -69,6 +69,8 @@ export const SUPPORT_ERROR_MESSAGES = {
   IDEMPOTENCY_KEY_CONFLICT: 'Idempotency key has already been used for a different support request.',
   POST_COMMIT_INTAKE_OPERATION_FAILED: (operation: string, ticketCode: string) =>
     `Support ticket ${ticketCode} was created, but the post-commit ${operation} operation failed.`,
+  POST_COMMIT_SUPPORT_OPERATION_FAILED: (operation: string, ticketCode: string) =>
+    `Support ticket ${ticketCode} was committed, but the post-commit ${operation} operation failed.`,
   INTAKE_ATTACHMENT_CLEANUP_FAILED: (ticketId: string) =>
     `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
   POST_COMMIT_REPLY_RESUME_FAILED: (ticketId: string) =>
