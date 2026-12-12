@@ -11,7 +11,7 @@ import {
   IAdminSupportAuthorizationFacade,
 } from '../../../admin/application/interfaces/admin-support-facade.interface';
 import {
-  ISystemSettingsFacade,
+  ISupportSettingsFacade,
   SYSTEM_SETTINGS_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
@@ -20,7 +20,7 @@ import { SupportTicketActivity } from '../../domain/entities/support-ticket-acti
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
 import { SupportActivityType, SupportSenderType } from '../../domain/enums/support.enums';
 import {
-  ISupportTicketActivityRepository,
+  ISupportTicketActivityWriter,
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-activity-repository.interface';
 import {
@@ -43,6 +43,10 @@ import {
 } from '../interfaces/assign-support-ticket-manually.use-case.interface';
 import { SupportTicketDtoMapper } from '../mappers/support-ticket-dto.mapper';
 import { SupportTicketActivityEventMapper } from '../mappers/support-ticket-activity-event.mapper';
+import {
+  ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
+  IEnqueueSupportRoutingPoolDrainJob,
+} from '../interfaces/support-job-queue.interface';
 
 @Injectable()
 export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketManuallyUseCase {
@@ -54,11 +58,12 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
     @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY)
     private readonly _workloads: ISupportAgentWorkloadRepository,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
-    private readonly _activities: ISupportTicketActivityRepository,
+    private readonly _activities: ISupportTicketActivityWriter,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportAuthorizationFacade,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISupportSettingsFacade,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _events: IDomainEventPublisher,
+    @Inject(ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB) private readonly _drains: IEnqueueSupportRoutingPoolDrainJob,
   ) {}
 
   async execute(command: AssignSupportTicketManuallyCommand): Promise<ManualSupportTicketAssignmentResult> {
@@ -120,6 +125,14 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
       await this._events.publish(SupportTicketActivityEventMapper.toAssignmentCommitted(saved.activity));
     } catch {
       this._logger.warn(SUPPORT_ERROR_MESSAGES.ASSIGNMENT_AUDIT_PUBLISH_FAILED(saved.activity.id ?? command.ticketId));
+    }
+    const drainPool = capacity !== null && previousAssigneeId ? saved.ticket.getAssignmentRoutingPool() : null;
+    if (drainPool) {
+      try {
+        await this._drains.enqueuePoolDrain(drainPool);
+      } catch {
+        this._logger.warn(SUPPORT_ERROR_MESSAGES.POST_COMMIT_DRAIN_ENQUEUE_FAILED(drainPool));
+      }
     }
     return SupportTicketDtoMapper.toManualAssignmentResult(saved.ticket);
   }
