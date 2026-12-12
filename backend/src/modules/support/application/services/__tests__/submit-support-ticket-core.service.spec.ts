@@ -236,6 +236,26 @@ describe('SubmitSupportTicketCoreService', () => {
     expect(fixture.attachmentStorage.upload).not.toHaveBeenCalled();
   });
 
+  it('enforces the configured maximum active ticket count for public requester emails', async () => {
+    const fixture = await createFixture();
+    fixture.ticketRepository.countActiveByRequesterEmail.mockResolvedValue(5);
+
+    await expect(
+      fixture.service.submit({
+        ...request,
+        userId: null,
+        submissionChannel: SubmissionChannel.PUBLIC_OTP,
+        idempotencyKey: 'public-appeal-request',
+        attachments: [{ originalName: 'evidence.pdf', buffer: Buffer.from('file') }],
+      }),
+    ).rejects.toMatchObject({
+      message: SUPPORT_ERROR_MESSAGES.MAX_ACTIVE_TICKETS_REACHED,
+    });
+
+    expect(fixture.ticketRepository.countActiveByRequesterEmail).toHaveBeenCalledWith(request.requesterEmail);
+    expect(fixture.attachmentStorage.upload).not.toHaveBeenCalled();
+  });
+
   it('removes uploaded attachments when the atomic ticket transaction fails', async () => {
     const fixture = await createFixture({ failActivity: true });
 

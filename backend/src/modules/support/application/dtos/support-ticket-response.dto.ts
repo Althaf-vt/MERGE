@@ -54,6 +54,16 @@ export interface UserSupportTicketDetailResponseDto {
   readonly messages: SupportMessageResponseDto[];
 }
 
+export interface AppealSupportTicketCreatedResponseDto {
+  readonly ticket: SupportTicketDetailResponseDto;
+  readonly trackingToken: string;
+}
+
+export interface AppealSupportTicketDetailResponseDto {
+  readonly ticket: SupportTicketDetailResponseDto;
+  readonly messages: SupportMessageResponseDto[];
+}
+
 export interface PaginatedSupportTicketResponseDto {
   readonly items: SupportTicketSummaryResponseDto[];
   readonly total: number;
