@@ -143,7 +143,7 @@ describe('SubmitSupportTicketCoreService', () => {
     });
 
     expect(result.id).toMatch(/^[a-f\d]{24}$/);
-    expect(result.ticketCode).toContain(result.id?.toUpperCase());
+    expect(result.ticketCode).toMatch(/^MRG-TKT-\d{8}-[A-F0-9]{24}$/);
     expect(fixture.transactions.runInTransaction).toHaveBeenCalledTimes(1);
     expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'classification', 'email']);
     expect(fixture.ticketRepository.create).toHaveBeenCalledWith(expect.any(SupportTicket), session);
@@ -169,12 +169,34 @@ describe('SubmitSupportTicketCoreService', () => {
     );
   });
 
-  it('queues deterministic P0 supervisor alert and safety drain before classification', async () => {
+  it('hands off deterministic P0 alerts before the classifier queue acknowledges the job', async () => {
     const fixture = await createFixture();
-    const result = await fixture.service.submit({
+    let releaseClassifier!: () => void;
+    let signalClassifierStarted!: () => void;
+    const classifierStarted = new Promise<void>((resolve) => {
+      signalClassifierStarted = resolve;
+    });
+    fixture.classification.enqueueClassification.mockImplementation(() => {
+      fixture.order.push('classification');
+      signalClassifierStarted();
+      return new Promise<void>((resolve) => {
+        releaseClassifier = resolve;
+      });
+    });
+
+    const submission = fixture.service.submit({
       ...request,
       content: { subject: 'Need urgent help', description: 'I want to kill myself.' },
     });
+
+    await classifierStarted;
+    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'alert', 'drain', 'classification']);
+    expect(fixture.supervisorAlerts.enqueueSupervisorAlert).toHaveBeenCalledTimes(1);
+    expect(fixture.routingDrains.enqueuePoolDrain).toHaveBeenCalledWith(SupportRoutingPoolKey.SAFETY);
+    expect(fixture.email.sendSupportTicketCreatedEmail).not.toHaveBeenCalled();
+
+    releaseClassifier();
+    const result = await submission;
 
     expect(result.priority).toBe(TicketPriority.P0);
     expect(result.classification.routingPool).toBe(SupportRoutingPoolKey.SAFETY);
