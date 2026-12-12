@@ -495,6 +495,16 @@ export class SupportTicket extends AggregateRoot {
     return occurrences;
   }
 
+  public requiresSafetyOversightForSupervisorAlerts(): boolean {
+    const { priority, isEscalated, classification } = this._props;
+    return (
+      priority === TicketPriority.P0 ||
+      isEscalated ||
+      classification.category === TicketCategory.SAFETY_AND_APPEALS ||
+      classification.routingPool === SupportRoutingPoolKey.SAFETY
+    );
+  }
+
   public applySlaPriorityAging(now: Date = new Date()): boolean {
     const { status, priority } = this._props;
     const eligibility = SUPPORT_SLA_AGING_ELIGIBILITY;
