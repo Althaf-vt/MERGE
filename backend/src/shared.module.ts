@@ -15,6 +15,8 @@ import { UserRedisSessionService } from './shared/infrastructure/security/servic
 import { EnvConfig } from './shared/infrastructure/config/env.config';
 import { CONFIG_ERROR_MESSAGES } from './shared/infrastructure/constants/config-errors.constant';
 import { PRIVATE_S3_STORAGE_SERVICE } from './shared/domain/interfaces/private-s3-storage.interface';
+import { SUPPORT_APPEAL_TOKEN_SERVICE } from './shared/domain/interfaces/support-appeal-token.interface';
+import { JwtSupportAppealTokenService } from './shared/infrastructure/security/services/jwt-support-appeal-token.service';
 import { PrivateS3StorageService } from './shared/infrastructure/storage/private-s3-storage.service';
 
 @Global()
@@ -48,6 +50,7 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     { provide: UserSessionGuard, useClass: UserSessionGuard },
     { provide: JwtAuthGuard, useClass: JwtAuthGuard },
     { provide: PRIVATE_S3_STORAGE_SERVICE, useClass: PrivateS3StorageService },
+    { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useClass: JwtSupportAppealTokenService },
   ],
   exports: [
     DOMAIN_EVENT_PUBLISHER,
@@ -59,6 +62,7 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     JwtAuthGuard,
     JwtModule,
     PRIVATE_S3_STORAGE_SERVICE,
+    SUPPORT_APPEAL_TOKEN_SERVICE,
   ],
 })
 export class SharedModule {}
