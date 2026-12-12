@@ -26,6 +26,7 @@ import {
   ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
 } from './application/interfaces/support-job-queue.interface';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
+import { SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE } from './application/interfaces/support-supervisor-alert-eligibility.service.interface';
 import { SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE } from './application/interfaces/sweep-support-ticket-lifecycle.use-case.interface';
 import {
   FALLBACK_TICKET_CLASSIFIER,
@@ -38,6 +39,7 @@ import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assi
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
 import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-support-ticket-sla.use-case';
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
+import { SupportSupervisorAlertEligibilityService } from './application/services/support-supervisor-alert-eligibility.service';
 import { AdminSupportAvailabilityListener } from './application/listeners/admin-support-availability.listener';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
 import { DrainSupportRoutingPoolUseCase } from './application/use-cases/drain-support-routing-pool.use-case';
@@ -174,6 +176,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE, useClass: AssignSupportTicketManuallyUseCase },
     { provide: REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE, useClass: ReplaySupportAssignmentAuditUseCase },
     { provide: SUPPORT_TICKET_LIFECYCLE_TRANSACTION, useClass: SupportTicketLifecycleTransactionService },
+    { provide: SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE, useClass: SupportSupervisorAlertEligibilityService },
     { provide: RELEASE_SUPPORT_TICKET_ASSIGNMENT_USE_CASE, useClass: ReleaseSupportTicketAssignmentUseCase },
     { provide: REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE, useClass: RequestSupportTicketInformationUseCase },
     { provide: RESOLVE_SUPPORT_TICKET_USE_CASE, useClass: ResolveSupportTicketUseCase },
