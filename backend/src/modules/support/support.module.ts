@@ -16,6 +16,24 @@ import { PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE } from './application/inter
 import { PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE } from './application/interfaces/process-support-ticket-sla-job.use-case.interface';
 import { RECOVER_SUPPORT_WORK_USE_CASE } from './application/interfaces/recover-support-work.use-case.interface';
 import { REPLAY_SUPPORT_ASSIGNMENT_AUDIT_USE_CASE } from './application/interfaces/replay-support-assignment-audit.use-case.interface';
+import {
+  REPLY_ADMIN_SUPPORT_TICKET_USE_CASE,
+  SUPPORT_ADMIN_REPLY_CONFIG,
+  TRIAGE_SUPPORT_TICKET_USE_CASE,
+} from './application/interfaces/admin-support-mutation.use-cases.interface';
+import {
+  GET_ADMIN_SUPPORT_METRICS_USE_CASE,
+  GET_ADMIN_SUPPORT_QUEUE_USE_CASE,
+  GET_ADMIN_SUPPORT_TICKET_DETAIL_USE_CASE,
+  GET_ADMIN_SUPPORT_WORKLOAD_USE_CASE,
+} from './application/interfaces/admin-support-query.use-cases.interface';
+import {
+  MARK_WAITING_INTERNAL_SUPPORT_TICKET_USE_CASE,
+  RELEASE_ADMIN_SUPPORT_TICKET_USE_CASE,
+  REQUEST_INFO_ADMIN_SUPPORT_TICKET_USE_CASE,
+  RESOLVE_ADMIN_SUPPORT_TICKET_USE_CASE,
+} from './application/interfaces/admin-support-ticket-lifecycle.use-cases.interface';
+import { PRESIGN_ADMIN_SUPPORT_ATTACHMENT_USE_CASE } from './application/interfaces/admin-support-attachment.use-cases.interface';
 import { RELEASE_SUPPORT_TICKET_ASSIGNMENT_USE_CASE } from './application/interfaces/release-support-ticket-assignment.use-case.interface';
 import { REQUEST_SUPPORT_TICKET_INFORMATION_USE_CASE } from './application/interfaces/request-support-ticket-information.use-case.interface';
 import { RESOLVE_SUPPORT_TICKET_USE_CASE } from './application/interfaces/resolve-support-ticket.use-case.interface';
@@ -92,6 +110,17 @@ import { ResumeSupportTicketFromUserReplyUseCase } from './application/use-cases
 import { ReopenSupportTicketUseCase } from './application/use-cases/reopen-support-ticket.use-case';
 import { RequeueIneligibleSupportAssignmentsUseCase } from './application/use-cases/requeue-ineligible-support-assignments.use-case';
 import { ReplaySupportAssignmentAuditUseCase } from './application/use-cases/replay-support-assignment-audit.use-case';
+import { GetAdminSupportQueueUseCase } from './application/use-cases/get-admin-support-queue.use-case';
+import { GetAdminSupportTicketDetailUseCase } from './application/use-cases/get-admin-support-ticket-detail.use-case';
+import { GetAdminSupportWorkloadUseCase } from './application/use-cases/get-admin-support-workload.use-case';
+import { GetAdminSupportMetricsUseCase } from './application/use-cases/get-admin-support-metrics.use-case';
+import { TriageSupportTicketUseCase } from './application/use-cases/triage-support-ticket.use-case';
+import { ReplyAdminSupportTicketUseCase } from './application/use-cases/reply-admin-support-ticket.use-case';
+import { RequestInfoAdminSupportTicketUseCase } from './application/use-cases/request-info-admin-support-ticket.use-case';
+import { MarkWaitingInternalSupportTicketUseCase } from './application/use-cases/mark-waiting-internal-support-ticket.use-case';
+import { ResolveAdminSupportTicketUseCase } from './application/use-cases/resolve-admin-support-ticket.use-case';
+import { ReleaseAdminSupportTicketUseCase } from './application/use-cases/release-admin-support-ticket.use-case';
+import { PresignAdminSupportAttachmentUseCase } from './application/use-cases/presign-admin-support-attachment.use-case';
 import { SweepSupportTicketLifecycleUseCase } from './application/use-cases/sweep-support-ticket-lifecycle.use-case';
 import { SUPPORT_MESSAGE_REPOSITORY } from './domain/interfaces/support-message-repository.interface';
 import { SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY } from './domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
@@ -182,6 +211,7 @@ import { RedisSupportRateLimiterService } from './infrastructure/security/redis-
 import { SupportAttachmentStorageService } from './infrastructure/storage/support-attachment-storage.service';
 import { SupportController } from './presentation/controllers/support.controller';
 import { SupportAppealController } from './presentation/controllers/support-appeal.controller';
+import { AdminSupportController } from './presentation/controllers/admin-support.controller';
 
 @Module({
   imports: [
@@ -208,6 +238,23 @@ import { SupportAppealController } from './presentation/controllers/support-appe
     ]),
   ],
   providers: [
+    {
+      provide: SUPPORT_ADMIN_REPLY_CONFIG,
+      useFactory: () => ({
+        supportPortalUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_PORTAL}`,
+      }),
+    },
+    { provide: GET_ADMIN_SUPPORT_QUEUE_USE_CASE, useClass: GetAdminSupportQueueUseCase },
+    { provide: GET_ADMIN_SUPPORT_TICKET_DETAIL_USE_CASE, useClass: GetAdminSupportTicketDetailUseCase },
+    { provide: GET_ADMIN_SUPPORT_WORKLOAD_USE_CASE, useClass: GetAdminSupportWorkloadUseCase },
+    { provide: GET_ADMIN_SUPPORT_METRICS_USE_CASE, useClass: GetAdminSupportMetricsUseCase },
+    { provide: TRIAGE_SUPPORT_TICKET_USE_CASE, useClass: TriageSupportTicketUseCase },
+    { provide: REPLY_ADMIN_SUPPORT_TICKET_USE_CASE, useClass: ReplyAdminSupportTicketUseCase },
+    { provide: REQUEST_INFO_ADMIN_SUPPORT_TICKET_USE_CASE, useClass: RequestInfoAdminSupportTicketUseCase },
+    { provide: MARK_WAITING_INTERNAL_SUPPORT_TICKET_USE_CASE, useClass: MarkWaitingInternalSupportTicketUseCase },
+    { provide: RESOLVE_ADMIN_SUPPORT_TICKET_USE_CASE, useClass: ResolveAdminSupportTicketUseCase },
+    { provide: RELEASE_ADMIN_SUPPORT_TICKET_USE_CASE, useClass: ReleaseAdminSupportTicketUseCase },
+    { provide: PRESIGN_ADMIN_SUPPORT_ATTACHMENT_USE_CASE, useClass: PresignAdminSupportAttachmentUseCase },
     {
       provide: SUPPORT_TICKET_INTAKE_CONFIG,
       useFactory: () => ({
@@ -300,6 +347,6 @@ import { SupportAppealController } from './presentation/controllers/support-appe
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
     { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
   ],
-  controllers: [SupportController, SupportAppealController],
+  controllers: [SupportController, SupportAppealController, AdminSupportController],
 })
 export class SupportModule {}
