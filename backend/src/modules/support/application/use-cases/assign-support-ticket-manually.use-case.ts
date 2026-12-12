@@ -24,7 +24,7 @@ import {
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-activity-repository.interface';
 import {
-  ISupportTicketRepository,
+  ISupportVersionedTicketRepository,
   SUPPORT_TICKET_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-repository.interface';
 import {
@@ -32,7 +32,7 @@ import {
   SUPPORT_TRANSACTION_RUNNER,
 } from '../../domain/interfaces/support-transaction.interface';
 import {
-  ISupportAgentWorkloadRepository,
+  ISupportAgentWorkloadSlotCommands,
   SUPPORT_AGENT_WORKLOAD_REPOSITORY,
 } from '../../domain/interfaces/support-workload-pool-repository.interface';
 import { SupportCapacityOverrideReasonVO } from '../../domain/value-objects/support-capacity-override-reason.vo';
@@ -54,9 +54,9 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
 
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY)
-    private readonly _tickets: ISupportTicketRepository,
+    private readonly _tickets: ISupportVersionedTicketRepository,
     @Inject(SUPPORT_AGENT_WORKLOAD_REPOSITORY)
-    private readonly _workloads: ISupportAgentWorkloadRepository,
+    private readonly _workloads: ISupportAgentWorkloadSlotCommands,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY)
     private readonly _activities: ISupportTicketActivityWriter,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,

@@ -1,20 +1,29 @@
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DOMAIN_EVENT_PUBLISHER } from '../../../../../shared/domain/events/domain-event-publisher.interface';
+import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { ADMIN_SUPPORT_FACADE } from '../../../../admin/application/interfaces/admin-support-facade.interface';
 import { SYSTEM_SETTINGS_FACADE } from '../../../../system-settings/application/interfaces/system-settings-facade.interface';
+import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
 import { SupportAgentWorkload } from '../../../domain/entities/support-agent-workload.entity';
 import { SupportTicketActivity } from '../../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import { SubmissionChannel, SupportRoutingPoolKey, TicketPriority } from '../../../domain/enums/support.enums';
 import { SUPPORT_TICKET_ACTIVITY_REPOSITORY } from '../../../domain/interfaces/support-ticket-activity-repository.interface';
-import { SUPPORT_TICKET_REPOSITORY } from '../../../domain/interfaces/support-ticket-repository.interface';
+import {
+  ISupportVersionedTicketRepository,
+  SUPPORT_TICKET_REPOSITORY,
+} from '../../../domain/interfaces/support-ticket-repository.interface';
 import {
   ISupportTransactionRunner,
   SUPPORT_TRANSACTION_RUNNER,
   SupportTransactionSession,
 } from '../../../domain/interfaces/support-transaction.interface';
-import { SUPPORT_AGENT_WORKLOAD_REPOSITORY } from '../../../domain/interfaces/support-workload-pool-repository.interface';
+import {
+  ISupportAgentWorkloadSlotCommands,
+  SUPPORT_AGENT_WORKLOAD_REPOSITORY,
+} from '../../../domain/interfaces/support-workload-pool-repository.interface';
 import { ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB } from '../../interfaces/support-job-queue.interface';
 import { SupportTicketLifecycleTransactionService } from '../../services/support-ticket-lifecycle-transaction.service';
 import { AssignSupportTicketManuallyUseCase } from '../assign-support-ticket-manually.use-case';
@@ -25,7 +34,7 @@ describe('Post-commit Support drains', () => {
   const oldOwner = 'old-owner';
   const session = {} as SupportTransactionSession;
 
-  async function fixture(owner?: string, waiting = false, commitError?: Error, enqueueError?: Error) {
+  async function fixture(owner?: string, waiting = false, commitError?: Error, enqueueError?: Error, resolved = false) {
     const ticket = SupportTicket.create({
       ticketCode: 'MRG-TKT-FIXTURE',
       idempotencyKey: 'fixture',
@@ -38,6 +47,7 @@ describe('Post-commit Support drains', () => {
     });
     if (owner) ticket.assignManual({ assigneeId: owner, assignedBy: command.actorId, capacityOverridden: false });
     if (waiting) ticket.requestUserInformation();
+    if (resolved) ticket.resolve({ resolutionSummary: 'Resolved' });
     let committed = false;
     const observedCommitStates: boolean[] = [];
     const releaseSlot = jest.fn().mockResolvedValue(SupportAgentWorkload.create(oldOwner));
@@ -54,25 +64,24 @@ describe('Post-commit Support drains', () => {
         return result;
       },
     };
+    const tickets: ISupportVersionedTicketRepository = {
+      findById: () => Promise.resolve(SupportTicket.restore({ ...ticket.toJSON(), id: ticketId })),
+      saveWithOptimisticLock: (saved: SupportTicket) =>
+        commitError ? Promise.reject(commitError) : Promise.resolve(saved),
+    };
+    const ensureWorkloadExists = jest.fn().mockResolvedValue(undefined);
+    const tryReserveSlot = jest.fn().mockResolvedValue(SupportAgentWorkload.create(command.assigneeId));
+    const workloads: ISupportAgentWorkloadSlotCommands = {
+      releaseSlot,
+      ensureWorkloadExists,
+      tryReserveSlot,
+    };
     const module = await Test.createTestingModule({
       providers: [
         AssignSupportTicketManuallyUseCase,
         SupportTicketLifecycleTransactionService,
-        {
-          provide: SUPPORT_TICKET_REPOSITORY,
-          useValue: {
-            findById: () => Promise.resolve(SupportTicket.restore({ ...ticket.toJSON(), id: ticketId })),
-            saveWithOptimisticLock: (saved: SupportTicket) => Promise.resolve(saved),
-          },
-        },
-        {
-          provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY,
-          useValue: {
-            releaseSlot,
-            ensureWorkloadExists: jest.fn().mockResolvedValue(undefined),
-            tryReserveSlot: jest.fn().mockResolvedValue(SupportAgentWorkload.create(command.assigneeId)),
-          },
-        },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
+        { provide: SUPPORT_AGENT_WORKLOAD_REPOSITORY, useValue: workloads },
         {
           provide: SUPPORT_TICKET_ACTIVITY_REPOSITORY,
           useValue: {
@@ -93,6 +102,8 @@ describe('Post-commit Support drains', () => {
     return {
       module,
       releaseSlot,
+      ensureWorkloadExists,
+      tryReserveSlot,
       enqueue,
       observedCommitStates,
       publish,
@@ -136,16 +147,30 @@ describe('Post-commit Support drains', () => {
     }
   });
 
-  it('schedules neither a manual nor lifecycle drain if the transaction fails to commit', async () => {
-    const failure = new Error('Transaction aborted');
-    const deps = await fixture(oldOwner, false, failure);
+  it('schedules neither a manual nor lifecycle drain on version conflict', async () => {
+    const conflict = new DomainException(ErrorCode.CONFLICT, SUPPORT_ERROR_MESSAGES.TICKET_VERSION_CONFLICT);
+    const deps = await fixture(oldOwner, false, conflict);
     try {
-      await expect(deps.manual.execute(command)).rejects.toBe(failure);
+      await expect(deps.manual.execute(command)).rejects.toBe(conflict);
       await expect(
         deps.lifecycle.applyTransition(ticketId, (ticket) => ticket.resolve({ resolutionSummary: 'Resolved' })),
-      ).rejects.toBe(failure);
+      ).rejects.toBe(conflict);
       expect(deps.enqueue).not.toHaveBeenCalled();
       expect(deps.publish).not.toHaveBeenCalled();
+    } finally {
+      await deps.module.close();
+    }
+  });
+
+  it('reattaches workload slot on reopen when eligible and leaves drain clear', async () => {
+    const deps = await fixture(oldOwner, false, undefined, undefined, true);
+    try {
+      const result = await deps.lifecycle.applyTransition(ticketId, (ticket) => {
+        ticket.reopen({ firstResponseMinutes: 10, resolutionMinutes: 30 });
+      });
+      expect(result.drainPool).toBeNull();
+      expect(deps.ensureWorkloadExists).toHaveBeenCalledWith(oldOwner);
+      expect(deps.tryReserveSlot).toHaveBeenCalledWith(oldOwner, 10, false, session);
     } finally {
       await deps.module.close();
     }
