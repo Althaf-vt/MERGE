@@ -234,6 +234,12 @@ export class SupportTicket extends AggregateRoot {
     return this._props.requesterEmail === email.trim().toLowerCase();
   }
 
+  public assertRequestedByEmail(email: string): void {
+    if (!this.isRequestedByEmail(email)) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.TICKET_ACCESS_FORBIDDEN);
+    }
+  }
+
   public assertOwnedByUser(userId: string): void {
     if (!this.isOwnedByUser(userId)) {
       throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.TICKET_ACCESS_FORBIDDEN);
