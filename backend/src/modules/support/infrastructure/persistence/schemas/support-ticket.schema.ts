@@ -22,6 +22,17 @@ import {
   SUPPORT_ROUTING_QUEUE_SORT,
   SUPPORT_UNASSIGNED_ROUTING_FILTER,
 } from '../constants/support-ticket-routing.constant';
+import {
+  SUPPORT_AGING_CURSOR_INDEX,
+  SUPPORT_AGING_CURSOR_INDEX_KEYS,
+  SUPPORT_AGING_PENDING_FILTER,
+  SUPPORT_FIRST_RESPONSE_DUE_SORT,
+  SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+  SUPPORT_FIRST_RESPONSE_SLA_INDEX,
+  SUPPORT_RESOLUTION_DUE_SORT,
+  SUPPORT_RESOLUTION_PENDING_FILTER,
+  SUPPORT_RESOLUTION_SLA_INDEX,
+} from '../constants/support-ticket-sla.constant';
 
 export type SupportTicketDocument = SupportTicketSchemaClass & Document;
 
@@ -138,3 +149,15 @@ SupportTicketSchema.index({ 'assignment.assignedTo': 1, status: 1, updatedAt: -1
 SupportTicketSchema.index({ 'classification.status': 1, createdAt: 1 });
 SupportTicketSchema.index({ status: 1, lastMessageAt: 1 });
 SupportTicketSchema.index({ status: 1, resolvedAt: 1 });
+SupportTicketSchema.index(SUPPORT_FIRST_RESPONSE_DUE_SORT, {
+  name: SUPPORT_FIRST_RESPONSE_SLA_INDEX,
+  partialFilterExpression: SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+});
+SupportTicketSchema.index(SUPPORT_RESOLUTION_DUE_SORT, {
+  name: SUPPORT_RESOLUTION_SLA_INDEX,
+  partialFilterExpression: SUPPORT_RESOLUTION_PENDING_FILTER,
+});
+SupportTicketSchema.index(SUPPORT_AGING_CURSOR_INDEX_KEYS, {
+  name: SUPPORT_AGING_CURSOR_INDEX,
+  partialFilterExpression: SUPPORT_AGING_PENDING_FILTER,
+});
