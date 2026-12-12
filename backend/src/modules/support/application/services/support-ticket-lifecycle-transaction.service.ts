@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import {
@@ -6,7 +6,7 @@ import {
   IAdminSupportAuthorizationFacade,
 } from '../../../admin/application/interfaces/admin-support-facade.interface';
 import {
-  ISystemSettingsFacade,
+  ISupportSettingsFacade,
   SYSTEM_SETTINGS_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
@@ -29,9 +29,15 @@ import {
   SupportTicketLifecycleTransition,
 } from '../interfaces/support-ticket-lifecycle-transaction.interface';
 import { SupportTicketDtoMapper } from '../mappers/support-ticket-dto.mapper';
+import {
+  ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
+  IEnqueueSupportRoutingPoolDrainJob,
+} from '../interfaces/support-job-queue.interface';
 
 @Injectable()
 export class SupportTicketLifecycleTransactionService implements ISupportTicketLifecycleTransaction {
+  private readonly _logger = new Logger(SupportTicketLifecycleTransactionService.name);
+
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY)
     private readonly _tickets: ISupportTicketRepository,
@@ -39,7 +45,8 @@ export class SupportTicketLifecycleTransactionService implements ISupportTicketL
     private readonly _workloads: ISupportAgentWorkloadRepository,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportAuthorizationFacade,
-    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISystemSettingsFacade,
+    @Inject(SYSTEM_SETTINGS_FACADE) private readonly _settings: ISupportSettingsFacade,
+    @Inject(ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB) private readonly _drains: IEnqueueSupportRoutingPoolDrainJob,
   ) {}
 
   public async applyTransition(
@@ -70,7 +77,14 @@ export class SupportTicketLifecycleTransactionService implements ISupportTicketL
       }
       return this._tickets.saveWithOptimisticLock(changed, snapshot.version, session);
     });
-    const drainPool = releasingOwner ? saved.classification.routingPool : saved.getRoundRobinRoutingPool();
+    const drainPool = releasingOwner ? saved.getAssignmentRoutingPool() : saved.getRoundRobinRoutingPool();
+    if (drainPool) {
+      try {
+        await this._drains.enqueuePoolDrain(drainPool);
+      } catch {
+        this._logger.warn(SUPPORT_ERROR_MESSAGES.POST_COMMIT_DRAIN_ENQUEUE_FAILED(drainPool));
+      }
+    }
     return SupportTicketDtoMapper.toLifecycleResult(saved, drainPool);
   }
 
