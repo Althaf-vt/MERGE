@@ -243,12 +243,17 @@ export class SupportTicket extends AggregateRoot {
 
   public getAssignmentPermissions(): readonly AdminPermission[] | null {
     const isP0 = this._props.priority === TicketPriority.P0;
-    const poolKey = this._props.classification.routingPool ?? (isP0 ? SupportRoutingPoolKey.SAFETY : null);
+    const poolKey = this.getAssignmentRoutingPool();
     if (!poolKey) return null;
     const permissions = SupportRoutingPoolPermissionsPolicy.requiredForPool(poolKey);
     return isP0 && poolKey !== SupportRoutingPoolKey.SAFETY
       ? [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW]
       : permissions;
+  }
+
+  public getAssignmentRoutingPool(): SupportRoutingPoolKey | null {
+    const { classification, priority } = this._props;
+    return classification.routingPool ?? (priority === TicketPriority.P0 ? SupportRoutingPoolKey.SAFETY : null);
   }
 
   public getRoundRobinRoutingPool(): SupportRoutingPoolKey | null {

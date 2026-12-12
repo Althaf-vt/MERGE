@@ -1,5 +1,8 @@
 export const SUPPORT_ERROR_MESSAGES = {
   TICKET_NOT_FOUND: 'Support ticket not found.',
+  POST_COMMIT_DRAIN_ENQUEUE_FAILED: (poolKey: string) => `Failed to enqueue a Support drain for ${poolKey}.`,
+  AVAILABILITY_DRAIN_FAILED: (adminId: string, poolKey: string) =>
+    `Failed to schedule Support pool ${poolKey} after Admin ${adminId} opted in.`,
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',
   INVALID_LIFECYCLE_SWEEP_LIMIT: 'Support lifecycle sweep limit must be a positive integer.',
   INVALID_ROUTING_DRAIN_LIMIT: 'Support routing drain limit must be a positive integer.',
