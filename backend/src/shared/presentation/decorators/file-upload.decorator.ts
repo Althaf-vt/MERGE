@@ -1,5 +1,5 @@
 import { applyDecorators, BadRequestException, ParseFilePipe, UploadedFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 
 const DEFAULT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const DEFAULT_VIDEO_MIME_TYPES = ['video/webm', 'video/mp4', 'video/quicktime', 'application/octet-stream'];
@@ -46,6 +46,16 @@ export function UploadFile(fieldName: string = 'file', maxSizeBytes?: number) {
   return applyDecorators(
     UseInterceptors(
       FileInterceptor(fieldName, {
+        ...(maxSizeBytes ? { limits: { fileSize: maxSizeBytes } } : {}),
+      }),
+    ),
+  );
+}
+
+export function UploadFiles(fieldName: string = 'attachments', maxCount: number = 5, maxSizeBytes?: number) {
+  return applyDecorators(
+    UseInterceptors(
+      FilesInterceptor(fieldName, maxCount, {
         ...(maxSizeBytes ? { limits: { fileSize: maxSizeBytes } } : {}),
       }),
     ),
