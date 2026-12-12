@@ -2,6 +2,7 @@ import { AdminPermission } from '../../../../../shared/domain/enums/admin-rbac.e
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../constants/support-error-messages.constant';
+import { SupportSupervisorAlertCondition } from '../../enums/support-supervisor-alert.enum';
 import {
   AttachmentScanStatus,
   ClassificationStatus,
@@ -35,6 +36,52 @@ function createBaseTicket(priority: TicketPriority = TicketPriority.P3, now: Dat
 }
 
 describe('Support domain entities and value objects', () => {
+  describe('Support supervisor alert occurrences', () => {
+    it('keeps escalation, first-response breach, and resolution breach independent', () => {
+      expect(createBaseTicket().getSupervisorAlertOccurrences()).toEqual([]);
+      const ticket = createBaseTicket(TicketPriority.P0);
+      const initialEpisode = `initial:${ticket.createdAt.toISOString()}`;
+      expect(ticket.getSupervisorAlertOccurrences()).toEqual([
+        { condition: SupportSupervisorAlertCondition.P0_ESCALATION, episodeKey: initialEpisode },
+      ]);
+
+      ticket.recordSlaBreaches(ticket.sla.firstResponseDueAt);
+      expect(ticket.getSupervisorAlertOccurrences()).toEqual([
+        { condition: SupportSupervisorAlertCondition.P0_ESCALATION, episodeKey: initialEpisode },
+        { condition: SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH, episodeKey: initialEpisode },
+      ]);
+
+      ticket.recordSlaBreaches(ticket.sla.resolutionDueAt);
+      expect(ticket.getSupervisorAlertOccurrences()).toEqual([
+        { condition: SupportSupervisorAlertCondition.P0_ESCALATION, episodeKey: initialEpisode },
+        { condition: SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH, episodeKey: initialEpisode },
+        { condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH, episodeKey: initialEpisode },
+      ]);
+    });
+
+    it('keeps first-response identity stable and starts a new resolution episode on reopen', () => {
+      const ticket = createBaseTicket();
+      const reopenedAt = ticket.sla.resolutionDueAt;
+      ticket.recordSlaBreaches(reopenedAt);
+      const [firstResponse, resolution] = ticket.getSupervisorAlertOccurrences();
+
+      ticket.resolve({ resolutionSummary: 'Resolved', now: reopenedAt });
+      ticket.reopen({ firstResponseMinutes: 10, resolutionMinutes: 30 }, reopenedAt);
+      expect(ticket.getSupervisorAlertOccurrences()).toEqual([firstResponse]);
+
+      ticket.recordSlaBreaches(ticket.sla.resolutionDueAt);
+      const restored = SupportTicket.restore(ticket.toJSON());
+      expect(restored.getSupervisorAlertOccurrences()).toEqual([
+        firstResponse,
+        {
+          condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH,
+          episodeKey: `reopened:${reopenedAt.toISOString()}`,
+        },
+      ]);
+      expect(restored.getSupervisorAlertOccurrences()[1].episodeKey).not.toBe(resolution.episodeKey);
+    });
+  });
+
   describe('TicketAssignmentVO', () => {
     it('enforces unassigned -> round-robin -> manual -> release transitions', () => {
       const unassigned = TicketAssignmentVO.unassigned();
