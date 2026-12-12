@@ -38,6 +38,7 @@ import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assi
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
 import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-support-ticket-sla.use-case';
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
+import { AdminSupportAvailabilityListener } from './application/listeners/admin-support-availability.listener';
 import { ClassifySupportTicketUseCase } from './application/use-cases/classify-support-ticket.use-case';
 import { DrainSupportRoutingPoolUseCase } from './application/use-cases/drain-support-routing-pool.use-case';
 import { NotifySupportSupervisorsUseCase } from './application/use-cases/notify-support-supervisors.use-case';
@@ -134,6 +135,7 @@ import { SupportJobScheduler } from './infrastructure/queue/support-job.schedule
     { provide: ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB, useExisting: BullMqSupportJobQueueAdapter },
     SupportJobProcessor,
     SupportJobScheduler,
+    AdminSupportAvailabilityListener,
     { provide: PRIMARY_TICKET_CLASSIFIER, useClass: GeminiDecisionTicketClassifierAdapter },
     { provide: FALLBACK_TICKET_CLASSIFIER, useClass: GeminiStructuredJsonFallbackClassifierAdapter },
     { provide: TICKET_CLASSIFIER_PORT, useClass: ResilientTicketClassifierAdapter },
