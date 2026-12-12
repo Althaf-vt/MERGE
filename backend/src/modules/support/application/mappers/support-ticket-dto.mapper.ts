@@ -35,6 +35,7 @@ export class SupportTicketDtoMapper {
       topic: ticket.classification.topic,
       category: ticket.classification.category,
       routingPool: ticket.classification.routingPool,
+      roundRobinPool: ticket.getRoundRobinRoutingPool(),
       priority: ticket.priority,
       isEscalated: ticket.isEscalated,
       requiresSupervisorAlert,

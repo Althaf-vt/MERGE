@@ -85,6 +85,7 @@ export interface ClassifyTicketResult {
   topic: SupportTopic | null;
   category: TicketCategory | null;
   routingPool: SupportRoutingPoolKey | null;
+  roundRobinPool: SupportRoutingPoolKey | null;
   priority: TicketPriority;
   isEscalated: boolean;
   requiresSupervisorAlert: boolean;
