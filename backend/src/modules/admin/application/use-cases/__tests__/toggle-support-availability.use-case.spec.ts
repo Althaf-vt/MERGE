@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { AdminRole } from '../../../../../shared/domain/enums/admin-rbac.enums';
+import { AdminPermission, AdminRole } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { ADMIN_SUPPORT_AVAILABILITY_CHANGED } from '../../../../../shared/domain/events/admin-support-events.contract';
 import { DOMAIN_EVENT_PUBLISHER } from '../../../../../shared/domain/events/domain-event-publisher.interface';
 import { PRIVATE_S3_STORAGE_SERVICE } from '../../../../../shared/domain/interfaces/private-s3-storage.interface';
@@ -8,25 +8,29 @@ import { EmailVO } from '../../../../../shared/domain/value-objects/email.vo';
 import { AdminAggregate } from '../../../domain/entities/admin.entity';
 import { AdminStatus } from '../../../domain/enums/admin.enums';
 import { ADMIN_REPOSITORY } from '../../../domain/interfaces/admin-repository.interface';
-import { ADMIN_SESSION_SERVICE } from '../../../domain/interfaces/admin-session.interface';
+import { ADMIN_SESSION_SERVICE, AdminLiveRbacSnapshot } from '../../../domain/interfaces/admin-session.interface';
 import { ToggleSupportAvailabilityUseCase } from '../toggle-support-availability.use-case';
+import { UpdateAdminUseCase } from '../update-admin.use-case';
 
 describe('ToggleSupportAvailabilityUseCase', () => {
   const adminId = '507f1f77bcf86cd799439011';
   const findById = jest.fn<Promise<AdminAggregate | null>, [string]>();
   const save = jest.fn<Promise<AdminAggregate | null>, [AdminAggregate]>();
   const publish = jest.fn().mockResolvedValue(undefined);
-  const setRbacSnapshot = jest.fn().mockResolvedValue(undefined);
   let module: TestingModule;
   let useCase: ToggleSupportAvailabilityUseCase;
 
-  function admin(isAvailableForSupport: boolean): AdminAggregate {
+  function admin(
+    isAvailableForSupport: boolean,
+    permissions: AdminPermission[] = [],
+    role: AdminRole = AdminRole.SUPER_ADMIN,
+  ): AdminAggregate {
     return new AdminAggregate({
       id: adminId,
       email: new EmailVO('admin@example.com'),
-      role: AdminRole.SUPER_ADMIN,
+      role,
       status: AdminStatus.ACTIVE,
-      permissions: [],
+      permissions,
       fullName: 'Admin fixture',
       isAvailableForSupport,
     });
@@ -38,7 +42,6 @@ describe('ToggleSupportAvailabilityUseCase', () => {
         ToggleSupportAvailabilityUseCase,
         { provide: ADMIN_REPOSITORY, useValue: { findById, saveSupportAvailabilityChange: save } },
         { provide: PRIVATE_S3_STORAGE_SERVICE, useValue: {} },
-        { provide: ADMIN_SESSION_SERVICE, useValue: { setRbacSnapshot } },
         { provide: DOMAIN_EVENT_PUBLISHER, useValue: { publish } },
       ],
     }).compile();
@@ -49,6 +52,7 @@ describe('ToggleSupportAvailabilityUseCase', () => {
     jest.clearAllMocks();
     findById.mockReset().mockResolvedValue(admin(false));
     save.mockReset().mockImplementation((changed) => Promise.resolve(changed));
+    publish.mockReset().mockResolvedValue(undefined);
   });
   afterEach(() => jest.restoreAllMocks());
 
@@ -100,6 +104,88 @@ describe('ToggleSupportAvailabilityUseCase', () => {
     await expect(useCase.execute(adminId, { isAvailable: true })).resolves.toMatchObject({
       isAvailableForSupport: true,
     });
-    expect(setRbacSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not restore a stale RBAC snapshot when permissions are invalidated after save', async () => {
+    const rbacCache = new Map<string, AdminLiveRbacSnapshot>([
+      [
+        adminId,
+        {
+          status: AdminStatus.ACTIVE,
+          role: AdminRole.ADMIN,
+          permissions: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE],
+        },
+      ],
+    ]);
+    const cloneAdmin = (source: AdminAggregate): AdminAggregate =>
+      admin(source.isAvailableForSupport, [...source.permissions], source.role);
+    let stored = admin(false, [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE], AdminRole.ADMIN);
+    const setRbacSnapshot = jest.fn((id: string, snapshot: AdminLiveRbacSnapshot) => {
+      rbacCache.set(id, snapshot);
+      return Promise.resolve();
+    });
+    const invalidateRbacSnapshot = jest.fn((id: string) => {
+      rbacCache.delete(id);
+      return Promise.resolve();
+    });
+    const update = jest.fn((changed: AdminAggregate) => {
+      stored = cloneAdmin(changed);
+      return Promise.resolve(cloneAdmin(stored));
+    });
+
+    const permissionModule = await Test.createTestingModule({
+      providers: [
+        UpdateAdminUseCase,
+        {
+          provide: ADMIN_REPOSITORY,
+          useValue: {
+            findById: jest.fn(() => Promise.resolve(cloneAdmin(stored))),
+            update,
+          },
+        },
+        {
+          provide: ADMIN_SESSION_SERVICE,
+          useValue: { setRbacSnapshot, invalidateRbacSnapshot },
+        },
+      ],
+    }).compile();
+
+    let signalPublishStarted!: () => void;
+    const publishStarted = new Promise<void>((resolve) => {
+      signalPublishStarted = resolve;
+    });
+    let releaseToggle!: () => void;
+    const toggleResumed = new Promise<void>((resolve) => {
+      releaseToggle = resolve;
+    });
+
+    try {
+      findById.mockImplementation(() => Promise.resolve(cloneAdmin(stored)));
+      save.mockImplementationOnce((changed) => {
+        stored = cloneAdmin(changed);
+        return Promise.resolve(cloneAdmin(stored));
+      });
+      publish.mockImplementationOnce(async () => {
+        signalPublishStarted();
+        await toggleResumed;
+      });
+
+      const togglePromise = useCase.execute(adminId, { isAvailable: true });
+      await Promise.race([publishStarted, togglePromise]);
+
+      await permissionModule.get(UpdateAdminUseCase).execute(adminId, { permissions: [] });
+      expect(invalidateRbacSnapshot).toHaveBeenCalledWith(adminId);
+      expect(rbacCache.has(adminId)).toBe(false);
+
+      releaseToggle();
+      await expect(togglePromise).resolves.toMatchObject({ isAvailableForSupport: true });
+
+      expect(setRbacSnapshot).not.toHaveBeenCalled();
+      expect(rbacCache.has(adminId)).toBe(false);
+      expect(publish).toHaveBeenCalledTimes(1);
+    } finally {
+      releaseToggle();
+      await permissionModule.close();
+    }
   });
 });
