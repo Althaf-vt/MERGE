@@ -12,10 +12,17 @@ import {
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
 import { SupportSupervisorAlertCondition } from '../../domain/enums/support-supervisor-alert.enum';
 import {
+  ISupportSupervisorAlertOccurrenceRepository,
+  SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY,
+} from '../../domain/interfaces/support-supervisor-alert-occurrence-repository.interface';
+import {
   ISupportSupervisorAlertRepository,
   SUPPORT_SUPERVISOR_ALERT_REPOSITORY,
 } from '../../domain/interfaces/support-supervisor-alert-repository.interface';
-import { SupportSupervisorAlertDeliveryKey } from '../../domain/interfaces/support-supervisor-alert.types';
+import {
+  SupportSupervisorAlertDeliveryKey,
+  SupportSupervisorAlertOccurrence,
+} from '../../domain/interfaces/support-supervisor-alert.types';
 import {
   ISupportTicketReader,
   SUPPORT_TICKET_REPOSITORY,
@@ -30,6 +37,8 @@ import { SupportSupervisorAlertDeliveryMapper } from '../mappers/support-supervi
 export class NotifySupportSupervisorsUseCase implements INotifySupportSupervisorsUseCase {
   constructor(
     @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportTicketReader,
+    @Inject(SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY)
+    private readonly _occurrences: ISupportSupervisorAlertOccurrenceRepository,
     @Inject(SUPPORT_SUPERVISOR_ALERT_REPOSITORY) private readonly _deliveries: ISupportSupervisorAlertRepository,
     @Inject(ADMIN_SUPPORT_FACADE) private readonly _admins: IAdminSupportSupervisorRecipientFacade,
     @Inject(EMAIL_SERVICE) private readonly _email: ISupportSupervisorAlertEmailSender,
@@ -51,14 +60,26 @@ export class NotifySupportSupervisorsUseCase implements INotifySupportSupervisor
 
     const requiresSafetyOversight = ticket.requiresSafetyOversightForSupervisorAlerts();
     const recipients = await this._admins.getSupportSupervisorRecipients(requiresSafetyOversight);
-    for (const occurrence of ticket.getSupervisorAlertOccurrences()) {
-      for (const recipient of recipients) {
+    const storedOccurrences = await this._occurrences.findByTicketId(ticket.id);
+    const occurrences = this._mergeOccurrences(storedOccurrences, ticket.getSupervisorAlertOccurrences());
+    const hasP0Occurrence = occurrences.some(
+      (occurrence) => occurrence.condition === SupportSupervisorAlertCondition.P0_ESCALATION,
+    );
+    let safetyRecipients = requiresSafetyOversight ? recipients : undefined;
+    if (!safetyRecipients && hasP0Occurrence) {
+      safetyRecipients = await this._admins.getSupportSupervisorRecipients(true);
+    }
+
+    for (const occurrence of occurrences) {
+      const targetRecipients =
+        occurrence.condition === SupportSupervisorAlertCondition.P0_ESCALATION
+          ? (safetyRecipients ?? recipients)
+          : recipients;
+      for (const recipient of targetRecipients) {
         const key = SupportSupervisorAlertDeliveryMapper.toDeliveryKey(ticket.id, occurrence, recipient.id);
         await this._deliveries.ensureDelivery(key);
       }
     }
-
-    let safetyRecipients = requiresSafetyOversight ? recipients : undefined;
     let failure: Error | undefined;
     let cursor: string | null = null;
     const scanStartedAt = new Date();
@@ -108,5 +129,19 @@ export class NotifySupportSupervisorsUseCase implements INotifySupportSupervisor
     if (!(await this._deliveries.acknowledgeDelivery(key, claimToken, new Date()))) {
       throw new DomainException(ErrorCode.CONFLICT, SUPPORT_ERROR_MESSAGES.SUPERVISOR_ALERT_ACKNOWLEDGEMENT_FAILED);
     }
+  }
+
+  private _mergeOccurrences(
+    stored: readonly SupportSupervisorAlertOccurrence[],
+    current: readonly SupportSupervisorAlertOccurrence[],
+  ): SupportSupervisorAlertOccurrence[] {
+    const merged = new Map<string, SupportSupervisorAlertOccurrence>();
+    for (const occurrence of [...stored, ...current]) {
+      const identity = `${occurrence.condition}:${occurrence.episodeKey}`;
+      if (!merged.has(identity)) {
+        merged.set(identity, { condition: occurrence.condition, episodeKey: occurrence.episodeKey });
+      }
+    }
+    return [...merged.values()];
   }
 }
