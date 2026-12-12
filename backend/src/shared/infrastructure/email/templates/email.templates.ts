@@ -19,12 +19,12 @@ export const EmailTemplates = {
     };
   },
 
-  supportOtp(otp: string): EmailRenderOutput {
+  supportOtp(otp: string, expiresInSeconds: number): EmailRenderOutput {
     const appName = EnvConfig.app.name;
     return {
       fromName: `${appName} Support`,
       subject: SUPPORT_TICKET_EMAIL.OTP_SUBJECT(appName),
-      text: `Your ${appName} support verification code is ${otp}. It expires in 10 minutes.\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
+      text: `Your ${appName} support verification code is ${otp}. It expires in ${expiresInSeconds} seconds.\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
     };
   },
 

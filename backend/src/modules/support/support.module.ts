@@ -31,9 +31,17 @@ import {
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
 import { SUPPORT_MESSAGE_REPLY_CORE_SERVICE } from './application/interfaces/support-message-reply-core.interface';
 import {
+  REQUEST_APPEAL_OTP_USE_CASE,
+  SUPPORT_APPEAL_OTP_CONFIG,
+  SupportAppealOtpConfig,
+  VERIFY_APPEAL_OTP_USE_CASE,
+} from './application/interfaces/appeal-otp.use-cases.interface';
+import {
   GET_USER_SUPPORT_TICKET_DETAIL_USE_CASE,
   GET_USER_SUPPORT_TICKETS_USE_CASE,
   PRESIGN_USER_SUPPORT_ATTACHMENT_USE_CASE,
+  REOPEN_USER_SUPPORT_TICKET_USE_CASE,
+  REPLY_USER_SUPPORT_TICKET_USE_CASE,
 } from './application/interfaces/user-support-ticket.use-cases.interface';
 import { SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE } from './application/interfaces/support-supervisor-alert-eligibility.service.interface';
 import { SUPPORT_APPEAL_OTP_STORE } from './application/interfaces/support-appeal-otp-store.interface';
@@ -140,6 +148,10 @@ import { CreateUserSupportTicketUseCase } from './application/use-cases/create-u
 import { GetUserSupportTicketsUseCase } from './application/use-cases/get-user-support-tickets.use-case';
 import { GetUserSupportTicketDetailUseCase } from './application/use-cases/get-user-support-ticket-detail.use-case';
 import { PresignUserSupportAttachmentUseCase } from './application/use-cases/presign-user-support-attachment.use-case';
+import { ReplyUserSupportTicketUseCase } from './application/use-cases/reply-user-support-ticket.use-case';
+import { ReopenUserSupportTicketUseCase } from './application/use-cases/reopen-user-support-ticket.use-case';
+import { RequestAppealOtpUseCase } from './application/use-cases/request-appeal-otp.use-case';
+import { VerifyAppealOtpUseCase } from './application/use-cases/verify-appeal-otp.use-case';
 import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
 import { BullMqSupportQueueBridge } from './infrastructure/queue/bullmq-support-queue.bridge';
 import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
@@ -190,6 +202,18 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
     { provide: GET_USER_SUPPORT_TICKETS_USE_CASE, useClass: GetUserSupportTicketsUseCase },
     { provide: GET_USER_SUPPORT_TICKET_DETAIL_USE_CASE, useClass: GetUserSupportTicketDetailUseCase },
     { provide: PRESIGN_USER_SUPPORT_ATTACHMENT_USE_CASE, useClass: PresignUserSupportAttachmentUseCase },
+    { provide: REPLY_USER_SUPPORT_TICKET_USE_CASE, useClass: ReplyUserSupportTicketUseCase },
+    { provide: REOPEN_USER_SUPPORT_TICKET_USE_CASE, useClass: ReopenUserSupportTicketUseCase },
+    {
+      provide: SUPPORT_APPEAL_OTP_CONFIG,
+      useFactory: (): SupportAppealOtpConfig => ({
+        otpTtlSeconds: EnvConfig.support.appealOtpTtlSeconds,
+        rateLimitMaxRequests: EnvConfig.support.appealRateLimitMaxRequests,
+        rateLimitWindowSeconds: EnvConfig.support.appealRateLimitWindowSeconds,
+      }),
+    },
+    { provide: REQUEST_APPEAL_OTP_USE_CASE, useClass: RequestAppealOtpUseCase },
+    { provide: VERIFY_APPEAL_OTP_USE_CASE, useClass: VerifyAppealOtpUseCase },
     { provide: SUPPORT_TRANSACTION_RUNNER, useClass: SupportTransactionRunner },
     { provide: SUPPORT_TICKET_REPOSITORY, useClass: SupportTicketRepository },
     { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },

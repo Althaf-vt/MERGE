@@ -74,8 +74,12 @@ export class NodeMailerEmailService implements IEmailService {
     );
   }
 
-  async sendSupportOtpEmail(to: string, otp: string): Promise<void> {
-    await this._sendEmail(to, EmailTemplates.supportOtp(otp), SUPPORT_TICKET_EMAIL.OTP_DELIVERY_FAILED);
+  async sendSupportOtpEmail(to: string, otp: string, expiresInSeconds: number): Promise<void> {
+    await this._sendEmail(
+      to,
+      EmailTemplates.supportOtp(otp, expiresInSeconds),
+      SUPPORT_TICKET_EMAIL.OTP_DELIVERY_FAILED,
+    );
   }
 
   async sendSupportTicketCreatedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {

@@ -5,7 +5,7 @@ export interface ISupportSupervisorAlertEmailSender {
 }
 
 export interface ISupportNotificationEmailSender {
-  sendSupportOtpEmail(to: string, otp: string): Promise<void>;
+  sendSupportOtpEmail(to: string, otp: string, expiresInSeconds: number): Promise<void>;
   sendSupportTicketCreatedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void>;
   sendSupportTicketReplyEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void>;
   sendSupportTicketResolvedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void>;
