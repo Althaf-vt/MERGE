@@ -73,7 +73,7 @@ export class AssignSupportTicketManuallyUseCase implements IAssignSupportTicketM
     if (
       !(await this._admins.isAdminAuthorizedForSupport({
         adminId: actorId,
-        requiredPermissions: [AdminPermission.SUPPORT_ASSIGN],
+        requiredPermissions: [AdminPermission.SUPPORT_ASSIGN, ...(force ? [AdminPermission.SUPPORT_OVERRIDE] : [])],
       }))
     ) {
       throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.MANUAL_ASSIGNMENT_FORBIDDEN);
