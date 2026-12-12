@@ -1,6 +1,6 @@
 import { AdminAggregate } from '../../domain/entities/admin.entity';
 import { FacadeAdminSummaryDto } from '../interfaces/admin-facade.interface';
-import { FacadeSupportAdminDto } from '../interfaces/admin-support-facade.interface';
+import { FacadeSupportAdminDto, SupportSupervisorRecipientDto } from '../interfaces/admin-support-facade.interface';
 
 export class AdminFacadeMapper {
   public static toSupportAdminDto(entity: AdminAggregate): FacadeSupportAdminDto {
@@ -16,6 +16,10 @@ export class AdminFacadeMapper {
 
   public static toSupportAdminDtoList(entities: AdminAggregate[]): FacadeSupportAdminDto[] {
     return entities.map((entity) => AdminFacadeMapper.toSupportAdminDto(entity));
+  }
+
+  public static toSupportSupervisorRecipientDtoList(entities: AdminAggregate[]): SupportSupervisorRecipientDto[] {
+    return entities.flatMap((entity) => (entity.id ? [{ id: entity.id, email: entity.email.getValue() }] : []));
   }
 
   public static toSummaryDto(entity: AdminAggregate, resolvedPhotoUrl?: string | null): FacadeAdminSummaryDto {

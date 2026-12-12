@@ -24,3 +24,12 @@ export interface IAdminSupportAuthorizationFacade {
 export interface IAdminSupportFacade extends IAdminSupportAuthorizationFacade {
   getEligibleSupportAdmins(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
 }
+
+export interface SupportSupervisorRecipientDto {
+  readonly id: string;
+  readonly email: string;
+}
+
+export interface IAdminSupportSupervisorRecipientFacade {
+  getSupportSupervisorRecipients(requiresSafetyOversight: boolean): Promise<SupportSupervisorRecipientDto[]>;
+}
