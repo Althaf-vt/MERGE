@@ -6,12 +6,17 @@ import {
 } from '../../../../shared/domain/interfaces/private-s3-storage.interface';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
-import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
+import {
+  ADMIN_REPOSITORY,
+  IActiveAdminReader,
+  IAdminRepository,
+} from '../../domain/interfaces/admin-repository.interface';
 import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
 import { FacadeAdminSummaryDto } from '../interfaces/admin-facade.interface';
 import {
   ICheckSupportAdminAuthorizationUseCase,
   IGetAdminSummariesByIdsUseCase,
+  IGetAssignableSupportAdminsUseCase,
   IGetEligibleSupportAdminsUseCase,
   IInvalidateAdminAuthCacheUseCase,
   IRevokeAllAdminSessionsUseCase,
@@ -34,6 +39,23 @@ export class GetEligibleSupportAdminsUseCase implements IGetEligibleSupportAdmin
     );
 
     return AdminFacadeMapper.toSupportAdminDtoList(eligibleAdmins);
+  }
+}
+
+@Injectable()
+export class GetAssignableSupportAdminsUseCase implements IGetAssignableSupportAdminsUseCase {
+  constructor(
+    @Inject(ADMIN_REPOSITORY)
+    private readonly _adminRepository: IActiveAdminReader,
+  ) {}
+
+  async execute(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]> {
+    const activeAdmins = await this._adminRepository.findActiveAdmins();
+    const assignableAdmins = activeAdmins.filter((admin) =>
+      requiredPermissions.every((permission) => admin.hasPermission(permission)),
+    );
+
+    return AdminFacadeMapper.toSupportAdminDtoList(assignableAdmins);
   }
 }
 

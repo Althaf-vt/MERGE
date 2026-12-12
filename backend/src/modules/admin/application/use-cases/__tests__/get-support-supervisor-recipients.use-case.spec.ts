@@ -6,6 +6,7 @@ import { AdminStatus } from '../../../domain/enums/admin.enums';
 import { ADMIN_REPOSITORY } from '../../../domain/interfaces/admin-repository.interface';
 import {
   CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
+  GET_ASSIGNABLE_SUPPORT_ADMINS_USE_CASE,
   GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
   GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
 } from '../../interfaces/admin-facade-use-cases.interface';
@@ -44,6 +45,7 @@ describe('Admin Support supervisor recipients', () => {
         { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
         { provide: GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE, useClass: GetSupportSupervisorRecipientsUseCase },
         { provide: GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE, useValue: { execute: jest.fn() } },
+        { provide: GET_ASSIGNABLE_SUPPORT_ADMINS_USE_CASE, useValue: { execute: jest.fn() } },
         { provide: CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE, useValue: { execute: jest.fn() } },
         { provide: ADMIN_REPOSITORY, useValue: { findActiveAdmins } },
       ],

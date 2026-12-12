@@ -9,6 +9,7 @@ import { AdminFacade } from './application/services/admin.facade';
 import {
   CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
+  GET_ASSIGNABLE_SUPPORT_ADMINS_USE_CASE,
   GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
   GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
   INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE,
@@ -17,6 +18,7 @@ import {
 import {
   CheckSupportAdminAuthorizationUseCase,
   GetAdminSummariesByIdsUseCase,
+  GetAssignableSupportAdminsUseCase,
   GetEligibleSupportAdminsUseCase,
   InvalidateAdminAuthCacheUseCase,
   RevokeAllAdminSessionsUseCase,
@@ -57,6 +59,7 @@ import { RecordAdminAuditLogUseCase } from './application/use-cases/record-admin
 import { GetAdminAuditLogsUseCase } from './application/use-cases/get-admin-audit-logs.use-case';
 import { GetScenarioActivityHistoryUseCase } from './application/use-cases/get-scenario-activity-history.use-case';
 import { AdminAuditInterceptor } from './presentation/interceptors/admin-audit.interceptor';
+import { AdminSessionGuard } from './infrastructure/security/guards/admin-session.guard';
 import { MANAGE_USER_STATUS_USE_CASE } from './application/interfaces/manage-user-status.use-case.interface';
 import { ManageUserStatusUseCase } from './application/use-cases/manage-user-status.use-case';
 import { GET_ADMIN_USERS_USE_CASE } from './application/interfaces/get-admin-users.use-case.interface';
@@ -431,6 +434,10 @@ import { AdminAccountController } from './presentation/controllers/admin-account
       useClass: GetEligibleSupportAdminsUseCase,
     },
     {
+      provide: GET_ASSIGNABLE_SUPPORT_ADMINS_USE_CASE,
+      useClass: GetAssignableSupportAdminsUseCase,
+    },
+    {
       provide: CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
       useClass: CheckSupportAdminAuthorizationUseCase,
     },
@@ -458,6 +465,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
     { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
+    AdminSessionGuard,
     AdminAuditInterceptor,
     // Register Event Listener
     SupportAssignmentAuditListener,
@@ -465,6 +473,14 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     UserKycEscalatedListener,
     UserKycAutoApprovedListener,
   ],
-  exports: [ADMIN_FACADE, ADMIN_SUPPORT_FACADE],
+  exports: [
+    ADMIN_FACADE,
+    ADMIN_SUPPORT_FACADE,
+    AdminSessionGuard,
+    AdminAuditInterceptor,
+    ADMIN_SESSION_SERVICE,
+    ADMIN_REPOSITORY,
+    RECORD_ADMIN_AUDIT_LOG_USE_CASE,
+  ],
 })
 export class AdminModule {}
