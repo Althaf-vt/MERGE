@@ -27,6 +27,11 @@ export const SUPPORT_POLICY = {
 
 export const SUPPORT_MANUAL_ASSIGNMENT_SUMMARY = 'Ticket assigned by a support supervisor.';
 
+export const SUPPORT_SUPERVISOR_ALERT_EPISODE = {
+  INITIAL: 'initial',
+  REOPENED: 'reopened',
+} as const;
+
 export const SUPPORT_TIMED_LIFECYCLE_SUMMARIES = {
   RESOLVED_FOR_INACTIVITY: 'Ticket resolved automatically after no reply from the requester.',
   CLOSED_AFTER_RESOLUTION: 'Ticket closed automatically after the configured resolution period.',

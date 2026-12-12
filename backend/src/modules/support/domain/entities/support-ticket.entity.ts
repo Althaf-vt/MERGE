@@ -10,10 +10,12 @@ import {
   SUPPORT_POLICY,
   SUPPORT_SLA_AGING_ELIGIBILITY,
   SUPPORT_SLA_MONITORED_STATUSES,
+  SUPPORT_SUPERVISOR_ALERT_EPISODE,
   SUPPORT_TIMED_LIFECYCLE_SUMMARIES,
   SUPPORT_TIME_MS,
   SUPPORT_WAITING_USER_SLA_PRIORITY,
 } from '../constants/support.constants';
+import { SupportSupervisorAlertCondition } from '../enums/support-supervisor-alert.enum';
 import {
   ClassificationStatus,
   SubmissionChannel,
@@ -26,6 +28,7 @@ import {
   TicketStatus,
 } from '../enums/support.enums';
 import { SupportClassificationOutcome } from '../interfaces/support-classification.types';
+import { SupportSupervisorAlertOccurrence } from '../interfaces/support-supervisor-alert.types';
 import {
   ApplyClassificationParams,
   CreateSupportTicketParams,
@@ -467,6 +470,29 @@ export class SupportTicket extends AggregateRoot {
       this._props.updatedAt = now;
     }
     return { firstResponseBreached, resolutionBreached };
+  }
+
+  public getSupervisorAlertOccurrences(): SupportSupervisorAlertOccurrence[] {
+    const { createdAt, reopenedAt, priority, sla } = this._props;
+    const initialEpisode = `${SUPPORT_SUPERVISOR_ALERT_EPISODE.INITIAL}:${createdAt.toISOString()}`;
+    const occurrences: SupportSupervisorAlertOccurrence[] = [];
+
+    if (priority === TicketPriority.P0) {
+      occurrences.push({ condition: SupportSupervisorAlertCondition.P0_ESCALATION, episodeKey: initialEpisode });
+    }
+    if (sla.slaFlags.firstResponseBreachedAt) {
+      occurrences.push({
+        condition: SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH,
+        episodeKey: initialEpisode,
+      });
+    }
+    if (sla.slaFlags.resolutionBreachedAt) {
+      const resolutionEpisode = reopenedAt
+        ? `${SUPPORT_SUPERVISOR_ALERT_EPISODE.REOPENED}:${reopenedAt.toISOString()}`
+        : initialEpisode;
+      occurrences.push({ condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH, episodeKey: resolutionEpisode });
+    }
+    return occurrences;
   }
 
   public applySlaPriorityAging(now: Date = new Date()): boolean {
