@@ -7,6 +7,7 @@ import { normalizeError } from '../../domain/utils/error.util';
 import { EnvConfig } from '../config/env.config';
 import { FRONTEND_ROUTES } from '../constants/frontend-routes.constant';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from './constants/support-supervisor-alert-email.constant';
+import { SUPPORT_TICKET_EMAIL } from './constants/support-ticket-email.constant';
 import { EmailRenderOutput, EmailTemplates } from './templates/email.templates';
 
 @Injectable()
@@ -57,12 +58,12 @@ export class NodeMailerEmailService implements IEmailService {
     await this._sendEmail(to, EmailTemplates.adminResetOtp(otp), 'Failed to dispatch administrative security email.');
   }
 
-  async sendBanNotificationEmail(to: string, reason: string): Promise<void> {
-    await this._sendEmail(to, EmailTemplates.banNotification(reason));
+  async sendBanNotificationEmail(to: string, reason: string, appealUrl?: string): Promise<void> {
+    await this._sendEmail(to, EmailTemplates.banNotification(reason, appealUrl));
   }
 
-  async sendSuspensionNotificationEmail(to: string, reason: string, until: Date): Promise<void> {
-    await this._sendEmail(to, EmailTemplates.suspensionNotification(reason, until));
+  async sendSuspensionNotificationEmail(to: string, reason: string, until: Date, appealUrl?: string): Promise<void> {
+    await this._sendEmail(to, EmailTemplates.suspensionNotification(reason, until, appealUrl));
   }
 
   async sendAdminInviteEmail(to: string, token: string, inviterName: string): Promise<void> {
@@ -70,6 +71,34 @@ export class NodeMailerEmailService implements IEmailService {
       to,
       EmailTemplates.adminInvite(token, inviterName),
       'Failed to dispatch administrative invite email.',
+    );
+  }
+
+  async sendSupportOtpEmail(to: string, otp: string): Promise<void> {
+    await this._sendEmail(to, EmailTemplates.supportOtp(otp), SUPPORT_TICKET_EMAIL.OTP_DELIVERY_FAILED);
+  }
+
+  async sendSupportTicketCreatedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    await this._sendEmail(
+      to,
+      EmailTemplates.supportTicketCreated(ticketCode, trackingUrl),
+      SUPPORT_TICKET_EMAIL.TICKET_CREATED_DELIVERY_FAILED,
+    );
+  }
+
+  async sendSupportTicketReplyEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    await this._sendEmail(
+      to,
+      EmailTemplates.supportTicketReply(ticketCode, trackingUrl),
+      SUPPORT_TICKET_EMAIL.TICKET_REPLY_DELIVERY_FAILED,
+    );
+  }
+
+  async sendSupportTicketResolvedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    await this._sendEmail(
+      to,
+      EmailTemplates.supportTicketResolved(ticketCode, trackingUrl),
+      SUPPORT_TICKET_EMAIL.TICKET_RESOLVED_DELIVERY_FAILED,
     );
   }
 
