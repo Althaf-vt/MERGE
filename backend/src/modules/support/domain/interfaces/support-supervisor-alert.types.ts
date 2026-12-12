@@ -5,6 +5,20 @@ export interface SupportSupervisorAlertOccurrence {
   readonly episodeKey: string;
 }
 
+export interface SupportSupervisorAlertOccurrenceKey extends SupportSupervisorAlertOccurrence {
+  readonly ticketId: string;
+}
+
+export interface SupportSupervisorAlertOccurrenceRecord extends SupportSupervisorAlertOccurrenceKey {
+  readonly id: string;
+  readonly recordedAt: Date;
+}
+
+export interface SupportSupervisorAlertOccurrencePage {
+  readonly occurrences: SupportSupervisorAlertOccurrenceRecord[];
+  readonly nextCursor: string | null;
+}
+
 export interface SupportSupervisorAlertDeliveryKey extends SupportSupervisorAlertOccurrence {
   readonly ticketId: string;
   readonly recipientAdminId: string;
