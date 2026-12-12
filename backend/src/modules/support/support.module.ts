@@ -4,6 +4,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { EnvConfig } from '../../shared/infrastructure/config/env.config';
 import { AdminModule } from '../admin/admin.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
+import { UserModule } from '../users/users.module';
+import { FRONTEND_ROUTES } from '../../shared/infrastructure/constants/frontend-routes.constant';
 import { ASSIGN_SUPPORT_TICKET_MANUALLY_USE_CASE } from './application/interfaces/assign-support-ticket-manually.use-case.interface';
 import { ASSIGN_SUPPORT_TICKET_ROUND_ROBIN_USE_CASE } from './application/interfaces/assign-support-ticket-round-robin.use-case.interface';
 import { CHECK_SUPPORT_TICKET_SLA_USE_CASE } from './application/interfaces/check-support-ticket-sla.use-case.interface';
@@ -31,6 +33,11 @@ import { SUPPORT_SUPERVISOR_ALERT_ELIGIBILITY_SERVICE } from './application/inte
 import { SUPPORT_APPEAL_OTP_STORE } from './application/interfaces/support-appeal-otp-store.interface';
 import { SUPPORT_ATTACHMENT_STORAGE_SERVICE } from './application/interfaces/support-attachment-storage.interface';
 import { SUPPORT_RATE_LIMITER } from './application/interfaces/support-rate-limiter.interface';
+import { CREATE_USER_SUPPORT_TICKET_USE_CASE } from './application/interfaces/create-user-support-ticket.use-case.interface';
+import {
+  SUBMIT_SUPPORT_TICKET_CORE_SERVICE,
+  SUPPORT_TICKET_INTAKE_CONFIG,
+} from './application/interfaces/support-ticket-intake.interface';
 import { SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE } from './application/interfaces/sweep-support-ticket-lifecycle.use-case.interface';
 import {
   FALLBACK_TICKET_CLASSIFIER,
@@ -43,6 +50,7 @@ import { AssignSupportTicketManuallyUseCase } from './application/use-cases/assi
 import { AssignSupportTicketRoundRobinUseCase } from './application/use-cases/assign-support-ticket-round-robin.use-case';
 import { CheckSupportTicketSlaUseCase } from './application/use-cases/check-support-ticket-sla.use-case';
 import { SupportTicketLifecycleTransactionService } from './application/services/support-ticket-lifecycle-transaction.service';
+import { SubmitSupportTicketCoreService } from './application/services/submit-support-ticket-core.service';
 import { SupportSupervisorAlertEligibilityService } from './application/services/support-supervisor-alert-eligibility.service';
 import { AdminSupportAvailabilityListener } from './application/listeners/admin-support-availability.listener';
 import { AdminSupportEligibilityListener } from './application/listeners/admin-support-eligibility.listener';
@@ -121,6 +129,7 @@ import {
   SupportTicketSchemaClass,
 } from './infrastructure/persistence/schemas/support-ticket.schema';
 import { SupportTransactionRunner } from './infrastructure/persistence/services/support-transaction.runner';
+import { CreateUserSupportTicketUseCase } from './application/use-cases/create-user-support-ticket.use-case';
 import { BullMqSupportJobQueueAdapter } from './infrastructure/queue/bullmq-support-job-queue.adapter';
 import { BullMqSupportQueueBridge } from './infrastructure/queue/bullmq-support-queue.bridge';
 import { SUPPORT_QUEUE_NAME } from './infrastructure/queue/constants/support-jobs.constant';
@@ -138,6 +147,7 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
   imports: [
     AdminModule,
     SystemSettingsModule,
+    UserModule,
     BullModule.registerQueueAsync({
       name: SUPPORT_QUEUE_NAME,
       useFactory: () => ({
@@ -158,6 +168,14 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
     ]),
   ],
   providers: [
+    {
+      provide: SUPPORT_TICKET_INTAKE_CONFIG,
+      useFactory: () => ({
+        supportPortalUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_PORTAL}`,
+      }),
+    },
+    { provide: SUBMIT_SUPPORT_TICKET_CORE_SERVICE, useClass: SubmitSupportTicketCoreService },
+    { provide: CREATE_USER_SUPPORT_TICKET_USE_CASE, useClass: CreateUserSupportTicketUseCase },
     { provide: SUPPORT_TRANSACTION_RUNNER, useClass: SupportTransactionRunner },
     { provide: SUPPORT_TICKET_REPOSITORY, useClass: SupportTicketRepository },
     { provide: SUPPORT_MESSAGE_REPOSITORY, useClass: SupportMessageRepository },
