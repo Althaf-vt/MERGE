@@ -4,6 +4,12 @@ import { SupportTransactionSession } from './support-transaction.interface';
 
 export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
+export interface SupportTicketAgingPage {
+  readonly candidates: SupportTicket[];
+  /** Resume after this ID even when the current page contains no tickets due for aging. */
+  readonly nextCursor: string | null;
+}
+
 export interface ISupportTicketLifecycleSweepRepository {
   findWaitingForUserAutoResolve(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
   findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
@@ -21,7 +27,9 @@ export interface ISupportTicketRepository extends ISupportTicketLifecycleSweepRe
   findByIdempotencyKey(idempotencyKey: string): Promise<SupportTicket | null>;
   countActiveByUserId(userId: string): Promise<number>;
   findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
-  findUnassignedForAgingSweep(limit: number): Promise<SupportTicket[]>;
+  findDueForFirstResponseBreach(now: Date, limit: number): Promise<SupportTicket[]>;
+  findDueForResolutionBreach(now: Date, limit: number): Promise<SupportTicket[]>;
+  findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketAgingPage>;
   findActiveAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
   findPendingClassification(limit: number): Promise<SupportTicket[]>;
   assignUnassignedAtomically(

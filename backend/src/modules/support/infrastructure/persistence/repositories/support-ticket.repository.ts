@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, QueryFilter, Types } from 'mongoose';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
@@ -13,16 +13,27 @@ import {
   ClassificationStatus,
   SupportRoutingPoolKey,
   TicketAssignmentStatus,
-  TicketPriority,
   TicketStatus,
 } from '../../../domain/enums/support.enums';
-import { ISupportTicketRepository } from '../../../domain/interfaces/support-ticket-repository.interface';
+import {
+  ISupportTicketRepository,
+  SupportTicketAgingPage,
+} from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import {
   SUPPORT_AUTO_CLOSURE_SORT,
   SUPPORT_AUTO_RESOLUTION_SORT,
 } from '../constants/support-ticket-lifecycle.constant';
 import { SUPPORT_ROUTING_QUEUE_SORT } from '../constants/support-ticket-routing.constant';
+import {
+  SUPPORT_AGING_CURSOR_SORT,
+  SUPPORT_AGING_PENDING_FILTER,
+  SUPPORT_FIRST_RESPONSE_DUE_SORT,
+  SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+  SUPPORT_RESOLUTION_DUE_SORT,
+  SUPPORT_RESOLUTION_PENDING_FILTER,
+  SUPPORT_SLA_MONITORING_FILTER,
+} from '../constants/support-ticket-sla.constant';
 import { SupportTicketPersistenceMapper } from '../mappers/support-ticket-persistence.mapper';
 import { SupportTicketDocument, SupportTicketSchemaClass } from '../schemas/support-ticket.schema';
 import { SupportTransactionRunner } from '../services/support-transaction.runner';
@@ -71,16 +82,45 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
-  async findUnassignedForAgingSweep(limit: number): Promise<SupportTicket[]> {
-    const docs = await this._model
-      .find({
-        'assignment.status': TicketAssignmentStatus.UNASSIGNED,
-        status: TicketStatus.OPEN,
-        priority: { $ne: TicketPriority.P0 },
-        'sla.slaFlags.agedAt': null,
-      })
-      .limit(limit)
-      .exec();
+  async findDueForFirstResponseBreach(now: Date, limit: number): Promise<SupportTicket[]> {
+    return this._findSlaCandidates(
+      {
+        ...SUPPORT_SLA_MONITORING_FILTER,
+        ...SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+        'sla.firstResponseDueAt': { $lte: now },
+      },
+      SUPPORT_FIRST_RESPONSE_DUE_SORT,
+      limit,
+    );
+  }
+
+  async findDueForResolutionBreach(now: Date, limit: number): Promise<SupportTicket[]> {
+    return this._findSlaCandidates(
+      { ...SUPPORT_SLA_MONITORING_FILTER, ...SUPPORT_RESOLUTION_PENDING_FILTER, 'sla.resolutionDueAt': { $lte: now } },
+      SUPPORT_RESOLUTION_DUE_SORT,
+      limit,
+    );
+  }
+
+  async findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketAgingPage> {
+    const candidates = await this._findSlaCandidates(
+      { ...SUPPORT_AGING_PENDING_FILTER, ...(afterTicketId ? { _id: { $gt: afterTicketId } } : {}) },
+      SUPPORT_AGING_CURSOR_SORT,
+      limit,
+    );
+    return {
+      candidates,
+      nextCursor: candidates.length === limit ? (candidates.at(-1)?.id ?? null) : null,
+    };
+  }
+
+  private async _findSlaCandidates(
+    filter: QueryFilter<SupportTicketDocument>,
+    sort: Readonly<Record<string, 1>>,
+    limit: number,
+  ): Promise<SupportTicket[]> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) return [];
+    const docs = await this._model.find(filter).sort(sort).limit(limit).exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
