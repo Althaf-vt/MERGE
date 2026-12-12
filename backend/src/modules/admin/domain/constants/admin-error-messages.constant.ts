@@ -17,6 +17,8 @@ export const ADMIN_ERROR_MESSAGES = {
   SUPPORT_AVAILABILITY_WRITE_CONFLICT: 'Support availability changed concurrently. Try again.',
   SUPPORT_AVAILABILITY_PUBLISH_FAILED: (adminId: string) =>
     `Failed to publish the committed support availability change for Admin ${adminId}.`,
+  SUPPORT_ELIGIBILITY_PUBLISH_FAILED: (adminId: string) =>
+    `Failed to publish the committed support eligibility change for Admin ${adminId}.`,
   ADMIN_PERSONNEL_NOT_FOUND: 'Admin personnel not found.',
   USER_NOT_FOUND: 'User not found.',
   EMAIL_ALREADY_EXISTS: 'An admin account with this email already exists.',

@@ -147,6 +147,10 @@ describe('ToggleSupportAvailabilityUseCase', () => {
           provide: ADMIN_SESSION_SERVICE,
           useValue: { setRbacSnapshot, invalidateRbacSnapshot },
         },
+        {
+          provide: DOMAIN_EVENT_PUBLISHER,
+          useValue: { publish: jest.fn().mockResolvedValue(undefined) },
+        },
       ],
     }).compile();
 
