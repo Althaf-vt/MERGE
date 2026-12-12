@@ -10,6 +10,7 @@ import {
   SupportMessageVisibility,
   SupportRoutingPoolKey,
   SupportSenderType,
+  SupportTopic,
   TicketAssignmentMethod,
   TicketAssignmentStatus,
   TicketPriority,
@@ -349,6 +350,45 @@ describe('Support domain entities and value objects', () => {
           agedAt: null,
         },
       });
+    });
+
+    it('enforces ownership, follow-up parent, reply, triage, and safety access rules', () => {
+      const ticket = createBaseTicket();
+      expect(() => ticket.assertOwnedByUser('user-2')).toThrow(DomainException);
+      expect(() => ticket.assertOwnedByUser('user-1')).not.toThrow();
+      expect(ticket.isRequestedByEmail('USER@example.com')).toBe(true);
+      expect(() => ticket.assertAcceptsUserReply()).not.toThrow();
+
+      expect(() => ticket.assertValidFollowUpParent('user-1', 'user@example.com')).toThrow(DomainException);
+      ticket.confirmManualTriage({
+        topic: SupportTopic.BILLING_PAYMENT_FAILED,
+        priority: TicketPriority.P1,
+        slaWindow: { firstResponseMinutes: 60, resolutionMinutes: 480 },
+        triagedByAdminId: 'admin-1',
+      });
+      expect(ticket.classification.status).toBe(ClassificationStatus.CONFIRMED);
+      expect(ticket.classification.routingPool).toBe(SupportRoutingPoolKey.BILLING);
+      expect(ticket.priority).toBe(TicketPriority.P1);
+
+      expect(ticket.canAdminAccess([AdminPermission.SUPPORT_VIEW], false)).toBe(true);
+      ticket.escalateToSafetyP0();
+      expect(ticket.canAdminAccess([AdminPermission.SUPPORT_VIEW], false)).toBe(false);
+      expect(ticket.canAdminAccess([AdminPermission.SUPPORT_SAFETY_REVIEW], false)).toBe(true);
+      expect(ticket.canAdminAccess([], true)).toBe(true);
+      expect(() => ticket.assertAdminCanAccess([AdminPermission.SUPPORT_VIEW], false)).toThrow(DomainException);
+
+      ticket.resolve({ resolutionSummary: 'Resolved.', now: new Date('2026-12-10T00:00:00Z') });
+      expect(() => ticket.assertAcceptsUserReply()).toThrow(DomainException);
+      expect(() =>
+        ticket.confirmManualTriage({
+          topic: SupportTopic.GENERAL_OTHER_INQUIRY,
+          priority: TicketPriority.P3,
+          slaWindow: { firstResponseMinutes: 1440, resolutionMinutes: 4320 },
+          triagedByAdminId: 'admin-1',
+        }),
+      ).toThrow(DomainException);
+      ticket.close(new Date('2026-12-18T00:00:00Z'));
+      expect(() => ticket.assertValidFollowUpParent('user-1', 'user@example.com')).not.toThrow();
     });
   });
 
