@@ -8,8 +8,11 @@ import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.cons
 import {
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
   SUPPORT_POLICY,
+  SUPPORT_SLA_AGING_ELIGIBILITY,
+  SUPPORT_SLA_MONITORED_STATUSES,
   SUPPORT_TIMED_LIFECYCLE_SUMMARIES,
   SUPPORT_TIME_MS,
+  SUPPORT_WAITING_USER_SLA_PRIORITY,
 } from '../constants/support.constants';
 import {
   ClassificationStatus,
@@ -32,6 +35,7 @@ import {
   SupportTicketProps,
   SupportTicketRelatedEntityRef,
   SupportTicketSla,
+  SupportTicketSlaBreachChanges,
   SupportTicketSnapshot,
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
@@ -447,11 +451,31 @@ export class SupportTicket extends AggregateRoot {
     this._props.updatedAt = now;
   }
 
+  public recordSlaBreaches(now: Date = new Date()): SupportTicketSlaBreachChanges {
+    const { status, priority, sla } = this._props;
+    const monitored =
+      SUPPORT_SLA_MONITORED_STATUSES.includes(status) ||
+      (status === TicketStatus.WAITING_FOR_USER && priority === SUPPORT_WAITING_USER_SLA_PRIORITY);
+    const firstResponseBreached =
+      monitored && !sla.firstRespondedAt && !sla.slaFlags.firstResponseBreachedAt && sla.firstResponseDueAt <= now;
+    const resolutionBreached = monitored && !sla.slaFlags.resolutionBreachedAt && sla.resolutionDueAt <= now;
+
+    if (firstResponseBreached) sla.slaFlags.firstResponseBreachedAt = now;
+    if (resolutionBreached) sla.slaFlags.resolutionBreachedAt = now;
+    if (firstResponseBreached || resolutionBreached) {
+      sla.slaBreached = true;
+      this._props.updatedAt = now;
+    }
+    return { firstResponseBreached, resolutionBreached };
+  }
+
   public applySlaPriorityAging(now: Date = new Date()): boolean {
+    const { status, priority } = this._props;
+    const eligibility = SUPPORT_SLA_AGING_ELIGIBILITY;
     if (
-      this._assignment.isAssigned() ||
-      this.isTerminal() ||
-      this._props.priority === TicketPriority.P0 ||
+      this._assignment.status !== eligibility.assignmentStatus ||
+      status !== eligibility.status ||
+      !eligibility.priorities.some((eligiblePriority) => eligiblePriority === priority) ||
       this._props.sla.slaFlags.agedAt
     ) {
       return false;
@@ -459,7 +483,7 @@ export class SupportTicket extends AggregateRoot {
     const anchor = this._props.reopenedAt ?? this._props.createdAt;
     const totalWindowMs = this._props.sla.resolutionDueAt.getTime() - anchor.getTime();
     if (totalWindowMs <= 0) return false;
-    if ((now.getTime() - anchor.getTime()) / totalWindowMs < SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO) {
+    if (now.getTime() - anchor.getTime() < totalWindowMs * SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO) {
       return false;
     }
     this._props.effectivePriorityScore = Math.min(

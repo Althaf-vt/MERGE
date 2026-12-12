@@ -3,7 +3,7 @@ import {
   DEFAULT_MAX_ATTACHMENT_BYTES,
 } from '../../../../shared/domain/constants/file-validation.constant';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
-import { ClassificationStatus, TicketAssignmentStatus, TicketStatus } from '../enums/support.enums';
+import { ClassificationStatus, TicketAssignmentStatus, TicketPriority, TicketStatus } from '../enums/support.enums';
 
 export const SUPPORT_POLICY = {
   TICKET_CODE_PREFIX: 'MRG-TKT',
@@ -55,6 +55,20 @@ export const SUPPORT_CAPACITY_CONSUMING_STATUSES: readonly TicketStatus[] = [
   TicketStatus.IN_PROGRESS,
   TicketStatus.WAITING_FOR_INTERNAL,
 ] as const;
+
+export const SUPPORT_SLA_MONITORED_STATUSES: readonly TicketStatus[] = [
+  TicketStatus.OPEN,
+  TicketStatus.IN_PROGRESS,
+  TicketStatus.WAITING_FOR_INTERNAL,
+];
+
+export const SUPPORT_WAITING_USER_SLA_PRIORITY = TicketPriority.P0;
+
+export const SUPPORT_SLA_AGING_ELIGIBILITY = {
+  status: TicketStatus.OPEN,
+  assignmentStatus: TicketAssignmentStatus.UNASSIGNED,
+  priorities: [TicketPriority.P2, TicketPriority.P3],
+} as const;
 
 export const SUPPORT_ROUND_ROBIN_CLASSIFICATION_STATUSES: readonly ClassificationStatus[] = [
   ClassificationStatus.CLASSIFIED,

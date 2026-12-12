@@ -15,6 +15,11 @@ export interface SupportTicketSlaFlags {
   agedAt: Date | null;
 }
 
+export interface SupportTicketSlaBreachChanges {
+  readonly firstResponseBreached: boolean;
+  readonly resolutionBreached: boolean;
+}
+
 export interface SupportTicketSla {
   firstResponseDueAt: Date;
   resolutionDueAt: Date;
