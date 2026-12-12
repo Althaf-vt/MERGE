@@ -4,10 +4,20 @@ import { SupportTransactionSession } from './support-transaction.interface';
 
 export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
-export interface SupportTicketAgingPage {
+export interface SupportTicketIdPage {
   readonly candidates: SupportTicket[];
-  // Resume after this ID even when the current page contains no tickets due for aging
+  // Resume after this ID even when no candidate on the page produces work.
   readonly nextCursor: string | null;
+}
+
+export interface SupportTicketDatedCursor {
+  readonly sortAt: Date;
+  readonly ticketId: string;
+}
+
+export interface SupportTicketDatedPage {
+  readonly candidates: SupportTicket[];
+  readonly nextCursor: SupportTicketDatedCursor | null;
 }
 
 interface ISupportTicketVersionWriter {
@@ -33,17 +43,33 @@ export interface ISupportRoutingPoolTicketReader {
   findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
 }
 
+export interface ISupportTicketRecoveryReader {
+  findPendingClassification(limit: number, after?: SupportTicketDatedCursor): Promise<SupportTicketDatedPage>;
+  findDueForFirstResponseBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage>;
+  findDueForResolutionBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage>;
+  findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage>;
+  findSupervisorAlertRecoveryCandidates(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage>;
+}
+
 export interface ISupportTicketRepository
-  extends ISupportTicketLifecycleSweepRepository, ISupportTicketSlaRepository, ISupportRoutingPoolTicketReader {
+  extends
+    ISupportTicketLifecycleSweepRepository,
+    ISupportTicketSlaRepository,
+    ISupportRoutingPoolTicketReader,
+    ISupportTicketRecoveryReader {
   create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;
   findByTicketCode(ticketCode: string): Promise<SupportTicket | null>;
   findByIdempotencyKey(idempotencyKey: string): Promise<SupportTicket | null>;
   countActiveByUserId(userId: string): Promise<number>;
-  findDueForFirstResponseBreach(now: Date, limit: number): Promise<SupportTicket[]>;
-  findDueForResolutionBreach(now: Date, limit: number): Promise<SupportTicket[]>;
-  findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketAgingPage>;
   findActiveAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
-  findPendingClassification(limit: number): Promise<SupportTicket[]>;
   assignUnassignedAtomically(
     ticket: SupportTicket,
     expectedVersion: number,

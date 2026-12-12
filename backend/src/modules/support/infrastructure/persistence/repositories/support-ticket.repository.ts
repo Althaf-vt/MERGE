@@ -9,28 +9,28 @@ import {
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
 } from '../../../domain/constants/support.constants';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
-import {
-  ClassificationStatus,
-  SupportRoutingPoolKey,
-  TicketAssignmentStatus,
-  TicketStatus,
-} from '../../../domain/enums/support.enums';
+import { SupportRoutingPoolKey, TicketAssignmentStatus, TicketStatus } from '../../../domain/enums/support.enums';
 import {
   ISupportTicketRepository,
-  SupportTicketAgingPage,
+  SupportTicketDatedCursor,
+  SupportTicketDatedPage,
+  SupportTicketIdPage,
 } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import {
   SUPPORT_AUTO_CLOSURE_SORT,
   SUPPORT_AUTO_RESOLUTION_SORT,
 } from '../constants/support-ticket-lifecycle.constant';
+import {
+  SUPPORT_ALERT_RECOVERY_FILTER,
+  SUPPORT_ALERT_RECOVERY_SORT,
+  SUPPORT_CLASSIFICATION_RECOVERY_FILTER,
+} from '../constants/support-ticket-recovery.constant';
 import { SUPPORT_ROUTING_QUEUE_SORT } from '../constants/support-ticket-routing.constant';
 import {
   SUPPORT_AGING_CURSOR_SORT,
   SUPPORT_AGING_PENDING_FILTER,
-  SUPPORT_FIRST_RESPONSE_DUE_SORT,
   SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
-  SUPPORT_RESOLUTION_DUE_SORT,
   SUPPORT_RESOLUTION_PENDING_FILTER,
   SUPPORT_SLA_MONITORING_FILTER,
 } from '../constants/support-ticket-sla.constant';
@@ -82,30 +82,55 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
-  async findDueForFirstResponseBreach(now: Date, limit: number): Promise<SupportTicket[]> {
-    return this._findSlaCandidates(
+  async findDueForFirstResponseBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
       {
         ...SUPPORT_SLA_MONITORING_FILTER,
         ...SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
         'sla.firstResponseDueAt': { $lte: now },
       },
-      SUPPORT_FIRST_RESPONSE_DUE_SORT,
+      'sla.firstResponseDueAt',
       limit,
+      after,
+      (ticket) => ticket.sla.firstResponseDueAt,
     );
   }
 
-  async findDueForResolutionBreach(now: Date, limit: number): Promise<SupportTicket[]> {
-    return this._findSlaCandidates(
+  async findDueForResolutionBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
       { ...SUPPORT_SLA_MONITORING_FILTER, ...SUPPORT_RESOLUTION_PENDING_FILTER, 'sla.resolutionDueAt': { $lte: now } },
-      SUPPORT_RESOLUTION_DUE_SORT,
+      'sla.resolutionDueAt',
       limit,
+      after,
+      (ticket) => ticket.sla.resolutionDueAt,
     );
   }
 
-  async findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketAgingPage> {
-    const candidates = await this._findSlaCandidates(
-      { ...SUPPORT_AGING_PENDING_FILTER, ...(afterTicketId ? { _id: { $gt: afterTicketId } } : {}) },
-      SUPPORT_AGING_CURSOR_SORT,
+  async findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage> {
+    return this._findRecoveryPageById(SUPPORT_AGING_PENDING_FILTER, SUPPORT_AGING_CURSOR_SORT, limit, afterTicketId);
+  }
+
+  async findSupervisorAlertRecoveryCandidates(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage> {
+    return this._findRecoveryPageById(SUPPORT_ALERT_RECOVERY_FILTER, SUPPORT_ALERT_RECOVERY_SORT, limit, afterTicketId);
+  }
+
+  private async _findRecoveryPageById(
+    filter: QueryFilter<SupportTicketDocument>,
+    sort: Readonly<Record<string, 1>>,
+    limit: number,
+    afterTicketId?: string,
+  ): Promise<SupportTicketIdPage> {
+    const candidates = await this._findRecoveryCandidates(
+      { ...filter, ...(afterTicketId ? { _id: { $gt: afterTicketId } } : {}) },
+      sort,
       limit,
     );
     return {
@@ -114,7 +139,32 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     };
   }
 
-  private async _findSlaCandidates(
+  private async _findRecoveryPageByDate(
+    filter: QueryFilter<SupportTicketDocument>,
+    dateField: string,
+    limit: number,
+    after: SupportTicketDatedCursor | undefined,
+    readDate: (ticket: SupportTicket) => Date,
+  ): Promise<SupportTicketDatedPage> {
+    const pageFilter: QueryFilter<SupportTicketDocument> = after
+      ? {
+          $and: [
+            filter,
+            {
+              $or: [
+                { [dateField]: { $gt: after.sortAt } },
+                { [dateField]: after.sortAt, _id: { $gt: after.ticketId } },
+              ],
+            },
+          ],
+        }
+      : filter;
+    const candidates = await this._findRecoveryCandidates(pageFilter, { [dateField]: 1, _id: 1 }, limit);
+    const last = candidates.length === limit ? candidates.at(-1) : undefined;
+    return { candidates, nextCursor: last?.id ? { sortAt: readDate(last), ticketId: last.id } : null };
+  }
+
+  private async _findRecoveryCandidates(
     filter: QueryFilter<SupportTicketDocument>,
     sort: Readonly<Record<string, 1>>,
     limit: number,
@@ -152,13 +202,14 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
-  async findPendingClassification(limit: number): Promise<SupportTicket[]> {
-    const docs = await this._model
-      .find({ 'classification.status': ClassificationStatus.PENDING })
-      .sort({ createdAt: 1 })
-      .limit(limit)
-      .exec();
-    return SupportTicketPersistenceMapper.toDomainList(docs);
+  async findPendingClassification(limit: number, after?: SupportTicketDatedCursor): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
+      SUPPORT_CLASSIFICATION_RECOVERY_FILTER,
+      'createdAt',
+      limit,
+      after,
+      (ticket) => ticket.createdAt,
+    );
   }
 
   async saveWithOptimisticLock(
