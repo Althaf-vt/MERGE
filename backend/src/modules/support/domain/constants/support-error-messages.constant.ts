@@ -2,6 +2,9 @@ export const SUPPORT_ERROR_MESSAGES = {
   TICKET_NOT_FOUND: 'Support ticket not found.',
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',
   INVALID_LIFECYCLE_SWEEP_LIMIT: 'Support lifecycle sweep limit must be a positive integer.',
+  INVALID_ROUTING_DRAIN_LIMIT: 'Support routing drain limit must be a positive integer.',
+  ROUTING_DRAIN_ASSIGNMENT_FAILED: (ticketId: string, poolKey: string) =>
+    `Failed to assign Support ticket ${ticketId} while draining ${poolKey}.`,
   INVALID_SUPERVISOR_ALERT_OPTIONS: 'Support alert page size and claim duration must be positive integers.',
   SUPERVISOR_ALERT_ACKNOWLEDGEMENT_FAILED: 'The Support supervisor alert delivery claim was superseded.',
   SUPERVISOR_ALERT_DELIVERY_INCOMPLETE: 'One or more Support supervisor alert deliveries could not be completed.',

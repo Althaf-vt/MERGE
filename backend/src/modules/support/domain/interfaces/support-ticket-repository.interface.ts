@@ -6,7 +6,7 @@ export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
 export interface SupportTicketAgingPage {
   readonly candidates: SupportTicket[];
-  // Resume after this ID even when the current page contains no tickets due for aging 
+  // Resume after this ID even when the current page contains no tickets due for aging
   readonly nextCursor: string | null;
 }
 
@@ -29,12 +29,16 @@ export interface ISupportTicketReader {
 
 export interface ISupportTicketSlaRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
 
-export interface ISupportTicketRepository extends ISupportTicketLifecycleSweepRepository, ISupportTicketSlaRepository {
+export interface ISupportRoutingPoolTicketReader {
+  findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
+}
+
+export interface ISupportTicketRepository
+  extends ISupportTicketLifecycleSweepRepository, ISupportTicketSlaRepository, ISupportRoutingPoolTicketReader {
   create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;
   findByTicketCode(ticketCode: string): Promise<SupportTicket | null>;
   findByIdempotencyKey(idempotencyKey: string): Promise<SupportTicket | null>;
   countActiveByUserId(userId: string): Promise<number>;
-  findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
   findDueForFirstResponseBreach(now: Date, limit: number): Promise<SupportTicket[]>;
   findDueForResolutionBreach(now: Date, limit: number): Promise<SupportTicket[]>;
   findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketAgingPage>;
