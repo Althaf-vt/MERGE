@@ -30,3 +30,13 @@ export class AdminSupportTicketQueryDto extends SupportPaginationQueryDto {
   @IsDate()
   slaDueBefore?: Date;
 }
+
+export class AdminSupportOperationalMetricsQueryDto {
+  @Type(() => Date)
+  @IsDate()
+  from!: Date;
+
+  @Type(() => Date)
+  @IsDate()
+  to!: Date;
+}

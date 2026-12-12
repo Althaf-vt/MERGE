@@ -6,8 +6,16 @@ import {
   CreateSupportTicketDto,
   VerifySupportAppealOtpDto,
 } from '../create-support-ticket.dto';
-import { AssignSupportTicketDto, ReopenSupportTicketDto } from '../support-ticket-action.dto';
-import { AdminSupportTicketQueryDto, SupportTicketQueryDto } from '../support-ticket-query.dto';
+import {
+  AdminReplySupportTicketDto,
+  AssignSupportTicketDto,
+  ReopenSupportTicketDto,
+} from '../support-ticket-action.dto';
+import {
+  AdminSupportOperationalMetricsQueryDto,
+  AdminSupportTicketQueryDto,
+  SupportTicketQueryDto,
+} from '../support-ticket-query.dto';
 
 function validateDto<T extends object>(dto: new () => T, payload: object) {
   return validateSync(plainToInstance(dto, payload), { whitelist: true, forbidNonWhitelisted: true });
@@ -101,5 +109,26 @@ describe('Support request DTOs', () => {
       }),
     ).toHaveLength(0);
     expect(validateDto(ReopenSupportTicketDto, { status: 'OPEN' })).not.toHaveLength(0);
+  });
+
+  it('validates admin reply visibility and transforms required metrics dates', () => {
+    expect(
+      validateDto(AdminReplySupportTicketDto, {
+        body: '  We are reviewing this.  ',
+        visibility: 'INTERNAL_NOTE',
+      }),
+    ).toHaveLength(0);
+    expect(validateDto(AdminReplySupportTicketDto, { body: 'Message', visibility: 'PRIVATE' })).not.toHaveLength(0);
+
+    const query = plainToInstance(AdminSupportOperationalMetricsQueryDto, {
+      from: '2026-12-01T00:00:00.000Z',
+      to: '2026-12-13T00:00:00.000Z',
+    });
+    expect(query.from).toBeInstanceOf(Date);
+    expect(query.to).toBeInstanceOf(Date);
+    expect(validateSync(query)).toHaveLength(0);
+    expect(validateDto(AdminSupportOperationalMetricsQueryDto, { from: 'invalid', to: '2026-12-13' })).not.toHaveLength(
+      0,
+    );
   });
 });
