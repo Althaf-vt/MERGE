@@ -73,7 +73,7 @@ describe('ReplyAdminSupportTicketUseCase', () => {
       ticketId,
       senderType: 'ADMIN',
       senderId: 'admin-1',
-      senderDisplayAlias: SUPPORT_POLICY.STAFF_PUBLIC_DISPLAY_ALIAS,
+      senderDisplayAlias: 'MERGE Support',
       visibility: SupportMessageVisibility.PUBLIC,
       body: 'We are looking into this.',
       attachments: undefined,
