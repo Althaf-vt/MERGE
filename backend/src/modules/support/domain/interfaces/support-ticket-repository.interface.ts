@@ -10,9 +10,7 @@ export interface SupportTicketAgingPage {
   readonly nextCursor: string | null;
 }
 
-export interface ISupportTicketLifecycleSweepRepository {
-  findWaitingForUserAutoResolve(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
-  findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
+interface ISupportTicketVersionWriter {
   saveWithOptimisticLock(
     ticket: SupportTicket,
     expectedVersion: number,
@@ -20,9 +18,17 @@ export interface ISupportTicketLifecycleSweepRepository {
   ): Promise<SupportTicket>;
 }
 
-export interface ISupportTicketRepository extends ISupportTicketLifecycleSweepRepository {
-  create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;
+export interface ISupportTicketLifecycleSweepRepository extends ISupportTicketVersionWriter {
+  findWaitingForUserAutoResolve(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
+  findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]>;
+}
+
+export interface ISupportTicketSlaRepository extends ISupportTicketVersionWriter {
   findById(ticketId: string, session?: SupportTransactionSession): Promise<SupportTicket | null>;
+}
+
+export interface ISupportTicketRepository extends ISupportTicketLifecycleSweepRepository, ISupportTicketSlaRepository {
+  create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;
   findByTicketCode(ticketCode: string): Promise<SupportTicket | null>;
   findByIdempotencyKey(idempotencyKey: string): Promise<SupportTicket | null>;
   countActiveByUserId(userId: string): Promise<number>;
