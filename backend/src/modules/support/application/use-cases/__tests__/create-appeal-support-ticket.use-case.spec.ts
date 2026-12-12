@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { SUPPORT_APPEAL_TOKEN_SERVICE } from '../../../../../shared/domain/interfaces/support-appeal-token.interface';
 import { SUPPORT_RATE_LIMIT_SCOPES } from '../../../domain/constants/support.constants';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
@@ -133,6 +134,46 @@ describe('CreateAppealSupportTicketUseCase', () => {
       expect.objectContaining({ userId: null, submissionChannel: SubmissionChannel.PUBLIC_OTP }),
     );
     expect(order).toEqual(['submit', 'sign', 'delete']);
+  });
+
+  it('rejects an invalid email OTP without creating a ticket or consuming the OTP', async () => {
+    const tokens = {
+      verifyToken: jest.fn().mockReturnValue(null),
+      signToken: jest.fn(),
+    };
+    const otpStore = { verify: jest.fn().mockResolvedValue(false), delete: jest.fn() };
+    const limiter = { consume: jest.fn().mockResolvedValue(allowed) };
+    const intake = { submit: jest.fn() };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        CreateAppealSupportTicketUseCase,
+        { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: tokens },
+        { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
+        { provide: SUPPORT_RATE_LIMITER, useValue: limiter },
+        { provide: SUPPORT_APPEAL_TICKET_CONFIG, useValue: config },
+        { provide: SUBMIT_SUPPORT_TICKET_CORE_SERVICE, useValue: intake },
+      ],
+    }).compile();
+
+    await expect(
+      moduleRef.get(CreateAppealSupportTicketUseCase).execute({
+        idempotencyKey: 'appeal-idempotency-key',
+        content,
+        email: ' Requester@Example.com ',
+        otp: '000000',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.OTP_INVALID });
+
+    expect(limiter.consume).toHaveBeenCalledWith(
+      SUPPORT_RATE_LIMIT_SCOPES.APPEAL_CREATE,
+      'requester@example.com',
+      config.rateLimitMaxRequests,
+      config.rateLimitWindowSeconds,
+    );
+    expect(otpStore.verify).toHaveBeenCalledWith('requester@example.com', '000000');
+    expect(otpStore.delete).not.toHaveBeenCalled();
+    expect(intake.submit).not.toHaveBeenCalled();
+    expect(tokens.signToken).not.toHaveBeenCalled();
   });
 
   it('rejects invalid intake tokens and exhausted create limits before ticket intake', async () => {
