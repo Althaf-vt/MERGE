@@ -12,7 +12,11 @@ import {
 
 export const SYSTEM_SETTINGS_FACADE = 'SYSTEM_SETTINGS_FACADE';
 
-export interface ISystemSettingsFacade {
+export interface ISupportSettingsFacade {
+  getSupportPolicy(): Promise<SupportSettingsProps>;
+}
+
+export interface ISystemSettingsFacade extends ISupportSettingsFacade {
   getSnapshot(): Promise<SystemSettingsSnapshot>;
   getPublicSettings(): Promise<PublicSettingsResponseDto>;
   isMaintenanceModeActive(): Promise<boolean>;
@@ -21,6 +25,5 @@ export interface ISystemSettingsFacade {
   getMonetizationPolicy(): Promise<MonetizationSettingsProps>;
   getAiFeaturesPolicy(): Promise<AiFeaturesSettingsProps>;
   getModerationPolicy(): Promise<ModerationSettingsProps>;
-  getSupportPolicy(): Promise<SupportSettingsProps>;
   getNotificationPolicy(): Promise<NotificationSettingsProps>;
 }

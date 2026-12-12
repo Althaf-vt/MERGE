@@ -6,6 +6,7 @@ export class AdminAuditLogPersistenceMapper {
   public static toDomain(raw: AdminAuditLogDocument): AdminAuditLog {
     return AdminAuditLog.restore({
       id: raw._id.toString(),
+      supportActivityId: raw.supportActivityId,
       adminId: raw.adminId,
       adminEmail: raw.adminEmail ?? undefined,
       adminName: raw.adminName ?? undefined,

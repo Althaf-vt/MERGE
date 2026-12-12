@@ -5,5 +5,8 @@
   "testRegex": ".e2e-spec.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
-  }
+  },
+  "transformIgnorePatterns": [
+    "node_modules/(?!(@nestjs/(event-emitter|bull-shared|bullmq|axios)|@google/genai|uuid|file-type|strtok3|node-fetch|data-uri-to-buffer|fetch-blob|formdata-polyfill)/)"
+  ]
 }

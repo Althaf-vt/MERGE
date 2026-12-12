@@ -21,8 +21,11 @@ export interface PaginatedAdminAuditLogsResult {
   limit: number;
 }
 
-export interface IAdminAuditLogRepository {
+export interface IAdminAuditLogWriter {
   save(log: AdminAuditLog): Promise<AdminAuditLog>;
+}
+
+export interface IAdminAuditLogRepository extends IAdminAuditLogWriter {
   findById(id: string): Promise<AdminAuditLog | null>;
   findAllPaginated(filters: GetAdminAuditLogsFilters): Promise<PaginatedAdminAuditLogsResult>;
   findByResource(

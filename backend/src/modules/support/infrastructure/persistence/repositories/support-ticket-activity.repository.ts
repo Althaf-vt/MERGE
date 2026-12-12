@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { SupportTicketActivity } from '../../../domain/entities/support-ticket-activity.entity';
 import { ISupportTicketActivityRepository } from '../../../domain/interfaces/support-ticket-activity-repository.interface';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
@@ -28,5 +28,11 @@ export class SupportTicketActivityRepository implements ISupportTicketActivityRe
   async findByTicketId(ticketId: string): Promise<SupportTicketActivity[]> {
     const docs = await this._model.find({ ticketId }).sort({ createdAt: 1 }).exec();
     return SupportTicketActivityPersistenceMapper.toDomainList(docs);
+  }
+
+  async findById(activityId: string): Promise<SupportTicketActivity | null> {
+    if (!Types.ObjectId.isValid(activityId)) return null;
+    const doc = await this._model.findById(activityId).exec();
+    return doc ? SupportTicketActivityPersistenceMapper.toDomain(doc) : null;
   }
 }

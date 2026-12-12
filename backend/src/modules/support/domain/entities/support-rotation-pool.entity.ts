@@ -1,8 +1,10 @@
+import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import { SupportRoutingPoolKey } from '../enums/support.enums';
 import { SupportRotationPoolProps, SupportRotationPoolSnapshot } from '../interfaces/support-workload-pool.types';
+import { SupportRoutingPoolPermissionsPolicy } from '../policies/support-routing-pool-permissions.policy';
 
 export class SupportRotationPool {
   private readonly _props: SupportRotationPoolProps;
@@ -43,18 +45,23 @@ export class SupportRotationPool {
     return new Date(this._props.updatedAt);
   }
 
+  get requiredPermissions(): readonly AdminPermission[] {
+    return SupportRoutingPoolPermissionsPolicy.requiredForPool(this._props.poolKey);
+  }
+
   public orderCandidatesAfterCursor(candidateAdminIds: readonly string[]): string[] {
-    const sorted = Array.from(new Set(candidateAdminIds)).sort((a, b) => a.localeCompare(b));
-    if (sorted.length === 0 || !this._props.lastAssignedAdminId) {
+    const sorted = Array.from(new Set(candidateAdminIds)).sort();
+    const cursor = this._props.lastAssignedAdminId;
+    if (!cursor) {
       return sorted;
     }
 
-    const cursorIndex = sorted.findIndex((adminId) => adminId > this._props.lastAssignedAdminId!);
-    if (cursorIndex <= 0) {
+    const nextIndex = sorted.findIndex((adminId) => adminId > cursor);
+    if (nextIndex <= 0) {
       return sorted;
     }
 
-    return [...sorted.slice(cursorIndex), ...sorted.slice(0, cursorIndex)];
+    return [...sorted.slice(nextIndex), ...sorted.slice(0, nextIndex)];
   }
 
   public advanceCursor(adminId: string, now: Date = new Date()): void {

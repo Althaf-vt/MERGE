@@ -1,13 +1,83 @@
+import { QueryFilter, Types } from 'mongoose';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
+import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
+import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
 import {
   SupportTicketClassification,
   SupportTicketRelatedEntityRef,
   SupportTicketSla,
 } from '../../../domain/interfaces/support-ticket.types';
 import { TicketAssignmentSnapshot } from '../../../domain/interfaces/ticket-assignment.types';
+import { SupportRoundRobinEligibilityVO } from '../../../domain/value-objects/support-round-robin-eligibility.vo';
+import {
+  SUPPORT_ROUTING_BSON_DATE_TYPE,
+  SUPPORT_ROUTING_QUEUE_FIELDS,
+} from '../constants/support-ticket-routing.constant';
 import { SupportTicketDocument } from '../schemas/support-ticket.schema';
 
 export class SupportTicketPersistenceMapper {
+  public static toRoundRobinCandidatesFilter(poolKey: SupportRoutingPoolKey): QueryFilter<SupportTicketDocument> {
+    const { assignmentStatus, ticketStatuses, classificationStatuses, excludedPriority, triageException } =
+      SupportRoundRobinEligibilityVO.forPool(poolKey).criteria;
+    const readyClassification = { 'classification.status': { $in: classificationStatuses } };
+
+    return {
+      'assignment.status': assignmentStatus,
+      status: { $in: ticketStatuses },
+      'classification.routingPool': poolKey,
+      ...(excludedPriority === undefined ? {} : { priority: { $ne: excludedPriority } }),
+      ...(triageException
+        ? {
+            $or: [
+              readyClassification,
+              { priority: triageException.priority, 'classification.status': triageException.classificationStatus },
+            ],
+          }
+        : readyClassification),
+    };
+  }
+
+  public static toRoutingPosition(raw: SupportTicketDocument): SupportRoutingPosition {
+    return {
+      effectivePriorityScore: raw.effectivePriorityScore,
+      slaBreached: raw.sla?.slaBreached ?? false,
+      resolutionDueAt: raw.sla?.resolutionDueAt ? new Date(raw.sla.resolutionDueAt) : null,
+      createdAt: new Date(raw.createdAt),
+      ticketId: raw._id.toString(),
+    };
+  }
+
+  public static toRoundRobinContinuationFilter(
+    poolKey: SupportRoutingPoolKey,
+    after?: SupportRoutingPosition,
+  ): QueryFilter<SupportTicketDocument> {
+    const baseFilter = SupportTicketPersistenceMapper.toRoundRobinCandidatesFilter(poolKey);
+    if (!after) return baseFilter;
+
+    const { EFFECTIVE_PRIORITY_SCORE, SLA_BREACHED, RESOLUTION_DUE_AT, CREATED_AT, ID } = SUPPORT_ROUTING_QUEUE_FIELDS;
+    const dueAt = after.resolutionDueAt ? new Date(after.resolutionDueAt) : null;
+    const createdAt = new Date(after.createdAt);
+    const cursorId = Types.ObjectId.isValid(after.ticketId) ? new Types.ObjectId(after.ticketId) : after.ticketId;
+    const prefix = { [EFFECTIVE_PRIORITY_SCORE]: after.effectivePriorityScore, [SLA_BREACHED]: after.slaBreached };
+
+    const branches: QueryFilter<SupportTicketDocument>[] = [
+      { [EFFECTIVE_PRIORITY_SCORE]: { $lt: after.effectivePriorityScore } },
+      ...(after.slaBreached
+        ? [{ [EFFECTIVE_PRIORITY_SCORE]: after.effectivePriorityScore, [SLA_BREACHED]: false }]
+        : []),
+      {
+        ...prefix,
+        [RESOLUTION_DUE_AT]: dueAt === null ? { $type: SUPPORT_ROUTING_BSON_DATE_TYPE } : { $gt: dueAt },
+      },
+      { ...prefix, [RESOLUTION_DUE_AT]: dueAt, [CREATED_AT]: { $gt: createdAt } },
+      { ...prefix, [RESOLUTION_DUE_AT]: dueAt, [CREATED_AT]: createdAt, [ID]: { $gt: cursorId } },
+    ];
+
+    return {
+      $and: [baseFilter, { [EFFECTIVE_PRIORITY_SCORE]: { $lte: after.effectivePriorityScore } }, { $or: branches }],
+    };
+  }
+
   public static toDomain(raw: SupportTicketDocument): SupportTicket {
     const assignment: TicketAssignmentSnapshot = {
       status: raw.assignment.status,
@@ -119,5 +189,9 @@ export class SupportTicketPersistenceMapper {
     const data = SupportTicketPersistenceMapper.toPersistence(entity);
     delete data.version;
     return data;
+  }
+
+  public static toAssignmentUpdateFields(entity: SupportTicket): { assignment: TicketAssignmentSnapshot } {
+    return { assignment: entity.assignment.toJSON() };
   }
 }

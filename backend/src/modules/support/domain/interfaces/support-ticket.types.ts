@@ -15,6 +15,11 @@ export interface SupportTicketSlaFlags {
   agedAt: Date | null;
 }
 
+export interface SupportTicketSlaBreachChanges {
+  readonly firstResponseBreached: boolean;
+  readonly resolutionBreached: boolean;
+}
+
 export interface SupportTicketSla {
   firstResponseDueAt: Date;
   resolutionDueAt: Date;
@@ -46,6 +51,8 @@ export interface SlaWindowConfig {
   firstResponseMinutes: number;
   resolutionMinutes: number;
 }
+
+export type SlaWindowsByPriority = Readonly<Record<TicketPriority, Readonly<SlaWindowConfig>>>;
 
 export interface SupportTicketProps {
   id?: string;

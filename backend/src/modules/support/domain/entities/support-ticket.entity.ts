@@ -1,3 +1,4 @@
+import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
@@ -5,24 +6,29 @@ import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { SUPPORT_CLASSIFICATION_POLICY } from '../constants/support-classification.constant';
 import { SUPPORT_ERROR_MESSAGES } from '../constants/support-error-messages.constant';
 import {
-  SUPPORT_CATEGORY_TO_POOL,
-  SUPPORT_DEFAULT_SLA_MINUTES,
+  SUPPORT_CAPACITY_CONSUMING_STATUSES,
   SUPPORT_POLICY,
-  SUPPORT_PRIORITY_SCORE_MAP,
+  SUPPORT_SLA_AGING_ELIGIBILITY,
+  SUPPORT_SLA_MONITORED_STATUSES,
+  SUPPORT_SUPERVISOR_ALERT_EPISODE,
+  SUPPORT_TIMED_LIFECYCLE_SUMMARIES,
   SUPPORT_TIME_MS,
-  SUPPORT_TOPIC_TO_CATEGORY,
+  SUPPORT_WAITING_USER_SLA_PRIORITY,
 } from '../constants/support.constants';
+import { SupportSupervisorAlertCondition } from '../enums/support-supervisor-alert.enum';
 import {
   ClassificationStatus,
   SubmissionChannel,
   SupportClassificationAction,
   SupportRoutingPoolKey,
   SupportTopic,
+  TicketAssignmentMethod,
   TicketCategory,
   TicketPriority,
   TicketStatus,
 } from '../enums/support.enums';
 import { SupportClassificationOutcome } from '../interfaces/support-classification.types';
+import { SupportSupervisorAlertOccurrence } from '../interfaces/support-supervisor-alert.types';
 import {
   ApplyClassificationParams,
   CreateSupportTicketParams,
@@ -32,9 +38,14 @@ import {
   SupportTicketProps,
   SupportTicketRelatedEntityRef,
   SupportTicketSla,
+  SupportTicketSlaBreachChanges,
   SupportTicketSnapshot,
 } from '../interfaces/support-ticket.types';
 import { AssignManualParams } from '../interfaces/ticket-assignment.types';
+import { SupportClassificationRoutingPolicy } from '../policies/support-classification-routing.policy';
+import { SupportPrioritySlaPolicy } from '../policies/support-priority-sla.policy';
+import { SupportRoutingPoolPermissionsPolicy } from '../policies/support-routing-pool-permissions.policy';
+import { SupportRoundRobinEligibilityVO } from '../value-objects/support-round-robin-eligibility.vo';
 import { TicketAssignmentVO } from '../value-objects/ticket-assignment.vo';
 
 export class SupportTicket extends AggregateRoot {
@@ -76,7 +87,7 @@ export class SupportTicket extends AggregateRoot {
 
     const emailVo = new EmailVO(params.requesterEmail);
     const priority = params.initialPriority ?? TicketPriority.P3;
-    const slaWindow = params.slaWindow ?? SUPPORT_DEFAULT_SLA_MINUTES[priority];
+    const slaWindow = params.slaWindow ?? SupportPrioritySlaPolicy.slaWindowForPriority(priority);
     const assignment = TicketAssignmentVO.unassigned().toJSON();
 
     return new SupportTicket({
@@ -105,7 +116,7 @@ export class SupportTicket extends AggregateRoot {
         triagedAt: null,
       },
       priority,
-      effectivePriorityScore: SUPPORT_PRIORITY_SCORE_MAP[priority],
+      effectivePriorityScore: SupportPrioritySlaPolicy.baseScoreForPriority(priority),
       isEscalated: priority === TicketPriority.P0,
       sla: {
         firstResponseDueAt: new Date(now.getTime() + slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE),
@@ -213,10 +224,68 @@ export class SupportTicket extends AggregateRoot {
     return this._props.status === TicketStatus.RESOLVED || this._props.status === TicketStatus.CLOSED;
   }
 
+  public consumesAgentCapacity(): boolean {
+    return this._assignment.isAssigned() && this.requiresAgentCapacity();
+  }
+
+  public requiresAgentCapacity(): boolean {
+    return SUPPORT_CAPACITY_CONSUMING_STATUSES.includes(this._props.status);
+  }
+
+  public getManualAssignmentPermissions(): readonly AdminPermission[] {
+    this._assertNonTerminal();
+    const permissions = this.getAssignmentPermissions();
+    if (!permissions) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ASSIGNMENT_POOL_REQUIRED);
+    }
+    return permissions;
+  }
+
+  public getAssignmentPermissions(): readonly AdminPermission[] | null {
+    const isP0 = this._props.priority === TicketPriority.P0;
+    const poolKey = this.getAssignmentRoutingPool();
+    if (!poolKey) return null;
+    const permissions = SupportRoutingPoolPermissionsPolicy.requiredForPool(poolKey);
+    return isP0 && poolKey !== SupportRoutingPoolKey.SAFETY
+      ? [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW]
+      : permissions;
+  }
+
+  public getAssignmentRoutingPool(): SupportRoutingPoolKey | null {
+    const { classification, priority } = this._props;
+    return classification.routingPool ?? (priority === TicketPriority.P0 ? SupportRoutingPoolKey.SAFETY : null);
+  }
+
+  public getRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
+    const { status: classificationStatus, routingPool } = this._props.classification;
+    if (!routingPool) return null;
+
+    const eligible = SupportRoundRobinEligibilityVO.forPool(routingPool).matches({
+      ticketStatus: this._props.status,
+      assignmentStatus: this._assignment.status,
+      classificationStatus,
+      priority: this._props.priority,
+    });
+    return eligible ? routingPool : null;
+  }
+
+  public getAssignedRoundRobinRoutingPool(): SupportRoutingPoolKey | null {
+    if (this._assignment.assignmentMethod !== TicketAssignmentMethod.ROUND_ROBIN) return null;
+
+    const { routingPool } = this._props.classification;
+    if (!routingPool || !this.consumesAgentCapacity()) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN,
+      );
+    }
+    return routingPool;
+  }
+
   public applyClassification(params: ApplyClassificationParams): void {
     const now = params.now ?? new Date();
-    const category = SUPPORT_TOPIC_TO_CATEGORY[params.topic];
-    const routingPool = SUPPORT_CATEGORY_TO_POOL[category];
+    const category = SupportClassificationRoutingPolicy.categoryForTopic(params.topic);
+    const routingPool = SupportClassificationRoutingPolicy.poolForCategory(category);
     const isConfirmed = Boolean(params.confirmedByAdminId);
 
     this._props.classification = {
@@ -233,7 +302,7 @@ export class SupportTicket extends AggregateRoot {
       triagedAt: isConfirmed ? now : null,
     };
     this._props.priority = params.priority;
-    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[params.priority];
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(params.priority);
     if (params.priority === TicketPriority.P0) this._props.isEscalated = true;
     this._props.sla.firstResponseDueAt = new Date(
       this._props.createdAt.getTime() + params.slaWindow.firstResponseMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
@@ -256,11 +325,11 @@ export class SupportTicket extends AggregateRoot {
   }
 
   public escalateToSafetyP0(
-    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    slaWindow: SlaWindowConfig = SupportPrioritySlaPolicy.slaWindowForPriority(TicketPriority.P0),
     now: Date = new Date(),
   ): void {
     this._props.priority = TicketPriority.P0;
-    this._props.effectivePriorityScore = SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P0];
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P0);
     this._props.isEscalated = true;
     this._props.classification.category = TicketCategory.SAFETY_AND_APPEALS;
     this._props.classification.routingPool = SupportRoutingPoolKey.SAFETY;
@@ -276,7 +345,7 @@ export class SupportTicket extends AggregateRoot {
   public escalateDeterministicSafetyRisk(
     suggestedTopic: SupportTopic | null,
     safetyScore: number,
-    slaWindow: SlaWindowConfig = SUPPORT_DEFAULT_SLA_MINUTES[TicketPriority.P0],
+    slaWindow: SlaWindowConfig = SupportPrioritySlaPolicy.slaWindowForPriority(TicketPriority.P0),
     now: Date = new Date(),
   ): void {
     this.applyClassification({
@@ -319,7 +388,14 @@ export class SupportTicket extends AggregateRoot {
 
   public assignRoundRobin(assigneeId: string, now: Date = new Date()): void {
     this._assertNonTerminal();
-    this._assignment = this._assignment.assignRoundRobin(assigneeId, now);
+    const assignment = this._assignment.assignRoundRobin(assigneeId, now);
+    if (this.getRoundRobinRoutingPool() === null) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN,
+      );
+    }
+    this._assignment = assignment;
     this._props.assignment = this._assignment.toJSON();
     this._props.updatedAt = now;
   }
@@ -383,28 +459,95 @@ export class SupportTicket extends AggregateRoot {
     this._props.updatedAt = now;
   }
 
+  public recordSlaBreaches(now: Date = new Date()): SupportTicketSlaBreachChanges {
+    const { status, priority, sla } = this._props;
+    const monitored =
+      SUPPORT_SLA_MONITORED_STATUSES.includes(status) ||
+      (status === TicketStatus.WAITING_FOR_USER && priority === SUPPORT_WAITING_USER_SLA_PRIORITY);
+    const firstResponseBreached =
+      monitored && !sla.firstRespondedAt && !sla.slaFlags.firstResponseBreachedAt && sla.firstResponseDueAt <= now;
+    const resolutionBreached = monitored && !sla.slaFlags.resolutionBreachedAt && sla.resolutionDueAt <= now;
+
+    if (firstResponseBreached) sla.slaFlags.firstResponseBreachedAt = now;
+    if (resolutionBreached) sla.slaFlags.resolutionBreachedAt = now;
+    if (firstResponseBreached || resolutionBreached) {
+      sla.slaBreached = true;
+      this._props.updatedAt = now;
+    }
+    return { firstResponseBreached, resolutionBreached };
+  }
+
+  public getSupervisorAlertOccurrences(): SupportSupervisorAlertOccurrence[] {
+    const { createdAt, reopenedAt, priority, sla } = this._props;
+    const initialEpisode = `${SUPPORT_SUPERVISOR_ALERT_EPISODE.INITIAL}:${createdAt.toISOString()}`;
+    const occurrences: SupportSupervisorAlertOccurrence[] = [];
+
+    if (priority === TicketPriority.P0) {
+      occurrences.push({ condition: SupportSupervisorAlertCondition.P0_ESCALATION, episodeKey: initialEpisode });
+    }
+    if (sla.slaFlags.firstResponseBreachedAt) {
+      occurrences.push({
+        condition: SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH,
+        episodeKey: initialEpisode,
+      });
+    }
+    if (sla.slaFlags.resolutionBreachedAt) {
+      const resolutionEpisode = reopenedAt
+        ? `${SUPPORT_SUPERVISOR_ALERT_EPISODE.REOPENED}:${reopenedAt.toISOString()}`
+        : initialEpisode;
+      occurrences.push({ condition: SupportSupervisorAlertCondition.RESOLUTION_BREACH, episodeKey: resolutionEpisode });
+    }
+    return occurrences;
+  }
+
+  public getRecordedBreachAlertOccurrences(
+    breaches: SupportTicketSlaBreachChanges,
+  ): SupportSupervisorAlertOccurrence[] {
+    return this.getSupervisorAlertOccurrences().filter(
+      (occurrence) =>
+        (breaches.firstResponseBreached &&
+          occurrence.condition === SupportSupervisorAlertCondition.FIRST_RESPONSE_BREACH) ||
+        (breaches.resolutionBreached && occurrence.condition === SupportSupervisorAlertCondition.RESOLUTION_BREACH),
+    );
+  }
+
+  public requiresSafetyOversightForSupervisorAlerts(): boolean {
+    const { priority, isEscalated, classification } = this._props;
+    return (
+      priority === TicketPriority.P0 ||
+      isEscalated ||
+      classification.category === TicketCategory.SAFETY_AND_APPEALS ||
+      classification.routingPool === SupportRoutingPoolKey.SAFETY
+    );
+  }
+
   public applySlaPriorityAging(now: Date = new Date()): boolean {
+    if (!this.isDueForSlaPriorityAging(now)) return false;
+    this._props.effectivePriorityScore = Math.min(
+      SupportPrioritySlaPolicy.baseScoreForPriority(TicketPriority.P1),
+      this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
+    );
+    this._props.sla.slaFlags.agedAt = now;
+    this._props.updatedAt = now;
+    return true;
+  }
+
+  public isDueForSlaPriorityAging(now: Date): boolean {
+    const { status, priority } = this._props;
+    const eligibility = SUPPORT_SLA_AGING_ELIGIBILITY;
     if (
-      this._assignment.isAssigned() ||
-      this.isTerminal() ||
-      this._props.priority === TicketPriority.P0 ||
+      this._assignment.status !== eligibility.assignmentStatus ||
+      status !== eligibility.status ||
+      !eligibility.priorities.some((eligiblePriority) => eligiblePriority === priority) ||
       this._props.sla.slaFlags.agedAt
     ) {
       return false;
     }
     const anchor = this._props.reopenedAt ?? this._props.createdAt;
     const totalWindowMs = this._props.sla.resolutionDueAt.getTime() - anchor.getTime();
-    if (totalWindowMs <= 0) return false;
-    if ((now.getTime() - anchor.getTime()) / totalWindowMs < SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO) {
-      return false;
-    }
-    this._props.effectivePriorityScore = Math.min(
-      SUPPORT_PRIORITY_SCORE_MAP[TicketPriority.P1],
-      this._props.effectivePriorityScore + SUPPORT_POLICY.PRIORITY_AGING_SCORE_BUMP,
+    return (
+      totalWindowMs > 0 && now.getTime() - anchor.getTime() >= totalWindowMs * SUPPORT_POLICY.SLA_AGING_THRESHOLD_RATIO
     );
-    this._props.sla.slaFlags.agedAt = now;
-    this._props.updatedAt = now;
-    return true;
   }
 
   public resolve(params: ResolveTicketParams): void {
@@ -422,6 +565,25 @@ export class SupportTicket extends AggregateRoot {
     this._props.updatedAt = now;
   }
 
+  public resolveAfterUserInactivity(cutoff: Date, now: Date): boolean {
+    if (this._props.status !== TicketStatus.WAITING_FOR_USER || this._props.lastMessageAt > cutoff) {
+      return false;
+    }
+
+    this.resolve({ resolutionSummary: SUPPORT_TIMED_LIFECYCLE_SUMMARIES.RESOLVED_FOR_INACTIVITY, now });
+    return true;
+  }
+
+  public closeAfterResolutionTimeout(cutoff: Date, now: Date): boolean {
+    const { status, resolvedAt } = this._props;
+    if (status !== TicketStatus.RESOLVED || !resolvedAt || resolvedAt > cutoff) {
+      return false;
+    }
+
+    this.close(now);
+    return true;
+  }
+
   public reopen(slaWindow: SlaWindowConfig, now: Date = new Date()): void {
     if (this._props.status !== TicketStatus.RESOLVED || !this._props.resolvedAt) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.REOPEN_ONLY_FROM_RESOLVED);
@@ -436,7 +598,10 @@ export class SupportTicket extends AggregateRoot {
     this._props.sla.resolutionDueAt = new Date(
       now.getTime() + slaWindow.resolutionMinutes * SUPPORT_TIME_MS.MS_PER_MINUTE,
     );
+    this._props.sla.slaFlags.resolutionBreachedAt = null;
     this._props.sla.slaFlags.agedAt = null;
+    this._props.sla.slaBreached = this._props.sla.slaFlags.firstResponseBreachedAt !== null;
+    this._props.effectivePriorityScore = SupportPrioritySlaPolicy.baseScoreForPriority(this._props.priority);
     this._props.updatedAt = now;
   }
 

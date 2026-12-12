@@ -18,8 +18,8 @@ export class SupportRotationPoolRepository implements ISupportRotationPoolReposi
     const doc = await this._model
       .findOneAndUpdate(
         { poolKey },
-        { $setOnInsert: { poolKey, lastAssignedAdminId: null } },
-        { upsert: true, returnDocument: 'after' },
+        { $setOnInsert: { lastAssignedAdminId: null, updatedAt: new Date() } },
+        { upsert: true, returnDocument: 'after', timestamps: false },
       )
       .exec();
 

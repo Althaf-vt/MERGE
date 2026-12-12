@@ -1,6 +1,22 @@
 export const SUPPORT_ERROR_MESSAGES = {
   TICKET_NOT_FOUND: 'Support ticket not found.',
+  POST_COMMIT_DRAIN_ENQUEUE_FAILED: (poolKey: string) => `Failed to enqueue a Support drain for ${poolKey}.`,
+  ELIGIBILITY_REQUEUE_FAILED: (ticketId: string, adminId: string) =>
+    `Failed to requeue Support ticket ${ticketId} after eligibility change for Admin ${adminId}.`,
+  AVAILABILITY_DRAIN_FAILED: (adminId: string, poolKey: string) =>
+    `Failed to schedule Support pool ${poolKey} after Admin ${adminId} opted in.`,
   TICKET_VERSION_CONFLICT: 'Support ticket was modified concurrently. Please refresh and retry.',
+  INVALID_LIFECYCLE_SWEEP_LIMIT: 'Support lifecycle sweep limit must be a positive integer.',
+  INVALID_ROUTING_DRAIN_LIMIT: 'Support routing drain limit must be a positive integer.',
+  INVALID_ROUTING_POSITION: 'Support routing cursor position is invalid.',
+  INVALID_RECOVERY_LIMITS: 'Support recovery page size and lifecycle limit must be positive integers.',
+  RECOVERY_OPERATION_FAILED: (operation: string, reference?: string) =>
+    `Support recovery failed during ${operation}${reference ? ` for ${reference}` : ''}.`,
+  ROUTING_DRAIN_ASSIGNMENT_FAILED: (ticketId: string, poolKey: string) =>
+    `Failed to assign Support ticket ${ticketId} while draining ${poolKey}.`,
+  INVALID_SUPERVISOR_ALERT_OPTIONS: 'Support alert page size and claim duration must be positive integers.',
+  SUPERVISOR_ALERT_ACKNOWLEDGEMENT_FAILED: 'The Support supervisor alert delivery claim was superseded.',
+  SUPERVISOR_ALERT_DELIVERY_INCOMPLETE: 'One or more Support supervisor alert deliveries could not be completed.',
   TICKET_CODE_REQUIRED: 'Support ticket code is required.',
   TICKET_SUBJECT_REQUIRED: 'Support ticket subject is required.',
   TICKET_SUBJECT_TOO_LONG: 'Support ticket subject exceeds the maximum allowed length.',
@@ -13,6 +29,12 @@ export const SUPPORT_ERROR_MESSAGES = {
   ASSIGNEE_ID_REQUIRED: 'Assigned admin ID is required.',
   ASSIGNER_ID_REQUIRED: 'Assigning admin ID is required for manual assignment.',
   CANNOT_ASSIGN_TERMINAL_TICKET: 'Cannot assign or reassign a resolved or closed ticket.',
+  TICKET_NOT_ELIGIBLE_FOR_ROUND_ROBIN: 'Support ticket is not eligible for round-robin assignment.',
+  MANUAL_ASSIGNMENT_FORBIDDEN: 'Only an authorized supervisor can assign a support ticket.',
+  ASSIGNEE_NOT_AUTHORIZED: 'The target admin is not active or lacks the required ticket permissions.',
+  ASSIGNMENT_POOL_REQUIRED: 'Confirm the ticket routing pool before assigning it.',
+  CAPACITY_OVERRIDE_REASON_REQUIRED: 'A reason is required to override support ticket capacity.',
+  PREVIOUS_WORKLOAD_SLOT_MISSING: 'The previous assignee has no workload slot to release for this ticket.',
   INVALID_STATUS_TRANSITION: 'Requested support ticket status transition is not permitted.',
   RESOLUTION_SUMMARY_REQUIRED: 'A resolution summary is required to resolve this ticket.',
   REOPEN_WINDOW_EXPIRED: 'Support tickets can only be reopened within the allowed post-resolution window.',
@@ -30,6 +52,10 @@ export const SUPPORT_ERROR_MESSAGES = {
   WORKLOAD_COUNT_NEGATIVE: 'Active support ticket workload count cannot be negative.',
   POOL_KEY_REQUIRED: 'Support rotation pool key is required.',
   ACTIVITY_SUMMARY_REQUIRED: 'Support ticket activity summary is required.',
+  ASSIGNMENT_ACTIVITY_NOT_FOUND: 'Support assignment activity not found.',
+  ACTIVITY_NOT_AUDITABLE: 'The activity cannot be replayed as a supervisor assignment.',
+  ASSIGNMENT_AUDIT_PUBLISH_FAILED: (activityId: string) =>
+    `Failed to publish the audit event for Support activity ${activityId}.`,
   CLASSIFIER_CONFIG_ERROR: 'Support AI classifier API key is missing or invalid in server configuration.',
   CLASSIFIER_UNAVAILABLE: 'Support AI classifier is temporarily unavailable; manual triage required.',
   CLASSIFIER_INVALID_OUTPUT: 'Support AI classifier returned an invalid or unrecognized classification payload.',

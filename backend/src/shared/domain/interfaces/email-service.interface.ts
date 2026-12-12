@@ -1,6 +1,10 @@
 export const EMAIL_SERVICE = Symbol('EMAIL_SERVICE');
 
-export interface IEmailService {
+export interface ISupportSupervisorAlertEmailSender {
+  sendSupportSupervisorAlertEmail(to: string, ticketReference: string): Promise<void>;
+}
+
+export interface IEmailService extends ISupportSupervisorAlertEmailSender {
   // For standard users (registration, etc.)
   sendOtpEmail(to: string, otp: string): Promise<void>;
 

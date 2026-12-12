@@ -81,6 +81,30 @@ export class AdminRepository extends BaseRepository<AdminAggregate, AdminDocumen
     return AdminPersistenceMapper.toDomainList(documents);
   }
 
+  async saveSupportAvailabilityChange(admin: AdminAggregate): Promise<AdminAggregate | null> {
+    const { id, status, role, permissions, isAvailableForSupport } = admin;
+    if (!id) return null;
+    const updated = await this._model
+      .findOneAndUpdate(
+        {
+          _id: id,
+          status,
+          role,
+          ...(permissions.length ? { permissions } : { $or: [{ permissions: [] }, { permissions: null }] }),
+          isAvailableForSupport: isAvailableForSupport ? { $ne: true } : true,
+        },
+        { $set: { isAvailableForSupport } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+    return updated ? AdminPersistenceMapper.toDomain(updated) : null;
+  }
+
+  async findActiveAdmins(): Promise<AdminAggregate[]> {
+    const documents = await this._model.find({ status: AdminStatus.ACTIVE }).exec();
+    return AdminPersistenceMapper.toDomainList(documents);
+  }
+
   async findByIds(ids: string[]): Promise<AdminAggregate[]> {
     const uniqueIds = Array.from(new Set(ids.filter((id) => Types.ObjectId.isValid(id))));
     if (uniqueIds.length === 0) {

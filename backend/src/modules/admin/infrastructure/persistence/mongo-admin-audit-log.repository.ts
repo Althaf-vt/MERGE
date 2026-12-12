@@ -20,6 +20,17 @@ export class AdminAuditLogRepository implements IAdminAuditLogRepository {
 
   async save(log: AdminAuditLog): Promise<AdminAuditLog> {
     const persistenceData = AdminAuditLogPersistenceMapper.toPersistence(log);
+    if (log.supportActivityId) {
+      const doc = await this._model
+        .findOneAndUpdate(
+          { supportActivityId: log.supportActivityId },
+          { $setOnInsert: persistenceData },
+          { upsert: true, returnDocument: 'after', timestamps: false },
+        )
+        .orFail()
+        .exec();
+      return AdminAuditLogPersistenceMapper.toDomain(doc);
+    }
     const created = new this._model(persistenceData);
     const savedDoc = await created.save();
     return AdminAuditLogPersistenceMapper.toDomain(savedDoc);

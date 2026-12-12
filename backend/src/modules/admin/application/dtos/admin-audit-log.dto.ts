@@ -3,6 +3,8 @@ import { IsEnum, IsNumber, IsOptional, IsString, Max, Min, IsDateString } from '
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 
 export class RecordAdminAuditLogDto {
+  supportActivityId?: string;
+  createdAt?: Date;
   adminId: string;
   adminEmail?: string;
   adminName?: string;

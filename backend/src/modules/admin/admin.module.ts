@@ -3,19 +3,25 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Admin, AdminSchema } from './infrastructure/persistence/admin.schema';
 import { AdminSeederService } from './infrastructure/services/admin-seeder.service';
 import { ADMIN_FACADE } from './application/interfaces/admin-facade.interface';
+import { ADMIN_SUPPORT_FACADE } from './application/interfaces/admin-support-facade.interface';
+import { AdminSupportFacade } from './application/services/admin-support.facade';
 import { AdminFacade } from './application/services/admin.facade';
 import {
+  CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
   GET_ELIGIBLE_SUPPORT_ADMINS_USE_CASE,
+  GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
   INVALIDATE_ADMIN_AUTH_CACHE_USE_CASE,
   REVOKE_ALL_ADMIN_SESSIONS_USE_CASE,
 } from './application/interfaces/admin-facade-use-cases.interface';
 import {
+  CheckSupportAdminAuthorizationUseCase,
   GetAdminSummariesByIdsUseCase,
   GetEligibleSupportAdminsUseCase,
   InvalidateAdminAuthCacheUseCase,
   RevokeAllAdminSessionsUseCase,
 } from './application/use-cases/admin-facade.use-cases';
+import { GetSupportSupervisorRecipientsUseCase } from './application/use-cases/get-support-supervisor-recipients.use-case';
 import { ADMIN_REPOSITORY } from './domain/interfaces/admin-repository.interface';
 import { AdminRepository } from './infrastructure/persistence/mongo-admin.repository';
 import { AdminAuthController } from './presentation/controllers/admin-auth.controller';
@@ -114,6 +120,7 @@ import {
   TakeoverPhotoTaskClaimUseCase,
 } from './application/use-cases/manage-photo-verification.use-case';
 import { UserPhotoFlaggedListener } from './application/listeners/user-photo-flagged.listener';
+import { SupportAssignmentAuditListener } from './application/listeners/support-assignment-audit.listener';
 import { PhotoVerificationController } from './presentation/controllers/photo-verification.controller';
 import {
   PhotoVerificationTaskSchema,
@@ -424,6 +431,14 @@ import { AdminAccountController } from './presentation/controllers/admin-account
       useClass: GetEligibleSupportAdminsUseCase,
     },
     {
+      provide: CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
+      useClass: CheckSupportAdminAuthorizationUseCase,
+    },
+    {
+      provide: GET_SUPPORT_SUPERVISOR_RECIPIENTS_USE_CASE,
+      useClass: GetSupportSupervisorRecipientsUseCase,
+    },
+    {
       provide: GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
       useClass: GetAdminSummariesByIdsUseCase,
     },
@@ -442,12 +457,14 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: REVOKE_OTHER_OWN_SESSIONS_USE_CASE, useClass: RevokeOtherOwnSessionsUseCase },
     { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
+    { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
     AdminAuditInterceptor,
     // Register Event Listener
+    SupportAssignmentAuditListener,
     UserPhotoFlaggedListener,
     UserKycEscalatedListener,
     UserKycAutoApprovedListener,
   ],
-  exports: [ADMIN_FACADE],
+  exports: [ADMIN_FACADE, ADMIN_SUPPORT_FACADE],
 })
 export class AdminModule {}

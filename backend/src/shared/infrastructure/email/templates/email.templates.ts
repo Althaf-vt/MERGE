@@ -1,12 +1,23 @@
 import { EnvConfig } from '../../config/env.config';
+import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from '../constants/support-supervisor-alert-email.constant';
 
 export interface EmailRenderOutput {
   fromName: string;
   subject: string;
-  html: string;
+  html?: string;
+  text?: string;
 }
 
 export const EmailTemplates = {
+  supportSupervisorAlert(ticketReference: string, staffPortalUrl: string): EmailRenderOutput {
+    const { SUBJECT, REFERENCE_LABEL, STAFF_PORTAL_LABEL } = SUPPORT_SUPERVISOR_ALERT_EMAIL;
+    return {
+      fromName: EnvConfig.app.name,
+      subject: SUBJECT,
+      text: `${REFERENCE_LABEL}: ${ticketReference}\n${STAFF_PORTAL_LABEL}: ${staffPortalUrl}`,
+    };
+  },
+
   userOtp(otp: string): EmailRenderOutput {
     const appName = EnvConfig.app.name;
     return {

@@ -6,6 +6,9 @@ export type AdminAuditLogDocument = AdminAuditLogSchemaClass & Document;
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'admin_audit_logs' })
 export class AdminAuditLogSchemaClass {
+  @Prop({ type: String, unique: true, sparse: true })
+  supportActivityId?: string;
+
   @Prop({ required: true, index: true })
   adminId: string;
 

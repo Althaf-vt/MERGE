@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, QueryFilter, Types } from 'mongoose';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
@@ -9,15 +9,33 @@ import {
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
 } from '../../../domain/constants/support.constants';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
+import { SupportRoutingPoolKey, TicketAssignmentStatus, TicketStatus } from '../../../domain/enums/support.enums';
 import {
-  ClassificationStatus,
-  SupportRoutingPoolKey,
-  TicketAssignmentStatus,
-  TicketPriority,
-  TicketStatus,
-} from '../../../domain/enums/support.enums';
-import { ISupportTicketRepository } from '../../../domain/interfaces/support-ticket-repository.interface';
+  ISupportTicketRepository,
+  SupportRoutingPoolTicketPage,
+  SupportTicketDatedCursor,
+  SupportTicketDatedPage,
+  SupportTicketIdPage,
+} from '../../../domain/interfaces/support-ticket-repository.interface';
+import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
+import {
+  SUPPORT_AUTO_CLOSURE_SORT,
+  SUPPORT_AUTO_RESOLUTION_SORT,
+} from '../constants/support-ticket-lifecycle.constant';
+import {
+  SUPPORT_ALERT_RECOVERY_FILTER,
+  SUPPORT_ALERT_RECOVERY_SORT,
+  SUPPORT_CLASSIFICATION_RECOVERY_FILTER,
+} from '../constants/support-ticket-recovery.constant';
+import { SUPPORT_ROUTING_QUEUE_SORT } from '../constants/support-ticket-routing.constant';
+import {
+  SUPPORT_AGING_CURSOR_SORT,
+  SUPPORT_AGING_PENDING_FILTER,
+  SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+  SUPPORT_RESOLUTION_PENDING_FILTER,
+  SUPPORT_SLA_MONITORING_FILTER,
+} from '../constants/support-ticket-sla.constant';
 import { SupportTicketPersistenceMapper } from '../mappers/support-ticket-persistence.mapper';
 import { SupportTicketDocument, SupportTicketSchemaClass } from '../schemas/support-ticket.schema';
 import { SupportTransactionRunner } from '../services/support-transaction.runner';
@@ -57,49 +75,124 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return this._model.countDocuments({ userId, status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES } }).exec();
   }
 
-  async findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]> {
-    const baseFilter = {
-      'classification.routingPool': poolKey,
-      'assignment.status': TicketAssignmentStatus.UNASSIGNED,
-      status: TicketStatus.OPEN,
-    };
-    const filter =
-      poolKey === SupportRoutingPoolKey.SAFETY
-        ? baseFilter
-        : {
-            ...baseFilter,
-            'classification.status': { $in: [ClassificationStatus.CLASSIFIED, ClassificationStatus.CONFIRMED] },
-          };
+  async findUnassignedPageForPool(
+    poolKey: SupportRoutingPoolKey,
+    limit: number,
+    after?: SupportRoutingPosition,
+  ): Promise<SupportRoutingPoolTicketPage> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) {
+      return { candidates: [], nextPosition: null };
+    }
+    if (after && !Types.ObjectId.isValid(after.ticketId)) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_ROUTING_POSITION);
+    }
 
-    const docs = await this._model
-      .find(filter)
-      .sort({
-        effectivePriorityScore: -1,
-        'sla.slaBreached': -1,
-        'sla.resolutionDueAt': 1,
-        createdAt: 1,
-      })
-      .limit(limit)
-      .exec();
-    return SupportTicketPersistenceMapper.toDomainList(docs);
+    const filter = SupportTicketPersistenceMapper.toRoundRobinContinuationFilter(poolKey, after);
+    const docs = await this._model.find(filter).sort(SUPPORT_ROUTING_QUEUE_SORT).limit(limit).exec();
+    const candidates = SupportTicketPersistenceMapper.toDomainList(docs);
+    const lastDoc = docs.length === limit ? docs.at(-1) : undefined;
+    return {
+      candidates,
+      nextPosition: lastDoc ? SupportTicketPersistenceMapper.toRoutingPosition(lastDoc) : null,
+    };
   }
 
-  async findUnassignedForAgingSweep(limit: number): Promise<SupportTicket[]> {
-    const docs = await this._model
-      .find({
-        'assignment.status': TicketAssignmentStatus.UNASSIGNED,
-        status: TicketStatus.OPEN,
-        priority: { $ne: TicketPriority.P0 },
-        'sla.slaFlags.agedAt': null,
-      })
-      .limit(limit)
-      .exec();
+  async findDueForFirstResponseBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
+      {
+        ...SUPPORT_SLA_MONITORING_FILTER,
+        ...SUPPORT_FIRST_RESPONSE_PENDING_FILTER,
+        'sla.firstResponseDueAt': { $lte: now },
+      },
+      'sla.firstResponseDueAt',
+      limit,
+      after,
+      (ticket) => ticket.sla.firstResponseDueAt,
+    );
+  }
+
+  async findDueForResolutionBreach(
+    now: Date,
+    limit: number,
+    after?: SupportTicketDatedCursor,
+  ): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
+      { ...SUPPORT_SLA_MONITORING_FILTER, ...SUPPORT_RESOLUTION_PENDING_FILTER, 'sla.resolutionDueAt': { $lte: now } },
+      'sla.resolutionDueAt',
+      limit,
+      after,
+      (ticket) => ticket.sla.resolutionDueAt,
+    );
+  }
+
+  async findUnassignedForAgingSweep(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage> {
+    return this._findRecoveryPageById(SUPPORT_AGING_PENDING_FILTER, SUPPORT_AGING_CURSOR_SORT, limit, afterTicketId);
+  }
+
+  async findSupervisorAlertRecoveryCandidates(limit: number, afterTicketId?: string): Promise<SupportTicketIdPage> {
+    return this._findRecoveryPageById(SUPPORT_ALERT_RECOVERY_FILTER, SUPPORT_ALERT_RECOVERY_SORT, limit, afterTicketId);
+  }
+
+  private async _findRecoveryPageById(
+    filter: QueryFilter<SupportTicketDocument>,
+    sort: Readonly<Record<string, 1>>,
+    limit: number,
+    afterTicketId?: string,
+  ): Promise<SupportTicketIdPage> {
+    const candidates = await this._findRecoveryCandidates(
+      { ...filter, ...(afterTicketId ? { _id: { $gt: afterTicketId } } : {}) },
+      sort,
+      limit,
+    );
+    return {
+      candidates,
+      nextCursor: candidates.length === limit ? (candidates.at(-1)?.id ?? null) : null,
+    };
+  }
+
+  private async _findRecoveryPageByDate(
+    filter: QueryFilter<SupportTicketDocument>,
+    dateField: string,
+    limit: number,
+    after: SupportTicketDatedCursor | undefined,
+    readDate: (ticket: SupportTicket) => Date,
+  ): Promise<SupportTicketDatedPage> {
+    const pageFilter: QueryFilter<SupportTicketDocument> = after
+      ? {
+          $and: [
+            filter,
+            {
+              $or: [
+                { [dateField]: { $gt: after.sortAt } },
+                { [dateField]: after.sortAt, _id: { $gt: after.ticketId } },
+              ],
+            },
+          ],
+        }
+      : filter;
+    const candidates = await this._findRecoveryCandidates(pageFilter, { [dateField]: 1, _id: 1 }, limit);
+    const last = candidates.length === limit ? candidates.at(-1) : undefined;
+    return { candidates, nextCursor: last?.id ? { sortAt: readDate(last), ticketId: last.id } : null };
+  }
+
+  private async _findRecoveryCandidates(
+    filter: QueryFilter<SupportTicketDocument>,
+    sort: Readonly<Record<string, 1>>,
+    limit: number,
+  ): Promise<SupportTicket[]> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) return [];
+    const docs = await this._model.find(filter).sort(sort).limit(limit).exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
   async findWaitingForUserAutoResolve(cutoffDate: Date, limit: number): Promise<SupportTicket[]> {
     const docs = await this._model
       .find({ status: TicketStatus.WAITING_FOR_USER, lastMessageAt: { $lte: cutoffDate } })
+      .sort(SUPPORT_AUTO_RESOLUTION_SORT)
       .limit(limit)
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
@@ -108,6 +201,7 @@ export class SupportTicketRepository implements ISupportTicketRepository {
   async findResolvedForAutoClose(cutoffDate: Date, limit: number): Promise<SupportTicket[]> {
     const docs = await this._model
       .find({ status: TicketStatus.RESOLVED, resolvedAt: { $lte: cutoffDate } })
+      .sort(SUPPORT_AUTO_CLOSURE_SORT)
       .limit(limit)
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
@@ -123,13 +217,24 @@ export class SupportTicketRepository implements ISupportTicketRepository {
     return SupportTicketPersistenceMapper.toDomainList(docs);
   }
 
-  async findPendingClassification(limit: number): Promise<SupportTicket[]> {
+  async findNonTerminalAssignedToAdmin(adminId: string): Promise<SupportTicket[]> {
     const docs = await this._model
-      .find({ 'classification.status': ClassificationStatus.PENDING })
-      .sort({ createdAt: 1 })
-      .limit(limit)
+      .find({
+        'assignment.assignedTo': adminId,
+        status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES },
+      })
       .exec();
     return SupportTicketPersistenceMapper.toDomainList(docs);
+  }
+
+  async findPendingClassification(limit: number, after?: SupportTicketDatedCursor): Promise<SupportTicketDatedPage> {
+    return this._findRecoveryPageByDate(
+      SUPPORT_CLASSIFICATION_RECOVERY_FILTER,
+      'createdAt',
+      limit,
+      after,
+      (ticket) => ticket.createdAt,
+    );
   }
 
   async saveWithOptimisticLock(
@@ -165,15 +270,19 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, SUPPORT_ERROR_MESSAGES.TICKET_NOT_FOUND);
     }
     const mongoSession = SupportTransactionRunner.unwrapSession(session);
-    const updateFields = SupportTicketPersistenceMapper.toOptimisticUpdateFields(ticket);
-    const updated = await this._model
-      .findOneAndUpdate(
-        {
-          _id: ticket.id,
-          version: expectedVersion,
+    const roundRobinPool = ticket.getAssignedRoundRobinRoutingPool();
+    const assignmentFilter = roundRobinPool
+      ? SupportTicketPersistenceMapper.toRoundRobinCandidatesFilter(roundRobinPool)
+      : {
           'assignment.status': TicketAssignmentStatus.UNASSIGNED,
           status: { $nin: [TicketStatus.RESOLVED, TicketStatus.CLOSED] },
-        },
+        };
+    const updateFields = roundRobinPool
+      ? SupportTicketPersistenceMapper.toAssignmentUpdateFields(ticket)
+      : SupportTicketPersistenceMapper.toOptimisticUpdateFields(ticket);
+    const updated = await this._model
+      .findOneAndUpdate(
+        { _id: ticket.id, version: expectedVersion, ...assignmentFilter },
         { $set: updateFields, $inc: { version: 1 } },
         { returnDocument: 'after', session: mongoSession },
       )
