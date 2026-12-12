@@ -15,6 +15,8 @@ export const SUPPORT_ERROR_MESSAGES = {
   ROUTING_DRAIN_ASSIGNMENT_FAILED: (ticketId: string, poolKey: string) =>
     `Failed to assign Support ticket ${ticketId} while draining ${poolKey}.`,
   INVALID_SUPERVISOR_ALERT_OPTIONS: 'Support alert page size and claim duration must be positive integers.',
+  INVALID_SUPPORT_TICKET_PAGE: 'Support ticket page and page size must be valid positive integers.',
+  INVALID_SUPPORT_TICKET_METRICS_RANGE: 'Support ticket metrics range must have a valid start and end date.',
   SUPERVISOR_ALERT_ACKNOWLEDGEMENT_FAILED: 'The Support supervisor alert delivery claim was superseded.',
   SUPERVISOR_ALERT_DELIVERY_INCOMPLETE: 'One or more Support supervisor alert deliveries could not be completed.',
   TICKET_CODE_REQUIRED: 'Support ticket code is required.',
@@ -23,6 +25,7 @@ export const SUPPORT_ERROR_MESSAGES = {
   TICKET_DESCRIPTION_REQUIRED: 'Support ticket description is required.',
   TICKET_DESCRIPTION_TOO_LONG: 'Support ticket description exceeds the maximum allowed length.',
   REQUESTER_EMAIL_REQUIRED: 'A valid requester email address is required.',
+  USER_ID_REQUIRED: 'A user ID is required to query Support tickets.',
   IDEMPOTENCY_KEY_REQUIRED: 'Idempotency key is required for ticket submission.',
   TICKET_ALREADY_ASSIGNED: 'Support ticket is already assigned.',
   TICKET_NOT_ASSIGNED: 'Support ticket is currently unassigned.',

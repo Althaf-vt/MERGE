@@ -148,6 +148,9 @@ export class SupportTicketSchemaClass {
 export const SupportTicketSchema = SchemaFactory.createForClass(SupportTicketSchemaClass);
 
 SupportTicketSchema.index({ userId: 1, status: 1 });
+SupportTicketSchema.index({ userId: 1, updatedAt: -1, _id: -1 });
+SupportTicketSchema.index({ requesterEmail: 1, status: 1 });
+SupportTicketSchema.index({ createdAt: 1 });
 SupportTicketSchema.index(
   { 'classification.routingPool': 1, ...SUPPORT_ROUTING_QUEUE_SORT },
   { name: SUPPORT_ROUND_ROBIN_QUEUE_INDEX, partialFilterExpression: SUPPORT_UNASSIGNED_ROUTING_FILTER },

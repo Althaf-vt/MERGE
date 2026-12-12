@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { SupportMessage } from '../../../domain/entities/support-message.entity';
 import { SupportMessageVisibility } from '../../../domain/enums/support.enums';
 import { ISupportMessageRepository } from '../../../domain/interfaces/support-message-repository.interface';
@@ -21,6 +21,12 @@ export class SupportMessageRepository implements ISupportMessageRepository {
     const data = SupportMessagePersistenceMapper.toPersistence(message);
     const [saved] = await this._model.create([data], mongoSession ? { session: mongoSession } : undefined);
     return SupportMessagePersistenceMapper.toDomain(saved);
+  }
+
+  async findByIdForTicket(messageId: string, ticketId: string): Promise<SupportMessage | null> {
+    if (!Types.ObjectId.isValid(messageId)) return null;
+    const doc = await this._model.findOne({ _id: new Types.ObjectId(messageId), ticketId }).exec();
+    return doc ? SupportMessagePersistenceMapper.toDomain(doc) : null;
   }
 
   async findByTicketId(ticketId: string, includeInternalNotes: boolean): Promise<SupportMessage[]> {

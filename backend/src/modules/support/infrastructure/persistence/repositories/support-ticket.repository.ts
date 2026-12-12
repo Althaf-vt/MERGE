@@ -1,15 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, QueryFilter, Types } from 'mongoose';
+import { Model, PipelineStage, QueryFilter, Types } from 'mongoose';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
 import {
   SUPPORT_ACTIVE_USER_TICKET_STATUSES,
   SUPPORT_CAPACITY_CONSUMING_STATUSES,
+  SUPPORT_PAGINATION_DEFAULTS,
 } from '../../../domain/constants/support.constants';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
-import { SupportRoutingPoolKey, TicketAssignmentStatus, TicketStatus } from '../../../domain/enums/support.enums';
+import {
+  AdminSupportQueueView,
+  ClassificationStatus,
+  SupportRoutingPoolKey,
+  TicketAssignmentStatus,
+  TicketPriority,
+  TicketStatus,
+} from '../../../domain/enums/support.enums';
 import {
   ISupportTicketRepository,
   SupportRoutingPoolTicketPage,
@@ -18,6 +26,14 @@ import {
   SupportTicketIdPage,
 } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
+import {
+  SupportAdminTicketPageQuery,
+  SupportTicketOperationalMetrics,
+  SupportTicketOperationalMetricsQuery,
+  SupportTicketPage,
+  SupportTicketPageQuery,
+  SupportUserTicketPageQuery,
+} from '../../../domain/interfaces/support-ticket.types';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import {
   SUPPORT_AUTO_CLOSURE_SORT,
@@ -36,7 +52,12 @@ import {
   SUPPORT_RESOLUTION_PENDING_FILTER,
   SUPPORT_SLA_MONITORING_FILTER,
 } from '../constants/support-ticket-sla.constant';
-import { SupportTicketPersistenceMapper } from '../mappers/support-ticket-persistence.mapper';
+import { SUPPORT_USER_TICKET_SORT } from '../constants/support-ticket-query.constant';
+import {
+  SupportTicketOperationalSnapshotAggregation,
+  SupportTicketMetricsAggregation,
+  SupportTicketPersistenceMapper,
+} from '../mappers/support-ticket-persistence.mapper';
 import { SupportTicketDocument, SupportTicketSchemaClass } from '../schemas/support-ticket.schema';
 import { SupportTransactionRunner } from '../services/support-transaction.runner';
 
@@ -73,6 +94,225 @@ export class SupportTicketRepository implements ISupportTicketRepository {
 
   async countActiveByUserId(userId: string): Promise<number> {
     return this._model.countDocuments({ userId, status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES } }).exec();
+  }
+
+  async countActiveByRequesterEmail(requesterEmail: string): Promise<number> {
+    const normalizedEmail = requesterEmail.trim().toLowerCase();
+    if (!normalizedEmail) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.REQUESTER_EMAIL_REQUIRED);
+    }
+    return this._model
+      .countDocuments({ requesterEmail: normalizedEmail, status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES } })
+      .exec();
+  }
+
+  async findUserPage(query: SupportUserTicketPageQuery): Promise<SupportTicketPage<SupportTicket>> {
+    this._assertValidPage(query);
+    const userId = query.userId.trim();
+    if (!userId) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.USER_ID_REQUIRED);
+    }
+    return this._findPage(SupportTicketPersistenceMapper.toUserTicketFilter(userId), query, SUPPORT_USER_TICKET_SORT);
+  }
+
+  async findAdminQueuePage(query: SupportAdminTicketPageQuery): Promise<SupportTicketPage<SupportTicket>> {
+    this._assertValidPage(query);
+    if (
+      (query.view === AdminSupportQueueView.ASSIGNED_ACTIVE || query.view === AdminSupportQueueView.WAITING_FOR_USER) &&
+      !query.adminId?.trim()
+    ) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.ADMIN_ID_REQUIRED);
+    }
+    const filter = SupportTicketPersistenceMapper.toAdminQueueFilter({
+      ...query,
+      adminId: query.adminId?.trim() || null,
+    });
+    return this._findPage(filter, query, SUPPORT_ROUTING_QUEUE_SORT);
+  }
+
+  async getOperationalMetrics(query: SupportTicketOperationalMetricsQuery): Promise<SupportTicketOperationalMetrics> {
+    if (
+      !Number.isFinite(query.from.getTime()) ||
+      !Number.isFinite(query.to.getTime()) ||
+      !Number.isFinite(query.asOf.getTime()) ||
+      query.from >= query.to
+    ) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SUPPORT_ERROR_MESSAGES.INVALID_SUPPORT_TICKET_METRICS_RANGE,
+      );
+    }
+
+    const reportingPipeline: PipelineStage[] = [
+      { $match: { createdAt: { $gte: query.from, $lt: query.to } } },
+      {
+        $facet: {
+          summary: [
+            {
+              $group: {
+                _id: null,
+                totalTicketCount: { $sum: 1 },
+                slaBreachCount: { $sum: { $cond: [{ $eq: ['$sla.slaBreached', true] }, 1, 0] } },
+                humanOverrideCount: {
+                  $sum: { $cond: [{ $ne: ['$classification.triagedByAdminId', null] }, 1, 0] },
+                },
+                reopenedTicketCount: {
+                  $sum: { $cond: [{ $ne: ['$reopenedAt', null] }, 1, 0] },
+                },
+              },
+            },
+            { $project: { _id: 0 } },
+          ],
+          responseTimes: [
+            {
+              $group: {
+                _id: {
+                  priority: '$priority',
+                  category: { $ifNull: ['$classification.category', null] },
+                },
+                firstResponseCount: {
+                  $sum: { $cond: [{ $ne: ['$sla.firstRespondedAt', null] }, 1, 0] },
+                },
+                averageFirstResponseTimeMs: {
+                  $avg: {
+                    $cond: [
+                      { $ne: ['$sla.firstRespondedAt', null] },
+                      { $subtract: ['$sla.firstRespondedAt', '$createdAt'] },
+                      null,
+                    ],
+                  },
+                },
+                resolutionCount: { $sum: { $cond: [{ $ne: ['$resolvedAt', null] }, 1, 0] } },
+                averageResolutionTimeMs: {
+                  $avg: {
+                    $cond: [{ $ne: ['$resolvedAt', null] }, { $subtract: ['$resolvedAt', '$createdAt'] }, null],
+                  },
+                },
+              },
+            },
+            { $sort: { '_id.priority': 1, '_id.category': 1 } },
+          ],
+        },
+      },
+    ];
+    const snapshotPipeline: PipelineStage[] = [
+      { $match: { status: { $in: SUPPORT_ACTIVE_USER_TICKET_STATUSES } } },
+      {
+        $facet: {
+          summary: [
+            {
+              $group: {
+                _id: null,
+                activeEscalationCount: {
+                  $sum: {
+                    $cond: [
+                      {
+                        $and: [
+                          { $in: ['$status', SUPPORT_ACTIVE_USER_TICKET_STATUSES] },
+                          {
+                            $or: [{ $eq: ['$priority', TicketPriority.P0] }, { $eq: ['$isEscalated', true] }],
+                          },
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+                unassignedBacklogCount: {
+                  $sum: {
+                    $cond: [
+                      {
+                        $and: [
+                          { $eq: ['$assignment.status', TicketAssignmentStatus.UNASSIGNED] },
+                          { $eq: ['$status', TicketStatus.OPEN] },
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+                oldestWaitingTicketAgeMs: {
+                  $max: {
+                    $cond: [
+                      {
+                        $in: ['$status', [TicketStatus.WAITING_FOR_USER, TicketStatus.WAITING_FOR_INTERNAL]],
+                      },
+                      { $max: [0, { $subtract: [query.asOf, '$lastMessageAt'] }] },
+                      null,
+                    ],
+                  },
+                },
+                classificationPendingCount: {
+                  $sum: { $cond: [{ $eq: ['$classification.status', ClassificationStatus.PENDING] }, 1, 0] },
+                },
+                manualTriageCount: {
+                  $sum: {
+                    $cond: [{ $eq: ['$classification.status', ClassificationStatus.NEEDS_MANUAL_TRIAGE] }, 1, 0],
+                  },
+                },
+              },
+            },
+            { $project: { _id: 0 } },
+          ],
+          activeWorkloadByAdmin: [
+            {
+              $match: {
+                'assignment.status': TicketAssignmentStatus.ASSIGNED,
+                'assignment.assignedTo': { $type: 'string' },
+                status: { $in: SUPPORT_CAPACITY_CONSUMING_STATUSES },
+              },
+            },
+            {
+              $group: {
+                _id: '$assignment.assignedTo',
+                activeCount: { $sum: 1 },
+              },
+            },
+            { $project: { _id: 0, adminId: '$_id', activeCount: 1 } },
+            { $sort: { activeCount: -1, adminId: 1 } },
+          ],
+        },
+      },
+    ];
+    const [metrics, snapshot] = await Promise.all([
+      this._model.aggregate<SupportTicketMetricsAggregation>(reportingPipeline).exec(),
+      this._model.aggregate<SupportTicketOperationalSnapshotAggregation>(snapshotPipeline).exec(),
+    ]);
+    return SupportTicketPersistenceMapper.toOperationalMetrics(metrics[0], snapshot[0]);
+  }
+
+  private _assertValidPage(query: SupportTicketPageQuery): void {
+    if (
+      !Number.isSafeInteger(query.page) ||
+      query.page < 1 ||
+      !Number.isSafeInteger(query.limit) ||
+      query.limit < 1 ||
+      query.limit > SUPPORT_PAGINATION_DEFAULTS.MAX_LIMIT ||
+      query.page - 1 > Math.floor(Number.MAX_SAFE_INTEGER / query.limit)
+    ) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INVALID_SUPPORT_TICKET_PAGE);
+    }
+  }
+
+  private async _findPage(
+    filter: QueryFilter<SupportTicketDocument>,
+    query: SupportTicketPageQuery,
+    sort: Readonly<Record<string, 1 | -1>>,
+  ): Promise<SupportTicketPage<SupportTicket>> {
+    const skip = (query.page - 1) * query.limit;
+    const [docs, total] = await Promise.all([
+      this._model.find(filter).sort(sort).skip(skip).limit(query.limit).exec(),
+      this._model.countDocuments(filter).exec(),
+    ]);
+    return {
+      items: SupportTicketPersistenceMapper.toDomainList(docs),
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    };
   }
 
   async findUnassignedPageForPool(
