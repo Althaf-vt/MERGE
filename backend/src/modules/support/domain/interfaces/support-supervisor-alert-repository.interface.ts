@@ -12,6 +12,7 @@ export interface ISupportSupervisorAlertPendingReader {
 
 export interface ISupportSupervisorAlertRecoveryReader extends ISupportSupervisorAlertPendingReader {
   hasDelivery(key: SupportSupervisorAlertDeliveryKey): Promise<boolean>;
+  hasOutstandingDelivery(key: SupportSupervisorAlertDeliveryKey): Promise<boolean>;
 }
 
 export interface ISupportSupervisorAlertRepository extends ISupportSupervisorAlertPendingReader {

@@ -47,6 +47,14 @@ export class SupportSupervisorAlertRepository
     return delivery !== null;
   }
 
+  public async hasOutstandingDelivery(key: SupportSupervisorAlertDeliveryKey): Promise<boolean> {
+    const delivery = await this._model
+      .findOne(SupportSupervisorAlertPersistenceMapper.toDeliveryFilter(key), { acknowledgedAt: 1 })
+      .lean()
+      .exec();
+    return !delivery || delivery.acknowledgedAt === null;
+  }
+
   public async findPendingDeliveries({
     now,
     limit,
