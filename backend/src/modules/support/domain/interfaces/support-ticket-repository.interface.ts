@@ -37,7 +37,7 @@ export interface ISupportTicketReader {
   findById(ticketId: string, session?: SupportTransactionSession): Promise<SupportTicket | null>;
 }
 
-export interface ISupportTicketSlaRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
+export interface ISupportVersionedTicketRepository extends ISupportTicketVersionWriter, ISupportTicketReader {}
 
 export interface ISupportRoutingPoolTicketReader {
   findUnassignedForPool(poolKey: SupportRoutingPoolKey, limit: number): Promise<SupportTicket[]>;
@@ -62,7 +62,7 @@ export interface ISupportTicketRecoveryReader {
 export interface ISupportTicketRepository
   extends
     ISupportTicketLifecycleSweepRepository,
-    ISupportTicketSlaRepository,
+    ISupportVersionedTicketRepository,
     ISupportRoutingPoolTicketReader,
     ISupportTicketRecoveryReader {
   create(ticket: SupportTicket, session?: SupportTransactionSession): Promise<SupportTicket>;

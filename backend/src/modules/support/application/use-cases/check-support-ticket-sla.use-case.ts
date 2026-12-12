@@ -10,7 +10,7 @@ import {
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-activity-repository.interface';
 import {
-  ISupportTicketSlaRepository,
+  ISupportVersionedTicketRepository,
   SUPPORT_TICKET_REPOSITORY,
 } from '../../domain/interfaces/support-ticket-repository.interface';
 import {
@@ -26,7 +26,7 @@ import { SupportTicketDtoMapper } from '../mappers/support-ticket-dto.mapper';
 @Injectable()
 export class CheckSupportTicketSlaUseCase implements ICheckSupportTicketSlaUseCase {
   constructor(
-    @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportTicketSlaRepository,
+    @Inject(SUPPORT_TICKET_REPOSITORY) private readonly _tickets: ISupportVersionedTicketRepository,
     @Inject(SUPPORT_TICKET_ACTIVITY_REPOSITORY) private readonly _activities: ISupportTicketActivityWriter,
     @Inject(SUPPORT_TRANSACTION_RUNNER) private readonly _transactions: ISupportTransactionRunner,
   ) {}

@@ -14,7 +14,7 @@ import {
   SUPPORT_TICKET_ACTIVITY_REPOSITORY,
 } from '../../../domain/interfaces/support-ticket-activity-repository.interface';
 import {
-  ISupportTicketSlaRepository,
+  ISupportVersionedTicketRepository,
   SUPPORT_TICKET_REPOSITORY,
 } from '../../../domain/interfaces/support-ticket-repository.interface';
 import {
@@ -49,12 +49,12 @@ describe('CheckSupportTicketSlaUseCase', () => {
     let pending: SupportTicket | undefined;
     const tickets = {
       findById: jest.fn<
-        ReturnType<ISupportTicketSlaRepository['findById']>,
-        Parameters<ISupportTicketSlaRepository['findById']>
+        ReturnType<ISupportVersionedTicketRepository['findById']>,
+        Parameters<ISupportVersionedTicketRepository['findById']>
       >(() => Promise.resolve(stored ? SupportTicket.restore(stored) : null)),
       saveWithOptimisticLock: jest.fn<
-        ReturnType<ISupportTicketSlaRepository['saveWithOptimisticLock']>,
-        Parameters<ISupportTicketSlaRepository['saveWithOptimisticLock']>
+        ReturnType<ISupportVersionedTicketRepository['saveWithOptimisticLock']>,
+        Parameters<ISupportVersionedTicketRepository['saveWithOptimisticLock']>
       >((changed, expectedVersion) => {
         pending = SupportTicket.restore({ ...changed.toJSON(), version: expectedVersion + 1 });
         return Promise.resolve(pending);
