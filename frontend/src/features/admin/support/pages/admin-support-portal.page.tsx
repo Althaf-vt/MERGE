@@ -23,9 +23,17 @@ export const AdminSupportPortalPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const admin = useAppSelector((state) => state.adminAuth.admin);
 
+    const canTriage = useMemo(() => {
+        if (!admin) return false;
+        if (admin.role === ADMIN_ROLES.SUPER_ADMIN) return true;
+        return (admin.permissions || []).includes(ADMIN_PERMISSIONS.SUPPORT_TRIAGE);
+    }, [admin]);
+
+    const canReviewSafety = Boolean((admin?.permissions || []).includes(ADMIN_PERMISSIONS.SUPPORT_SAFETY_REVIEW));
+
     const initialViewParam = searchParams.get('view');
     const [activeView, setActiveView] = useState<AdminSupportQueueView>(
-        isValidQueueView(initialViewParam) ? initialViewParam : 'NEEDS_MANUAL_TRIAGE',
+        isValidQueueView(initialViewParam) ? initialViewParam : canTriage ? 'NEEDS_MANUAL_TRIAGE' : 'UNASSIGNED',
     );
     const [page, setPage] = useState<number>(ADMIN_SUPPORT_POLICY.DEFAULT_PAGE);
     const [slaDueBefore, setSlaDueBefore] = useState<string>('');
@@ -113,6 +121,9 @@ export const AdminSupportPortalPage: React.FC = () => {
                     slaDueBefore={slaDueBefore}
                     onSlaDueBeforeChange={handleSlaDueBeforeChange}
                     items={queueData?.items ?? []}
+                    viewCounts={queueData?.viewCounts}
+                    canTriage={canTriage}
+                    canReviewSafety={canReviewSafety}
                     total={queueData?.total ?? 0}
                     page={queueData?.page ?? page}
                     totalPages={queueData?.totalPages ?? 1}

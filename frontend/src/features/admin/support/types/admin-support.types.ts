@@ -101,12 +101,15 @@ export interface AdminSupportQueueItemDto {
     sla: SupportTicketSlaDto;
 }
 
+export type AdminSupportQueueViewCounts = Partial<Record<AdminSupportQueueView, number>>;
+
 export interface PaginatedAdminSupportQueueDto {
     items: AdminSupportQueueItemDto[];
     total: number;
     page: number;
     limit: number;
     totalPages: number;
+    viewCounts?: AdminSupportQueueViewCounts;
 }
 
 export interface AdminSupportRequesterSummaryDto {

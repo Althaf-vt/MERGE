@@ -176,6 +176,9 @@
 }
 
 .tabButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -189,6 +192,31 @@
     cursor: pointer;
     transition: all 0.15s ease;
     margin-bottom: -1px;
+}
+
+.tabCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tabCountNormal {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text, #d8b4fe);
+    border: 1px solid rgba(216, 180, 254, 0.25);
+}
+
+.tabCountUrgent {
+    background-color: var(--admin-danger-bg);
+    color: var(--admin-danger-text);
+    border: 1px solid var(--admin-danger-border);
 }
 
 .tabButton:hover {

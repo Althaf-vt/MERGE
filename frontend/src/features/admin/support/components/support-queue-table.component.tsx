@@ -6,7 +6,11 @@ import {
     TICKET_STATUS_LABELS,
 } from '../constants/admin-support.constants';
 import { formatSupportDateTime, getSlaStatusLabel } from '../utils/admin-support.utils';
-import type { AdminSupportQueueItemDto, AdminSupportQueueView } from '../types/admin-support.types';
+import type {
+    AdminSupportQueueItemDto,
+    AdminSupportQueueView,
+    AdminSupportQueueViewCounts,
+} from '../types/admin-support.types';
 import styles from './support-queue-components.module.css';
 
 interface SupportQueueTableProps {
@@ -15,6 +19,9 @@ interface SupportQueueTableProps {
     slaDueBefore: string;
     onSlaDueBeforeChange: (value: string) => void;
     items: AdminSupportQueueItemDto[];
+    viewCounts?: AdminSupportQueueViewCounts;
+    canTriage: boolean;
+    canReviewSafety: boolean;
     total: number;
     page: number;
     totalPages: number;
@@ -23,12 +30,18 @@ interface SupportQueueTableProps {
     onSelectTicket: (ticketId: string) => void;
 }
 
+const isUrgentQueueView = (view: AdminSupportQueueView): boolean =>
+    view === 'NEEDS_MANUAL_TRIAGE' || view === 'ESCALATED_SAFETY' || view === 'SLA_DUE_OR_BREACHED';
+
 export const SupportQueueTable: React.FC<SupportQueueTableProps> = ({
     activeView,
     onViewChange,
     slaDueBefore,
     onSlaDueBeforeChange,
     items,
+    viewCounts,
+    canTriage,
+    canReviewSafety,
     total,
     page,
     totalPages,
@@ -36,22 +49,39 @@ export const SupportQueueTable: React.FC<SupportQueueTableProps> = ({
     onPageChange,
     onSelectTicket,
 }) => {
+    const visibleTabs = ADMIN_SUPPORT_QUEUE_TABS.filter((tab) => {
+        if (tab.key === 'NEEDS_MANUAL_TRIAGE' && !canTriage) return false;
+        if (tab.key === 'ESCALATED_SAFETY' && !canReviewSafety) return false;
+        return true;
+    });
+
     return (
         <section className={styles.queueSection} aria-label="Support ticket queue">
             <div className={styles.toolbar}>
                 <div className={styles.tabs} role="tablist" aria-label="Support queue views">
-                    {ADMIN_SUPPORT_QUEUE_TABS.map((tab) => (
-                        <button
-                            key={tab.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={activeView === tab.key}
-                            className={`${styles.tabButton} ${activeView === tab.key ? styles.tabActive : ''}`}
-                            onClick={() => onViewChange(tab.key)}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
+                    {visibleTabs.map((tab) => {
+                        const count = viewCounts?.[tab.key] ?? 0;
+                        const urgent = isUrgentQueueView(tab.key);
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={activeView === tab.key}
+                                className={`${styles.tabButton} ${activeView === tab.key ? styles.tabActive : ''}`}
+                                onClick={() => onViewChange(tab.key)}
+                            >
+                                <span>{tab.label}</span>
+                                {count > 0 && (
+                                    <span
+                                        className={`${styles.tabCount} ${urgent ? styles.tabCountUrgent : styles.tabCountNormal}`}
+                                    >
+                                        {count}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
                 <div className={styles.filterGroup}>
                     <label className={styles.filterLabel} htmlFor="support-sla-due-before">
