@@ -46,3 +46,4 @@ export class SupportMessageSchemaClass {
 export const SupportMessageSchema = SchemaFactory.createForClass(SupportMessageSchemaClass);
 
 SupportMessageSchema.index({ ticketId: 1, createdAt: 1 });
+SupportMessageSchema.index({ 'attachments.scanStatus': 1, createdAt: 1 });

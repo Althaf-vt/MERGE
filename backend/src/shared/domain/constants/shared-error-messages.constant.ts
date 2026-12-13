@@ -18,6 +18,8 @@ export const SHARED_ERROR_MESSAGES = {
   PRIVATE_S3_FILE_TOO_LARGE: 'Uploaded file exceeds the maximum allowed size.',
   PRIVATE_S3_INVALID_MAGIC_BYTES: 'File content does not match an allowed file signature.',
   PRIVATE_S3_UPLOAD_FAILED: 'Failed to upload private file to object storage.',
+  PRIVATE_S3_READ_FAILED: 'Failed to read private file from object storage.',
+  PRIVATE_S3_EMPTY_RESPONSE_BODY: 'Private object storage returned an empty response body.',
   PRIVATE_S3_PRESIGN_FAILED: 'Failed to generate presigned URL for private file.',
   PRIVATE_S3_DELETE_FAILED: 'Failed to delete private file from object storage.',
 } as const;

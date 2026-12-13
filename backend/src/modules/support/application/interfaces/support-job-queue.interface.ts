@@ -23,3 +23,9 @@ export const ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB = 'ENQUEUE_SUPPORT_SUPERVISOR_
 export interface IEnqueueSupportSupervisorAlertJob {
   enqueueSupervisorAlert(ticketId: string): Promise<void>;
 }
+
+export const ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB = 'ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB';
+
+export interface IEnqueueSupportAttachmentScanJob {
+  enqueueAttachmentScan(ticketId: string, messageId: string): Promise<void>;
+}

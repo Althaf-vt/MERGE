@@ -52,9 +52,11 @@ import {
   SUPPORT_ATTACHMENT_STORAGE_SERVICE,
 } from '../interfaces/support-attachment-storage.interface';
 import {
+  ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB,
   ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
   ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
+  IEnqueueSupportAttachmentScanJob,
   IEnqueueSupportRoutingPoolDrainJob,
   IEnqueueSupportSupervisorAlertJob,
   IEnqueueSupportTicketClassificationJob,
@@ -93,6 +95,8 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
     @Inject(EMAIL_SERVICE) private readonly _email: ISupportNotificationEmailSender,
     @Inject(SUPPORT_TICKET_INTAKE_CONFIG) private readonly _intakeConfig: ISupportTicketIntakeConfig,
     @Inject(SUPPORT_APPEAL_TOKEN_SERVICE) private readonly _appealTokens: ISupportAppealTokenService,
+    @Inject(ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB)
+    private readonly _attachmentScans: IEnqueueSupportAttachmentScanJob,
   ) {}
 
   public async submit(request: SubmitPublicSupportTicketRequest): Promise<PublicSupportTicketIntakeResult>;
@@ -169,11 +173,12 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
 
     const uploadedAttachments = await this._uploadAttachments(ticketId, attachments);
     let savedTicket: SupportTicket;
+    let savedMessageId: string | undefined;
     try {
-      savedTicket = await this._transactions.runInTransaction(async (session) => {
+      const persisted = await this._transactions.runInTransaction(async (session) => {
         const createdTicket = await this._tickets.create(ticket, session);
         const savedTicketId = createdTicket.id ?? ticketId;
-        await this._messages.create(
+        const createdMessage = await this._messages.create(
           SupportMessage.create({
             ticketId: savedTicketId,
             visibility: SupportMessageVisibility.PUBLIC,
@@ -203,11 +208,20 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
           }),
           session,
         );
-        return createdTicket;
+        return { ticket: createdTicket, messageId: createdMessage.id };
       });
+      savedTicket = persisted.ticket;
+      savedMessageId = persisted.messageId;
     } catch (error: unknown) {
       await this._deleteUploadedAttachments(uploadedAttachments, ticketId);
       throw error;
+    }
+
+    if (uploadedAttachments.length > 0 && savedMessageId) {
+      const scanMessageId = savedMessageId;
+      await this._enqueuePostCommit('attachment scan handoff', savedTicket, () =>
+        this._attachmentScans.enqueueAttachmentScan(savedTicket.id ?? ticketId, scanMessageId),
+      );
     }
 
     if (safetyAssessment.requiresImmediateSupervisorAlert) {

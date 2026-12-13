@@ -19,6 +19,7 @@ export interface PresignedUrlOptions {
 
 export interface IPrivateS3StorageService {
   uploadPrivateFile(input: PrivateFileUploadInput): Promise<PrivateFileUploadResult>;
+  getPrivateFileBuffer(key: string): Promise<Buffer>;
   getPresignedUrl(key: string, expiresInSeconds?: number, options?: PresignedUrlOptions): Promise<string>;
   deletePrivateFile(key: string): Promise<void>;
 }

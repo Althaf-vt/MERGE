@@ -87,6 +87,36 @@ export class PrivateS3StorageService implements IPrivateS3StorageService {
     };
   }
 
+  async getPrivateFileBuffer(key: string): Promise<Buffer> {
+    if (!key) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SHARED_ERROR_MESSAGES.PRIVATE_S3_READ_FAILED);
+    }
+
+    const { client, bucketName } = this._getConfiguredClient();
+
+    try {
+      const response = await client.send(
+        new GetObjectCommand({
+          Bucket: bucketName,
+          Key: key,
+        }),
+      );
+      if (!response.Body) {
+        throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, SHARED_ERROR_MESSAGES.PRIVATE_S3_EMPTY_RESPONSE_BODY);
+      }
+      const bytes = await response.Body.transformToByteArray();
+      return Buffer.from(bytes);
+    } catch (error: unknown) {
+      if (error instanceof DomainException) {
+        throw error;
+      }
+      throw new DomainException(
+        ErrorCode.SERVICE_UNAVAILABLE,
+        `${SHARED_ERROR_MESSAGES.PRIVATE_S3_READ_FAILED} (${getErrorMessage(error)})`,
+      );
+    }
+  }
+
   async getPresignedUrl(
     key: string,
     expiresInSeconds = PRIVATE_S3_CONFIG.DEFAULT_PRESIGNED_EXPIRY_SECONDS,

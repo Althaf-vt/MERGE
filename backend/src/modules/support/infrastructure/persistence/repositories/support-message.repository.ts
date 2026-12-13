@@ -2,8 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { SupportMessage } from '../../../domain/entities/support-message.entity';
-import { SupportMessageVisibility } from '../../../domain/enums/support.enums';
-import { ISupportMessageRepository } from '../../../domain/interfaces/support-message-repository.interface';
+import { AttachmentScanStatus, SupportMessageVisibility } from '../../../domain/enums/support.enums';
+import {
+  ISupportMessageRepository,
+  PendingAttachmentScanRecord,
+} from '../../../domain/interfaces/support-message-repository.interface';
 import { SupportTransactionSession } from '../../../domain/interfaces/support-transaction.interface';
 import { SupportMessagePersistenceMapper } from '../mappers/support-message-persistence.mapper';
 import { SupportMessageDocument, SupportMessageSchemaClass } from '../schemas/support-message.schema';
@@ -36,5 +39,61 @@ export class SupportMessageRepository implements ISupportMessageRepository {
 
     const docs = await this._model.find(query).sort({ createdAt: 1 }).exec();
     return SupportMessagePersistenceMapper.toDomainList(docs);
+  }
+
+  async updateAttachmentScanStatus(
+    messageId: string,
+    s3Key: string,
+    scanStatus: AttachmentScanStatus,
+  ): Promise<boolean> {
+    if (!Types.ObjectId.isValid(messageId) || !s3Key.trim()) {
+      return false;
+    }
+
+    const result = await this._model
+      .updateOne(
+        {
+          _id: new Types.ObjectId(messageId),
+          attachments: {
+            $elemMatch: {
+              s3Key,
+              scanStatus: AttachmentScanStatus.PENDING,
+            },
+          },
+        },
+        {
+          $set: {
+            'attachments.$.scanStatus': scanStatus,
+          },
+        },
+      )
+      .exec();
+
+    return (result.modifiedCount ?? 0) > 0;
+  }
+
+  async findPendingAttachmentScans(cutoffDate: Date, limit: number): Promise<PendingAttachmentScanRecord[]> {
+    if (limit <= 0) {
+      return [];
+    }
+
+    const docs = await this._model
+      .find(
+        {
+          'attachments.scanStatus': AttachmentScanStatus.PENDING,
+          createdAt: { $lte: cutoffDate },
+        },
+        { _id: 1, ticketId: 1, createdAt: 1 },
+      )
+      .sort({ createdAt: 1 })
+      .limit(limit)
+      .lean()
+      .exec();
+
+    return docs.map((doc) => ({
+      messageId: String(doc._id),
+      ticketId: doc.ticketId,
+      createdAt: doc.createdAt,
+    }));
   }
 }

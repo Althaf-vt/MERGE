@@ -75,6 +75,8 @@ export const SUPPORT_ERROR_MESSAGES = {
     `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
   POST_COMMIT_REPLY_RESUME_FAILED: (ticketId: string) =>
     `Support ticket ${ticketId} received a user reply, but its waiting-state resume failed.`,
+  POST_COMMIT_ATTACHMENT_SCAN_ENQUEUE_FAILED: (ticketId: string) =>
+    `Support ticket ${ticketId} saved reply attachments, but post-commit attachment scan enqueue failed.`,
   PARENT_TICKET_INVALID: 'Follow-up tickets can only reference a closed ticket belonging to the same requester.',
   TICKET_ACCESS_FORBIDDEN: 'You do not have permission to access this support ticket.',
   SAFETY_REVIEW_PERMISSION_REQUIRED: 'Safety review permission is required to access this support ticket.',
@@ -90,4 +92,9 @@ export const SUPPORT_ERROR_MESSAGES = {
   ATTACHMENT_SCAN_PENDING: 'This attachment is still pending security scanning.',
   SUPPORT_ATTACHMENT_STORAGE_INVALID_TICKET: 'A valid Support ticket ID is required for attachment storage.',
   SUPPORT_REDIS_UNAVAILABLE: 'Support Redis storage is temporarily unavailable.',
+  CLAMAV_UNEXPECTED_RESPONSE: (response: string) => `Unexpected ClamAV scan response: ${response || '<empty>'}`,
+  CLAMAV_SCAN_TIMEOUT: (timeoutMs: number, host: string, port: number) =>
+    `ClamAV scan timed out after ${timeoutMs}ms (${host}:${port}).`,
+  CLAMAV_CONNECTION_ERROR: (host: string, port: number, message: string) =>
+    `ClamAV connection error (${host}:${port}): ${message}`,
 } as const;

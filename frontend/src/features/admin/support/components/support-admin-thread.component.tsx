@@ -14,7 +14,7 @@ interface SupportAdminThreadProps {
     activities: SupportTicketActivityDto[];
     canReplayAudit: boolean;
     replayingActivityId: string | null;
-    onPresignAttachment: (messageId: string, attachmentIndex: number) => Promise<void>;
+    onPresignAttachment: (messageId: string, attachmentIndex: number) => Promise<string | null>;
     onReplayAudit: (activityId: string) => Promise<void>;
     composer?: React.ReactNode;
 }
@@ -26,6 +26,224 @@ const isAssignmentActivity = (activityType: SupportTicketActivityDto['activityTy
     activityType === 'TICKET_REASSIGNED' ||
     activityType === 'CAPACITY_OVERRIDDEN';
 
+const isImageMimeType = (mimeType: string): boolean => mimeType.startsWith('image/');
+
+const EyeIcon = () => (
+    <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+    >
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+    </svg>
+);
+
+const DownloadIcon = () => (
+    <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+    >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+);
+
+const FileIcon = () => (
+    <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+    >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+    </svg>
+);
+
+interface AdminAttachmentGalleryProps {
+    messageId: string;
+    attachments: SupportMessageDto['attachments'];
+    onPresignAttachment: (messageId: string, attachmentIndex: number) => Promise<string | null>;
+    onOpenLightbox: (preview: { url: string; fileName: string }) => void;
+}
+
+const AdminAttachmentGallery: React.FC<AdminAttachmentGalleryProps> = ({
+    messageId,
+    attachments,
+    onPresignAttachment,
+    onOpenLightbox,
+}) => {
+    const [resolvedUrls, setResolvedUrls] = useState<Record<number, string>>({});
+    const [busyIndex, setBusyIndex] = useState<number | null>(null);
+    const presignRef = useRef(onPresignAttachment);
+
+    useEffect(() => {
+        presignRef.current = onPresignAttachment;
+    }, [onPresignAttachment]);
+
+    useEffect(() => {
+        let cancelled = false;
+        const cleanImages = attachments
+            .map((att, idx) => ({ att, idx }))
+            .filter(({ att }) => att.scanStatus === 'CLEAN' && isImageMimeType(att.mimeType));
+
+        if (cleanImages.length === 0) {
+            return;
+        }
+
+        void Promise.all(
+            cleanImages.map(async ({ idx }) => {
+                try {
+                    const url = await presignRef.current(messageId, idx);
+                    if (!cancelled && url) {
+                        setResolvedUrls((prev) => (prev[idx] ? prev : { ...prev, [idx]: url }));
+                    }
+                } catch {
+                    // Fallback to manual icon trigger if auto-preview fails
+                }
+            }),
+        );
+
+        return () => {
+            cancelled = true;
+        };
+    }, [attachments, messageId]);
+
+    const resolveUrl = async (idx: number): Promise<string | null> => {
+        const cached = resolvedUrls[idx];
+        if (cached) return cached;
+        const url = await onPresignAttachment(messageId, idx);
+        if (url) {
+            setResolvedUrls((prev) => ({ ...prev, [idx]: url }));
+        }
+        return url;
+    };
+
+    const handleView = async (idx: number, att: SupportMessageDto['attachments'][number]) => {
+        setBusyIndex(idx);
+        try {
+            const url = await resolveUrl(idx);
+            if (!url) return;
+            if (isImageMimeType(att.mimeType)) {
+                onOpenLightbox({ url, fileName: att.fileName });
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        } finally {
+            setBusyIndex(null);
+        }
+    };
+
+    const handleDownload = async (idx: number) => {
+        setBusyIndex(idx);
+        try {
+            const url = await resolveUrl(idx);
+            if (url) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        } finally {
+            setBusyIndex(null);
+        }
+    };
+
+    return (
+        <div className={styles.attachmentRow}>
+            {attachments.map((att, idx) => {
+                const isClean = att.scanStatus === 'CLEAN';
+                const isImage = isImageMimeType(att.mimeType);
+                const previewUrl = resolvedUrls[idx];
+
+                if (isClean && isImage && previewUrl) {
+                    return (
+                        <div key={`${messageId}-${att.fileName}-${idx}`} className={styles.imageCard}>
+                            <button
+                                type="button"
+                                className={styles.imagePreviewTrigger}
+                                onClick={() => onOpenLightbox({ url: previewUrl, fileName: att.fileName })}
+                                aria-label={`View ${att.fileName}`}
+                                title="View full image"
+                            >
+                                <img src={previewUrl} alt={att.fileName} className={styles.previewImg} loading="lazy" />
+                            </button>
+                            <div className={styles.imageOverlayBar}>
+                                <span className={styles.imageCaption} title={att.fileName}>
+                                    {att.fileName}
+                                </span>
+                                <button
+                                    type="button"
+                                    className={styles.overlayIconBtn}
+                                    onClick={() => handleDownload(idx)}
+                                    disabled={busyIndex === idx}
+                                    aria-label={`Download ${att.fileName}`}
+                                    title="Download"
+                                >
+                                    <DownloadIcon />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div key={`${messageId}-${att.fileName}-${idx}`} className={styles.attachmentCard}>
+                        <div className={styles.attachmentMeta}>
+                            <span className={styles.fileIconWrap}>
+                                <FileIcon />
+                            </span>
+                            <span className={styles.attachmentName} title={att.fileName}>
+                                {att.fileName}
+                            </span>
+                            <span className={styles.attachmentSize}>({formatAttachmentBytes(att.sizeBytes)})</span>
+                        </div>
+                        <div className={styles.attachmentActions}>
+                            {isClean ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        className={styles.iconBtn}
+                                        onClick={() => handleView(idx, att)}
+                                        disabled={busyIndex === idx}
+                                        aria-label={`View ${att.fileName}`}
+                                        title="View"
+                                    >
+                                        <EyeIcon />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={styles.iconBtn}
+                                        onClick={() => handleDownload(idx)}
+                                        disabled={busyIndex === idx}
+                                        aria-label={`Download ${att.fileName}`}
+                                        title="Download"
+                                    >
+                                        <DownloadIcon />
+                                    </button>
+                                </>
+                            ) : (
+                                <span className={styles.scanStatusPill}>{att.scanStatus}</span>
+                            )}
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
 export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
     messages,
     activities,
@@ -36,7 +254,23 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
     composer,
 }) => {
     const [activeTab, setActiveTab] = useState<AdminThreadTab>('CONVERSATION');
+    const [lightboxPreview, setLightboxPreview] = useState<{ url: string; fileName: string } | null>(null);
     const chatFeedRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!lightboxPreview) {
+            return;
+        }
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setLightboxPreview(null);
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [lightboxPreview]);
 
     useEffect(() => {
         if (activeTab === 'CONVERSATION' && chatFeedRef.current) {
@@ -127,20 +361,12 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
                                             </div>
                                             <p className={styles.messageBody}>{msg.body}</p>
                                             {msg.attachments.length > 0 && (
-                                                <div className={styles.attachmentRow}>
-                                                    {msg.attachments.map((att, idx) => (
-                                                        <button
-                                                            key={`${msg.id}-${att.fileName}-${idx}`}
-                                                            type="button"
-                                                            className={styles.attachmentBtn}
-                                                            disabled={att.scanStatus !== 'CLEAN'}
-                                                            onClick={() => onPresignAttachment(msg.id, idx)}
-                                                        >
-                                                            {att.fileName} ({formatAttachmentBytes(att.sizeBytes)}) ·{' '}
-                                                            {att.scanStatus}
-                                                        </button>
-                                                    ))}
-                                                </div>
+                                                <AdminAttachmentGallery
+                                                    messageId={msg.id}
+                                                    attachments={msg.attachments}
+                                                    onPresignAttachment={onPresignAttachment}
+                                                    onOpenLightbox={setLightboxPreview}
+                                                />
                                             )}
                                         </article>
                                     </div>
@@ -182,6 +408,43 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
                             ))}
                         </div>
                     )}
+                </div>
+            )}
+
+            {lightboxPreview && (
+                <div
+                    className={styles.lightboxBackdrop}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={lightboxPreview.fileName}
+                    onClick={() => setLightboxPreview(null)}
+                >
+                    <div className={styles.lightboxPanel} onClick={(e) => e.stopPropagation()}>
+                        <div className={styles.lightboxHeader}>
+                            <span className={styles.lightboxTitle}>{lightboxPreview.fileName}</span>
+                            <div className={styles.lightboxActions}>
+                                <a
+                                    href={lightboxPreview.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles.lightboxIconBtn}
+                                    aria-label={`Download ${lightboxPreview.fileName}`}
+                                    title="Download"
+                                >
+                                    <DownloadIcon />
+                                </a>
+                                <button
+                                    type="button"
+                                    className={styles.lightboxIconBtn}
+                                    onClick={() => setLightboxPreview(null)}
+                                    aria-label="Close image preview"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                        <img src={lightboxPreview.url} alt={lightboxPreview.fileName} className={styles.lightboxImg} />
+                    </div>
                 </div>
             )}
         </section>

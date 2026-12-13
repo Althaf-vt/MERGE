@@ -9,6 +9,7 @@ import { NOTIFY_SUPPORT_SUPERVISORS_USE_CASE } from '../../../application/interf
 import { PROCESS_SUPPORT_CLASSIFICATION_JOB_USE_CASE } from '../../../application/interfaces/process-support-classification-job.use-case.interface';
 import { PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE } from '../../../application/interfaces/process-support-ticket-sla-job.use-case.interface';
 import { RECOVER_SUPPORT_WORK_USE_CASE } from '../../../application/interfaces/recover-support-work.use-case.interface';
+import { SCAN_SUPPORT_ATTACHMENT_USE_CASE } from '../../../application/interfaces/scan-support-attachment.use-case.interface';
 import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
 import { BullMqSupportJobQueueAdapter } from '../bullmq-support-job-queue.adapter';
 import { BullMqSupportQueueBridge } from '../bullmq-support-queue.bridge';
@@ -150,6 +151,7 @@ describe('Support queue infrastructure', () => {
         { provide: PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE, useValue: { execute: jest.fn() } },
         { provide: NOTIFY_SUPPORT_SUPERVISORS_USE_CASE, useValue: { execute: jest.fn() } },
         { provide: RECOVER_SUPPORT_WORK_USE_CASE, useValue: { execute: jest.fn() } },
+        { provide: SCAN_SUPPORT_ATTACHMENT_USE_CASE, useValue: { execute: jest.fn() } },
       ],
     }).compile();
 

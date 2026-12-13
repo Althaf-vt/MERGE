@@ -18,6 +18,7 @@ import {
 } from '../../../domain/interfaces/support-transaction.interface';
 import { SUPPORT_ATTACHMENT_STORAGE_SERVICE } from '../../interfaces/support-attachment-storage.interface';
 import { RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE } from '../../interfaces/resume-support-ticket-from-user-reply.use-case.interface';
+import { ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB } from '../../interfaces/support-job-queue.interface';
 import { SupportMessageReplyCoreService } from '../support-message-reply-core.service';
 
 describe('SupportMessageReplyCoreService', () => {
@@ -81,6 +82,9 @@ describe('SupportMessageReplyCoreService', () => {
         return Promise.resolve({});
       }),
     };
+    const attachmentScans = {
+      enqueueAttachmentScan: jest.fn().mockResolvedValue(undefined),
+    };
     const moduleRef = await Test.createTestingModule({
       providers: [
         SupportMessageReplyCoreService,
@@ -90,6 +94,7 @@ describe('SupportMessageReplyCoreService', () => {
         { provide: SUPPORT_TRANSACTION_RUNNER, useValue: transactions },
         { provide: SUPPORT_ATTACHMENT_STORAGE_SERVICE, useValue: storage },
         { provide: RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE, useValue: resume },
+        { provide: ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB, useValue: attachmentScans },
       ],
     }).compile();
 

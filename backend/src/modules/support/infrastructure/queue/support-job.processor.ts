@@ -22,6 +22,10 @@ import {
   IRecoverSupportWorkUseCase,
   RECOVER_SUPPORT_WORK_USE_CASE,
 } from '../../application/interfaces/recover-support-work.use-case.interface';
+import {
+  IScanSupportAttachmentUseCase,
+  SCAN_SUPPORT_ATTACHMENT_USE_CASE,
+} from '../../application/interfaces/scan-support-attachment.use-case.interface';
 import { SupportRoutingPoolKey } from '../../domain/enums/support.enums';
 import { SUPPORT_JOB_NAMES, SUPPORT_QUEUE_NAME } from './constants/support-jobs.constant';
 import { SUPPORT_QUEUE_MESSAGES } from './constants/support-queue-messages.constant';
@@ -38,6 +42,7 @@ export class SupportJobProcessor extends WorkerHost implements OnApplicationBoot
     @Inject(PROCESS_SUPPORT_TICKET_SLA_JOB_USE_CASE) private readonly _sla: IProcessSupportTicketSlaJobUseCase,
     @Inject(NOTIFY_SUPPORT_SUPERVISORS_USE_CASE) private readonly _notify: INotifySupportSupervisorsUseCase,
     @Inject(RECOVER_SUPPORT_WORK_USE_CASE) private readonly _recovery: IRecoverSupportWorkUseCase,
+    @Inject(SCAN_SUPPORT_ATTACHMENT_USE_CASE) private readonly _scanAttachment: IScanSupportAttachmentUseCase,
   ) {
     super();
   }
@@ -69,6 +74,13 @@ export class SupportJobProcessor extends WorkerHost implements OnApplicationBoot
           pendingPageSize: settings.alertPageSize,
           claimDurationMs: settings.alertClaimDurationMs,
         });
+      case SUPPORT_JOB_NAMES.SCAN_ATTACHMENT: {
+        await this._scanAttachment.execute({
+          ticketId: job.payload.ticketId,
+          messageId: job.payload.messageId,
+        });
+        return;
+      }
       case SUPPORT_JOB_NAMES.RECOVER_WORK:
         return this._recovery.execute({
           pageSize: settings.recoveryPageSize,

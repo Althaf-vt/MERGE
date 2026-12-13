@@ -56,14 +56,12 @@ export const SupportTicketDetailPage = () => {
         }
     };
 
-    const handleDownloadAttachment = async (messageId: string, attachmentIndex: number) => {
+    const handleResolveAttachmentUrl = async (messageId: string, attachmentIndex: number): Promise<string | null> => {
         try {
             const response = await presignAttachment({ ticketId, messageId, attachmentIndex }, false).unwrap();
-            if (response.data?.url) {
-                window.open(response.data.url, '_blank', 'noopener,noreferrer');
-            }
+            return response.data?.url ?? null;
         } catch (err: unknown) {
-            throw new Error(extractErrorMessage(err, 'Unable to download attachment.'), { cause: err });
+            throw new Error(extractErrorMessage(err, 'Unable to load attachment.'), { cause: err });
         }
     };
 
@@ -94,7 +92,7 @@ export const SupportTicketDetailPage = () => {
                         isReopening={isReopening}
                         onSendReply={handleSendReply}
                         onReopen={handleReopen}
-                        onDownloadAttachment={handleDownloadAttachment}
+                        onResolveAttachmentUrl={handleResolveAttachmentUrl}
                         followUpAction={{
                             label: 'Create Follow-Up Ticket',
                             to: `${APP_ROUTES.SUPPORT.CENTER}?parentTicketId=${encodeURIComponent(detail.ticket.id)}`,
