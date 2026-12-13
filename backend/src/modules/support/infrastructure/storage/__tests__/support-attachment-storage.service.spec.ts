@@ -11,6 +11,7 @@ describe('SupportAttachmentStorageService', () => {
         mimeType: 'application/pdf',
         sizeBytes: 4,
       }),
+      getPrivateFileBuffer: jest.fn().mockResolvedValue(Buffer.from('%PDF-1.4')),
       getPresignedUrl: jest.fn().mockResolvedValue('https://private.example/attachment'),
       deletePrivateFile: jest.fn().mockResolvedValue(undefined),
       ...overrides,
