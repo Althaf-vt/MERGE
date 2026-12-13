@@ -58,6 +58,20 @@ export class ConnectionRepository
     return this.toDomain(doc);
   }
 
+  async hasAcceptedMatch(userIdA: string, userIdB: string): Promise<boolean> {
+    const exists = await this._model
+      .exists({
+        $or: [
+          { requesterId: userIdA, recipientId: userIdB },
+          { requesterId: userIdB, recipientId: userIdA },
+        ],
+        status: ConnectionStatus.ACCEPTED,
+      })
+      .exec();
+
+    return Boolean(exists);
+  }
+
   async getPaginatedByStatus(filters: GetConnectionsFilters): Promise<PaginatedConnectionsResult> {
     const { userId, statuses, page, limit, role } = filters;
     const skip = (page - 1) * limit;

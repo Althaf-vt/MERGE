@@ -137,6 +137,14 @@ export const API_ENDPOINTS = {
     TICKET_REOPEN: 'tickets/:ticketCode/reopen',
     ATTACHMENT_PRESIGN: 'tickets/:ticketCode/attachments/:messageId/:attachmentIndex/presign',
   },
+  CHAT: {
+    BASE: 'chat',
+    CONVERSATIONS: 'conversations',
+    DIRECT_CONVERSATION: 'conversations/direct',
+    CONVERSATION_MESSAGES: 'conversations/:conversationId/messages',
+    CONVERSATION_READ: 'conversations/:conversationId/read',
+    UNREAD_COUNT: 'unread-count',
+  },
   ADMIN: {
     AUTH: {
       BASE: 'admin/auth',

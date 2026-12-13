@@ -45,6 +45,8 @@ import { GetConnectionsUseCase } from './application/use-cases/get-connections.u
 import { ConnectionAcceptedListener } from './application/listeners/connection-accepted.listener';
 import { GET_INTERACTED_USER_IDS_USE_CASE } from './application/interfaces/get-interacted-user-ids.use-case.interface';
 import { GetInteractedUserIdsUseCase } from './application/use-cases/get-interacted-user-ids.use-case';
+import { CHECK_USERS_MATCHED_USE_CASE } from './application/interfaces/check-users-matched.use-case.interface';
+import { CheckUsersMatchedUseCase } from './application/use-cases/check-users-matched.use-case';
 
 @Module({
   imports: [
@@ -64,6 +66,7 @@ import { GetInteractedUserIdsUseCase } from './application/use-cases/get-interac
     { provide: BILLING_FACADE, useExisting: BILLING_PRIORITY_CREDIT_FACADE },
 
     { provide: GET_INTERACTED_USER_IDS_USE_CASE, useClass: GetInteractedUserIdsUseCase },
+    { provide: CHECK_USERS_MATCHED_USE_CASE, useClass: CheckUsersMatchedUseCase },
     { provide: CONNECTIONS_FACADE, useClass: ConnectionsFacade },
 
     { provide: GET_CONNECTIONS_USE_CASE, useClass: GetConnectionsUseCase },

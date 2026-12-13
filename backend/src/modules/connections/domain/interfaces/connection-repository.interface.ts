@@ -20,6 +20,7 @@ export interface PaginatedConnectionsResult {
 export interface IConnectionRepository extends IBaseRepository<ConnectionAggregate> {
   findExistingInteraction(userIdA: string, userIdB: string): Promise<ConnectionAggregate | null>;
   findPendingRequest(requesterId: string, recipientId: string): Promise<ConnectionAggregate | null>;
+  hasAcceptedMatch(userIdA: string, userIdB: string): Promise<boolean>;
   getPaginatedByStatus(filters: GetConnectionsFilters): Promise<PaginatedConnectionsResult>;
   findInteractedUserIds(userId: string): Promise<string[]>;
 }
