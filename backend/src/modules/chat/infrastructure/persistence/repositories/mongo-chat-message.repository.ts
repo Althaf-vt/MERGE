@@ -70,35 +70,24 @@ export class MongoChatMessageRepository implements IChatMessageRepository {
       return { updatedCount: 0, messageIds: [] };
     }
 
-    const pendingDocs = await this._model
-      .find({ _id: { $in: validIds }, recipientId, deliveryStatus: MessageDeliveryStatus.SENT }, { _id: 1 })
-      .lean()
-      .exec();
-
-    const targetIds = pendingDocs.map((doc) => doc._id.toString());
-    if (!targetIds.length) {
-      return { updatedCount: 0, messageIds: [] };
-    }
-
-    const result = await this._model
-      .updateMany(
-        { _id: { $in: targetIds }, deliveryStatus: MessageDeliveryStatus.SENT },
-        { $set: { deliveryStatus: MessageDeliveryStatus.DELIVERED, deliveredAt } },
-      )
-      .exec();
-
-    return { updatedCount: result.modifiedCount, messageIds: targetIds };
+    return this._markPendingFilterDelivered(
+      { _id: { $in: validIds }, recipientId, deliveryStatus: MessageDeliveryStatus.SENT },
+      deliveredAt,
+    );
   }
 
   async markAllPendingAsDeliveredForRecipient(
     recipientId: string,
     deliveredAt = new Date(),
   ): Promise<MarkMessagesDeliveredResult> {
-    const pendingDocs = await this._model
-      .find({ recipientId, deliveryStatus: MessageDeliveryStatus.SENT }, { _id: 1 })
-      .lean()
-      .exec();
+    return this._markPendingFilterDelivered({ recipientId, deliveryStatus: MessageDeliveryStatus.SENT }, deliveredAt);
+  }
 
+  private async _markPendingFilterDelivered(
+    filter: Record<string, unknown>,
+    deliveredAt: Date,
+  ): Promise<MarkMessagesDeliveredResult> {
+    const pendingDocs = await this._model.find(filter, { _id: 1 }).lean().exec();
     const targetIds = pendingDocs.map((doc) => doc._id.toString());
     if (!targetIds.length) {
       return { updatedCount: 0, messageIds: [] };
