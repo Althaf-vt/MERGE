@@ -1,0 +1,129 @@
+.composerCard {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.composerTitle {
+    margin: 0 0 0.75rem 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.labelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.charCount {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.925rem;
+    color: #111827;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.fileHint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #6b7280;
+}
+
+.fileInput {
+    font-size: 0.85rem;
+    color: #374151;
+}
+
+.attachmentList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.attachmentItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    font-size: 0.82rem;
+    color: #374151;
+}
+
+.removeFileBtn {
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.errorAlert {
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.85rem;
+}
+
+.submitBtn {
+    align-self: flex-end;
+    padding: 0.65rem 1.25rem;
+    border: none;
+    border-radius: 10px;
+    background: #6d28d9;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+    background: #5b21b6;
+}
+
+.submitBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
