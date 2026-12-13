@@ -54,6 +54,7 @@ import { DiscoveryPage } from './features/discovery/pages/discovery.page';
 import { DiscoveryProfilePage } from './features/discovery/pages/discovery-profile.page';
 import { ConnectionsPage } from './features/connections/pages/connections.page';
 import { ScenePartnerPage } from './features/scene-partner/pages/scene-partner.page';
+import { SupportCenterPage } from './features/support/pages/support-center.page';
 import {
     SubscriptionCreditsPage,
     ManageSubscriptionPage,
@@ -124,6 +125,7 @@ export const App = () => {
                                 />
                                 <Route path={APP_ROUTES.APP.CONNECTIONS} element={<ConnectionsPage />} />
                                 <Route path={APP_ROUTES.APP.SCENE_PARTNER} element={<ScenePartnerPage />} />
+                                <Route path={APP_ROUTES.SUPPORT.CENTER} element={<SupportCenterPage />} />
 
                                 {/* USER PROFILE MANAGEMENT ROUTES */}
                                 <Route path={APP_ROUTES.PROFILE.ROOT} element={<ProfileLayout />}>
