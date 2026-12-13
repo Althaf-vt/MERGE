@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { SUPPORT_POLICY } from '../constants/support.constants';
 import styles from './support-message-composer.module.css';
 
@@ -48,8 +48,7 @@ export const SupportMessageComposer = ({ isSubmitting, onSendReply }: SupportMes
         setAttachments((prev) => prev.filter((_, idx) => idx !== indexToRemove));
     };
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const submitReply = async () => {
         setError(null);
 
         const trimmedBody = body.trim();
@@ -67,53 +66,43 @@ export const SupportMessageComposer = ({ isSubmitting, onSendReply }: SupportMes
         }
     };
 
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        await submitReply();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !isSubmitting) {
+            event.preventDefault();
+            void submitReply();
+        }
+    };
+
+    const atAttachmentLimit = attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE;
+
     return (
-        <section className={styles.composerCard} aria-labelledby="support-reply-heading">
-            <h3 id="support-reply-heading" className={styles.composerTitle}>
-                Send a Reply
-            </h3>
-
+        <section className={styles.composerCard} aria-label="Reply to conversation">
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
-                <div className={styles.labelRow}>
-                    <label htmlFor="support-reply-body" className={styles.label}>
-                        Message
-                    </label>
-                    <span className={styles.charCount}>
-                        {body.length}/{SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
-                    </span>
+                <div className={styles.inputBox}>
+                    <textarea
+                        id="support-reply-body"
+                        aria-label="Reply message"
+                        className={styles.textarea}
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        maxLength={SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
+                        placeholder="Write a message to MERGE Support... (Ctrl+Enter to send)"
+                        disabled={isSubmitting}
+                        required
+                    />
                 </div>
-
-                <textarea
-                    id="support-reply-body"
-                    className={styles.textarea}
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    maxLength={SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
-                    placeholder="Write your reply to MERGE Support..."
-                    disabled={isSubmitting}
-                    required
-                />
-
-                <p className={styles.fileHint}>
-                    Optional attachments: up to {SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE} files (JPEG, PNG, WebP, or
-                    PDF, max 5 MiB each).
-                </p>
-
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    className={styles.fileInput}
-                    accept={SUPPORT_POLICY.ALLOWED_ATTACHMENT_MIME_TYPES.join(',')}
-                    multiple
-                    onChange={(e) => handleFileChange(e.target.files)}
-                    disabled={isSubmitting || attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE}
-                />
 
                 {attachments.length > 0 && (
                     <ul className={styles.attachmentList}>
                         {attachments.map((file, idx) => (
                             <li key={`${file.name}-${idx}`} className={styles.attachmentItem}>
-                                <span>
+                                <span className={styles.attachmentName}>
                                     {file.name} ({Math.max(1, Math.round(file.size / 1024))} KB)
                                 </span>
                                 <button
@@ -122,7 +111,7 @@ export const SupportMessageComposer = ({ isSubmitting, onSendReply }: SupportMes
                                     onClick={() => handleRemoveAttachment(idx)}
                                     disabled={isSubmitting}
                                 >
-                                    Remove
+                                    ×
                                 </button>
                             </li>
                         ))}
@@ -135,9 +124,36 @@ export const SupportMessageComposer = ({ isSubmitting, onSendReply }: SupportMes
                     </div>
                 )}
 
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending...' : 'Send Reply'}
-                </button>
+                <div className={styles.actionRow}>
+                    <div className={styles.leftActions}>
+                        <input
+                            ref={fileInputRef}
+                            id="support-reply-files"
+                            type="file"
+                            className={styles.hiddenFileInput}
+                            accept={SUPPORT_POLICY.ALLOWED_ATTACHMENT_MIME_TYPES.join(',')}
+                            multiple
+                            onChange={(e) => handleFileChange(e.target.files)}
+                            disabled={isSubmitting || atAttachmentLimit}
+                        />
+                        <label
+                            htmlFor="support-reply-files"
+                            className={`${styles.attachBtn} ${isSubmitting || atAttachmentLimit ? styles.attachBtnDisabled : ''}`}
+                        >
+                            + Attach ({attachments.length}/{SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})
+                        </label>
+                        <span className={styles.fileHint}>JPEG, PNG, WebP, PDF · max 5 MiB</span>
+                    </div>
+
+                    <div className={styles.rightActions}>
+                        <span className={styles.charCount}>
+                            {body.length}/{SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
+                        </span>
+                        <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
+                            {isSubmitting ? 'Sending...' : 'Send Reply'}
+                        </button>
+                    </div>
+                </div>
             </form>
         </section>
     );
