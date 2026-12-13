@@ -80,4 +80,17 @@ describe('CheckSupportAdminAuthorizationUseCase', () => {
     const requiredPermissions = [...permissions, AdminPermission.SUPPORT_SAFETY_REVIEW];
     await expect(useCase.execute({ ...query, requiredPermissions, requireAvailability: true })).resolves.toBe(false);
   });
+
+  it('grants all permissions including SUPPORT_SAFETY_REVIEW when promoted to or assigned as SUPER_ADMIN', async () => {
+    const admin = makeAdmin([]);
+    admin.changeRole(AdminRole.SUPER_ADMIN);
+    findByIds.mockResolvedValue([admin]);
+
+    await expect(
+      useCase.execute({ adminId, requiredPermissions: [AdminPermission.SUPPORT_SAFETY_REVIEW] }),
+    ).resolves.toBe(true);
+
+    admin.assignPermissions([]);
+    expect(admin.permissions).toContain(AdminPermission.SUPPORT_SAFETY_REVIEW);
+  });
 });
