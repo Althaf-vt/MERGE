@@ -20,6 +20,7 @@ import {
 import { SYSTEM_SETTINGS_FACADE } from '../../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { SUPPORT_ATTACHMENT_STORAGE_SERVICE } from '../../interfaces/support-attachment-storage.interface';
 import {
+  ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB,
   ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
   ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
@@ -109,6 +110,9 @@ describe('SubmitSupportTicketCoreService', () => {
     const appealTokens = {
       signToken: jest.fn().mockReturnValue('tracking-token'),
     };
+    const attachmentScans = {
+      enqueueAttachmentScan: jest.fn().mockResolvedValue(undefined),
+    };
 
     const moduleRef = Test.createTestingModule({
       providers: [
@@ -131,6 +135,7 @@ describe('SubmitSupportTicketCoreService', () => {
           },
         },
         { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
+        { provide: ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB, useValue: attachmentScans },
       ],
     }).compile();
 

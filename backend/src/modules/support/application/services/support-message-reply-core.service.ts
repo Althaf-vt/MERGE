@@ -40,6 +40,10 @@ import {
   RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE,
 } from '../interfaces/resume-support-ticket-from-user-reply.use-case.interface';
 import {
+  ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB,
+  IEnqueueSupportAttachmentScanJob,
+} from '../interfaces/support-job-queue.interface';
+import {
   ISupportMessageReplyCoreService,
   SupportMessageReplyRequest,
 } from '../interfaces/support-message-reply-core.interface';
@@ -59,6 +63,8 @@ export class SupportMessageReplyCoreService implements ISupportMessageReplyCoreS
     @Inject(SUPPORT_ATTACHMENT_STORAGE_SERVICE) private readonly _attachmentStorage: ISupportAttachmentStorageService,
     @Inject(RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE)
     private readonly _resumeTicket: IResumeSupportTicketFromUserReplyUseCase,
+    @Inject(ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB)
+    private readonly _attachmentScans: IEnqueueSupportAttachmentScanJob,
   ) {}
 
   public async reply(request: SupportMessageReplyRequest): Promise<SupportMessageResponseDto> {
@@ -117,6 +123,14 @@ export class SupportMessageReplyCoreService implements ISupportMessageReplyCoreS
     } catch (error: unknown) {
       await this._deleteUploadedAttachments(uploadedAttachments, ticketId);
       throw error;
+    }
+
+    if (uploadedAttachments.length > 0 && savedReply.id) {
+      try {
+        await this._attachmentScans.enqueueAttachmentScan(ticketId, savedReply.id);
+      } catch (error: unknown) {
+        this._logger.warn(`Post-commit attachment scan enqueue failed for ${ticketId}: ${getErrorMessage(error)}`);
+      }
     }
 
     if (request.senderType === SupportSenderType.USER && ticket.status === TicketStatus.WAITING_FOR_USER) {
