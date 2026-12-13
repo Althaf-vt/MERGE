@@ -92,4 +92,9 @@ export const SUPPORT_ERROR_MESSAGES = {
   ATTACHMENT_SCAN_PENDING: 'This attachment is still pending security scanning.',
   SUPPORT_ATTACHMENT_STORAGE_INVALID_TICKET: 'A valid Support ticket ID is required for attachment storage.',
   SUPPORT_REDIS_UNAVAILABLE: 'Support Redis storage is temporarily unavailable.',
+  CLAMAV_UNEXPECTED_RESPONSE: (response: string) => `Unexpected ClamAV scan response: ${response || '<empty>'}`,
+  CLAMAV_SCAN_TIMEOUT: (timeoutMs: number, host: string, port: number) =>
+    `ClamAV scan timed out after ${timeoutMs}ms (${host}:${port}).`,
+  CLAMAV_CONNECTION_ERROR: (host: string, port: number, message: string) =>
+    `ClamAV connection error (${host}:${port}): ${message}`,
 } as const;
