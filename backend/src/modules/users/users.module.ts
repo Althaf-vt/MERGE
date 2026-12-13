@@ -168,6 +168,8 @@ import { GET_CASTING_USER_CONTEXT_USE_CASE } from './application/interfaces/get-
 import { GetCastingUserContextUseCase } from './application/use-cases/get-casting-user-context.use-case';
 import { GET_PUBLIC_PROFILE_USE_CASE } from './application/interfaces/get-public-profile.use-case.interface';
 import { GetPublicProfileUseCase } from './application/use-cases/get-public-profile.use-case';
+import { USER_SUPPORT_APPEAL_LINK_FACTORY } from './application/interfaces/user-support-appeal-link.interface';
+import { SupportAppealLinkFactory } from './infrastructure/services/support-appeal-link.factory';
 
 @Module({
   imports: [
@@ -295,6 +297,7 @@ import { GetPublicProfileUseCase } from './application/use-cases/get-public-prof
     { provide: GET_BLOCKED_USERS_USE_CASE, useClass: GetBlockedUsersUseCase },
     { provide: GET_PUBLIC_PROFILE_USE_CASE, useClass: GetPublicProfileUseCase },
     { provide: PUBLIC_PROFILE_FACADE, useClass: PublicProfileFacade },
+    { provide: USER_SUPPORT_APPEAL_LINK_FACTORY, useClass: SupportAppealLinkFactory },
     AdminPhotoReviewListener,
     AdminKycReviewListener,
   ],

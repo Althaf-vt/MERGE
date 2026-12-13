@@ -6,8 +6,68 @@ import {
   TicketCategory,
   TicketPriority,
   TicketStatus,
+  AdminSupportQueueView,
 } from '../enums/support.enums';
 import { TicketAssignmentSnapshot } from './ticket-assignment.types';
+
+export interface SupportTicketPageQuery {
+  page: number;
+  limit: number;
+}
+
+export interface SupportUserTicketPageQuery extends SupportTicketPageQuery {
+  userId: string;
+}
+
+export interface SupportAdminTicketPageQuery extends SupportTicketPageQuery {
+  view: AdminSupportQueueView;
+  adminId: string | null;
+  canReviewSafety: boolean;
+  canTriage: boolean;
+  slaDueBefore: Date;
+}
+
+export interface SupportTicketPage<Ticket> {
+  readonly items: Ticket[];
+  readonly page: number;
+  readonly limit: number;
+  readonly total: number;
+  readonly totalPages: number;
+}
+
+export interface SupportTicketOperationalMetricsQuery {
+  from: Date;
+  to: Date;
+  asOf: Date;
+}
+
+export interface SupportTicketResponseTimeMetric {
+  readonly priority: TicketPriority;
+  readonly category: TicketCategory | null;
+  readonly firstResponseCount: number;
+  readonly averageFirstResponseTimeMs: number | null;
+  readonly resolutionCount: number;
+  readonly averageResolutionTimeMs: number | null;
+}
+
+export interface SupportAdminActiveWorkloadMetric {
+  readonly adminId: string;
+  readonly activeCount: number;
+}
+
+export interface SupportTicketOperationalMetrics {
+  readonly totalTicketCount: number;
+  readonly responseTimesByPriorityAndCategory: SupportTicketResponseTimeMetric[];
+  readonly slaBreachCount: number;
+  readonly activeEscalationCount: number;
+  readonly unassignedBacklogCount: number;
+  readonly oldestWaitingTicketAgeMs: number | null;
+  readonly activeWorkloadByAdmin: SupportAdminActiveWorkloadMetric[];
+  readonly classificationPendingCount: number;
+  readonly manualTriageCount: number;
+  readonly humanOverrideCount: number;
+  readonly reopenedTicketCount: number;
+}
 
 export interface SupportTicketSlaFlags {
   firstResponseBreachedAt: Date | null;
@@ -113,6 +173,7 @@ export interface SupportTicketSnapshot {
 }
 
 export interface CreateSupportTicketParams {
+  id?: string;
   ticketCode: string;
   userId: string | null;
   requesterEmail: string;
@@ -142,5 +203,13 @@ export interface ApplyClassificationParams {
 
 export interface ResolveTicketParams {
   resolutionSummary: string;
+  now?: Date;
+}
+
+export interface ConfirmManualTriageParams {
+  topic: SupportTopic;
+  priority: TicketPriority;
+  slaWindow: SlaWindowConfig;
+  triagedByAdminId: string;
   now?: Date;
 }

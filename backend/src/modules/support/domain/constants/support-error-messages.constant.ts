@@ -15,6 +15,8 @@ export const SUPPORT_ERROR_MESSAGES = {
   ROUTING_DRAIN_ASSIGNMENT_FAILED: (ticketId: string, poolKey: string) =>
     `Failed to assign Support ticket ${ticketId} while draining ${poolKey}.`,
   INVALID_SUPERVISOR_ALERT_OPTIONS: 'Support alert page size and claim duration must be positive integers.',
+  INVALID_SUPPORT_TICKET_PAGE: 'Support ticket page and page size must be valid positive integers.',
+  INVALID_SUPPORT_TICKET_METRICS_RANGE: 'Support ticket metrics range must have a valid start and end date.',
   SUPERVISOR_ALERT_ACKNOWLEDGEMENT_FAILED: 'The Support supervisor alert delivery claim was superseded.',
   SUPERVISOR_ALERT_DELIVERY_INCOMPLETE: 'One or more Support supervisor alert deliveries could not be completed.',
   TICKET_CODE_REQUIRED: 'Support ticket code is required.',
@@ -23,6 +25,8 @@ export const SUPPORT_ERROR_MESSAGES = {
   TICKET_DESCRIPTION_REQUIRED: 'Support ticket description is required.',
   TICKET_DESCRIPTION_TOO_LONG: 'Support ticket description exceeds the maximum allowed length.',
   REQUESTER_EMAIL_REQUIRED: 'A valid requester email address is required.',
+  REQUESTER_ACCOUNT_NOT_FOUND: 'The authenticated support requester could not be found.',
+  USER_ID_REQUIRED: 'A user ID is required to query Support tickets.',
   IDEMPOTENCY_KEY_REQUIRED: 'Idempotency key is required for ticket submission.',
   TICKET_ALREADY_ASSIGNED: 'Support ticket is already assigned.',
   TICKET_NOT_ASSIGNED: 'Support ticket is currently unassigned.',
@@ -61,4 +65,29 @@ export const SUPPORT_ERROR_MESSAGES = {
   CLASSIFIER_INVALID_OUTPUT: 'Support AI classifier returned an invalid or unrecognized classification payload.',
   UNSAFE_EXTERNAL_AI_PAYLOAD: 'Support ticket payload contains sensitive data unsuitable for external AI processing.',
   DETERMINISTIC_SAFETY_ESCALATION: 'Deterministic safety check triggered immediate P0 safety escalation.',
+  MAX_ACTIVE_TICKETS_REACHED: 'You have reached the maximum number of active support tickets.',
+  IDEMPOTENCY_KEY_CONFLICT: 'Idempotency key has already been used for a different support request.',
+  POST_COMMIT_INTAKE_OPERATION_FAILED: (operation: string, ticketCode: string) =>
+    `Support ticket ${ticketCode} was created, but the post-commit ${operation} operation failed.`,
+  POST_COMMIT_SUPPORT_OPERATION_FAILED: (operation: string, ticketCode: string) =>
+    `Support ticket ${ticketCode} was committed, but the post-commit ${operation} operation failed.`,
+  INTAKE_ATTACHMENT_CLEANUP_FAILED: (ticketId: string) =>
+    `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
+  POST_COMMIT_REPLY_RESUME_FAILED: (ticketId: string) =>
+    `Support ticket ${ticketId} received a user reply, but its waiting-state resume failed.`,
+  PARENT_TICKET_INVALID: 'Follow-up tickets can only reference a closed ticket belonging to the same requester.',
+  TICKET_ACCESS_FORBIDDEN: 'You do not have permission to access this support ticket.',
+  SAFETY_REVIEW_PERMISSION_REQUIRED: 'Safety review permission is required to access this support ticket.',
+  QUEUE_VIEW_FORBIDDEN: 'You do not have permission to view this support queue.',
+  APPEAL_TOKEN_INVALID: 'Appeal verification token is invalid or expired.',
+  APPEAL_OTP_INVALID: 'Support verification code is invalid or expired.',
+  APPEAL_VERIFICATION_REQUIRED: 'Provide a valid appeal token or email verification code to submit an appeal.',
+  RATE_LIMIT_EXCEEDED: 'Too many support requests. Please wait before trying again.',
+  REPLY_NOT_ALLOWED_ON_TERMINAL_TICKET: 'Cannot post a reply to a resolved or closed support ticket.',
+  TRIAGE_NOT_ALLOWED_ON_TERMINAL_TICKET: 'Cannot triage a resolved or closed support ticket.',
+  ATTACHMENT_NOT_FOUND: 'Requested support attachment was not found.',
+  ATTACHMENT_QUARANTINED: 'This attachment has been quarantined and cannot be downloaded.',
+  ATTACHMENT_SCAN_PENDING: 'This attachment is still pending security scanning.',
+  SUPPORT_ATTACHMENT_STORAGE_INVALID_TICKET: 'A valid Support ticket ID is required for attachment storage.',
+  SUPPORT_REDIS_UNAVAILABLE: 'Support Redis storage is temporarily unavailable.',
 } as const;

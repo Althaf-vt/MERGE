@@ -1,8 +1,18 @@
 import { QueryFilter, Types } from 'mongoose';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
-import { SupportRoutingPoolKey } from '../../../domain/enums/support.enums';
+import {
+  AdminSupportQueueView,
+  ClassificationStatus,
+  SupportRoutingPoolKey,
+  TicketAssignmentStatus,
+  TicketPriority,
+  TicketStatus,
+} from '../../../domain/enums/support.enums';
 import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
 import {
+  SupportAdminTicketPageQuery,
+  SupportTicketOperationalMetrics,
+  SupportTicketResponseTimeMetric,
   SupportTicketClassification,
   SupportTicketRelatedEntityRef,
   SupportTicketSla,
@@ -14,8 +24,130 @@ import {
   SUPPORT_ROUTING_QUEUE_FIELDS,
 } from '../constants/support-ticket-routing.constant';
 import { SupportTicketDocument } from '../schemas/support-ticket.schema';
+import { SUPPORT_SLA_MONITORING_FILTER } from '../constants/support-ticket-sla.constant';
+
+export interface SupportTicketMetricsAggregation {
+  readonly summary: Array<{
+    readonly totalTicketCount: number;
+    readonly slaBreachCount: number;
+    readonly humanOverrideCount: number;
+    readonly reopenedTicketCount: number;
+  }>;
+  readonly responseTimes: Array<{
+    readonly _id: { readonly priority: TicketPriority; readonly category: SupportTicketResponseTimeMetric['category'] };
+    readonly firstResponseCount: number;
+    readonly averageFirstResponseTimeMs: number | null;
+    readonly resolutionCount: number;
+    readonly averageResolutionTimeMs: number | null;
+  }>;
+}
+
+export interface SupportTicketOperationalSnapshotAggregation {
+  readonly summary: Array<{
+    readonly activeEscalationCount: number;
+    readonly unassignedBacklogCount: number;
+    readonly oldestWaitingTicketAgeMs: number | null;
+    readonly classificationPendingCount: number;
+    readonly manualTriageCount: number;
+  }>;
+  readonly activeWorkloadByAdmin: Array<{ readonly adminId: string; readonly activeCount: number }>;
+}
 
 export class SupportTicketPersistenceMapper {
+  public static toUserTicketFilter(userId: string): QueryFilter<SupportTicketDocument> {
+    return { userId };
+  }
+
+  public static toAdminQueueFilter(query: SupportAdminTicketPageQuery): QueryFilter<SupportTicketDocument> {
+    const filters: QueryFilter<SupportTicketDocument>[] = [];
+
+    switch (query.view) {
+      case AdminSupportQueueView.NEEDS_MANUAL_TRIAGE:
+        filters.push({ 'classification.status': ClassificationStatus.NEEDS_MANUAL_TRIAGE });
+        break;
+      case AdminSupportQueueView.UNASSIGNED:
+        filters.push({
+          'assignment.status': TicketAssignmentStatus.UNASSIGNED,
+          status: TicketStatus.OPEN,
+        });
+        break;
+      case AdminSupportQueueView.ASSIGNED_ACTIVE:
+        filters.push({
+          'assignment.assignedTo': query.adminId,
+          status: { $in: [TicketStatus.OPEN, TicketStatus.IN_PROGRESS, TicketStatus.WAITING_FOR_INTERNAL] },
+        });
+        break;
+      case AdminSupportQueueView.WAITING_FOR_USER:
+        filters.push({
+          'assignment.assignedTo': query.adminId,
+          status: TicketStatus.WAITING_FOR_USER,
+        });
+        break;
+      case AdminSupportQueueView.ESCALATED_SAFETY:
+        filters.push({ $or: [{ priority: TicketPriority.P0 }, { isEscalated: true }] });
+        break;
+      case AdminSupportQueueView.SLA_DUE_OR_BREACHED:
+        filters.push({
+          $and: [
+            SUPPORT_SLA_MONITORING_FILTER,
+            {
+              $or: [
+                { 'sla.slaBreached': true },
+                { 'sla.firstRespondedAt': null, 'sla.firstResponseDueAt': { $lte: query.slaDueBefore } },
+                { 'sla.resolutionDueAt': { $lte: query.slaDueBefore } },
+              ],
+            },
+          ],
+        });
+        break;
+      case AdminSupportQueueView.ALL:
+        break;
+    }
+
+    if (!query.canReviewSafety) {
+      filters.push({ priority: { $ne: TicketPriority.P0 }, isEscalated: { $ne: true } });
+    }
+    if (!query.canTriage) {
+      filters.push({ 'classification.status': { $ne: ClassificationStatus.NEEDS_MANUAL_TRIAGE } });
+    }
+
+    if (filters.length === 0) return {};
+    if (filters.length === 1) return filters[0];
+    return { $and: filters };
+  }
+
+  public static toOperationalMetrics(
+    raw: SupportTicketMetricsAggregation | undefined,
+    snapshot: SupportTicketOperationalSnapshotAggregation | undefined,
+  ): SupportTicketOperationalMetrics {
+    const summary = raw?.summary[0];
+    const snapshotSummary = snapshot?.summary[0];
+    const responseTimesByPriorityAndCategory = (raw?.responseTimes ?? []).map(
+      (metric): SupportTicketResponseTimeMetric => ({
+        priority: metric._id.priority,
+        category: metric._id.category,
+        firstResponseCount: metric.firstResponseCount,
+        averageFirstResponseTimeMs: metric.averageFirstResponseTimeMs,
+        resolutionCount: metric.resolutionCount,
+        averageResolutionTimeMs: metric.averageResolutionTimeMs,
+      }),
+    );
+
+    return {
+      totalTicketCount: summary?.totalTicketCount ?? 0,
+      responseTimesByPriorityAndCategory,
+      slaBreachCount: summary?.slaBreachCount ?? 0,
+      activeEscalationCount: snapshotSummary?.activeEscalationCount ?? 0,
+      unassignedBacklogCount: snapshotSummary?.unassignedBacklogCount ?? 0,
+      oldestWaitingTicketAgeMs: snapshotSummary?.oldestWaitingTicketAgeMs ?? null,
+      activeWorkloadByAdmin: snapshot?.activeWorkloadByAdmin ?? [],
+      classificationPendingCount: snapshotSummary?.classificationPendingCount ?? 0,
+      manualTriageCount: snapshotSummary?.manualTriageCount ?? 0,
+      humanOverrideCount: summary?.humanOverrideCount ?? 0,
+      reopenedTicketCount: summary?.reopenedTicketCount ?? 0,
+    };
+  }
+
   public static toRoundRobinCandidatesFilter(poolKey: SupportRoutingPoolKey): QueryFilter<SupportTicketDocument> {
     const { assignmentStatus, ticketStatuses, classificationStatuses, excludedPriority, triageException } =
       SupportRoundRobinEligibilityVO.forPool(poolKey).criteria;
@@ -182,6 +314,14 @@ export class SupportTicketPersistenceMapper {
       reopenedAt: snapshot.reopenedAt,
       closedAt: snapshot.closedAt,
       version: snapshot.version,
+    };
+  }
+
+  public static toCreatePersistence(entity: SupportTicket): Record<string, unknown> {
+    const snapshot = entity.toJSON();
+    return {
+      ...(snapshot.id ? { _id: snapshot.id } : {}),
+      ...SupportTicketPersistenceMapper.toPersistence(entity),
     };
   }
 

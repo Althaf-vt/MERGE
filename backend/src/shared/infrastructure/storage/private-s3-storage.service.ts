@@ -12,6 +12,7 @@ import { ErrorCode } from '../../domain/enums/error-code.enum';
 import { DomainException } from '../../domain/exceptions/domain.exception';
 import {
   IPrivateS3StorageService,
+  PresignedUrlOptions,
   PrivateFileUploadInput,
   PrivateFileUploadResult,
 } from '../../domain/interfaces/private-s3-storage.interface';
@@ -89,6 +90,7 @@ export class PrivateS3StorageService implements IPrivateS3StorageService {
   async getPresignedUrl(
     key: string,
     expiresInSeconds = PRIVATE_S3_CONFIG.DEFAULT_PRESIGNED_EXPIRY_SECONDS,
+    options?: PresignedUrlOptions,
   ): Promise<string> {
     if (!key) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SHARED_ERROR_MESSAGES.PRIVATE_S3_PRESIGN_FAILED);
@@ -100,6 +102,9 @@ export class PrivateS3StorageService implements IPrivateS3StorageService {
       const command = new GetObjectCommand({
         Bucket: bucketName,
         Key: key,
+        ...(options?.responseContentDisposition
+          ? { ResponseContentDisposition: options.responseContentDisposition }
+          : {}),
       });
 
       return await getSignedUrl(client, command, {

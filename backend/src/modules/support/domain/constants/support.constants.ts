@@ -109,3 +109,39 @@ export const SUPPORT_POOL_REQUIRED_PERMISSIONS = {
   SAFETY: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE, AdminPermission.SUPPORT_SAFETY_REVIEW],
   GENERAL: [AdminPermission.SUPPORT_VIEW, AdminPermission.SUPPORT_MANAGE],
 } as const;
+
+export const SUPPORT_PAGINATION_DEFAULTS = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+} as const;
+
+export const SUPPORT_ATTACHMENT_STORAGE = {
+  FOLDER_PREFIX: 'support-attachments',
+  PRESIGN_EXPIRY_SECONDS: 900,
+  CONTENT_DISPOSITION: 'attachment',
+  ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const,
+} as const;
+
+export const SUPPORT_APPEAL_OTP_LENGTH = 6;
+
+export const SUPPORT_RATE_LIMIT_SCOPES = {
+  APPEAL_OTP_REQUEST: 'appeal_otp_request',
+  APPEAL_OTP_VERIFY: 'appeal_otp_verify',
+  APPEAL_CREATE: 'appeal_create',
+  APPEAL_ACCESS: 'appeal_access',
+  USER_TICKET_CREATE: 'user_ticket_create',
+} as const;
+
+export const SUPPORT_TICKET_ACTIVITY_SUMMARIES = {
+  TICKET_CREATED: 'Support ticket created.',
+  USER_REPLIED: 'Requester posted a reply.',
+  ADMIN_PUBLIC_REPLY: 'Support staff posted a public reply.',
+  ADMIN_INTERNAL_NOTE: 'Support staff added an internal note.',
+  MANUAL_TRIAGE_CONFIRMED: 'Manual triage classification confirmed.',
+  INFO_REQUESTED: 'Support requested additional information from the requester.',
+  WAITING_INTERNAL: 'Ticket moved to waiting for internal coordination.',
+  TICKET_REOPENED: 'Support ticket reopened by requester.',
+  TICKET_RESOLVED: 'Support ticket resolved by staff.',
+  TICKET_RELEASED: 'Support ticket released back to the queue.',
+} as const;

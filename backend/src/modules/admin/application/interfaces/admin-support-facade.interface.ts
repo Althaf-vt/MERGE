@@ -23,6 +23,7 @@ export interface IAdminSupportAuthorizationFacade {
 
 export interface IAdminSupportFacade extends IAdminSupportAuthorizationFacade {
   getEligibleSupportAdmins(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
+  getAssignableSupportAdmins(requiredPermissions: AdminPermission[]): Promise<FacadeSupportAdminDto[]>;
 }
 
 export interface SupportSupervisorRecipientDto {

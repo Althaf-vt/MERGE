@@ -2,6 +2,13 @@ import { SupportTicket } from '../entities/support-ticket.entity';
 import { SupportRoutingPoolKey } from '../enums/support.enums';
 import { SupportRoutingPosition } from './support-routing-position.types';
 import { SupportTransactionSession } from './support-transaction.interface';
+import {
+  SupportAdminTicketPageQuery,
+  SupportTicketOperationalMetrics,
+  SupportTicketOperationalMetricsQuery,
+  SupportTicketPage,
+  SupportUserTicketPageQuery,
+} from './support-ticket.types';
 
 export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
@@ -86,6 +93,10 @@ export interface ISupportTicketRepository
   findByTicketCode(ticketCode: string): Promise<SupportTicket | null>;
   findByIdempotencyKey(idempotencyKey: string): Promise<SupportTicket | null>;
   countActiveByUserId(userId: string): Promise<number>;
+  countActiveByRequesterEmail(requesterEmail: string): Promise<number>;
+  findUserPage(query: SupportUserTicketPageQuery): Promise<SupportTicketPage<SupportTicket>>;
+  findAdminQueuePage(query: SupportAdminTicketPageQuery): Promise<SupportTicketPage<SupportTicket>>;
+  getOperationalMetrics(query: SupportTicketOperationalMetricsQuery): Promise<SupportTicketOperationalMetrics>;
   findActiveAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
   assignUnassignedAtomically(
     ticket: SupportTicket,

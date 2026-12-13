@@ -1,9 +1,13 @@
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
+import { AdminPermission } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { DOMAIN_EVENT_PUBLISHER } from '../../../../../shared/domain/events/domain-event-publisher.interface';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
-import { ADMIN_SUPPORT_FACADE } from '../../../../admin/application/interfaces/admin-support-facade.interface';
+import {
+  ADMIN_SUPPORT_FACADE,
+  SupportAdminAuthorizationQuery,
+} from '../../../../admin/application/interfaces/admin-support-facade.interface';
 import { SYSTEM_SETTINGS_FACADE } from '../../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
 import { SUPPORT_DEFAULT_SLA_MINUTES } from '../../../domain/constants/support.constants';
@@ -107,6 +111,7 @@ describe('Support routing regression suite', () => {
     const alertsEnqueued: string[] = [];
     const publishedEvents: string[] = [];
     const occurrencesRecorded: string[] = [];
+    const authorizationQueries: SupportAdminAuthorizationQuery[] = [];
     let currentCap = maxActive;
     let eligibleAdmins = [agentA];
     let allowAgentAuth = true;
@@ -131,6 +136,10 @@ describe('Support routing regression suite', () => {
       findByTicketCode: jest.fn(),
       findByIdempotencyKey: jest.fn(),
       countActiveByUserId: jest.fn(),
+      countActiveByRequesterEmail: jest.fn(),
+      findUserPage: jest.fn(),
+      findAdminQueuePage: jest.fn(),
+      getOperationalMetrics: jest.fn(),
       findUnassignedPageForPool: jest.fn(),
       findDueForFirstResponseBreach: jest.fn(),
       findDueForResolutionBreach: jest.fn(),
@@ -280,7 +289,10 @@ describe('Support routing regression suite', () => {
           provide: ADMIN_SUPPORT_FACADE,
           useValue: {
             getEligibleSupportAdmins: jest.fn(() => Promise.resolve(eligibleAdmins.map((id) => ({ id })))),
-            isAdminAuthorizedForSupport: jest.fn(() => Promise.resolve(allowAgentAuth)),
+            isAdminAuthorizedForSupport: jest.fn((query: SupportAdminAuthorizationQuery) => {
+              authorizationQueries.push(query);
+              return Promise.resolve(allowAgentAuth);
+            }),
           },
         },
         {
@@ -346,6 +358,7 @@ describe('Support routing regression suite', () => {
       alertsEnqueued,
       publishedEvents,
       occurrencesRecorded,
+      authorizationQueries,
       appendActivityMock,
       assignAtomicallyMock,
       ticketRepo,
@@ -374,6 +387,26 @@ describe('Support routing regression suite', () => {
   }
 
   afterEach(() => jest.restoreAllMocks());
+
+  it('requires the override permission when manually assigning beyond capacity', async () => {
+    const h = await buildHarness();
+    h.setAuth(false);
+
+    await expect(
+      h.manualAssign.execute({
+        ticketId: 'missing-ticket',
+        actorId: supervisorId,
+        assigneeId: agentA,
+        force: true,
+        reason: 'Urgent coverage',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.FORBIDDEN });
+
+    expect(h.authorizationQueries[0]).toEqual({
+      adminId: supervisorId,
+      requiredPermissions: [AdminPermission.SUPPORT_ASSIGN, AdminPermission.SUPPORT_OVERRIDE],
+    });
+  });
 
   it('handles concurrent round-robin races and rolls back slot reservations on transaction conflict', async () => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);

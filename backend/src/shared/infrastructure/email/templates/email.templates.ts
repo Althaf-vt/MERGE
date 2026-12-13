@@ -1,5 +1,6 @@
 import { EnvConfig } from '../../config/env.config';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from '../constants/support-supervisor-alert-email.constant';
+import { SUPPORT_TICKET_EMAIL } from '../constants/support-ticket-email.constant';
 
 export interface EmailRenderOutput {
   fromName: string;
@@ -15,6 +16,42 @@ export const EmailTemplates = {
       fromName: EnvConfig.app.name,
       subject: SUBJECT,
       text: `${REFERENCE_LABEL}: ${ticketReference}\n${STAFF_PORTAL_LABEL}: ${staffPortalUrl}`,
+    };
+  },
+
+  supportOtp(otp: string, expiresInSeconds: number): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Support`,
+      subject: SUPPORT_TICKET_EMAIL.OTP_SUBJECT(appName),
+      text: `Your ${appName} support verification code is ${otp}. It expires in ${expiresInSeconds} seconds.\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
+    };
+  },
+
+  supportTicketCreated(ticketCode: string, trackingUrl: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Support`,
+      subject: SUPPORT_TICKET_EMAIL.TICKET_CREATED_SUBJECT(ticketCode),
+      text: `We received your support request (${ticketCode}).\nView status and replies: ${trackingUrl}\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
+    };
+  },
+
+  supportTicketReply(ticketCode: string, trackingUrl: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Support`,
+      subject: SUPPORT_TICKET_EMAIL.TICKET_REPLY_SUBJECT(ticketCode),
+      text: `There is a new reply from ${appName} Support on ticket ${ticketCode}.\nView and reply: ${trackingUrl}\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
+    };
+  },
+
+  supportTicketResolved(ticketCode: string, trackingUrl: string): EmailRenderOutput {
+    const appName = EnvConfig.app.name;
+    return {
+      fromName: `${appName} Support`,
+      subject: SUPPORT_TICKET_EMAIL.TICKET_RESOLVED_SUBJECT(ticketCode),
+      text: `Your support ticket (${ticketCode}) has been marked as resolved.\n${SUPPORT_TICKET_EMAIL.REOPEN_NOTICE}\nView ticket: ${trackingUrl}\n\n${SUPPORT_TICKET_EMAIL.NO_REPLY_NOTICE}`,
     };
   },
 
@@ -67,8 +104,11 @@ export const EmailTemplates = {
     };
   },
 
-  banNotification(reason: string): EmailRenderOutput {
+  banNotification(reason: string, appealUrl?: string): EmailRenderOutput {
     const appName = EnvConfig.app.name;
+    const appealBlock = appealUrl
+      ? `<p style="font-size: 14px; margin-top: 16px;"><a href="${appealUrl}" style="color: #6D28D9; font-weight: 600;">${SUPPORT_TICKET_EMAIL.APPEAL_CTA_LABEL}</a></p>`
+      : '';
     return {
       fromName: `${appName} Trust & Safety`,
       subject: `Important Notice Regarding Your ${appName} Account`,
@@ -84,13 +124,17 @@ export const EmailTemplates = {
     <p style="font-size: 14px; color: #71717a;">
         If you believe this is an error, please contact support.
     </p>
+    ${appealBlock}
 </div>
             `.trim(),
     };
   },
 
-  suspensionNotification(reason: string, until: Date): EmailRenderOutput {
+  suspensionNotification(reason: string, until: Date, appealUrl?: string): EmailRenderOutput {
     const appName = EnvConfig.app.name;
+    const appealBlock = appealUrl
+      ? `<p style="font-size: 14px; margin-top: 16px;"><a href="${appealUrl}" style="color: #6D28D9; font-weight: 600;">${SUPPORT_TICKET_EMAIL.APPEAL_CTA_LABEL}</a></p>`
+      : '';
     return {
       fromName: `${appName} Trust & Safety`,
       subject: 'Notice of Temporary Account Suspension',
@@ -106,6 +150,7 @@ export const EmailTemplates = {
     <p style="font-size: 14px; color: #71717a;">
         Please ensure you adhere to our guidelines going forward to avoid permanent account restrictions.
     </p>
+    ${appealBlock}
 </div>
             `.trim(),
     };
