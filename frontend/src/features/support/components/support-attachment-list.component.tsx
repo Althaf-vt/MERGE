@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SUPPORT_ATTACHMENT_SCAN_STATUS_LABELS } from '../constants/support.constants';
 import type { SupportAttachmentResponseDto } from '../types/support.types';
 import styles from './support-attachment-list.module.css';
@@ -76,6 +76,11 @@ export const SupportAttachmentList = ({
     const [busyIndex, setBusyIndex] = useState<number | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
     const [previewModal, setPreviewModal] = useState<{ url: string; fileName: string } | null>(null);
+    const resolveUrlRef = useRef(onResolveAttachmentUrl);
+
+    useEffect(() => {
+        resolveUrlRef.current = onResolveAttachmentUrl;
+    }, [onResolveAttachmentUrl]);
 
     useEffect(() => {
         let cancelled = false;
@@ -90,7 +95,7 @@ export const SupportAttachmentList = ({
         void Promise.all(
             cleanImages.map(async ({ index }) => {
                 try {
-                    const url = await onResolveAttachmentUrl(messageId, index);
+                    const url = await resolveUrlRef.current(messageId, index);
                     if (!cancelled && url) {
                         setResolvedUrls((prev) => (prev[index] ? prev : { ...prev, [index]: url }));
                     }
@@ -103,7 +108,7 @@ export const SupportAttachmentList = ({
         return () => {
             cancelled = true;
         };
-    }, [attachments, messageId, onResolveAttachmentUrl]);
+    }, [attachments, messageId]);
 
     useEffect(() => {
         if (!previewModal) {
