@@ -1,9 +1,12 @@
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { setKycStep, resetKyc } from '../slices/kyc.slice';
 import styles from './kyc-outcome.module.css';
 
 export const KycFailed = () => {
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
 
     // Attempt to dynamically fetch the rejection reason from Redux or API state, fallback to a generic message
     const errorReason = useAppSelector((state) =>
@@ -110,7 +113,13 @@ export const KycFailed = () => {
                 <button onClick={handleRetry} className={styles.primaryBtn}>
                     <span>Retry Verification</span>
                 </button>
-                <button className={styles.ghostBtn}>Contact Support</button>
+                <button
+                    type="button"
+                    onClick={() => navigate(`${APP_ROUTES.SUPPORT.CENTER}?hintCategory=KYC_VERIFICATION`)}
+                    className={styles.ghostBtn}
+                >
+                    Contact Support
+                </button>
             </div>
         </div>
     );

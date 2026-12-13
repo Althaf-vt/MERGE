@@ -112,12 +112,17 @@ describe('SupportAppealController', () => {
     const verify = new VerifySupportAppealOtpDto();
     verify.email = request.email;
     verify.otp = '123456';
+    verify.ticketCode = ticketCode;
 
     await fixture.controller.requestOtp(request);
     const response = await fixture.controller.verifyOtp(verify);
 
     expect(fixture.requestOtp.execute).toHaveBeenCalledWith({ email: request.email });
-    expect(fixture.verifyOtp.execute).toHaveBeenCalledWith({ email: request.email, otp: verify.otp });
+    expect(fixture.verifyOtp.execute).toHaveBeenCalledWith({
+      email: request.email,
+      otp: verify.otp,
+      ticketCode,
+    });
     expect(response.data).toEqual({ verified: true, appealToken: 'intake-token' });
   });
 

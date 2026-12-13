@@ -111,6 +111,26 @@ export const API_ENDPOINTS = {
         BASE: '/settings',
         PUBLIC: '/settings/public',
     },
+    SUPPORT: {
+        BASE: '/support',
+        TICKETS: '/support/tickets',
+        TICKET_BY_ID: (id: string) => `/support/tickets/${id}`,
+        TICKET_MESSAGES: (id: string) => `/support/tickets/${id}/messages`,
+        TICKET_REOPEN: (id: string) => `/support/tickets/${id}/reopen`,
+        ATTACHMENT_PRESIGN: (id: string, messageId: string, attachmentIndex: number) =>
+            `/support/tickets/${id}/attachments/${messageId}/${attachmentIndex}/presign`,
+    },
+    SUPPORT_APPEALS: {
+        BASE: '/support/appeals',
+        OTP_REQUEST: '/support/appeals/otp/request',
+        OTP_VERIFY: '/support/appeals/otp/verify',
+        TICKETS: '/support/appeals/tickets',
+        TICKET_BY_CODE: (ticketCode: string) => `/support/appeals/tickets/${ticketCode}`,
+        TICKET_MESSAGES: (ticketCode: string) => `/support/appeals/tickets/${ticketCode}/messages`,
+        TICKET_REOPEN: (ticketCode: string) => `/support/appeals/tickets/${ticketCode}/reopen`,
+        ATTACHMENT_PRESIGN: (ticketCode: string, messageId: string, attachmentIndex: number) =>
+            `/support/appeals/tickets/${ticketCode}/attachments/${messageId}/${attachmentIndex}/presign`,
+    },
     ADMIN: {
         AUTH: {
             BASE: '/admin/auth',

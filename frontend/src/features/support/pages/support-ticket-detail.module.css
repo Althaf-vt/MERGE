@@ -1,0 +1,85 @@
+.pageContainer {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #fafafa;
+    padding-top: 6.5rem;
+    padding-bottom: 4rem;
+    color: #111827;
+}
+
+.contentWrapper {
+    max-width: 900px;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6d28d9;
+    text-decoration: none;
+}
+
+.backLink:hover {
+    text-decoration: underline;
+}
+
+.skeletonBox {
+    height: 260px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #f3f4f6 0%, #ede9fe 50%, #f3f4f6 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.stateCard {
+    padding: 2.25rem 1.5rem;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    text-align: center;
+}
+
+.stateTitle {
+    margin: 0 0 0.4rem 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.stateBody {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.retryBtn {
+    margin-top: 1rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #111827;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding-top: 5.5rem;
+    }
+}

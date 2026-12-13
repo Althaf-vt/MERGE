@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { AdminPermission } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { ADMIN_SUPPORT_FACADE } from '../../../../admin/application/interfaces/admin-support-facade.interface';
 import { EMAIL_SERVICE } from '../../../../../shared/domain/interfaces/email-service.interface';
+import { SUPPORT_APPEAL_TOKEN_SERVICE } from '../../../../../shared/domain/interfaces/support-appeal-token.interface';
 import { SUPPORT_POLICY } from '../../../domain/constants/support.constants';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import { SubmissionChannel, SupportMessageVisibility, TicketPriority } from '../../../domain/enums/support.enums';
@@ -13,12 +14,12 @@ import { ReplyAdminSupportTicketUseCase } from '../reply-admin-support-ticket.us
 describe('ReplyAdminSupportTicketUseCase', () => {
   const ticketId = '507f1f77bcf86cd799439011';
 
-  function makeTicket(priority = TicketPriority.P2): SupportTicket {
+  function makeTicket(priority = TicketPriority.P2, userId: string | null = 'user-1'): SupportTicket {
     const ticket = SupportTicket.create({
       ticketCode: 'MRG-TKT-ADMIN-REPLY',
-      userId: 'user-1',
+      userId,
       requesterEmail: 'requester@example.com',
-      submissionChannel: SubmissionChannel.AUTHENTICATED_IN_APP,
+      submissionChannel: userId === null ? SubmissionChannel.PUBLIC_OTP : SubmissionChannel.AUTHENTICATED_IN_APP,
       idempotencyKey: 'admin-reply',
       subject: 'Access issue',
       description: 'Cannot sign in.',
@@ -42,6 +43,7 @@ describe('ReplyAdminSupportTicketUseCase', () => {
       }),
     };
     const email = { sendSupportTicketReplyEmail: jest.fn().mockResolvedValue(undefined) };
+    const appealTokens = { signToken: jest.fn().mockReturnValue('fresh-tracking-token') };
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReplyAdminSupportTicketUseCase,
@@ -49,10 +51,24 @@ describe('ReplyAdminSupportTicketUseCase', () => {
         { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
         { provide: SUPPORT_MESSAGE_REPLY_CORE_SERVICE, useValue: reply },
         { provide: EMAIL_SERVICE, useValue: email },
-        { provide: SUPPORT_ADMIN_REPLY_CONFIG, useValue: { supportPortalUrl: 'https://example.com/support' } },
+        {
+          provide: SUPPORT_ADMIN_REPLY_CONFIG,
+          useValue: {
+            supportPortalUrl: 'https://example.com/support',
+            supportAppealUrl: 'https://example.com/support/appeal',
+          },
+        },
+        { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
       ],
     }).compile();
-    return { useCase: moduleRef.get(ReplyAdminSupportTicketUseCase), authorization, tickets, reply, email };
+    return {
+      useCase: moduleRef.get(ReplyAdminSupportTicketUseCase),
+      authorization,
+      tickets,
+      reply,
+      email,
+      appealTokens,
+    };
   }
 
   it('posts a public reply under the safe staff alias and emails the requester', async () => {
@@ -82,6 +98,29 @@ describe('ReplyAdminSupportTicketUseCase', () => {
       'requester@example.com',
       'MRG-TKT-ADMIN-REPLY',
       'https://example.com/support',
+    );
+    expect(fixture.appealTokens.signToken).not.toHaveBeenCalled();
+  });
+
+  it('issues a fresh ticket-access token for public appeal reply emails', async () => {
+    const fixture = await createFixture(makeTicket(TicketPriority.P2, null));
+
+    await fixture.useCase.execute({
+      ticketId,
+      adminId: 'admin-1',
+      body: 'We are looking into this.',
+      visibility: SupportMessageVisibility.PUBLIC,
+    });
+
+    expect(fixture.appealTokens.signToken).toHaveBeenCalledWith({
+      email: 'requester@example.com',
+      scope: 'TICKET_ACCESS',
+      ticketCode: 'MRG-TKT-ADMIN-REPLY',
+    });
+    expect(fixture.email.sendSupportTicketReplyEmail).toHaveBeenCalledWith(
+      'requester@example.com',
+      'MRG-TKT-ADMIN-REPLY',
+      'https://example.com/support/appeal?ticketCode=MRG-TKT-ADMIN-REPLY&token=fresh-tracking-token',
     );
   });
 

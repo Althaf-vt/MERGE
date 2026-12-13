@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { logout } from '../../auth/slices/auth.slice';
 import { authApi, useLogoutUserMutation } from '../../auth/api/auth.api';
@@ -337,7 +338,10 @@ export const ProfileLayout: React.FC = () => {
                             </svg>
                             Settings (Coming Soon)
                         </div>
-                        <div className={styles.disabledLink}>
+                        <NavLink
+                            to={APP_ROUTES.SUPPORT.CENTER}
+                            className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+                        >
                             <svg
                                 width="18"
                                 height="18"
@@ -352,8 +356,8 @@ export const ProfileLayout: React.FC = () => {
                                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
                                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
                             </svg>
-                            Help (Coming Soon)
-                        </div>
+                            Help &amp; Support
+                        </NavLink>
                     </div>
                 </nav>
 

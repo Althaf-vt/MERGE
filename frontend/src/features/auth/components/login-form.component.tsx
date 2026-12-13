@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAppDispatch } from '../../../app/hooks';
 import { useLoginUserMutation } from '../api/auth.api';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import styles from './login-form.module.css';
 import { setCredentials } from '../slices/auth.slice';
 import { GoogleAuthButton } from './google-auth.component';
@@ -123,6 +124,12 @@ export const LoginForm = () => {
                 Don't have an account?{' '}
                 <Link to="/register" className={styles.footerLink}>
                     Register.
+                </Link>
+            </p>
+            <p className={styles.footerText}>
+                Account suspended or need help signing in?{' '}
+                <Link to={APP_ROUTES.SUPPORT.APPEAL} className={styles.footerLink}>
+                    Submit an appeal.
                 </Link>
             </p>
         </div>

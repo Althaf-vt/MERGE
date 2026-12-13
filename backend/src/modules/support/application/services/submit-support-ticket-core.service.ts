@@ -4,6 +4,10 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import {
+  ISupportAppealTokenService,
+  SUPPORT_APPEAL_TOKEN_SERVICE,
+} from '../../../../shared/domain/interfaces/support-appeal-token.interface';
+import {
   EMAIL_SERVICE,
   ISupportNotificationEmailSender,
 } from '../../../../shared/domain/interfaces/email-service.interface';
@@ -59,9 +63,15 @@ import {
   ISupportTicketIntakeConfig,
   ISubmitSupportTicketCoreService,
   SUPPORT_TICKET_INTAKE_CONFIG,
+  AuthenticatedSupportTicketIntakeResult,
+  PublicSupportTicketIntakeResult,
+  SubmitAuthenticatedSupportTicketRequest,
+  SubmitPublicSupportTicketRequest,
   SubmitSupportTicketRequest,
+  SupportTicketIntakeResult,
   SupportTicketAttachmentInput,
 } from '../interfaces/support-ticket-intake.interface';
+import { createSupportAppealTicketLink } from '../utils/support-appeal-ticket-link.util';
 
 @Injectable()
 export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreService {
@@ -82,9 +92,14 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
     private readonly _routingDrains: IEnqueueSupportRoutingPoolDrainJob,
     @Inject(EMAIL_SERVICE) private readonly _email: ISupportNotificationEmailSender,
     @Inject(SUPPORT_TICKET_INTAKE_CONFIG) private readonly _intakeConfig: ISupportTicketIntakeConfig,
+    @Inject(SUPPORT_APPEAL_TOKEN_SERVICE) private readonly _appealTokens: ISupportAppealTokenService,
   ) {}
 
-  public async submit(request: SubmitSupportTicketRequest): Promise<SupportTicket> {
+  public async submit(request: SubmitPublicSupportTicketRequest): Promise<PublicSupportTicketIntakeResult>;
+  public async submit(
+    request: SubmitAuthenticatedSupportTicketRequest,
+  ): Promise<AuthenticatedSupportTicketIntakeResult>;
+  public async submit(request: SubmitSupportTicketRequest): Promise<SupportTicketIntakeResult> {
     const idempotencyKey = request.idempotencyKey.trim();
     if (!idempotencyKey) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.IDEMPOTENCY_KEY_REQUIRED);
@@ -95,7 +110,7 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
       if (!this._isSameIdempotentRequest(existing, request)) {
         throw new DomainException(ErrorCode.CONFLICT, SUPPORT_ERROR_MESSAGES.IDEMPOTENCY_KEY_CONFLICT);
       }
-      return existing;
+      return this._createIntakeResult(existing);
     }
 
     const attachments = request.attachments ?? [];
@@ -153,8 +168,9 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
     }
 
     const uploadedAttachments = await this._uploadAttachments(ticketId, attachments);
+    let savedTicket: SupportTicket;
     try {
-      const savedTicket = await this._transactions.runInTransaction(async (session) => {
+      savedTicket = await this._transactions.runInTransaction(async (session) => {
         const createdTicket = await this._tickets.create(ticket, session);
         const savedTicketId = createdTicket.id ?? ticketId;
         await this._messages.create(
@@ -189,30 +205,49 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
         );
         return createdTicket;
       });
-
-      if (safetyAssessment.requiresImmediateSupervisorAlert) {
-        await this._enqueuePostCommit('immediate supervisor alert handoff', savedTicket, () =>
-          this._supervisorAlerts.enqueueSupervisorAlert(ticketId),
-        );
-        await this._enqueuePostCommit('immediate safety pool drain handoff', savedTicket, () =>
-          this._routingDrains.enqueuePoolDrain(SupportRoutingPoolKey.SAFETY),
-        );
-      }
-      await this._enqueuePostCommit('classification handoff', savedTicket, () =>
-        this._classification.enqueueClassification(ticketId),
-      );
-      await this._enqueuePostCommit('confirmation email delivery', savedTicket, () =>
-        this._email.sendSupportTicketCreatedEmail(
-          request.requesterEmail,
-          savedTicket.ticketCode,
-          this._intakeConfig.supportPortalUrl,
-        ),
-      );
-      return savedTicket;
     } catch (error: unknown) {
       await this._deleteUploadedAttachments(uploadedAttachments, ticketId);
       throw error;
     }
+
+    if (safetyAssessment.requiresImmediateSupervisorAlert) {
+      await this._enqueuePostCommit('immediate supervisor alert handoff', savedTicket, () =>
+        this._supervisorAlerts.enqueueSupervisorAlert(ticketId),
+      );
+      await this._enqueuePostCommit('immediate safety pool drain handoff', savedTicket, () =>
+        this._routingDrains.enqueuePoolDrain(SupportRoutingPoolKey.SAFETY),
+      );
+    }
+    await this._enqueuePostCommit('classification handoff', savedTicket, () =>
+      this._classification.enqueueClassification(ticketId),
+    );
+    const intakeResult = this._createIntakeResult(savedTicket);
+    await this._enqueuePostCommit('confirmation email delivery', savedTicket, () =>
+      this._email.sendSupportTicketCreatedEmail(
+        request.requesterEmail,
+        savedTicket.ticketCode,
+        intakeResult.trackingToken
+          ? createSupportAppealTicketLink(
+              this._intakeConfig.supportAppealUrl,
+              savedTicket.ticketCode,
+              intakeResult.trackingToken,
+            )
+          : this._intakeConfig.supportPortalUrl,
+      ),
+    );
+    return intakeResult;
+  }
+
+  private _createIntakeResult(ticket: SupportTicket): SupportTicketIntakeResult {
+    const trackingToken =
+      ticket.userId === null
+        ? this._appealTokens.signToken({
+            email: ticket.requesterEmail,
+            scope: 'TICKET_ACCESS',
+            ticketCode: ticket.ticketCode,
+          })
+        : null;
+    return { ticket, trackingToken };
   }
 
   private static _createTicketCode(ticketId: string, now: Date): string {

@@ -160,7 +160,15 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
         requestUrl === API_ENDPOINTS.AUTH.FORGOT_PASSWORD ||
         requestUrl === API_ENDPOINTS.AUTH.RESET_PASSWORD;
 
-    if (result.error && result.error.status === 401 && !isRefreshRequest && !isAuthRequest) {
+    const isPublicSupportAppealRequest = requestUrl.startsWith(API_ENDPOINTS.SUPPORT_APPEALS.BASE);
+
+    if (
+        result.error &&
+        result.error.status === 401 &&
+        !isRefreshRequest &&
+        !isAuthRequest &&
+        !isPublicSupportAppealRequest
+    ) {
         if (!mutex.isLocked()) {
             const refreshed = await refreshAuthSession(
                 api.dispatch,
@@ -192,6 +200,6 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
 export const rootApi = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithReauth,
-    tagTypes: ['User', 'Profile', 'Sessions', 'BlockedUsers'],
+    tagTypes: ['User', 'Profile', 'Sessions', 'BlockedUsers', 'Support'],
     endpoints: () => ({}),
 });

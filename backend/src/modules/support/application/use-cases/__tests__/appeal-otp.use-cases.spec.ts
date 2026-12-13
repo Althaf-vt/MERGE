@@ -5,6 +5,9 @@ import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { EmailTemplates } from '../../../../../shared/infrastructure/email/templates/email.templates';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
 import { SUPPORT_RATE_LIMIT_SCOPES } from '../../../domain/constants/support.constants';
+import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
+import { SubmissionChannel } from '../../../domain/enums/support.enums';
+import { SUPPORT_TICKET_REPOSITORY } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SUPPORT_APPEAL_OTP_CONFIG } from '../../interfaces/appeal-otp.use-cases.interface';
 import { SUPPORT_APPEAL_OTP_STORE } from '../../interfaces/support-appeal-otp-store.interface';
 import { SUPPORT_RATE_LIMITER } from '../../interfaces/support-rate-limiter.interface';
@@ -19,6 +22,18 @@ describe('Support appeal OTP use cases', () => {
   };
   const allowed = { allowed: true, remaining: 9, retryAfterSeconds: 0 };
   const limited = { allowed: false, remaining: 0, retryAfterSeconds: 60 };
+
+  function makeTicket(email = 'user@example.com'): SupportTicket {
+    return SupportTicket.create({
+      ticketCode: 'MRG-TKT-OTP-RECOVERY',
+      userId: null,
+      requesterEmail: email,
+      submissionChannel: SubmissionChannel.PUBLIC_OTP,
+      idempotencyKey: 'otp-recovery',
+      subject: 'Appeal request',
+      description: 'Please review this appeal.',
+    });
+  }
 
   it('states the configured OTP expiry in the support email', () => {
     expect(EmailTemplates.supportOtp('123456', 300).text).toContain('expires in 300 seconds');
@@ -111,6 +126,7 @@ describe('Support appeal OTP use cases', () => {
         return Promise.resolve();
       }),
     };
+    const tickets = { findByTicketCode: jest.fn() };
     const appealTokens = {
       signToken: jest.fn(() => {
         order.push('sign');
@@ -125,6 +141,7 @@ describe('Support appeal OTP use cases', () => {
         { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
         { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
         { provide: SUPPORT_APPEAL_OTP_CONFIG, useValue: config },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
       ],
     }).compile();
 
@@ -143,12 +160,37 @@ describe('Support appeal OTP use cases', () => {
     expect(appealTokens.signToken).toHaveBeenCalledWith({ email: 'user@example.com', scope: 'INTAKE' });
     expect(order).toEqual(['sign', 'delete']);
     expect(result).toEqual({ verified: true, appealToken: 'signed-appeal-token' });
+    expect(tickets.findByTicketCode).not.toHaveBeenCalled();
   });
 
-  it('rejects invalid codes without issuing a token or deleting the stored code', async () => {
+  it('issues a ticket-access token only after the verified email owns the requested ticket', async () => {
+    const order: string[] = [];
+    const ticket = makeTicket();
     const limiter = { consume: jest.fn().mockResolvedValue(allowed) };
-    const otpStore = { store: jest.fn(), verify: jest.fn().mockResolvedValue(false), delete: jest.fn() };
-    const appealTokens = { signToken: jest.fn(), verifyToken: jest.fn() };
+    const otpStore = {
+      store: jest.fn(),
+      verify: jest.fn(() => {
+        order.push('verify');
+        return Promise.resolve(true);
+      }),
+      delete: jest.fn(() => {
+        order.push('delete');
+        return Promise.resolve();
+      }),
+    };
+    const appealTokens = {
+      signToken: jest.fn(() => {
+        order.push('sign');
+        return 'ticket-access-token';
+      }),
+      verifyToken: jest.fn(),
+    };
+    const tickets = {
+      findByTicketCode: jest.fn(() => {
+        order.push('find');
+        return Promise.resolve(ticket);
+      }),
+    };
     const moduleRef = await Test.createTestingModule({
       providers: [
         VerifyAppealOtpUseCase,
@@ -156,6 +198,79 @@ describe('Support appeal OTP use cases', () => {
         { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
         { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
         { provide: SUPPORT_APPEAL_OTP_CONFIG, useValue: config },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
+      ],
+    }).compile();
+
+    const result = await moduleRef.get(VerifyAppealOtpUseCase).execute({
+      email: ' User@Example.com ',
+      otp: '123456',
+      ticketCode: ` ${ticket.ticketCode} `,
+    });
+
+    expect(limiter.consume).toHaveBeenCalledWith(
+      SUPPORT_RATE_LIMIT_SCOPES.APPEAL_OTP_VERIFY,
+      'user@example.com',
+      config.rateLimitMaxRequests,
+      config.rateLimitWindowSeconds,
+    );
+    expect(otpStore.verify).toHaveBeenCalledWith('user@example.com', '123456');
+    expect(tickets.findByTicketCode).toHaveBeenCalledWith(ticket.ticketCode);
+    expect(appealTokens.signToken).toHaveBeenCalledWith({
+      email: 'user@example.com',
+      scope: 'TICKET_ACCESS',
+      ticketCode: ticket.ticketCode,
+    });
+    expect(order).toEqual(['verify', 'find', 'sign', 'delete']);
+    expect(result).toEqual({ verified: true, appealToken: 'ticket-access-token' });
+  });
+
+  it.each([
+    ['missing ticket', null],
+    ['different requester email', makeTicket('different@example.com')],
+  ])('returns the same generic access failure for a %s', async (_reason, ticket) => {
+    const limiter = { consume: jest.fn().mockResolvedValue(allowed) };
+    const otpStore = { store: jest.fn(), verify: jest.fn().mockResolvedValue(true), delete: jest.fn() };
+    const appealTokens = { signToken: jest.fn(), verifyToken: jest.fn() };
+    const tickets = { findByTicketCode: jest.fn().mockResolvedValue(ticket) };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        VerifyAppealOtpUseCase,
+        { provide: SUPPORT_RATE_LIMITER, useValue: limiter },
+        { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
+        { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
+        { provide: SUPPORT_APPEAL_OTP_CONFIG, useValue: config },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
+      ],
+    }).compile();
+
+    await expect(
+      moduleRef.get(VerifyAppealOtpUseCase).execute({
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: 'MRG-TKT-OTP-RECOVERY',
+      }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.FORBIDDEN,
+      message: SUPPORT_ERROR_MESSAGES.TICKET_ACCESS_FORBIDDEN,
+    });
+    expect(appealTokens.signToken).not.toHaveBeenCalled();
+    expect(otpStore.delete).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid codes without issuing a token or deleting the stored code', async () => {
+    const limiter = { consume: jest.fn().mockResolvedValue(allowed) };
+    const otpStore = { store: jest.fn(), verify: jest.fn().mockResolvedValue(false), delete: jest.fn() };
+    const appealTokens = { signToken: jest.fn(), verifyToken: jest.fn() };
+    const tickets = { findByTicketCode: jest.fn() };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        VerifyAppealOtpUseCase,
+        { provide: SUPPORT_RATE_LIMITER, useValue: limiter },
+        { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
+        { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
+        { provide: SUPPORT_APPEAL_OTP_CONFIG, useValue: config },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
       ],
     }).compile();
 
@@ -167,12 +282,14 @@ describe('Support appeal OTP use cases', () => {
     });
     expect(appealTokens.signToken).not.toHaveBeenCalled();
     expect(otpStore.delete).not.toHaveBeenCalled();
+    expect(tickets.findByTicketCode).not.toHaveBeenCalled();
   });
 
-  it('does not check an OTP after the verification rate limit is exhausted', async () => {
+  it('does not check OTP or look up a recovery ticket after the verification rate limit is exhausted', async () => {
     const limiter = { consume: jest.fn().mockResolvedValue(limited) };
     const otpStore = { store: jest.fn(), verify: jest.fn(), delete: jest.fn() };
     const appealTokens = { signToken: jest.fn(), verifyToken: jest.fn() };
+    const tickets = { findByTicketCode: jest.fn() };
     const moduleRef = await Test.createTestingModule({
       providers: [
         VerifyAppealOtpUseCase,
@@ -180,13 +297,19 @@ describe('Support appeal OTP use cases', () => {
         { provide: SUPPORT_APPEAL_OTP_STORE, useValue: otpStore },
         { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
         { provide: SUPPORT_APPEAL_OTP_CONFIG, useValue: config },
+        { provide: SUPPORT_TICKET_REPOSITORY, useValue: tickets },
       ],
     }).compile();
 
     await expect(
-      moduleRef.get(VerifyAppealOtpUseCase).execute({ email: 'user@example.com', otp: '123456' }),
+      moduleRef.get(VerifyAppealOtpUseCase).execute({
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: 'MRG-TKT-OTP-RECOVERY',
+      }),
     ).rejects.toMatchObject({ code: ErrorCode.RATE_LIMIT_EXCEEDED });
     expect(otpStore.verify).not.toHaveBeenCalled();
     expect(appealTokens.signToken).not.toHaveBeenCalled();
+    expect(tickets.findByTicketCode).not.toHaveBeenCalled();
   });
 });

@@ -86,7 +86,7 @@ export class SupportAppealController {
   async verifyOtp(
     @Body() dto: VerifySupportAppealOtpDto,
   ): Promise<ApiResponse<SupportAppealOtpVerificationResponseDto>> {
-    const result = await this._verifyOtp.execute({ email: dto.email, otp: dto.otp });
+    const result = await this._verifyOtp.execute({ email: dto.email, otp: dto.otp, ticketCode: dto.ticketCode });
     return ApiResponseHelper.success(RESPONSE_MESSAGES.SUPPORT.APPEAL_OTP_VERIFIED, result);
   }
 

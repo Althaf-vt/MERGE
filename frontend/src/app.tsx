@@ -54,6 +54,9 @@ import { DiscoveryPage } from './features/discovery/pages/discovery.page';
 import { DiscoveryProfilePage } from './features/discovery/pages/discovery-profile.page';
 import { ConnectionsPage } from './features/connections/pages/connections.page';
 import { ScenePartnerPage } from './features/scene-partner/pages/scene-partner.page';
+import { SupportCenterPage } from './features/support/pages/support-center.page';
+import { SupportTicketDetailPage } from './features/support/pages/support-ticket-detail.page';
+import { SupportAppealPage } from './features/support/pages/support-appeal.page';
 import {
     SubscriptionCreditsPage,
     ManageSubscriptionPage,
@@ -109,6 +112,7 @@ export const App = () => {
                             </Route>
 
                             <Route path={APP_ROUTES.PUBLIC.MOBILE_HANDOFF} element={<MobileHandoff />} />
+                            <Route path={APP_ROUTES.SUPPORT.APPEAL} element={<SupportAppealPage />} />
                         </Route>
 
                         {/* Protected Routes */}
@@ -124,6 +128,11 @@ export const App = () => {
                                 />
                                 <Route path={APP_ROUTES.APP.CONNECTIONS} element={<ConnectionsPage />} />
                                 <Route path={APP_ROUTES.APP.SCENE_PARTNER} element={<ScenePartnerPage />} />
+                                <Route path={APP_ROUTES.SUPPORT.CENTER} element={<SupportCenterPage />} />
+                                <Route
+                                    path={APP_ROUTES.SUPPORT.TICKET_DETAIL(':ticketId')}
+                                    element={<SupportTicketDetailPage />}
+                                />
 
                                 {/* USER PROFILE MANAGEMENT ROUTES */}
                                 <Route path={APP_ROUTES.PROFILE.ROOT} element={<ProfileLayout />}>

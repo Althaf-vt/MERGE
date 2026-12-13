@@ -31,7 +31,7 @@ export class CreateUserSupportTicketUseCase implements ICreateUserSupportTicketU
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, SUPPORT_ERROR_MESSAGES.REQUESTER_ACCOUNT_NOT_FOUND);
     }
 
-    const ticket = await this._intake.submit({
+    const intakeResult = await this._intake.submit({
       userId: user.id,
       requesterEmail: user.email,
       submissionChannel: SubmissionChannel.AUTHENTICATED_IN_APP,
@@ -39,6 +39,6 @@ export class CreateUserSupportTicketUseCase implements ICreateUserSupportTicketU
       content: command.content,
       attachments: command.attachments,
     });
-    return SupportTicketDtoMapper.toDetailResponseDto(ticket);
+    return SupportTicketDtoMapper.toDetailResponseDto(intakeResult.ticket);
   }
 }

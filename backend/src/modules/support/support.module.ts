@@ -242,6 +242,7 @@ import { AdminSupportController } from './presentation/controllers/admin-support
       provide: SUPPORT_ADMIN_REPLY_CONFIG,
       useFactory: () => ({
         supportPortalUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_PORTAL}`,
+        supportAppealUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_APPEAL}`,
       }),
     },
     { provide: GET_ADMIN_SUPPORT_QUEUE_USE_CASE, useClass: GetAdminSupportQueueUseCase },
@@ -259,6 +260,7 @@ import { AdminSupportController } from './presentation/controllers/admin-support
       provide: SUPPORT_TICKET_INTAKE_CONFIG,
       useFactory: () => ({
         supportPortalUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_PORTAL}`,
+        supportAppealUrl: `${EnvConfig.app.frontendUrl.replace(/\/+$/, '')}${FRONTEND_ROUTES.SUPPORT_APPEAL}`,
       }),
     },
     { provide: SUBMIT_SUPPORT_TICKET_CORE_SERVICE, useClass: SubmitSupportTicketCoreService },

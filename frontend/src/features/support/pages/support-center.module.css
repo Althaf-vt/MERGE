@@ -1,0 +1,92 @@
+.pageContainer {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #fafafa;
+    padding-top: 6.5rem;
+    padding-bottom: 4rem;
+    color: #111827;
+}
+
+.contentWrapper {
+    max-width: 1140px;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.headerSection {
+    margin-bottom: 1.75rem;
+}
+
+.pageTitle {
+    margin: 0 0 0.45rem 0;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #111827;
+}
+
+.pageSubtitle {
+    margin: 0;
+    font-size: 0.975rem;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.successBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.successText {
+    margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.45;
+}
+
+.viewTicketLink {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    background: #059669;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.viewTicketLink:hover {
+    background: #047857;
+}
+
+.gridLayout {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .gridLayout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding-top: 5.5rem;
+    }
+
+    .pageTitle {
+        font-size: 1.65rem;
+    }
+}
