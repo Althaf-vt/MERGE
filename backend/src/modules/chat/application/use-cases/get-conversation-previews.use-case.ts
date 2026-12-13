@@ -25,7 +25,7 @@ export class GetConversationPreviewsUseCase implements IGetConversationPreviewsU
   ) {}
 
   async execute(userId: string, query: GetConversationsQueryDto): Promise<PaginatedChatConversationsDto> {
-    const page = query.page ?? 1;
+    const page = query.page ?? CHAT_POLICY.DEFAULT_PAGE;
     const limit = Math.min(query.limit ?? CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT, CHAT_POLICY.MAX_CONVERSATIONS_LIMIT);
 
     const result = await this._conversationRepo.findUserConversationsPaginated({

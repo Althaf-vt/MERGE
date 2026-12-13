@@ -37,7 +37,7 @@ export class GetConversationMessagesUseCase implements IGetConversationMessagesU
       throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.NOT_A_PARTICIPANT);
     }
 
-    const page = query.page ?? 1;
+    const page = query.page ?? CHAT_POLICY.DEFAULT_PAGE;
     const limit = Math.min(query.limit ?? CHAT_POLICY.DEFAULT_MESSAGES_LIMIT, CHAT_POLICY.MAX_MESSAGES_LIMIT);
     const messagesPage = await this._messageRepo.findPaginatedByConversation({
       conversationId,
