@@ -113,16 +113,19 @@ export const EnvConfig = {
       );
     },
     get attachmentScanMode(): 'magic_bytes' | 'clamav' {
-      return process.env.SUPPORT_ATTACHMENT_SCAN_MODE?.trim().toLowerCase() === 'clamav' ? 'clamav' : 'magic_bytes';
+      return process.env.SUPPORT_ATTACHMENT_SCAN_MODE?.trim().toLowerCase() ===
+        SUPPORT_API_DEFAULTS.ATTACHMENT_SCAN_MODE_CLAMAV
+        ? SUPPORT_API_DEFAULTS.ATTACHMENT_SCAN_MODE_CLAMAV
+        : SUPPORT_API_DEFAULTS.ATTACHMENT_SCAN_MODE_DEFAULT;
     },
     get clamavHost(): string {
-      return process.env.SUPPORT_CLAMAV_HOST?.trim() || '127.0.0.1';
+      return process.env.SUPPORT_CLAMAV_HOST?.trim() || SUPPORT_API_DEFAULTS.CLAMAV_DEFAULT_HOST;
     },
     get clamavPort(): number {
-      return readPositiveInteger(process.env.SUPPORT_CLAMAV_PORT, 3310);
+      return readPositiveInteger(process.env.SUPPORT_CLAMAV_PORT, SUPPORT_API_DEFAULTS.CLAMAV_DEFAULT_PORT);
     },
     get clamavTimeoutMs(): number {
-      return readPositiveInteger(process.env.SUPPORT_CLAMAV_TIMEOUT_MS, 10000);
+      return readPositiveInteger(process.env.SUPPORT_CLAMAV_TIMEOUT_MS, SUPPORT_API_DEFAULTS.CLAMAV_DEFAULT_TIMEOUT_MS);
     },
   },
 
