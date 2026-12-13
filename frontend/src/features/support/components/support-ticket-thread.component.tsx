@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     SUPPORT_POLICY,
@@ -48,20 +48,6 @@ const formatDateTime = (iso: string): string => {
         return iso;
     }
     return parsed.toLocaleString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-};
-
-const formatBubbleTime = (iso: string): string => {
-    const parsed = new Date(iso);
-    if (Number.isNaN(parsed.getTime())) {
-        return iso;
-    }
-    return parsed.toLocaleString(undefined, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -93,19 +79,12 @@ export const SupportTicketThread = ({
     followUpAction,
 }: SupportTicketThreadProps) => {
     const [reopenError, setReopenError] = useState<string | null>(null);
-    const chatFeedRef = useRef<HTMLDivElement | null>(null);
+    const [showDetails, setShowDetails] = useState<boolean>(false);
 
     const isResolvedOrClosed = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';
     const isReopenedActive = Boolean(ticket.reopenedAt) && !isResolvedOrClosed;
     const showReopen = isWithinReopenWindow(ticket);
     const showComposer = canReplyToStatus(ticket.status);
-
-    useEffect(() => {
-        const el = chatFeedRef.current;
-        if (el) {
-            el.scrollTop = el.scrollHeight;
-        }
-    }, [messages.length]);
 
     const handleReopenClick = async () => {
         setReopenError(null);
@@ -120,85 +99,85 @@ export const SupportTicketThread = ({
         <div className={styles.threadStack}>
             <section className={styles.summaryCard} aria-labelledby="ticket-detail-subject">
                 <div className={styles.topRow}>
-                    <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                    <div className={styles.badgesRow}>
-                        {ticket.isEscalated && <span className={styles.escalatedBadge}>Escalated</span>}
-                        <span className={styles.priorityBadge}>{ticket.priority}</span>
-                        {isReopenedActive && <span className={styles.reopenedBadge}>Reopened</span>}
-                        <span className={getStatusBadgeClass(ticket.status)}>
-                            {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
-                        </span>
+                    <div className={styles.titleBlock}>
+                        <div className={styles.codeAndBadges}>
+                            <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                            {ticket.isEscalated && <span className={styles.escalatedBadge}>Escalated</span>}
+                            <span className={styles.priorityBadge}>{ticket.priority}</span>
+                            {isReopenedActive && <span className={styles.reopenedBadge}>Reopened</span>}
+                            <span className={getStatusBadgeClass(ticket.status)}>
+                                {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
+                            </span>
+                        </div>
+                        <h1 id="ticket-detail-subject" className={styles.subject}>
+                            {ticket.subject}
+                        </h1>
+                        <div className={styles.metaGrid}>
+                            <span>
+                                {ticket.category ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category] : 'General Inquiry'}
+                            </span>
+                            <span>·</span>
+                            <span>Created {formatDateTime(ticket.createdAt)}</span>
+                            {ticket.reopenedAt && (
+                                <>
+                                    <span>·</span>
+                                    <span>Reopened {formatDateTime(ticket.reopenedAt)}</span>
+                                </>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={styles.headerActions}>
+                        <button
+                            type="button"
+                            className={styles.detailsToggleBtn}
+                            onClick={() => setShowDetails((prev) => !prev)}
+                            aria-expanded={showDetails}
+                        >
+                            {showDetails ? 'Hide details' : 'Details'}
+                        </button>
+                        {showReopen && (
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                onClick={handleReopenClick}
+                                disabled={isReopening}
+                            >
+                                {isReopening ? 'Reopening...' : 'Reopen Ticket'}
+                            </button>
+                        )}
+                        {ticket.status === 'CLOSED' &&
+                            followUpAction &&
+                            (followUpAction.to ? (
+                                <Link to={followUpAction.to} className={styles.secondaryBtn}>
+                                    {followUpAction.label}
+                                </Link>
+                            ) : (
+                                <button type="button" className={styles.secondaryBtn} onClick={followUpAction.onClick}>
+                                    {followUpAction.label}
+                                </button>
+                            ))}
                     </div>
                 </div>
-
-                <h1 id="ticket-detail-subject" className={styles.subject}>
-                    {ticket.subject}
-                </h1>
-
-                <div className={styles.metaGrid}>
-                    <span>
-                        Category:{' '}
-                        {ticket.category ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category] : 'General Inquiry'}
-                    </span>
-                    <span>Created: {formatDateTime(ticket.createdAt)}</span>
-                    <span>Updated: {formatDateTime(ticket.updatedAt)}</span>
-                    {ticket.reopenedAt && <span>Reopened: {formatDateTime(ticket.reopenedAt)}</span>}
-                </div>
-
-                <p className={styles.description}>{ticket.description}</p>
 
                 {isResolvedOrClosed && ticket.resolutionSummary && (
                     <div className={styles.resolutionBox}>
-                        <p className={styles.resolutionTitle}>Resolution Summary</p>
-                        <p style={{ margin: 0 }}>{ticket.resolutionSummary}</p>
+                        <span className={styles.resolutionTitle}>Resolution:</span> {ticket.resolutionSummary}
                     </div>
                 )}
 
-                {isReopenedActive && ticket.reopenedAt && (
-                    <div className={styles.reopenedBox}>
-                        <p className={styles.reopenedTitle}>Ticket Reopened ({formatDateTime(ticket.reopenedAt)})</p>
-                        <p className={styles.reopenedBody}>
-                            This ticket was reopened and is back under active review by MERGE Support.
-                        </p>
-                        {ticket.resolutionSummary && (
-                            <details className={styles.priorResolutionDetails}>
-                                <summary>View previous resolution note</summary>
-                                <p>{ticket.resolutionSummary}</p>
-                            </details>
-                        )}
-                    </div>
-                )}
-
-                {showReopen && (
-                    <div className={styles.lifecycleBar}>
-                        <p className={styles.lifecycleNote}>
-                            Need more help? You can reopen this resolved ticket within{' '}
-                            {SUPPORT_POLICY.REOPEN_WINDOW_DAYS} days of resolution.
-                        </p>
-                        <button
-                            type="button"
-                            className={styles.secondaryBtn}
-                            onClick={handleReopenClick}
-                            disabled={isReopening}
-                        >
-                            {isReopening ? 'Reopening...' : 'Reopen Ticket'}
-                        </button>
-                    </div>
-                )}
-
-                {ticket.status === 'CLOSED' && followUpAction && (
-                    <div className={styles.lifecycleBar}>
-                        <p className={styles.lifecycleNote}>
-                            This ticket is closed. If you still need assistance, you can start a linked follow-up.
-                        </p>
-                        {followUpAction.to ? (
-                            <Link to={followUpAction.to} className={styles.secondaryBtn}>
-                                {followUpAction.label}
-                            </Link>
-                        ) : (
-                            <button type="button" className={styles.secondaryBtn} onClick={followUpAction.onClick}>
-                                {followUpAction.label}
-                            </button>
+                {showDetails && (
+                    <div className={styles.detailsDrawer}>
+                        <p className={styles.description}>{ticket.description}</p>
+                        <div className={styles.detailsMeta}>
+                            <span>Last updated {formatDateTime(ticket.updatedAt)}</span>
+                            {ticket.resolvedAt && <span>Resolved {formatDateTime(ticket.resolvedAt)}</span>}
+                            {ticket.closedAt && <span>Closed {formatDateTime(ticket.closedAt)}</span>}
+                        </div>
+                        {isReopenedActive && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>
+                                Previous resolution note (before reopen): {ticket.resolutionSummary}
+                            </p>
                         )}
                     </div>
                 )}
@@ -221,7 +200,7 @@ export const SupportTicketThread = ({
                     <span className={styles.chatSubtitle}>You &amp; {SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}</span>
                 </div>
 
-                <div ref={chatFeedRef} className={styles.chatFeed} role="log" aria-live="polite">
+                <div className={styles.chatFeed} role="log" aria-live="polite">
                     {messages.length === 0 ? (
                         <div className={styles.emptyMessages}>No replies have been posted yet.</div>
                     ) : (
@@ -230,7 +209,7 @@ export const SupportTicketThread = ({
                                 return (
                                     <div key={message.id} className={styles.systemPill}>
                                         <span>{message.body}</span>
-                                        <span className={styles.systemDate}>{formatBubbleTime(message.createdAt)}</span>
+                                        <span className={styles.systemDate}>{formatDateTime(message.createdAt)}</span>
                                     </div>
                                 );
                             }
@@ -260,7 +239,7 @@ export const SupportTicketThread = ({
                                             <span
                                                 className={`${styles.messageDate} ${isUser ? styles.messageDateUser : ''}`}
                                             >
-                                                {formatBubbleTime(message.createdAt)}
+                                                {formatDateTime(message.createdAt)}
                                             </span>
                                         </div>
                                         <p className={`${styles.messageBody} ${isUser ? styles.messageBodyUser : ''}`}>
