@@ -40,6 +40,11 @@ export const APP_ROUTES = {
         BILLING_HISTORY: '/profile/billing/history',
         CREDIT_HISTORY: '/profile/billing/credits/history',
     },
+    SUPPORT: {
+        CENTER: '/support',
+        TICKET_DETAIL: (ticketId: string) => `/support/tickets/${ticketId}`,
+        APPEAL: '/support/appeal',
+    },
     ADMIN: {
         LOGIN: '/admin/login',
         FORGOT_PASSWORD: '/admin/forgot-password',
