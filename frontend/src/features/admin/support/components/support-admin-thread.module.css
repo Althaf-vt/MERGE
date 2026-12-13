@@ -1,55 +1,110 @@
-.threadStack {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    font-family: 'JetBrains Mono', monospace;
-}
-
-.descriptionCard,
-.sectionBlock,
-.composerCard {
+.workspaceCard {
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     border-radius: 6px;
-    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
 }
 
-.sectionTitle {
-    margin: 0 0 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--admin-border);
+.workspaceTabs {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.workspaceTab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--admin-text-subtle);
+    padding: 12px 4px;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--admin-text-subtle);
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    margin-bottom: -1px;
+    transition: color 0.15s ease;
 }
 
-.messageList,
-.activityList {
+.workspaceTab:hover {
+    color: var(--admin-text-primary);
+}
+
+.workspaceTabActive {
+    color: var(--admin-accent-text, #d8b4fe);
+    border-bottom-color: var(--admin-accent-text, #d8b4fe);
+}
+
+.tabCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.chatFeed {
+    padding: 18px 20px;
+    background-color: var(--admin-bg);
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-.messageCard {
-    background-color: var(--admin-bg);
-    border: 1px solid var(--admin-border);
-    border-radius: 4px;
-    padding: 14px 16px;
+.chatRow {
+    display: flex;
+    width: 100%;
 }
 
-.internalNoteCard {
-    border-color: rgba(251, 146, 60, 0.4);
+.chatRowUser {
+    justify-content: flex-start;
+}
+
+.chatRowStaff {
+    justify-content: flex-end;
+}
+
+.chatBubble {
+    max-width: min(78%, 620px);
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--admin-border);
+}
+
+.chatBubbleUser {
+    background-color: var(--admin-surface);
+    border-color: var(--admin-border);
+}
+
+.chatBubbleStaff {
+    background-color: var(--admin-accent-bg);
+    border-color: rgba(216, 180, 254, 0.3);
+}
+
+.chatBubbleInternal {
     background-color: var(--badge-suspend-bg);
+    border: 1px dashed rgba(251, 146, 60, 0.55);
 }
 
 .messageHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 12px;
+    margin-bottom: 6px;
 }
 
 .senderMeta {
@@ -59,7 +114,7 @@
 }
 
 .senderLabel {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -67,11 +122,11 @@
 }
 
 .visibilityBadge {
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 2px 8px;
+    padding: 2px 6px;
     border-radius: 4px;
 }
 
@@ -88,62 +143,50 @@
 }
 
 .timestamp {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--admin-text-subtle);
 }
 
 .messageBody {
     margin: 0;
     white-space: pre-wrap;
+    word-break: break-word;
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--admin-text-primary);
 }
 
-.resolutionBox {
-    margin-top: 12px;
-    padding: 10px 14px;
+.systemPill {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
     border-radius: 4px;
-    background-color: var(--badge-active-bg);
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    color: var(--badge-active-text);
-    font-size: 12px;
-}
-
-.reopenedBox {
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 4px;
-    background-color: var(--badge-suspend-bg);
-    border: 1px solid rgba(251, 146, 60, 0.35);
-    color: var(--badge-suspend-text);
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.priorResolutionNote {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    font-size: 11px;
     color: var(--admin-text-secondary);
 }
 
 .attachmentRow {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 6px;
+    margin-top: 8px;
 }
 
 .attachmentBtn,
 .replayBtn,
-.secondaryBtn,
-.fileLabel {
-    background: transparent;
+.secondaryBtn {
+    background: var(--admin-surface);
     color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 6px 12px;
+    padding: 5px 10px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: 10px;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     cursor: pointer;
@@ -152,11 +195,20 @@
 
 .attachmentBtn:hover:not(:disabled),
 .replayBtn:hover:not(:disabled),
-.secondaryBtn:hover:not(:disabled),
-.fileLabel:hover {
+.secondaryBtn:hover:not(:disabled) {
     background-color: var(--admin-hover);
     border-color: var(--admin-border-hover);
     color: var(--admin-text-primary);
+}
+
+.timelinePanel {
+    padding: 16px 20px;
+}
+
+.activityList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .activityItem {
@@ -164,7 +216,7 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    padding: 10px 0;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--admin-border);
 }
 
@@ -206,17 +258,36 @@
     flex-shrink: 0;
 }
 
-.composerForm,
-.resolveForm {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.composerDock {
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    border-radius: 0 0 6px 6px;
 }
 
-.visibilitySwitch {
+.composerCard {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dockTopBar {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     gap: 8px;
+}
+
+.visibilitySwitch,
+.lifecycleInline,
+.resolveActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
 }
 
 .visBtn {
@@ -224,19 +295,13 @@
     color: var(--admin-text-subtle);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 6px 12px;
+    padding: 5px 10px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.visBtn:hover {
-    color: var(--admin-text-primary);
-    border-color: var(--admin-border-hover);
 }
 
 .visBtnActive {
@@ -251,80 +316,149 @@
     border-color: var(--badge-suspend-text);
 }
 
+.resolveForm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+}
+
 .textarea {
     width: 100%;
     box-sizing: border-box;
-    background-color: var(--admin-bg);
+    background-color: var(--admin-surface);
     color: var(--admin-text-primary);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
+    font-size: 12px;
     outline: none;
-    transition: border-color 0.2s ease;
 }
 
-.textarea:focus {
-    border-color: var(--admin-border-focus);
+.composerForm {
+    width: 100%;
 }
 
-.composerFooter,
-.lifecycleBar,
-.resolveActions {
+.chatInputBar {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    transition: border-color 0.15s ease;
 }
 
-.lifecycleBar {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--admin-border);
-    justify-content: flex-start;
+.chatInputBar:focus-within {
+    border-color: var(--admin-accent-text, #d8b4fe);
+}
+
+.chatInputBarInternal {
+    border-color: rgba(251, 146, 60, 0.55);
+}
+
+.attachIconBtn {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.attachIconBtn:hover {
+    background-color: var(--admin-hover);
+    color: var(--admin-text-primary);
+}
+
+.iconDisabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.attachCountBadge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background-color: var(--admin-accent-text, #d8b4fe);
+    color: #000;
+    font-size: 9px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .hiddenFileInput {
     display: none;
 }
 
-.primaryBtn,
-.resolveBtn {
+.inlineTextarea {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    padding: 5px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--admin-text-primary);
+    resize: none;
+    max-height: 120px;
+    overflow-y: auto;
+    outline: none;
+}
+
+.sendBtn {
     border-radius: 4px;
-    padding: 8px 16px;
+    padding: 6px 14px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.primaryBtn {
     background-color: var(--admin-accent-text, #d8b4fe);
     color: #000;
     border: none;
+    flex-shrink: 0;
 }
 
-.primaryBtn:hover:not(:disabled) {
-    opacity: 0.9;
+.sendBtnInternal {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+    border: 1px solid rgba(251, 146, 60, 0.45);
 }
 
 .resolveBtn {
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
     background-color: var(--badge-active-bg);
     color: var(--badge-active-text);
     border: 1px solid rgba(74, 222, 128, 0.4);
 }
 
-.resolveBtn:hover:not(:disabled) {
-    border-color: var(--badge-active-text);
-}
-
 .secondaryBtn:disabled,
-.primaryBtn:disabled,
+.sendBtn:disabled,
 .resolveBtn:disabled,
 .attachmentBtn:disabled,
 .replayBtn:disabled {
@@ -332,20 +466,22 @@
     cursor: not-allowed;
 }
 
-.lifecycleHint {
-    margin: 8px 0 0;
-    font-size: 11px;
-    color: var(--admin-text-subtle);
-}
-
 .emptyText {
     margin: 0;
+    text-align: center;
+    padding: 24px;
     font-size: 12px;
     color: var(--admin-text-subtle);
 }
 
 .errorText {
-    margin: 8px 0 0;
+    margin: 0;
     font-size: 11px;
     color: var(--admin-danger-text);
+}
+
+@media (max-width: 640px) {
+    .chatBubble {
+        max-width: 90%;
+    }
 }
