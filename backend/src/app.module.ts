@@ -14,6 +14,7 @@ import { ScenePartnerModule } from './modules/scene-partner/scene-partner.module
 import { BillingModule } from './modules/billing/billing.module';
 import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { SupportModule } from './modules/support/support.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { MaintenanceModeGuard } from './modules/system-settings/presentation/guards/maintenance-mode.guard';
 
 @Module({
@@ -37,6 +38,7 @@ import { MaintenanceModeGuard } from './modules/system-settings/presentation/gua
     ScenePartnerModule,
     BillingModule,
     SupportModule,
+    ChatModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: MaintenanceModeGuard }],
 })
