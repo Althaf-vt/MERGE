@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '../constants/app-routes.constant';
 import styles from './top-nav.module.css';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout } from '../../features/auth/slices/auth.slice';
@@ -73,7 +74,11 @@ export const TopNav = () => {
                 ) : (
                     <span className={styles.navLink}>Safety</span>
                 )}
-                {supportHref ? (
+                {isAuthenticated ? (
+                    <Link to={APP_ROUTES.SUPPORT.CENTER} className={styles.logoLink}>
+                        <span className={styles.navLink}>Support</span>
+                    </Link>
+                ) : supportHref ? (
                     <a
                         href={supportHref}
                         target={supportHref.startsWith('mailto:') ? undefined : '_blank'}
