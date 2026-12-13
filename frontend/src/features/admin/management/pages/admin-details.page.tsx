@@ -178,7 +178,19 @@ export const AdminDetailsPage = () => {
                         ASSIGNED PERMISSIONS
                     </h3>
                     {admin.role === ADMIN_ROLES.SUPER_ADMIN ? (
-                        <div className={styles.value}>Full System Access (Bypasses granular permissions)</div>
+                        <div>
+                            <div className={styles.value} style={{ marginBottom: '8px' }}>
+                                Full System Access (Explicit grants:{' '}
+                                {admin.permissions.length > 0 ? admin.permissions.length : 'None stored'})
+                            </div>
+                            <div className={styles.permissionsGrid}>
+                                {admin.permissions.map((perm) => (
+                                    <span key={perm} className={styles.permTag}>
+                                        {perm}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
                     ) : (
                         <div className={styles.permissionsGrid}>
                             {admin.permissions.length === 0 ? (
