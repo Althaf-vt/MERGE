@@ -241,7 +241,10 @@ export const SupportAppealPage = () => {
         }
     };
 
-    const handleDownloadAppealAttachment = async (messageId: string, attachmentIndex: number) => {
+    const handleResolveAppealAttachmentUrl = async (
+        messageId: string,
+        attachmentIndex: number,
+    ): Promise<string | null> => {
         try {
             const response = await presignAppealAttachment(
                 {
@@ -252,11 +255,9 @@ export const SupportAppealPage = () => {
                 },
                 false,
             ).unwrap();
-            if (response.data?.url) {
-                window.open(response.data.url, '_blank', 'noopener,noreferrer');
-            }
+            return response.data?.url ?? null;
         } catch (err: unknown) {
-            throw new Error(extractApiError(err, 'Unable to download attachment.').message, { cause: err });
+            throw new Error(extractApiError(err, 'Unable to load attachment.').message, { cause: err });
         }
     };
 
@@ -358,7 +359,7 @@ export const SupportAppealPage = () => {
                                 isReopening={isReopening}
                                 onSendReply={handleSendAppealReply}
                                 onReopen={handleReopenAppeal}
-                                onDownloadAttachment={handleDownloadAppealAttachment}
+                                onResolveAttachmentUrl={handleResolveAppealAttachmentUrl}
                                 followUpAction={{
                                     label: 'Submit Follow-Up Appeal',
                                     onClick: () => {

@@ -23,7 +23,7 @@ export interface SupportTicketThreadProps {
     isReopening: boolean;
     onSendReply: (body: string, attachments: File[]) => Promise<void>;
     onReopen: () => Promise<void>;
-    onDownloadAttachment: (messageId: string, attachmentIndex: number) => Promise<void>;
+    onResolveAttachmentUrl: (messageId: string, attachmentIndex: number) => Promise<string | null>;
     followUpAction?: SupportFollowUpAction;
 }
 
@@ -75,7 +75,7 @@ export const SupportTicketThread = ({
     isReopening,
     onSendReply,
     onReopen,
-    onDownloadAttachment,
+    onResolveAttachmentUrl,
     followUpAction,
 }: SupportTicketThreadProps) => {
     const [reopenError, setReopenError] = useState<string | null>(null);
@@ -255,7 +255,7 @@ export const SupportTicketThread = ({
                                         <SupportAttachmentList
                                             messageId={message.id}
                                             attachments={message.attachments}
-                                            onDownloadAttachment={onDownloadAttachment}
+                                            onResolveAttachmentUrl={onResolveAttachmentUrl}
                                         />
                                     </article>
                                 </div>
