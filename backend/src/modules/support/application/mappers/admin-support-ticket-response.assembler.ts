@@ -1,6 +1,6 @@
 import { FacadeUserDto } from '../../../users/application/interfaces/user-management-facade.interface';
 import {
-  AdminSupportRequesterSummaryResponseDto,
+  AdminSupportTicketDataResponseDto,
   AdminSupportTicketDetailResponseDto,
   AdminSupportTicketThreadDetailResponseDto,
   SupportMessageResponseDto,
@@ -8,15 +8,19 @@ import {
 } from '../dtos/support-ticket-response.dto';
 
 export class AdminSupportTicketResponseAssembler {
-  public static toRequesterSummaryResponseDto(
+  public static toAdminDetailResponseDto(
+    ticket: AdminSupportTicketDataResponseDto,
     userId: string | null,
     requesterEmail: string,
     user: FacadeUserDto | null,
-  ): AdminSupportRequesterSummaryResponseDto {
+  ): AdminSupportTicketDetailResponseDto {
     return {
-      userId,
-      email: user?.email ?? requesterEmail,
-      accountStatus: user?.accountStatus ?? null,
+      ...ticket,
+      requester: {
+        userId,
+        email: user?.email ?? requesterEmail,
+        accountStatus: user?.accountStatus ?? null,
+      },
     };
   }
 

@@ -67,12 +67,13 @@ export class GetAdminSupportTicketDetailUseCase implements IGetAdminSupportTicke
       this._activities.findByTicketId(ticket.id),
       ticket.userId ? this._users.getUserById(ticket.userId) : Promise.resolve(null),
     ]);
-    const requester = AdminSupportTicketResponseAssembler.toRequesterSummaryResponseDto(
+    const ticketData = SupportTicketDtoMapper.toAdminDetailResponseDto(ticket);
+    const ticketDto = AdminSupportTicketResponseAssembler.toAdminDetailResponseDto(
+      ticketData,
       ticket.userId,
       ticket.requesterEmail,
       user,
     );
-    const ticketDto = SupportTicketDtoMapper.toAdminDetailResponseDto(ticket, requester);
     return AdminSupportTicketResponseAssembler.toThreadDetailResponseDto(
       ticketDto,
       SupportMessageDtoMapper.toResponseDtoList(messages),

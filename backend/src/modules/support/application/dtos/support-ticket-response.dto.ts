@@ -94,8 +94,7 @@ export interface AdminSupportRequesterSummaryResponseDto {
   readonly accountStatus: FacadeUserStatus | null;
 }
 
-export interface AdminSupportTicketDetailResponseDto extends SupportTicketDetailResponseDto {
-  readonly requester: AdminSupportRequesterSummaryResponseDto;
+export interface AdminSupportTicketDataResponseDto extends SupportTicketDetailResponseDto {
   readonly assignment: {
     readonly status: TicketAssignmentStatus;
     readonly assignedTo: string | null;
@@ -113,6 +112,10 @@ export interface AdminSupportTicketDetailResponseDto extends SupportTicketDetail
     readonly triagedByAdminId: string | null;
     readonly triagedAt: Date | null;
   };
+}
+
+export interface AdminSupportTicketDetailResponseDto extends AdminSupportTicketDataResponseDto {
+  readonly requester: AdminSupportRequesterSummaryResponseDto;
 }
 
 export interface AdminSupportTicketThreadDetailResponseDto {

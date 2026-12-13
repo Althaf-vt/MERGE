@@ -14,6 +14,7 @@ import { SupportMessageSnapshot } from '../../../domain/interfaces/support-messa
 import { SupportTicketDtoMapper } from '../support-ticket-dto.mapper';
 import { SupportMessageDtoMapper } from '../support-message-dto.mapper';
 import { SupportTicketActivityDtoMapper } from '../support-ticket-activity-dto.mapper';
+import { AdminSupportTicketResponseAssembler } from '../admin-support-ticket-response.assembler';
 
 describe('Support response DTO mappers', () => {
   function makeTicket(): SupportTicket {
@@ -52,17 +53,50 @@ describe('Support response DTO mappers', () => {
     expect(detail).not.toHaveProperty('requesterEmail');
     expect(detail).not.toHaveProperty('safetyScore');
 
-    const requesterWithExtraData = {
-      userId: 'user-1',
-      email: ticket.requesterEmail,
-      accountStatus: 'ACTIVE' as const,
-      statusReason: 'private account note',
-    };
-    const adminDetail = SupportTicketDtoMapper.toAdminDetailResponseDto(ticket, requesterWithExtraData);
+    const adminTicketData = SupportTicketDtoMapper.toAdminDetailResponseDto(ticket);
+    expect(adminTicketData.assignment).toEqual(ticket.assignment.toJSON());
+    expect(adminTicketData.classification).toEqual({
+      status: ticket.classification.status,
+      topic: ticket.classification.topic,
+      category: ticket.classification.category,
+      routingPool: ticket.classification.routingPool,
+      confidence: ticket.classification.confidence,
+      triagedByAdminId: ticket.classification.triagedByAdminId,
+      triagedAt: ticket.classification.triagedAt,
+    });
+    expect(adminTicketData).not.toHaveProperty('requester');
+
+    const adminDetail = AdminSupportTicketResponseAssembler.toAdminDetailResponseDto(
+      adminTicketData,
+      ticket.userId,
+      ticket.requesterEmail,
+      {
+        id: 'user-1',
+        email: ticket.requesterEmail,
+        accountStatus: 'ACTIVE',
+        kycCompleted: false,
+        suspendedUntil: null,
+        statusReason: 'private account note',
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    );
     expect(adminDetail.requester).toEqual({
       userId: 'user-1',
       email: 'requester@example.com',
       accountStatus: 'ACTIVE',
+    });
+    expect(adminDetail.requester).not.toHaveProperty('statusReason');
+
+    const fallbackDetail = AdminSupportTicketResponseAssembler.toAdminDetailResponseDto(
+      adminTicketData,
+      null,
+      ticket.requesterEmail,
+      null,
+    );
+    expect(fallbackDetail.requester).toEqual({
+      userId: null,
+      email: 'requester@example.com',
+      accountStatus: null,
     });
   });
 

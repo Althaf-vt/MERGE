@@ -3,8 +3,7 @@ import { ClassificationSource, SupportRoutingPoolKey } from '../../domain/enums/
 import { ClassifyTicketResult } from '../../domain/interfaces/support-classification.types';
 import { SupportTicketPage, SupportTicketSlaBreachChanges } from '../../domain/interfaces/support-ticket.types';
 import {
-  AdminSupportRequesterSummaryResponseDto,
-  AdminSupportTicketDetailResponseDto,
+  AdminSupportTicketDataResponseDto,
   AdminSupportQueueItemResponseDto,
   PaginatedAdminSupportQueueResponseDto,
   PaginatedSupportTicketResponseDto,
@@ -90,18 +89,10 @@ export class SupportTicketDtoMapper {
     };
   }
 
-  public static toAdminDetailResponseDto(
-    ticket: SupportTicket,
-    requester: AdminSupportRequesterSummaryResponseDto,
-  ): AdminSupportTicketDetailResponseDto {
+  public static toAdminDetailResponseDto(ticket: SupportTicket): AdminSupportTicketDataResponseDto {
     const classification = ticket.classification;
     return {
       ...SupportTicketDtoMapper.toDetailResponseDto(ticket),
-      requester: {
-        userId: requester.userId,
-        email: requester.email,
-        accountStatus: requester.accountStatus,
-      },
       assignment: ticket.assignment.toJSON(),
       classification: {
         status: classification.status,
