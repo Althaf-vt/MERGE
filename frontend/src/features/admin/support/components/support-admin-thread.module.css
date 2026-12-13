@@ -3,6 +3,16 @@
     border: 1px solid var(--admin-border);
     border-radius: 6px;
     font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+@media (min-width: 961px) {
+    .workspaceCard {
+        position: absolute;
+        inset: 0;
+    }
 }
 
 .workspaceTabs {
@@ -57,11 +67,27 @@
 }
 
 .chatFeed {
+    flex: 1;
+    min-height: 0;
     padding: 18px 20px;
     background-color: var(--admin-bg);
     display: flex;
     flex-direction: column;
     gap: 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+@media (max-width: 960px) {
+    .chatFeed {
+        flex: none;
+        height: clamp(320px, 55vh, 520px);
+    }
+}
+
+.chatFeed::-webkit-scrollbar {
+    display: none;
 }
 
 .chatRow {
@@ -202,7 +228,23 @@
 }
 
 .timelinePanel {
+    flex: 1;
+    min-height: 0;
     padding: 16px 20px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+@media (max-width: 960px) {
+    .timelinePanel {
+        flex: none;
+        max-height: clamp(320px, 55vh, 520px);
+    }
+}
+
+.timelinePanel::-webkit-scrollbar {
+    display: none;
 }
 
 .activityList {
@@ -259,8 +301,7 @@
 }
 
 .composerDock {
-    position: sticky;
-    bottom: 0;
+    flex-shrink: 0;
     border-top: 1px solid var(--admin-border);
     background-color: var(--admin-surface);
     border-radius: 0 0 6px 6px;

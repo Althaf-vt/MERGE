@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ADMIN_SUPPORT_POLICY } from '../constants/admin-support.constants';
 import type {
     AdminSupportTicketDetailDto,
@@ -36,6 +36,13 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
     composer,
 }) => {
     const [activeTab, setActiveTab] = useState<AdminThreadTab>('CONVERSATION');
+    const chatFeedRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (activeTab === 'CONVERSATION' && chatFeedRef.current) {
+            chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
+        }
+    }, [messages.length, activeTab]);
 
     return (
         <section className={styles.workspaceCard} aria-label="Ticket workspace">
@@ -64,7 +71,7 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
 
             {activeTab === 'CONVERSATION' ? (
                 <>
-                    <div className={styles.chatFeed} role="log" aria-live="polite">
+                    <div ref={chatFeedRef} className={styles.chatFeed} role="log" aria-live="polite">
                         {messages.length === 0 ? (
                             <p className={styles.emptyText}>No messages posted yet.</p>
                         ) : (

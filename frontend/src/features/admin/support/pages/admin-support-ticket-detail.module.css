@@ -219,10 +219,16 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 360px;
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
 }
 
-.mainColumn,
+.mainColumn {
+    position: relative;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+}
+
 .sideColumn {
     display: flex;
     flex-direction: column;
