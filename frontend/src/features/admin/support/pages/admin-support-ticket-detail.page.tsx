@@ -120,15 +120,14 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
         }
     };
 
-    const handlePresign = async (messageId: string, attachmentIndex: number) => {
+    const handlePresign = async (messageId: string, attachmentIndex: number): Promise<string | null> => {
         setActionError(null);
         try {
             const res = await presignAttachment({ ticketId: ticket.id, messageId, attachmentIndex }).unwrap();
-            if (res.data?.url) {
-                window.open(res.data.url, '_blank', 'noopener,noreferrer');
-            }
+            return res.data?.url ?? null;
         } catch (err: unknown) {
             setActionError(getErrorMessage(err, 'Failed to generate attachment download link.'));
+            return null;
         }
     };
 
