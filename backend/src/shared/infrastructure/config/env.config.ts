@@ -1,4 +1,5 @@
 import * as path from 'path';
+import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
 
@@ -126,6 +127,24 @@ export const EnvConfig = {
     },
     get clamavTimeoutMs(): number {
       return readPositiveInteger(process.env.SUPPORT_CLAMAV_TIMEOUT_MS, SUPPORT_API_DEFAULTS.CLAMAV_DEFAULT_TIMEOUT_MS);
+    },
+  },
+
+  chat: {
+    get rateLimitWindowSeconds(): number {
+      return readPositiveInteger(
+        process.env.CHAT_RATE_LIMIT_WINDOW_SECONDS,
+        CHAT_CONFIG_DEFAULTS.RATE_LIMIT_WINDOW_SECONDS,
+      );
+    },
+    get rateLimitMaxMessages(): number {
+      return readPositiveInteger(
+        process.env.CHAT_RATE_LIMIT_MAX_MESSAGES,
+        CHAT_CONFIG_DEFAULTS.RATE_LIMIT_MAX_MESSAGES,
+      );
+    },
+    get presenceTtlSeconds(): number {
+      return readPositiveInteger(process.env.CHAT_PRESENCE_TTL_SECONDS, CHAT_CONFIG_DEFAULTS.PRESENCE_TTL_SECONDS);
     },
   },
 
