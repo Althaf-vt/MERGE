@@ -1,0 +1,30 @@
+export const CHAT_POLICY = {
+  MAX_MESSAGE_LENGTH: 2000,
+  PREVIEW_MAX_LENGTH: 120,
+  DEFAULT_CONVERSATIONS_LIMIT: 20,
+  MAX_CONVERSATIONS_LIMIT: 50,
+  DEFAULT_MESSAGES_LIMIT: 30,
+  MAX_MESSAGES_LIMIT: 100,
+  SOCKET_NAMESPACE: '/chat',
+  USER_ROOM_PREFIX: 'user:',
+  CONVERSATION_ROOM_PREFIX: 'conversation:',
+} as const;
+
+export const CHAT_SOCKET_EVENTS = {
+  SEND_MESSAGE: 'chat:send_message',
+  ACK_DELIVERED: 'chat:ack_delivered',
+  MARK_READ: 'chat:mark_read',
+  JOIN_CONVERSATION: 'chat:join_conversation',
+  LEAVE_CONVERSATION: 'chat:leave_conversation',
+  NEW_MESSAGE: 'chat:new_message',
+  RECEIPT_UPDATE: 'chat:receipt_update',
+  UNREAD_UPDATE: 'chat:unread_update',
+  CONVERSATION_UPDATED: 'chat:conversation_updated',
+  ERROR: 'chat:error',
+} as const;
+
+export const CHAT_REDIS_KEYS = {
+  RATE_LIMIT_PREFIX: 'chat:rate-limit',
+  RATE_LIMIT_SCOPE_MESSAGE: 'send_message',
+  PRESENCE_SOCKETS_PREFIX: 'chat:presence:sockets',
+} as const;
