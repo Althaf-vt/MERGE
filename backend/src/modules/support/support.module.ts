@@ -41,11 +41,15 @@ import { RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE } from './application/in
 import { REOPEN_SUPPORT_TICKET_USE_CASE } from './application/interfaces/reopen-support-ticket.use-case.interface';
 import { REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE } from './application/interfaces/requeue-ineligible-support-assignments.use-case.interface';
 import {
+  ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB,
   ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
   ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
   ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
 } from './application/interfaces/support-job-queue.interface';
+import { SCAN_SUPPORT_ATTACHMENT_USE_CASE } from './application/interfaces/scan-support-attachment.use-case.interface';
+import { SUPPORT_ATTACHMENT_SCANNER_PORT } from './application/interfaces/support-attachment-scanner.interface';
+import { ScanSupportAttachmentUseCase } from './application/use-cases/scan-support-attachment.use-case';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
 import { SUPPORT_MESSAGE_REPLY_CORE_SERVICE } from './application/interfaces/support-message-reply-core.interface';
 import {
@@ -208,6 +212,9 @@ import { SupportJobProcessor } from './infrastructure/queue/support-job.processo
 import { SupportJobScheduler } from './infrastructure/queue/support-job.scheduler';
 import { RedisSupportAppealOtpService } from './infrastructure/security/redis-support-appeal-otp.service';
 import { RedisSupportRateLimiterService } from './infrastructure/security/redis-support-rate-limiter.service';
+import { ClamAvSupportAttachmentScannerAdapter } from './infrastructure/storage/clamav-support-attachment-scanner.adapter';
+import { ConfigurableSupportAttachmentScannerAdapter } from './infrastructure/storage/configurable-support-attachment-scanner.adapter';
+import { MagicBytesSupportAttachmentScannerAdapter } from './infrastructure/storage/magic-bytes-support-attachment-scanner.adapter';
 import { SupportAttachmentStorageService } from './infrastructure/storage/support-attachment-storage.service';
 import { SupportController } from './presentation/controllers/support.controller';
 import { SupportAppealController } from './presentation/controllers/support-appeal.controller';
@@ -305,6 +312,10 @@ import { AdminSupportController } from './presentation/controllers/admin-support
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useClass: SupportSupervisorAlertOccurrenceRepository },
     { provide: SUPPORT_ATTACHMENT_STORAGE_SERVICE, useClass: SupportAttachmentStorageService },
+    MagicBytesSupportAttachmentScannerAdapter,
+    ClamAvSupportAttachmentScannerAdapter,
+    { provide: SUPPORT_ATTACHMENT_SCANNER_PORT, useClass: ConfigurableSupportAttachmentScannerAdapter },
+    { provide: SCAN_SUPPORT_ATTACHMENT_USE_CASE, useClass: ScanSupportAttachmentUseCase },
     { provide: SUPPORT_RATE_LIMITER, useClass: RedisSupportRateLimiterService },
     { provide: SUPPORT_APPEAL_OTP_STORE, useClass: RedisSupportAppealOtpService },
     BullMqSupportQueueBridge,
@@ -315,6 +326,7 @@ import { AdminSupportController } from './presentation/controllers/admin-support
     { provide: ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB, useExisting: BullMqSupportJobQueueAdapter },
     { provide: ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB, useExisting: BullMqSupportJobQueueAdapter },
     { provide: ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB, useExisting: BullMqSupportJobQueueAdapter },
+    { provide: ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB, useExisting: BullMqSupportJobQueueAdapter },
     SupportJobProcessor,
     SupportJobScheduler,
     AdminSupportAvailabilityListener,
