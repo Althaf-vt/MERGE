@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
-import { useCreateAppealSupportTicketMutation } from '../api/support.api';
+import { ErrorCode } from '../../../shared/enums/ErrorCode';
+import {
+    useCreateAppealSupportTicketMutation,
+    useGetAppealSupportTicketDetailQuery,
+    useLazyPresignAppealSupportAttachmentQuery,
+    useReopenAppealSupportTicketMutation,
+    useReplyAppealSupportTicketMutation,
+} from '../api/support.api';
 import { AppealOtpForm } from '../components/appeal-otp-form.component';
+import { SupportTicketThread } from '../components/support-ticket-thread.component';
 import {
     SUPPORT_APPEAL_QUERY_PARAMS,
     SUPPORT_POLICY,
+    SUPPORT_SESSION_STORAGE_PREFIX,
     SUPPORT_TICKET_CATEGORY_OPTIONS,
 } from '../constants/support.constants';
 import type { AppealSupportTicketCreatedResponseDto, TicketCategory } from '../types/support.types';
@@ -14,17 +23,60 @@ import styles from './support-appeal.module.css';
 
 const createIdempotencyKey = () => crypto.randomUUID();
 
-const extractApiErrorMessage = (error: unknown, fallback: string): string => {
-    if (error && typeof error === 'object' && 'data' in error) {
-        const data = (error as { data?: { error?: { message?: string }; message?: string } }).data;
-        if (data?.error?.message) {
-            return data.error.message;
-        }
-        if (data?.message) {
-            return data.message;
-        }
+const getTrackingStorageKey = (ticketCode: string) => `${SUPPORT_SESSION_STORAGE_PREFIX}${ticketCode}`;
+
+const readStoredTrackingToken = (ticketCode: string): string => {
+    if (!ticketCode) {
+        return '';
     }
-    return fallback;
+    try {
+        return sessionStorage.getItem(getTrackingStorageKey(ticketCode))?.trim() || '';
+    } catch {
+        return '';
+    }
+};
+
+const writeStoredTrackingToken = (ticketCode: string, token: string) => {
+    if (!ticketCode || !token) {
+        return;
+    }
+    try {
+        sessionStorage.setItem(getTrackingStorageKey(ticketCode), token);
+    } catch {
+        // Ignore sessionStorage quota/privacy restrictions
+    }
+};
+
+const extractApiError = (
+    error: unknown,
+    fallback: string,
+): { code: string | null; status: number | null; message: string } => {
+    if (error && typeof error === 'object') {
+        const status = 'status' in error && typeof error.status === 'number' ? error.status : null;
+        if ('data' in error && error.data && typeof error.data === 'object') {
+            const data = error.data as { error?: { code?: string; message?: string }; message?: string };
+            return {
+                code: data.error?.code ?? null,
+                status,
+                message: data.error?.message || data.message || fallback,
+            };
+        }
+        return { code: null, status, message: fallback };
+    }
+    return { code: null, status: null, message: fallback };
+};
+
+const isTokenAccessError = (error: unknown): boolean => {
+    if (!error) {
+        return false;
+    }
+    const parsed = extractApiError(error, '');
+    return (
+        parsed.status === 401 ||
+        parsed.code === ErrorCode.TOKEN_EXPIRED ||
+        parsed.code === ErrorCode.TOKEN_INVALID ||
+        parsed.code === ErrorCode.UNAUTHORIZED
+    );
 };
 
 export const SupportAppealPage = () => {
@@ -33,7 +85,18 @@ export const SupportAppealPage = () => {
     const ticketCodeParam = searchParams.get(SUPPORT_APPEAL_QUERY_PARAMS.TICKET_CODE)?.trim() || '';
 
     const [intakeToken, setIntakeToken] = useState<string>(() => (!ticketCodeParam && tokenParam ? tokenParam : ''));
+    const [trackingToken, setTrackingToken] = useState<string>(() => {
+        if (!ticketCodeParam) {
+            return '';
+        }
+        if (tokenParam) {
+            writeStoredTrackingToken(ticketCodeParam, tokenParam);
+            return tokenParam;
+        }
+        return readStoredTrackingToken(ticketCodeParam);
+    });
     const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+    const [followUpParentTicketId, setFollowUpParentTicketId] = useState<string | undefined>(undefined);
 
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
@@ -46,9 +109,30 @@ export const SupportAppealPage = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [createAppealTicket, { isLoading: isCreating }] = useCreateAppealSupportTicketMutation();
+    const [replyAppealTicket, { isLoading: isReplying }] = useReplyAppealSupportTicketMutation();
+    const [reopenAppealTicket, { isLoading: isReopening }] = useReopenAppealSupportTicketMutation();
+    const [presignAppealAttachment] = useLazyPresignAppealSupportAttachmentQuery();
+
+    const isTrackingMode = Boolean(ticketCodeParam) && !followUpParentTicketId;
+
+    const {
+        data: ticketDetailResponse,
+        isLoading: isDetailLoading,
+        error: detailError,
+        refetch: refetchDetail,
+    } = useGetAppealSupportTicketDetailQuery(
+        { ticketCode: ticketCodeParam, trackingToken },
+        { skip: !isTrackingMode || !trackingToken },
+    );
 
     useEffect(() => {
-        if (!ticketCodeParam && tokenParam) {
+        if (!tokenParam) {
+            return;
+        }
+        if (ticketCodeParam) {
+            writeStoredTrackingToken(ticketCodeParam, tokenParam);
+            setSearchParams({ [SUPPORT_APPEAL_QUERY_PARAMS.TICKET_CODE]: ticketCodeParam }, { replace: true });
+        } else {
             setSearchParams({}, { replace: true });
         }
     }, [ticketCodeParam, tokenParam, setSearchParams]);
@@ -107,20 +191,68 @@ export const SupportAppealPage = () => {
                 subject: trimmedSubject,
                 description: trimmedDescription,
                 hintCategory: hintCategory || undefined,
+                parentTicketId: followUpParentTicketId,
                 appealToken: intakeToken,
                 attachments: attachments.length > 0 ? attachments : undefined,
                 idempotencyKey,
             }).unwrap();
 
             if (response.data) {
+                writeStoredTrackingToken(response.data.ticket.ticketCode, response.data.trackingToken);
                 setCreatedAppeal(response.data);
+                setFollowUpParentTicketId(undefined);
                 setSubject('');
                 setDescription('');
                 setAttachments([]);
                 setIdempotencyKey(createIdempotencyKey());
             }
         } catch (err: unknown) {
-            setFormError(extractApiErrorMessage(err, 'Unable to submit appeal. Please try again.'));
+            setFormError(extractApiError(err, 'Unable to submit appeal. Please try again.').message);
+        }
+    };
+
+    const handleSendAppealReply = async (body: string, replyAttachments: File[]) => {
+        try {
+            await replyAppealTicket({
+                ticketCode: ticketCodeParam,
+                trackingToken,
+                body,
+                attachments: replyAttachments.length > 0 ? replyAttachments : undefined,
+            }).unwrap();
+        } catch (err: unknown) {
+            throw new Error(extractApiError(err, 'Failed to send reply. Please try again.').message, { cause: err });
+        }
+    };
+
+    const handleReopenAppeal = async () => {
+        try {
+            await reopenAppealTicket({
+                ticketCode: ticketCodeParam,
+                trackingToken,
+            }).unwrap();
+        } catch (err: unknown) {
+            throw new Error(extractApiError(err, 'Failed to reopen ticket. Please try again.').message, {
+                cause: err,
+            });
+        }
+    };
+
+    const handleDownloadAppealAttachment = async (messageId: string, attachmentIndex: number) => {
+        try {
+            const response = await presignAppealAttachment(
+                {
+                    ticketCode: ticketCodeParam,
+                    trackingToken,
+                    messageId,
+                    attachmentIndex,
+                },
+                false,
+            ).unwrap();
+            if (response.data?.url) {
+                window.open(response.data.url, '_blank', 'noopener,noreferrer');
+            }
+        } catch (err: unknown) {
+            throw new Error(extractApiError(err, 'Unable to download attachment.').message, { cause: err });
         }
     };
 
@@ -142,17 +274,99 @@ export const SupportAppealPage = () => {
         }
     };
 
+    const handleViewCreatedTicket = () => {
+        if (!createdAppeal) {
+            return;
+        }
+        const code = createdAppeal.ticket.ticketCode;
+        writeStoredTrackingToken(code, createdAppeal.trackingToken);
+        setTrackingToken(createdAppeal.trackingToken);
+        setCreatedAppeal(null);
+        setSearchParams({ [SUPPORT_APPEAL_QUERY_PARAMS.TICKET_CODE]: code });
+    };
+
+    const accessExpired = isTrackingMode && (!trackingToken || isTokenAccessError(detailError));
+    const detailData = ticketDetailResponse?.data;
+
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
                 <header className={styles.headerSection}>
                     <h1 className={styles.pageTitle}>Support &amp; Account Appeals</h1>
                     <p className={styles.pageSubtitle}>
-                        Submit an account appeal or access support without signing in.
+                        Submit an account appeal or track an existing appeal without signing in.
                     </p>
                 </header>
 
-                {createdAppeal ? (
+                {isTrackingMode ? (
+                    <>
+                        <div className={styles.topActions}>
+                            <button
+                                type="button"
+                                className={styles.backLinkBtn}
+                                onClick={() => {
+                                    setTrackingToken('');
+                                    setSearchParams({});
+                                }}
+                            >
+                                &larr; Submit a New Appeal
+                            </button>
+                        </div>
+
+                        {accessExpired ? (
+                            <>
+                                <div className={styles.recoveryNotice} role="status">
+                                    {trackingToken
+                                        ? `Your access link for ticket ${ticketCodeParam} has expired or is invalid. Verify your email below to restore access.`
+                                        : `Verify your email to view status and replies for ticket ${ticketCodeParam}.`}
+                                </div>
+                                <AppealOtpForm
+                                    ticketCode={ticketCodeParam}
+                                    title="Restore Ticket Access"
+                                    subtitle={`Enter the email address used for ticket ${ticketCodeParam} to receive a 6-digit code.`}
+                                    onVerified={({ appealToken }) => {
+                                        writeStoredTrackingToken(ticketCodeParam, appealToken);
+                                        setTrackingToken(appealToken);
+                                    }}
+                                />
+                            </>
+                        ) : isDetailLoading ? (
+                            <div className={styles.skeletonBox} />
+                        ) : detailError || !detailData ? (
+                            <section className={styles.card} role="alert">
+                                <h2 className={styles.cardTitle}>Unable to load ticket</h2>
+                                <p className={styles.cardSubtitle}>
+                                    {extractApiError(detailError, 'Could not load this appeal ticket.').message}
+                                </p>
+                                <button
+                                    type="button"
+                                    className={styles.secondaryBtn}
+                                    onClick={() => void refetchDetail()}
+                                >
+                                    Try Again
+                                </button>
+                            </section>
+                        ) : (
+                            <SupportTicketThread
+                                ticket={detailData.ticket}
+                                messages={detailData.messages}
+                                isReplying={isReplying}
+                                isReopening={isReopening}
+                                onSendReply={handleSendAppealReply}
+                                onReopen={handleReopenAppeal}
+                                onDownloadAttachment={handleDownloadAppealAttachment}
+                                followUpAction={{
+                                    label: 'Submit Follow-Up Appeal',
+                                    onClick: () => {
+                                        setFollowUpParentTicketId(detailData.ticket.id);
+                                        setIntakeToken('');
+                                        setVerifiedEmail(null);
+                                    },
+                                }}
+                            />
+                        )}
+                    </>
+                ) : createdAppeal ? (
                     <section className={styles.card} role="status">
                         <h2 className={styles.cardTitle}>Appeal Submitted</h2>
                         <p className={styles.cardSubtitle}>
@@ -163,6 +377,9 @@ export const SupportAppealPage = () => {
                         <div className={styles.trackingLinkBox}>{trackingUrl}</div>
 
                         <div className={styles.successActions}>
+                            <button type="button" className={styles.primaryBtn} onClick={handleViewCreatedTicket}>
+                                View Ticket Status
+                            </button>
                             <button
                                 type="button"
                                 className={styles.secondaryBtn}
@@ -174,7 +391,11 @@ export const SupportAppealPage = () => {
                     </section>
                 ) : !intakeToken ? (
                     <AppealOtpForm
-                        title="Verify Your Email to Continue"
+                        title={
+                            followUpParentTicketId
+                                ? 'Verify Email for Follow-Up Appeal'
+                                : 'Verify Your Email to Continue'
+                        }
                         subtitle="Enter the email address associated with your account to receive a 6-digit verification code."
                         onVerified={({ email, appealToken }) => {
                             setVerifiedEmail(email);
@@ -184,7 +405,7 @@ export const SupportAppealPage = () => {
                 ) : (
                     <section className={styles.card} aria-labelledby="appeal-intake-heading">
                         <h2 id="appeal-intake-heading" className={styles.cardTitle}>
-                            Submit Your Appeal
+                            {followUpParentTicketId ? 'Submit Follow-Up Appeal' : 'Submit Your Appeal'}
                         </h2>
                         <p className={styles.cardSubtitle}>
                             Provide details about your account status or issue. A tracking link will also be emailed to
