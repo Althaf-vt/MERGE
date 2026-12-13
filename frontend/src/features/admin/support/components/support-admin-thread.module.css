@@ -1,150 +1,185 @@
 .threadStack {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 .descriptionCard,
 .sectionBlock,
 .composerCard {
-    background: var(--admin-surface);
+    background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    padding: 20px;
 }
 
 .sectionTitle {
-    margin: 0 0 0.75rem;
-    font-size: 0.95rem;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--admin-border);
+    font-size: 11px;
     font-weight: 600;
-    color: var(--admin-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--admin-text-subtle);
 }
 
 .messageList,
 .activityList {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 12px;
 }
 
 .messageCard {
-    background: var(--admin-bg);
+    background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
+    border-radius: 4px;
+    padding: 14px 16px;
 }
 
 .internalNoteCard {
-    border-color: var(--badge-suspend-text);
-    background: var(--badge-suspend-bg);
+    border-color: rgba(251, 146, 60, 0.4);
+    background-color: var(--badge-suspend-bg);
 }
 
 .messageHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.4rem;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
 .senderMeta {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .senderLabel {
-    font-size: 0.84rem;
+    font-size: 12px;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--admin-text-primary);
 }
 
 .visibilityBadge {
-    font-size: 0.68rem;
+    font-size: 10px;
     font-weight: 600;
-    padding: 0.15rem 0.45rem;
-    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 .publicBadge {
-    background: var(--badge-active-bg);
+    background-color: var(--badge-active-bg);
     color: var(--badge-active-text);
+    border: 1px solid rgba(74, 222, 128, 0.35);
 }
 
 .internalBadge {
-    background: var(--badge-suspend-bg);
+    background-color: var(--badge-suspend-bg);
     color: var(--badge-suspend-text);
+    border: 1px solid rgba(251, 146, 60, 0.35);
 }
 
 .timestamp {
-    font-size: 0.75rem;
-    color: var(--admin-text-secondary);
+    font-size: 11px;
+    color: var(--admin-text-subtle);
 }
 
 .messageBody {
     margin: 0;
     white-space: pre-wrap;
-    font-size: 0.86rem;
-    line-height: 1.45;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--admin-text-primary);
 }
 
 .resolutionBox {
-    margin-top: 0.75rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: 8px;
-    background: var(--badge-active-bg);
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background-color: var(--badge-active-bg);
+    border: 1px solid rgba(74, 222, 128, 0.35);
     color: var(--badge-active-text);
-    font-size: 0.82rem;
+    font-size: 12px;
 }
 
 .attachmentRow {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.6rem;
+    gap: 8px;
+    margin-top: 10px;
 }
 
 .attachmentBtn,
 .replayBtn,
 .secondaryBtn,
 .fileLabel {
-    background: var(--admin-bg);
-    color: var(--admin-text-primary);
+    background: transparent;
+    color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.35rem 0.65rem;
-    font-size: 0.76rem;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.attachmentBtn:hover:not(:disabled),
+.replayBtn:hover:not(:disabled),
+.secondaryBtn:hover:not(:disabled),
+.fileLabel:hover {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
 }
 
 .activityItem {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 1rem;
-    padding: 0.55rem 0;
+    gap: 16px;
+    padding: 10px 0;
     border-bottom: 1px solid var(--admin-border);
 }
 
+.activityItem:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
 .activityType {
-    font-size: 0.75rem;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--admin-accent-text);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-accent-text, #d8b4fe);
 }
 
 .overrideBadge {
-    margin-left: 0.5rem;
-    font-size: 0.68rem;
-    padding: 0.1rem 0.4rem;
-    border-radius: 999px;
-    background: var(--badge-suspend-bg);
+    margin-left: 8px;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    background-color: var(--badge-suspend-bg);
     color: var(--badge-suspend-text);
+    border: 1px solid rgba(251, 146, 60, 0.35);
 }
 
 .activitySummary {
-    margin: 0.2rem 0 0;
-    font-size: 0.8rem;
+    margin: 4px 0 0;
+    font-size: 12px;
     color: var(--admin-text-secondary);
 }
 
@@ -152,52 +187,71 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.35rem;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .composerForm,
 .resolveForm {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 12px;
 }
 
 .visibilitySwitch {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .visBtn {
-    background: var(--admin-bg);
-    color: var(--admin-text-secondary);
+    background: transparent;
+    color: var(--admin-text-subtle);
     border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.visBtn:hover {
+    color: var(--admin-text-primary);
+    border-color: var(--admin-border-hover);
 }
 
 .visBtnActive {
-    background: var(--admin-accent-bg);
-    color: var(--admin-accent-text);
-    border-color: var(--admin-accent-text);
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text, #d8b4fe);
+    border-color: var(--admin-accent-text, #d8b4fe);
 }
 
 .visBtnInternalActive {
-    background: var(--badge-suspend-bg);
+    background-color: var(--badge-suspend-bg);
     color: var(--badge-suspend-text);
     border-color: var(--badge-suspend-text);
 }
 
 .textarea {
     width: 100%;
-    background: var(--admin-bg);
+    box-sizing: border-box;
+    background-color: var(--admin-bg);
     color: var(--admin-text-primary);
     border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.6rem 0.75rem;
-    font-size: 0.84rem;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.textarea:focus {
+    border-color: var(--admin-border-focus);
 }
 
 .composerFooter,
@@ -207,13 +261,13 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .lifecycleBar {
-    margin-top: 0.85rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--admin-border);
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--admin-border);
     justify-content: flex-start;
 }
 
@@ -223,23 +277,35 @@
 
 .primaryBtn,
 .resolveBtn {
-    border-radius: 8px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    transition: all 0.15s ease;
 }
 
 .primaryBtn {
-    background: var(--admin-accent-bg);
-    color: var(--admin-accent-text);
-    border: 1px solid var(--admin-accent-text);
+    background-color: var(--admin-accent-text, #d8b4fe);
+    color: #000;
+    border: none;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    opacity: 0.9;
 }
 
 .resolveBtn {
-    background: var(--badge-active-bg);
+    background-color: var(--badge-active-bg);
     color: var(--badge-active-text);
-    border: 1px solid var(--badge-active-text);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.resolveBtn:hover:not(:disabled) {
+    border-color: var(--badge-active-text);
 }
 
 .secondaryBtn:disabled,
@@ -252,19 +318,19 @@
 }
 
 .lifecycleHint {
-    margin: 0.45rem 0 0;
-    font-size: 0.76rem;
-    color: var(--admin-text-secondary);
+    margin: 8px 0 0;
+    font-size: 11px;
+    color: var(--admin-text-subtle);
 }
 
 .emptyText {
     margin: 0;
-    font-size: 0.82rem;
-    color: var(--admin-text-secondary);
+    font-size: 12px;
+    color: var(--admin-text-subtle);
 }
 
 .errorText {
-    margin: 0.5rem 0 0;
-    font-size: 0.78rem;
+    margin: 8px 0 0;
+    font-size: 11px;
     color: var(--admin-danger-text);
 }

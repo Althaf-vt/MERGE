@@ -1,104 +1,145 @@
 .pageContainer {
+    padding: 24px;
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: calc(100vh - 60px);
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 0.25rem 0 2rem;
+    gap: 20px;
 }
 
 .topNav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .backLink {
-    color: var(--admin-accent-text);
-    text-decoration: none;
-    font-size: 0.85rem;
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
 }
 
 .backLink:hover {
-    text-decoration: underline;
+    background-color: var(--admin-surface);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
 }
 
 .feedbackText {
-    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--badge-active-bg);
     color: var(--badge-active-text);
+    border: 1px solid rgba(74, 222, 128, 0.35);
 }
 
 .errorBanner {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
-    background: var(--admin-danger-bg);
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    background-color: var(--admin-danger-bg);
     border: 1px solid var(--admin-danger-border);
     color: var(--admin-danger-text);
-    font-size: 0.84rem;
+    font-size: 12px;
 }
 
 .dismissErrorBtn {
     background: transparent;
     color: var(--admin-danger-text);
     border: 1px solid var(--admin-danger-border);
-    border-radius: 6px;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
     cursor: pointer;
 }
 
 .ticketHeader {
-    background: var(--admin-surface);
-    border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 16px;
 }
 
 .codeRow {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.45rem;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
 .ticketCode {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--admin-text-primary);
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--admin-text-subtle);
+    letter-spacing: 0.04em;
 }
 
 .badge {
-    padding: 0.18rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    background: var(--admin-hover);
-    color: var(--admin-text-primary);
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
 }
 
 .escalatedBadge {
-    padding: 0.18rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    background: var(--admin-danger-bg);
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
     color: var(--admin-danger-text);
 }
 
 .ticketSubject {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 20px;
     font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--admin-text-primary);
 }
 
 .contentGrid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
     align-items: start;
 }
 
@@ -106,13 +147,19 @@
 .sideColumn {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 16px;
 }
 
 .stateBox {
-    padding: 2rem;
+    padding: 48px;
     text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
     color: var(--admin-text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
 }
 
 @media (max-width: 960px) {

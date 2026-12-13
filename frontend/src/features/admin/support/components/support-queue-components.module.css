@@ -1,60 +1,71 @@
 .headerSection {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
 }
 
-.capacityCard,
-.metricsCard,
-.queueSection {
-    background: var(--admin-surface);
+.kpiSection {
+    background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    padding: 16px 20px;
+}
+
+.capacityCard {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 16px 20px;
 }
 
 .cardTopRow {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--admin-border);
+    flex-wrap: wrap;
 }
 
 .cardTitle {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--admin-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--admin-text-subtle);
 }
 
 .cardSubtitle {
-    margin: 0.25rem 0 0;
-    font-size: 0.8rem;
+    margin: 4px 0 0;
+    font-size: 11px;
     color: var(--admin-text-secondary);
 }
 
 .agentChips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
 .agentChip {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.65rem;
-    border-radius: 999px;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
-    font-size: 0.78rem;
+    font-size: 11px;
     color: var(--admin-text-primary);
 }
 
 .agentDot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--admin-text-subtle);
 }
@@ -74,38 +85,67 @@
 
 .rangeSelect,
 .dateInput {
-    background: var(--admin-bg);
-    color: var(--admin-text-primary);
+    background-color: var(--admin-bg);
+    color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.35rem 0.6rem;
-    font-size: 0.8rem;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.rangeSelect:focus,
+.dateInput:focus {
+    border-color: var(--admin-border-focus);
+    color: var(--admin-text-primary);
 }
 
 .kpiGrid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 1200px) {
+    .kpiGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .kpiGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .kpiItem {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.55rem 0.65rem;
-    border-radius: 8px;
-    background: var(--admin-bg);
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 6px;
+    background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
 }
 
 .kpiLabel {
-    font-size: 0.72rem;
-    color: var(--admin-text-secondary);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-subtle);
 }
 
 .kpiValue {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--admin-text-primary);
 }
 
@@ -113,58 +153,90 @@
     color: var(--admin-danger-text);
 }
 
+.queueSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
 .toolbar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    align-items: flex-end;
+    gap: 12px;
+    border-bottom: 1px solid var(--admin-border);
 }
 
 .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 20px;
 }
 
 .tabButton {
     background: transparent;
-    color: var(--admin-text-secondary);
-    border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.8rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--admin-text-subtle);
+    padding: 10px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     cursor: pointer;
+    transition: all 0.15s ease;
+    margin-bottom: -1px;
+}
+
+.tabButton:hover {
+    color: var(--admin-text-primary);
 }
 
 .tabActive {
-    background: var(--admin-accent-bg);
-    color: var(--admin-accent-text);
-    border-color: var(--admin-accent-text);
+    color: var(--admin-accent-text, #d8b4fe);
+    border-bottom-color: var(--admin-accent-text, #d8b4fe);
 }
 
 .filterGroup {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    padding-bottom: 8px;
 }
 
 .filterLabel {
-    font-size: 0.78rem;
-    color: var(--admin-text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-subtle);
 }
 
 .clearBtn,
 .openBtn,
 .pageBtn {
-    background: var(--admin-bg);
-    color: var(--admin-text-primary);
+    background: transparent;
+    color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
-    border-radius: 8px;
-    padding: 0.35rem 0.7rem;
-    font-size: 0.78rem;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.clearBtn:hover,
+.openBtn:hover,
+.pageBtn:hover:not(:disabled) {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
 }
 
 .pageBtn:disabled {
@@ -173,105 +245,138 @@
 }
 
 .tableWrapper {
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
     overflow-x: auto;
+    background-color: var(--admin-surface);
 }
 
 .table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.84rem;
+    font-size: 13px;
 }
 
 .table th {
     text-align: left;
-    padding: 0.65rem 0.75rem;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-text-secondary);
+    color: var(--admin-text-subtle);
     font-weight: 500;
-    font-size: 0.76rem;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-bg);
 }
 
 .table td {
-    padding: 0.75rem;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-primary);
     vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
 }
 
 .row {
     cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
 .row:hover {
-    background: var(--admin-hover);
+    background-color: var(--admin-hover);
 }
 
 .ticketCode {
     font-weight: 600;
+    font-size: 12px;
     color: var(--admin-text-primary);
 }
 
 .subject {
     font-weight: 500;
+    font-size: 13px;
     color: var(--admin-text-primary);
+    margin-bottom: 2px;
 }
 
 .metaText {
-    font-size: 0.75rem;
-    color: var(--admin-text-secondary);
+    font-size: 11px;
+    color: var(--admin-text-subtle);
 }
 
 .escalatedTag {
-    display: inline-block;
-    margin-top: 0.2rem;
-    padding: 0.1rem 0.4rem;
-    border-radius: 999px;
-    font-size: 0.68rem;
-    background: var(--admin-danger-bg);
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--admin-danger-bg);
     color: var(--admin-danger-text);
+    border: 1px solid var(--admin-danger-border);
 }
 
 .badge {
-    display: inline-block;
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    background: var(--admin-hover);
-    color: var(--admin-text-primary);
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
 }
 
 .priorityP0 {
-    background: var(--admin-danger-bg);
+    background-color: var(--admin-danger-bg);
+    border-color: var(--admin-danger-border);
     color: var(--admin-danger-text);
 }
 
 .priorityP1 {
-    background: var(--badge-suspend-bg);
+    background-color: var(--badge-suspend-bg);
+    border-color: rgba(251, 146, 60, 0.35);
     color: var(--badge-suspend-text);
 }
 
 .slaUrgent {
     color: var(--admin-danger-text);
+    font-size: 12px;
     font-weight: 600;
 }
 
 .slaNormal {
     color: var(--admin-text-secondary);
+    font-size: 12px;
 }
 
 .emptyCell {
     text-align: center;
-    padding: 2rem 1rem;
-    color: var(--admin-text-secondary);
+    padding: 40px 16px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-subtle);
 }
 
 .pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 1rem;
+    font-size: 12px;
+    color: var(--admin-text-subtle);
 }
 
 .pageButtons {
     display: flex;
-    gap: 0.5rem;
+    gap: 8px;
 }
