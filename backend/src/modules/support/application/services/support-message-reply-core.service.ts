@@ -129,7 +129,9 @@ export class SupportMessageReplyCoreService implements ISupportMessageReplyCoreS
       try {
         await this._attachmentScans.enqueueAttachmentScan(ticketId, savedReply.id);
       } catch (error: unknown) {
-        this._logger.warn(`Post-commit attachment scan enqueue failed for ${ticketId}: ${getErrorMessage(error)}`);
+        this._logger.warn(
+          `${SUPPORT_ERROR_MESSAGES.POST_COMMIT_ATTACHMENT_SCAN_ENQUEUE_FAILED(ticketId)} ${getErrorMessage(error)}`,
+        );
       }
     }
 

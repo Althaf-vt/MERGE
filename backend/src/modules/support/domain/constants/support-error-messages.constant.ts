@@ -75,6 +75,8 @@ export const SUPPORT_ERROR_MESSAGES = {
     `Failed to remove uploaded Support attachments after ticket ${ticketId} intake failed.`,
   POST_COMMIT_REPLY_RESUME_FAILED: (ticketId: string) =>
     `Support ticket ${ticketId} received a user reply, but its waiting-state resume failed.`,
+  POST_COMMIT_ATTACHMENT_SCAN_ENQUEUE_FAILED: (ticketId: string) =>
+    `Support ticket ${ticketId} saved reply attachments, but post-commit attachment scan enqueue failed.`,
   PARENT_TICKET_INVALID: 'Follow-up tickets can only reference a closed ticket belonging to the same requester.',
   TICKET_ACCESS_FORBIDDEN: 'You do not have permission to access this support ticket.',
   SAFETY_REVIEW_PERMISSION_REQUIRED: 'Safety review permission is required to access this support ticket.',
