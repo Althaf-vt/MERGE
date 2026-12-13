@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
+import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import {
@@ -76,44 +77,50 @@ export const AdminSupportPortalPage: React.FC = () => {
     const queueData = queueRes?.data;
 
     return (
-        <div className={styles.pageContainer}>
-            <header className={styles.pageHeader}>
-                <div>
-                    <h1 className={styles.pageTitle}>Support Operations Portal</h1>
-                    <p className={styles.pageSubtitle}>
-                        Manage triage, SLA queues, safety escalations, and agent support capacity.
-                    </p>
-                </div>
-                <button type="button" className={styles.dutyBtn} onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}>
-                    {admin?.isAvailableForSupport ? 'Support Duty: On' : 'Support Duty: Off'}
-                </button>
-            </header>
+        <AdminPageTransition>
+            <div className={styles.pageContainer}>
+                <header className={styles.pageHeader}>
+                    <div>
+                        <h1 className={styles.pageTitle}>Support Operations Portal</h1>
+                        <p className={styles.pageSubtitle}>
+                            Manage triage, SLA queues, safety escalations, and agent support capacity
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        className={`${styles.dutyBtn} ${admin?.isAvailableForSupport ? styles.dutyBtnOn : ''}`}
+                        onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}
+                    >
+                        {admin?.isAvailableForSupport ? 'Support Duty: On' : 'Support Duty: Off'}
+                    </button>
+                </header>
 
-            {canViewMetricsOrWorkload && (
-                <SupportCapacityHeader
-                    workload={workloadRes?.data ?? []}
-                    isWorkloadLoading={isWorkloadLoading}
-                    metrics={metricsRes?.data}
-                    isMetricsLoading={isMetricsLoading}
-                    metricsDays={metricsDays}
-                    onMetricsDaysChange={setMetricsDays}
-                    currentAdminId={admin?.id}
+                {canViewMetricsOrWorkload && (
+                    <SupportCapacityHeader
+                        workload={workloadRes?.data ?? []}
+                        isWorkloadLoading={isWorkloadLoading}
+                        metrics={metricsRes?.data}
+                        isMetricsLoading={isMetricsLoading}
+                        metricsDays={metricsDays}
+                        onMetricsDaysChange={setMetricsDays}
+                        currentAdminId={admin?.id}
+                    />
+                )}
+
+                <SupportQueueTable
+                    activeView={activeView}
+                    onViewChange={handleViewChange}
+                    slaDueBefore={slaDueBefore}
+                    onSlaDueBeforeChange={handleSlaDueBeforeChange}
+                    items={queueData?.items ?? []}
+                    total={queueData?.total ?? 0}
+                    page={queueData?.page ?? page}
+                    totalPages={queueData?.totalPages ?? 1}
+                    isLoading={isQueueLoading}
+                    onPageChange={setPage}
+                    onSelectTicket={(ticketId) => navigate(APP_ROUTES.ADMIN.SUPPORT_TICKET_DETAIL(ticketId))}
                 />
-            )}
-
-            <SupportQueueTable
-                activeView={activeView}
-                onViewChange={handleViewChange}
-                slaDueBefore={slaDueBefore}
-                onSlaDueBeforeChange={handleSlaDueBeforeChange}
-                items={queueData?.items ?? []}
-                total={queueData?.total ?? 0}
-                page={queueData?.page ?? page}
-                totalPages={queueData?.totalPages ?? 1}
-                isLoading={isQueueLoading}
-                onPageChange={setPage}
-                onSelectTicket={(ticketId) => navigate(APP_ROUTES.ADMIN.SUPPORT_TICKET_DETAIL(ticketId))}
-            />
-        </div>
+            </div>
+        </AdminPageTransition>
     );
 };

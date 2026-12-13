@@ -63,7 +63,7 @@ export const SupportCapacityHeader: React.FC<SupportCapacityHeaderProps> = ({
                 )}
             </div>
 
-            <div className={styles.metricsCard}>
+            <div className={styles.kpiSection}>
                 <div className={styles.cardTopRow}>
                     <h2 className={styles.cardTitle}>Operational Snapshot</h2>
                     <select

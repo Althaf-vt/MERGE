@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
+import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
@@ -125,142 +126,148 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     };
 
     return (
-        <div className={styles.pageContainer}>
-            <div className={styles.topNav}>
-                <Link to={APP_ROUTES.ADMIN.SUPPORT} className={styles.backLink}>
-                    ← Back to Support Portal
-                </Link>
-                {actionFeedback && <span className={styles.feedbackText}>{actionFeedback}</span>}
-            </div>
-
-            {actionError && (
-                <div className={styles.errorBanner} role="alert">
-                    <span>{actionError}</span>
-                    <button type="button" className={styles.dismissErrorBtn} onClick={() => setActionError(null)}>
-                        Dismiss
-                    </button>
+        <AdminPageTransition>
+            <div className={styles.pageContainer}>
+                <div className={styles.topNav}>
+                    <Link to={APP_ROUTES.ADMIN.SUPPORT} className={styles.backLink}>
+                        ← Back to Support Portal
+                    </Link>
+                    {actionFeedback && <span className={styles.feedbackText}>{actionFeedback}</span>}
                 </div>
-            )}
 
-            <header className={styles.ticketHeader}>
-                <div>
-                    <div className={styles.codeRow}>
-                        <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                        <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
-                        <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
-                        {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
+                {actionError && (
+                    <div className={styles.errorBanner} role="alert">
+                        <span>{actionError}</span>
+                        <button type="button" className={styles.dismissErrorBtn} onClick={() => setActionError(null)}>
+                            Dismiss
+                        </button>
                     </div>
-                    <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
-                </div>
-            </header>
+                )}
 
-            <div className={styles.contentGrid}>
-                <div className={styles.mainColumn}>
-                    <SupportAdminThread
-                        ticket={ticket}
-                        messages={messages}
-                        activities={activities}
-                        canReplayAudit={canReplayAudit}
-                        replayingActivityId={replayingActivityId}
-                        onPresignAttachment={handlePresign}
-                        onReplayAudit={handleReplayAudit}
-                    />
-                    <SupportAdminReplyComposer
-                        ticket={ticket}
-                        canManage={canManage}
-                        isReplying={isReplying}
-                        isTransitioning={isTransitioning}
-                        onReply={(body: string, visibility: SupportMessageVisibility, attachments: File[]) =>
-                            runAction(
-                                async () => {
-                                    await replyToTicket({
-                                        ticketId: ticket.id,
-                                        body,
-                                        visibility,
-                                        attachments,
-                                    }).unwrap();
-                                },
-                                visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.',
-                                'Failed to post support message.',
-                            )
-                        }
-                        onRequestInfo={() =>
-                            runAction(
-                                async () => {
-                                    await requestInfo(ticket.id).unwrap();
-                                },
-                                'Ticket moved to Waiting for User.',
-                                'Failed to request user information.',
-                            )
-                        }
-                        onWaitingInternal={() =>
-                            runAction(
-                                async () => {
-                                    await waitingInternal(ticket.id).unwrap();
-                                },
-                                'Ticket marked Waiting for Internal.',
-                                'Failed to mark ticket waiting internal.',
-                            )
-                        }
-                        onResolve={(resolutionSummary: string) =>
-                            runAction(
-                                async () => {
-                                    await resolveTicket({ ticketId: ticket.id, resolutionSummary }).unwrap();
-                                },
-                                'Ticket resolved.',
-                                'Failed to resolve ticket.',
-                            )
-                        }
-                    />
-                </div>
+                <header className={styles.ticketHeader}>
+                    <div>
+                        <div className={styles.codeRow}>
+                            <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                            <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                            <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
+                            {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
+                        </div>
+                        <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
+                    </div>
+                </header>
 
-                <div className={styles.sideColumn}>
-                    <SupportRequesterSummary ticket={ticket} />
-                    <SupportTriageAssignPanel
-                        key={`${ticket.id}-${ticket.classification.topic ?? 'none'}-${ticket.priority}-${ticket.assignment.assignedTo ?? 'unassigned'}`}
-                        ticket={ticket}
-                        workload={workloadRes?.data ?? []}
-                        canTriage={canTriage}
-                        canAssign={canAssign}
-                        canReviewSafety={canReviewSafety}
-                        isTriaging={isTriaging}
-                        isAssigning={isAssigning}
-                        isReleasing={isReleasing}
-                        onConfirmTriage={async (topic: SupportTopic, priority: TicketPriority) => {
-                            await runAction(
-                                async () => {
-                                    await confirmTriage({ ticketId: ticket.id, topic, priority }).unwrap();
-                                },
-                                'Triage confirmed.',
-                                'Failed to confirm ticket triage.',
-                            );
-                        }}
-                        onAssignTicket={async (assigneeId: string, capacityOverridden: boolean, reason?: string) => {
-                            await runAction(
-                                async () => {
-                                    await assignTicket({
-                                        ticketId: ticket.id,
-                                        assigneeId,
-                                        capacityOverridden,
-                                        reason,
-                                    }).unwrap();
-                                },
-                                'Ticket assigned.',
-                                'Failed to assign ticket.',
-                            );
-                        }}
-                        onReleaseTicket={async () => {
-                            await runAction(
-                                async () => {
-                                    await releaseTicket(ticket.id).unwrap();
-                                },
-                                'Ticket released to queue.',
-                                'Failed to release ticket.',
-                            );
-                        }}
-                    />
+                <div className={styles.contentGrid}>
+                    <div className={styles.mainColumn}>
+                        <SupportAdminThread
+                            ticket={ticket}
+                            messages={messages}
+                            activities={activities}
+                            canReplayAudit={canReplayAudit}
+                            replayingActivityId={replayingActivityId}
+                            onPresignAttachment={handlePresign}
+                            onReplayAudit={handleReplayAudit}
+                        />
+                        <SupportAdminReplyComposer
+                            ticket={ticket}
+                            canManage={canManage}
+                            isReplying={isReplying}
+                            isTransitioning={isTransitioning}
+                            onReply={(body: string, visibility: SupportMessageVisibility, attachments: File[]) =>
+                                runAction(
+                                    async () => {
+                                        await replyToTicket({
+                                            ticketId: ticket.id,
+                                            body,
+                                            visibility,
+                                            attachments,
+                                        }).unwrap();
+                                    },
+                                    visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.',
+                                    'Failed to post support message.',
+                                )
+                            }
+                            onRequestInfo={() =>
+                                runAction(
+                                    async () => {
+                                        await requestInfo(ticket.id).unwrap();
+                                    },
+                                    'Ticket moved to Waiting for User.',
+                                    'Failed to request user information.',
+                                )
+                            }
+                            onWaitingInternal={() =>
+                                runAction(
+                                    async () => {
+                                        await waitingInternal(ticket.id).unwrap();
+                                    },
+                                    'Ticket marked Waiting for Internal.',
+                                    'Failed to mark ticket waiting internal.',
+                                )
+                            }
+                            onResolve={(resolutionSummary: string) =>
+                                runAction(
+                                    async () => {
+                                        await resolveTicket({ ticketId: ticket.id, resolutionSummary }).unwrap();
+                                    },
+                                    'Ticket resolved.',
+                                    'Failed to resolve ticket.',
+                                )
+                            }
+                        />
+                    </div>
+
+                    <div className={styles.sideColumn}>
+                        <SupportRequesterSummary ticket={ticket} />
+                        <SupportTriageAssignPanel
+                            key={`${ticket.id}-${ticket.classification.topic ?? 'none'}-${ticket.priority}-${ticket.assignment.assignedTo ?? 'unassigned'}`}
+                            ticket={ticket}
+                            workload={workloadRes?.data ?? []}
+                            canTriage={canTriage}
+                            canAssign={canAssign}
+                            canReviewSafety={canReviewSafety}
+                            isTriaging={isTriaging}
+                            isAssigning={isAssigning}
+                            isReleasing={isReleasing}
+                            onConfirmTriage={async (topic: SupportTopic, priority: TicketPriority) => {
+                                await runAction(
+                                    async () => {
+                                        await confirmTriage({ ticketId: ticket.id, topic, priority }).unwrap();
+                                    },
+                                    'Triage confirmed.',
+                                    'Failed to confirm ticket triage.',
+                                );
+                            }}
+                            onAssignTicket={async (
+                                assigneeId: string,
+                                capacityOverridden: boolean,
+                                reason?: string,
+                            ) => {
+                                await runAction(
+                                    async () => {
+                                        await assignTicket({
+                                            ticketId: ticket.id,
+                                            assigneeId,
+                                            capacityOverridden,
+                                            reason,
+                                        }).unwrap();
+                                    },
+                                    'Ticket assigned.',
+                                    'Failed to assign ticket.',
+                                );
+                            }}
+                            onReleaseTicket={async () => {
+                                await runAction(
+                                    async () => {
+                                        await releaseTicket(ticket.id).unwrap();
+                                    },
+                                    'Ticket released to queue.',
+                                    'Failed to release ticket.',
+                                );
+                            }}
+                        />
+                    </div>
                 </div>
             </div>
-        </div>
+        </AdminPageTransition>
     );
 };
