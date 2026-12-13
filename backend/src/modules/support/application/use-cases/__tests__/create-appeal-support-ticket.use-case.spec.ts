@@ -43,7 +43,7 @@ describe('CreateAppealSupportTicketUseCase', () => {
     };
     const otpStore = { verify: jest.fn(), delete: jest.fn() };
     const limiter = { consume: jest.fn().mockResolvedValue(allowed) };
-    const intake = { submit: jest.fn().mockResolvedValue(ticket) };
+    const intake = { submit: jest.fn().mockResolvedValue({ ticket, trackingToken: 'tracking-token' }) };
     const moduleRef = await Test.createTestingModule({
       providers: [
         CreateAppealSupportTicketUseCase,
@@ -75,11 +75,7 @@ describe('CreateAppealSupportTicketUseCase', () => {
       content,
       attachments: undefined,
     });
-    expect(tokens.signToken).toHaveBeenCalledWith({
-      email: 'requester@example.com',
-      scope: 'TICKET_ACCESS',
-      ticketCode,
-    });
+    expect(tokens.signToken).not.toHaveBeenCalled();
     expect(otpStore.verify).not.toHaveBeenCalled();
     expect(result).toEqual({
       ticket: SupportTicketDtoMapper.toDetailResponseDto(ticket),
@@ -108,7 +104,7 @@ describe('CreateAppealSupportTicketUseCase', () => {
     const intake = {
       submit: jest.fn(() => {
         order.push('submit');
-        return Promise.resolve(ticket);
+        return Promise.resolve({ ticket, trackingToken: 'tracking-token' });
       }),
     };
     const moduleRef = await Test.createTestingModule({
@@ -133,7 +129,8 @@ describe('CreateAppealSupportTicketUseCase', () => {
     expect(intake.submit).toHaveBeenCalledWith(
       expect.objectContaining({ userId: null, submissionChannel: SubmissionChannel.PUBLIC_OTP }),
     );
-    expect(order).toEqual(['submit', 'sign', 'delete']);
+    expect(order).toEqual(['submit', 'delete']);
+    expect(tokens.signToken).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid email OTP without creating a ticket or consuming the OTP', async () => {

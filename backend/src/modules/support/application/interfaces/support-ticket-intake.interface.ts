@@ -18,19 +18,43 @@ export interface SupportTicketIntakeContent {
   readonly relatedEntityRef?: SupportTicketRelatedEntityRef;
 }
 
-export interface SubmitSupportTicketRequest {
-  readonly userId: string | null;
+interface SupportTicketIntakeRequest {
   readonly requesterEmail: string;
-  readonly submissionChannel: SubmissionChannel;
   readonly idempotencyKey: string;
   readonly content: SupportTicketIntakeContent;
   readonly attachments?: readonly SupportTicketAttachmentInput[];
 }
 
-export interface ISupportTicketIntakeConfig {
-  readonly supportPortalUrl: string;
+export interface SubmitPublicSupportTicketRequest extends SupportTicketIntakeRequest {
+  readonly userId: null;
+  readonly submissionChannel: SubmissionChannel.PUBLIC_OTP | SubmissionChannel.APPEAL_TOKEN;
 }
 
+export interface SubmitAuthenticatedSupportTicketRequest extends SupportTicketIntakeRequest {
+  readonly userId: string;
+  readonly submissionChannel: SubmissionChannel.AUTHENTICATED_IN_APP;
+}
+
+export type SubmitSupportTicketRequest = SubmitPublicSupportTicketRequest | SubmitAuthenticatedSupportTicketRequest;
+
+export interface ISupportTicketIntakeConfig {
+  readonly supportPortalUrl: string;
+  readonly supportAppealUrl: string;
+}
+
+export interface PublicSupportTicketIntakeResult {
+  readonly ticket: SupportTicket;
+  readonly trackingToken: string;
+}
+
+export interface AuthenticatedSupportTicketIntakeResult {
+  readonly ticket: SupportTicket;
+  readonly trackingToken: null;
+}
+
+export type SupportTicketIntakeResult = PublicSupportTicketIntakeResult | AuthenticatedSupportTicketIntakeResult;
+
 export interface ISubmitSupportTicketCoreService {
-  submit(request: SubmitSupportTicketRequest): Promise<SupportTicket>;
+  submit(request: SubmitPublicSupportTicketRequest): Promise<PublicSupportTicketIntakeResult>;
+  submit(request: SubmitAuthenticatedSupportTicketRequest): Promise<AuthenticatedSupportTicketIntakeResult>;
 }

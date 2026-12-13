@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { EMAIL_SERVICE } from '../../../../../shared/domain/interfaces/email-service.interface';
+import { SUPPORT_APPEAL_TOKEN_SERVICE } from '../../../../../shared/domain/interfaces/support-appeal-token.interface';
 import { SUPPORT_DEFAULT_SLA_MINUTES } from '../../../domain/constants/support.constants';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
@@ -23,12 +24,15 @@ import {
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
   ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
 } from '../../interfaces/support-job-queue.interface';
-import { SUPPORT_TICKET_INTAKE_CONFIG } from '../../interfaces/support-ticket-intake.interface';
+import {
+  SUPPORT_TICKET_INTAKE_CONFIG,
+  SubmitAuthenticatedSupportTicketRequest,
+} from '../../interfaces/support-ticket-intake.interface';
 import { SubmitSupportTicketCoreService } from '../submit-support-ticket-core.service';
 
 describe('SubmitSupportTicketCoreService', () => {
   const session = {} as SupportTransactionSession;
-  const request = {
+  const request: SubmitAuthenticatedSupportTicketRequest = {
     userId: 'user-1',
     requesterEmail: 'user@example.com',
     submissionChannel: SubmissionChannel.AUTHENTICATED_IN_APP,
@@ -102,6 +106,9 @@ describe('SubmitSupportTicketCoreService', () => {
         return Promise.resolve();
       }),
     };
+    const appealTokens = {
+      signToken: jest.fn().mockReturnValue('tracking-token'),
+    };
 
     const moduleRef = Test.createTestingModule({
       providers: [
@@ -116,12 +123,19 @@ describe('SubmitSupportTicketCoreService', () => {
         { provide: ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB, useValue: supervisorAlerts },
         { provide: ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB, useValue: routingDrains },
         { provide: EMAIL_SERVICE, useValue: email },
-        { provide: SUPPORT_TICKET_INTAKE_CONFIG, useValue: { supportPortalUrl: 'https://example.com/support' } },
+        {
+          provide: SUPPORT_TICKET_INTAKE_CONFIG,
+          useValue: {
+            supportPortalUrl: 'https://example.com/support',
+            supportAppealUrl: 'https://example.com/support/appeal',
+          },
+        },
+        { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
       ],
     }).compile();
 
     return moduleRef.then((compiled) => ({
-      service: compiled.get(SubmitSupportTicketCoreService),
+      service: compiled.get<SubmitSupportTicketCoreService>(SubmitSupportTicketCoreService),
       order,
       ticketRepository,
       messageRepository,
@@ -132,6 +146,7 @@ describe('SubmitSupportTicketCoreService', () => {
       supervisorAlerts,
       routingDrains,
       email,
+      appealTokens,
     }));
   }
 
@@ -142,14 +157,15 @@ describe('SubmitSupportTicketCoreService', () => {
       attachments: [{ originalName: 'evidence.pdf', buffer: Buffer.from('file') }],
     });
 
-    expect(result.id).toMatch(/^[a-f\d]{24}$/);
-    expect(result.ticketCode).toMatch(/^MRG-TKT-\d{8}-[A-F0-9]{24}$/);
+    expect(result.ticket.id).toMatch(/^[a-f\d]{24}$/);
+    expect(result.ticket.ticketCode).toMatch(/^MRG-TKT-\d{8}-[A-F0-9]{24}$/);
+    expect(result.trackingToken).toBeNull();
     expect(fixture.transactions.runInTransaction).toHaveBeenCalledTimes(1);
     expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'classification', 'email']);
     expect(fixture.ticketRepository.create).toHaveBeenCalledWith(expect.any(SupportTicket), session);
     expect(fixture.messageRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        ticketId: result.id,
+        ticketId: result.ticket.id,
         body: request.content.description,
         attachments: [
           expect.objectContaining({
@@ -161,10 +177,10 @@ describe('SubmitSupportTicketCoreService', () => {
       session,
     );
     expect(fixture.activityRepository.append).toHaveBeenCalledWith(expect.any(Object), session);
-    expect(fixture.attachmentStorage.upload).toHaveBeenCalledWith(result.id, Buffer.from('file'));
+    expect(fixture.attachmentStorage.upload).toHaveBeenCalledWith(result.ticket.id, Buffer.from('file'));
     expect(fixture.email.sendSupportTicketCreatedEmail).toHaveBeenCalledWith(
       request.requesterEmail,
-      result.ticketCode,
+      result.ticket.ticketCode,
       'https://example.com/support',
     );
   });
@@ -198,10 +214,10 @@ describe('SubmitSupportTicketCoreService', () => {
     releaseClassifier();
     const result = await submission;
 
-    expect(result.priority).toBe(TicketPriority.P0);
-    expect(result.classification.routingPool).toBe(SupportRoutingPoolKey.SAFETY);
+    expect(result.ticket.priority).toBe(TicketPriority.P0);
+    expect(result.ticket.classification.routingPool).toBe(SupportRoutingPoolKey.SAFETY);
     expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'alert', 'drain', 'classification', 'email']);
-    expect(fixture.supervisorAlerts.enqueueSupervisorAlert).toHaveBeenCalledWith(result.id);
+    expect(fixture.supervisorAlerts.enqueueSupervisorAlert).toHaveBeenCalledWith(result.ticket.id);
     expect(fixture.routingDrains.enqueuePoolDrain).toHaveBeenCalledWith(SupportRoutingPoolKey.SAFETY);
   });
 
@@ -218,7 +234,10 @@ describe('SubmitSupportTicketCoreService', () => {
     const existingTicket = SupportTicket.restore({ ...baseTicket.toJSON(), id: 'existing-ticket-id' });
     const fixture = await createFixture({ existingTicket });
 
-    await expect(fixture.service.submit(request)).resolves.toBe(existingTicket);
+    await expect(fixture.service.submit(request)).resolves.toEqual({
+      ticket: existingTicket,
+      trackingToken: null,
+    });
     expect(fixture.transactions.runInTransaction).not.toHaveBeenCalled();
     expect(fixture.classification.enqueueClassification).not.toHaveBeenCalled();
   });
@@ -276,6 +295,27 @@ describe('SubmitSupportTicketCoreService', () => {
 
     expect(fixture.ticketRepository.countActiveByRequesterEmail).toHaveBeenCalledWith(request.requesterEmail);
     expect(fixture.attachmentStorage.upload).not.toHaveBeenCalled();
+  });
+
+  it('uses the same ticket-access token in a public intake result and confirmation link', async () => {
+    const fixture = await createFixture();
+    const result = await fixture.service.submit({
+      ...request,
+      userId: null,
+      submissionChannel: SubmissionChannel.PUBLIC_OTP,
+    });
+
+    expect(result.trackingToken).toBe('tracking-token');
+    expect(fixture.appealTokens.signToken).toHaveBeenCalledWith({
+      email: result.ticket.requesterEmail,
+      scope: 'TICKET_ACCESS',
+      ticketCode: result.ticket.ticketCode,
+    });
+    expect(fixture.email.sendSupportTicketCreatedEmail).toHaveBeenCalledWith(
+      request.requesterEmail,
+      result.ticket.ticketCode,
+      `https://example.com/support/appeal?ticketCode=${result.ticket.ticketCode}&token=tracking-token`,
+    );
   });
 
   it('removes uploaded attachments when the atomic ticket transaction fails', async () => {

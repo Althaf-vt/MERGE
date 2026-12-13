@@ -66,7 +66,7 @@ export class CreateAppealSupportTicketUseCase implements ICreateAppealSupportTic
       throw new DomainException(ErrorCode.OTP_INVALID, SUPPORT_ERROR_MESSAGES.APPEAL_OTP_INVALID);
     }
 
-    const ticket = await this._intake.submit({
+    const intakeResult = await this._intake.submit({
       userId: null,
       requesterEmail: email,
       submissionChannel: hasAppealToken ? SubmissionChannel.APPEAL_TOKEN : SubmissionChannel.PUBLIC_OTP,
@@ -74,19 +74,14 @@ export class CreateAppealSupportTicketUseCase implements ICreateAppealSupportTic
       content: command.content,
       attachments: command.attachments,
     });
-    const trackingToken = this._appealTokens.signToken({
-      email,
-      scope: 'TICKET_ACCESS',
-      ticketCode: ticket.ticketCode,
-    });
 
     if (!hasAppealToken) {
       await this._otpStore.delete(email);
     }
 
     return AppealSupportTicketResponseAssembler.toCreatedResponseDto(
-      SupportTicketDtoMapper.toDetailResponseDto(ticket),
-      trackingToken,
+      SupportTicketDtoMapper.toDetailResponseDto(intakeResult.ticket),
+      intakeResult.trackingToken,
     );
   }
 }
