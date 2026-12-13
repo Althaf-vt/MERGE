@@ -285,7 +285,7 @@ describe('Support appeal OTP use cases', () => {
     expect(tickets.findByTicketCode).not.toHaveBeenCalled();
   });
 
-  it('does not check an OTP after the verification rate limit is exhausted', async () => {
+  it('does not check OTP or look up a recovery ticket after the verification rate limit is exhausted', async () => {
     const limiter = { consume: jest.fn().mockResolvedValue(limited) };
     const otpStore = { store: jest.fn(), verify: jest.fn(), delete: jest.fn() };
     const appealTokens = { signToken: jest.fn(), verifyToken: jest.fn() };
@@ -302,7 +302,11 @@ describe('Support appeal OTP use cases', () => {
     }).compile();
 
     await expect(
-      moduleRef.get(VerifyAppealOtpUseCase).execute({ email: 'user@example.com', otp: '123456' }),
+      moduleRef.get(VerifyAppealOtpUseCase).execute({
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: 'MRG-TKT-OTP-RECOVERY',
+      }),
     ).rejects.toMatchObject({ code: ErrorCode.RATE_LIMIT_EXCEEDED });
     expect(otpStore.verify).not.toHaveBeenCalled();
     expect(appealTokens.signToken).not.toHaveBeenCalled();
