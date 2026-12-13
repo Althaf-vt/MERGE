@@ -9,6 +9,7 @@ export interface SupportTicketFormProps {
     parentTicketId?: string;
     defaultHintCategory?: TicketCategory;
     onCreated?: (ticket: SupportTicketDetailResponseDto) => void;
+    onCancel?: () => void;
 }
 
 const createIdempotencyKey = () => crypto.randomUUID();
@@ -26,7 +27,12 @@ const extractApiErrorMessage = (error: unknown, fallback: string): string => {
     return fallback;
 };
 
-export const SupportTicketForm = ({ parentTicketId, defaultHintCategory, onCreated }: SupportTicketFormProps) => {
+export const SupportTicketForm = ({
+    parentTicketId,
+    defaultHintCategory,
+    onCreated,
+    onCancel,
+}: SupportTicketFormProps) => {
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
     const [hintCategory, setHintCategory] = useState<TicketCategory | ''>(defaultHintCategory ?? '');
@@ -112,11 +118,24 @@ export const SupportTicketForm = ({ parentTicketId, defaultHintCategory, onCreat
     };
 
     return (
-        <section className={styles.formCard} aria-labelledby="support-create-heading">
+        <section className={styles.formCard} aria-labelledby="support-modal-title">
             <div className={styles.formHeader}>
-                <h2 id="support-create-heading" className={styles.formTitle}>
-                    {parentTicketId ? 'Create Follow-Up Ticket' : 'New Support Request'}
-                </h2>
+                <div className={styles.formHeaderRow}>
+                    <h2 id="support-modal-title" className={styles.formTitle}>
+                        {parentTicketId ? 'Create Follow-Up Ticket' : 'New Support Request'}
+                    </h2>
+                    {onCancel && (
+                        <button
+                            type="button"
+                            className={styles.closeBtn}
+                            onClick={onCancel}
+                            aria-label="Close support request dialog"
+                            disabled={isLoading}
+                        >
+                            &times;
+                        </button>
+                    )}
+                </div>
                 <p className={styles.formSubtitle}>
                     Describe what happened and attach screenshots or documents if needed.
                 </p>
@@ -193,23 +212,28 @@ export const SupportTicketForm = ({ parentTicketId, defaultHintCategory, onCreat
                 </div>
 
                 <div className={styles.fieldGroup}>
-                    <label htmlFor="support-attachments" className={styles.label}>
-                        Attachments (Optional)
-                    </label>
-                    <p className={styles.fileHint}>
-                        Up to {SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE} files (JPEG, PNG, WebP, or PDF, max 5 MiB
-                        each).
-                    </p>
+                    <span className={styles.label}>Attachments (Optional)</span>
                     <input
                         ref={fileInputRef}
                         id="support-attachments"
                         type="file"
-                        className={styles.fileInput}
+                        className={styles.hiddenFileInput}
                         accept={SUPPORT_POLICY.ALLOWED_ATTACHMENT_MIME_TYPES.join(',')}
                         multiple
                         onChange={(e) => handleFileChange(e.target.files)}
                         disabled={isLoading || attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE}
                     />
+                    <div className={styles.attachRow}>
+                        <button
+                            type="button"
+                            className={styles.attachBtn}
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isLoading || attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE}
+                        >
+                            + Attach Files ({attachments.length}/{SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})
+                        </button>
+                        <span className={styles.fileHint}>JPEG, PNG, WebP, or PDF &middot; max 5 MiB each</span>
+                    </div>
                     {attachments.length > 0 && (
                         <ul className={styles.attachmentList}>
                             {attachments.map((file, idx) => (
@@ -222,8 +246,9 @@ export const SupportTicketForm = ({ parentTicketId, defaultHintCategory, onCreat
                                         className={styles.removeFileBtn}
                                         onClick={() => handleRemoveAttachment(idx)}
                                         disabled={isLoading}
+                                        aria-label={`Remove ${file.name}`}
                                     >
-                                        Remove
+                                        &times;
                                     </button>
                                 </li>
                             ))}
@@ -237,9 +262,16 @@ export const SupportTicketForm = ({ parentTicketId, defaultHintCategory, onCreat
                     </div>
                 )}
 
-                <button type="submit" className={styles.submitBtn} disabled={isLoading}>
-                    {isLoading ? 'Submitting...' : 'Submit Ticket'}
-                </button>
+                <div className={styles.formFooter}>
+                    {onCancel && (
+                        <button type="button" className={styles.cancelBtn} onClick={onCancel} disabled={isLoading}>
+                            Cancel
+                        </button>
+                    )}
+                    <button type="submit" className={styles.submitBtn} disabled={isLoading}>
+                        {isLoading ? 'Submitting...' : 'Submit Ticket'}
+                    </button>
+                </div>
             </form>
         </section>
     );
