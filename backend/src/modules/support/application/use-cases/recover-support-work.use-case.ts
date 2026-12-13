@@ -23,6 +23,10 @@ import {
   SUPPORT_SUPERVISOR_ALERT_REPOSITORY,
 } from '../../domain/interfaces/support-supervisor-alert-repository.interface';
 import {
+  ISupportMessageRepository,
+  SUPPORT_MESSAGE_REPOSITORY,
+} from '../../domain/interfaces/support-message-repository.interface';
+import {
   ISupportTicketRecoveryReader,
   SUPPORT_TICKET_REPOSITORY,
   SupportTicketDatedCursor,
@@ -32,10 +36,12 @@ import {
   SupportWorkRecoveryOptions,
 } from '../interfaces/recover-support-work.use-case.interface';
 import {
+  ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB,
   ENQUEUE_SUPPORT_ROUTING_POOL_DRAIN_JOB,
   ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB,
   ENQUEUE_SUPPORT_TICKET_CLASSIFICATION_JOB,
   ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
+  IEnqueueSupportAttachmentScanJob,
   IEnqueueSupportRoutingPoolDrainJob,
   IEnqueueSupportSupervisorAlertJob,
   IEnqueueSupportTicketClassificationJob,
@@ -77,6 +83,8 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
     @Inject(ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB) private readonly _sla: IEnqueueSupportTicketSlaCheckJob,
     @Inject(ENQUEUE_SUPPORT_SUPERVISOR_ALERT_JOB) private readonly _alerts: IEnqueueSupportSupervisorAlertJob,
     @Inject(SWEEP_SUPPORT_TICKET_LIFECYCLE_USE_CASE) private readonly _lifecycle: ISweepSupportTicketLifecycleUseCase,
+    @Inject(SUPPORT_MESSAGE_REPOSITORY) private readonly _messages?: ISupportMessageRepository,
+    @Inject(ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB) private readonly _attachmentScans?: IEnqueueSupportAttachmentScanJob,
   ) {}
 
   public async execute({
@@ -149,6 +157,7 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
       await this._recoverStoredOccurrences(run, pageSize, lease.cursors.storedOccurrences);
       await this._recoverAlertConditions(run, pageSize, lease.cursors.legacyAlertConditions);
       await this._recoverPendingDeliveries(run, runCutoff, pageSize, lease.cursors.pendingDeliveries);
+      await this._recoverPendingAttachmentScans(run, runCutoff, pageSize);
 
       if (run.leaseActive) {
         await this._attempt(operation.LIFECYCLE_SWEEP, () => this._lifecycle.execute(lifecycleLimitPerTransition));
@@ -243,6 +252,26 @@ export class RecoverSupportWorkUseCase implements IRecoverSupportWorkUseCase {
       },
       (cursor) => ({ source: 'storedOccurrences', cursor }),
     );
+  }
+
+  private async _recoverPendingAttachmentScans(
+    run: RecoveryRunContext,
+    cutoffDate: Date,
+    pageSize: number,
+  ): Promise<void> {
+    if (!run.leaseActive || !this._messages || !this._attachmentScans) {
+      return;
+    }
+
+    const pendingScans = await this._messages.findPendingAttachmentScans(cutoffDate, pageSize);
+    for (const record of pendingScans) {
+      if (!run.leaseActive) break;
+      await this._attempt(
+        SUPPORT_RECOVERY_OPERATION.ATTACHMENT_SCAN,
+        () => this._attachmentScans!.enqueueAttachmentScan(record.ticketId, record.messageId),
+        record.messageId,
+      );
+    }
   }
 
   private async _recoverAlertConditions(
