@@ -43,6 +43,7 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const canAssign = hasPerm(ADMIN_PERMISSIONS.SUPPORT_ASSIGN);
     const canManage = hasPerm(ADMIN_PERMISSIONS.SUPPORT_MANAGE);
     const canReplayAudit = hasPerm(ADMIN_PERMISSIONS.SUPPORT_OVERRIDE);
+    const canReviewSafety = Boolean((admin?.permissions || []).includes(ADMIN_PERMISSIONS.SUPPORT_SAFETY_REVIEW));
 
     const { data: detailRes, isLoading, isError } = useGetAdminSupportTicketDetailQuery(id, { skip: !id });
     const { data: workloadRes } = useGetAdminSupportWorkloadQuery(undefined, {
@@ -153,10 +154,12 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                 <div className={styles.sideColumn}>
                     <SupportRequesterSummary ticket={ticket} />
                     <SupportTriageAssignPanel
+                        key={`${ticket.id}-${ticket.classification.topic ?? 'none'}-${ticket.priority}-${ticket.assignment.assignedTo ?? 'unassigned'}`}
                         ticket={ticket}
                         workload={workloadRes?.data ?? []}
                         canTriage={canTriage}
                         canAssign={canAssign}
+                        canReviewSafety={canReviewSafety}
                         isTriaging={isTriaging}
                         isAssigning={isAssigning}
                         isReleasing={isReleasing}

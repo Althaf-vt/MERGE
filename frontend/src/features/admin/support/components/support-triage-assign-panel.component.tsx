@@ -14,6 +14,7 @@ interface SupportTriageAssignPanelProps {
     workload: SupportAgentWorkloadSummaryDto[];
     canTriage: boolean;
     canAssign: boolean;
+    canReviewSafety: boolean;
     isTriaging: boolean;
     isAssigning: boolean;
     isReleasing: boolean;
@@ -22,11 +23,14 @@ interface SupportTriageAssignPanelProps {
     onReleaseTicket: () => Promise<void>;
 }
 
+const isSafetyTopic = (topic: SupportTopic | ''): boolean => topic.startsWith('SAFETY_AND_APPEALS:');
+
 export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> = ({
     ticket,
     workload,
     canTriage,
     canAssign,
+    canReviewSafety,
     isTriaging,
     isAssigning,
     isReleasing,
@@ -34,24 +38,34 @@ export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> =
     onAssignTicket,
     onReleaseTicket,
 }) => {
-    const [topic, setTopic] = useState<SupportTopic>(ticket.classification.topic ?? SUPPORT_TOPIC_OPTIONS[0].value);
+    const [topic, setTopic] = useState<SupportTopic | ''>(ticket.classification.topic ?? '');
     const [priority, setPriority] = useState<TicketPriority>(ticket.priority);
-    const [assigneeId, setAssigneeId] = useState<string>(ticket.assignment.assignedTo ?? workload[0]?.adminId ?? '');
+    const [assigneeId, setAssigneeId] = useState<string>(ticket.assignment.assignedTo ?? '');
     const [capacityOverridden, setCapacityOverridden] = useState<boolean>(false);
     const [reason, setReason] = useState<string>('');
+    const [triageError, setTriageError] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
+    const effectiveAssigneeId = assigneeId || ticket.assignment.assignedTo || workload[0]?.adminId || '';
     const terminal = isTicketTerminal(ticket.status);
 
     const handleTriageSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
+        if (!topic) {
+            setTriageError('Select a support topic before confirming triage.');
+            return;
+        }
+        if (!canReviewSafety && (isSafetyTopic(topic) || priority === 'P0')) {
+            setTriageError('Explicit support:safety_review permission is required for Safety topics or P0.');
+            return;
+        }
+        setTriageError(null);
         await onConfirmTriage(topic, priority);
     };
 
     const handleAssignSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!assigneeId) {
+        if (!effectiveAssigneeId) {
             setError('Select an admin agent to assign.');
             return;
         }
@@ -60,7 +74,7 @@ export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> =
             return;
         }
         setError(null);
-        await onAssignTicket(assigneeId, capacityOverridden, reason.trim() || undefined);
+        await onAssignTicket(effectiveAssigneeId, capacityOverridden, reason.trim() || undefined);
         setReason('');
         setCapacityOverridden(false);
     };
@@ -77,14 +91,21 @@ export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> =
                         id="support-triage-topic"
                         className={styles.input}
                         value={topic}
-                        onChange={(e) => setTopic(e.target.value as SupportTopic)}
+                        onChange={(e) => setTopic(e.target.value as SupportTopic | '')}
                         disabled={terminal || isTriaging}
                     >
-                        {SUPPORT_TOPIC_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
+                        <option value="" disabled>
+                            Select topic...
+                        </option>
+                        {SUPPORT_TOPIC_OPTIONS.map((opt) => {
+                            const locked = !canReviewSafety && isSafetyTopic(opt.value);
+                            return (
+                                <option key={opt.value} value={opt.value} disabled={locked}>
+                                    {opt.label}
+                                    {locked ? ' (requires safety review)' : ''}
+                                </option>
+                            );
+                        })}
                     </select>
 
                     <label className={styles.fieldLabel} htmlFor="support-triage-priority">
@@ -97,14 +118,25 @@ export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> =
                         onChange={(e) => setPriority(e.target.value as TicketPriority)}
                         disabled={terminal || isTriaging}
                     >
-                        {(Object.keys(TICKET_PRIORITY_LABELS) as TicketPriority[]).map((p) => (
-                            <option key={p} value={p}>
-                                {TICKET_PRIORITY_LABELS[p]}
-                            </option>
-                        ))}
+                        {(Object.keys(TICKET_PRIORITY_LABELS) as TicketPriority[]).map((p) => {
+                            const locked = !canReviewSafety && p === 'P0';
+                            return (
+                                <option key={p} value={p} disabled={locked}>
+                                    {TICKET_PRIORITY_LABELS[p]}
+                                    {locked ? ' (requires safety review)' : ''}
+                                </option>
+                            );
+                        })}
                     </select>
 
-                    <button type="submit" className={styles.primaryBtn} disabled={terminal || isTriaging}>
+                    {!canReviewSafety && (
+                        <p className={styles.helperText}>
+                            Safety topics and P0 escalation require explicit support:safety_review permission.
+                        </p>
+                    )}
+                    {triageError && <p className={styles.errorText}>{triageError}</p>}
+
+                    <button type="submit" className={styles.primaryBtn} disabled={terminal || isTriaging || !topic}>
                         {isTriaging ? 'Confirming...' : 'Confirm Triage'}
                     </button>
                 </form>
@@ -127,7 +159,7 @@ export const SupportTriageAssignPanel: React.FC<SupportTriageAssignPanelProps> =
                     <select
                         id="support-assign-agent"
                         className={styles.input}
-                        value={assigneeId}
+                        value={effectiveAssigneeId}
                         onChange={(e) => setAssigneeId(e.target.value)}
                         disabled={terminal || isAssigning}
                     >
