@@ -54,15 +54,26 @@ export class GetAdminSupportQueueUseCase implements IGetAdminSupportQueueUseCase
       throw new DomainException(ErrorCode.FORBIDDEN, SUPPORT_ERROR_MESSAGES.QUEUE_VIEW_FORBIDDEN);
     }
 
-    const page = await this._tickets.findAdminQueuePage({
-      adminId,
-      canReviewSafety,
-      canTriage,
-      page: query.page,
-      limit: query.limit,
-      view: query.view,
-      slaDueBefore: query.slaDueBefore ?? new Date(),
-    });
-    return SupportTicketDtoMapper.toPaginatedAdminQueueResponseDto(page);
+    const slaDueBefore = query.slaDueBefore ?? new Date();
+    const [page, viewCounts] = await Promise.all([
+      this._tickets.findAdminQueuePage({
+        adminId,
+        canReviewSafety,
+        canTriage,
+        page: query.page,
+        limit: query.limit,
+        view: query.view,
+        slaDueBefore,
+      }),
+      typeof this._tickets.countAdminQueueViews === 'function'
+        ? this._tickets.countAdminQueueViews({
+            adminId,
+            canReviewSafety,
+            canTriage,
+            slaDueBefore,
+          })
+        : Promise.resolve(undefined),
+    ]);
+    return SupportTicketDtoMapper.toPaginatedAdminQueueResponseDto(page, viewCounts);
   }
 }
