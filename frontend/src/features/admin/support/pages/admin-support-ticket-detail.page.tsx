@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import {
     useAssignSupportTicketMutation,
     useConfirmSupportTicketTriageMutation,
@@ -28,6 +29,7 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const { id = '' } = useParams<{ id: string }>();
     const admin = useAppSelector((state) => state.adminAuth.admin);
     const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
     const [replayingActivityId, setReplayingActivityId] = useState<string | null>(null);
 
     const hasPerm = useMemo(
@@ -78,18 +80,45 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const { ticket, messages, activities } = detailRes.data;
     const isTransitioning = isRequestingInfo || isMarkingWaiting || isResolving;
 
+    const runAction = async (
+        action: () => Promise<void>,
+        successMessage: string,
+        fallbackError: string,
+    ): Promise<boolean> => {
+        setActionError(null);
+        setActionFeedback(null);
+        try {
+            await action();
+            setActionFeedback(successMessage);
+            return true;
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, fallbackError));
+            return false;
+        }
+    };
+
     const handlePresign = async (messageId: string, attachmentIndex: number) => {
-        const res = await presignAttachment({ ticketId: ticket.id, messageId, attachmentIndex }).unwrap();
-        if (res.data?.url) {
-            window.open(res.data.url, '_blank', 'noopener,noreferrer');
+        setActionError(null);
+        try {
+            const res = await presignAttachment({ ticketId: ticket.id, messageId, attachmentIndex }).unwrap();
+            if (res.data?.url) {
+                window.open(res.data.url, '_blank', 'noopener,noreferrer');
+            }
+        } catch (err: unknown) {
+            setActionError(getErrorMessage(err, 'Failed to generate attachment download link.'));
         }
     };
 
     const handleReplayAudit = async (activityId: string) => {
         setReplayingActivityId(activityId);
         try {
-            await replayAudit({ activityId, ticketId: ticket.id }).unwrap();
-            setActionFeedback('Assignment audit replayed.');
+            await runAction(
+                async () => {
+                    await replayAudit({ activityId, ticketId: ticket.id }).unwrap();
+                },
+                'Assignment audit replayed.',
+                'Failed to replay assignment audit.',
+            );
         } finally {
             setReplayingActivityId(null);
         }
@@ -103,6 +132,15 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                 </Link>
                 {actionFeedback && <span className={styles.feedbackText}>{actionFeedback}</span>}
             </div>
+
+            {actionError && (
+                <div className={styles.errorBanner} role="alert">
+                    <span>{actionError}</span>
+                    <button type="button" className={styles.dismissErrorBtn} onClick={() => setActionError(null)}>
+                        Dismiss
+                    </button>
+                </div>
+            )}
 
             <header className={styles.ticketHeader}>
                 <div>
@@ -132,22 +170,47 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                         canManage={canManage}
                         isReplying={isReplying}
                         isTransitioning={isTransitioning}
-                        onReply={async (body: string, visibility: SupportMessageVisibility, attachments: File[]) => {
-                            await replyToTicket({ ticketId: ticket.id, body, visibility, attachments }).unwrap();
-                            setActionFeedback(visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.');
-                        }}
-                        onRequestInfo={async () => {
-                            await requestInfo(ticket.id).unwrap();
-                            setActionFeedback('Ticket moved to Waiting for User.');
-                        }}
-                        onWaitingInternal={async () => {
-                            await waitingInternal(ticket.id).unwrap();
-                            setActionFeedback('Ticket marked Waiting for Internal.');
-                        }}
-                        onResolve={async (resolutionSummary: string) => {
-                            await resolveTicket({ ticketId: ticket.id, resolutionSummary }).unwrap();
-                            setActionFeedback('Ticket resolved.');
-                        }}
+                        onReply={(body: string, visibility: SupportMessageVisibility, attachments: File[]) =>
+                            runAction(
+                                async () => {
+                                    await replyToTicket({
+                                        ticketId: ticket.id,
+                                        body,
+                                        visibility,
+                                        attachments,
+                                    }).unwrap();
+                                },
+                                visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.',
+                                'Failed to post support message.',
+                            )
+                        }
+                        onRequestInfo={() =>
+                            runAction(
+                                async () => {
+                                    await requestInfo(ticket.id).unwrap();
+                                },
+                                'Ticket moved to Waiting for User.',
+                                'Failed to request user information.',
+                            )
+                        }
+                        onWaitingInternal={() =>
+                            runAction(
+                                async () => {
+                                    await waitingInternal(ticket.id).unwrap();
+                                },
+                                'Ticket marked Waiting for Internal.',
+                                'Failed to mark ticket waiting internal.',
+                            )
+                        }
+                        onResolve={(resolutionSummary: string) =>
+                            runAction(
+                                async () => {
+                                    await resolveTicket({ ticketId: ticket.id, resolutionSummary }).unwrap();
+                                },
+                                'Ticket resolved.',
+                                'Failed to resolve ticket.',
+                            )
+                        }
                     />
                 </div>
 
@@ -164,21 +227,36 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                         isAssigning={isAssigning}
                         isReleasing={isReleasing}
                         onConfirmTriage={async (topic: SupportTopic, priority: TicketPriority) => {
-                            await confirmTriage({ ticketId: ticket.id, topic, priority }).unwrap();
-                            setActionFeedback('Triage confirmed.');
+                            await runAction(
+                                async () => {
+                                    await confirmTriage({ ticketId: ticket.id, topic, priority }).unwrap();
+                                },
+                                'Triage confirmed.',
+                                'Failed to confirm ticket triage.',
+                            );
                         }}
                         onAssignTicket={async (assigneeId: string, capacityOverridden: boolean, reason?: string) => {
-                            await assignTicket({
-                                ticketId: ticket.id,
-                                assigneeId,
-                                capacityOverridden,
-                                reason,
-                            }).unwrap();
-                            setActionFeedback('Ticket assigned.');
+                            await runAction(
+                                async () => {
+                                    await assignTicket({
+                                        ticketId: ticket.id,
+                                        assigneeId,
+                                        capacityOverridden,
+                                        reason,
+                                    }).unwrap();
+                                },
+                                'Ticket assigned.',
+                                'Failed to assign ticket.',
+                            );
                         }}
                         onReleaseTicket={async () => {
-                            await releaseTicket(ticket.id).unwrap();
-                            setActionFeedback('Ticket released to queue.');
+                            await runAction(
+                                async () => {
+                                    await releaseTicket(ticket.id).unwrap();
+                                },
+                                'Ticket released to queue.',
+                                'Failed to release ticket.',
+                            );
                         }}
                     />
                 </div>
