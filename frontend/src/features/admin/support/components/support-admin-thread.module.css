@@ -1,0 +1,255 @@
+.threadStack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.descriptionCard,
+.sectionBlock,
+.composerCard {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.sectionTitle {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+}
+
+.messageList,
+.activityList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.messageCard {
+    background: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
+
+.internalNoteCard {
+    border-color: var(--badge-suspend-text);
+    background: var(--badge-suspend-bg);
+}
+
+.messageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.senderMeta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.senderLabel {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+}
+
+.visibilityBadge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+}
+
+.publicBadge {
+    background: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+
+.internalBadge {
+    background: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}
+
+.timestamp {
+    font-size: 0.75rem;
+    color: var(--admin-text-secondary);
+}
+
+.messageBody {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--admin-text-primary);
+}
+
+.resolutionBox {
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: var(--badge-active-bg);
+    color: var(--badge-active-text);
+    font-size: 0.82rem;
+}
+
+.attachmentRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+.attachmentBtn,
+.replayBtn,
+.secondaryBtn,
+.fileLabel {
+    background: var(--admin-bg);
+    color: var(--admin-text-primary);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.76rem;
+    cursor: pointer;
+}
+
+.activityItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.activityType {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--admin-accent-text);
+}
+
+.overrideBadge {
+    margin-left: 0.5rem;
+    font-size: 0.68rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}
+
+.activitySummary {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--admin-text-secondary);
+}
+
+.activityActions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+}
+
+.composerForm,
+.resolveForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.visibilitySwitch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.visBtn {
+    background: var(--admin-bg);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.visBtnActive {
+    background: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+    border-color: var(--admin-accent-text);
+}
+
+.visBtnInternalActive {
+    background: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+    border-color: var(--badge-suspend-text);
+}
+
+.textarea {
+    width: 100%;
+    background: var(--admin-bg);
+    color: var(--admin-text-primary);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.84rem;
+}
+
+.composerFooter,
+.lifecycleBar,
+.resolveActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lifecycleBar {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--admin-border);
+    justify-content: flex-start;
+}
+
+.hiddenFileInput {
+    display: none;
+}
+
+.primaryBtn,
+.resolveBtn {
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.primaryBtn {
+    background: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+    border: 1px solid var(--admin-accent-text);
+}
+
+.resolveBtn {
+    background: var(--badge-active-bg);
+    color: var(--badge-active-text);
+    border: 1px solid var(--badge-active-text);
+}
+
+.emptyText {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--admin-text-secondary);
+}
+
+.errorText {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    color: var(--admin-danger-text);
+}
