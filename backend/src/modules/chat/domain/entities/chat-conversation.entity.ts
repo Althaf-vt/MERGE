@@ -156,9 +156,10 @@ export class ChatConversation extends AggregateRoot {
     }
 
     const trimmedPreview = params.previewText.trim();
+    const ellipsis = CHAT_POLICY.PREVIEW_ELLIPSIS;
     const preview =
       trimmedPreview.length > CHAT_POLICY.PREVIEW_MAX_LENGTH
-        ? `${trimmedPreview.slice(0, CHAT_POLICY.PREVIEW_MAX_LENGTH - 3)}...`
+        ? `${trimmedPreview.slice(0, CHAT_POLICY.PREVIEW_MAX_LENGTH - ellipsis.length)}${ellipsis}`
         : trimmedPreview;
 
     this._props.lastMessageId = params.messageId;
