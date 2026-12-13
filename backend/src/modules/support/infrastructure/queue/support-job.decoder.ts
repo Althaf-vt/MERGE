@@ -3,7 +3,11 @@ import { ClassConstructor, plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { SUPPORT_JOB_NAMES } from './constants/support-jobs.constant';
 import { SUPPORT_QUEUE_MESSAGES } from './constants/support-queue-messages.constant';
-import { SupportPoolDrainJobPayloadDto, SupportTicketJobPayloadDto } from './dtos/support-job-payload.dto';
+import {
+  SupportAttachmentScanJobPayloadDto,
+  SupportPoolDrainJobPayloadDto,
+  SupportTicketJobPayloadDto,
+} from './dtos/support-job-payload.dto';
 import { SupportJob } from './interfaces/support-job.types';
 
 export class SupportJobDecoder {
@@ -22,6 +26,10 @@ export class SupportJobDecoder {
       case SUPPORT_JOB_NAMES.DRAIN_ROUTING_POOL: {
         const { poolKey } = this._validated(SupportPoolDrainJobPayloadDto, data);
         return { name, payload: { poolKey } };
+      }
+      case SUPPORT_JOB_NAMES.SCAN_ATTACHMENT: {
+        const { ticketId, messageId } = this._validated(SupportAttachmentScanJobPayloadDto, data);
+        return { name, payload: { ticketId, messageId } };
       }
       case SUPPORT_JOB_NAMES.RECOVER_WORK:
         if (Object.keys(data).length === 0) return { name };

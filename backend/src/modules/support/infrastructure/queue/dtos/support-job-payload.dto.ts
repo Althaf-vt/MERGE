@@ -10,3 +10,11 @@ export class SupportPoolDrainJobPayloadDto {
   @IsEnum(SupportRoutingPoolKey)
   poolKey: SupportRoutingPoolKey;
 }
+
+export class SupportAttachmentScanJobPayloadDto {
+  @IsMongoId()
+  ticketId: string;
+
+  @IsMongoId()
+  messageId: string;
+}

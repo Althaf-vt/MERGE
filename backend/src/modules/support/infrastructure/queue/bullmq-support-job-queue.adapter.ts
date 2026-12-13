@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  IEnqueueSupportAttachmentScanJob,
   IEnqueueSupportRoutingPoolDrainJob,
   IEnqueueSupportSupervisorAlertJob,
   IEnqueueSupportTicketClassificationJob,
@@ -16,7 +17,8 @@ export class BullMqSupportJobQueueAdapter
     IEnqueueSupportTicketClassificationJob,
     IEnqueueSupportRoutingPoolDrainJob,
     IEnqueueSupportTicketSlaCheckJob,
-    IEnqueueSupportSupervisorAlertJob
+    IEnqueueSupportSupervisorAlertJob,
+    IEnqueueSupportAttachmentScanJob
 {
   constructor(@Inject(SUPPORT_JOB_SUBMITTER) private readonly _submitter: ISupportJobSubmitter) {}
 
@@ -34,6 +36,13 @@ export class BullMqSupportJobQueueAdapter
 
   public enqueueSupervisorAlert(ticketId: string): Promise<void> {
     return this._enqueue({ name: SUPPORT_JOB_NAMES.NOTIFY_SUPERVISORS, payload: { ticketId } }, ticketId);
+  }
+
+  public enqueueAttachmentScan(ticketId: string, messageId: string): Promise<void> {
+    return this._enqueue(
+      { name: SUPPORT_JOB_NAMES.SCAN_ATTACHMENT, payload: { ticketId, messageId } },
+      `${ticketId}-${messageId}`,
+    );
   }
 
   private async _enqueue(job: SupportJob, key: string): Promise<void> {
