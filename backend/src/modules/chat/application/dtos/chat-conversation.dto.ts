@@ -19,7 +19,7 @@ export class GetConversationsQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1)
+  @Min(CHAT_POLICY.MIN_LIMIT)
   @Max(CHAT_POLICY.MAX_CONVERSATIONS_LIMIT)
   limit?: number = CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT;
 }
