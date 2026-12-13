@@ -188,19 +188,7 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                         {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
                     </div>
 
-                    <div className={styles.subjectRow}>
-                        <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
-                        {ticket.resolutionSummary && isTicketTerminal(ticket.status) && (
-                            <span className={styles.inlineNoteResolved} title={ticket.resolutionSummary}>
-                                Resolution: {ticket.resolutionSummary}
-                            </span>
-                        )}
-                        {ticket.reopenedAt && !isTicketTerminal(ticket.status) && ticket.resolutionSummary && (
-                            <span className={styles.inlineNoteReopened} title={ticket.resolutionSummary}>
-                                Prior note: {ticket.resolutionSummary}
-                            </span>
-                        )}
-                    </div>
+                    <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
 
                     <p className={styles.headerMeta}>
                         Created {formatSupportDateTime(ticket.createdAt)} · Updated{' '}
@@ -210,7 +198,21 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                             : ''}
                     </p>
 
-                    {showInitialRequest && <p className={styles.initialRequestBox}>{ticket.description}</p>}
+                    {showInitialRequest && (
+                        <div className={styles.initialRequestBox}>
+                            <p style={{ margin: 0 }}>{ticket.description}</p>
+                            {ticket.resolutionSummary && (
+                                <p style={{ margin: '8px 0 0', opacity: 0.85 }}>
+                                    <strong>
+                                        {isTicketTerminal(ticket.status)
+                                            ? 'Resolution note:'
+                                            : 'Prior resolution note:'}
+                                    </strong>{' '}
+                                    {ticket.resolutionSummary}
+                                </p>
+                            )}
+                        </div>
+                    )}
                 </header>
 
                 <div className={styles.contentGrid}>

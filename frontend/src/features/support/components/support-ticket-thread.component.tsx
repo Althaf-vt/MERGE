@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     SUPPORT_POLICY,
@@ -80,11 +80,18 @@ export const SupportTicketThread = ({
 }: SupportTicketThreadProps) => {
     const [reopenError, setReopenError] = useState<string | null>(null);
     const [showDetails, setShowDetails] = useState<boolean>(false);
+    const chatFeedRef = useRef<HTMLDivElement | null>(null);
 
     const isResolvedOrClosed = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';
     const isReopenedActive = Boolean(ticket.reopenedAt) && !isResolvedOrClosed;
     const showReopen = isWithinReopenWindow(ticket);
     const showComposer = canReplyToStatus(ticket.status);
+
+    useEffect(() => {
+        if (chatFeedRef.current) {
+            chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
+        }
+    }, [messages.length]);
 
     const handleReopenClick = async () => {
         setReopenError(null);
@@ -118,7 +125,7 @@ export const SupportTicketThread = ({
                             </span>
                             <span>·</span>
                             <span>Created {formatDateTime(ticket.createdAt)}</span>
-                            {ticket.reopenedAt && (
+                            {isReopenedActive && ticket.reopenedAt && (
                                 <>
                                     <span>·</span>
                                     <span>Reopened {formatDateTime(ticket.reopenedAt)}</span>
@@ -160,12 +167,6 @@ export const SupportTicketThread = ({
                     </div>
                 </div>
 
-                {isResolvedOrClosed && ticket.resolutionSummary && (
-                    <div className={styles.resolutionBox}>
-                        <span className={styles.resolutionTitle}>Resolution:</span> {ticket.resolutionSummary}
-                    </div>
-                )}
-
                 {showDetails && (
                     <div className={styles.detailsDrawer}>
                         <p className={styles.description}>{ticket.description}</p>
@@ -174,6 +175,12 @@ export const SupportTicketThread = ({
                             {ticket.resolvedAt && <span>Resolved {formatDateTime(ticket.resolvedAt)}</span>}
                             {ticket.closedAt && <span>Closed {formatDateTime(ticket.closedAt)}</span>}
                         </div>
+                        {isResolvedOrClosed && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>Resolution note: {ticket.resolutionSummary}</p>
+                        )}
+                        {isResolvedOrClosed && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>Resolution note: {ticket.resolutionSummary}</p>
+                        )}
                         {isReopenedActive && ticket.resolutionSummary && (
                             <p className={styles.priorResolutionNote}>
                                 Previous resolution note (before reopen): {ticket.resolutionSummary}
@@ -200,7 +207,7 @@ export const SupportTicketThread = ({
                     <span className={styles.chatSubtitle}>You &amp; {SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}</span>
                 </div>
 
-                <div className={styles.chatFeed} role="log" aria-live="polite">
+                <div ref={chatFeedRef} className={styles.chatFeed} role="log" aria-live="polite">
                     {messages.length === 0 ? (
                         <div className={styles.emptyMessages}>No replies have been posted yet.</div>
                     ) : (
