@@ -1,6 +1,7 @@
 import type { AttachmentScanStatus, TicketCategory, TicketStatus } from '../types/support.types';
 
 export const SUPPORT_POLICY = {
+    STAFF_PUBLIC_ALIAS: 'MERGE Support',
     SUBJECT_MAX_LENGTH: 200,
     DESCRIPTION_MAX_LENGTH: 5000,
     MESSAGE_BODY_MAX_LENGTH: 5000,
