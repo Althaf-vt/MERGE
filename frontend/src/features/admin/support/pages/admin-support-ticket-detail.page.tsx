@@ -23,7 +23,7 @@ import { SupportAdminThread } from '../components/support-admin-thread.component
 import { SupportRequesterSummary } from '../components/support-requester-summary.component';
 import { SupportTriageAssignPanel } from '../components/support-triage-assign-panel.component';
 import { TICKET_PRIORITY_LABELS, TICKET_STATUS_LABELS } from '../constants/admin-support.constants';
-import { isTicketTerminal } from '../utils/admin-support.utils';
+import { formatSupportDateTime, isTicketTerminal } from '../utils/admin-support.utils';
 import type { SupportMessageVisibility, SupportTopic, TicketPriority } from '../types/admin-support.types';
 import styles from './admin-support-ticket-detail.module.css';
 
@@ -32,6 +32,7 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const admin = useAppSelector((state) => state.adminAuth.admin);
     const [actionFeedback, setActionFeedback] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
+    const [showInitialRequest, setShowInitialRequest] = useState<boolean>(false);
     const [replayingActivityId, setReplayingActivityId] = useState<string | null>(null);
 
     const hasPerm = useMemo(
@@ -146,18 +147,45 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                 )}
 
                 <header className={styles.ticketHeader}>
-                    <div>
-                        <div className={styles.codeRow}>
-                            <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                            <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
-                            {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
-                                <span className={styles.reopenedBadge}>Reopened</span>
-                            )}
-                            <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
-                            {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
+                    <div className={styles.headerTopRow}>
+                        <div>
+                            <div className={styles.codeRow}>
+                                <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                                <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                                {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
+                                    <span className={styles.reopenedBadge}>Reopened</span>
+                                )}
+                                <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
+                                {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
+                            </div>
+                            <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
+                            <p className={styles.headerMeta}>
+                                Created {formatSupportDateTime(ticket.createdAt)} · Updated{' '}
+                                {formatSupportDateTime(ticket.updatedAt)}
+                                {ticket.reopenedAt ? ` · Reopened ${formatSupportDateTime(ticket.reopenedAt)}` : ''}
+                            </p>
                         </div>
-                        <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
+                        <button
+                            type="button"
+                            className={styles.detailsToggleBtn}
+                            onClick={() => setShowInitialRequest((prev) => !prev)}
+                        >
+                            {showInitialRequest ? 'Hide Request' : 'View Request'}
+                        </button>
                     </div>
+
+                    {ticket.resolutionSummary && isTicketTerminal(ticket.status) && (
+                        <div className={styles.headerStatusNoteResolved}>
+                            <strong>Resolution:</strong> {ticket.resolutionSummary}
+                        </div>
+                    )}
+                    {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
+                        <div className={styles.headerStatusNoteReopened}>
+                            <strong>Reopened ({formatSupportDateTime(ticket.reopenedAt)}):</strong> Active review.
+                            {ticket.resolutionSummary ? ` Prior resolution: ${ticket.resolutionSummary}` : ''}
+                        </div>
+                    )}
+                    {showInitialRequest && <p className={styles.initialRequestBox}>{ticket.description}</p>}
                 </header>
 
                 <div className={styles.contentGrid}>
@@ -170,52 +198,61 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                             replayingActivityId={replayingActivityId}
                             onPresignAttachment={handlePresign}
                             onReplayAudit={handleReplayAudit}
-                        />
-                        <SupportAdminReplyComposer
-                            ticket={ticket}
-                            canManage={canManage}
-                            isReplying={isReplying}
-                            isTransitioning={isTransitioning}
-                            onReply={(body: string, visibility: SupportMessageVisibility, attachments: File[]) =>
-                                runAction(
-                                    async () => {
-                                        await replyToTicket({
-                                            ticketId: ticket.id,
-                                            body,
-                                            visibility,
-                                            attachments,
-                                        }).unwrap();
-                                    },
-                                    visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.',
-                                    'Failed to post support message.',
-                                )
-                            }
-                            onRequestInfo={() =>
-                                runAction(
-                                    async () => {
-                                        await requestInfo(ticket.id).unwrap();
-                                    },
-                                    'Ticket moved to Waiting for User.',
-                                    'Failed to request user information.',
-                                )
-                            }
-                            onWaitingInternal={() =>
-                                runAction(
-                                    async () => {
-                                        await waitingInternal(ticket.id).unwrap();
-                                    },
-                                    'Ticket marked Waiting for Internal.',
-                                    'Failed to mark ticket waiting internal.',
-                                )
-                            }
-                            onResolve={(resolutionSummary: string) =>
-                                runAction(
-                                    async () => {
-                                        await resolveTicket({ ticketId: ticket.id, resolutionSummary }).unwrap();
-                                    },
-                                    'Ticket resolved.',
-                                    'Failed to resolve ticket.',
-                                )
+                            composer={
+                                <SupportAdminReplyComposer
+                                    ticket={ticket}
+                                    canManage={canManage}
+                                    isReplying={isReplying}
+                                    isTransitioning={isTransitioning}
+                                    onReply={(
+                                        body: string,
+                                        visibility: SupportMessageVisibility,
+                                        attachments: File[],
+                                    ) =>
+                                        runAction(
+                                            async () => {
+                                                await replyToTicket({
+                                                    ticketId: ticket.id,
+                                                    body,
+                                                    visibility,
+                                                    attachments,
+                                                }).unwrap();
+                                            },
+                                            visibility === 'PUBLIC' ? 'Public reply sent.' : 'Internal note added.',
+                                            'Failed to post support message.',
+                                        )
+                                    }
+                                    onRequestInfo={() =>
+                                        runAction(
+                                            async () => {
+                                                await requestInfo(ticket.id).unwrap();
+                                            },
+                                            'Ticket moved to Waiting for User.',
+                                            'Failed to request user information.',
+                                        )
+                                    }
+                                    onWaitingInternal={() =>
+                                        runAction(
+                                            async () => {
+                                                await waitingInternal(ticket.id).unwrap();
+                                            },
+                                            'Ticket marked Waiting for Internal.',
+                                            'Failed to mark ticket waiting internal.',
+                                        )
+                                    }
+                                    onResolve={(resolutionSummary: string) =>
+                                        runAction(
+                                            async () => {
+                                                await resolveTicket({
+                                                    ticketId: ticket.id,
+                                                    resolutionSummary,
+                                                }).unwrap();
+                                            },
+                                            'Ticket resolved.',
+                                            'Failed to resolve ticket.',
+                                        )
+                                    }
+                                />
                             }
                         />
                     </div>
