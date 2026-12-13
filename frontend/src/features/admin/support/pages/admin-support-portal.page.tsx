@@ -89,6 +89,10 @@ export const AdminSupportPortalPage: React.FC = () => {
     };
 
     const queueData = queueRes?.data;
+    const workload = workloadRes?.data ?? [];
+    const onDutyCount = workload.filter((agent) => agent.isAvailableForSupport).length;
+    const totalActiveSlots = workload.reduce((sum, agent) => sum + agent.activeCount, 0);
+    const totalMaxSlots = workload.reduce((sum, agent) => sum + agent.maxCapacity, 0);
 
     return (
         <AdminPageTransition>
@@ -100,24 +104,32 @@ export const AdminSupportPortalPage: React.FC = () => {
                             Manage triage, SLA queues, safety escalations, and agent support capacity
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        className={`${styles.dutyBtn} ${admin?.isAvailableForSupport ? styles.dutyBtnOn : ''}`}
-                        onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}
-                    >
-                        {admin?.isAvailableForSupport ? 'Support Duty: On' : 'Support Duty: Off'}
-                    </button>
+                    <div className={styles.headerActions}>
+                        {canViewMetricsOrWorkload && !isWorkloadLoading && workload.length > 0 && (
+                            <span
+                                className={styles.capacitySummaryPill}
+                                title="Active support agents and ticket capacity across the team"
+                            >
+                                {onDutyCount}/{workload.length} ON DUTY &middot; {totalActiveSlots}/{totalMaxSlots}{' '}
+                                SLOTS
+                            </span>
+                        )}
+                        <button
+                            type="button"
+                            className={`${styles.dutyBtn} ${admin?.isAvailableForSupport ? styles.dutyBtnOn : ''}`}
+                            onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}
+                        >
+                            {admin?.isAvailableForSupport ? 'Support Duty: On' : 'Support Duty: Off'}
+                        </button>
+                    </div>
                 </header>
 
                 {canViewMetricsOrWorkload && (
                     <SupportCapacityHeader
-                        workload={workloadRes?.data ?? []}
-                        isWorkloadLoading={isWorkloadLoading}
                         metrics={metricsRes?.data}
                         isMetricsLoading={isMetricsLoading}
                         metricsDays={metricsDays}
                         onMetricsDaysChange={setMetricsDays}
-                        currentAdminId={admin?.id}
                     />
                 )}
 

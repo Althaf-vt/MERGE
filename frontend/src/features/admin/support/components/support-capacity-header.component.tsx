@@ -1,68 +1,23 @@
 import React from 'react';
 import { formatDurationMs } from '../utils/admin-support.utils';
-import type { SupportAgentWorkloadSummaryDto, SupportOperationalMetricsDto } from '../types/admin-support.types';
+import type { SupportOperationalMetricsDto } from '../types/admin-support.types';
 import styles from './support-queue-components.module.css';
 
 interface SupportCapacityHeaderProps {
-    workload: SupportAgentWorkloadSummaryDto[];
-    isWorkloadLoading: boolean;
     metrics?: SupportOperationalMetricsDto;
     isMetricsLoading: boolean;
     metricsDays: number;
     onMetricsDaysChange: (days: number) => void;
-    currentAdminId?: string;
 }
 
 export const SupportCapacityHeader: React.FC<SupportCapacityHeaderProps> = ({
-    workload,
-    isWorkloadLoading,
     metrics,
     isMetricsLoading,
     metricsDays,
     onMetricsDaysChange,
-    currentAdminId,
 }) => {
-    const onDutyCount = workload.filter((agent) => agent.isAvailableForSupport).length;
-    const totalActive = workload.reduce((sum, agent) => sum + agent.activeCount, 0);
-    const totalCapacity = workload.reduce((sum, agent) => sum + agent.maxCapacity, 0);
-
     return (
-        <section className={styles.headerSection} aria-label="Support capacity and operational metrics">
-            <div className={styles.capacityCard}>
-                <div className={styles.cardTopRow}>
-                    <div>
-                        <h2 className={styles.cardTitle}>Agent Capacity &amp; Duty Roster</h2>
-                        <p className={styles.cardSubtitle}>
-                            {isWorkloadLoading
-                                ? 'Loading roster...'
-                                : `${onDutyCount} of ${workload.length} agents on duty · ${totalActive} / ${totalCapacity} active slots`}
-                        </p>
-                    </div>
-                </div>
-                {!isWorkloadLoading && workload.length > 0 && (
-                    <div className={styles.agentChips}>
-                        {workload.map((agent) => {
-                            const isSelf = currentAdminId === agent.adminId;
-                            const isFull = agent.activeCount >= agent.maxCapacity;
-                            return (
-                                <div
-                                    key={agent.adminId}
-                                    className={`${styles.agentChip} ${agent.isAvailableForSupport ? styles.agentOnDuty : styles.agentOffDuty}`}
-                                >
-                                    <span className={styles.agentDot} />
-                                    <span className={styles.agentIdText}>
-                                        {isSelf ? 'You' : `${agent.adminId.slice(0, 8)}…`}
-                                    </span>
-                                    <span className={`${styles.agentLoad} ${isFull ? styles.agentLoadFull : ''}`}>
-                                        {agent.activeCount}/{agent.maxCapacity}
-                                    </span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
-
+        <section className={styles.headerSection} aria-label="Support operational metrics">
             <div className={styles.kpiSection}>
                 <div className={styles.cardTopRow}>
                     <h2 className={styles.cardTitle}>Operational Snapshot</h2>
