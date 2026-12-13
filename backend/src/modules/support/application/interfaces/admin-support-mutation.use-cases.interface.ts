@@ -10,6 +10,7 @@ export const SUPPORT_ADMIN_REPLY_CONFIG = 'SUPPORT_ADMIN_REPLY_CONFIG';
 
 export interface SupportAdminReplyConfig {
   readonly supportPortalUrl: string;
+  readonly supportAppealUrl: string;
 }
 
 export interface TriageSupportTicketCommand {
