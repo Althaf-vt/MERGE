@@ -112,6 +112,18 @@ export const EnvConfig = {
         SUPPORT_API_DEFAULTS.APPEAL_RATE_LIMIT_MAX_REQUESTS,
       );
     },
+    get attachmentScanMode(): 'magic_bytes' | 'clamav' {
+      return process.env.SUPPORT_ATTACHMENT_SCAN_MODE?.trim().toLowerCase() === 'clamav' ? 'clamav' : 'magic_bytes';
+    },
+    get clamavHost(): string {
+      return process.env.SUPPORT_CLAMAV_HOST?.trim() || '127.0.0.1';
+    },
+    get clamavPort(): number {
+      return readPositiveInteger(process.env.SUPPORT_CLAMAV_PORT, 3310);
+    },
+    get clamavTimeoutMs(): number {
+      return readPositiveInteger(process.env.SUPPORT_CLAMAV_TIMEOUT_MS, 10000);
+    },
   },
 
   // Email / SMTP
