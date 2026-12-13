@@ -13,6 +13,12 @@ import {
 } from '../interfaces/chat-conversation.types';
 import { ParticipantPairVO } from '../value-objects/participant-pair.vo';
 
+const DELIVERY_STATUS_RANK: Readonly<Record<MessageDeliveryStatus, number>> = {
+  [MessageDeliveryStatus.SENT]: 1,
+  [MessageDeliveryStatus.DELIVERED]: 2,
+  [MessageDeliveryStatus.READ]: 3,
+};
+
 export class ChatConversation extends AggregateRoot {
   private readonly _pair: ParticipantPairVO;
   private readonly _props: ChatConversationProps;
@@ -191,6 +197,12 @@ export class ChatConversation extends AggregateRoot {
 
   public updateLastMessageDeliveryStatus(messageId: string, status: MessageDeliveryStatus, now = new Date()): void {
     if (this._props.lastMessageId !== messageId) {
+      return;
+    }
+    const currentRank = this._props.lastMessageDeliveryStatus
+      ? DELIVERY_STATUS_RANK[this._props.lastMessageDeliveryStatus]
+      : 0;
+    if (DELIVERY_STATUS_RANK[status] <= currentRank) {
       return;
     }
     this._props.lastMessageDeliveryStatus = status;
