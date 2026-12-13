@@ -1,5 +1,7 @@
 import * as net from 'net';
 import { Inject, Injectable } from '@nestjs/common';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import {
   IPrivateS3StorageService,
   PRIVATE_S3_STORAGE_SERVICE,
@@ -11,6 +13,7 @@ import {
   ISupportAttachmentScannerPort,
   ScanSupportAttachmentInput,
 } from '../../application/interfaces/support-attachment-scanner.interface';
+import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
 import { SUPPORT_POLICY } from '../../domain/constants/support.constants';
 import { AttachmentScanStatus } from '../../domain/enums/support.enums';
 import { SUPPORT_CLAMAV_PROTOCOL } from '../constants/support-clamav.constant';
@@ -40,7 +43,10 @@ export class ClamAvSupportAttachmentScannerAdapter implements ISupportAttachment
       return AttachmentScanStatus.QUARANTINED;
     }
 
-    throw new Error(`Unexpected ClamAV scan response: ${normalized || '<empty>'}`);
+    throw new DomainException(
+      ErrorCode.SERVICE_UNAVAILABLE,
+      SUPPORT_ERROR_MESSAGES.CLAMAV_UNEXPECTED_RESPONSE(normalized),
+    );
   }
 
   private _scanWithClamd(buffer: Buffer): Promise<string> {
@@ -69,11 +75,21 @@ export class ClamAvSupportAttachmentScannerAdapter implements ISupportAttachment
       socket.setTimeout(timeoutMs);
 
       socket.on('timeout', () => {
-        finish(new Error(`ClamAV scan timed out after ${timeoutMs}ms (${host}:${port}).`));
+        finish(
+          new DomainException(
+            ErrorCode.SERVICE_UNAVAILABLE,
+            SUPPORT_ERROR_MESSAGES.CLAMAV_SCAN_TIMEOUT(timeoutMs, host, port),
+          ),
+        );
       });
 
       socket.on('error', (err) => {
-        finish(new Error(`ClamAV connection error (${host}:${port}): ${err.message}`));
+        finish(
+          new DomainException(
+            ErrorCode.SERVICE_UNAVAILABLE,
+            SUPPORT_ERROR_MESSAGES.CLAMAV_CONNECTION_ERROR(host, port, err.message),
+          ),
+        );
       });
 
       socket.on('data', (chunk) => {
