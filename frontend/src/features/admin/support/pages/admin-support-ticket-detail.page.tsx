@@ -23,6 +23,7 @@ import { SupportAdminThread } from '../components/support-admin-thread.component
 import { SupportRequesterSummary } from '../components/support-requester-summary.component';
 import { SupportTriageAssignPanel } from '../components/support-triage-assign-panel.component';
 import { TICKET_PRIORITY_LABELS, TICKET_STATUS_LABELS } from '../constants/admin-support.constants';
+import { isTicketTerminal } from '../utils/admin-support.utils';
 import type { SupportMessageVisibility, SupportTopic, TicketPriority } from '../types/admin-support.types';
 import styles from './admin-support-ticket-detail.module.css';
 
@@ -149,6 +150,9 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                         <div className={styles.codeRow}>
                             <span className={styles.ticketCode}>{ticket.ticketCode}</span>
                             <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                            {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
+                                <span className={styles.reopenedBadge}>Reopened</span>
+                            )}
                             <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
                             {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
                         </div>

@@ -128,6 +128,20 @@
     color: var(--admin-danger-text);
 }
 
+.reopenedBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--badge-suspend-bg);
+    border: 1px solid rgba(251, 146, 60, 0.35);
+    color: var(--badge-suspend-text);
+}
+
 .ticketSubject {
     margin: 0;
     font-size: 20px;

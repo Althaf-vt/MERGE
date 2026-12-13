@@ -110,6 +110,21 @@
     font-size: 12px;
 }
 
+.reopenedBox {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background-color: var(--badge-suspend-bg);
+    border: 1px solid rgba(251, 146, 60, 0.35);
+    color: var(--badge-suspend-text);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.priorResolutionNote {
+    color: var(--admin-text-secondary);
+}
+
 .attachmentRow {
     display: flex;
     flex-wrap: wrap;

@@ -5,7 +5,7 @@ import type {
     SupportMessageDto,
     SupportTicketActivityDto,
 } from '../types/admin-support.types';
-import { formatAttachmentBytes, formatSupportDateTime } from '../utils/admin-support.utils';
+import { formatAttachmentBytes, formatSupportDateTime, isTicketTerminal } from '../utils/admin-support.utils';
 import styles from './support-admin-thread.module.css';
 
 interface SupportAdminThreadProps {
@@ -40,9 +40,21 @@ export const SupportAdminThread: React.FC<SupportAdminThreadProps> = ({
                     <span className={styles.timestamp}>{formatSupportDateTime(ticket.createdAt)}</span>
                 </div>
                 <p className={styles.messageBody}>{ticket.description}</p>
-                {ticket.resolutionSummary && (
+                {ticket.resolutionSummary && isTicketTerminal(ticket.status) && (
                     <div className={styles.resolutionBox}>
                         <strong>Resolution Summary:</strong> {ticket.resolutionSummary}
+                    </div>
+                )}
+                {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
+                    <div className={styles.reopenedBox}>
+                        <strong>Reopened ({formatSupportDateTime(ticket.reopenedAt)}):</strong> Ticket returned to
+                        active review.
+                        {ticket.resolutionSummary && (
+                            <span className={styles.priorResolutionNote}>
+                                {' '}
+                                Prior resolution note: {ticket.resolutionSummary}
+                            </span>
+                        )}
                     </div>
                 )}
             </section>
