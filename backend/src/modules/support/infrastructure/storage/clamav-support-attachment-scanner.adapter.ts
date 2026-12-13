@@ -33,10 +33,10 @@ export class ClamAvSupportAttachmentScannerAdapter implements ISupportAttachment
     const reply = await this._scanWithClamd(buffer);
     const normalized = reply.replace(/\0/g, '').trim();
 
-    if (normalized.endsWith('OK')) {
+    if (normalized.endsWith(SUPPORT_CLAMAV_PROTOCOL.OK_SUFFIX)) {
       return AttachmentScanStatus.CLEAN;
     }
-    if (normalized.includes('FOUND')) {
+    if (normalized.includes(SUPPORT_CLAMAV_PROTOCOL.FOUND_TOKEN)) {
       return AttachmentScanStatus.QUARANTINED;
     }
 
