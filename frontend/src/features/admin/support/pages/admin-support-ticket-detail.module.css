@@ -1,5 +1,5 @@
 .pageContainer {
-    padding: 24px;
+    padding: 20px 24px;
     background-color: var(--admin-bg);
     width: 100%;
     color: var(--admin-text-primary);
@@ -8,7 +8,7 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 
 .topNav {
@@ -16,6 +16,13 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topNavRight {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
 }
 
@@ -82,22 +89,22 @@
 
 .ticketHeader {
     border-bottom: 1px solid var(--admin-border);
-    padding-bottom: 14px;
+    padding-bottom: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
 }
 
-.headerTopRow {
+.subjectRow {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
 .headerMeta {
-    margin: 6px 0 0;
+    margin: 0;
     font-size: 11px;
     color: var(--admin-text-subtle);
 }
@@ -121,29 +128,38 @@
     color: var(--admin-text-primary);
 }
 
-.headerStatusNoteResolved,
-.headerStatusNoteReopened,
-.initialRequestBox {
-    margin: 0;
-    padding: 8px 12px;
+.inlineNoteResolved,
+.inlineNoteReopened {
+    display: inline-flex;
+    align-items: center;
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 3px 9px;
     border-radius: 4px;
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: 11px;
+    line-height: 1.35;
 }
 
-.headerStatusNoteResolved {
+.inlineNoteResolved {
     background-color: var(--badge-active-bg);
     border: 1px solid rgba(74, 222, 128, 0.35);
     color: var(--badge-active-text);
 }
 
-.headerStatusNoteReopened {
+.inlineNoteReopened {
     background-color: var(--badge-suspend-bg);
     border: 1px solid rgba(251, 146, 60, 0.35);
     color: var(--badge-suspend-text);
 }
 
 .initialRequestBox {
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.45;
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     color: var(--admin-text-primary);
@@ -155,7 +171,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
 }
 
 .ticketCode {
@@ -177,6 +192,12 @@
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     color: var(--admin-text-secondary);
+}
+
+.badgeResolved {
+    background-color: var(--badge-active-bg);
+    border-color: rgba(74, 222, 128, 0.35);
+    color: var(--badge-active-text);
 }
 
 .escalatedBadge {

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
@@ -34,6 +34,18 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const [actionError, setActionError] = useState<string | null>(null);
     const [showInitialRequest, setShowInitialRequest] = useState<boolean>(false);
     const [replayingActivityId, setReplayingActivityId] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!actionFeedback) {
+            return;
+        }
+        const timer = window.setTimeout(() => {
+            setActionFeedback(null);
+        }, 3000);
+        return () => {
+            window.clearTimeout(timer);
+        };
+    }, [actionFeedback]);
 
     const hasPerm = useMemo(
         () => (perm: string) => {
@@ -142,7 +154,16 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                     <Link to={APP_ROUTES.ADMIN.SUPPORT} className={styles.backLink}>
                         ← Back to Support Portal
                     </Link>
-                    {actionFeedback && <span className={styles.feedbackText}>{actionFeedback}</span>}
+                    <div className={styles.topNavRight}>
+                        {actionFeedback && <span className={styles.feedbackText}>{actionFeedback}</span>}
+                        <button
+                            type="button"
+                            className={styles.detailsToggleBtn}
+                            onClick={() => setShowInitialRequest((prev) => !prev)}
+                        >
+                            {showInitialRequest ? 'Hide Request' : 'View Request'}
+                        </button>
+                    </div>
                 </div>
 
                 {actionError && (
@@ -155,44 +176,40 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
                 )}
 
                 <header className={styles.ticketHeader}>
-                    <div className={styles.headerTopRow}>
-                        <div>
-                            <div className={styles.codeRow}>
-                                <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                                <span className={styles.badge}>{TICKET_STATUS_LABELS[ticket.status]}</span>
-                                {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
-                                    <span className={styles.reopenedBadge}>Reopened</span>
-                                )}
-                                <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
-                                {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
-                            </div>
-                            <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
-                            <p className={styles.headerMeta}>
-                                Created {formatSupportDateTime(ticket.createdAt)} · Updated{' '}
-                                {formatSupportDateTime(ticket.updatedAt)}
-                                {ticket.reopenedAt ? ` · Reopened ${formatSupportDateTime(ticket.reopenedAt)}` : ''}
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            className={styles.detailsToggleBtn}
-                            onClick={() => setShowInitialRequest((prev) => !prev)}
-                        >
-                            {showInitialRequest ? 'Hide Request' : 'View Request'}
-                        </button>
+                    <div className={styles.codeRow}>
+                        <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                        <span className={`${styles.badge} ${ticket.status === 'RESOLVED' ? styles.badgeResolved : ''}`}>
+                            {TICKET_STATUS_LABELS[ticket.status]}
+                        </span>
+                        {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
+                            <span className={styles.reopenedBadge}>Reopened</span>
+                        )}
+                        <span className={styles.badge}>{TICKET_PRIORITY_LABELS[ticket.priority]}</span>
+                        {ticket.isEscalated && <span className={styles.escalatedBadge}>Safety Escalated</span>}
                     </div>
 
-                    {ticket.resolutionSummary && isTicketTerminal(ticket.status) && (
-                        <div className={styles.headerStatusNoteResolved}>
-                            <strong>Resolution:</strong> {ticket.resolutionSummary}
-                        </div>
-                    )}
-                    {ticket.reopenedAt && !isTicketTerminal(ticket.status) && (
-                        <div className={styles.headerStatusNoteReopened}>
-                            <strong>Reopened ({formatSupportDateTime(ticket.reopenedAt)}):</strong> Active review.
-                            {ticket.resolutionSummary ? ` Prior resolution: ${ticket.resolutionSummary}` : ''}
-                        </div>
-                    )}
+                    <div className={styles.subjectRow}>
+                        <h1 className={styles.ticketSubject}>{ticket.subject}</h1>
+                        {ticket.resolutionSummary && isTicketTerminal(ticket.status) && (
+                            <span className={styles.inlineNoteResolved} title={ticket.resolutionSummary}>
+                                Resolution: {ticket.resolutionSummary}
+                            </span>
+                        )}
+                        {ticket.reopenedAt && !isTicketTerminal(ticket.status) && ticket.resolutionSummary && (
+                            <span className={styles.inlineNoteReopened} title={ticket.resolutionSummary}>
+                                Prior note: {ticket.resolutionSummary}
+                            </span>
+                        )}
+                    </div>
+
+                    <p className={styles.headerMeta}>
+                        Created {formatSupportDateTime(ticket.createdAt)} · Updated{' '}
+                        {formatSupportDateTime(ticket.updatedAt)}
+                        {ticket.reopenedAt && !isTicketTerminal(ticket.status)
+                            ? ` · Reopened ${formatSupportDateTime(ticket.reopenedAt)}`
+                            : ''}
+                    </p>
+
                     {showInitialRequest && <p className={styles.initialRequestBox}>{ticket.description}</p>}
                 </header>
 
