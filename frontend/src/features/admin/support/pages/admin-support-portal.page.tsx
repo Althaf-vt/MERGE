@@ -4,6 +4,7 @@ import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
+import { useToggleOwnSupportAvailabilityMutation } from '../../account/api/admin-account.api';
 import {
     useGetAdminSupportMetricsQuery,
     useGetAdminSupportQueueQuery,
@@ -38,6 +39,8 @@ export const AdminSupportPortalPage: React.FC = () => {
     const [page, setPage] = useState<number>(ADMIN_SUPPORT_POLICY.DEFAULT_PAGE);
     const [slaDueBefore, setSlaDueBefore] = useState<string>('');
     const [metricsDays, setMetricsDays] = useState<number>(ADMIN_SUPPORT_POLICY.METRICS_DEFAULT_DAYS);
+    const [dutyError, setDutyError] = useState<string | null>(null);
+    const [toggleSupportAvailability, { isLoading: isTogglingDuty }] = useToggleOwnSupportAvailabilityMutation();
 
     const canViewMetricsOrWorkload = useMemo(() => {
         if (!admin) return false;
@@ -69,7 +72,11 @@ export const AdminSupportPortalPage: React.FC = () => {
         },
     );
 
-    const { data: workloadRes, isLoading: isWorkloadLoading } = useGetAdminSupportWorkloadQuery(undefined, {
+    const {
+        data: workloadRes,
+        isLoading: isWorkloadLoading,
+        refetch: refetchWorkload,
+    } = useGetAdminSupportWorkloadQuery(undefined, {
         skip: !canViewMetricsOrWorkload,
     });
 
@@ -86,6 +93,27 @@ export const AdminSupportPortalPage: React.FC = () => {
     const handleSlaDueBeforeChange = (value: string) => {
         setSlaDueBefore(value);
         setPage(1);
+    };
+
+    const handleToggleDuty = async () => {
+        if (!admin || isTogglingDuty) {
+            return;
+        }
+        setDutyError(null);
+        try {
+            await toggleSupportAvailability({ isAvailable: !admin.isAvailableForSupport }).unwrap();
+            if (canViewMetricsOrWorkload) {
+                void refetchWorkload();
+            }
+        } catch (err: unknown) {
+            const message =
+                err && typeof err === 'object' && 'data' in err
+                    ? ((err as { data?: { error?: { message?: string }; message?: string } }).data?.error?.message ??
+                      (err as { data?: { message?: string } }).data?.message ??
+                      'Failed to update support duty status.')
+                    : 'Failed to update support duty status.';
+            setDutyError(message);
+        }
     };
 
     const queueData = queueRes?.data;
@@ -117,12 +145,37 @@ export const AdminSupportPortalPage: React.FC = () => {
                         <button
                             type="button"
                             className={`${styles.dutyBtn} ${admin?.isAvailableForSupport ? styles.dutyBtnOn : ''}`}
-                            onClick={() => navigate(APP_ROUTES.ADMIN.ACCOUNT)}
+                            onClick={handleToggleDuty}
+                            disabled={isTogglingDuty}
+                            aria-pressed={Boolean(admin?.isAvailableForSupport)}
+                            title={
+                                admin?.isAvailableForSupport
+                                    ? 'Click to pause support duty'
+                                    : 'Click to go on support duty'
+                            }
                         >
-                            {admin?.isAvailableForSupport ? 'Support Duty: On' : 'Support Duty: Off'}
+                            {isTogglingDuty
+                                ? 'Updating...'
+                                : admin?.isAvailableForSupport
+                                  ? 'Support Duty: On'
+                                  : 'Support Duty: Off'}
                         </button>
                     </div>
                 </header>
+
+                {dutyError && (
+                    <div className={styles.dutyErrorBanner} role="alert">
+                        <span>{dutyError}</span>
+                        <button
+                            type="button"
+                            className={styles.dismissErrorBtn}
+                            onClick={() => setDutyError(null)}
+                            aria-label="Dismiss duty error"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                )}
 
                 {canViewMetricsOrWorkload && (
                     <SupportCapacityHeader

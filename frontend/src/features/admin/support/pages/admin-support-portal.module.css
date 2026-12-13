@@ -76,10 +76,38 @@
     transition: all 0.15s ease;
 }
 
-.dutyBtn:hover {
+.dutyBtn:hover:not(:disabled) {
     background-color: var(--admin-hover);
     border-color: var(--admin-border-hover);
     color: var(--admin-text-primary);
+}
+
+.dutyBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.dutyErrorBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+    font-size: 12px;
+}
+
+.dismissErrorBtn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
 }
 
 .dutyBtnOn {
