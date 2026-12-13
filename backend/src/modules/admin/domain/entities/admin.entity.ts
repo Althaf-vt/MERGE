@@ -200,6 +200,9 @@ export class AdminAggregate extends AggregateRoot {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, ADMIN_ERROR_MESSAGES.CANNOT_CHANGE_ROLE_DEACTIVATED);
     }
     this._props.role = newRole;
+    if (newRole === AdminRole.SUPER_ADMIN) {
+      this._props.permissions = Object.values(AdminPermission);
+    }
     this._syncSupportAvailabilityWithPermissions();
     this._markUpdatedAt();
   }

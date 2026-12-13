@@ -35,12 +35,17 @@ export class InviteAdminUseCase implements IInviteAdminUseCase {
     const ttlSeconds = this._config.inviteTtlSeconds;
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
 
+    const resolvedPermissions =
+      dto.role === AdminRole.SUPER_ADMIN
+        ? Object.values(AdminPermission)
+        : ((dto.permissions as AdminPermission[]) ?? []);
+
     const newAdmin = new AdminAggregate({
       email: emailVo,
       fullName: dto.fullName,
       role: dto.role as AdminRole,
       status: AdminStatus.INVITED,
-      permissions: (dto.permissions as AdminPermission[]) ?? [],
+      permissions: resolvedPermissions,
       passwordHash: null,
       inviteExpiresAt: expiresAt,
       createdBy: inviterId,
