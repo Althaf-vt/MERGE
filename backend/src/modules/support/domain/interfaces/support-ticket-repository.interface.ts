@@ -3,6 +3,8 @@ import { SupportRoutingPoolKey } from '../enums/support.enums';
 import { SupportRoutingPosition } from './support-routing-position.types';
 import { SupportTransactionSession } from './support-transaction.interface';
 import {
+  AdminSupportQueueViewCounts,
+  SupportAdminQueueCountQuery,
   SupportAdminTicketPageQuery,
   SupportTicketOperationalMetrics,
   SupportTicketOperationalMetricsQuery,
@@ -96,6 +98,7 @@ export interface ISupportTicketRepository
   countActiveByRequesterEmail(requesterEmail: string): Promise<number>;
   findUserPage(query: SupportUserTicketPageQuery): Promise<SupportTicketPage<SupportTicket>>;
   findAdminQueuePage(query: SupportAdminTicketPageQuery): Promise<SupportTicketPage<SupportTicket>>;
+  countAdminQueueViews(query: SupportAdminQueueCountQuery): Promise<AdminSupportQueueViewCounts>;
   getOperationalMetrics(query: SupportTicketOperationalMetricsQuery): Promise<SupportTicketOperationalMetrics>;
   findActiveAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
   assignUnassignedAtomically(

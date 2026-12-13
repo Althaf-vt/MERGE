@@ -45,7 +45,8 @@ const UpdateAdminModalContent: React.FC<UpdateAdminModalProps> = ({
                 adminId,
                 data: {
                     role,
-                    permissions: role === ADMIN_ROLES.SUPER_ADMIN ? [] : selectedPermissions,
+                    permissions:
+                        role === ADMIN_ROLES.SUPER_ADMIN ? Object.values(ADMIN_PERMISSIONS) : selectedPermissions,
                 },
             }).unwrap();
 

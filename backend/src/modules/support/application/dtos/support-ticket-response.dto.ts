@@ -1,5 +1,6 @@
 import { FacadeUserStatus } from '../../../users/application/interfaces/user-management-facade.interface';
 import {
+  AdminSupportQueueView,
   AttachmentScanStatus,
   ClassificationStatus,
   SupportActivityType,
@@ -86,6 +87,7 @@ export interface PaginatedAdminSupportQueueResponseDto {
   readonly page: number;
   readonly limit: number;
   readonly totalPages: number;
+  readonly viewCounts?: Partial<Record<AdminSupportQueueView, number>>;
 }
 
 export interface AdminSupportRequesterSummaryResponseDto {

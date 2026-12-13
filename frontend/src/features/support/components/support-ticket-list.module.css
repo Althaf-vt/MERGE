@@ -11,20 +11,108 @@
     gap: 1rem;
 }
 
+.listTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
 .listTitle {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: #111827;
 }
 
 .totalBadge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #5b21b6;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+}
+
+.controlsBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.filterPills {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.filterPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #4b5563;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #4b5563;
-    background: #f3f4f6;
-    padding: 0.25rem 0.65rem;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.filterPill:hover {
+    border-color: #c4b5fd;
+    color: #5b21b6;
+}
+
+.filterPillActive {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
+}
+
+.filterPillActive:hover {
+    color: #ffffff;
+}
+
+.filterCount {
+    padding: 0.05rem 0.4rem;
     border-radius: 9999px;
+    background: rgba(17, 24, 39, 0.07);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.filterPillActive .filterCount {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.searchInput {
+    min-width: 240px;
+    flex: 0 1 280px;
+    padding: 0.45rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #111827;
+    font-size: 0.84rem;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.searchInput:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
 }
 
 .cardsStack {
@@ -36,23 +124,40 @@
 .ticketCard {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding: 1.125rem 1.25rem;
+    gap: 0.65rem;
+    padding: 1.15rem 1.35rem;
     background: #ffffff;
     border: 1px solid #e5e7eb;
+    border-left-width: 4px;
     border-radius: 14px;
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     transition:
         border-color 0.15s ease,
         box-shadow 0.15s ease,
         transform 0.15s ease;
 }
 
+.cardAccentActive {
+    border-left-color: #7c3aed;
+}
+
+.cardAccentWaiting {
+    border-left-color: #f59e0b;
+}
+
+.cardAccentResolved {
+    border-left-color: #10b981;
+}
+
+.cardAccentClosed {
+    border-left-color: #9ca3af;
+}
+
 .ticketCard:hover {
     border-color: #c4b5fd;
-    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.08);
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.09);
     transform: translateY(-1px);
 }
 
@@ -138,6 +243,27 @@
     color: #6b7280;
 }
 
+.metaLeft {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.categoryChip {
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 500;
+}
+
+.openCue {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #6d28d9;
+}
+
 .skeletonCard {
     height: 108px;
     border-radius: 14px;
@@ -191,6 +317,23 @@
 
 .retryBtn:hover {
     background: #f9fafb;
+}
+
+.emptyCreateBtn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.15rem;
+    border-radius: 10px;
+    border: none;
+    background: #6d28d9;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.emptyCreateBtn:hover {
+    background: #5b21b6;
 }
 
 .paginationRow {

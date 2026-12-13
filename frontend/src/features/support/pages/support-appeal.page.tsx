@@ -122,7 +122,11 @@ export const SupportAppealPage = () => {
         refetch: refetchDetail,
     } = useGetAppealSupportTicketDetailQuery(
         { ticketCode: ticketCodeParam, trackingToken },
-        { skip: !isTrackingMode || !trackingToken },
+        {
+            skip: !isTrackingMode || !trackingToken,
+            pollingInterval: 5000,
+            skipPollingIfUnfocused: true,
+        },
     );
 
     useEffect(() => {

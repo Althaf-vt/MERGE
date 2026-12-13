@@ -1,6 +1,7 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnApplicationBootstrap, Optional } from '@nestjs/common';
 import { IPasswordHasher, PASSWORD_HASHER } from '../../../../shared/domain/interfaces/password-hasher.interface';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
+import { ADMIN_SESSION_SERVICE, IAdminSessionService } from '../../domain/interfaces/admin-session.interface';
 import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { AdminStatus } from '../../domain/enums/admin.enums';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
@@ -15,6 +16,7 @@ export class AdminSeederService implements OnApplicationBootstrap {
   constructor(
     @Inject(ADMIN_REPOSITORY) private readonly _adminRepository: IAdminRepository,
     @Inject(PASSWORD_HASHER) private readonly _passwordHasher: IPasswordHasher,
+    @Optional() @Inject(ADMIN_SESSION_SERVICE) private readonly _sessionService?: IAdminSessionService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -23,7 +25,7 @@ export class AdminSeederService implements OnApplicationBootstrap {
       const superAdminExists = await this._adminRepository.existsByRole(AdminRole.SUPER_ADMIN);
 
       if (superAdminExists) {
-        this._logger.log('Super Admin already exists. Bypassing seeder');
+        await this._syncSuperAdminPermissions();
         return;
       }
 
@@ -56,6 +58,34 @@ export class AdminSeederService implements OnApplicationBootstrap {
     } catch (error: unknown) {
       const { message, stack } = normalizeError(error);
       this._logger.error(`Failed to seed Super Admin account on bootstrap: ${message}`, stack);
+    }
+  }
+
+  private async _syncSuperAdminPermissions(): Promise<void> {
+    const allPermissions = Object.values(AdminPermission);
+    const { data: superAdmins } = await this._adminRepository.findAllPaginated({
+      role: AdminRole.SUPER_ADMIN,
+      limit: 100,
+    });
+
+    let syncedCount = 0;
+    for (const superAdmin of superAdmins) {
+      const currentSet = new Set(superAdmin.permissions);
+      const hasMissing = allPermissions.some((perm) => !currentSet.has(perm));
+      if (!hasMissing) continue;
+
+      superAdmin.assignPermissions(allPermissions);
+      await this._adminRepository.update(superAdmin);
+      if (superAdmin.id) {
+        await this._sessionService?.invalidateRbacSnapshot(superAdmin.id);
+      }
+      syncedCount += 1;
+    }
+
+    if (syncedCount > 0) {
+      this._logger.log(`Synchronized missing permissions for ${syncedCount} Super Admin account(s).`);
+    } else {
+      this._logger.log('Super Admin already exists with all permissions. Bypassing seeder');
     }
   }
 }

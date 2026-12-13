@@ -27,6 +27,8 @@ import {
 } from '../../../domain/interfaces/support-ticket-repository.interface';
 import { SupportRoutingPosition } from '../../../domain/interfaces/support-routing-position.types';
 import {
+  AdminSupportQueueViewCounts,
+  SupportAdminQueueCountQuery,
   SupportAdminTicketPageQuery,
   SupportTicketOperationalMetrics,
   SupportTicketOperationalMetricsQuery,
@@ -128,6 +130,37 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       adminId: query.adminId?.trim() || null,
     });
     return this._findPage(filter, query, SUPPORT_ROUTING_QUEUE_SORT);
+  }
+
+  async countAdminQueueViews(query: SupportAdminQueueCountQuery): Promise<AdminSupportQueueViewCounts> {
+    const normalizedAdminId = query.adminId?.trim() || null;
+    const views = Object.values(AdminSupportQueueView).filter((view) => {
+      if (view === AdminSupportQueueView.NEEDS_MANUAL_TRIAGE && !query.canTriage) return false;
+      if (view === AdminSupportQueueView.ESCALATED_SAFETY && !query.canReviewSafety) return false;
+      if (
+        (view === AdminSupportQueueView.ASSIGNED_ACTIVE || view === AdminSupportQueueView.WAITING_FOR_USER) &&
+        !normalizedAdminId
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    const entries = await Promise.all(
+      views.map(async (view) => {
+        const filter = SupportTicketPersistenceMapper.toAdminQueueFilter({
+          ...query,
+          adminId: normalizedAdminId,
+          view,
+          page: 1,
+          limit: 1,
+        });
+        const count = await this._model.countDocuments(filter).exec();
+        return [view, count] as const;
+      }),
+    );
+
+    return Object.fromEntries(entries);
   }
 
   async getOperationalMetrics(query: SupportTicketOperationalMetricsQuery): Promise<SupportTicketOperationalMetrics> {

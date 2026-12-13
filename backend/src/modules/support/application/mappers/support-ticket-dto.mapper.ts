@@ -1,7 +1,11 @@
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
 import { ClassificationSource, SupportRoutingPoolKey } from '../../domain/enums/support.enums';
 import { ClassifyTicketResult } from '../../domain/interfaces/support-classification.types';
-import { SupportTicketPage, SupportTicketSlaBreachChanges } from '../../domain/interfaces/support-ticket.types';
+import {
+  AdminSupportQueueViewCounts,
+  SupportTicketPage,
+  SupportTicketSlaBreachChanges,
+} from '../../domain/interfaces/support-ticket.types';
 import {
   AdminSupportTicketDataResponseDto,
   AdminSupportQueueItemResponseDto,
@@ -79,6 +83,7 @@ export class SupportTicketDtoMapper {
 
   public static toPaginatedAdminQueueResponseDto(
     page: SupportTicketPage<SupportTicket>,
+    viewCounts?: AdminSupportQueueViewCounts,
   ): PaginatedAdminSupportQueueResponseDto {
     return {
       items: SupportTicketDtoMapper.toAdminQueueItemResponseDtoList(page.items),
@@ -86,6 +91,7 @@ export class SupportTicketDtoMapper {
       page: page.page,
       limit: page.limit,
       totalPages: page.totalPages,
+      ...(viewCounts ? { viewCounts } : {}),
     };
   }
 

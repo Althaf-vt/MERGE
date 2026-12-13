@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { useGetUserSupportTicketsQuery } from '../api/support.api';
@@ -35,11 +35,33 @@ export const SupportCenterPage = () => {
     const parentTicketId = searchParams.get('parentTicketId')?.trim() || undefined;
     const hintCategoryParam = searchParams.get('hintCategory');
     const defaultHintCategory = isSupportedCategory(hintCategoryParam) ? hintCategoryParam : undefined;
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(() => Boolean(parentTicketId));
 
-    const { data, isLoading, isFetching, error, refetch } = useGetUserSupportTicketsQuery({
-        page,
-        limit: SUPPORT_PAGINATION.DEFAULT_LIMIT,
-    });
+    useEffect(() => {
+        if (!isCreateModalOpen) {
+            return;
+        }
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setIsCreateModalOpen(false);
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isCreateModalOpen]);
+
+    const { data, isLoading, isFetching, error, refetch } = useGetUserSupportTicketsQuery(
+        {
+            page,
+            limit: SUPPORT_PAGINATION.DEFAULT_LIMIT,
+        },
+        {
+            pollingInterval: 15000,
+            skipPollingIfUnfocused: true,
+        },
+    );
 
     const paginated = data?.data;
     const tickets = paginated?.items ?? [];
@@ -50,16 +72,22 @@ export const SupportCenterPage = () => {
     const handleTicketCreated = (ticket: SupportTicketDetailResponseDto) => {
         setCreatedTicket(ticket);
         setPage(SUPPORT_PAGINATION.DEFAULT_PAGE);
+        setIsCreateModalOpen(false);
     };
 
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
                 <header className={styles.headerSection}>
-                    <h1 className={styles.pageTitle}>Support Center</h1>
-                    <p className={styles.pageSubtitle}>
-                        Submit a request to MERGE Support or track replies on your existing tickets.
-                    </p>
+                    <div className={styles.headerText}>
+                        <h1 className={styles.pageTitle}>Support Center</h1>
+                        <p className={styles.pageSubtitle}>
+                            Track replies on your existing tickets or open a new request with MERGE Support.
+                        </p>
+                    </div>
+                    <button type="button" className={styles.newRequestBtn} onClick={() => setIsCreateModalOpen(true)}>
+                        + New Support Request
+                    </button>
                 </header>
 
                 {createdTicket && (
@@ -74,25 +102,38 @@ export const SupportCenterPage = () => {
                     </div>
                 )}
 
-                <div className={styles.gridLayout}>
-                    <SupportTicketForm
-                        parentTicketId={parentTicketId}
-                        defaultHintCategory={defaultHintCategory}
-                        onCreated={handleTicketCreated}
-                    />
-                    <SupportTicketList
-                        tickets={tickets}
-                        page={page}
-                        totalPages={totalPages}
-                        total={total}
-                        isLoading={isLoading}
-                        isFetching={isFetching}
-                        errorMessage={errorMessage}
-                        onPageChange={setPage}
-                        onRetry={refetch}
-                    />
-                </div>
+                <SupportTicketList
+                    tickets={tickets}
+                    page={page}
+                    totalPages={totalPages}
+                    total={total}
+                    isLoading={isLoading}
+                    isFetching={isFetching}
+                    errorMessage={errorMessage}
+                    onPageChange={setPage}
+                    onRetry={refetch}
+                    onCreateRequest={() => setIsCreateModalOpen(true)}
+                />
             </div>
+
+            {isCreateModalOpen && (
+                <div
+                    className={styles.modalBackdrop}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="support-modal-title"
+                    onClick={() => setIsCreateModalOpen(false)}
+                >
+                    <div className={styles.modalPanel} onClick={(event) => event.stopPropagation()}>
+                        <SupportTicketForm
+                            parentTicketId={parentTicketId}
+                            defaultHintCategory={defaultHintCategory}
+                            onCreated={handleTicketCreated}
+                            onCancel={() => setIsCreateModalOpen(false)}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

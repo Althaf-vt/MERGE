@@ -222,5 +222,22 @@ export const API_ENDPOINTS = {
             SESSION_BY_ID: (sessionId: string) => `/admin/account/sessions/${sessionId}`,
             SUPPORT_AVAILABILITY: '/admin/account/support-availability',
         },
+        SUPPORT: {
+            BASE: '/admin/support',
+            TICKETS: '/admin/support/tickets',
+            TICKET_BY_ID: (id: string) => `/admin/support/tickets/${id}`,
+            TICKET_TRIAGE: (id: string) => `/admin/support/tickets/${id}/triage`,
+            TICKET_ASSIGN: (id: string) => `/admin/support/tickets/${id}/assign`,
+            TICKET_RELEASE: (id: string) => `/admin/support/tickets/${id}/release`,
+            TICKET_MESSAGES: (id: string) => `/admin/support/tickets/${id}/messages`,
+            TICKET_REQUEST_INFO: (id: string) => `/admin/support/tickets/${id}/request-info`,
+            TICKET_WAITING_INTERNAL: (id: string) => `/admin/support/tickets/${id}/waiting-internal`,
+            TICKET_RESOLVE: (id: string) => `/admin/support/tickets/${id}/resolve`,
+            ATTACHMENT_PRESIGN: (id: string, messageId: string, attachmentIndex: number) =>
+                `/admin/support/tickets/${id}/attachments/${messageId}/${attachmentIndex}/presign`,
+            WORKLOAD: '/admin/support/workload',
+            METRICS: '/admin/support/metrics',
+            REPLAY_ASSIGNMENT_AUDIT: (activityId: string) => `/admin/support/activities/${activityId}/replay-audit`,
+        },
     },
 } as const;

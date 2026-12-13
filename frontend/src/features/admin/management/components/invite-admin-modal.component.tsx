@@ -35,7 +35,7 @@ export const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ isOpen, onCl
                 email,
                 fullName,
                 role,
-                permissions: role === ADMIN_ROLES.SUPER_ADMIN ? [] : selectedPermissions,
+                permissions: role === ADMIN_ROLES.SUPER_ADMIN ? Object.values(ADMIN_PERMISSIONS) : selectedPermissions,
             }).unwrap();
 
             // Reset and close on success

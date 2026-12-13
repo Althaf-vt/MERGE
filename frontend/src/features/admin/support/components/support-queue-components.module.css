@@ -1,0 +1,403 @@
+.headerSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.kpiSection {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+}
+
+.cardTopRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--admin-border);
+    flex-wrap: wrap;
+}
+
+.cardTitle {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--admin-text-subtle);
+}
+
+.cardSubtitle {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: var(--admin-text-secondary);
+}
+
+.agentChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.agentChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    font-size: 11px;
+    color: var(--admin-text-primary);
+}
+
+.agentDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--admin-text-subtle);
+}
+
+.agentOnDuty .agentDot {
+    background: var(--badge-active-text);
+}
+
+.agentLoad {
+    color: var(--admin-text-secondary);
+    font-weight: 600;
+}
+
+.agentLoadFull {
+    color: var(--badge-suspend-text);
+}
+
+.rangeSelect,
+.dateInput {
+    background-color: var(--admin-bg);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.rangeSelect:focus,
+.dateInput:focus {
+    border-color: var(--admin-border-focus);
+    color: var(--admin-text-primary);
+}
+
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 1200px) {
+    .kpiGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .kpiGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.kpiItem {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 6px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+}
+
+.kpiLabel {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-subtle);
+}
+
+.kpiValue {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--admin-text-primary);
+}
+
+.kpiDanger {
+    color: var(--admin-danger-text);
+}
+
+.queueSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.tabButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--admin-text-subtle);
+    padding: 10px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-bottom: -1px;
+}
+
+.tabCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tabCountNormal {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text, #d8b4fe);
+    border: 1px solid rgba(216, 180, 254, 0.25);
+}
+
+.tabCountUrgent {
+    background-color: var(--admin-danger-bg);
+    color: var(--admin-danger-text);
+    border: 1px solid var(--admin-danger-border);
+}
+
+.tabButton:hover {
+    color: var(--admin-text-primary);
+}
+
+.tabActive {
+    color: var(--admin-accent-text, #d8b4fe);
+    border-bottom-color: var(--admin-accent-text, #d8b4fe);
+}
+
+.filterGroup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+}
+
+.filterLabel {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-subtle);
+}
+
+.clearBtn,
+.openBtn,
+.pageBtn {
+    background: transparent;
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.clearBtn:hover,
+.openBtn:hover,
+.pageBtn:hover:not(:disabled) {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+}
+
+.pageBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tableWrapper {
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    overflow-x: auto;
+    background-color: var(--admin-surface);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.table th {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-subtle);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-bg);
+}
+
+.table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-primary);
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.row:hover {
+    background-color: var(--admin-hover);
+}
+
+.ticketCode {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--admin-text-primary);
+}
+
+.subject {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--admin-text-primary);
+    margin-bottom: 2px;
+}
+
+.metaText {
+    font-size: 11px;
+    color: var(--admin-text-subtle);
+}
+
+.escalatedTag {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--admin-danger-bg);
+    color: var(--admin-danger-text);
+    border: 1px solid var(--admin-danger-border);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.priorityP0 {
+    background-color: var(--admin-danger-bg);
+    border-color: var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.priorityP1 {
+    background-color: var(--badge-suspend-bg);
+    border-color: rgba(251, 146, 60, 0.35);
+    color: var(--badge-suspend-text);
+}
+
+.slaUrgent {
+    color: var(--admin-danger-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.slaNormal {
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+}
+
+.emptyCell {
+    text-align: center;
+    padding: 40px 16px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-subtle);
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--admin-text-subtle);
+}
+
+.pageButtons {
+    display: flex;
+    gap: 8px;
+}

@@ -1,0 +1,117 @@
+.pageContainer {
+    padding: 24px;
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: calc(100vh - 60px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.pageTitle {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.pageSubtitle {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: var(--admin-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.capacitySummaryPill {
+    background-color: var(--admin-surface);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.dutyBtn {
+    background-color: var(--admin-surface);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+}
+
+.dutyBtn:hover:not(:disabled) {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+}
+
+.dutyBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.dutyErrorBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+    font-size: 12px;
+}
+
+.dismissErrorBtn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.dutyBtnOn {
+    border-color: rgba(74, 222, 128, 0.35);
+    color: var(--badge-active-text);
+    background-color: var(--badge-active-bg);
+}

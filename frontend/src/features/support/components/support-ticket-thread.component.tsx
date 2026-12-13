@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     SUPPORT_POLICY,
@@ -48,7 +48,6 @@ const formatDateTime = (iso: string): string => {
         return iso;
     }
     return parsed.toLocaleString(undefined, {
-        year: 'numeric',
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -80,9 +79,19 @@ export const SupportTicketThread = ({
     followUpAction,
 }: SupportTicketThreadProps) => {
     const [reopenError, setReopenError] = useState<string | null>(null);
+    const [showDetails, setShowDetails] = useState<boolean>(false);
+    const chatFeedRef = useRef<HTMLDivElement | null>(null);
 
+    const isResolvedOrClosed = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';
+    const isReopenedActive = Boolean(ticket.reopenedAt) && !isResolvedOrClosed;
     const showReopen = isWithinReopenWindow(ticket);
     const showComposer = canReplyToStatus(ticket.status);
+
+    useEffect(() => {
+        if (chatFeedRef.current) {
+            chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
+        }
+    }, [messages.length]);
 
     const handleReopenClick = async () => {
         setReopenError(null);
@@ -97,68 +106,85 @@ export const SupportTicketThread = ({
         <div className={styles.threadStack}>
             <section className={styles.summaryCard} aria-labelledby="ticket-detail-subject">
                 <div className={styles.topRow}>
-                    <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                    <div className={styles.badgesRow}>
-                        {ticket.isEscalated && <span className={styles.escalatedBadge}>Escalated</span>}
-                        <span className={styles.priorityBadge}>{ticket.priority}</span>
-                        <span className={getStatusBadgeClass(ticket.status)}>
-                            {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
-                        </span>
+                    <div className={styles.titleBlock}>
+                        <div className={styles.codeAndBadges}>
+                            <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                            {ticket.isEscalated && <span className={styles.escalatedBadge}>Escalated</span>}
+                            <span className={styles.priorityBadge}>{ticket.priority}</span>
+                            {isReopenedActive && <span className={styles.reopenedBadge}>Reopened</span>}
+                            <span className={getStatusBadgeClass(ticket.status)}>
+                                {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
+                            </span>
+                        </div>
+                        <h1 id="ticket-detail-subject" className={styles.subject}>
+                            {ticket.subject}
+                        </h1>
+                        <div className={styles.metaGrid}>
+                            <span>
+                                {ticket.category ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category] : 'General Inquiry'}
+                            </span>
+                            <span>·</span>
+                            <span>Created {formatDateTime(ticket.createdAt)}</span>
+                            {isReopenedActive && ticket.reopenedAt && (
+                                <>
+                                    <span>·</span>
+                                    <span>Reopened {formatDateTime(ticket.reopenedAt)}</span>
+                                </>
+                            )}
+                        </div>
                     </div>
-                </div>
 
-                <h1 id="ticket-detail-subject" className={styles.subject}>
-                    {ticket.subject}
-                </h1>
-
-                <div className={styles.metaGrid}>
-                    <span>
-                        Category:{' '}
-                        {ticket.category ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category] : 'General Inquiry'}
-                    </span>
-                    <span>Created: {formatDateTime(ticket.createdAt)}</span>
-                    <span>Updated: {formatDateTime(ticket.updatedAt)}</span>
-                </div>
-
-                <p className={styles.description}>{ticket.description}</p>
-
-                {ticket.resolutionSummary && (
-                    <div className={styles.resolutionBox}>
-                        <p className={styles.resolutionTitle}>Resolution Summary</p>
-                        <p style={{ margin: 0 }}>{ticket.resolutionSummary}</p>
-                    </div>
-                )}
-
-                {showReopen && (
-                    <div className={styles.lifecycleBar}>
-                        <p className={styles.lifecycleNote}>
-                            Need more help? You can reopen this resolved ticket within{' '}
-                            {SUPPORT_POLICY.REOPEN_WINDOW_DAYS} days of resolution.
-                        </p>
+                    <div className={styles.headerActions}>
                         <button
                             type="button"
-                            className={styles.secondaryBtn}
-                            onClick={handleReopenClick}
-                            disabled={isReopening}
+                            className={styles.detailsToggleBtn}
+                            onClick={() => setShowDetails((prev) => !prev)}
+                            aria-expanded={showDetails}
                         >
-                            {isReopening ? 'Reopening...' : 'Reopen Ticket'}
+                            {showDetails ? 'Hide details' : 'Details'}
                         </button>
-                    </div>
-                )}
-
-                {ticket.status === 'CLOSED' && followUpAction && (
-                    <div className={styles.lifecycleBar}>
-                        <p className={styles.lifecycleNote}>
-                            This ticket is closed. If you still need assistance, you can start a linked follow-up.
-                        </p>
-                        {followUpAction.to ? (
-                            <Link to={followUpAction.to} className={styles.secondaryBtn}>
-                                {followUpAction.label}
-                            </Link>
-                        ) : (
-                            <button type="button" className={styles.secondaryBtn} onClick={followUpAction.onClick}>
-                                {followUpAction.label}
+                        {showReopen && (
+                            <button
+                                type="button"
+                                className={styles.secondaryBtn}
+                                onClick={handleReopenClick}
+                                disabled={isReopening}
+                            >
+                                {isReopening ? 'Reopening...' : 'Reopen Ticket'}
                             </button>
+                        )}
+                        {ticket.status === 'CLOSED' &&
+                            followUpAction &&
+                            (followUpAction.to ? (
+                                <Link to={followUpAction.to} className={styles.secondaryBtn}>
+                                    {followUpAction.label}
+                                </Link>
+                            ) : (
+                                <button type="button" className={styles.secondaryBtn} onClick={followUpAction.onClick}>
+                                    {followUpAction.label}
+                                </button>
+                            ))}
+                    </div>
+                </div>
+
+                {showDetails && (
+                    <div className={styles.detailsDrawer}>
+                        <p className={styles.description}>{ticket.description}</p>
+                        <div className={styles.detailsMeta}>
+                            <span>Last updated {formatDateTime(ticket.updatedAt)}</span>
+                            {ticket.resolvedAt && <span>Resolved {formatDateTime(ticket.resolvedAt)}</span>}
+                            {ticket.closedAt && <span>Closed {formatDateTime(ticket.closedAt)}</span>}
+                        </div>
+                        {isResolvedOrClosed && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>Resolution note: {ticket.resolutionSummary}</p>
+                        )}
+                        {isResolvedOrClosed && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>Resolution note: {ticket.resolutionSummary}</p>
+                        )}
+                        {isReopenedActive && ticket.resolutionSummary && (
+                            <p className={styles.priorResolutionNote}>
+                                Previous resolution note (before reopen): {ticket.resolutionSummary}
+                            </p>
                         )}
                     </div>
                 )}
@@ -170,37 +196,80 @@ export const SupportTicketThread = ({
                 )}
             </section>
 
-            <section className={styles.messagesSection} aria-labelledby="ticket-messages-heading">
-                <h2 id="ticket-messages-heading" className={styles.sectionHeading}>
-                    Conversation ({messages.length})
-                </h2>
+            <section className={styles.chatPanel} aria-labelledby="ticket-messages-heading">
+                <div className={styles.chatHeader}>
+                    <div className={styles.chatHeaderLeft}>
+                        <h2 id="ticket-messages-heading" className={styles.sectionHeading}>
+                            Conversation
+                        </h2>
+                        <span className={styles.countPill}>{messages.length}</span>
+                    </div>
+                    <span className={styles.chatSubtitle}>You &amp; {SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}</span>
+                </div>
 
-                {messages.length === 0 ? (
-                    <div className={styles.emptyMessages}>No replies have been posted yet.</div>
-                ) : (
-                    messages.map((message) => (
-                        <article
-                            key={message.id}
-                            className={`${styles.messageCard} ${
-                                message.senderType !== 'USER' ? styles.messageCardStaff : ''
-                            }`}
-                        >
-                            <div className={styles.messageHeader}>
-                                <span className={styles.senderAlias}>{message.senderDisplayAlias}</span>
-                                <span className={styles.messageDate}>{formatDateTime(message.createdAt)}</span>
-                            </div>
-                            <p className={styles.messageBody}>{message.body}</p>
-                            <SupportAttachmentList
-                                messageId={message.id}
-                                attachments={message.attachments}
-                                onDownloadAttachment={onDownloadAttachment}
-                            />
-                        </article>
-                    ))
+                <div ref={chatFeedRef} className={styles.chatFeed} role="log" aria-live="polite">
+                    {messages.length === 0 ? (
+                        <div className={styles.emptyMessages}>No replies have been posted yet.</div>
+                    ) : (
+                        messages.map((message) => {
+                            if (message.senderType === 'SYSTEM') {
+                                return (
+                                    <div key={message.id} className={styles.systemPill}>
+                                        <span>{message.body}</span>
+                                        <span className={styles.systemDate}>{formatDateTime(message.createdAt)}</span>
+                                    </div>
+                                );
+                            }
+
+                            const isUser = message.senderType === 'USER';
+                            return (
+                                <div
+                                    key={message.id}
+                                    className={`${styles.chatRow} ${isUser ? styles.chatRowUser : styles.chatRowStaff}`}
+                                >
+                                    {!isUser && (
+                                        <div className={styles.staffAvatar} aria-hidden="true">
+                                            M
+                                        </div>
+                                    )}
+                                    <article
+                                        className={`${styles.chatBubble} ${
+                                            isUser ? styles.chatBubbleUser : styles.chatBubbleStaff
+                                        }`}
+                                    >
+                                        <div className={styles.bubbleMeta}>
+                                            <span
+                                                className={`${styles.senderAlias} ${isUser ? styles.senderAliasUser : ''}`}
+                                            >
+                                                {isUser ? 'You' : message.senderDisplayAlias}
+                                            </span>
+                                            <span
+                                                className={`${styles.messageDate} ${isUser ? styles.messageDateUser : ''}`}
+                                            >
+                                                {formatDateTime(message.createdAt)}
+                                            </span>
+                                        </div>
+                                        <p className={`${styles.messageBody} ${isUser ? styles.messageBodyUser : ''}`}>
+                                            {message.body}
+                                        </p>
+                                        <SupportAttachmentList
+                                            messageId={message.id}
+                                            attachments={message.attachments}
+                                            onDownloadAttachment={onDownloadAttachment}
+                                        />
+                                    </article>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+
+                {showComposer && (
+                    <div className={styles.composerDock}>
+                        <SupportMessageComposer isSubmitting={isReplying} onSendReply={onSendReply} />
+                    </div>
                 )}
             </section>
-
-            {showComposer && <SupportMessageComposer isSubmitting={isReplying} onSendReply={onSendReply} />}
         </div>
     );
 };

@@ -83,6 +83,16 @@ describe('Support classifier domain policies', () => {
       expect(extortion.isCriticalRisk).toBe(true);
       expect(extortion.priority).toBe(TicketPriority.P0);
       expect(extortion.suggestedTopic).toBe(SupportTopic.SAFETY_THREAT_OR_HARASSMENT);
+
+      const violentThreat = SupportDeterministicSafetyPolicy.assess(
+        'someone is trying to kill me',
+        'someone is trying to kill me',
+      );
+      expect(violentThreat.isCriticalRisk).toBe(true);
+      expect(violentThreat.matchedRuleKey).toBe('IMMINENT_VIOLENT_THREAT');
+      expect(violentThreat.priority).toBe(TicketPriority.P0);
+      expect(violentThreat.requiresImmediateSupervisorAlert).toBe(true);
+      expect(violentThreat.suggestedTopic).toBe(SupportTopic.SAFETY_THREAT_OR_HARASSMENT);
     });
 
     it('leaves ordinary billing and login issues unflagged', () => {

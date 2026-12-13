@@ -138,6 +138,10 @@ describe('Support AI Classifier Adapters', () => {
       const adapter = new GeminiDecisionTicketClassifierAdapter();
       const result = await adapter.classify(makeRequest());
 
+      expect(mockDecisionsCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ api_version: 'v1beta', model: 'models/gemini-decision-1' }),
+        expect.any(Object),
+      );
       expect(result).toEqual({
         topic: SupportTopic.BILLING_SUBSCRIPTION_NOT_ACTIVE,
         confidence: 0.93,
