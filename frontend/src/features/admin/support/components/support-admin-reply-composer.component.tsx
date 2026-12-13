@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { ADMIN_SUPPORT_POLICY } from '../constants/admin-support.constants';
 import type { AdminSupportTicketDetailDto, SupportMessageVisibility } from '../types/admin-support.types';
 import { isTicketTerminal } from '../utils/admin-support.utils';
@@ -31,6 +32,7 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
     const [showResolveForm, setShowResolveForm] = useState<boolean>(false);
     const [resolutionSummary, setResolutionSummary] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
     if (!canManage) {
         return null;
@@ -39,8 +41,15 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
     const terminal = isTicketTerminal(ticket.status);
     const canRequestInfo = !terminal && ticket.status !== 'WAITING_FOR_USER';
     const canMarkWaitingInternal = ticket.status === 'IN_PROGRESS';
+    const canSend = Boolean(body.trim()) && !terminal && !isReplying;
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleBodyChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+        setBody(e.target.value);
+        e.target.style.height = 'auto';
+        e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+    };
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         const selected = Array.from(e.target.files ?? []);
         const combined = [...files, ...selected].slice(0, ADMIN_SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE);
         const oversized = combined.find((f) => f.size > ADMIN_SUPPORT_POLICY.MAX_ATTACHMENT_SIZE_BYTES);
@@ -53,8 +62,7 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
         e.target.value = '';
     };
 
-    const handleReplySubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const submitReply = async () => {
         if (!body.trim()) {
             setError('Reply message body is required.');
             return;
@@ -64,10 +72,25 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
         if (ok !== false) {
             setBody('');
             setFiles([]);
+            if (textareaRef.current) {
+                textareaRef.current.style.height = 'auto';
+            }
         }
     };
 
-    const handleResolveSubmit = async (e: React.FormEvent) => {
+    const handleReplySubmit = async (e: FormEvent) => {
+        e.preventDefault();
+        await submitReply();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey && canSend) {
+            e.preventDefault();
+            void submitReply();
+        }
+    };
+
+    const handleResolveSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!resolutionSummary.trim()) {
             setError('Resolution summary is required to resolve this ticket.');
@@ -83,79 +106,26 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
 
     return (
         <section className={styles.composerCard} aria-label="Reply and lifecycle actions">
-            <form onSubmit={handleReplySubmit} className={styles.composerForm}>
-                <div className={styles.visibilitySwitch}>
-                    <button
-                        type="button"
-                        className={`${styles.visBtn} ${visibility === 'PUBLIC' ? styles.visBtnActive : ''}`}
-                        onClick={() => setVisibility('PUBLIC')}
-                    >
-                        Public Reply ({ADMIN_SUPPORT_POLICY.STAFF_PUBLIC_ALIAS})
-                    </button>
-                    <button
-                        type="button"
-                        className={`${styles.visBtn} ${visibility === 'INTERNAL_NOTE' ? styles.visBtnInternalActive : ''}`}
-                        onClick={() => setVisibility('INTERNAL_NOTE')}
-                    >
-                        Internal Note (Staff Only)
-                    </button>
-                </div>
-
-                <textarea
-                    className={styles.textarea}
-                    rows={4}
-                    maxLength={ADMIN_SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    placeholder={
-                        visibility === 'PUBLIC'
-                            ? `Write a public reply sent as "${ADMIN_SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}"...`
-                            : 'Write an internal staff-only note...'
-                    }
-                    disabled={terminal || isReplying}
-                />
-
-                <div className={styles.composerFooter}>
-                    <label className={styles.fileLabel}>
-                        Attach files ({files.length}/{ADMIN_SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})
-                        <input
-                            type="file"
-                            multiple
-                            className={styles.hiddenFileInput}
-                            onChange={handleFileChange}
-                            disabled={terminal || isReplying}
-                        />
-                    </label>
-                    <button type="submit" className={styles.primaryBtn} disabled={terminal || isReplying}>
-                        {isReplying
-                            ? 'Sending...'
-                            : visibility === 'PUBLIC'
-                              ? 'Send Public Reply'
-                              : 'Add Internal Note'}
-                    </button>
-                </div>
-
-                {files.length > 0 && (
-                    <div className={styles.attachmentRow}>
-                        {files.map((file, idx) => (
-                            <button
-                                key={`${file.name}-${idx}`}
-                                type="button"
-                                className={styles.attachmentBtn}
-                                onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                            >
-                                {file.name} ×
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </form>
-
-            {error && <p className={styles.errorText}>{error}</p>}
-
             {!terminal && (
-                <>
-                    <div className={styles.lifecycleBar}>
+                <div className={styles.dockTopBar}>
+                    <div className={styles.visibilitySwitch}>
+                        <button
+                            type="button"
+                            className={`${styles.visBtn} ${visibility === 'PUBLIC' ? styles.visBtnActive : ''}`}
+                            onClick={() => setVisibility('PUBLIC')}
+                        >
+                            Public · {ADMIN_SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}
+                        </button>
+                        <button
+                            type="button"
+                            className={`${styles.visBtn} ${visibility === 'INTERNAL_NOTE' ? styles.visBtnInternalActive : ''}`}
+                            onClick={() => setVisibility('INTERNAL_NOTE')}
+                        >
+                            Internal Note
+                        </button>
+                    </div>
+
+                    <div className={styles.lifecycleInline}>
                         <button
                             type="button"
                             className={styles.secondaryBtn}
@@ -167,7 +137,7 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
                             }
                             onClick={onRequestInfo}
                         >
-                            Request User Info
+                            Request Info
                         </button>
                         <button
                             type="button"
@@ -176,11 +146,11 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
                             title={
                                 canMarkWaitingInternal
                                     ? 'Move ticket to Waiting for Internal'
-                                    : 'Only tickets in In Progress can move to Waiting for Internal'
+                                    : 'Only In Progress tickets can move to Waiting for Internal'
                             }
                             onClick={onWaitingInternal}
                         >
-                            Mark Waiting Internal
+                            Wait Internal
                         </button>
                         <button
                             type="button"
@@ -188,17 +158,10 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
                             disabled={isTransitioning}
                             onClick={() => setShowResolveForm((prev) => !prev)}
                         >
-                            Resolve Ticket
+                            Resolve
                         </button>
                     </div>
-                    {(!canRequestInfo || !canMarkWaitingInternal) && (
-                        <p className={styles.lifecycleHint}>
-                            {ticket.status === 'WAITING_FOR_USER'
-                                ? 'Currently waiting for user reply. Only Resolve Ticket is available until the requester responds.'
-                                : 'Mark Waiting Internal is enabled once ticket status is In Progress (e.g., after an admin public reply).'}
-                        </p>
-                    )}
-                </>
+                </div>
             )}
 
             {showResolveForm && !terminal && (
@@ -221,6 +184,86 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
                     </div>
                 </form>
             )}
+
+            {files.length > 0 && (
+                <div className={styles.attachmentRow}>
+                    {files.map((file, idx) => (
+                        <button
+                            key={`${file.name}-${idx}`}
+                            type="button"
+                            className={styles.attachmentBtn}
+                            onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
+                        >
+                            {file.name} ×
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {error && <p className={styles.errorText}>{error}</p>}
+
+            <form onSubmit={handleReplySubmit} className={styles.composerForm}>
+                <div
+                    className={`${styles.chatInputBar} ${
+                        visibility === 'INTERNAL_NOTE' ? styles.chatInputBarInternal : ''
+                    }`}
+                >
+                    <label
+                        className={`${styles.attachIconBtn} ${terminal || isReplying ? styles.iconDisabled : ''}`}
+                        title={`Attach files (${files.length}/${ADMIN_SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})`}
+                        aria-label="Attach files"
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                        </svg>
+                        {files.length > 0 && <span className={styles.attachCountBadge}>{files.length}</span>}
+                        <input
+                            type="file"
+                            multiple
+                            className={styles.hiddenFileInput}
+                            onChange={handleFileChange}
+                            disabled={terminal || isReplying}
+                        />
+                    </label>
+
+                    <textarea
+                        ref={textareaRef}
+                        rows={1}
+                        className={styles.inlineTextarea}
+                        maxLength={ADMIN_SUPPORT_POLICY.MESSAGE_BODY_MAX_LENGTH}
+                        value={body}
+                        onChange={handleBodyChange}
+                        onKeyDown={handleKeyDown}
+                        placeholder={
+                            terminal
+                                ? 'Ticket is closed/resolved'
+                                : visibility === 'PUBLIC'
+                                  ? `Reply as "${ADMIN_SUPPORT_POLICY.STAFF_PUBLIC_ALIAS}"... (Enter to send)`
+                                  : 'Add internal staff note... (Enter to post)'
+                        }
+                        disabled={terminal || isReplying}
+                    />
+
+                    <button
+                        type="submit"
+                        className={`${styles.sendBtn} ${visibility === 'INTERNAL_NOTE' ? styles.sendBtnInternal : ''}`}
+                        disabled={!canSend}
+                        title={visibility === 'PUBLIC' ? 'Send public reply' : 'Add internal note'}
+                    >
+                        {isReplying ? '...' : 'Send'}
+                    </button>
+                </div>
+            </form>
         </section>
     );
 };
