@@ -1,11 +1,8 @@
 export const CONNECTIONS_FACADE = 'CONNECTIONS_FACADE';
 
 export interface IConnectionsFacade {
-  /**
-   * Retrieves all user IDs the specified user has interacted with across:
-   * - Connections (active, pending, declined, cancelled, revoked)
-   * - Private lists (shortlisted or review later)
-   * - Priority intros (sent or received)
-   */
   getInteractedUserIds(userId: string): Promise<string[]>;
+
+  // Checks whether two users currently share an ACCEPTED connection.
+  areUsersMatched(userAId: string, userBId: string): Promise<boolean>;
 }
