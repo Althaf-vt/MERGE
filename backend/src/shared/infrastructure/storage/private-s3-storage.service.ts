@@ -89,7 +89,7 @@ export class PrivateS3StorageService implements IPrivateS3StorageService {
 
   async getPrivateFileBuffer(key: string): Promise<Buffer> {
     if (!key) {
-      throw new DomainException(ErrorCode.VALIDATION_FAILED, SHARED_ERROR_MESSAGES.PRIVATE_S3_PRESIGN_FAILED);
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SHARED_ERROR_MESSAGES.PRIVATE_S3_READ_FAILED);
     }
 
     const { client, bucketName } = this._getConfiguredClient();
@@ -102,14 +102,17 @@ export class PrivateS3StorageService implements IPrivateS3StorageService {
         }),
       );
       if (!response.Body) {
-        throw new Error('Empty S3 response body.');
+        throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, SHARED_ERROR_MESSAGES.PRIVATE_S3_EMPTY_RESPONSE_BODY);
       }
       const bytes = await response.Body.transformToByteArray();
       return Buffer.from(bytes);
     } catch (error: unknown) {
+      if (error instanceof DomainException) {
+        throw error;
+      }
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
-        `${SHARED_ERROR_MESSAGES.PRIVATE_S3_PRESIGN_FAILED} (${getErrorMessage(error)})`,
+        `${SHARED_ERROR_MESSAGES.PRIVATE_S3_READ_FAILED} (${getErrorMessage(error)})`,
       );
     }
   }
