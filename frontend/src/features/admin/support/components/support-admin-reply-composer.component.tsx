@@ -9,10 +9,10 @@ interface SupportAdminReplyComposerProps {
     canManage: boolean;
     isReplying: boolean;
     isTransitioning: boolean;
-    onReply: (body: string, visibility: SupportMessageVisibility, attachments: File[]) => Promise<void>;
-    onRequestInfo: () => Promise<void>;
-    onWaitingInternal: () => Promise<void>;
-    onResolve: (resolutionSummary: string) => Promise<void>;
+    onReply: (body: string, visibility: SupportMessageVisibility, attachments: File[]) => Promise<boolean | void>;
+    onRequestInfo: () => Promise<boolean | void>;
+    onWaitingInternal: () => Promise<boolean | void>;
+    onResolve: (resolutionSummary: string) => Promise<boolean | void>;
 }
 
 export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps> = ({
@@ -37,6 +37,8 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
     }
 
     const terminal = isTicketTerminal(ticket.status);
+    const canRequestInfo = !terminal && ticket.status !== 'WAITING_FOR_USER';
+    const canMarkWaitingInternal = ticket.status === 'IN_PROGRESS';
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = Array.from(e.target.files ?? []);
@@ -58,9 +60,11 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
             return;
         }
         setError(null);
-        await onReply(body.trim(), visibility, files);
-        setBody('');
-        setFiles([]);
+        const ok = await onReply(body.trim(), visibility, files);
+        if (ok !== false) {
+            setBody('');
+            setFiles([]);
+        }
     };
 
     const handleResolveSubmit = async (e: React.FormEvent) => {
@@ -70,9 +74,11 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
             return;
         }
         setError(null);
-        await onResolve(resolutionSummary.trim());
-        setResolutionSummary('');
-        setShowResolveForm(false);
+        const ok = await onResolve(resolutionSummary.trim());
+        if (ok !== false) {
+            setResolutionSummary('');
+            setShowResolveForm(false);
+        }
     };
 
     return (
@@ -148,32 +154,51 @@ export const SupportAdminReplyComposer: React.FC<SupportAdminReplyComposerProps>
             {error && <p className={styles.errorText}>{error}</p>}
 
             {!terminal && (
-                <div className={styles.lifecycleBar}>
-                    <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        disabled={isTransitioning}
-                        onClick={onRequestInfo}
-                    >
-                        Request User Info
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        disabled={isTransitioning}
-                        onClick={onWaitingInternal}
-                    >
-                        Mark Waiting Internal
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.resolveBtn}
-                        disabled={isTransitioning}
-                        onClick={() => setShowResolveForm((prev) => !prev)}
-                    >
-                        Resolve Ticket
-                    </button>
-                </div>
+                <>
+                    <div className={styles.lifecycleBar}>
+                        <button
+                            type="button"
+                            className={styles.secondaryBtn}
+                            disabled={isTransitioning || !canRequestInfo}
+                            title={
+                                canRequestInfo
+                                    ? 'Move ticket to Waiting for User'
+                                    : 'Ticket is already waiting for the user'
+                            }
+                            onClick={onRequestInfo}
+                        >
+                            Request User Info
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.secondaryBtn}
+                            disabled={isTransitioning || !canMarkWaitingInternal}
+                            title={
+                                canMarkWaitingInternal
+                                    ? 'Move ticket to Waiting for Internal'
+                                    : 'Only tickets in In Progress can move to Waiting for Internal'
+                            }
+                            onClick={onWaitingInternal}
+                        >
+                            Mark Waiting Internal
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.resolveBtn}
+                            disabled={isTransitioning}
+                            onClick={() => setShowResolveForm((prev) => !prev)}
+                        >
+                            Resolve Ticket
+                        </button>
+                    </div>
+                    {(!canRequestInfo || !canMarkWaitingInternal) && (
+                        <p className={styles.lifecycleHint}>
+                            {ticket.status === 'WAITING_FOR_USER'
+                                ? 'Currently waiting for user reply. Only Resolve Ticket is available until the requester responds.'
+                                : 'Mark Waiting Internal is enabled once ticket status is In Progress (e.g., after an admin public reply).'}
+                        </p>
+                    )}
+                </>
             )}
 
             {showResolveForm && !terminal && (

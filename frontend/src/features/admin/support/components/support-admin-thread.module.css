@@ -242,6 +242,21 @@
     border: 1px solid var(--badge-active-text);
 }
 
+.secondaryBtn:disabled,
+.primaryBtn:disabled,
+.resolveBtn:disabled,
+.attachmentBtn:disabled,
+.replayBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lifecycleHint {
+    margin: 0.45rem 0 0;
+    font-size: 0.76rem;
+    color: var(--admin-text-secondary);
+}
+
 .emptyText {
     margin: 0;
     font-size: 0.82rem;
