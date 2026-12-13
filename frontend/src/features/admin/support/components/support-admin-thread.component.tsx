@@ -89,6 +89,11 @@ const AdminAttachmentGallery: React.FC<AdminAttachmentGalleryProps> = ({
 }) => {
     const [resolvedUrls, setResolvedUrls] = useState<Record<number, string>>({});
     const [busyIndex, setBusyIndex] = useState<number | null>(null);
+    const presignRef = useRef(onPresignAttachment);
+
+    useEffect(() => {
+        presignRef.current = onPresignAttachment;
+    }, [onPresignAttachment]);
 
     useEffect(() => {
         let cancelled = false;
@@ -103,7 +108,7 @@ const AdminAttachmentGallery: React.FC<AdminAttachmentGalleryProps> = ({
         void Promise.all(
             cleanImages.map(async ({ idx }) => {
                 try {
-                    const url = await onPresignAttachment(messageId, idx);
+                    const url = await presignRef.current(messageId, idx);
                     if (!cancelled && url) {
                         setResolvedUrls((prev) => (prev[idx] ? prev : { ...prev, [idx]: url }));
                     }
@@ -116,7 +121,7 @@ const AdminAttachmentGallery: React.FC<AdminAttachmentGalleryProps> = ({
         return () => {
             cancelled = true;
         };
-    }, [attachments, messageId, onPresignAttachment]);
+    }, [attachments, messageId]);
 
     const resolveUrl = async (idx: number): Promise<string | null> => {
         const cached = resolvedUrls[idx];
