@@ -1,16 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
-import {
-  CONNECTIONS_FACADE,
-  IConnectionsFacade,
-} from '../../../connections/application/interfaces/connections-facade.interface';
-import {
-  IPublicProfileFacade,
-  PUBLIC_PROFILE_FACADE,
-} from '../../../users/application/interfaces/public-profile-facade.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CHAT_REDIS_KEYS } from '../../domain/constants/chat.constants';
+import { ChatConversation } from '../../domain/entities/chat-conversation.entity';
 import { ChatMessage } from '../../domain/entities/chat-message.entity';
 import { MessageDeliveryStatus } from '../../domain/enums/chat.enums';
 import {
@@ -27,6 +20,10 @@ import {
   ChatRateLimitConfig,
   ISendChatMessageUseCase,
 } from '../interfaces/chat-message.use-cases.interface';
+import {
+  CHAT_PARTICIPANT_ELIGIBILITY_SERVICE,
+  IChatParticipantEligibilityService,
+} from '../interfaces/chat-participant-eligibility.service.interface';
 import { CHAT_PRESENCE_SERVICE, IChatPresenceService } from '../interfaces/chat-presence.service.interface';
 import { CHAT_PUSH_ALERT_SERVICE, IChatPushAlertService } from '../interfaces/chat-push-alert.interface';
 import { CHAT_RATE_LIMITER, IChatRateLimiter } from '../interfaces/chat-rate-limiter.interface';
@@ -38,8 +35,8 @@ export class SendChatMessageUseCase implements ISendChatMessageUseCase {
   constructor(
     @Inject(CHAT_CONVERSATION_REPOSITORY) private readonly _conversationRepo: IChatConversationRepository,
     @Inject(CHAT_MESSAGE_REPOSITORY) private readonly _messageRepo: IChatMessageRepository,
-    @Inject(CONNECTIONS_FACADE) private readonly _connectionsFacade: IConnectionsFacade,
-    @Inject(PUBLIC_PROFILE_FACADE) private readonly _publicProfileFacade: IPublicProfileFacade,
+    @Inject(CHAT_PARTICIPANT_ELIGIBILITY_SERVICE)
+    private readonly _eligibilityService: IChatParticipantEligibilityService,
     @Inject(CHAT_RATE_LIMITER) private readonly _rateLimiter: IChatRateLimiter,
     @Inject(CHAT_RATE_LIMIT_CONFIG) private readonly _rateLimitConfig: ChatRateLimitConfig,
     @Inject(CHAT_PRESENCE_SERVICE) private readonly _presenceService: IChatPresenceService,
@@ -48,7 +45,44 @@ export class SendChatMessageUseCase implements ISendChatMessageUseCase {
   ) {}
 
   async execute(senderId: string, dto: SendChatMessageDto): Promise<ChatMessageResponseDto> {
-    const conversation = await this._conversationRepo.findById(dto.conversationId);
+    const conversation = await this._loadActiveConversation(senderId, dto.conversationId);
+    const recipientId = conversation.getPartnerId(senderId);
+    await this._eligibilityService.ensureUsersCanChat(senderId, recipientId);
+
+    const clientMessageId = dto.clientMessageId?.trim();
+    const duplicate = await this._findIdempotentMessage(dto.conversationId, senderId, clientMessageId);
+    if (duplicate) {
+      return duplicate;
+    }
+
+    await this._enforceRateLimit(senderId);
+
+    const saved = await this._persistMessageAndConversation(
+      conversation,
+      senderId,
+      recipientId,
+      dto.body,
+      clientMessageId,
+    );
+    const previewText = conversation.lastMessagePreview ?? saved.body;
+    const isRecipientOnline = await this._presenceService.isUserOnline(recipientId);
+
+    if (isRecipientOnline) {
+      return this._deliverOnlineMessage(conversation.id ?? dto.conversationId, saved);
+    }
+
+    await this._pushAlertService.dispatchNewMessageAlert({
+      recipientId,
+      senderId,
+      conversationId: conversation.id ?? dto.conversationId,
+      messageId: saved.id ?? '',
+      previewText,
+    });
+    return ChatMessageDtoMapper.toResponseDto(saved);
+  }
+
+  private async _loadActiveConversation(senderId: string, conversationId: string): Promise<ChatConversation> {
+    const conversation = await this._conversationRepo.findById(conversationId);
     if (!conversation) {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_FOUND);
     }
@@ -58,32 +92,20 @@ export class SendChatMessageUseCase implements ISendChatMessageUseCase {
     if (!conversation.isActive()) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_ACTIVE);
     }
+    return conversation;
+  }
 
-    const recipientId = conversation.getPartnerId(senderId);
-    const [isMatched, isBlocked, isInteractable] = await Promise.all([
-      this._connectionsFacade.areUsersMatched(senderId, recipientId),
-      this._publicProfileFacade.isBlockedBetween(senderId, recipientId),
-      this._publicProfileFacade.isProfileInteractable(recipientId),
-    ]);
+  private async _findIdempotentMessage(
+    conversationId: string,
+    senderId: string,
+    clientMessageId?: string,
+  ): Promise<ChatMessageResponseDto | null> {
+    if (!clientMessageId) return null;
+    const existing = await this._messageRepo.findByClientMessageId(conversationId, senderId, clientMessageId);
+    return existing ? ChatMessageDtoMapper.toResponseDto(existing) : null;
+  }
 
-    if (!isMatched) {
-      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.USERS_NOT_MATCHED);
-    }
-    if (isBlocked) {
-      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.USERS_BLOCKED);
-    }
-    if (!isInteractable) {
-      throw new DomainException(ErrorCode.USER_NOT_FOUND, CHAT_ERROR_MESSAGES.TARGET_USER_UNAVAILABLE);
-    }
-
-    const clientMessageId = dto.clientMessageId?.trim();
-    if (clientMessageId) {
-      const existing = await this._messageRepo.findByClientMessageId(dto.conversationId, senderId, clientMessageId);
-      if (existing) {
-        return ChatMessageDtoMapper.toResponseDto(existing);
-      }
-    }
-
+  private async _enforceRateLimit(senderId: string): Promise<void> {
     const rateLimit = await this._rateLimiter.consume(
       CHAT_REDIS_KEYS.RATE_LIMIT_SCOPE_MESSAGE,
       senderId,
@@ -93,17 +115,25 @@ export class SendChatMessageUseCase implements ISendChatMessageUseCase {
     if (!rateLimit.allowed) {
       throw new DomainException(ErrorCode.RATE_LIMIT_EXCEEDED, CHAT_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
     }
+  }
 
+  private async _persistMessageAndConversation(
+    conversation: ChatConversation,
+    senderId: string,
+    recipientId: string,
+    body: string,
+    clientMessageId?: string,
+  ): Promise<ChatMessage> {
+    const conversationId = conversation.id ?? '';
     const message = ChatMessage.createText({
-      conversationId: dto.conversationId,
+      conversationId,
       senderId,
       recipientId,
-      body: dto.body,
+      body,
       clientMessageId,
     });
     const saved = await this._messageRepo.create(message);
     const messageId = saved.id ?? '';
-    const conversationId = conversation.id ?? dto.conversationId;
 
     conversation.recordMessage({
       messageId,
@@ -114,49 +144,41 @@ export class SendChatMessageUseCase implements ISendChatMessageUseCase {
       deliveryStatus: saved.deliveryStatus,
       sentAt: saved.createdAt,
     });
-    const previewText = conversation.lastMessagePreview ?? saved.body;
 
     await this._conversationRepo.recordLatestMessageAndIncrementUnread(conversationId, {
       messageId,
       senderId,
       recipientId,
       messageType: saved.type,
-      previewText,
+      previewText: conversation.lastMessagePreview ?? saved.body,
       deliveryStatus: saved.deliveryStatus,
       sentAt: saved.createdAt,
     });
 
-    const isRecipientOnline = await this._presenceService.isUserOnline(recipientId);
-    if (isRecipientOnline) {
-      const deliveredAt = new Date();
-      await this._messageRepo.markDeliveredByIds(recipientId, [messageId], deliveredAt);
-      saved.markDelivered(deliveredAt);
-      await this._conversationRepo.markLastMessageStatusIfMatches(
-        conversationId,
-        messageId,
-        MessageDeliveryStatus.DELIVERED,
-      );
+    return saved;
+  }
 
-      const responseDto = ChatMessageDtoMapper.toResponseDto(saved);
-      this._realtimeNotifier.notifyNewMessage(recipientId, responseDto);
-      this._realtimeNotifier.notifyReceiptUpdate(senderId, {
-        conversationId,
-        messageIds: [messageId],
-        deliveryStatus: MessageDeliveryStatus.DELIVERED,
-        updatedAt: deliveredAt,
-      });
-      const totalUnreadCount = await this._conversationRepo.sumUnreadCountsForUser(recipientId);
-      this._realtimeNotifier.notifyUnreadUpdate(recipientId, { conversationId, totalUnreadCount });
-      return responseDto;
-    }
-
-    await this._pushAlertService.dispatchNewMessageAlert({
-      recipientId,
-      senderId,
+  private async _deliverOnlineMessage(conversationId: string, saved: ChatMessage): Promise<ChatMessageResponseDto> {
+    const messageId = saved.id ?? '';
+    const deliveredAt = new Date();
+    await this._messageRepo.markDeliveredByIds(saved.recipientId, [messageId], deliveredAt);
+    saved.markDelivered(deliveredAt);
+    await this._conversationRepo.markLastMessageStatusIfMatches(
       conversationId,
       messageId,
-      previewText,
+      MessageDeliveryStatus.DELIVERED,
+    );
+
+    const responseDto = ChatMessageDtoMapper.toResponseDto(saved);
+    this._realtimeNotifier.notifyNewMessage(saved.recipientId, responseDto);
+    this._realtimeNotifier.notifyReceiptUpdate(saved.senderId, {
+      conversationId,
+      messageIds: [messageId],
+      deliveryStatus: MessageDeliveryStatus.DELIVERED,
+      updatedAt: deliveredAt,
     });
-    return ChatMessageDtoMapper.toResponseDto(saved);
+    const totalUnreadCount = await this._conversationRepo.sumUnreadCountsForUser(saved.recipientId);
+    this._realtimeNotifier.notifyUnreadUpdate(saved.recipientId, { conversationId, totalUnreadCount });
+    return responseDto;
   }
 }
