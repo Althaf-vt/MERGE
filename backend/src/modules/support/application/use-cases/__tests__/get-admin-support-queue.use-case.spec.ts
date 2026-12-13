@@ -41,6 +41,10 @@ describe('GetAdminSupportQueueUseCase', () => {
         total: 1,
         totalPages: 1,
       }),
+      countAdminQueueViews: jest.fn().mockResolvedValue({
+        [AdminSupportQueueView.ALL]: 1,
+        [AdminSupportQueueView.UNASSIGNED]: 1,
+      }),
     };
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -51,9 +55,16 @@ describe('GetAdminSupportQueueUseCase', () => {
     }).compile();
     const useCase = moduleRef.get(GetAdminSupportQueueUseCase);
 
-    await useCase.execute('admin-1', { page: 1, limit: 20, view: AdminSupportQueueView.ALL });
+    const result = await useCase.execute('admin-1', { page: 1, limit: 20, view: AdminSupportQueueView.ALL });
 
+    expect(result.viewCounts).toEqual({
+      [AdminSupportQueueView.ALL]: 1,
+      [AdminSupportQueueView.UNASSIGNED]: 1,
+    });
     expect(tickets.findAdminQueuePage).toHaveBeenCalledWith(
+      expect.objectContaining({ adminId: 'admin-1', canReviewSafety: false, canTriage: false }),
+    );
+    expect(tickets.countAdminQueueViews).toHaveBeenCalledWith(
       expect.objectContaining({ adminId: 'admin-1', canReviewSafety: false, canTriage: false }),
     );
 
