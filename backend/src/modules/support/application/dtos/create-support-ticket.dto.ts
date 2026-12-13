@@ -72,6 +72,12 @@ export class VerifySupportAppealOtpDto extends RequestSupportAppealOtpDto {
   @IsNumberString()
   @Length(SUPPORT_APPEAL_OTP_LENGTH, SUPPORT_APPEAL_OTP_LENGTH)
   otp!: string;
+
+  @ValidateIf((request: VerifySupportAppealOtpDto) => request.ticketCode !== undefined)
+  @Transform(trimString)
+  @IsString()
+  @IsNotEmpty()
+  ticketCode?: string;
 }
 
 export class CreateAppealSupportTicketDto extends SupportTicketContentDto {

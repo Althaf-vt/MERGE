@@ -11,6 +11,7 @@ export interface RequestAppealOtpCommand {
 export interface VerifyAppealOtpCommand {
   readonly email: string;
   readonly otp: string;
+  readonly ticketCode?: string;
 }
 
 export interface SupportAppealOtpConfig {

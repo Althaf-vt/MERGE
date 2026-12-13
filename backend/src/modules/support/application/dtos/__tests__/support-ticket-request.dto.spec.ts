@@ -80,6 +80,40 @@ describe('Support request DTOs', () => {
     expect(validateDto(VerifySupportAppealOtpDto, { email: 'user@example.com', otp: '12345a' })).not.toHaveLength(0);
   });
 
+  it('accepts an optional ticket code for OTP access recovery and validates its value', () => {
+    const verification = plainToInstance(VerifySupportAppealOtpDto, {
+      email: ' USER@example.com ',
+      otp: '123456',
+      ticketCode: ' MRG-TKT-OTP-RECOVERY ',
+    });
+
+    expect(verification.email).toBe('user@example.com');
+    expect(verification.ticketCode).toBe('MRG-TKT-OTP-RECOVERY');
+    expect(validateSync(verification)).toHaveLength(0);
+    expect(validateDto(VerifySupportAppealOtpDto, { email: 'user@example.com', otp: '123456' })).toHaveLength(0);
+    expect(
+      validateDto(VerifySupportAppealOtpDto, {
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: '',
+      }),
+    ).not.toHaveLength(0);
+    expect(
+      validateDto(VerifySupportAppealOtpDto, {
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: null,
+      }),
+    ).not.toHaveLength(0);
+    expect(
+      validateDto(VerifySupportAppealOtpDto, {
+        email: 'user@example.com',
+        otp: '123456',
+        ticketCode: 123,
+      }),
+    ).not.toHaveLength(0);
+  });
+
   it('transforms pagination query values and validates admin queue filters', () => {
     const userQuery = plainToInstance(SupportTicketQueryDto, { page: '2', limit: '25' });
     const adminQuery = plainToInstance(AdminSupportTicketQueryDto, {
