@@ -7,8 +7,8 @@ export class GetConversationMessagesQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1)
-  page?: number = 1;
+  @Min(CHAT_POLICY.DEFAULT_PAGE)
+  page?: number = CHAT_POLICY.DEFAULT_PAGE;
 
   @IsOptional()
   @Type(() => Number)
@@ -30,7 +30,7 @@ export class SendChatMessageDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(CHAT_POLICY.CLIENT_MESSAGE_ID_MAX_LENGTH)
   clientMessageId?: string;
 }
 

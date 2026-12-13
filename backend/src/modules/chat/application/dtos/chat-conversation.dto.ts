@@ -13,8 +13,8 @@ export class GetConversationsQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1)
-  page?: number = 1;
+  @Min(CHAT_POLICY.DEFAULT_PAGE)
+  page?: number = CHAT_POLICY.DEFAULT_PAGE;
 
   @IsOptional()
   @Type(() => Number)

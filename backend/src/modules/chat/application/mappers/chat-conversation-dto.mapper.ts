@@ -3,6 +3,7 @@ import {
   IPublicProfileFacade,
   PublicProfileSummaryDto,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
+import { CHAT_POLICY } from '../../domain/constants/chat.constants';
 import { ChatConversation } from '../../domain/entities/chat-conversation.entity';
 import { ChatConversationPage } from '../../domain/interfaces/chat-conversation.types';
 import {
@@ -25,7 +26,7 @@ export class ChatConversationDtoMapper {
       status: conversation.status,
       partner: {
         id: partnerId,
-        displayName: partnerProfile?.displayName ?? 'MERGE User',
+        displayName: partnerProfile?.displayName ?? CHAT_POLICY.UNKNOWN_PARTNER_DISPLAY_NAME,
         profilePhotoUrl: presignedPhotoUrl,
         isInteractable: partnerProfile?.isInteractable ?? false,
       },
