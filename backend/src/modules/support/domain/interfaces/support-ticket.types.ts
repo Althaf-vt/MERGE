@@ -27,6 +27,10 @@ export interface SupportAdminTicketPageQuery extends SupportTicketPageQuery {
   slaDueBefore: Date;
 }
 
+export type SupportAdminQueueCountQuery = Omit<SupportAdminTicketPageQuery, 'page' | 'limit' | 'view'>;
+
+export type AdminSupportQueueViewCounts = Partial<Record<AdminSupportQueueView, number>>;
+
 export interface SupportTicketPage<Ticket> {
   readonly items: Ticket[];
   readonly page: number;
