@@ -30,7 +30,7 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
 
   constructor() {
     const apiKey = EnvConfig.gemini.apiKey?.trim();
-    this._client = apiKey ? new GoogleGenAI({ apiKey }) : null;
+    this._client = apiKey ? new GoogleGenAI({ apiKey, apiVersion: 'v1beta' }) : null;
     this._modelName = EnvConfig.gemini.supportDecisionModel;
     this._timeoutMs = EnvConfig.gemini.supportClassifierTimeoutMs;
 
@@ -52,6 +52,7 @@ export class GeminiDecisionTicketClassifierAdapter implements ITicketClassifierP
       const response = await retryOnTransientAiError(() =>
         client.decisions.create(
           {
+            api_version: 'v1beta',
             model,
             input,
             questions: {
