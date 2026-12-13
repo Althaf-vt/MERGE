@@ -27,6 +27,8 @@ export const SupportTicketDetailPage = () => {
 
     const { data, isLoading, error, refetch } = useGetUserSupportTicketDetailQuery(ticketId, {
         skip: !ticketId,
+        pollingInterval: 5000,
+        skipPollingIfUnfocused: true,
     });
     const [replyToTicket, { isLoading: isReplying }] = useReplyUserSupportTicketMutation();
     const [reopenTicket, { isLoading: isReopening }] = useReopenUserSupportTicketMutation();

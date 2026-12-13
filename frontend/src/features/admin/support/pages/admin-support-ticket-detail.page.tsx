@@ -50,7 +50,15 @@ export const AdminSupportTicketDetailPage: React.FC = () => {
     const canReplayAudit = hasPerm(ADMIN_PERMISSIONS.SUPPORT_OVERRIDE);
     const canReviewSafety = Boolean((admin?.permissions || []).includes(ADMIN_PERMISSIONS.SUPPORT_SAFETY_REVIEW));
 
-    const { data: detailRes, isLoading, isError } = useGetAdminSupportTicketDetailQuery(id, { skip: !id });
+    const {
+        data: detailRes,
+        isLoading,
+        isError,
+    } = useGetAdminSupportTicketDetailQuery(id, {
+        skip: !id,
+        pollingInterval: 5000,
+        skipPollingIfUnfocused: true,
+    });
     const { data: workloadRes } = useGetAdminSupportWorkloadQuery(undefined, {
         skip: !canAssign && !hasPerm(ADMIN_PERMISSIONS.SUPPORT_VIEW),
     });

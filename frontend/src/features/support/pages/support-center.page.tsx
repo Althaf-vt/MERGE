@@ -52,10 +52,16 @@ export const SupportCenterPage = () => {
         };
     }, [isCreateModalOpen]);
 
-    const { data, isLoading, isFetching, error, refetch } = useGetUserSupportTicketsQuery({
-        page,
-        limit: SUPPORT_PAGINATION.DEFAULT_LIMIT,
-    });
+    const { data, isLoading, isFetching, error, refetch } = useGetUserSupportTicketsQuery(
+        {
+            page,
+            limit: SUPPORT_PAGINATION.DEFAULT_LIMIT,
+        },
+        {
+            pollingInterval: 15000,
+            skipPollingIfUnfocused: true,
+        },
+    );
 
     const paginated = data?.data;
     const tickets = paginated?.items ?? [];

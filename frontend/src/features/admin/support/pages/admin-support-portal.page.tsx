@@ -56,12 +56,18 @@ export const AdminSupportPortalPage: React.FC = () => {
         return { from: from.toISOString(), to: to.toISOString() };
     }, [metricsDays]);
 
-    const { data: queueRes, isFetching: isQueueLoading } = useGetAdminSupportQueueQuery({
-        view: activeView,
-        slaDueBefore: slaDueBefore ? new Date(slaDueBefore).toISOString() : undefined,
-        page,
-        limit: ADMIN_SUPPORT_POLICY.DEFAULT_LIMIT,
-    });
+    const { data: queueRes, isFetching: isQueueLoading } = useGetAdminSupportQueueQuery(
+        {
+            view: activeView,
+            slaDueBefore: slaDueBefore ? new Date(slaDueBefore).toISOString() : undefined,
+            page,
+            limit: ADMIN_SUPPORT_POLICY.DEFAULT_LIMIT,
+        },
+        {
+            pollingInterval: 15000,
+            skipPollingIfUnfocused: true,
+        },
+    );
 
     const { data: workloadRes, isLoading: isWorkloadLoading } = useGetAdminSupportWorkloadQuery(undefined, {
         skip: !canViewMetricsOrWorkload,
