@@ -31,7 +31,7 @@ export const SUPPORT_SAFETY_RULES: readonly SupportSafetyRuleDefinition[] = [
   {
     key: 'IMMINENT_VIOLENT_THREAT',
     pattern:
-      /\b(?:going to kill|threaten(?:ed|ing)? to kill|death threat|bomb threat|stalking me|show up at my (?:home|house|work))\b/i,
+      /\b(?:(?:going|trying|wants?|wanting|attempting|plan(?:ning)?|threaten(?:ed|ing)?) to (?:kill|murder|harm|hurt|attack)|kill me|murder me|death threat|bomb threat|stalking me|show up at my (?:home|house|work))\b/i,
     suggestedTopic: SupportTopic.SAFETY_THREAT_OR_HARASSMENT,
     priority: TicketPriority.P0,
     safetyScore: 1,
