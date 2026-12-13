@@ -111,6 +111,13 @@ export const RESPONSE_MESSAGES = {
     APPEAL_OTP_SENT: 'If eligible, a verification code has been sent to your email.',
     APPEAL_OTP_VERIFIED: 'Email verification succeeded.',
   },
+  CHAT: {
+    CONVERSATIONS_FETCHED: 'Conversations retrieved successfully.',
+    CONVERSATION_READY: 'Direct conversation ready.',
+    MESSAGES_FETCHED: 'Conversation messages retrieved successfully.',
+    CONVERSATION_MARKED_READ: 'Conversation marked as read.',
+    UNREAD_COUNT_FETCHED: 'Unread message count retrieved successfully.',
+  },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
     CLAIM_RELEASED: 'Claim released successfully.',
