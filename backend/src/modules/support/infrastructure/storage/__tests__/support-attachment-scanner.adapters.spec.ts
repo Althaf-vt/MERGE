@@ -127,10 +127,7 @@ describe('Support attachment scanner adapters', () => {
       const magicBytesScan = jest.fn().mockResolvedValue(AttachmentScanStatus.CLEAN);
       const clamAvScan = jest.fn().mockResolvedValue(AttachmentScanStatus.QUARANTINED);
 
-      const adapter = new ConfigurableSupportAttachmentScannerAdapter(
-        { scan: magicBytesScan } as unknown as MagicBytesSupportAttachmentScannerAdapter,
-        { scan: clamAvScan } as unknown as ClamAvSupportAttachmentScannerAdapter,
-      );
+      const adapter = new ConfigurableSupportAttachmentScannerAdapter({ scan: magicBytesScan }, { scan: clamAvScan });
 
       const input = { s3Key: 'k', mimeType: 'image/png', ticketId: 't1' };
 

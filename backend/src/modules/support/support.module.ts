@@ -48,7 +48,11 @@ import {
   ENQUEUE_SUPPORT_TICKET_SLA_CHECK_JOB,
 } from './application/interfaces/support-job-queue.interface';
 import { SCAN_SUPPORT_ATTACHMENT_USE_CASE } from './application/interfaces/scan-support-attachment.use-case.interface';
-import { SUPPORT_ATTACHMENT_SCANNER_PORT } from './application/interfaces/support-attachment-scanner.interface';
+import {
+  CLAMAV_SUPPORT_ATTACHMENT_SCANNER,
+  MAGIC_BYTES_SUPPORT_ATTACHMENT_SCANNER,
+  SUPPORT_ATTACHMENT_SCANNER_PORT,
+} from './application/interfaces/support-attachment-scanner.interface';
 import { ScanSupportAttachmentUseCase } from './application/use-cases/scan-support-attachment.use-case';
 import { SUPPORT_TICKET_LIFECYCLE_TRANSACTION } from './application/interfaces/support-ticket-lifecycle-transaction.interface';
 import { SUPPORT_MESSAGE_REPLY_CORE_SERVICE } from './application/interfaces/support-message-reply-core.interface';
@@ -312,8 +316,8 @@ import { AdminSupportController } from './presentation/controllers/admin-support
     { provide: SUPPORT_SUPERVISOR_ALERT_REPOSITORY, useClass: SupportSupervisorAlertRepository },
     { provide: SUPPORT_SUPERVISOR_ALERT_OCCURRENCE_REPOSITORY, useClass: SupportSupervisorAlertOccurrenceRepository },
     { provide: SUPPORT_ATTACHMENT_STORAGE_SERVICE, useClass: SupportAttachmentStorageService },
-    MagicBytesSupportAttachmentScannerAdapter,
-    ClamAvSupportAttachmentScannerAdapter,
+    { provide: MAGIC_BYTES_SUPPORT_ATTACHMENT_SCANNER, useClass: MagicBytesSupportAttachmentScannerAdapter },
+    { provide: CLAMAV_SUPPORT_ATTACHMENT_SCANNER, useClass: ClamAvSupportAttachmentScannerAdapter },
     { provide: SUPPORT_ATTACHMENT_SCANNER_PORT, useClass: ConfigurableSupportAttachmentScannerAdapter },
     { provide: SCAN_SUPPORT_ATTACHMENT_USE_CASE, useClass: ScanSupportAttachmentUseCase },
     { provide: SUPPORT_RATE_LIMITER, useClass: RedisSupportRateLimiterService },

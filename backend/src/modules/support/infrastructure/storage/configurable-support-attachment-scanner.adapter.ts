@@ -1,18 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import {
   AttachmentScanVerdict,
+  CLAMAV_SUPPORT_ATTACHMENT_SCANNER,
   ISupportAttachmentScannerPort,
+  MAGIC_BYTES_SUPPORT_ATTACHMENT_SCANNER,
   ScanSupportAttachmentInput,
 } from '../../application/interfaces/support-attachment-scanner.interface';
-import { ClamAvSupportAttachmentScannerAdapter } from './clamav-support-attachment-scanner.adapter';
-import { MagicBytesSupportAttachmentScannerAdapter } from './magic-bytes-support-attachment-scanner.adapter';
 
 @Injectable()
 export class ConfigurableSupportAttachmentScannerAdapter implements ISupportAttachmentScannerPort {
   constructor(
-    private readonly _magicBytesScanner: MagicBytesSupportAttachmentScannerAdapter,
-    private readonly _clamAvScanner: ClamAvSupportAttachmentScannerAdapter,
+    @Inject(MAGIC_BYTES_SUPPORT_ATTACHMENT_SCANNER)
+    private readonly _magicBytesScanner: ISupportAttachmentScannerPort,
+    @Inject(CLAMAV_SUPPORT_ATTACHMENT_SCANNER)
+    private readonly _clamAvScanner: ISupportAttachmentScannerPort,
   ) {}
 
   scan(input: ScanSupportAttachmentInput): Promise<AttachmentScanVerdict> {
