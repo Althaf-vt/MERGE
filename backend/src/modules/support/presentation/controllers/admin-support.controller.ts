@@ -11,13 +11,9 @@ import {
   Query,
   Req,
   UploadedFiles,
-  UseGuards,
-  UseInterceptors,
 } from '@nestjs/common';
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { RequirePermissions } from '../../../../shared/infrastructure/security/decorators/require-permissions.decorator';
-import { AdminPermissionsGuard } from '../../../../shared/infrastructure/security/guards/admin-permissions.guard';
-import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards/jwt-auth.guard';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { UploadFiles } from '../../../../shared/presentation/decorators/file-upload.decorator';
 import { API_ENDPOINTS } from '../../../../shared/presentation/constants/api-endpoints.constant';
@@ -83,17 +79,19 @@ import { SupportTicketLifecycleResult } from '../../application/dtos/support-tic
 import { SUPPORT_POLICY } from '../../domain/constants/support.constants';
 import { ClassifyTicketResult } from '../../domain/interfaces/support-classification.types';
 import { SupportUploadedFilesAdapter } from '../adapters/support-uploaded-files.adapter';
-import { AdminSessionGuard } from '../../../admin/infrastructure/security/guards/admin-session.guard';
-import { AdminAuditAction, AdminAuditResourceType } from '../../../admin/domain/enums/admin-audit.enums';
-import { AuditLog } from '../../../admin/presentation/decorators/audit-log.decorator';
-import { AdminAuditInterceptor } from '../../../admin/presentation/interceptors/admin-audit.interceptor';
-
-const getRouteParam = (value: string | string[] | undefined): string | undefined =>
-  typeof value === 'string' ? value : undefined;
+import {
+  AuditSupportAssignmentAuditReplay,
+  AuditSupportTicketAssignment,
+  AuditSupportTicketRelease,
+  AuditSupportTicketReply,
+  AuditSupportTicketResolution,
+  AuditSupportTicketStatusUpdate,
+  AuditSupportTicketTriage,
+  UseAdminSupportHttpSecurity,
+} from '../../../admin/presentation/contracts/admin-support-http.contract';
 
 @Controller(API_ENDPOINTS.ADMIN.SUPPORT.BASE)
-@UseGuards(JwtAuthGuard, AdminSessionGuard, AdminPermissionsGuard)
-@UseInterceptors(AdminAuditInterceptor)
+@UseAdminSupportHttpSecurity()
 export class AdminSupportController {
   constructor(
     @Inject(GET_ADMIN_SUPPORT_QUEUE_USE_CASE)
@@ -171,11 +169,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_TRIAGE)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_TRIAGE)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_TRIAGED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketTriage()
   async confirmTriage(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -194,11 +188,7 @@ export class AdminSupportController {
   @HttpCode(HttpStatus.CREATED)
   @RequirePermissions(AdminPermission.SUPPORT_MANAGE)
   @UploadFiles('attachments', SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE, SUPPORT_POLICY.MAX_ATTACHMENT_SIZE_BYTES)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_MESSAGE_POSTED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketReply()
   async replyToTicket(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -218,11 +208,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_REQUEST_INFO)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_MANAGE)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_STATUS_UPDATED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketStatusUpdate()
   async requestInfo(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -234,11 +220,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_WAITING_INTERNAL)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_MANAGE)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_STATUS_UPDATED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketStatusUpdate()
   async markWaitingInternal(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -250,11 +232,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_RESOLVE)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_MANAGE)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_RESOLVED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketResolution()
   async resolveTicket(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -271,21 +249,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_ASSIGN)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_ASSIGN)
-  @AuditLog<ManualSupportTicketAssignmentResult>({
-    action: (_req, response) =>
-      response.data?.assignment.capacityOverridden
-        ? AdminAuditAction.SUPPORT_CAPACITY_OVERRIDDEN
-        : AdminAuditAction.SUPPORT_TICKET_ASSIGNED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-    extractDetails: (_req, response) =>
-      response.data
-        ? {
-            assigneeId: response.data.assignment.assignedTo,
-            capacityOverridden: response.data.assignment.capacityOverridden,
-          }
-        : undefined,
-  })
+  @AuditSupportTicketAssignment()
   async assignTicket(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -304,11 +268,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_RELEASE)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_ASSIGN)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_RELEASED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (req) => getRouteParam(req.params.id),
-  })
+  @AuditSupportTicketRelease()
   async releaseTicket(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
@@ -337,11 +297,7 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.REPLAY_ASSIGNMENT_AUDIT)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_OVERRIDE)
-  @AuditLog({
-    action: AdminAuditAction.SUPPORT_TICKET_AUDIT_REPLAYED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET_ACTIVITY,
-    extractResourceId: (req) => getRouteParam(req.params.activityId),
-  })
+  @AuditSupportAssignmentAuditReplay()
   async replayAssignmentAudit(@Param('activityId') activityId: string): Promise<ApiResponse<void>> {
     await this._replayAssignmentAudit.execute(activityId);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.SUPPORT.AUDIT_REPLAYED);

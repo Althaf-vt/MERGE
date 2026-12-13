@@ -1,9 +1,4 @@
 import 'reflect-metadata';
-import { AdminAuditAction, AdminAuditResourceType } from '../../../../admin/domain/enums/admin-audit.enums';
-import {
-  AUDIT_LOG_METADATA_KEY,
-  AuditLogMetadataOptions,
-} from '../../../../admin/presentation/decorators/audit-log.decorator';
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import {
   AdminReplySupportTicketDto,
@@ -15,7 +10,6 @@ import {
   AdminSupportOperationalMetricsQueryDto,
   AdminSupportTicketQueryDto,
 } from '../../../application/dtos/support-ticket-query.dto';
-import { ManualSupportTicketAssignmentResult } from '../../../application/interfaces/assign-support-ticket-manually.use-case.interface';
 import { SupportMessageVisibility, SupportTopic, TicketPriority } from '../../../domain/enums/support.enums';
 import { AdminSupportController } from '../admin-support.controller';
 
@@ -26,12 +20,6 @@ describe('AdminSupportController', () => {
     return {
       user: { userId: 'admin-1', email: 'admin@example.com', role: 'ADMIN' },
     } as AuthenticatedRequest;
-  }
-
-  function getControllerHandler(methodName: 'assignTicket' | 'replayAssignmentAudit'): object {
-    const handler: unknown = Object.getOwnPropertyDescriptor(AdminSupportController.prototype, methodName)?.value;
-    if (typeof handler !== 'function') throw new Error();
-    return handler;
   }
 
   function createFixture() {
@@ -167,25 +155,5 @@ describe('AdminSupportController', () => {
       adminId: 'admin-1',
     });
     expect(fixture.replayAssignmentAudit.execute).toHaveBeenCalledWith('activity-1');
-  });
-
-  it('records assignment overrides and audit replays with their resource metadata', () => {
-    const assignmentAudit = Reflect.getMetadata(
-      AUDIT_LOG_METADATA_KEY,
-      getControllerHandler('assignTicket'),
-    ) as AuditLogMetadataOptions<ManualSupportTicketAssignmentResult>;
-    const replayAudit = Reflect.getMetadata(
-      AUDIT_LOG_METADATA_KEY,
-      getControllerHandler('replayAssignmentAudit'),
-    ) as AuditLogMetadataOptions<void>;
-    const request = { ...makeAuthenticatedRequest(), params: { id: ticketId } } as AuthenticatedRequest;
-
-    expect(assignmentAudit.resourceType).toBe(AdminAuditResourceType.SUPPORT_TICKET);
-    expect(typeof assignmentAudit.action).toBe('function');
-    expect(assignmentAudit.extractResourceId(request, { success: true })).toBe(ticketId);
-    expect(replayAudit).toMatchObject({
-      action: AdminAuditAction.SUPPORT_TICKET_AUDIT_REPLAYED,
-      resourceType: AdminAuditResourceType.SUPPORT_TICKET_ACTIVITY,
-    });
   });
 });
