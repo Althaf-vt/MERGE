@@ -145,6 +145,10 @@ export class CallSession extends AggregateRoot {
     return this._props.callerId === userId || this._props.calleeId === userId;
   }
 
+  public isRinging(): boolean {
+    return this._props.status === CallStatus.RINGING;
+  }
+
   public assertParticipant(userId: string): void {
     if (!this.isParticipant(userId)) {
       throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.CALL_NOT_PARTICIPANT);
@@ -160,6 +164,11 @@ export class CallSession extends AggregateRoot {
     if (this._props.status !== CallStatus.RINGING && this._props.status !== CallStatus.ACTIVE) {
       throw new DomainException(ErrorCode.CONFLICT, CHAT_ERROR_MESSAGES.CALL_NOT_SIGNALABLE);
     }
+  }
+
+  public resolveSignalablePeer(senderId: string): string {
+    this.assertSignalable();
+    return this.getPeerId(senderId);
   }
 
   public accept(actorUserId: string, now: Date = new Date()): void {
@@ -237,6 +246,15 @@ export class CallSession extends AggregateRoot {
       endReason: CallEndReason.MISSED,
       updatedAt: timestamp,
     };
+  }
+
+  public terminate(actorUserId: string, now: Date = new Date()): void {
+    if (this.isRinging()) {
+      this.cancel(actorUserId, now);
+      return;
+    }
+
+    this.end(actorUserId, now);
   }
 
   public end(actorUserId: string, now: Date = new Date()): void {
