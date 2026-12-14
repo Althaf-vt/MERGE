@@ -103,22 +103,27 @@ export const AdminReportDetailPage: React.FC = () => {
     };
 
     return (
-        <AdminPageTransition className={styles.pageContainer}>
-            <div className={styles.topBar}>
-                <button type="button" className={styles.backBtn} onClick={() => navigate(APP_ROUTES.ADMIN.REPORTS)}>
-                    ← Back to Report Queue
-                </button>
+        <AdminPageTransition className={styles.container}>
+            <header className={styles.header}>
+                <div className={styles.headerLeft}>
+                    <button type="button" className={styles.backBtn} onClick={() => navigate(APP_ROUTES.ADMIN.REPORTS)}>
+                        ← BACK TO QUEUE
+                    </button>
+                    <div>
+                        <h1 className={styles.title}>{detail ? detail.report.reportCode : 'REPORT INVESTIGATION'}</h1>
+                        <p className={styles.subtitle}>SAFETY REPORT CONTEXT, EVIDENCE &amp; HUMAN ADJUDICATION.</p>
+                    </div>
+                </div>
 
                 {detail && (
-                    <div className={styles.headerMeta}>
-                        <h1 className={styles.pageTitle}>{detail.report.reportCode}</h1>
-                        <span className={styles.badge}>{detail.openReportCount} open on user</span>
+                    <div className={styles.headerBadges}>
+                        <span className={styles.badge}>{detail.openReportCount} OPEN ON USER</span>
                         {detail.isUrgentUnclaimed && (
                             <span className={`${styles.badge} ${styles.urgentBadge}`}>URGENT SLA</span>
                         )}
                     </div>
                 )}
-            </div>
+            </header>
 
             {actionError && (
                 <div className={styles.errorBanner} role="alert">
@@ -133,7 +138,7 @@ export const AdminReportDetailPage: React.FC = () => {
             )}
 
             {isLoading ? (
-                <div className={styles.loadingBox}>Loading report investigation details...</div>
+                <div className={styles.loadingBox}>INITIALIZING REPORT INVESTIGATION STREAM...</div>
             ) : isError || !detail ? (
                 <div className={styles.errorBanner} role="alert">
                     {getErrorMessage(error, 'Report details could not be loaded.')}
