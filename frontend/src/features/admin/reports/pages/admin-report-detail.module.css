@@ -1,95 +1,123 @@
-.pageContainer {
+.container {
     padding: 24px;
     background-color: var(--admin-bg);
     width: 100%;
     color: var(--admin-text-primary);
     font-family: 'JetBrains Mono', monospace;
-    min-height: calc(100vh - 60px);
     box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
 }
 
-.topBar {
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--admin-border);
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.headerLeft {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--admin-border);
-    padding-bottom: 14px;
+    gap: 16px;
     flex-wrap: wrap;
 }
 
 .backBtn {
-    background-color: var(--admin-surface);
-    color: var(--admin-text-secondary);
+    background: transparent;
     border: 1px solid var(--admin-border);
-    border-radius: 4px;
-    padding: 7px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    color: var(--admin-text-secondary);
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
     cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
 }
 
 .backBtn:hover {
-    background-color: var(--admin-hover);
+    background: var(--admin-surface);
     color: var(--admin-text-primary);
+    border-color: var(--admin-border-hover);
 }
 
-.headerMeta {
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--admin-text-subtle);
+    font-size: 11px;
+    margin: 4px 0 0;
+    text-transform: uppercase;
+}
+
+.headerBadges {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
-.pageTitle {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--admin-text-primary);
-}
-
 .badge {
-    padding: 3px 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
     border-radius: 4px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    border: 1px solid var(--admin-border);
-    background-color: var(--admin-surface);
-    color: var(--admin-text-secondary);
+    letter-spacing: 0.05em;
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
 }
 
 .urgentBadge {
     background-color: var(--admin-danger-bg);
-    border-color: var(--admin-danger-border);
+    border: 1px solid var(--admin-danger-border);
     color: var(--admin-danger-text);
 }
 
 .errorBanner {
+    margin-bottom: 16px;
     padding: 10px 14px;
-    border-radius: 6px;
+    border-radius: 4px;
     background-color: var(--admin-danger-bg);
     border: 1px solid var(--admin-danger-border);
     color: var(--admin-danger-text);
-    font-size: 12px;
+    font-size: 11px;
+    text-transform: uppercase;
 }
 
 .successBanner {
+    margin-bottom: 16px;
     padding: 10px 14px;
-    border-radius: 6px;
-    background-color: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    color: #10b981;
-    font-size: 12px;
+    border-radius: 4px;
+    background-color: var(--badge-active-bg);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    color: var(--badge-active-text);
+    font-size: 11px;
+    text-transform: uppercase;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-    gap: 18px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+    gap: 24px;
     align-items: start;
 }
 
@@ -100,10 +128,12 @@
 }
 
 .loadingBox {
-    padding: 32px;
+    padding: 48px;
     text-align: center;
-    color: var(--admin-text-subtle);
+    color: var(--admin-text-secondary);
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);
     border-radius: 6px;
+    font-size: 12px;
+    text-transform: uppercase;
 }
