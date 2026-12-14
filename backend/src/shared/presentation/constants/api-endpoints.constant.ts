@@ -154,6 +154,7 @@ export const API_ENDPOINTS = {
     CONVERSATION_UNMUTE: 'conversations/:conversationId/unmute',
     CONVERSATION_BLOCK: 'conversations/:conversationId/block',
     UNREAD_COUNT: 'unread-count',
+    ICE_SERVERS: 'ice-servers',
   },
   ADMIN: {
     AUTH: {

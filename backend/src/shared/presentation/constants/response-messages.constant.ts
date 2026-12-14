@@ -127,6 +127,7 @@ export const RESPONSE_MESSAGES = {
     CONVERSATION_MUTED: 'Conversation notifications muted.',
     CONVERSATION_UNMUTED: 'Conversation notifications unmuted.',
     PARTICIPANT_BLOCKED: 'User blocked successfully.',
+    ICE_SERVERS_FETCHED: 'WebRTC ICE servers retrieved successfully.',
   },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
