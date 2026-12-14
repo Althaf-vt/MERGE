@@ -49,6 +49,8 @@ import { ScenarioDetailPage } from './features/admin/scene-partner/pages/scenari
 import { AdminBillingManagementPage } from './features/admin/billing';
 import { AdminSupportPortalPage } from './features/admin/support/pages/admin-support-portal.page';
 import { AdminSupportTicketDetailPage } from './features/admin/support/pages/admin-support-ticket-detail.page';
+import { AdminReportsQueuePage } from './features/admin/reports/pages/admin-reports-queue.page';
+import { AdminReportDetailPage } from './features/admin/reports/pages/admin-report-detail.page';
 import { SystemSettingsPage } from './features/admin/settings/pages/system-settings.page';
 import { AdminAccountPage } from './features/admin/account/pages/admin-account.page';
 import { APP_ROUTES } from './shared/constants/app-routes.constant';
@@ -98,6 +100,8 @@ export const App = () => {
                                 path={APP_ROUTES.ADMIN.SUPPORT_TICKET_DETAIL(':id')}
                                 element={<AdminSupportTicketDetailPage />}
                             />
+                            <Route path={APP_ROUTES.ADMIN.REPORTS} element={<AdminReportsQueuePage />} />
+                            <Route path={APP_ROUTES.ADMIN.REPORT_DETAIL(':id')} element={<AdminReportDetailPage />} />
                             <Route path={APP_ROUTES.ADMIN.SETTINGS} element={<SystemSettingsPage />} />
                             <Route path={APP_ROUTES.ADMIN.ACCOUNT} element={<AdminAccountPage />} />
                         </Route>
