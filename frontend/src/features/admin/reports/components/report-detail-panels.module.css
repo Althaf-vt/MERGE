@@ -1,0 +1,303 @@
+.panelCard {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.panelHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--admin-border);
+    flex-wrap: wrap;
+}
+
+.panelTitle {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-primary);
+}
+
+.metaText {
+    font-size: 11px;
+    color: var(--admin-text-subtle);
+}
+
+.descriptionBox {
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--admin-text-primary);
+    white-space: pre-wrap;
+}
+
+.profilesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 768px) {
+    .profilesGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.subCard {
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.subCardTitle {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-subtle);
+}
+
+.profileName {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+}
+
+.badgeRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text-secondary);
+}
+
+.dangerBadge {
+    background-color: var(--admin-danger-bg);
+    border-color: var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.evidenceList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.evidenceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    flex-wrap: wrap;
+}
+
+.downloadLink {
+    color: var(--admin-text-primary);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 8px;
+}
+
+.tabBtn {
+    background-color: var(--admin-bg);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.tabBtnActive {
+    background-color: var(--admin-hover);
+    color: var(--admin-text-primary);
+    border-color: var(--admin-border-focus);
+}
+
+.historyList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.historyItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.historyItem:hover {
+    background-color: var(--admin-hover);
+}
+
+.claimBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    flex-wrap: wrap;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--admin-text-secondary);
+}
+
+.radioStack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.radioOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-bg);
+    font-size: 12px;
+    color: var(--admin-text-primary);
+    cursor: pointer;
+}
+
+.radioOptionDisabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.inlineRow {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.input,
+.select,
+.textarea {
+    background-color: var(--admin-bg);
+    color: var(--admin-text-primary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.input {
+    width: 110px;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 88px;
+    resize: vertical;
+}
+
+.primaryBtn,
+.dangerBtn,
+.secondaryBtn {
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.primaryBtn {
+    background-color: var(--admin-text-primary);
+    color: var(--admin-bg);
+    border: 1px solid var(--admin-text-primary);
+}
+
+.dangerBtn {
+    background-color: var(--admin-danger-bg);
+    color: var(--admin-danger-text);
+    border: 1px solid var(--admin-danger-border);
+}
+
+.secondaryBtn {
+    background-color: var(--admin-bg);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+}
+
+.primaryBtn:disabled,
+.dangerBtn:disabled,
+.secondaryBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.errorBanner {
+    padding: 9px 12px;
+    border-radius: 4px;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+    font-size: 11px;
+}
