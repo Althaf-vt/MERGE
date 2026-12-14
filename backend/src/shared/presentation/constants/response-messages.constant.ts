@@ -129,6 +129,10 @@ export const RESPONSE_MESSAGES = {
     PARTICIPANT_BLOCKED: 'User blocked successfully.',
     ICE_SERVERS_FETCHED: 'WebRTC ICE servers retrieved successfully.',
   },
+  REPORTS: {
+    SUBMITTED: 'Report submitted successfully. Our safety team will review it.',
+    APPENDED: 'Additional evidence added to your pending report.',
+  },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
     CLAIM_RELEASED: 'Claim released successfully.',
@@ -221,6 +225,17 @@ export const RESPONSE_MESSAGES = {
       TICKET_RESOLVED: 'Support ticket resolved successfully.',
       ATTACHMENT_PRESIGNED: 'Support attachment download link generated successfully.',
       AUDIT_REPLAYED: 'Support assignment audit event replayed successfully.',
+    },
+    REPORTS: {
+      QUEUE_FETCHED: 'Report queue retrieved successfully.',
+      DETAILS_FETCHED: 'Report details retrieved successfully.',
+      CLAIMED: 'Report claimed successfully.',
+      RELEASED: 'Report claim released successfully.',
+      TAKEN_OVER: 'Report claim taken over successfully.',
+      DISMISSED_NO_VIOLATION: 'Report dismissed with no violation found.',
+      DISMISSED_FALSE_OR_ABUSIVE: 'Report dismissed as false or abusive.',
+      SANCTION_APPLIED: 'Disciplinary action applied and report resolved successfully.',
+      EVIDENCE_PRESIGNED: 'Report evidence download link generated successfully.',
     },
   },
 } as const;
