@@ -11,6 +11,7 @@ export interface ChatPartnerPreviewDto {
     displayName: string;
     profilePhotoUrl: string | null;
     isInteractable: boolean;
+    isOnline: boolean;
 }
 
 export interface ChatConversationPreviewDto {
@@ -150,6 +151,11 @@ export interface ChatViewOnceConsumedPayload {
     messageId: string;
     consumedBy: string;
     consumedAt: string;
+}
+
+export interface ChatPresenceUpdatePayload {
+    userId: string;
+    isOnline: boolean;
 }
 
 export interface ChatSocketErrorPayload {

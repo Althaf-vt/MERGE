@@ -17,7 +17,9 @@ import type {
     CallSdpSignalSocketPayload,
     CallSessionResponseDto,
     ChatConversationUpdatedPayload,
+    ChatInboxTab,
     ChatMessageResponseDto,
+    ChatPresenceUpdatePayload,
     ChatReceiptUpdatePayload,
     ChatSocketAck,
     ChatSocketErrorPayload,
@@ -356,6 +358,30 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
             );
         });
 
+        socket.on(CHAT_SOCKET_EVENTS.PRESENCE_UPDATE, (payload: ChatPresenceUpdatePayload) => {
+            const tabs: ChatInboxTab[] = ['ACTIVE', 'REQUESTS', 'HIDDEN'];
+            for (const tab of tabs) {
+                dispatch(
+                    chatApi.util.updateQueryData(
+                        'getConversations',
+                        {
+                            tab,
+                            page: CHAT_POLICY.DEFAULT_PAGE,
+                            limit: CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT,
+                        },
+                        (draft) => {
+                            if (!draft.data?.items) return;
+                            for (const item of draft.data.items) {
+                                if (item.partner.id === payload.userId) {
+                                    item.partner.isOnline = payload.isOnline;
+                                }
+                            }
+                        },
+                    ),
+                );
+            }
+        });
+
         socket.on(CHAT_SOCKET_EVENTS.UNREAD_UPDATE, (payload: ChatUnreadUpdatePayload) => {
             dispatch(
                 chatApi.util.updateQueryData('getUnreadCount', undefined, (draft) => {
@@ -437,6 +463,30 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
                     { type: 'Chat', id: `MESSAGES_${payload.conversationId}` },
                 ]),
             );
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.PRESENCE_UPDATE, (payload: ChatPresenceUpdatePayload) => {
+            const tabs: ChatInboxTab[] = ['ACTIVE', 'REQUESTS', 'HIDDEN'];
+            for (const tab of tabs) {
+                dispatch(
+                    chatApi.util.updateQueryData(
+                        'getConversations',
+                        {
+                            tab,
+                            page: CHAT_POLICY.DEFAULT_PAGE,
+                            limit: CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT,
+                        },
+                        (draft) => {
+                            if (!draft.data?.items) return;
+                            for (const item of draft.data.items) {
+                                if (item.partner.id === payload.userId) {
+                                    item.partner.isOnline = payload.isOnline;
+                                }
+                            }
+                        },
+                    ),
+                );
+            }
         });
 
         return () => {
