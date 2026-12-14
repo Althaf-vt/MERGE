@@ -1,5 +1,9 @@
+import { useState, type MouseEvent } from 'react';
 import { CHAT_INBOX_TABS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatInboxTab } from '../types/chat.types';
+import { getInitials } from '../utils/chat-format.util';
+import { ChatConversationActionMenu, type ChatActionMenuAnchorRect } from './chat-conversation-action-menu.component';
+import { BellOffIcon, MoreHorizontalIcon } from './chat-icons.component';
 import styles from './chat-inbox-list.module.css';
 
 export interface ChatInboxListProps {
@@ -8,18 +12,21 @@ export interface ChatInboxListProps {
     selectedConversationId: string | null;
     isLoading: boolean;
     errorMessage: string | null;
+    isMutating?: boolean;
     onTabChange: (tab: ChatInboxTab) => void;
     onSelectConversation: (conversationId: string) => void;
     onRetry: () => void;
+    onToggleMuteConversation?: (conversation: ChatConversationPreviewDto) => void;
+    onToggleHideConversation?: (conversation: ChatConversationPreviewDto) => void;
+    onBlockConversation?: (conversation: ChatConversationPreviewDto) => void;
+    onUnblockConversation?: (conversation: ChatConversationPreviewDto) => void;
+    onReportConversation?: (conversationId: string) => void;
 }
 
-const getInitials = (name: string): string => {
-    const trimmed = name.trim();
-    if (!trimmed) return 'M';
-    const parts = trimmed.split(/\s+/);
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-};
+interface ActiveRowMenuState {
+    conversation: ChatConversationPreviewDto;
+    anchorRect: ChatActionMenuAnchorRect;
+}
 
 const formatRelativeTime = (iso: string | null): string => {
     if (!iso) return '';
@@ -55,10 +62,38 @@ export const ChatInboxList = ({
     selectedConversationId,
     isLoading,
     errorMessage,
+    isMutating = false,
     onTabChange,
     onSelectConversation,
     onRetry,
+    onToggleMuteConversation,
+    onToggleHideConversation,
+    onBlockConversation,
+    onUnblockConversation,
+    onReportConversation,
 }: ChatInboxListProps) => {
+    const [activeMenu, setActiveMenu] = useState<ActiveRowMenuState | null>(null);
+    const hasRowActions = Boolean(
+        onToggleMuteConversation ||
+        onToggleHideConversation ||
+        onBlockConversation ||
+        onUnblockConversation ||
+        onReportConversation,
+    );
+
+    const handleRowMenuToggle = (event: MouseEvent<HTMLButtonElement>, conversation: ChatConversationPreviewDto) => {
+        event.stopPropagation();
+        if (activeMenu?.conversation.id === conversation.id) {
+            setActiveMenu(null);
+            return;
+        }
+        const rect = event.currentTarget.getBoundingClientRect();
+        setActiveMenu({
+            conversation,
+            anchorRect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right },
+        });
+    };
+
     return (
         <aside className={styles.sidebar} aria-label="Chat inbox">
             <div className={styles.header}>
@@ -98,63 +133,111 @@ export const ChatInboxList = ({
                 ) : (
                     conversations.map((conversation) => {
                         const isSelected = conversation.id === selectedConversationId;
+                        const isMenuOpen = activeMenu?.conversation.id === conversation.id;
                         const partnerName =
                             conversation.partner.displayName || CHAT_POLICY.UNKNOWN_PARTNER_DISPLAY_NAME;
                         const timestamp = formatRelativeTime(conversation.lastMessageAt ?? conversation.updatedAt);
 
                         return (
-                            <button
+                            <div
                                 key={conversation.id}
-                                type="button"
-                                aria-current={isSelected ? 'true' : undefined}
-                                className={`${styles.itemButton} ${isSelected ? styles.itemButtonSelected : ''}`}
-                                onClick={() => onSelectConversation(conversation.id)}
+                                className={`${styles.rowWrapper} ${isSelected ? styles.rowSelected : ''} ${isMenuOpen ? styles.rowMenuOpen : ''}`}
                             >
-                                <div className={styles.avatarWrap}>
-                                    {conversation.partner.profilePhotoUrl ? (
-                                        <img
-                                            src={conversation.partner.profilePhotoUrl}
-                                            alt={partnerName}
-                                            className={styles.avatarImage}
-                                        />
-                                    ) : (
-                                        <span className={styles.avatarFallback}>{getInitials(partnerName)}</span>
-                                    )}
-                                </div>
-
-                                <div className={styles.itemContent}>
-                                    <div className={styles.itemTopRow}>
-                                        <span className={styles.partnerName}>{partnerName}</span>
-                                        {timestamp && <span className={styles.timestamp}>{timestamp}</span>}
+                                <button
+                                    type="button"
+                                    aria-current={isSelected ? 'true' : undefined}
+                                    className={styles.itemButton}
+                                    onClick={() => onSelectConversation(conversation.id)}
+                                >
+                                    <div className={styles.avatarWrap}>
+                                        {conversation.partner.profilePhotoUrl ? (
+                                            <img
+                                                src={conversation.partner.profilePhotoUrl}
+                                                alt={partnerName}
+                                                className={styles.avatarImage}
+                                            />
+                                        ) : (
+                                            <span className={styles.avatarFallback}>{getInitials(partnerName)}</span>
+                                        )}
                                     </div>
 
-                                    <div className={styles.itemBottomRow}>
-                                        <span className={styles.previewText}>
-                                            {conversation.lastMessagePreview || 'No messages yet'}
-                                        </span>
-                                        <div className={styles.badges}>
-                                            {conversation.isMuted && <span className={styles.statusTag}>Muted</span>}
-                                            {conversation.isBlocked && (
-                                                <span className={`${styles.statusTag} ${styles.blockedTag}`}>
-                                                    Blocked
-                                                </span>
-                                            )}
-                                            {conversation.status === 'DECLINED' && !conversation.isBlocked && (
-                                                <span className={styles.statusTag}>Declined</span>
-                                            )}
-                                            {conversation.unreadCount > 0 && (
-                                                <span className={styles.unreadBadge}>
-                                                    {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
-                                                </span>
-                                            )}
+                                    <div className={styles.itemContent}>
+                                        <div className={styles.itemTopRow}>
+                                            <span className={styles.partnerName}>{partnerName}</span>
+                                        </div>
+
+                                        <div className={styles.itemBottomRow}>
+                                            <span className={styles.previewText}>
+                                                {conversation.lastMessagePreview || 'No messages yet'}
+                                            </span>
+                                            <div className={styles.badges}>
+                                                {conversation.isMuted && (
+                                                    <span
+                                                        className={styles.mutedIcon}
+                                                        title="Muted"
+                                                        aria-label="Muted conversation"
+                                                    >
+                                                        <BellOffIcon size={13} />
+                                                    </span>
+                                                )}
+                                                {conversation.isBlocked && (
+                                                    <span className={`${styles.statusTag} ${styles.blockedTag}`}>
+                                                        Blocked
+                                                    </span>
+                                                )}
+                                                {conversation.status === 'DECLINED' && !conversation.isBlocked && (
+                                                    <span className={styles.statusTag}>Declined</span>
+                                                )}
+                                                {conversation.unreadCount > 0 && (
+                                                    <span className={styles.unreadBadge}>
+                                                        {conversation.unreadCount > 99
+                                                            ? '99+'
+                                                            : conversation.unreadCount}
+                                                    </span>
+                                                )}
+                                                {timestamp && <span className={styles.timestamp}>{timestamp}</span>}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </button>
+                                </button>
+
+                                {hasRowActions && (
+                                    <button
+                                        type="button"
+                                        className={styles.rowMenuTrigger}
+                                        onClick={(event) => handleRowMenuToggle(event, conversation)}
+                                        aria-label={`Actions for ${partnerName}`}
+                                        aria-haspopup="menu"
+                                        aria-expanded={isMenuOpen}
+                                    >
+                                        <MoreHorizontalIcon size={16} />
+                                    </button>
+                                )}
+                            </div>
                         );
                     })
                 )}
             </div>
+
+            {activeMenu && (
+                <ChatConversationActionMenu
+                    isOpen={Boolean(activeMenu)}
+                    anchorRect={activeMenu.anchorRect}
+                    isMuted={activeMenu.conversation.isMuted}
+                    isHidden={activeMenu.conversation.isHidden}
+                    isBlocked={activeMenu.conversation.isBlocked}
+                    disabled={isMutating}
+                    onClose={() => setActiveMenu(null)}
+                    onToggleMute={() => onToggleMuteConversation?.(activeMenu.conversation)}
+                    onToggleHide={() => onToggleHideConversation?.(activeMenu.conversation)}
+                    onToggleBlock={() =>
+                        activeMenu.conversation.isBlocked
+                            ? onUnblockConversation?.(activeMenu.conversation)
+                            : onBlockConversation?.(activeMenu.conversation)
+                    }
+                    onReport={onReportConversation ? () => onReportConversation(activeMenu.conversation.id) : undefined}
+                />
+            )}
         </aside>
     );
 };

@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto } from '../types/chat.types';
+import { CloseIcon, ImagePlusIcon, SendIcon, ViewOnceIcon } from './chat-icons.component';
 import styles from './chat-message-composer.module.css';
 
 export interface ChatMessageComposerProps {
@@ -118,27 +119,30 @@ export const ChatMessageComposer = ({
             {selectedFile && (
                 <div className={styles.attachmentBar}>
                     <span className={styles.fileName}>{selectedFile.name}</span>
-                    <label className={styles.viewOnceToggle}>
-                        <input
-                            type="checkbox"
-                            checked={isViewOnce}
-                            onChange={(event) => setIsViewOnce(event.target.checked)}
-                            disabled={isSending}
-                        />
+                    <button
+                        type="button"
+                        className={`${styles.viewOncePill} ${isViewOnce ? styles.viewOncePillActive : ''}`}
+                        aria-pressed={isViewOnce}
+                        onClick={() => setIsViewOnce((prev) => !prev)}
+                        disabled={isSending}
+                    >
+                        <ViewOnceIcon size={14} />
                         <span>View once</span>
-                    </label>
+                    </button>
                     <button
                         type="button"
                         className={styles.removeFileButton}
                         onClick={clearSelectedFile}
                         disabled={isSending}
+                        aria-label="Remove attachment"
+                        title="Remove attachment"
                     >
-                        Remove
+                        <CloseIcon size={14} />
                     </button>
                 </div>
             )}
 
-            <div className={styles.inputRow}>
+            <div className={styles.pillBar}>
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -153,15 +157,17 @@ export const ChatMessageComposer = ({
                     className={styles.attachButton}
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isDisabled}
+                    aria-label="Attach photo"
+                    title="Attach photo"
                 >
-                    Photo
+                    <ImagePlusIcon size={19} />
                 </button>
 
                 <textarea
                     className={styles.textInput}
                     rows={1}
                     maxLength={CHAT_POLICY.MAX_MESSAGE_LENGTH}
-                    placeholder={selectedFile ? 'Add a caption (optional)...' : 'Type a message...'}
+                    placeholder={selectedFile ? 'Add a caption (optional)...' : 'Message...'}
                     value={text}
                     onChange={(event) => setText(event.target.value)}
                     onKeyDown={handleKeyDown}
@@ -169,8 +175,14 @@ export const ChatMessageComposer = ({
                     aria-label="Message input"
                 />
 
-                <button type="submit" className={styles.sendButton} disabled={!canSubmit}>
-                    {isSending ? 'Sending...' : 'Send'}
+                <button
+                    type="submit"
+                    className={styles.sendButton}
+                    disabled={!canSubmit}
+                    aria-label={isSending ? 'Sending message' : 'Send message'}
+                    title="Send"
+                >
+                    <SendIcon size={17} />
                 </button>
             </div>
         </form>

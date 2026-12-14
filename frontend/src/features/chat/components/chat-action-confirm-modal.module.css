@@ -1,0 +1,135 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+}
+
+.modalCard {
+    width: 100%;
+    max-width: 24rem;
+    padding: 1.5rem;
+    background: #ffffff;
+    border-radius: 1.25rem;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 24px 48px rgba(17, 24, 39, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: modalPopIn 0.14s ease-out;
+}
+
+@keyframes modalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.iconBadge {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.875rem;
+}
+
+.primaryBadge {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.dangerBadge {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.title {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.description {
+    margin: 0 0 1.375rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #4b5563;
+}
+
+.actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+}
+
+.cancelButton,
+.confirmButton {
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.cancelButton {
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #374151;
+}
+
+.cancelButton:hover:not(:disabled) {
+    background: #f9fafb;
+}
+
+.confirmButton {
+    border: none;
+    color: #ffffff;
+}
+
+.primaryButton {
+    background: #6d28d9;
+}
+
+.primaryButton:hover:not(:disabled) {
+    background: #5b21b6;
+}
+
+.dangerButton {
+    background: #dc2626;
+}
+
+.dangerButton:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.cancelButton:focus-visible,
+.confirmButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.cancelButton:disabled,
+.confirmButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

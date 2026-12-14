@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { useUnblockUserMutation } from '../../profile/api/profile.api';
 import {
+    chatApi,
     useAcceptMessageRequestMutation,
     useBlockParticipantMutation,
     useConsumeViewOnceImageMutation,
@@ -17,6 +19,9 @@ import {
     useUnhideConversationMutation,
     useUnmuteConversationMutation,
 } from '../api/chat.api';
+import { ChatActionConfirmModal, type ChatConfirmActionType } from '../components/chat-action-confirm-modal.component';
+import { CloseIcon } from '../components/chat-icons.component';
+import { ChatImageLightboxModal } from '../components/chat-image-lightbox-modal.component';
 import { ChatInboxList } from '../components/chat-inbox-list.component';
 import { ChatMessageComposer } from '../components/chat-message-composer.component';
 import { ChatMessageList } from '../components/chat-message-list.component';
@@ -24,16 +29,34 @@ import { ChatThreadHeader } from '../components/chat-thread-header.component';
 import { ChatViewOnceModal } from '../components/chat-view-once-modal.component';
 import { CHAT_POLICY } from '../constants/chat.constants';
 import { useChatSocket } from '../hooks/use-chat-socket.hook';
-import type { ChatInboxTab, ChatMediaPresignResponseDto, ChatMessageResponseDto } from '../types/chat.types';
+import type {
+    ChatConversationPreviewDto,
+    ChatInboxTab,
+    ChatMediaPresignResponseDto,
+    ChatMessageResponseDto,
+} from '../types/chat.types';
 import styles from './chat-inbox.module.css';
+
+interface PendingConfirmState {
+    action: ChatConfirmActionType;
+    conversation: ChatConversationPreviewDto;
+}
+
+interface LightboxState {
+    imageUrl: string;
+    caption?: string | null;
+}
 
 export const ChatInboxPage = () => {
     const { conversationId } = useParams<{ conversationId?: string }>();
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const currentUserId = useAppSelector((state) => state.auth.user?.id ?? '');
 
     const [activeTab, setActiveTab] = useState<ChatInboxTab>('ACTIVE');
     const [actionError, setActionError] = useState<string | null>(null);
+    const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmState | null>(null);
+    const [lightboxState, setLightboxState] = useState<LightboxState | null>(null);
     const [viewOnceOpen, setViewOnceOpen] = useState(false);
     const [viewOnceMedia, setViewOnceMedia] = useState<ChatMediaPresignResponseDto | null>(null);
     const [viewOnceError, setViewOnceError] = useState<string | null>(null);
@@ -84,8 +107,9 @@ export const ChatInboxPage = () => {
     const [hideConversation, { isLoading: isHiding }] = useHideConversationMutation();
     const [unhideConversation, { isLoading: isUnhiding }] = useUnhideConversationMutation();
     const [blockParticipant, { isLoading: isBlocking }] = useBlockParticipantMutation();
+    const [unblockUser, { isLoading: isUnblocking }] = useUnblockUserMutation();
 
-    const isMutatingConversation = isMuting || isUnmuting || isHiding || isUnhiding || isBlocking;
+    const isMutatingConversation = isMuting || isUnmuting || isHiding || isUnhiding || isBlocking || isUnblocking;
     const isRequestActionPending = isAccepting || isDeclining;
 
     useEffect(() => {
@@ -165,41 +189,48 @@ export const ChatInboxPage = () => {
         setViewOnceError(null);
     };
 
-    const handleToggleMute = async () => {
-        if (!selectedConversation) return;
+    const requestSafetyConfirm = (action: ChatConfirmActionType, conversation: ChatConversationPreviewDto) => {
         setActionError(null);
-        try {
-            if (selectedConversation.isMuted) {
-                await unmuteConversation(selectedConversation.id).unwrap();
-            } else {
-                await muteConversation(selectedConversation.id).unwrap();
-            }
-        } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to update mute setting.'));
-        }
+        setPendingConfirm({ action, conversation });
     };
 
-    const handleToggleHide = async () => {
-        if (!selectedConversation) return;
+    const handleConfirmSafetyAction = async () => {
+        if (!pendingConfirm) return;
+        const { action, conversation } = pendingConfirm;
         setActionError(null);
-        try {
-            if (selectedConversation.isHidden) {
-                await unhideConversation(selectedConversation.id).unwrap();
-            } else {
-                await hideConversation(selectedConversation.id).unwrap();
-            }
-        } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to update visibility.'));
-        }
-    };
 
-    const handleBlockUser = async () => {
-        if (!selectedConversation) return;
-        setActionError(null);
         try {
-            await blockParticipant({ conversationId: selectedConversation.id }).unwrap();
+            switch (action) {
+                case 'mute':
+                    await muteConversation(conversation.id).unwrap();
+                    break;
+                case 'unmute':
+                    await unmuteConversation(conversation.id).unwrap();
+                    break;
+                case 'hide':
+                    await hideConversation(conversation.id).unwrap();
+                    break;
+                case 'unhide':
+                    await unhideConversation(conversation.id).unwrap();
+                    break;
+                case 'block':
+                    await blockParticipant({ conversationId: conversation.id }).unwrap();
+                    break;
+                case 'unblock':
+                    await unblockUser(conversation.partner.id).unwrap();
+                    dispatch(
+                        chatApi.util.invalidateTags([
+                            { type: 'Chat', id: 'LIST' },
+                            { type: 'Chat', id: 'LIST_ACTIVE' },
+                            { type: 'Chat', id: 'LIST_HIDDEN' },
+                        ]),
+                    );
+                    break;
+            }
+            setPendingConfirm(null);
         } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to block user.'));
+            setPendingConfirm(null);
+            setActionError(getErrorMessage(err, 'Failed to update conversation.'));
         }
     };
 
@@ -239,22 +270,32 @@ export const ChatInboxPage = () => {
                                 ? getErrorMessage(conversationsError, 'Failed to load conversations.')
                                 : null
                         }
+                        isMutating={isMutatingConversation}
                         onTabChange={handleTabChange}
                         onSelectConversation={handleSelectConversation}
                         onRetry={() => void refetchConversations()}
+                        onToggleMuteConversation={(conv) =>
+                            requestSafetyConfirm(conv.isMuted ? 'unmute' : 'mute', conv)
+                        }
+                        onToggleHideConversation={(conv) =>
+                            requestSafetyConfirm(conv.isHidden ? 'unhide' : 'hide', conv)
+                        }
+                        onBlockConversation={(conv) => requestSafetyConfirm('block', conv)}
+                        onUnblockConversation={(conv) => requestSafetyConfirm('unblock', conv)}
                     />
                 </div>
 
                 <section className={styles.threadPane} aria-label="Conversation thread">
                     {actionError && (
-                        <div className={styles.actionErrorBanner} role="alert">
+                        <div className={styles.floatingToast} role="alert">
                             <span>{actionError}</span>
                             <button
                                 type="button"
-                                className={styles.dismissErrorButton}
+                                className={styles.dismissToastButton}
                                 onClick={() => setActionError(null)}
+                                aria-label="Dismiss error"
                             >
-                                Dismiss
+                                <CloseIcon size={13} />
                             </button>
                         </div>
                     )}
@@ -264,9 +305,20 @@ export const ChatInboxPage = () => {
                             <ChatThreadHeader
                                 conversation={selectedConversation}
                                 isMutating={isMutatingConversation}
-                                onToggleMute={() => void handleToggleMute()}
-                                onToggleHide={() => void handleToggleHide()}
-                                onBlockUser={() => void handleBlockUser()}
+                                onToggleMute={() =>
+                                    requestSafetyConfirm(
+                                        selectedConversation.isMuted ? 'unmute' : 'mute',
+                                        selectedConversation,
+                                    )
+                                }
+                                onToggleHide={() =>
+                                    requestSafetyConfirm(
+                                        selectedConversation.isHidden ? 'unhide' : 'hide',
+                                        selectedConversation,
+                                    )
+                                }
+                                onBlockUser={() => requestSafetyConfirm('block', selectedConversation)}
+                                onUnblockUser={() => requestSafetyConfirm('unblock', selectedConversation)}
                                 onBackToInbox={() => navigate(APP_ROUTES.APP.MESSAGES)}
                             />
                             <ChatMessageList
@@ -282,6 +334,7 @@ export const ChatInboxPage = () => {
                                 onAcceptRequest={() => void handleAcceptRequest()}
                                 onDeclineRequest={() => void handleDeclineRequest()}
                                 onOpenViewOnce={(msg) => void handleOpenViewOnce(msg)}
+                                onOpenImage={(imageUrl, caption) => setLightboxState({ imageUrl, caption })}
                             />
                             <ChatMessageComposer
                                 conversation={selectedConversation}
@@ -301,6 +354,24 @@ export const ChatInboxPage = () => {
                     )}
                 </section>
             </div>
+
+            <ChatActionConfirmModal
+                isOpen={Boolean(pendingConfirm)}
+                action={pendingConfirm?.action ?? null}
+                partnerName={
+                    pendingConfirm?.conversation.partner.displayName || CHAT_POLICY.UNKNOWN_PARTNER_DISPLAY_NAME
+                }
+                isSubmitting={isMutatingConversation}
+                onConfirm={() => void handleConfirmSafetyAction()}
+                onCancel={() => setPendingConfirm(null)}
+            />
+
+            <ChatImageLightboxModal
+                isOpen={Boolean(lightboxState)}
+                imageUrl={lightboxState?.imageUrl ?? null}
+                caption={lightboxState?.caption}
+                onClose={() => setLightboxState(null)}
+            />
 
             <ChatViewOnceModal
                 isOpen={viewOnceOpen}

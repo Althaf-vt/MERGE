@@ -143,6 +143,11 @@ export class ChatGateway
       client.data.chatUser = user;
       await client.join(this._userRoom(user.userId));
       await this._presenceService.registerSocket(user.userId, client.id);
+      client.conn?.on('heartbeat', () => {
+        void this._presenceService.registerSocket(user.userId, client.id).catch((err: unknown) => {
+          this._logger.warn(`Failed to refresh presence for user ${user.userId}: ${String(err)}`);
+        });
+      });
       await this._markPendingDeliveredUseCase.execute(user.userId);
     } catch (error: unknown) {
       this._emitClientError(client, error);

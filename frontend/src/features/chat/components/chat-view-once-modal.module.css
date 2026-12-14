@@ -1,8 +1,9 @@
 .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 60;
-    background: rgba(17, 24, 39, 0.72);
+    z-index: 80;
+    background: rgba(17, 24, 39, 0.82);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -12,10 +13,11 @@
 .modalCard {
     width: 100%;
     max-width: 34rem;
-    background: #ffffff;
-    border-radius: 1rem;
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1.25rem;
     overflow: hidden;
-    box-shadow: 0 20px 45px rgba(17, 24, 39, 0.25);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
 }
@@ -25,33 +27,58 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modalTitleGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.viewOnceBadge {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 9999px;
+    background: rgba(109, 40, 217, 0.28);
+    color: #c4b5fd;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .modalTitle {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #111827;
+    color: #f9fafb;
 }
 
 .closeButton {
-    padding: 0.35rem 0.75rem;
-    border-radius: 0.5rem;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
-    color: #374151;
-    font-size: 0.8rem;
-    font-weight: 600;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f9fafb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.closeButton:hover {
+    background: rgba(255, 255, 255, 0.16);
 }
 
 .closeButton:focus-visible {
-    outline: 2px solid #6d28d9;
+    outline: 2px solid #a78bfa;
     outline-offset: 2px;
 }
 
 .modalBody {
     padding: 1.25rem;
+    background: #111827;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -68,19 +95,19 @@
 .noticeText {
     margin: 0;
     font-size: 0.82rem;
-    color: #6b7280;
+    color: #9ca3af;
     text-align: center;
 }
 
 .statusText {
-    margin: 1rem 0;
+    margin: 1.5rem 0;
     font-size: 0.9rem;
-    color: #4b5563;
+    color: #d1d5db;
 }
 
 .errorText {
-    margin: 1rem 0;
+    margin: 1.5rem 0;
     font-size: 0.9rem;
-    color: #b91c1c;
+    color: #fca5a5;
     text-align: center;
 }

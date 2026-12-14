@@ -109,6 +109,25 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
                 payload,
             );
             if (ack.ok) {
+                if (ack.data) {
+                    const sentMessage = ack.data;
+                    dispatch(
+                        chatApi.util.updateQueryData(
+                            'getConversationMessages',
+                            {
+                                conversationId: payload.conversationId,
+                                page: CHAT_POLICY.DEFAULT_PAGE,
+                                limit: CHAT_POLICY.DEFAULT_MESSAGES_LIMIT,
+                            },
+                            (draft) => {
+                                if (!draft.data?.items) return;
+                                if (!draft.data.items.some((item) => item.id === sentMessage.id)) {
+                                    draft.data.items.push(sentMessage);
+                                }
+                            },
+                        ),
+                    );
+                }
                 dispatch(
                     chatApi.util.invalidateTags([
                         { type: 'Chat', id: 'LIST' },
@@ -152,8 +171,27 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
             }
 
             dispatch(
+                chatApi.util.updateQueryData(
+                    'getConversationMessages',
+                    {
+                        conversationId: message.conversationId,
+                        page: CHAT_POLICY.DEFAULT_PAGE,
+                        limit: CHAT_POLICY.DEFAULT_MESSAGES_LIMIT,
+                    },
+                    (draft) => {
+                        if (!draft.data?.items) return;
+                        if (!draft.data.items.some((item) => item.id === message.id)) {
+                            draft.data.items.push(message);
+                        }
+                    },
+                ),
+            );
+
+            dispatch(
                 chatApi.util.invalidateTags([
                     { type: 'Chat', id: 'LIST' },
+                    { type: 'Chat', id: 'LIST_ACTIVE' },
+                    { type: 'Chat', id: 'LIST_REQUESTS' },
                     { type: 'Chat', id: 'UNREAD_COUNT' },
                     { type: 'Chat', id: `MESSAGES_${message.conversationId}` },
                 ]),
