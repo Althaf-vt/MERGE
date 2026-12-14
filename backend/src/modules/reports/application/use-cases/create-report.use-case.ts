@@ -63,24 +63,40 @@ export class CreateReportUseCase implements ICreateReportUseCase {
     let savedReport: Report | null = null;
     let appendedToExisting = false;
 
-    if (existingPending && existingPending.claimDetails.status === ReportClaimStatus.UNCLAIMED) {
+    if (
+      existingPending &&
+      existingPending.claimDetails.status === ReportClaimStatus.UNCLAIMED &&
+      existingPending.evidenceEntries.length + evidenceBuffers.length <= REPORT_POLICY.MAX_EVIDENCE_PER_REPORT
+    ) {
       const uploadedEntries = await this.uploadEvidenceBuffers(existingPending.id, evidenceBuffers);
-      existingPending.appendEvidence(uploadedEntries, dto.reason, distinctOpenReporters, now);
+      try {
+        const expectedVersion = existingPending.version;
+        existingPending.appendEvidence(uploadedEntries, dto.reason, distinctOpenReporters, now);
 
-      savedReport = await this.reportRepository.appendEvidenceAtomically({
-        reportId: existingPending.id,
-        expectedVersion: existingPending.version - 1,
-        newEntries: uploadedEntries,
-        nextSeverityRank: existingPending.severityRank,
-        nextQueuePriorityScore: existingPending.queuePriorityScore,
-        now,
-      });
+        savedReport = await this.reportRepository.appendEvidenceAtomically({
+          reportId: existingPending.id,
+          expectedVersion,
+          newEntries: uploadedEntries,
+          nextSeverityRank: existingPending.severityRank,
+          nextQueuePriorityScore: existingPending.queuePriorityScore,
+          now,
+        });
 
-      if (savedReport) {
-        appendedToExisting = true;
-      } else {
+        if (savedReport) {
+          appendedToExisting = true;
+        } else {
+          await this.cleanupUploadedEvidence(uploadedEntries);
+        }
+      } catch (error: unknown) {
         await this.cleanupUploadedEvidence(uploadedEntries);
+        throw error;
       }
+    } else if (
+      existingPending &&
+      existingPending.claimDetails.status === ReportClaimStatus.UNCLAIMED &&
+      existingPending.evidenceEntries.length + evidenceBuffers.length > REPORT_POLICY.MAX_EVIDENCE_PER_REPORT
+    ) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, REPORT_ERROR_MESSAGES.TOO_MANY_EVIDENCE_ITEMS);
     }
 
     if (!savedReport) {
@@ -103,17 +119,25 @@ export class CreateReportUseCase implements ICreateReportUseCase {
 
       if (evidenceBuffers.length > 0) {
         const uploadedEntries = await this.uploadEvidenceBuffers(savedReport.id, evidenceBuffers);
-        savedReport.appendEvidence(uploadedEntries, dto.reason, distinctOpenReporters, now);
-        const withEvidence = await this.reportRepository.appendEvidenceAtomically({
-          reportId: savedReport.id,
-          expectedVersion: savedReport.version - 1,
-          newEntries: uploadedEntries,
-          nextSeverityRank: savedReport.severityRank,
-          nextQueuePriorityScore: savedReport.queuePriorityScore,
-          now,
-        });
-        if (withEvidence) {
+        try {
+          const expectedVersion = savedReport.version;
+          savedReport.appendEvidence(uploadedEntries, dto.reason, distinctOpenReporters, now);
+          const withEvidence = await this.reportRepository.appendEvidenceAtomically({
+            reportId: savedReport.id,
+            expectedVersion,
+            newEntries: uploadedEntries,
+            nextSeverityRank: savedReport.severityRank,
+            nextQueuePriorityScore: savedReport.queuePriorityScore,
+            now,
+          });
+          if (!withEvidence) {
+            await this.cleanupUploadedEvidence(uploadedEntries);
+            throw new DomainException(ErrorCode.CONFLICT, REPORT_ERROR_MESSAGES.REPORT_VERSION_CONFLICT);
+          }
           savedReport = withEvidence;
+        } catch (error: unknown) {
+          await this.cleanupUploadedEvidence(uploadedEntries);
+          throw error;
         }
       }
     }
