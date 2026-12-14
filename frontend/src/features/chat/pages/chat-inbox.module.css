@@ -1,7 +1,8 @@
 .pageWrapper {
-    max-width: 1200px;
+    width: 100%;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 5.75rem 1.25rem 1.25rem;
+    padding: 6rem 1.5rem 1.25rem;
     height: 100dvh;
     overflow: hidden;
     box-sizing: border-box;
@@ -12,8 +13,9 @@
 .shell {
     flex: 1;
     min-height: 0;
+    width: 100%;
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: clamp(300px, 26vw, 380px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     background: #ffffff;
     border: 1px solid #e5e7eb;
@@ -105,6 +107,10 @@
 }
 
 @media (max-width: 768px) {
+    .pageWrapper {
+        padding: 5.25rem 0.5rem 0.5rem;
+    }
+
     .shell {
         grid-template-columns: minmax(0, 1fr);
     }
