@@ -101,6 +101,10 @@
     color: var(--admin-danger-text);
     font-size: 11px;
     text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .successBanner {
@@ -112,6 +116,25 @@
     color: var(--badge-active-text);
     font-size: 11px;
     text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bannerCloseBtn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    opacity: 0.75;
+}
+
+.bannerCloseBtn:hover {
+    opacity: 1;
 }
 
 .grid {
