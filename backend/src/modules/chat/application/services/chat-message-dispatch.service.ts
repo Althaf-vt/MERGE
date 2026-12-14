@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
-import { CHAT_REDIS_KEYS } from '../../domain/constants/chat.constants';
+import { CHAT_POLICY } from '../../domain/constants/chat.constants';
 import { ChatConversation } from '../../domain/entities/chat-conversation.entity';
 import { ChatMessage } from '../../domain/entities/chat-message.entity';
 import { MessageDeliveryStatus } from '../../domain/enums/chat.enums';
@@ -18,6 +18,7 @@ import { ChatMessageResponseDto } from '../dtos/chat-message.dto';
 import { CHAT_MEDIA_STORAGE_SERVICE, IChatMediaStorageService } from '../interfaces/chat-media-storage.interface';
 import {
   IChatMessageDispatchService,
+  PersistAndDispatchOptions,
   PreparedChatSendContext,
 } from '../interfaces/chat-message-dispatch.service.interface';
 import { CHAT_RATE_LIMIT_CONFIG, ChatRateLimitConfig } from '../interfaces/chat-message.use-cases.interface';
@@ -72,12 +73,12 @@ export class ChatMessageDispatchService implements IChatMessageDispatchService {
     conversation: ChatConversation,
     message: ChatMessage,
     previewText: string,
+    options?: PersistAndDispatchOptions,
   ): Promise<ChatMessageResponseDto> {
     const saved = await this._messageRepo.create(message);
     const conversationId = conversation.id ?? saved.conversationId;
     const messageId = saved.id ?? '';
-
-    conversation.recordMessage({
+    const recordParams = {
       messageId,
       senderId: saved.senderId,
       recipientId: saved.recipientId,
@@ -85,22 +86,23 @@ export class ChatMessageDispatchService implements IChatMessageDispatchService {
       previewText,
       deliveryStatus: saved.deliveryStatus,
       sentAt: saved.createdAt,
-    });
+    };
+
+    if (conversation.isRequest()) {
+      conversation.recordRequestMessage(recordParams);
+    } else {
+      conversation.recordMessage(recordParams);
+    }
 
     const effectivePreview = conversation.lastMessagePreview ?? previewText;
     await this._conversationRepo.recordLatestMessageAndIncrementUnread(conversationId, {
-      messageId,
-      senderId: saved.senderId,
-      recipientId: saved.recipientId,
-      messageType: saved.type,
+      ...recordParams,
       previewText: effectivePreview,
-      deliveryStatus: saved.deliveryStatus,
-      sentAt: saved.createdAt,
     });
 
     const isRecipientOnline = await this._presenceService.isUserOnline(saved.recipientId);
     if (isRecipientOnline) {
-      return this._deliverOnlineMessage(conversationId, saved);
+      return this._deliverOnlineMessage(conversation, saved, options?.notifyConversationUpdated ?? false);
     }
 
     if (!conversation.isMutedFor(saved.recipientId)) {
@@ -132,7 +134,7 @@ export class ChatMessageDispatchService implements IChatMessageDispatchService {
 
   private async _enforceRateLimit(senderId: string): Promise<void> {
     const rateLimit = await this._rateLimiter.consume(
-      CHAT_REDIS_KEYS.RATE_LIMIT_SCOPE_MESSAGE,
+      CHAT_POLICY.RATE_LIMIT_SCOPE_MESSAGE,
       senderId,
       this._rateLimitConfig.maxMessages,
       this._rateLimitConfig.windowSeconds,
@@ -142,7 +144,12 @@ export class ChatMessageDispatchService implements IChatMessageDispatchService {
     }
   }
 
-  private async _deliverOnlineMessage(conversationId: string, saved: ChatMessage): Promise<ChatMessageResponseDto> {
+  private async _deliverOnlineMessage(
+    conversation: ChatConversation,
+    saved: ChatMessage,
+    notifyConversationUpdated: boolean,
+  ): Promise<ChatMessageResponseDto> {
+    const conversationId = conversation.id ?? saved.conversationId;
     const messageId = saved.id ?? '';
     const deliveredAt = new Date();
     await this._messageRepo.markDeliveredByIds(saved.recipientId, [messageId], deliveredAt);
@@ -155,6 +162,13 @@ export class ChatMessageDispatchService implements IChatMessageDispatchService {
 
     const responseDto = await ChatMessageDtoMapper.toHydratedResponseDto(saved, this._mediaStorage);
     this._realtimeNotifier.notifyNewMessage(saved.recipientId, responseDto);
+    if (notifyConversationUpdated) {
+      this._realtimeNotifier.notifyConversationUpdated(saved.recipientId, {
+        conversationId,
+        status: conversation.status,
+        updatedAt: saved.createdAt,
+      });
+    }
     this._realtimeNotifier.notifyReceiptUpdate(saved.senderId, {
       conversationId,
       messageIds: [messageId],

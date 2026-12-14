@@ -7,15 +7,11 @@ import {
   CHAT_CONVERSATION_REPOSITORY,
   IChatConversationRepository,
 } from '../../domain/interfaces/chat-conversation-repository.interface';
-import {
-  CHAT_MESSAGE_REPOSITORY,
-  IChatMessageRepository,
-} from '../../domain/interfaces/chat-message-repository.interface';
 import { ParticipantPairVO } from '../../domain/value-objects/participant-pair.vo';
-import { CHAT_PRESENCE_SERVICE, IChatPresenceService } from '../interfaces/chat-presence.service.interface';
-import { CHAT_PUSH_ALERT_SERVICE, IChatPushAlertService } from '../interfaces/chat-push-alert.interface';
-import { CHAT_REALTIME_NOTIFIER, IChatRealtimeNotifier } from '../interfaces/chat-realtime-notifier.interface';
-import { ChatMessageDtoMapper } from '../mappers/chat-message-dto.mapper';
+import {
+  CHAT_MESSAGE_DISPATCH_SERVICE,
+  IChatMessageDispatchService,
+} from '../interfaces/chat-message-dispatch.service.interface';
 
 @Injectable()
 export class PriorityIntroSentChatListener {
@@ -23,10 +19,7 @@ export class PriorityIntroSentChatListener {
 
   constructor(
     @Inject(CHAT_CONVERSATION_REPOSITORY) private readonly _conversationRepo: IChatConversationRepository,
-    @Inject(CHAT_MESSAGE_REPOSITORY) private readonly _messageRepo: IChatMessageRepository,
-    @Inject(CHAT_PRESENCE_SERVICE) private readonly _presenceService: IChatPresenceService,
-    @Inject(CHAT_REALTIME_NOTIFIER) private readonly _realtimeNotifier: IChatRealtimeNotifier,
-    @Inject(CHAT_PUSH_ALERT_SERVICE) private readonly _pushAlertService: IChatPushAlertService,
+    @Inject(CHAT_MESSAGE_DISPATCH_SERVICE) private readonly _dispatchService: IChatMessageDispatchService,
   ) {}
 
   @OnEvent(CONNECTION_DOMAIN_EVENTS.PRIORITY_INTRO_SENT, { async: true })
@@ -51,51 +44,9 @@ export class PriorityIntroSentChatListener {
       body: event.icebreakerMessage,
       now: event.sentAt,
     });
-    const saved = await this._messageRepo.create(message);
 
-    const recordParams = {
-      messageId: saved.id ?? '',
-      senderId: saved.senderId,
-      recipientId: saved.recipientId,
-      messageType: saved.type,
-      previewText: saved.body,
-      deliveryStatus: saved.deliveryStatus,
-      sentAt: saved.createdAt,
-    };
-
-    if (conversation.isRequest()) {
-      conversation.recordRequestMessage(recordParams);
-    } else {
-      conversation.recordMessage(recordParams);
-    }
-
-    const effectivePreview = conversation.lastMessagePreview ?? saved.body;
-    await this._conversationRepo.recordLatestMessageAndIncrementUnread(conversationId, {
-      ...recordParams,
-      previewText: effectivePreview,
+    await this._dispatchService.persistAndDispatch(conversation, message, message.body, {
+      notifyConversationUpdated: true,
     });
-
-    const isRecipientOnline = await this._presenceService.isUserOnline(event.recipientId);
-    if (isRecipientOnline) {
-      this._realtimeNotifier.notifyNewMessage(event.recipientId, ChatMessageDtoMapper.toResponseDto(saved));
-      this._realtimeNotifier.notifyConversationUpdated(event.recipientId, {
-        conversationId,
-        status: conversation.status,
-        updatedAt: saved.createdAt,
-      });
-      const totalUnreadCount = await this._conversationRepo.sumUnreadCountsForUser(event.recipientId);
-      this._realtimeNotifier.notifyUnreadUpdate(event.recipientId, { conversationId, totalUnreadCount });
-      return;
-    }
-
-    if (!conversation.isMutedFor(event.recipientId)) {
-      await this._pushAlertService.dispatchNewMessageAlert({
-        recipientId: event.recipientId,
-        senderId: event.senderId,
-        conversationId,
-        messageId: saved.id ?? '',
-        previewText: effectivePreview,
-      });
-    }
   }
 }

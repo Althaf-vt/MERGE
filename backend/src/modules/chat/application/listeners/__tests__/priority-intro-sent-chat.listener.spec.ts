@@ -8,12 +8,19 @@ import { ChatMessage } from '../../../domain/entities/chat-message.entity';
 import { ConversationStatus } from '../../../domain/enums/chat.enums';
 import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
 import { IChatMessageRepository } from '../../../domain/interfaces/chat-message-repository.interface';
+import { IChatMediaStorageService } from '../../interfaces/chat-media-storage.interface';
+import { ChatRateLimitConfig } from '../../interfaces/chat-message.use-cases.interface';
+import { IChatParticipantEligibilityService } from '../../interfaces/chat-participant-eligibility.service.interface';
 import { IChatPresenceService } from '../../interfaces/chat-presence.service.interface';
 import { IChatPushAlertService } from '../../interfaces/chat-push-alert.interface';
+import { IChatRateLimiter } from '../../interfaces/chat-rate-limiter.interface';
 import { IChatRealtimeNotifier } from '../../interfaces/chat-realtime-notifier.interface';
+import { ChatMessageDispatchService } from '../../services/chat-message-dispatch.service';
 import { PriorityIntroSentChatListener } from '../priority-intro-sent-chat.listener';
 
 describe('PriorityIntroSentChatListener', () => {
+  const rateLimitConfig: ChatRateLimitConfig = { maxMessages: 30, windowSeconds: 60 };
+
   const createDeps = (conversation: ChatConversation) => {
     const createMessageMock = jest.fn((msg: ChatMessage) =>
       Promise.resolve(ChatMessage.reconstitute({ ...msg.toJSON(), id: 'msg-intro-1' })),
@@ -46,10 +53,16 @@ describe('PriorityIntroSentChatListener', () => {
       findById: jest.fn(),
       findByClientMessageId: jest.fn(),
       findPaginatedByConversation: jest.fn(),
-      markDeliveredByIds: jest.fn(),
+      markDeliveredByIds: jest.fn().mockResolvedValue({ updatedCount: 1, messageIds: ['msg-intro-1'] }),
       markAllPendingAsDeliveredForRecipient: jest.fn(),
       markConversationMessagesRead: jest.fn(),
       consumeViewOnceAtomically: jest.fn(),
+    };
+    const eligibilityService: jest.Mocked<IChatParticipantEligibilityService> = {
+      ensureUsersCanChat: jest.fn(),
+    };
+    const rateLimiter: jest.Mocked<IChatRateLimiter> = {
+      consume: jest.fn(),
     };
     const presenceService: jest.Mocked<IChatPresenceService> = {
       registerSocket: jest.fn(),
@@ -67,6 +80,23 @@ describe('PriorityIntroSentChatListener', () => {
     const pushAlertService: jest.Mocked<IChatPushAlertService> = {
       dispatchNewMessageAlert: dispatchPushAlertMock,
     };
+    const mediaStorage: jest.Mocked<IChatMediaStorageService> = {
+      uploadChatImage: jest.fn(),
+      presignChatImage: jest.fn(),
+      deleteChatImage: jest.fn(),
+    };
+
+    const dispatchService = new ChatMessageDispatchService(
+      conversationRepo,
+      messageRepo,
+      eligibilityService,
+      rateLimiter,
+      rateLimitConfig,
+      presenceService,
+      realtimeNotifier,
+      pushAlertService,
+      mediaStorage,
+    );
 
     return {
       createMessageMock,
@@ -76,13 +106,7 @@ describe('PriorityIntroSentChatListener', () => {
       notifyConversationUpdatedMock,
       notifyUnreadUpdateMock,
       dispatchPushAlertMock,
-      listener: new PriorityIntroSentChatListener(
-        conversationRepo,
-        messageRepo,
-        presenceService,
-        realtimeNotifier,
-        pushAlertService,
-      ),
+      listener: new PriorityIntroSentChatListener(conversationRepo, dispatchService),
     };
   };
 

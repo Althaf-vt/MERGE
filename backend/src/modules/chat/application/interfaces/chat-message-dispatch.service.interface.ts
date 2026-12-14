@@ -10,6 +10,10 @@ export interface PreparedChatSendContext {
   readonly existingMessage: ChatMessageResponseDto | null;
 }
 
+export interface PersistAndDispatchOptions {
+  readonly notifyConversationUpdated?: boolean;
+}
+
 export interface IChatMessageDispatchService {
   prepareActiveSendContext(
     senderId: string,
@@ -20,5 +24,6 @@ export interface IChatMessageDispatchService {
     conversation: ChatConversation,
     message: ChatMessage,
     previewText: string,
+    options?: PersistAndDispatchOptions,
   ): Promise<ChatMessageResponseDto>;
 }
