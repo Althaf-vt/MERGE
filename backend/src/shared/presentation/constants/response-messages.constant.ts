@@ -235,7 +235,6 @@ export const RESPONSE_MESSAGES = {
       DISMISSED_NO_VIOLATION: 'Report dismissed with no violation found.',
       DISMISSED_FALSE_OR_ABUSIVE: 'Report dismissed as false or abusive.',
       SANCTION_APPLIED: 'Disciplinary action applied and report resolved successfully.',
-      EVIDENCE_PRESIGNED: 'Report evidence download link generated successfully.',
     },
   },
 } as const;
