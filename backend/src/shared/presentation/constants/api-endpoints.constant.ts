@@ -275,10 +275,7 @@ export const API_ENDPOINTS = {
       CLAIM: ':id/claim',
       RELEASE: ':id/release',
       TAKEOVER: ':id/takeover',
-      DISMISS: ':id/dismiss',
-      SANCTION: ':id/sanction',
       RESOLVE: ':id/resolve',
-      EVIDENCE_PRESIGN: ':id/evidence/:evidenceIndex/presign',
     },
   },
 } as const;
