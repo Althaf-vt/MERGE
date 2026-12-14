@@ -8,17 +8,49 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Server } from 'socket.io';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
+import {
+  CallActionDto,
+  CallIceCandidateDto,
+  CallSdpSignalDto,
+  CallSessionResponseDto,
+  InitiateCallDto,
+} from '../../application/dtos/chat-call.dto';
 import {
   AckMessagesDeliveredDto,
   ChatMessageResponseDto,
   MarkConversationReadDto,
   SendChatMessageDto,
 } from '../../application/dtos/chat-message.dto';
+import {
+  CallAcceptedPayload,
+  CallEndedPayload,
+  CallIceCandidatePayload,
+  CallIncomingPayload,
+  CallRingingPayload,
+  CallSdpPayload,
+  ICallLifecycleNotifier,
+  ICallSignalingNotifier,
+} from '../../application/interfaces/call-realtime-notifier.interface';
+import {
+  ACCEPT_CALL_USE_CASE,
+  DECLINE_CALL_USE_CASE,
+  END_CALL_USE_CASE,
+  IAcceptCallUseCase,
+  IDeclineCallUseCase,
+  IEndCallUseCase,
+  IInitiateCallUseCase,
+  INITIATE_CALL_USE_CASE,
+  IRelayCallAnswerUseCase,
+  IRelayCallIceCandidateUseCase,
+  IRelayCallOfferUseCase,
+  RELAY_CALL_ANSWER_USE_CASE,
+  RELAY_CALL_ICE_CANDIDATE_USE_CASE,
+  RELAY_CALL_OFFER_USE_CASE,
+} from '../../application/interfaces/chat-call.use-cases.interface';
 import {
   IMarkConversationReadUseCase,
   IMarkMessagesDeliveredUseCase,
@@ -46,7 +78,12 @@ import {
 } from '../../application/interfaces/chat-socket-auth.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../constants/chat-transport.constant';
-import { ChatAuthenticatedSocket, ChatSocketAck } from '../interfaces/chat-gateway.types';
+import {
+  ChatAuthenticatedSocket,
+  ChatServerToClientEvents,
+  ChatSocketAck,
+  ChatSocketServer,
+} from '../interfaces/chat-gateway.types';
 
 @WebSocketGateway({
   namespace: CHAT_TRANSPORT.SOCKET_NAMESPACE,
@@ -54,9 +91,16 @@ import { ChatAuthenticatedSocket, ChatSocketAck } from '../interfaces/chat-gatew
 })
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }))
 @Injectable()
-export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IChatRealtimeNotifier {
+export class ChatGateway
+  implements
+    OnGatewayConnection,
+    OnGatewayDisconnect,
+    IChatRealtimeNotifier,
+    ICallLifecycleNotifier,
+    ICallSignalingNotifier
+{
   @WebSocketServer()
-  server: Server;
+  server: ChatSocketServer;
 
   private readonly _logger = new Logger(ChatGateway.name);
 
@@ -70,6 +114,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
     private readonly _markMessagesDeliveredUseCase: IMarkMessagesDeliveredUseCase,
     @Inject(MARK_CONVERSATION_READ_USE_CASE)
     private readonly _markConversationReadUseCase: IMarkConversationReadUseCase,
+    @Inject(INITIATE_CALL_USE_CASE) private readonly _initiateCallUseCase: IInitiateCallUseCase,
+    @Inject(ACCEPT_CALL_USE_CASE) private readonly _acceptCallUseCase: IAcceptCallUseCase,
+    @Inject(DECLINE_CALL_USE_CASE) private readonly _declineCallUseCase: IDeclineCallUseCase,
+    @Inject(END_CALL_USE_CASE) private readonly _endCallUseCase: IEndCallUseCase,
+    @Inject(RELAY_CALL_OFFER_USE_CASE) private readonly _relayCallOfferUseCase: IRelayCallOfferUseCase,
+    @Inject(RELAY_CALL_ANSWER_USE_CASE) private readonly _relayCallAnswerUseCase: IRelayCallAnswerUseCase,
+    @Inject(RELAY_CALL_ICE_CANDIDATE_USE_CASE)
+    private readonly _relayCallIceCandidateUseCase: IRelayCallIceCandidateUseCase,
   ) {}
 
   async handleConnection(client: ChatAuthenticatedSocket): Promise<void> {
@@ -129,6 +181,83 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
     });
   }
 
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_INITIATE)
+  async handleCallInitiate(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: InitiateCallDto,
+  ): Promise<ChatSocketAck<CallSessionResponseDto>> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      const session = await this._initiateCallUseCase.execute(userId, dto);
+      return { ok: true, data: session };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_ACCEPT)
+  async handleCallAccept(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallActionDto,
+  ): Promise<ChatSocketAck<CallSessionResponseDto>> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      const session = await this._acceptCallUseCase.execute(userId, dto);
+      return { ok: true, data: session };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_DECLINE)
+  async handleCallDecline(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallActionDto,
+  ): Promise<ChatSocketAck<CallSessionResponseDto>> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      const session = await this._declineCallUseCase.execute(userId, dto);
+      return { ok: true, data: session };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_OFFER)
+  async handleCallOffer(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallSdpSignalDto,
+  ): Promise<ChatSocketAck> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      await this._relayCallOfferUseCase.execute(userId, dto);
+      return { ok: true };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_ANSWER)
+  async handleCallAnswer(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallSdpSignalDto,
+  ): Promise<ChatSocketAck> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      await this._relayCallAnswerUseCase.execute(userId, dto);
+      return { ok: true };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_ICE_CANDIDATE)
+  async handleCallIceCandidate(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallIceCandidateDto,
+  ): Promise<ChatSocketAck> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      await this._relayCallIceCandidateUseCase.execute(userId, dto);
+      return { ok: true };
+    });
+  }
+
+  @SubscribeMessage(CHAT_SOCKET_EVENTS.CALL_END)
+  async handleCallEnd(
+    @ConnectedSocket() client: ChatAuthenticatedSocket,
+    @MessageBody() dto: CallActionDto,
+  ): Promise<ChatSocketAck<CallSessionResponseDto>> {
+    return this._runAuthorizedAction(client, async (userId) => {
+      const session = await this._endCallUseCase.execute(userId, dto);
+      return { ok: true, data: session };
+    });
+  }
+
   notifyNewMessage(recipientId: string, message: ChatMessageResponseDto): void {
     this._emitToUser(recipientId, CHAT_SOCKET_EVENTS.NEW_MESSAGE, message);
   }
@@ -147,6 +276,34 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
 
   notifyViewOnceConsumed(userId: string, payload: ChatViewOnceConsumedPayload): void {
     this._emitToUser(userId, CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED, payload);
+  }
+
+  notifyCallRinging(callerId: string, payload: CallRingingPayload): void {
+    this._emitToUser(callerId, CHAT_SOCKET_EVENTS.CALL_RINGING, payload);
+  }
+
+  notifyCallIncoming(calleeId: string, payload: CallIncomingPayload): void {
+    this._emitToUser(calleeId, CHAT_SOCKET_EVENTS.CALL_INCOMING, payload);
+  }
+
+  notifyCallAccepted(callerId: string, payload: CallAcceptedPayload): void {
+    this._emitToUser(callerId, CHAT_SOCKET_EVENTS.CALL_ACCEPTED, payload);
+  }
+
+  notifyCallOffer(peerId: string, payload: CallSdpPayload): void {
+    this._emitToUser(peerId, CHAT_SOCKET_EVENTS.CALL_OFFER, payload);
+  }
+
+  notifyCallAnswer(peerId: string, payload: CallSdpPayload): void {
+    this._emitToUser(peerId, CHAT_SOCKET_EVENTS.CALL_ANSWER, payload);
+  }
+
+  notifyCallIceCandidate(peerId: string, payload: CallIceCandidatePayload): void {
+    this._emitToUser(peerId, CHAT_SOCKET_EVENTS.CALL_ICE_CANDIDATE, payload);
+  }
+
+  notifyCallEnded(userId: string, payload: CallEndedPayload): void {
+    this._emitToUser(userId, CHAT_SOCKET_EVENTS.CALL_ENDED, payload);
   }
 
   private async _runAuthorizedAction<T>(
@@ -169,12 +326,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
     }
   }
 
-  private _emitToUser(userId: string, event: string, payload: unknown): void {
+  private _emitToUser<E extends keyof ChatServerToClientEvents>(
+    userId: string,
+    event: E,
+    ...args: Parameters<ChatServerToClientEvents[E]>
+  ): void {
     if (!this.server) {
-      this._logger.warn(`Cannot emit ${event}: WebSocket server is not initialized.`);
+      this._logger.warn(`Cannot emit ${String(event)}: WebSocket server is not initialized.`);
       return;
     }
-    this.server.to(this._userRoom(userId)).emit(event, payload);
+    this.server.to(this._userRoom(userId)).emit(event, ...args);
   }
 
   private _emitClientError(client: ChatAuthenticatedSocket, error: unknown): string {

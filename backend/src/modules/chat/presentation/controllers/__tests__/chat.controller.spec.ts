@@ -1,7 +1,9 @@
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { RESPONSE_MESSAGES } from '../../../../../shared/presentation/constants/response-messages.constant';
+import { IceServerDto } from '../../../application/dtos/chat-call.dto';
 import { ChatConversationPreviewDto } from '../../../application/dtos/chat-conversation.dto';
 import { ChatMediaPresignResponseDto, ChatMessageResponseDto } from '../../../application/dtos/chat-message.dto';
+import { IGetIceServersUseCase } from '../../../application/interfaces/chat-call.use-cases.interface';
 import {
   IAcceptMessageRequestUseCase,
   IBlockChatParticipantUseCase,
@@ -38,6 +40,7 @@ describe('ChatController', () => {
     const setHiddenExecuteMock = jest.fn();
     const setMutedExecuteMock = jest.fn();
     const blockExecuteMock = jest.fn();
+    const getIceServersExecuteMock = jest.fn<IceServerDto[], []>();
 
     const sendImage: jest.Mocked<ISendChatImageUseCase> = { execute: sendImageExecuteMock };
     const getMediaUrl: jest.Mocked<IGetChatMessageMediaUrlUseCase> = { execute: getMediaUrlExecuteMock };
@@ -47,6 +50,7 @@ describe('ChatController', () => {
     const setHidden: jest.Mocked<ISetConversationHiddenUseCase> = { execute: setHiddenExecuteMock };
     const setMuted: jest.Mocked<ISetConversationMutedUseCase> = { execute: setMutedExecuteMock };
     const blockParticipant: jest.Mocked<IBlockChatParticipantUseCase> = { execute: blockExecuteMock };
+    const getIceServers: jest.Mocked<IGetIceServersUseCase> = { execute: getIceServersExecuteMock };
 
     return {
       sendImageExecuteMock,
@@ -57,6 +61,7 @@ describe('ChatController', () => {
       setHiddenExecuteMock,
       setMutedExecuteMock,
       blockExecuteMock,
+      getIceServersExecuteMock,
       controller: new ChatController(
         getPreviews,
         ensureDirect,
@@ -71,6 +76,7 @@ describe('ChatController', () => {
         setHidden,
         setMuted,
         blockParticipant,
+        getIceServers,
       ),
     };
   };
@@ -137,5 +143,16 @@ describe('ChatController', () => {
       RESPONSE_MESSAGES.CHAT.PARTICIPANT_BLOCKED,
     );
     expect(blockExecuteMock).toHaveBeenCalledWith('user-1', 'conv-1', 'HARASSMENT');
+  });
+
+  it('returns configured WebRTC ICE servers with ApiResponse wrapping', () => {
+    const { controller, getIceServersExecuteMock } = createController();
+    const servers: IceServerDto[] = [{ urls: ['stun:stun.l.google.com:19302'] }];
+    getIceServersExecuteMock.mockReturnValue(servers);
+
+    const response = controller.getIceServers();
+    expect(getIceServersExecuteMock).toHaveBeenCalledTimes(1);
+    expect(response.message).toBe(RESPONSE_MESSAGES.CHAT.ICE_SERVERS_FETCHED);
+    expect(response.data).toEqual(servers);
   });
 });

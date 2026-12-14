@@ -22,3 +22,13 @@ export const CHAT_POLICY = {
   VIEW_ONCE_IMAGE_PREVIEW_LABEL: 'View-once photo',
   RATE_LIMIT_SCOPE_MESSAGE: 'send_message',
 } as const;
+
+export const CALL_POLICY = {
+  CALL_ID_PREFIX: 'MRG-CALL-',
+  ID_MAX_LENGTH: 100,
+  SDP_MAX_LENGTH: 65536,
+  SDP_MID_MAX_LENGTH: 64,
+  ICE_CANDIDATE_MAX_LENGTH: 4096,
+  MIN_ICE_LINE_INDEX: 0,
+  MS_PER_SECOND: 1000,
+} as const;

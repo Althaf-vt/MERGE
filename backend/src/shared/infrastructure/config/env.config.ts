@@ -8,6 +8,11 @@ function readPositiveInteger(value: string | undefined, fallback: number, minimu
   return Number.isSafeInteger(parsed) && parsed >= minimum ? parsed : fallback;
 }
 
+function readOptionalTrimmedString(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 // Centralized infrastructure and environment configuration.
 // Encapsulates environment variable retrieval with validated fallbacks and type-coercion.
 export const EnvConfig = {
@@ -160,6 +165,30 @@ export const EnvConfig = {
     },
     get maxImageBytes(): number {
       return readPositiveInteger(process.env.CHAT_MAX_IMAGE_BYTES, CHAT_CONFIG_DEFAULTS.MAX_IMAGE_BYTES);
+    },
+    get callRingTimeoutSeconds(): number {
+      return readPositiveInteger(
+        process.env.CHAT_CALL_RING_TIMEOUT_SECONDS,
+        CHAT_CONFIG_DEFAULTS.CALL_RING_TIMEOUT_SECONDS,
+      );
+    },
+    get webrtcStunUrls(): string[] {
+      const raw = process.env.WEBRTC_STUN_URLS;
+      if (!raw) return [...CHAT_CONFIG_DEFAULTS.DEFAULT_STUN_URLS];
+      const parsed = raw
+        .split(',')
+        .map((url) => url.trim())
+        .filter((url) => url.length > 0);
+      return parsed.length > 0 ? parsed : [...CHAT_CONFIG_DEFAULTS.DEFAULT_STUN_URLS];
+    },
+    get webrtcTurnUrl(): string | undefined {
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_URL);
+    },
+    get webrtcTurnUsername(): string | undefined {
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_USERNAME);
+    },
+    get webrtcTurnCredential(): string | undefined {
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_CREDENTIAL);
     },
   },
 

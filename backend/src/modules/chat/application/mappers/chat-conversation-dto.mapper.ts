@@ -1,8 +1,11 @@
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { IMediaFacade } from '../../../users/application/interfaces/media-facade.interface';
 import {
   IPublicProfileFacade,
   PublicProfileSummaryDto,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
+import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CHAT_POLICY } from '../../domain/constants/chat.constants';
 import { ChatConversation } from '../../domain/entities/chat-conversation.entity';
 import { ChatConversationPage } from '../../domain/interfaces/chat-conversation.types';
@@ -11,6 +14,7 @@ import {
   ChatUnreadCountDto,
   PaginatedChatConversationsDto,
 } from '../dtos/chat-conversation.dto';
+import { ReportChatContextConversationDto } from '../dtos/chat-report-context.dto';
 
 export class ChatConversationDtoMapper {
   public static toPreviewDto(
@@ -129,5 +133,19 @@ export class ChatConversationDtoMapper {
 
   public static toUnreadCountDto(totalUnreadCount: number): ChatUnreadCountDto {
     return { totalUnreadCount };
+  }
+
+  public static toReportContextConversationDto(conversation: ChatConversation): ReportChatContextConversationDto {
+    const snapshot = conversation.toJSON();
+    if (!snapshot.id) {
+      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, CHAT_ERROR_MESSAGES.CONVERSATION_ID_REQUIRED);
+    }
+
+    return {
+      conversationId: snapshot.id,
+      participantIds: snapshot.participantIds,
+      status: snapshot.status,
+      lastMessageAt: snapshot.lastMessageAt,
+    };
   }
 }
