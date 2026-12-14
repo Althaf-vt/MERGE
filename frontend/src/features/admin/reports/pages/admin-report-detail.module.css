@@ -1,0 +1,109 @@
+.pageContainer {
+    padding: 24px;
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: calc(100vh - 60px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.backBtn {
+    background-color: var(--admin-surface);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    padding: 7px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.backBtn:hover {
+    background-color: var(--admin-hover);
+    color: var(--admin-text-primary);
+}
+
+.headerMeta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pageTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text-secondary);
+}
+
+.urgentBadge {
+    background-color: var(--admin-danger-bg);
+    border-color: var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.errorBanner {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+    font-size: 12px;
+}
+
+.successBanner {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #10b981;
+    font-size: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+@media (max-width: 1080px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.loadingBox {
+    padding: 32px;
+    text-align: center;
+    color: var(--admin-text-subtle);
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+}
