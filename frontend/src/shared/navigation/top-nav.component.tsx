@@ -5,6 +5,7 @@ import styles from './top-nav.module.css';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { logout } from '../../features/auth/slices/auth.slice';
 import { useLogoutUserMutation } from '../../features/auth/api/auth.api';
+import { useGetUnreadCountQuery } from '../../features/chat/api/chat.api';
 import { resetAllApiCaches } from '../api/base-api';
 import { usePublicSettings } from '../hooks/use-public-settings.hook';
 import { getPlatformName, resolveBrandLogo } from '../utils/public-settings.util';
@@ -21,6 +22,10 @@ export const TopNav = () => {
 
     // Logout mutation hook
     const [logoutUser, { isLoading }] = useLogoutUserMutation();
+    const { data: unreadCountResponse } = useGetUnreadCountQuery(undefined, {
+        skip: !isAuthenticated,
+    });
+    const unreadCount = unreadCountResponse?.data?.totalUnreadCount ?? 0;
     const { publicSettings } = usePublicSettings();
     const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
@@ -56,6 +61,16 @@ export const TopNav = () => {
                         </Link>
                         <Link to="/connections" className={styles.logoLink}>
                             <span className={styles.navLink}>Connections</span>
+                        </Link>
+                        <Link to={APP_ROUTES.APP.MESSAGES} className={styles.logoLink}>
+                            <span className={styles.navLinkWithBadge}>
+                                <span className={styles.navLink}>Messages</span>
+                                {unreadCount > 0 && (
+                                    <span className={styles.unreadBadge} aria-label={`${unreadCount} unread messages`}>
+                                        {unreadCount > 99 ? '99+' : unreadCount}
+                                    </span>
+                                )}
+                            </span>
                         </Link>
                         {showCoachingLink && (
                             <Link to="/scene-partner" className={styles.logoLink}>
