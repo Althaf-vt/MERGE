@@ -1,45 +1,65 @@
-.panelCard {
-    background-color: var(--admin-surface);
-    border: 1px solid var(--admin-border);
-    border-radius: 6px;
-    padding: 16px 18px;
+.stack {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 20px;
+}
+
+.card {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     font-family: 'JetBrains Mono', monospace;
 }
 
-.panelHeader {
+.cardHeader {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px dashed var(--admin-border);
     flex-wrap: wrap;
 }
 
-.panelTitle {
-    margin: 0;
+.cardTitle {
     font-size: 12px;
-    font-weight: 600;
+    color: var(--admin-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+
+.label {
+    display: block;
+    font-size: 11px;
+    color: var(--admin-text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+}
+
+.value {
+    font-size: 13px;
     color: var(--admin-text-primary);
+    word-break: break-word;
 }
 
 .metaText {
     font-size: 11px;
-    color: var(--admin-text-subtle);
+    color: var(--admin-text-secondary);
+    line-height: 1.5;
 }
 
 .descriptionBox {
     background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 12px;
+    padding: 14px;
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
     color: var(--admin-text-primary);
     white-space: pre-wrap;
 }
@@ -47,7 +67,7 @@
 .profilesGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
 }
 
 @media (max-width: 768px) {
@@ -60,23 +80,15 @@
     background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.subCardTitle {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--admin-text-subtle);
-}
-
 .profileName {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 700;
     color: var(--admin-text-primary);
 }
 
@@ -87,15 +99,29 @@
 }
 
 .badge {
-    display: inline-block;
-    padding: 2px 7px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
     border-radius: 4px;
     font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
     border: 1px solid var(--admin-border);
-    background-color: var(--admin-surface);
+    background-color: var(--admin-bg);
     color: var(--admin-text-secondary);
+}
+
+.accentBadge {
+    border-color: transparent;
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.activeBadge {
+    border-color: transparent;
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
 }
 
 .dangerBadge {
@@ -114,8 +140,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: 12px;
+    padding: 10px 12px;
     border-radius: 4px;
     background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
@@ -123,17 +149,29 @@
 }
 
 .downloadLink {
-    color: var(--admin-text-primary);
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-accent-text);
+    padding: 5px 10px;
+    border-radius: 4px;
     font-size: 11px;
     font-weight: 600;
-    text-decoration: underline;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.downloadLink:hover {
+    background-color: var(--admin-accent-bg);
+    border-color: var(--admin-accent-text);
 }
 
 .tabs {
     display: flex;
     gap: 8px;
     border-bottom: 1px solid var(--admin-border);
-    padding-bottom: 8px;
+    padding-bottom: 10px;
+    flex-wrap: wrap;
 }
 
 .tabBtn {
@@ -141,16 +179,24 @@
     color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 6px 10px;
+    padding: 7px 12px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
     cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tabBtn:hover {
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
 }
 
 .tabBtnActive {
-    background-color: var(--admin-hover);
-    color: var(--admin-text-primary);
-    border-color: var(--admin-border-focus);
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+    border-color: var(--admin-accent-text);
 }
 
 .historyList {
@@ -164,7 +210,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 11px;
+    padding: 10px 12px;
     border-radius: 4px;
     background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
@@ -172,18 +218,22 @@
     text-align: left;
     width: 100%;
     font-family: 'JetBrains Mono', monospace;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
 }
 
 .historyItem:hover {
     background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
 }
 
 .claimBanner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 12px;
+    padding: 12px;
     border-radius: 4px;
     background-color: var(--admin-bg);
     border: 1px solid var(--admin-border);
@@ -193,37 +243,43 @@
 .formGroup {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-}
-
-.label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--admin-text-secondary);
+    gap: 8px;
 }
 
 .radioStack {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .radioOption {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 10px;
+    padding: 9px 12px;
     border-radius: 4px;
     border: 1px solid var(--admin-border);
     background-color: var(--admin-bg);
     font-size: 12px;
     color: var(--admin-text-primary);
     cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.radioOption:hover:not(.radioOptionDisabled) {
+    border-color: var(--admin-border-hover);
+    background-color: var(--admin-hover);
+}
+
+.radioOptionSelected {
+    border-color: var(--admin-accent-text);
+    background-color: var(--admin-accent-bg);
 }
 
 .radioOptionDisabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -240,10 +296,18 @@
     color: var(--admin-text-primary);
     border: 1px solid var(--admin-border);
     border-radius: 4px;
-    padding: 8px 10px;
+    padding: 9px 12px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
+    outline: none;
     box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    border-color: var(--admin-border-focus);
 }
 
 .input {
@@ -256,48 +320,77 @@
     resize: vertical;
 }
 
-.primaryBtn,
-.dangerBtn,
-.secondaryBtn {
+.btnSubmit,
+.btnDanger,
+.btnWarning,
+.actionBtn {
     border-radius: 4px;
-    padding: 8px 14px;
+    padding: 8px 16px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.primaryBtn {
-    background-color: var(--admin-text-primary);
+.btnSubmit {
+    background: var(--admin-text-primary);
     color: var(--admin-bg);
     border: 1px solid var(--admin-text-primary);
 }
 
-.dangerBtn {
-    background-color: var(--admin-danger-bg);
+.btnSubmit:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.btnDanger {
+    background: var(--admin-danger-bg);
     color: var(--admin-danger-text);
     border: 1px solid var(--admin-danger-border);
 }
 
-.secondaryBtn {
-    background-color: var(--admin-bg);
+.btnDanger:hover:not(:disabled) {
+    border-color: var(--admin-danger-text);
+}
+
+.btnWarning {
+    background: transparent;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+    color: var(--badge-suspend-text);
+}
+
+.btnWarning:hover:not(:disabled) {
+    background: var(--badge-suspend-bg);
+    border-color: var(--badge-suspend-text);
+}
+
+.actionBtn {
+    background: transparent;
     color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
 }
 
-.primaryBtn:disabled,
-.dangerBtn:disabled,
-.secondaryBtn:disabled {
+.actionBtn:hover:not(:disabled) {
+    background: var(--admin-border);
+    color: var(--admin-text-primary);
+}
+
+.btnSubmit:disabled,
+.btnDanger:disabled,
+.btnWarning:disabled,
+.actionBtn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
 .errorBanner {
-    padding: 9px 12px;
+    padding: 10px 12px;
     border-radius: 4px;
     background-color: var(--admin-danger-bg);
     border: 1px solid var(--admin-danger-border);
     color: var(--admin-danger-text);
     font-size: 11px;
+    text-transform: uppercase;
 }
