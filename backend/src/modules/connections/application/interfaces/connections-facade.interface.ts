@@ -5,4 +5,10 @@ export interface IConnectionsFacade {
 
   // Checks whether two users currently share an ACCEPTED connection.
   areUsersMatched(userAId: string, userBId: string): Promise<boolean>;
+
+  // Establishes or accepts a connection when a message request is accepted.
+  ensureAcceptedConnection(requesterId: string, recipientId: string): Promise<void>;
+
+  // Declines any pending connection when a message request is declined.
+  declinePendingConnection(userAId: string, userBId: string): Promise<void>;
 }
