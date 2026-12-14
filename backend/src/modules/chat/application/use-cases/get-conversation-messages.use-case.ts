@@ -12,6 +12,7 @@ import {
   IChatMessageRepository,
 } from '../../domain/interfaces/chat-message-repository.interface';
 import { GetConversationMessagesQueryDto, PaginatedChatMessagesDto } from '../dtos/chat-message.dto';
+import { CHAT_MEDIA_STORAGE_SERVICE, IChatMediaStorageService } from '../interfaces/chat-media-storage.interface';
 import { IGetConversationMessagesUseCase } from '../interfaces/chat-message.use-cases.interface';
 import { ChatMessageDtoMapper } from '../mappers/chat-message-dto.mapper';
 
@@ -22,6 +23,8 @@ export class GetConversationMessagesUseCase implements IGetConversationMessagesU
     private readonly _conversationRepo: IChatConversationRepository,
     @Inject(CHAT_MESSAGE_REPOSITORY)
     private readonly _messageRepo: IChatMessageRepository,
+    @Inject(CHAT_MEDIA_STORAGE_SERVICE)
+    private readonly _mediaStorage: IChatMediaStorageService,
   ) {}
 
   async execute(
@@ -45,6 +48,6 @@ export class GetConversationMessagesUseCase implements IGetConversationMessagesU
       limit,
     });
 
-    return ChatMessageDtoMapper.toPaginatedDto(messagesPage);
+    return ChatMessageDtoMapper.toHydratedPaginatedDto(messagesPage, this._mediaStorage);
   }
 }
