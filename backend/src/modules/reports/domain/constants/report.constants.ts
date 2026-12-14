@@ -6,6 +6,7 @@ import { ReportAiSignal, ReportReason, ReportSeverityRank } from '../enums/repor
 
 export const REPORT_POLICY = {
   REPORT_CODE_PREFIX: 'MRG-RPT',
+  REPORT_CODE_RANDOM_BYTES: 3,
   INITIAL_VERSION: 1,
   DESCRIPTION_MIN_LENGTH: 5,
   DESCRIPTION_MAX_LENGTH: 2000,
@@ -49,6 +50,7 @@ export const REPORT_QUEUE_SCORING = {
 } as const;
 
 export const REPORT_TIME_MS = {
+  MS_PER_SECOND: 1_000,
   MS_PER_MINUTE: 60_000,
 } as const;
 
