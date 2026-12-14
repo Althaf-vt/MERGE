@@ -24,4 +24,5 @@ export interface IChatMessageRepository {
     recipientId: string,
     readAt?: Date,
   ): Promise<MarkConversationReadResult>;
+  consumeViewOnceAtomically(messageId: string, recipientId: string, consumedAt?: Date): Promise<ChatMessage | null>;
 }

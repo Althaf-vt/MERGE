@@ -13,6 +13,11 @@ export interface IChatConversationRepository {
   findById(id: string): Promise<ChatConversation | null>;
   findByParticipantPair(pair: ParticipantPairVO): Promise<ChatConversation | null>;
   findOrCreateDirect(pair: ParticipantPairVO): Promise<ChatConversation>;
+  findOrCreateMessageRequest(
+    pair: ParticipantPairVO,
+    initiatorId: string,
+    recipientId: string,
+  ): Promise<ChatConversation>;
   findUserConversationsPaginated(query: ChatConversationPageQuery): Promise<ChatConversationPage<ChatConversation>>;
   recordLatestMessageAndIncrementUnread(
     conversationId: string,
@@ -25,4 +30,19 @@ export interface IChatConversationRepository {
   ): Promise<void>;
   resetUnreadCount(conversationId: string, userId: string, markLatestRead?: boolean): Promise<void>;
   sumUnreadCountsForUser(userId: string): Promise<number>;
+  acceptMessageRequest(conversationId: string, recipientId: string, now?: Date): Promise<ChatConversation | null>;
+  declineMessageRequest(conversationId: string, recipientId: string, now?: Date): Promise<ChatConversation | null>;
+  declinePendingRequestBetween(pair: ParticipantPairVO, now?: Date): Promise<ChatConversation | null>;
+  setParticipantHidden(
+    conversationId: string,
+    userId: string,
+    isHidden: boolean,
+    now?: Date,
+  ): Promise<ChatConversation | null>;
+  setParticipantMuted(
+    conversationId: string,
+    userId: string,
+    isMuted: boolean,
+    now?: Date,
+  ): Promise<ChatConversation | null>;
 }
