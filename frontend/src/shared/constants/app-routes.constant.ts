@@ -63,6 +63,8 @@ export const APP_ROUTES = {
         BILLING: '/admin/billing',
         SUPPORT: '/admin/support',
         SUPPORT_TICKET_DETAIL: (id: string) => `/admin/support/tickets/${id}`,
+        REPORTS: '/admin/reports',
+        REPORT_DETAIL: (id: string) => `/admin/reports/${id}`,
         SETTINGS: '/admin/settings',
         ACCOUNT: '/admin/account',
     },
