@@ -13,11 +13,7 @@ export const REPORT_ERROR_MESSAGES = {
   DESCRIPTION_TOO_LONG: 'Report description exceeds the maximum allowed length.',
   DAILY_REPORT_LIMIT_EXCEEDED: 'You have reached your daily report submission limit. Please try again later.',
   TOO_MANY_EVIDENCE_ITEMS: 'Maximum number of evidence files per report exceeded.',
-  INVALID_EVIDENCE_TYPE:
-    'One or more evidence files use an unsupported image type. Only JPG, PNG, and WEBP are allowed.',
-  EVIDENCE_SIZE_EXCEEDED: 'Evidence file exceeds the maximum allowed size.',
   EVIDENCE_KEY_REQUIRED: 'Evidence storage key is required.',
-  EVIDENCE_NOT_FOUND: 'Requested report evidence was not found.',
   EVIDENCE_QUARANTINED: 'This evidence file has been quarantined and cannot be downloaded.',
   EVIDENCE_SCAN_PENDING: 'This evidence file is still pending security scanning.',
   REPORT_ALREADY_CLAIMED: 'This report has already been claimed by another administrator.',
@@ -31,9 +27,5 @@ export const REPORT_ERROR_MESSAGES = {
   INVALID_RESOLUTION_TRANSITION: 'Requested report resolution transition is not permitted.',
   MODERATION_NOTE_TOO_LONG: 'Moderation note exceeds the maximum allowed length.',
   RESOLUTION_REASON_REQUIRED: 'A reason or moderation note is required when resolving a report.',
-  INVALID_BULK_CLOSE_TARGET: 'One or more related reports cannot be bulk-closed.',
   REPORT_VERSION_CONFLICT: 'Report was modified concurrently. Please refresh and retry.',
-  INVALID_PAGINATION: 'Report queue page and limit must be valid positive integers.',
-  EVIDENCE_UPLOAD_FAILED: 'Failed to upload report evidence.',
-  AI_TRIAGE_UNAVAILABLE: 'Report AI triage is temporarily unavailable; deterministic baseline applied.',
 } as const;
