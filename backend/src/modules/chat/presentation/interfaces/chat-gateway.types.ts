@@ -8,7 +8,7 @@ import {
   ChatViewOnceConsumedPayload,
 } from '../../application/interfaces/chat-realtime-notifier.interface';
 import { AuthenticatedChatUser } from '../../application/interfaces/chat-socket-auth.interface';
-import { CHAT_SOCKET_EVENTS } from '../../domain/constants/chat.constants';
+import { CHAT_SOCKET_EVENTS } from '../constants/chat-transport.constant';
 
 export interface ChatSocketData {
   chatUser?: AuthenticatedChatUser;

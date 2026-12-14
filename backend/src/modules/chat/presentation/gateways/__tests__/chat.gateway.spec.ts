@@ -14,7 +14,7 @@ import {
   IChatSocketAuthService,
   SocketHandshakeCredentials,
 } from '../../../application/interfaces/chat-socket-auth.interface';
-import { CHAT_POLICY, CHAT_SOCKET_EVENTS } from '../../../domain/constants/chat.constants';
+import { CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../../constants/chat-transport.constant';
 import { ChatAuthenticatedSocket } from '../../interfaces/chat-gateway.types';
 import { ChatGateway } from '../chat.gateway';
 
@@ -96,7 +96,7 @@ describe('ChatGateway', () => {
     await gateway.handleConnection(socket);
 
     expect(socket.data.chatUser?.userId).toBe('user-1');
-    expect(joinMock).toHaveBeenCalledWith(`${CHAT_POLICY.USER_ROOM_PREFIX}user-1`);
+    expect(joinMock).toHaveBeenCalledWith(`${CHAT_TRANSPORT.USER_ROOM_PREFIX}user-1`);
     expect(registerSocketMock).toHaveBeenCalledWith('user-1', 'sock-1');
     expect(markPendingDeliveredMock).toHaveBeenCalledWith('user-1');
     expect(disconnectMock).not.toHaveBeenCalled();
@@ -159,13 +159,13 @@ describe('ChatGateway', () => {
       consumedAt: now,
     });
 
-    expect(toMock).toHaveBeenCalledWith(`${CHAT_POLICY.USER_ROOM_PREFIX}user-2`);
+    expect(toMock).toHaveBeenCalledWith(`${CHAT_TRANSPORT.USER_ROOM_PREFIX}user-2`);
     expect(roomEmitMock).toHaveBeenCalledWith(CHAT_SOCKET_EVENTS.CONVERSATION_UPDATED, {
       conversationId: 'conv-1',
       status: ConversationStatus.ACTIVE,
       updatedAt: now,
     });
-    expect(toMock).toHaveBeenCalledWith(`${CHAT_POLICY.USER_ROOM_PREFIX}user-1`);
+    expect(toMock).toHaveBeenCalledWith(`${CHAT_TRANSPORT.USER_ROOM_PREFIX}user-1`);
     expect(roomEmitMock).toHaveBeenCalledWith(CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED, {
       conversationId: 'conv-1',
       messageId: 'msg-1',

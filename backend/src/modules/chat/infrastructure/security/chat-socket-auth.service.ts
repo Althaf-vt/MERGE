@@ -14,7 +14,7 @@ import {
   SocketHandshakeCredentials,
 } from '../../application/interfaces/chat-socket-auth.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
-import { CHAT_POLICY } from '../../domain/constants/chat.constants';
+import { CHAT_REDIS_KEYS } from '../constants/chat-redis.constant';
 
 @Injectable()
 export class ChatSocketAuthService implements IChatSocketAuthService {
@@ -61,14 +61,14 @@ export class ChatSocketAuthService implements IChatSocketAuthService {
   private _extractToken(credentials: SocketHandshakeCredentials): string | null {
     const directToken = credentials.authToken?.trim();
     if (directToken) {
-      return directToken.startsWith(CHAT_POLICY.BEARER_PREFIX)
-        ? directToken.slice(CHAT_POLICY.BEARER_PREFIX.length).trim()
+      return directToken.startsWith(CHAT_REDIS_KEYS.BEARER_PREFIX)
+        ? directToken.slice(CHAT_REDIS_KEYS.BEARER_PREFIX.length).trim()
         : directToken;
     }
 
     const header = credentials.authorizationHeader?.trim();
-    if (header && header.startsWith(CHAT_POLICY.BEARER_PREFIX)) {
-      const token = header.slice(CHAT_POLICY.BEARER_PREFIX.length).trim();
+    if (header && header.startsWith(CHAT_REDIS_KEYS.BEARER_PREFIX)) {
+      const token = header.slice(CHAT_REDIS_KEYS.BEARER_PREFIX.length).trim();
       return token || null;
     }
 

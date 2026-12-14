@@ -6,7 +6,7 @@ import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { ChatRateLimitResult, IChatRateLimiter } from '../../application/interfaces/chat-rate-limiter.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
-import { CHAT_REDIS_KEYS } from '../../domain/constants/chat.constants';
+import { CHAT_REDIS_KEYS } from '../constants/chat-redis.constant';
 
 @Injectable()
 export class RedisChatRateLimiterService implements IChatRateLimiter, OnModuleDestroy {

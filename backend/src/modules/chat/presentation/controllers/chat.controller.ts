@@ -15,6 +15,7 @@ import {
 import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards/jwt-auth.guard';
 import { UserSessionGuard } from '../../../../shared/infrastructure/security/guards/user-session.guard';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
+import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { API_ENDPOINTS } from '../../../../shared/presentation/constants/api-endpoints.constant';
 import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/response-messages.constant';
 import { RequiredFile, UploadImage } from '../../../../shared/presentation/decorators/file-upload.decorator';
@@ -65,7 +66,7 @@ import {
   MARK_CONVERSATION_READ_USE_CASE,
   SEND_CHAT_IMAGE_USE_CASE,
 } from '../../application/interfaces/chat-message.use-cases.interface';
-import { CHAT_POLICY } from '../../domain/constants/chat.constants';
+import { CHAT_TRANSPORT } from '../constants/chat-transport.constant';
 
 @Controller(API_ENDPOINTS.CHAT.BASE)
 @UseGuards(JwtAuthGuard, UserSessionGuard)
@@ -149,7 +150,7 @@ export class ChatController {
 
   @Post(API_ENDPOINTS.CHAT.CONVERSATION_IMAGES)
   @HttpCode(HttpStatus.CREATED)
-  @UploadImage(CHAT_POLICY.IMAGE_UPLOAD_FIELD, CHAT_POLICY.MAX_IMAGE_BYTES)
+  @UploadImage(CHAT_TRANSPORT.IMAGE_UPLOAD_FIELD, EnvConfig.chat.maxImageBytes)
   async sendImage(
     @Req() req: AuthenticatedRequest,
     @Param('conversationId') conversationId: string,

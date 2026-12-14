@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { IChatPresenceService } from '../../application/interfaces/chat-presence.service.interface';
-import { CHAT_REDIS_KEYS } from '../../domain/constants/chat.constants';
+import { CHAT_REDIS_KEYS } from '../constants/chat-redis.constant';
 
 @Injectable()
 export class RedisChatPresenceService implements IChatPresenceService, OnModuleDestroy {
