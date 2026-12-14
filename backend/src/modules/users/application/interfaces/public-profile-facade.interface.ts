@@ -82,4 +82,7 @@ export interface IPublicProfileFacade {
   // Bulk hydration method to prevent N+1 queries when loading feeds or candidate lists.
   // Returns a Map of user ID to PublicProfileSummaryDto for all interactable users.
   getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>>;
+
+  // Blocks targetUserId on behalf of blockerId and emits UserBlockedDomainEvent.
+  blockUser(blockerId: string, targetUserId: string, reason?: string): Promise<void>;
 }
