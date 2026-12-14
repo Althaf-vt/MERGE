@@ -28,6 +28,11 @@ export interface ChatViewOnceConsumedPayload {
   readonly consumedAt: Date;
 }
 
+export interface ChatPresenceUpdatePayload {
+  readonly userId: string;
+  readonly isOnline: boolean;
+}
+
 export interface IChatRealtimeNotifier {
   notifyNewMessage(recipientId: string, message: ChatMessageResponseDto): void;
   notifyReceiptUpdate(userId: string, payload: ChatReceiptUpdatePayload): void;

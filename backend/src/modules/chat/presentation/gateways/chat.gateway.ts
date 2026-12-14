@@ -143,6 +143,7 @@ export class ChatGateway
       client.data.chatUser = user;
       await client.join(this._userRoom(user.userId));
       await this._presenceService.registerSocket(user.userId, client.id);
+      this.server?.emit(CHAT_SOCKET_EVENTS.PRESENCE_UPDATE, { userId: user.userId, isOnline: true });
       client.conn?.on('heartbeat', () => {
         void this._presenceService.registerSocket(user.userId, client.id).catch((err: unknown) => {
           this._logger.warn(`Failed to refresh presence for user ${user.userId}: ${String(err)}`);
@@ -159,6 +160,10 @@ export class ChatGateway
     const userId = client.data.chatUser?.userId;
     if (!userId) return;
     await this._presenceService.unregisterSocket(userId, client.id);
+    const stillOnline = await this._presenceService.isUserOnline(userId);
+    if (!stillOnline) {
+      this.server?.emit(CHAT_SOCKET_EVENTS.PRESENCE_UPDATE, { userId, isOnline: false });
+    }
   }
 
   @SubscribeMessage(CHAT_SOCKET_EVENTS.SEND_MESSAGE)

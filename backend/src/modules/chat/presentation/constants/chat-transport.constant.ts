@@ -13,6 +13,7 @@ export const CHAT_SOCKET_EVENTS = {
   UNREAD_UPDATE: 'chat:unread_update',
   CONVERSATION_UPDATED: 'chat:conversation_updated',
   VIEW_ONCE_CONSUMED: 'chat:view_once_consumed',
+  PRESENCE_UPDATE: 'chat:presence_update',
   CALL_INITIATE: 'call:initiate',
   CALL_ACCEPT: 'call:accept',
   CALL_DECLINE: 'call:decline',
