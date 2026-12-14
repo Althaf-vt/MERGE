@@ -180,6 +180,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    padding-right: 2rem;
 }
 
 .partnerName {
@@ -255,14 +256,13 @@
 
 .rowMenuTrigger {
     position: absolute;
-    right: 0.65rem;
-    top: 50%;
-    transform: translateY(-50%);
+    right: 0.85rem;
+    top: 0.65rem;
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 9999px;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
+    border: none;
+    background: transparent;
     color: #4b5563;
     display: inline-flex;
     align-items: center;
@@ -270,10 +270,8 @@
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
-    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08);
     transition:
         opacity 0.15s ease,
-        background-color 0.15s ease,
         color 0.15s ease;
 }
 
@@ -285,7 +283,5 @@
 }
 
 .rowMenuTrigger:hover {
-    background: #f5f3ff;
-    border-color: #ddd6fe;
     color: #6d28d9;
 }
