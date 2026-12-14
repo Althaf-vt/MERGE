@@ -1,4 +1,5 @@
 import { CallSession } from '../../../domain/entities/call-session.entity';
+import { CallSessionPersistenceData } from '../interfaces/chat-persistence.types';
 import { CallSessionDocument } from '../schemas/call-session.schema';
 
 export class CallSessionPersistenceMapper {
@@ -20,11 +21,7 @@ export class CallSessionPersistenceMapper {
     });
   }
 
-  public static toDomainList(docs: CallSessionDocument[]): CallSession[] {
-    return docs.map((doc) => CallSessionPersistenceMapper.toDomain(doc));
-  }
-
-  public static toPersistence(entity: CallSession): Record<string, unknown> {
+  public static toPersistence(entity: CallSession): CallSessionPersistenceData {
     const snapshot = entity.toJSON();
     return {
       callId: snapshot.callId,

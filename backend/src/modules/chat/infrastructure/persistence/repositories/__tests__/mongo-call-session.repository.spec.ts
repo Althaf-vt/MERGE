@@ -8,6 +8,10 @@ interface MockExecQuery<T> {
   exec: jest.Mock<Promise<T>, []>;
 }
 
+interface MockSortableExecQuery<T> {
+  sort: jest.Mock<MockExecQuery<T>, [Record<string, 1 | -1>]>;
+}
+
 describe('MongoCallSessionRepository', () => {
   const now = new Date('2026-12-14T11:30:00.000Z');
 
@@ -30,10 +34,13 @@ describe('MongoCallSessionRepository', () => {
     } as unknown as CallSessionDocument;
   }
 
-  it('creates a call session and finds it by callId', async () => {
+  it('creates a call session and finds by callId or returns null', async () => {
     const savedDoc = createDoc();
     const saveMock = jest.fn<Promise<CallSessionDocument>, []>().mockResolvedValue(savedDoc);
-    const findOneExec = jest.fn<Promise<CallSessionDocument | null>, []>().mockResolvedValue(savedDoc);
+    const findOneExec = jest
+      .fn<Promise<CallSessionDocument | null>, []>()
+      .mockResolvedValueOnce(savedDoc)
+      .mockResolvedValueOnce(null);
 
     const ModelStub = jest.fn().mockImplementation(() => ({
       save: saveMock,
@@ -58,59 +65,102 @@ describe('MongoCallSessionRepository', () => {
 
     const found = await repo.findByCallId('MRG-CALL-201');
     expect(found?.callId).toBe('MRG-CALL-201');
+
+    const missing = await repo.findByCallId('MRG-CALL-MISSING');
+    expect(missing).toBeNull();
   });
 
-  it('transitions status atomically with expected status guard and verifies interaction', async () => {
+  it('finds active call by conversation or participants with deterministic sort', async () => {
+    const activeDoc = createDoc({ status: CallStatus.ACTIVE });
+    const execMock = jest.fn<Promise<CallSessionDocument | null>, []>().mockResolvedValue(activeDoc);
+    const sortMock = jest.fn<MockExecQuery<CallSessionDocument | null>, [Record<string, 1 | -1>]>().mockReturnValue({
+      exec: execMock,
+    });
+    const findOneMock = jest
+      .fn<MockSortableExecQuery<CallSessionDocument | null>, [Record<string, unknown>]>()
+      .mockReturnValue({ sort: sortMock });
+
+    const modelStub = {
+      findOne: findOneMock,
+    } as unknown as Model<CallSessionDocument>;
+
+    const repo = new MongoCallSessionRepository(modelStub);
+    const active = await repo.findActiveByConversationOrUsers('conv-1', 'user-a', 'user-b');
+
+    expect(active?.status).toBe(CallStatus.ACTIVE);
+    expect(sortMock).toHaveBeenCalledWith({ createdAt: -1 });
+  });
+
+  it('saves CallSession atomically with expected status guard and verifies interaction via exists', async () => {
+    const startedAt = new Date('2026-12-14T11:30:05.000Z');
+    const endedAt = new Date('2026-12-14T11:31:05.000Z');
     const endedDoc = createDoc({
       status: CallStatus.ENDED,
-      startedAt: new Date('2026-12-14T11:30:05.000Z'),
-      endedAt: new Date('2026-12-14T11:31:05.000Z'),
+      startedAt,
+      endedAt,
       durationSeconds: 60,
       endReason: CallEndReason.COMPLETED,
     });
 
-    const findOneAndUpdateExec = jest.fn<Promise<CallSessionDocument | null>, []>().mockResolvedValue(endedDoc);
+    const findOneAndUpdateExec = jest
+      .fn<Promise<CallSessionDocument | null>, []>()
+      .mockResolvedValueOnce(endedDoc)
+      .mockResolvedValueOnce(null);
     const findOneAndUpdateMock = jest
       .fn<
         MockExecQuery<CallSessionDocument | null>,
         [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>]
       >()
       .mockReturnValue({ exec: findOneAndUpdateExec });
-    const countExec = jest.fn<Promise<number>, []>().mockResolvedValue(1);
+    const existsExec = jest
+      .fn<Promise<{ _id: Types.ObjectId } | null>, []>()
+      .mockResolvedValueOnce({ _id: new Types.ObjectId() })
+      .mockResolvedValueOnce(null);
 
     const modelStub = {
       findOneAndUpdate: findOneAndUpdateMock,
-      countDocuments: jest.fn().mockReturnValue({ exec: countExec }),
+      exists: jest.fn().mockReturnValue({ exec: existsExec }),
     } as unknown as Model<CallSessionDocument>;
 
     const repo = new MongoCallSessionRepository(modelStub);
-
-    const updated = await repo.transitionStatusAtomically('MRG-CALL-201', {
-      expectedStatuses: [CallStatus.ACTIVE],
-      nextStatus: CallStatus.ENDED,
-      endedAt: new Date('2026-12-14T11:31:05.000Z'),
-      durationSeconds: 60,
-      endReason: CallEndReason.COMPLETED,
-      now,
+    const entity = CallSession.reconstitute({
+      id: endedDoc._id.toString(),
+      callId: 'MRG-CALL-201',
+      conversationId: 'conv-1',
+      callerId: 'user-a',
+      calleeId: 'user-b',
+      callType: CallType.AUDIO,
+      status: CallStatus.ACTIVE,
+      startedAt,
+      endedAt: null,
+      durationSeconds: 0,
+      endReason: null,
+      createdAt: now,
+      updatedAt: now,
     });
+    entity.end('user-a', endedAt);
 
+    const updated = await repo.saveWithExpectedStatus(entity, [CallStatus.ACTIVE]);
     expect(updated?.status).toBe(CallStatus.ENDED);
     expect(updated?.durationSeconds).toBe(60);
-    expect(findOneAndUpdateMock).toHaveBeenCalledTimes(1);
+
     const [filterArg, updateArg, optionsArg] = findOneAndUpdateMock.mock.calls[0];
     expect(filterArg).toEqual({ callId: 'MRG-CALL-201', status: { $in: [CallStatus.ACTIVE] } });
     expect(updateArg).toEqual({
       $set: {
         status: CallStatus.ENDED,
-        updatedAt: now,
-        endedAt: new Date('2026-12-14T11:31:05.000Z'),
+        startedAt,
+        endedAt,
         durationSeconds: 60,
         endReason: CallEndReason.COMPLETED,
       },
     });
-    expect(optionsArg).toEqual({ new: true });
+    expect(optionsArg).toEqual({ returnDocument: 'after' });
 
-    const hasInteraction = await repo.hasInteractionBetweenUsers('user-a', 'user-b', 'MRG-CALL-201');
-    expect(hasInteraction).toBe(true);
+    const conflict = await repo.saveWithExpectedStatus(entity, [CallStatus.RINGING]);
+    expect(conflict).toBeNull();
+
+    expect(await repo.hasInteractionBetweenUsers('user-a', 'user-b', 'MRG-CALL-201')).toBe(true);
+    expect(await repo.hasInteractionBetweenUsers('user-a', 'user-c', 'MRG-CALL-201')).toBe(false);
   });
 });

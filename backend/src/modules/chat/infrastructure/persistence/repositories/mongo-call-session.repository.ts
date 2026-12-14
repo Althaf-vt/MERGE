@@ -3,13 +3,15 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, UpdateQuery } from 'mongoose';
 import { CallSession } from '../../../domain/entities/call-session.entity';
 import { CallStatus } from '../../../domain/enums/chat.enums';
-import { ICallSessionRepository } from '../../../domain/interfaces/call-session-repository.interface';
-import { CallSessionStatusTransition } from '../../../domain/interfaces/call-session.types';
+import {
+  ICallInteractionQueryRepository,
+  ICallSessionRepository,
+} from '../../../domain/interfaces/call-session-repository.interface';
 import { CallSessionPersistenceMapper } from '../mappers/call-session-persistence.mapper';
 import { CallSessionDocument, CallSessionSchemaClass } from '../schemas/call-session.schema';
 
 @Injectable()
-export class MongoCallSessionRepository implements ICallSessionRepository {
+export class MongoCallSessionRepository implements ICallSessionRepository, ICallInteractionQueryRepository {
   constructor(
     @InjectModel(CallSessionSchemaClass.name)
     private readonly _model: Model<CallSessionDocument>,
@@ -41,44 +43,39 @@ export class MongoCallSessionRepository implements ICallSessionRepository {
           { calleeId: { $in: [callerId, calleeId] } },
         ],
       })
+      .sort({ createdAt: -1 })
       .exec();
 
     return doc ? CallSessionPersistenceMapper.toDomain(doc) : null;
   }
 
-  async transitionStatusAtomically(
-    callId: string,
-    transition: CallSessionStatusTransition,
+  async saveWithExpectedStatus(
+    session: CallSession,
+    expectedStatuses: readonly CallStatus[],
   ): Promise<CallSession | null> {
-    const setFields: Record<string, unknown> = {
-      status: transition.nextStatus,
-      updatedAt: transition.now ?? new Date(),
+    const persistenceData = CallSessionPersistenceMapper.toPersistence(session);
+    const update: UpdateQuery<CallSessionDocument> = {
+      $set: {
+        status: persistenceData.status,
+        startedAt: persistenceData.startedAt,
+        endedAt: persistenceData.endedAt,
+        durationSeconds: persistenceData.durationSeconds,
+        endReason: persistenceData.endReason,
+      },
     };
 
-    if (transition.startedAt !== undefined) {
-      setFields.startedAt = transition.startedAt;
-    }
-    if (transition.endedAt !== undefined) {
-      setFields.endedAt = transition.endedAt;
-    }
-    if (transition.durationSeconds !== undefined) {
-      setFields.durationSeconds = Math.max(0, Math.floor(transition.durationSeconds));
-    }
-    if (transition.endReason !== undefined) {
-      setFields.endReason = transition.endReason;
-    }
-
-    const update: UpdateQuery<CallSessionDocument> = { $set: setFields };
     const doc = await this._model
-      .findOneAndUpdate({ callId, status: { $in: [...transition.expectedStatuses] } }, update, { new: true })
+      .findOneAndUpdate({ callId: persistenceData.callId, status: { $in: [...expectedStatuses] } }, update, {
+        returnDocument: 'after',
+      })
       .exec();
 
     return doc ? CallSessionPersistenceMapper.toDomain(doc) : null;
   }
 
   async hasInteractionBetweenUsers(userAId: string, userBId: string, callId: string): Promise<boolean> {
-    const count = await this._model
-      .countDocuments({
+    const found = await this._model
+      .exists({
         callId,
         $or: [
           { callerId: userAId, calleeId: userBId },
@@ -87,6 +84,6 @@ export class MongoCallSessionRepository implements ICallSessionRepository {
       })
       .exec();
 
-    return count > 0;
+    return found !== null;
   }
 }
