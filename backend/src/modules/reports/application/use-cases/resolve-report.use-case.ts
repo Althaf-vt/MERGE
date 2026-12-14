@@ -47,7 +47,6 @@ export class ResolveReportUseCase implements IResolveReportUseCase {
       appliedSanction = dto.actionTaken;
       const moderationNote = dto.moderationNote?.trim() ?? '';
       report.resolveWithSanction(adminId, appliedSanction, moderationNote, now);
-      await this.applyUserSanction(report.reportedUserId, appliedSanction, moderationNote, dto);
       relatedReportIdsToClose = dto.relatedReportIdsToClose ?? [];
     }
 
@@ -60,6 +59,15 @@ export class ResolveReportUseCase implements IResolveReportUseCase {
       moderationNote: report.resolution?.moderationNote ?? null,
       now,
     });
+
+    if (appliedSanction) {
+      await this.applyUserSanction(
+        report.reportedUserId,
+        appliedSanction,
+        report.resolution?.moderationNote ?? '',
+        dto,
+      );
+    }
 
     return ReportDtoMapper.toResolveResponseDto(report, persistenceResult.bulkClosedReportIds, appliedSanction);
   }
