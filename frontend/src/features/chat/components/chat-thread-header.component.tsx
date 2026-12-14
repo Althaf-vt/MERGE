@@ -60,7 +60,7 @@ export const ChatThreadHeader = ({
                 {onBackToInbox && (
                     <button
                         type="button"
-                        className={styles.iconButton}
+                        className={`${styles.iconButton} ${styles.backButton}`}
                         onClick={onBackToInbox}
                         aria-label="Back to inbox"
                         title="Back to inbox"

@@ -132,3 +132,13 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+.backButton {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .backButton {
+        display: inline-flex;
+    }
+}
