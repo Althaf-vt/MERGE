@@ -1,0 +1,86 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(17, 24, 39, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+}
+
+.modalCard {
+    width: 100%;
+    max-width: 34rem;
+    background: #ffffff;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(17, 24, 39, 0.25);
+    display: flex;
+    flex-direction: column;
+}
+
+.modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.modalTitle {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.closeButton {
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.closeButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.modalBody {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+}
+
+.mediaImage {
+    max-width: 100%;
+    max-height: 65vh;
+    border-radius: 0.75rem;
+    object-fit: contain;
+}
+
+.noticeText {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #6b7280;
+    text-align: center;
+}
+
+.statusText {
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.errorText {
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    color: #b91c1c;
+    text-align: center;
+}
