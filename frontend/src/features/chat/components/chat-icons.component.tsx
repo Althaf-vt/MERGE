@@ -1,0 +1,162 @@
+import type { ReactNode, SVGProps } from 'react';
+
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
+    size?: number;
+    strokeWidth?: number;
+}
+
+interface ChatIconBaseProps extends IconProps {
+    children: ReactNode;
+}
+
+const ChatIconBase = ({ size = 18, strokeWidth = 1.75, children, ...rest }: ChatIconBaseProps) => (
+    <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        {...rest}
+    >
+        {children}
+    </svg>
+);
+
+export const MoreVerticalIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <circle cx="12" cy="5" r="1" fill="currentColor" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" />
+        <circle cx="12" cy="19" r="1" fill="currentColor" />
+    </ChatIconBase>
+);
+
+export const MoreHorizontalIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <circle cx="5" cy="12" r="1" fill="currentColor" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" />
+        <circle cx="19" cy="12" r="1" fill="currentColor" />
+    </ChatIconBase>
+);
+
+export const ChevronLeftIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M15 18l-6-6 6-6" />
+    </ChatIconBase>
+);
+
+export const PhoneIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+    </ChatIconBase>
+);
+
+export const VideoIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M23 7l-7 5 7 5V7z" />
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+    </ChatIconBase>
+);
+
+export const BellIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </ChatIconBase>
+);
+
+export const BellOffIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        <path d="M18.63 13A17.89 17.89 0 0 1 18 8" />
+        <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14" />
+        <path d="M18 8a6 6 0 0 0-9.33-5" />
+        <line x1="2" y1="2" x2="22" y2="22" />
+    </ChatIconBase>
+);
+
+export const EyeIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+        <circle cx="12" cy="12" r="3" />
+    </ChatIconBase>
+);
+
+export const EyeOffIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+        <line x1="2" y1="2" x2="22" y2="22" />
+    </ChatIconBase>
+);
+
+export const ShieldBanIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <circle cx="12" cy="11.5" r="3.5" />
+        <line x1="9.5" y1="9" x2="14.5" y2="14" />
+    </ChatIconBase>
+);
+
+export const ShieldCheckIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" />
+    </ChatIconBase>
+);
+
+export const FlagIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+        <line x1="4" y1="22" x2="4" y2="15" />
+    </ChatIconBase>
+);
+
+export const ImagePlusIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <rect x="3" y="5" width="14" height="14" rx="2" />
+        <circle cx="7.5" cy="9.5" r="1.25" fill="currentColor" stroke="none" />
+        <path d="M17 15l-3.5-3.5a1.5 1.5 0 0 0-2.12 0L6 17" />
+        <path d="M19 3v6" />
+        <path d="M16 6h6" />
+    </ChatIconBase>
+);
+
+export const ViewOnceIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9" />
+        <path d="M12 21a9 9 0 0 1-9-9 9 9 0 0 1 9-9" strokeDasharray="2.5 2.5" />
+        <path d="M10.5 9.5L12 8v8" />
+    </ChatIconBase>
+);
+
+export const SendIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M22 2L11 13" />
+        <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+    </ChatIconBase>
+);
+
+export const CloseIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+    </ChatIconBase>
+);
+
+export const CheckIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M20 6L9 17l-5-5" />
+    </ChatIconBase>
+);
+
+export const DoubleCheckIcon = (props: IconProps) => (
+    <ChatIconBase {...props}>
+        <path d="M18 6L7 17l-5-5" />
+        <path d="M22 10l-7.5 7.5L13 16" />
+    </ChatIconBase>
+);
