@@ -2,7 +2,6 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CallSession } from '../../domain/entities/call-session.entity';
-import { CallEndReason } from '../../domain/enums/chat.enums';
 import { CallCallerSummaryDto, CallSessionResponseDto, IceServerDto } from '../dtos/chat-call.dto';
 import {
   CallAcceptedPayload,
@@ -69,17 +68,17 @@ export class CallSessionDtoMapper {
     };
   }
 
-  public static toEndedPayload(
-    session: CallSession,
-    fallbackReason: CallEndReason,
-    fallbackEndedAt: Date,
-  ): CallEndedPayload {
+  public static toEndedPayload(session: CallSession): CallEndedPayload {
+    if (!session.endReason || !session.endedAt) {
+      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, CHAT_ERROR_MESSAGES.CALL_ENDED_STATE_MISSING);
+    }
+
     return {
       callId: session.callId,
       conversationId: session.conversationId,
-      reason: session.endReason ?? fallbackReason,
+      reason: session.endReason,
       durationSeconds: session.durationSeconds,
-      endedAt: session.endedAt ?? fallbackEndedAt,
+      endedAt: session.endedAt,
     };
   }
 }

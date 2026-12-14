@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
-import { CallEndReason, CallStatus } from '../../domain/enums/chat.enums';
+import { CallStatus } from '../../domain/enums/chat.enums';
 import {
   CALL_SESSION_REPOSITORY,
   ICallSessionRepository,
@@ -27,24 +27,16 @@ export class DeclineCallUseCase implements IDeclineCallUseCase {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, CHAT_ERROR_MESSAGES.CALL_NOT_FOUND);
     }
 
-    const previousStatus = session.status;
-    const now = new Date();
-    session.decline(calleeId, now);
+    session.decline(calleeId, new Date());
 
     const updated = await this._callSessionRepo.saveWithExpectedStatus(session, [CallStatus.RINGING]);
     if (!updated) {
-      throw new DomainException(
-        ErrorCode.CONFLICT,
-        CHAT_ERROR_MESSAGES.CALL_INVALID_TRANSITION(previousStatus, CallStatus.DECLINED),
-      );
+      throw new DomainException(ErrorCode.CONFLICT, CHAT_ERROR_MESSAGES.CALL_STATE_CONFLICT);
     }
 
     this._ringTimerService.cancel(updated.callId);
 
-    this._callNotifier.notifyCallEnded(
-      updated.callerId,
-      CallSessionDtoMapper.toEndedPayload(updated, CallEndReason.DECLINED, now),
-    );
+    this._callNotifier.notifyCallEnded(updated.callerId, CallSessionDtoMapper.toEndedPayload(updated));
 
     return CallSessionDtoMapper.toResponseDto(updated);
   }

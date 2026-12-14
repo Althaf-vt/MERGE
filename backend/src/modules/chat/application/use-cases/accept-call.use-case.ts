@@ -32,16 +32,12 @@ export class AcceptCallUseCase implements IAcceptCallUseCase {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, CHAT_ERROR_MESSAGES.CALL_NOT_FOUND);
     }
 
-    const previousStatus = session.status;
     const now = new Date();
     session.accept(calleeId, now);
 
     const updated = await this._callSessionRepo.saveWithExpectedStatus(session, [CallStatus.RINGING]);
     if (!updated) {
-      throw new DomainException(
-        ErrorCode.CONFLICT,
-        CHAT_ERROR_MESSAGES.CALL_INVALID_TRANSITION(previousStatus, CallStatus.ACTIVE),
-      );
+      throw new DomainException(ErrorCode.CONFLICT, CHAT_ERROR_MESSAGES.CALL_STATE_CONFLICT);
     }
 
     this._ringTimerService.cancel(updated.callId);
