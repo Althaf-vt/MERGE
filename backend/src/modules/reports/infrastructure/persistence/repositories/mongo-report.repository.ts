@@ -346,6 +346,24 @@ export class MongoReportRepository implements IReportRepository {
     return distinctReporters.length;
   }
 
+  public async countFalseReportsByReporter(reporterId: string): Promise<number> {
+    return this.reportModel
+      .countDocuments({
+        reporterId,
+        status: ReportStatus.DISMISSED_FALSE_OR_ABUSIVE,
+      })
+      .exec();
+  }
+
+  public async countReportsByReporterSince(reporterId: string, since: Date): Promise<number> {
+    return this.reportModel
+      .countDocuments({
+        reporterId,
+        createdAt: { $gte: since },
+      })
+      .exec();
+  }
+
   public async countOpenReportsByTargetIds(
     reportedUserIds: readonly string[],
   ): Promise<Readonly<Record<string, number>>> {
