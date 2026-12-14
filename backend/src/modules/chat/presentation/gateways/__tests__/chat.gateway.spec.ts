@@ -1,5 +1,7 @@
+import { Server } from 'socket.io';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
+import { ConversationStatus } from '../../../domain/enums/chat.enums';
 import {
   IMarkConversationReadUseCase,
   IMarkMessagesDeliveredUseCase,
@@ -136,6 +138,39 @@ describe('ChatGateway', () => {
     expect(emitMock).toHaveBeenCalledWith(CHAT_SOCKET_EVENTS.ERROR, {
       code: ErrorCode.RATE_LIMIT_EXCEEDED,
       message: 'Slow down',
+    });
+  });
+
+  it('emits conversation_updated and view_once_consumed to user rooms', () => {
+    const roomEmitMock = jest.fn();
+    const toMock = jest.fn().mockReturnValue({ emit: roomEmitMock });
+    gateway.server = { to: toMock } as unknown as Server;
+
+    const now = new Date('2026-12-14T11:45:00.000Z');
+    gateway.notifyConversationUpdated('user-2', {
+      conversationId: 'conv-1',
+      status: ConversationStatus.ACTIVE,
+      updatedAt: now,
+    });
+    gateway.notifyViewOnceConsumed('user-1', {
+      conversationId: 'conv-1',
+      messageId: 'msg-1',
+      consumedBy: 'user-2',
+      consumedAt: now,
+    });
+
+    expect(toMock).toHaveBeenCalledWith(`${CHAT_POLICY.USER_ROOM_PREFIX}user-2`);
+    expect(roomEmitMock).toHaveBeenCalledWith(CHAT_SOCKET_EVENTS.CONVERSATION_UPDATED, {
+      conversationId: 'conv-1',
+      status: ConversationStatus.ACTIVE,
+      updatedAt: now,
+    });
+    expect(toMock).toHaveBeenCalledWith(`${CHAT_POLICY.USER_ROOM_PREFIX}user-1`);
+    expect(roomEmitMock).toHaveBeenCalledWith(CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED, {
+      conversationId: 'conv-1',
+      messageId: 'msg-1',
+      consumedBy: 'user-2',
+      consumedAt: now,
     });
   });
 });
