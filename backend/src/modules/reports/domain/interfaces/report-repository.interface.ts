@@ -26,6 +26,8 @@ export interface IReportRepository {
   saveResolutionWithBulkClose(params: ResolveAndBulkCloseReportsParams): Promise<ResolveAndBulkCloseReportsResult>;
   updateAiTriageAtomically(params: UpdateReportAiTriageParams): Promise<Report | null>;
   countDistinctOpenReporters(reportedUserId: string): Promise<number>;
+  countFalseReportsByReporter(reporterId: string): Promise<number>;
+  countReportsByReporterSince(reporterId: string, since: Date): Promise<number>;
   countOpenReportsByTargetIds(reportedUserIds: readonly string[]): Promise<Readonly<Record<string, number>>>;
   findQueuePage(query: ReportQueuePageQuery): Promise<ReportQueuePageResult<Report>>;
   findOtherOpenReports(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
