@@ -100,19 +100,21 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
     };
 
     return (
-        <aside className={styles.panelCard} aria-label="Claim and adjudication panel">
-            <div className={styles.panelHeader}>
-                <h2 className={styles.panelTitle}>Claim &amp; Adjudication</h2>
-                <span className={styles.badge}>{REPORT_STATUS_LABELS[report.status]}</span>
+        <aside className={styles.card} aria-label="Claim and adjudication panel">
+            <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>CLAIM &amp; ADJUDICATION</h2>
+                <span className={`${styles.badge} ${report.status === 'ACTIONED' ? styles.activeBadge : ''}`}>
+                    {REPORT_STATUS_LABELS[report.status]}
+                </span>
             </div>
 
             {isResolved ? (
                 <div className={styles.subCard}>
-                    <span className={styles.subCardTitle}>Resolution Record</span>
-                    <div className={styles.metaText}>Status: {REPORT_STATUS_LABELS[report.status]}</div>
+                    <span className={styles.label}>RESOLUTION RECORD</span>
+                    <div className={styles.metaText}>STATUS: {REPORT_STATUS_LABELS[report.status]}</div>
                     {report.resolution?.actionTaken && (
                         <div className={styles.metaText}>
-                            Sanction: {SANCTION_ACTION_LABELS[report.resolution.actionTaken]}
+                            SANCTION: {SANCTION_ACTION_LABELS[report.resolution.actionTaken]}
                         </div>
                     )}
                     {report.resolution?.moderationNote && (
@@ -120,7 +122,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                     )}
                     {report.resolution?.parentResolutionReportId && (
                         <div className={styles.metaText}>
-                            Bulk-closed via report {report.resolution.parentResolutionReportId}
+                            BULK-CLOSED VIA REPORT {report.resolution.parentResolutionReportId}
                         </div>
                     )}
                 </div>
@@ -129,11 +131,14 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                     <div className={styles.claimBanner}>
                         <div>
                             <div className={styles.metaText}>
-                                Claim Status: <strong>{REPORT_CLAIM_STATUS_LABELS[report.claimDetails.status]}</strong>
+                                CLAIM STATE:{' '}
+                                <strong className={styles.value}>
+                                    {REPORT_CLAIM_STATUS_LABELS[report.claimDetails.status]}
+                                </strong>
                             </div>
                             {report.claimDetails.claimedByAdminId && (
                                 <div className={styles.metaText}>
-                                    Owner: {isClaimedByMe ? 'You' : report.claimDetails.claimedByAdminId}
+                                    OWNER: {isClaimedByMe ? 'YOU' : report.claimDetails.claimedByAdminId}
                                 </div>
                             )}
                         </div>
@@ -141,49 +146,49 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                         {canManage && isUnclaimed && (
                             <button
                                 type="button"
-                                className={styles.primaryBtn}
+                                className={styles.btnSubmit}
                                 onClick={() => void onClaim()}
                                 disabled={isMutating}
                             >
-                                Claim Report
+                                CLAIM REPORT
                             </button>
                         )}
 
                         {canManage && isClaimedByMe && (
                             <button
                                 type="button"
-                                className={styles.secondaryBtn}
+                                className={styles.actionBtn}
                                 onClick={() => void onRelease()}
                                 disabled={isMutating}
                             >
-                                Release Claim
+                                RELEASE CLAIM
                             </button>
                         )}
 
                         {canManage && isClaimedByOther && isSuperAdmin && (
                             <button
                                 type="button"
-                                className={styles.dangerBtn}
+                                className={styles.btnWarning}
                                 onClick={() => void onTakeover()}
                                 disabled={isMutating}
                             >
-                                Take Over Claim
+                                TAKE OVER CLAIM
                             </button>
                         )}
                     </div>
 
                     {!canManage && (
                         <div className={styles.metaText}>
-                            Read-only mode: `REPORTS_MANAGE` permission is required to claim or resolve reports.
+                            READ-ONLY MODE: REPORTS_MANAGE PERMISSION IS REQUIRED TO CLAIM OR RESOLVE REPORTS.
                         </div>
                     )}
 
                     {canManage && isClaimedByOther && (
                         <div className={styles.metaText}>
-                            This report is currently claimed by another moderator.
+                            THIS REPORT IS CURRENTLY CLAIMED BY ANOTHER MODERATOR.
                             {isSuperAdmin
-                                ? ' Use Take Over Claim above before taking action.'
-                                : ' Wait for release or ask a Super Admin to take over.'}
+                                ? ' USE TAKE OVER CLAIM ABOVE BEFORE TAKING ACTION.'
+                                : ' WAIT FOR RELEASE OR ASK A SUPER ADMIN TO TAKE OVER.'}
                         </div>
                     )}
 
@@ -196,22 +201,28 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                             )}
 
                             <div className={styles.formGroup}>
-                                <span className={styles.label}>Resolution Decision</span>
+                                <span className={styles.label}>RESOLUTION DECISION</span>
                                 <div className={styles.radioStack}>
                                     {(Object.keys(RESOLUTION_DECISION_LABELS) as ReportResolutionDecision[]).map(
-                                        (key) => (
-                                            <label key={key} className={styles.radioOption}>
-                                                <input
-                                                    type="radio"
-                                                    name="resolutionDecision"
-                                                    value={key}
-                                                    checked={decision === key}
-                                                    onChange={() => setDecision(key)}
-                                                    disabled={isMutating}
-                                                />
-                                                <span>{RESOLUTION_DECISION_LABELS[key]}</span>
-                                            </label>
-                                        ),
+                                        (key) => {
+                                            const isSelected = decision === key;
+                                            return (
+                                                <label
+                                                    key={key}
+                                                    className={`${styles.radioOption} ${isSelected ? styles.radioOptionSelected : ''}`}
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        name="resolutionDecision"
+                                                        value={key}
+                                                        checked={isSelected}
+                                                        onChange={() => setDecision(key)}
+                                                        disabled={isMutating}
+                                                    />
+                                                    <span>{RESOLUTION_DECISION_LABELS[key]}</span>
+                                                </label>
+                                            );
+                                        },
                                     )}
                                 </div>
                             </div>
@@ -219,7 +230,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                             {decision === 'SANCTION' && (
                                 <>
                                     <div className={styles.formGroup}>
-                                        <span className={styles.label}>Sanction Action</span>
+                                        <span className={styles.label}>SANCTION ACTION</span>
                                         <select
                                             className={styles.select}
                                             value={actionTaken}
@@ -238,7 +249,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
 
                                     {actionTaken === 'SUSPEND' && (
                                         <div className={styles.formGroup}>
-                                            <span className={styles.label}>Suspension Duration</span>
+                                            <span className={styles.label}>SUSPENSION DURATION</span>
                                             <div className={styles.inlineRow}>
                                                 <input
                                                     type="number"
@@ -256,8 +267,8 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                                                     }
                                                     disabled={isMutating}
                                                 >
-                                                    <option value="DAYS">Days</option>
-                                                    <option value="HOURS">Hours</option>
+                                                    <option value="DAYS">DAYS</option>
+                                                    <option value="HOURS">HOURS</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -266,7 +277,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                                     {otherOpenReports.length > 0 && (
                                         <div className={styles.formGroup}>
                                             <span className={styles.label}>
-                                                Bulk-Close Related Open Reports (Unclaimed Only)
+                                                BULK-CLOSE RELATED OPEN REPORTS (UNCLAIMED ONLY)
                                             </span>
                                             <div className={styles.radioStack}>
                                                 {otherOpenReports.map((sibling) => {
@@ -286,7 +297,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
                                                             <span>
                                                                 {sibling.reportCode} ·{' '}
                                                                 {REPORT_REASON_LABELS[sibling.reason]}
-                                                                {isClaimedSibling ? ' (Claimed — Read-only)' : ''}
+                                                                {isClaimedSibling ? ' (CLAIMED — READ-ONLY)' : ''}
                                                             </span>
                                                         </label>
                                                     );
@@ -299,7 +310,7 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
 
                             <div className={styles.formGroup}>
                                 <label htmlFor="admin-moderation-note" className={styles.label}>
-                                    Moderation Note {noteRequired ? '(Required)' : '(Optional)'}
+                                    MODERATION NOTE {noteRequired ? '(REQUIRED)' : '(OPTIONAL)'}
                                 </label>
                                 <textarea
                                     id="admin-moderation-note"
@@ -314,14 +325,22 @@ export const ReportResolutionPanel: React.FC<ReportResolutionPanelProps> = ({
 
                             <button
                                 type="submit"
-                                className={decision === 'SANCTION' ? styles.dangerBtn : styles.primaryBtn}
+                                className={
+                                    decision === 'SANCTION'
+                                        ? actionTaken === 'SUSPEND'
+                                            ? styles.btnWarning
+                                            : actionTaken === 'BAN'
+                                              ? styles.btnDanger
+                                              : styles.btnSubmit
+                                        : styles.btnSubmit
+                                }
                                 disabled={isMutating}
                             >
                                 {isMutating
-                                    ? 'Submitting...'
+                                    ? 'SUBMITTING...'
                                     : decision === 'SANCTION'
-                                      ? 'Confirm Sanction'
-                                      : 'Confirm Dismissal'}
+                                      ? `CONFIRM ${actionTaken}`
+                                      : 'CONFIRM DISMISSAL'}
                             </button>
                         </form>
                     )}
