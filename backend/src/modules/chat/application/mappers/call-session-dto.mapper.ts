@@ -3,6 +3,7 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CallSession } from '../../domain/entities/call-session.entity';
 import { CallCallerSummaryDto, CallSessionResponseDto, IceServerDto } from '../dtos/chat-call.dto';
+import { ReportChatContextCallDto } from '../dtos/chat-report-context.dto';
 import {
   CallAcceptedPayload,
   CallEndedPayload,
@@ -79,6 +80,20 @@ export class CallSessionDtoMapper {
       reason: session.endReason,
       durationSeconds: session.durationSeconds,
       endedAt: session.endedAt,
+    };
+  }
+
+  public static toReportContextCallDto(session: CallSession): ReportChatContextCallDto {
+    return {
+      callId: session.callId,
+      conversationId: session.conversationId,
+      callerId: session.callerId,
+      calleeId: session.calleeId,
+      callType: session.callType,
+      status: session.status,
+      durationSeconds: session.durationSeconds,
+      endReason: session.endReason,
+      createdAt: session.createdAt,
     };
   }
 }
