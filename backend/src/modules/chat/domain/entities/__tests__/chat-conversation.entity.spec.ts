@@ -1,6 +1,7 @@
+import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { CHAT_POLICY } from '../../constants/chat.constants';
-import { MessageDeliveryStatus, MessageType } from '../../enums/chat.enums';
+import { ConversationStatus, MessageDeliveryStatus, MessageType } from '../../enums/chat.enums';
 import { ParticipantPairVO } from '../../value-objects/participant-pair.vo';
 import { ChatConversation } from '../chat-conversation.entity';
 
@@ -56,5 +57,90 @@ describe('ChatConversation & ParticipantPairVO', () => {
     conversation.updateLastMessageDeliveryStatus('msg-1', MessageDeliveryStatus.SENT);
 
     expect(conversation.lastMessageDeliveryStatus).toBe(MessageDeliveryStatus.READ);
+  });
+
+  it('enforces recipient-only accept and decline transitions on message requests', () => {
+    const requestChat = ChatConversation.createMessageRequest({
+      id: 'conv-req-1',
+      initiatorId: 'user-1',
+      recipientId: 'user-2',
+    });
+
+    expect(requestChat.status).toBe(ConversationStatus.REQUEST);
+    expect(requestChat.isRequest()).toBe(true);
+    expect(requestChat.requestInitiatorId).toBe('user-1');
+    expect(requestChat.requestRecipientId).toBe('user-2');
+
+    requestChat.recordRequestMessage({
+      messageId: 'msg-intro-1',
+      senderId: 'user-1',
+      recipientId: 'user-2',
+      messageType: MessageType.TEXT,
+      previewText: 'Hi there!',
+      deliveryStatus: MessageDeliveryStatus.SENT,
+      sentAt: new Date('2026-12-14T11:00:00.000Z'),
+    });
+    expect(requestChat.getUnreadCountFor('user-2')).toBe(1);
+
+    try {
+      requestChat.acceptRequest('user-1');
+      throw new Error('Expected DomainException');
+    } catch (error: unknown) {
+      expect(error).toBeInstanceOf(DomainException);
+      expect((error as DomainException).code).toBe(ErrorCode.FORBIDDEN);
+    }
+
+    requestChat.acceptRequest('user-2');
+    expect(requestChat.status).toBe(ConversationStatus.ACTIVE);
+    expect(requestChat.isActive()).toBe(true);
+
+    const declinedChat = ChatConversation.createMessageRequest({
+      id: 'conv-req-2',
+      initiatorId: 'user-1',
+      recipientId: 'user-2',
+    });
+    declinedChat.recordRequestMessage({
+      messageId: 'msg-intro-2',
+      senderId: 'user-1',
+      recipientId: 'user-2',
+      messageType: MessageType.TEXT,
+      previewText: 'Hello!',
+      deliveryStatus: MessageDeliveryStatus.SENT,
+      sentAt: new Date(),
+    });
+    declinedChat.declineRequest('user-2');
+    expect(declinedChat.status).toBe(ConversationStatus.DECLINED);
+    expect(declinedChat.getUnreadCountFor('user-2')).toBe(0);
+  });
+
+  it('isolates hide and mute preferences per participant and blocks hiding declined chats', () => {
+    const conversation = ChatConversation.createDirect({ id: 'conv-1', userAId: 'user-1', userBId: 'user-2' });
+
+    conversation.hideForUser('user-1');
+    conversation.muteForUser('user-2');
+
+    expect(conversation.isHiddenFor('user-1')).toBe(true);
+    expect(conversation.isHiddenFor('user-2')).toBe(false);
+    expect(conversation.isMutedFor('user-1')).toBe(false);
+    expect(conversation.isMutedFor('user-2')).toBe(true);
+
+    conversation.unhideForUser('user-1');
+    conversation.unmuteForUser('user-2');
+    expect(conversation.isHiddenFor('user-1')).toBe(false);
+    expect(conversation.isMutedFor('user-2')).toBe(false);
+
+    const declinedChat = ChatConversation.createMessageRequest({
+      initiatorId: 'user-1',
+      recipientId: 'user-2',
+    });
+    declinedChat.declineRequest('user-2');
+
+    try {
+      declinedChat.hideForUser('user-2');
+      throw new Error('Expected DomainException');
+    } catch (error: unknown) {
+      expect(error).toBeInstanceOf(DomainException);
+      expect((error as DomainException).code).toBe(ErrorCode.VALIDATION_FAILED);
+    }
   });
 });
