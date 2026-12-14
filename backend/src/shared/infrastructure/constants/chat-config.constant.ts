@@ -7,5 +7,5 @@ export const CHAT_CONFIG_DEFAULTS = {
   MAX_IMAGE_BYTES: 5 * 1024 * 1024,
   IMAGE_FOLDER_PREFIX: 'chat-media',
   CALL_RING_TIMEOUT_SECONDS: 40,
-  DEFAULT_STUN_URLS: ['stun:stun.l.google.com:19302'] as readonly string[],
+  DEFAULT_STUN_URLS: ['stun:stun.l.google.com:19302'],
 } as const;

@@ -8,6 +8,11 @@ function readPositiveInteger(value: string | undefined, fallback: number, minimu
   return Number.isSafeInteger(parsed) && parsed >= minimum ? parsed : fallback;
 }
 
+function readOptionalTrimmedString(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 // Centralized infrastructure and environment configuration.
 // Encapsulates environment variable retrieval with validated fallbacks and type-coercion.
 export const EnvConfig = {
@@ -177,16 +182,13 @@ export const EnvConfig = {
       return parsed.length > 0 ? parsed : [...CHAT_CONFIG_DEFAULTS.DEFAULT_STUN_URLS];
     },
     get webrtcTurnUrl(): string | undefined {
-      const value = process.env.WEBRTC_TURN_URL?.trim();
-      return value ? value : undefined;
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_URL);
     },
     get webrtcTurnUsername(): string | undefined {
-      const value = process.env.WEBRTC_TURN_USERNAME?.trim();
-      return value ? value : undefined;
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_USERNAME);
     },
     get webrtcTurnCredential(): string | undefined {
-      const value = process.env.WEBRTC_TURN_CREDENTIAL?.trim();
-      return value ? value : undefined;
+      return readOptionalTrimmedString(process.env.WEBRTC_TURN_CREDENTIAL);
     },
   },
 
