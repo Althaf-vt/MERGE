@@ -162,3 +162,101 @@ export interface ChatSocketAck<T = undefined> {
     data?: T;
     error?: string;
 }
+
+export type CallType = 'AUDIO' | 'VIDEO';
+
+export type CallStatus = 'RINGING' | 'ACTIVE' | 'ENDED' | 'MISSED' | 'DECLINED' | 'FAILED';
+
+export type CallEndReason = 'COMPLETED' | 'DECLINED' | 'MISSED' | 'CANCELLED' | 'FAILED';
+
+export interface IceServerDto {
+    urls: string | string[];
+    username?: string;
+    credential?: string;
+}
+
+export interface CallCallerSummaryDto {
+    userId: string;
+    displayName: string;
+    profilePhotoUrl: string | null;
+}
+
+export interface CallSessionResponseDto {
+    id: string;
+    callId: string;
+    conversationId: string;
+    callerId: string;
+    calleeId: string;
+    callType: CallType;
+    status: CallStatus;
+    startedAt: string | null;
+    endedAt: string | null;
+    durationSeconds: number;
+    endReason: CallEndReason | null;
+    createdAt: string;
+}
+
+export interface InitiateCallSocketPayload {
+    conversationId: string;
+    callType: CallType;
+}
+
+export interface CallActionSocketPayload {
+    callId: string;
+}
+
+export interface CallSdpSignalSocketPayload {
+    callId: string;
+    sdp: string;
+}
+
+export interface CallIceCandidateSocketPayload {
+    callId: string;
+    candidate: string;
+    sdpMid?: string | null;
+    sdpMLineIndex?: number | null;
+}
+
+export interface CallRingingPayload {
+    callId: string;
+    conversationId: string;
+    calleeId: string;
+    callType: CallType;
+    iceServers: IceServerDto[];
+}
+
+export interface CallIncomingPayload {
+    callId: string;
+    conversationId: string;
+    callType: CallType;
+    callerSummary: CallCallerSummaryDto;
+}
+
+export interface CallAcceptedPayload {
+    callId: string;
+    conversationId: string;
+    iceServers: IceServerDto[];
+    startedAt: string;
+}
+
+export interface CallSdpPayload {
+    callId: string;
+    fromUserId: string;
+    sdp: string;
+}
+
+export interface CallIceCandidatePayload {
+    callId: string;
+    fromUserId: string;
+    candidate: string;
+    sdpMid?: string | null;
+    sdpMLineIndex?: number | null;
+}
+
+export interface CallEndedPayload {
+    callId: string;
+    conversationId: string;
+    reason: CallEndReason;
+    durationSeconds: number;
+    endedAt: string;
+}
