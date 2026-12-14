@@ -1,3 +1,11 @@
+import { MessageDeliveryStatus } from '../enums/chat.enums';
+
+export const CHAT_DELIVERY_STATUS_RANK: Readonly<Record<MessageDeliveryStatus, number>> = {
+  [MessageDeliveryStatus.SENT]: 1,
+  [MessageDeliveryStatus.DELIVERED]: 2,
+  [MessageDeliveryStatus.READ]: 3,
+} as const;
+
 export const CHAT_POLICY = {
   MAX_MESSAGE_LENGTH: 2000,
   PREVIEW_MAX_LENGTH: 120,
