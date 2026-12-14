@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CHAT_DELIVERY_STATUS_LABELS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatMessageResponseDto } from '../types/chat.types';
 import { formatMessageTime } from '../utils/chat-format.util';
+import { CheckIcon, DoubleCheckIcon, ViewOnceIcon } from './chat-icons.component';
 import styles from './chat-message-list.module.css';
 
 export interface ChatMessageListProps {
@@ -15,6 +16,7 @@ export interface ChatMessageListProps {
     onAcceptRequest: () => void;
     onDeclineRequest: () => void;
     onOpenViewOnce: (message: ChatMessageResponseDto) => void;
+    onOpenImage?: (imageUrl: string, caption?: string | null) => void;
 }
 
 export const ChatMessageList = ({
@@ -28,6 +30,7 @@ export const ChatMessageList = ({
     onAcceptRequest,
     onDeclineRequest,
     onOpenViewOnce,
+    onOpenImage,
 }: ChatMessageListProps) => {
     const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -110,6 +113,10 @@ export const ChatMessageList = ({
 
                         const isOutgoing = message.senderId === currentUserId;
                         const isLatestOutgoing = isOutgoing && message.id === latestOutgoingMessageId;
+                        const isImageBubble = message.type === 'IMAGE' && Boolean(message.mediaUrl);
+                        const imageCaption =
+                            message.body && message.body !== CHAT_POLICY.IMAGE_PREVIEW_LABEL ? message.body : null;
+                        const receiptLabel = CHAT_DELIVERY_STATUS_LABELS[message.deliveryStatus];
 
                         return (
                             <div
@@ -119,38 +126,50 @@ export const ChatMessageList = ({
                                 <div
                                     className={`${styles.bubble} ${
                                         isOutgoing ? styles.outgoingBubble : styles.incomingBubble
-                                    }`}
+                                    } ${isImageBubble ? styles.imageBubble : ''}`}
                                 >
                                     {message.type === 'IMAGE' && (
                                         <div className={styles.imageWrapper}>
                                             {message.mediaUrl ? (
-                                                <img
-                                                    src={message.mediaUrl}
-                                                    alt="Chat attachment"
-                                                    className={styles.chatImage}
-                                                />
+                                                <button
+                                                    type="button"
+                                                    className={styles.imageButton}
+                                                    onClick={() => onOpenImage?.(message.mediaUrl!, imageCaption)}
+                                                    aria-label="Open image in lightbox"
+                                                >
+                                                    <img
+                                                        src={message.mediaUrl}
+                                                        alt={imageCaption || 'Chat attachment'}
+                                                        className={styles.chatImage}
+                                                    />
+                                                </button>
                                             ) : (
                                                 <span className={styles.mediaUnavailable}>Photo unavailable</span>
                                             )}
-                                            {message.body && message.body !== CHAT_POLICY.IMAGE_PREVIEW_LABEL && (
-                                                <p className={styles.imageCaption}>{message.body}</p>
-                                            )}
+                                            {imageCaption && <p className={styles.imageCaption}>{imageCaption}</p>}
                                         </div>
                                     )}
 
                                     {message.type === 'VIEW_ONCE_IMAGE' && (
                                         <div className={styles.viewOnceBox}>
                                             {message.viewOnceConsumedAt ? (
-                                                <span className={styles.viewOnceOpened}>View-once photo · Opened</span>
+                                                <span className={styles.viewOnceStatus}>
+                                                    <ViewOnceIcon size={15} />
+                                                    <span>Opened</span>
+                                                </span>
                                             ) : isOutgoing ? (
-                                                <span className={styles.viewOnceSent}>View-once photo · Sent</span>
+                                                <span className={styles.viewOnceStatus}>
+                                                    <ViewOnceIcon size={15} />
+                                                    <span>Photo</span>
+                                                </span>
                                             ) : (
                                                 <button
                                                     type="button"
                                                     className={styles.viewOnceButton}
                                                     onClick={() => onOpenViewOnce(message)}
                                                 >
-                                                    Tap to view once
+                                                    <ViewOnceIcon size={15} />
+                                                    <span>Tap to view</span>
                                                 </button>
                                             )}
                                         </div>
@@ -158,11 +177,21 @@ export const ChatMessageList = ({
 
                                     {message.type === 'TEXT' && <p className={styles.messageText}>{message.body}</p>}
 
-                                    <div className={styles.bubbleMeta}>
+                                    <div className={`${styles.bubbleMeta} ${isImageBubble ? styles.imageMeta : ''}`}>
                                         <span className={styles.timeText}>{formatMessageTime(message.createdAt)}</span>
                                         {isLatestOutgoing && (
-                                            <span className={styles.receiptText}>
-                                                {CHAT_DELIVERY_STATUS_LABELS[message.deliveryStatus]}
+                                            <span
+                                                className={`${styles.receiptIcon} ${
+                                                    message.deliveryStatus === 'READ' ? styles.receiptSeen : ''
+                                                }`}
+                                                title={receiptLabel}
+                                                aria-label={receiptLabel}
+                                            >
+                                                {message.deliveryStatus === 'SENT' ? (
+                                                    <CheckIcon size={14} />
+                                                ) : (
+                                                    <DoubleCheckIcon size={14} />
+                                                )}
                                             </span>
                                         )}
                                     </div>
