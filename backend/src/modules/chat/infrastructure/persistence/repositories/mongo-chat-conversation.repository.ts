@@ -34,40 +34,22 @@ export class MongoChatConversationRepository implements IChatConversationReposit
   }
 
   async findOrCreateDirect(pair: ParticipantPairVO): Promise<ChatConversation> {
-    const doc = await this._model
-      .findOneAndUpdate(
-        { participantKey: pair.participantKey },
-        {
-          $setOnInsert: {
-            participantIds: pair.participantIds,
-            participantKey: pair.participantKey,
-            status: ConversationStatus.ACTIVE,
-            requestInitiatorId: null,
-            requestRecipientId: null,
-            lastMessageId: null,
-            lastMessagePreview: null,
-            lastMessageType: null,
-            lastMessageSenderId: null,
-            lastMessageDeliveryStatus: null,
-            lastMessageAt: null,
-            unreadCounts: [
-              { userId: pair.participantIds[0], count: 0 },
-              { userId: pair.participantIds[1], count: 0 },
-            ],
-            participantSettings: this._defaultParticipantSettings(pair),
-          },
-        },
-        { upsert: true, returnDocument: 'after' },
-      )
-      .exec();
-
-    return ChatConversationPersistenceMapper.toDomain(doc);
+    return this._findOrCreateConversation(pair, ConversationStatus.ACTIVE, null, null);
   }
 
   async findOrCreateMessageRequest(
     pair: ParticipantPairVO,
     initiatorId: string,
     recipientId: string,
+  ): Promise<ChatConversation> {
+    return this._findOrCreateConversation(pair, ConversationStatus.REQUEST, initiatorId, recipientId);
+  }
+
+  private async _findOrCreateConversation(
+    pair: ParticipantPairVO,
+    status: ConversationStatus,
+    requestInitiatorId: string | null,
+    requestRecipientId: string | null,
   ): Promise<ChatConversation> {
     const doc = await this._model
       .findOneAndUpdate(
@@ -76,9 +58,9 @@ export class MongoChatConversationRepository implements IChatConversationReposit
           $setOnInsert: {
             participantIds: pair.participantIds,
             participantKey: pair.participantKey,
-            status: ConversationStatus.REQUEST,
-            requestInitiatorId: initiatorId,
-            requestRecipientId: recipientId,
+            status,
+            requestInitiatorId,
+            requestRecipientId,
             lastMessageId: null,
             lastMessagePreview: null,
             lastMessageType: null,

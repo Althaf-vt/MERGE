@@ -11,6 +11,7 @@ import {
   IChatMessageRepository,
 } from '../../domain/interfaces/chat-message-repository.interface';
 import { ChatMediaPresignResponseDto } from '../dtos/chat-message.dto';
+import { loadParticipantChatMessage } from '../helpers/chat-message-lookup.helper';
 import { CHAT_MEDIA_STORAGE_SERVICE, IChatMediaStorageService } from '../interfaces/chat-media-storage.interface';
 import {
   CHAT_MEDIA_PRESIGN_CONFIG,
@@ -31,21 +32,13 @@ export class ConsumeViewOnceImageUseCase implements IConsumeViewOnceImageUseCase
   ) {}
 
   async execute(userId: string, conversationId: string, messageId: string): Promise<ChatMediaPresignResponseDto> {
-    const conversation = await this._conversationRepo.findById(conversationId);
-    if (!conversation) {
-      throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_FOUND);
-    }
-    if (!conversation.isParticipant(userId)) {
-      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.NOT_A_PARTICIPANT);
-    }
-
-    const message = await this._messageRepo.findById(messageId);
-    if (!message || message.conversationId !== conversationId) {
-      throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, CHAT_ERROR_MESSAGES.MESSAGE_NOT_FOUND);
-    }
-    if (!message.isParticipant(userId)) {
-      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.NOT_A_PARTICIPANT);
-    }
+    const message = await loadParticipantChatMessage(
+      this._conversationRepo,
+      this._messageRepo,
+      userId,
+      conversationId,
+      messageId,
+    );
 
     const consumedAt = new Date();
     message.consumeViewOnce(userId, consumedAt);
