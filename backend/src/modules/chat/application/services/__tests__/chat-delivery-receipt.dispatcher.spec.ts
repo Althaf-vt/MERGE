@@ -26,21 +26,30 @@ describe('ChatDeliveryReceiptDispatcher', () => {
       markDeliveredByIds: jest.fn(),
       markAllPendingAsDeliveredForRecipient: jest.fn(),
       markConversationMessagesRead: jest.fn(),
+      consumeViewOnceAtomically: jest.fn(),
     };
     const conversationRepo: jest.Mocked<IChatConversationRepository> = {
       findById: jest.fn(),
       findByParticipantPair: jest.fn(),
       findOrCreateDirect: jest.fn(),
+      findOrCreateMessageRequest: jest.fn(),
       findUserConversationsPaginated: jest.fn(),
       recordLatestMessageAndIncrementUnread: jest.fn(),
       markLastMessageStatusIfMatches: markLastMessageStatusMock,
       resetUnreadCount: jest.fn(),
       sumUnreadCountsForUser: jest.fn(),
+      acceptMessageRequest: jest.fn(),
+      declineMessageRequest: jest.fn(),
+      declinePendingRequestBetween: jest.fn(),
+      setParticipantHidden: jest.fn(),
+      setParticipantMuted: jest.fn(),
     };
     const realtimeNotifier: jest.Mocked<IChatRealtimeNotifier> = {
       notifyNewMessage: jest.fn(),
       notifyReceiptUpdate: notifyReceiptUpdateMock,
       notifyUnreadUpdate: jest.fn(),
+      notifyConversationUpdated: jest.fn(),
+      notifyViewOnceConsumed: jest.fn(),
     };
 
     dispatcher = new ChatDeliveryReceiptDispatcher(messageRepo, conversationRepo, realtimeNotifier);

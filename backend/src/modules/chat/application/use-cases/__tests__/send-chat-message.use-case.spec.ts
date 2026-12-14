@@ -49,11 +49,17 @@ describe('SendChatMessageUseCase', () => {
       findById: jest.fn().mockResolvedValue(conversation),
       findByParticipantPair: jest.fn(),
       findOrCreateDirect: jest.fn(),
+      findOrCreateMessageRequest: jest.fn(),
       findUserConversationsPaginated: jest.fn(),
       recordLatestMessageAndIncrementUnread: jest.fn().mockResolvedValue(conversation),
       markLastMessageStatusIfMatches: jest.fn().mockResolvedValue(undefined),
       resetUnreadCount: jest.fn(),
       sumUnreadCountsForUser: jest.fn().mockResolvedValue(1),
+      acceptMessageRequest: jest.fn(),
+      declineMessageRequest: jest.fn(),
+      declinePendingRequestBetween: jest.fn(),
+      setParticipantHidden: jest.fn(),
+      setParticipantMuted: jest.fn(),
     };
     const messageRepo: jest.Mocked<IChatMessageRepository> = {
       create: createMessageMock,
@@ -63,6 +69,7 @@ describe('SendChatMessageUseCase', () => {
       markDeliveredByIds: jest.fn().mockResolvedValue({ updatedCount: 1, messageIds: ['msg-1'] }),
       markAllPendingAsDeliveredForRecipient: jest.fn(),
       markConversationMessagesRead: jest.fn(),
+      consumeViewOnceAtomically: jest.fn(),
     };
     const eligibilityService: jest.Mocked<IChatParticipantEligibilityService> = {
       ensureUsersCanChat: ensureUsersCanChatMock,
@@ -80,6 +87,8 @@ describe('SendChatMessageUseCase', () => {
       notifyNewMessage: notifyNewMessageMock,
       notifyReceiptUpdate: notifyReceiptUpdateMock,
       notifyUnreadUpdate: notifyUnreadUpdateMock,
+      notifyConversationUpdated: jest.fn(),
+      notifyViewOnceConsumed: jest.fn(),
     };
     const pushAlertService: jest.Mocked<IChatPushAlertService> = {
       dispatchNewMessageAlert: dispatchPushAlertMock,
