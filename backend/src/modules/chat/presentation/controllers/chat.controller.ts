@@ -21,6 +21,7 @@ import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/res
 import { RequiredFile, UploadImage } from '../../../../shared/presentation/decorators/file-upload.decorator';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
+import { IceServerDto } from '../../application/dtos/chat-call.dto';
 import {
   BlockChatParticipantDto,
   ChatConversationPreviewDto,
@@ -54,6 +55,10 @@ import {
   SET_CONVERSATION_HIDDEN_USE_CASE,
   SET_CONVERSATION_MUTED_USE_CASE,
 } from '../../application/interfaces/chat-conversation.use-cases.interface';
+import {
+  GET_ICE_SERVERS_USE_CASE,
+  IGetIceServersUseCase,
+} from '../../application/interfaces/chat-call.use-cases.interface';
 import {
   CONSUME_VIEW_ONCE_IMAGE_USE_CASE,
   GET_CHAT_MESSAGE_MEDIA_URL_USE_CASE,
@@ -98,6 +103,8 @@ export class ChatController {
     private readonly _setConversationMutedUseCase: ISetConversationMutedUseCase,
     @Inject(BLOCK_CHAT_PARTICIPANT_USE_CASE)
     private readonly _blockChatParticipantUseCase: IBlockChatParticipantUseCase,
+    @Inject(GET_ICE_SERVERS_USE_CASE)
+    private readonly _getIceServersUseCase: IGetIceServersUseCase,
   ) {}
 
   @Get(API_ENDPOINTS.CHAT.CONVERSATIONS)
@@ -252,5 +259,12 @@ export class ChatController {
   ): Promise<ApiResponse<undefined>> {
     await this._blockChatParticipantUseCase.execute(req.user.userId, conversationId, dto.reason);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.CHAT.PARTICIPANT_BLOCKED);
+  }
+
+  @Get(API_ENDPOINTS.CHAT.ICE_SERVERS)
+  @HttpCode(HttpStatus.OK)
+  getIceServers(): ApiResponse<IceServerDto[]> {
+    const iceServers = this._getIceServersUseCase.execute();
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.CHAT.ICE_SERVERS_FETCHED, iceServers);
   }
 }
