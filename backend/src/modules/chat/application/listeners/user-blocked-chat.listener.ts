@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { USER_DOMAIN_EVENTS } from '../../../users/domain/constants/user-events.constant';
 import { UserBlockedDomainEvent } from '../../../users/domain/events/user-blocked.domain-event';
+import { UserUnblockedDomainEvent } from '../../../users/domain/events/user-unblocked.domain-event';
 import {
   CHAT_CONVERSATION_REPOSITORY,
   IChatConversationRepository,
@@ -45,5 +46,23 @@ export class UserBlockedChatListener {
         totalUnreadCount: blockedUnread,
       });
     }
+  }
+
+  @OnEvent(USER_DOMAIN_EVENTS.UNBLOCKED, { async: true })
+  async handleUnblocked(event: UserUnblockedDomainEvent): Promise<void> {
+    this._logger.log(`User ${event.blockerId} unblocked ${event.blockedId}: refreshing chat state`);
+    const pair = ParticipantPairVO.create({ userAId: event.blockerId, userBId: event.blockedId });
+    const existing = await this._conversationRepo.findByParticipantPair(pair);
+    if (!existing) {
+      return;
+    }
+
+    const payload = {
+      conversationId: existing.id ?? '',
+      status: existing.status,
+      updatedAt: existing.updatedAt,
+    };
+    this._realtimeNotifier.notifyConversationUpdated(event.blockerId, payload);
+    this._realtimeNotifier.notifyConversationUpdated(event.blockedId, payload);
   }
 }

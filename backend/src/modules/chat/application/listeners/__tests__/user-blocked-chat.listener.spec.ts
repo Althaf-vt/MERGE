@@ -4,6 +4,7 @@ jest.mock('@nestjs/event-emitter', () => ({
 
 import { BlockReason } from '../../../../users/domain/enums/user.enums';
 import { UserBlockedDomainEvent } from '../../../../users/domain/events/user-blocked.domain-event';
+import { UserUnblockedDomainEvent } from '../../../../users/domain/events/user-unblocked.domain-event';
 import { ChatConversation } from '../../../domain/entities/chat-conversation.entity';
 import { ConversationStatus } from '../../../domain/enums/chat.enums';
 import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
@@ -82,6 +83,16 @@ describe('UserBlockedChatListener', () => {
     findByParticipantPairMock.mockResolvedValue(activeConv);
 
     await listener.handle(new UserBlockedDomainEvent('user-1', 'user-2', BlockReason.PERSONAL_PREFERENCE));
+
+    expect(notifyConversationUpdatedMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('notifies both users when an unblock event occurs on an existing conversation', async () => {
+    const activeConv = ChatConversation.createDirect({ id: 'conv-1', userAId: 'user-1', userBId: 'user-2' });
+    const { listener, findByParticipantPairMock, notifyConversationUpdatedMock } = createDeps();
+    findByParticipantPairMock.mockResolvedValue(activeConv);
+
+    await listener.handleUnblocked(new UserUnblockedDomainEvent('user-1', 'user-2'));
 
     expect(notifyConversationUpdatedMock).toHaveBeenCalledTimes(2);
   });
