@@ -34,6 +34,7 @@ import { CandidateInterestsCard } from '../components/profile-detail/candidate-i
 import { CandidateDetailActions } from '../components/profile-detail/candidate-detail-actions.component';
 import { BlockCandidateModal } from '../components/profile-detail/block-candidate-modal.component';
 import { PriorityIntroModal } from '../components/priority-intro-modal.component';
+import { ReportUserModal } from '../../reports/components/report-user-modal.component';
 import styles from './discovery-profile.module.css';
 
 interface DiscoveryProfileRouteState {
@@ -69,6 +70,8 @@ export const DiscoveryProfilePage: React.FC = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
     const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+    const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+    const [blockedViaReport, setBlockedViaReport] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
     const [completedAction, setCompletedAction] = useState<CandidateCompletedAction | null>(null);
     const [prevCandidateId, setPrevCandidateId] = useState(candidateId);
@@ -77,6 +80,7 @@ export const DiscoveryProfilePage: React.FC = () => {
         setPrevCandidateId(candidateId);
         setCompletedAction(null);
         setActionError(null);
+        setBlockedViaReport(false);
     }
 
     const isSubmittingAction = isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
@@ -388,6 +392,30 @@ export const DiscoveryProfilePage: React.FC = () => {
                                     <button
                                         type="button"
                                         role="menuitem"
+                                        className={styles.menuItem}
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            setIsReportModalOpen(true);
+                                        }}
+                                    >
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.1"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                                            <line x1="4" y1="22" x2="4" y2="15" />
+                                        </svg>
+                                        <span>Report User</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
                                         className={styles.menuDangerItem}
                                         onClick={() => {
                                             setIsMenuOpen(false);
@@ -637,6 +665,25 @@ export const DiscoveryProfilePage: React.FC = () => {
                 isSubmitting={isBlocking}
                 onClose={() => setIsBlockModalOpen(false)}
                 onConfirm={handleConfirmBlock}
+            />
+
+            <ReportUserModal
+                isOpen={isReportModalOpen}
+                reportedUserId={profile.id}
+                reportedUserName={profile.displayName}
+                source="PROFILE"
+                onClose={() => {
+                    setIsReportModalOpen(false);
+                    if (blockedViaReport) {
+                        navigate(APP_ROUTES.APP.DISCOVERY);
+                    }
+                }}
+                onSubmitted={(result) => {
+                    if (result.blockedUser) {
+                        evictCandidateFromDiscoveryCache(dispatch, profile.id);
+                        setBlockedViaReport(true);
+                    }
+                }}
             />
         </div>
     );

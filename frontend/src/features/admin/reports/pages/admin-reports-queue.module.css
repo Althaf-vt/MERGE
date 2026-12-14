@@ -1,0 +1,231 @@
+.container {
+    padding: 24px;
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    box-sizing: border-box;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--admin-text-subtle);
+    font-size: 11px;
+    margin: 6px 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.select {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    outline: none;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.select:focus {
+    border-color: var(--admin-border-focus);
+    color: var(--admin-text-primary);
+}
+
+.filterBtn {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+}
+
+.filterBtn:hover {
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+}
+
+.filterBtnActive {
+    background: var(--admin-accent-bg);
+    border-color: var(--admin-accent-text);
+    color: var(--admin-accent-text);
+}
+
+.actionBtn {
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 7px 14px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-transform: uppercase;
+}
+
+.actionBtn:hover:not(:disabled) {
+    background: var(--admin-border);
+    color: var(--admin-text-primary);
+}
+
+.actionBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.errorBanner {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.cellStack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+}
+
+.primaryText {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--admin-text-primary);
+    letter-spacing: -0.01em;
+}
+
+.subText {
+    font-size: 10px;
+    color: var(--admin-text-subtle);
+    letter-spacing: 0.02em;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Severity Badges */
+.severity_4 {
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
+}
+
+.severity_3 {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}
+
+.severity_2 {
+    background-color: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.severity_1 {
+    background-color: var(--badge-del-bg);
+    color: var(--badge-del-text);
+}
+
+/* Claim Badges */
+.claim_CLAIMED {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.claim_RESOLVED {
+    border: 1px solid var(--admin-border-focus);
+    color: var(--admin-text-secondary);
+}
+
+.claim_UNCLAIMED {
+    background: transparent;
+    border: 1px dashed var(--admin-text-subtle);
+    color: var(--admin-text-subtle);
+}
+
+/* Status Badges */
+.status_PENDING {
+    background-color: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.status_ACTIONED {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+
+.status_DISMISSED_NO_VIOLATION {
+    background-color: var(--badge-del-bg);
+    color: var(--badge-del-text);
+}
+
+.status_DISMISSED_FALSE_OR_ABUSIVE {
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
+}
+
+.status_BULK_RESOLVED {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.urgentTag {
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.repeatBadge {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}

@@ -4,6 +4,8 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { useUnblockUserMutation } from '../../profile/api/profile.api';
+import { ReportUserModal } from '../../reports/components/report-user-modal.component';
+import type { ReportSource } from '../../reports/types/report.types';
 import {
     chatApi,
     useAcceptMessageRequestMutation,
@@ -57,6 +59,13 @@ interface LightboxState {
     caption?: string | null;
 }
 
+interface ReportModalState {
+    reportedUserId: string;
+    reportedUserName: string;
+    source: ReportSource;
+    sourceRefId?: string;
+}
+
 export const ChatInboxPage = () => {
     const { conversationId } = useParams<{ conversationId?: string }>();
     const navigate = useNavigate();
@@ -70,6 +79,7 @@ export const ChatInboxPage = () => {
     const [viewOnceOpen, setViewOnceOpen] = useState(false);
     const [viewOnceMedia, setViewOnceMedia] = useState<ChatMediaPresignResponseDto | null>(null);
     const [viewOnceError, setViewOnceError] = useState<string | null>(null);
+    const [reportModal, setReportModal] = useState<ReportModalState | null>(null);
 
     const callSocketHandlersRef = useRef<{
         onCallRinging?: (payload: CallRingingPayload) => void;
@@ -360,8 +370,31 @@ export const ChatInboxPage = () => {
         });
     };
 
+    const handleOpenConversationReport = (targetConversationId: string) => {
+        const target =
+            conversations.find((item) => item.id === targetConversationId) ??
+            (selectedConversation?.id === targetConversationId ? selectedConversation : undefined);
+        if (!target) {
+            return;
+        }
+        setReportModal({
+            reportedUserId: target.partner.id,
+            reportedUserName: target.partner.displayName,
+            source: 'CHAT',
+            sourceRefId: target.id,
+        });
+    };
+
     const handleInCallReport = () => {
-        setActionError('Safety report action triggered. Full report modal integration is scheduled next.');
+        if (!callState.peerSummary || !callState.callId || !callState.callType) {
+            return;
+        }
+        setReportModal({
+            reportedUserId: callState.peerSummary.userId,
+            reportedUserName: callState.peerSummary.displayName,
+            source: callState.callType === 'VIDEO' ? 'VIDEO_CALL' : 'AUDIO_CALL',
+            sourceRefId: callState.callId,
+        });
     };
 
     return (
@@ -390,6 +423,7 @@ export const ChatInboxPage = () => {
                         }
                         onBlockConversation={(conv) => requestSafetyConfirm('block', conv)}
                         onUnblockConversation={(conv) => requestSafetyConfirm('unblock', conv)}
+                        onReportConversation={handleOpenConversationReport}
                     />
                 </div>
 
@@ -429,6 +463,7 @@ export const ChatInboxPage = () => {
                                 onUnblockUser={() => requestSafetyConfirm('unblock', selectedConversation)}
                                 onStartAudioCall={() => handleStartCall('AUDIO')}
                                 onStartVideoCall={() => handleStartCall('VIDEO')}
+                                onReportUser={handleOpenConversationReport}
                                 onBackToInbox={() => navigate(APP_ROUTES.APP.MESSAGES)}
                             />
                             <ChatMessageList
@@ -500,6 +535,15 @@ export const ChatInboxPage = () => {
                 onToggleCamera={toggleCamera}
                 onDismissEnded={dismissEndedCall}
                 onReportInCall={handleInCallReport}
+            />
+
+            <ReportUserModal
+                isOpen={Boolean(reportModal)}
+                reportedUserId={reportModal?.reportedUserId ?? ''}
+                reportedUserName={reportModal?.reportedUserName ?? ''}
+                source={reportModal?.source ?? 'CHAT'}
+                sourceRefId={reportModal?.sourceRefId}
+                onClose={() => setReportModal(null)}
             />
         </div>
     );

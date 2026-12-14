@@ -100,6 +100,26 @@
     z-index: 45;
 }
 
+.menuItem {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #374151;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.menuItem:hover {
+    background: #f3f4f6;
+}
+
 .menuDangerItem {
     width: 100%;
     border: none;
