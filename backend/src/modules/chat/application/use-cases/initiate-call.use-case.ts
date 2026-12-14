@@ -20,7 +20,7 @@ import {
 import { CallSessionResponseDto, InitiateCallDto } from '../dtos/chat-call.dto';
 import { CALL_LIFECYCLE_NOTIFIER, ICallLifecycleNotifier } from '../interfaces/call-realtime-notifier.interface';
 import { CALL_RING_TIMER_SERVICE, ICallRingTimerService } from '../interfaces/call-ring-timer.service.interface';
-import { CALL_WEBRTC_CONFIG, CallWebRtcConfig } from '../interfaces/call-webrtc-config.interface';
+import { CALL_RING_CONFIG, CallRingConfig } from '../interfaces/call-webrtc-config.interface';
 import {
   EXPIRE_RINGING_CALL_USE_CASE,
   GET_ICE_SERVERS_USE_CASE,
@@ -44,7 +44,7 @@ export class InitiateCallUseCase implements IInitiateCallUseCase {
     private readonly _eligibilityService: IChatParticipantEligibilityService,
     @Inject(PUBLIC_PROFILE_FACADE) private readonly _publicProfileFacade: IPublicProfileFacade,
     @Inject(GET_ICE_SERVERS_USE_CASE) private readonly _getIceServersUseCase: IGetIceServersUseCase,
-    @Inject(CALL_WEBRTC_CONFIG) private readonly _webRtcConfig: CallWebRtcConfig,
+    @Inject(CALL_RING_CONFIG) private readonly _ringConfig: CallRingConfig,
     @Inject(CALL_RING_TIMER_SERVICE) private readonly _ringTimerService: ICallRingTimerService,
     @Inject(EXPIRE_RINGING_CALL_USE_CASE) private readonly _expireRingingCallUseCase: IExpireRingingCallUseCase,
     @Inject(CALL_LIFECYCLE_NOTIFIER) private readonly _callNotifier: ICallLifecycleNotifier,
@@ -88,10 +88,8 @@ export class InitiateCallUseCase implements IInitiateCallUseCase {
 
     const saved = await this._callSessionRepo.create(session);
 
-    this._ringTimerService.schedule(
-      saved.callId,
-      this._webRtcConfig.ringTimeoutSeconds * CALL_POLICY.MS_PER_SECOND,
-      () => this._expireRingingCallUseCase.execute(saved.callId),
+    this._ringTimerService.schedule(saved.callId, this._ringConfig.ringTimeoutSeconds * CALL_POLICY.MS_PER_SECOND, () =>
+      this._expireRingingCallUseCase.execute(saved.callId),
     );
 
     this._callNotifier.notifyCallRinging(callerId, CallSessionDtoMapper.toRingingPayload(saved, iceServers));

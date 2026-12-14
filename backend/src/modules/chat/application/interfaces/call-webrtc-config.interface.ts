@@ -1,5 +1,5 @@
 export const CALL_ICE_SERVERS_CONFIG = 'CALL_ICE_SERVERS_CONFIG';
-export const CALL_WEBRTC_CONFIG = 'CALL_WEBRTC_CONFIG';
+export const CALL_RING_CONFIG = 'CALL_RING_CONFIG';
 
 export interface IceServersConfig {
   readonly stunUrls: readonly string[];
@@ -8,6 +8,6 @@ export interface IceServersConfig {
   readonly turnCredential?: string;
 }
 
-export interface CallWebRtcConfig extends IceServersConfig {
+export interface CallRingConfig {
   readonly ringTimeoutSeconds: number;
 }

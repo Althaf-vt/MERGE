@@ -12,8 +12,8 @@ import { CALL_RING_TIMER_SERVICE } from './application/interfaces/call-ring-time
 import { CALL_SIGNAL_PEER_RESOLVER } from './application/interfaces/call-signal-peer-resolver.interface';
 import {
   CALL_ICE_SERVERS_CONFIG,
-  CALL_WEBRTC_CONFIG,
-  CallWebRtcConfig,
+  CALL_RING_CONFIG,
+  CallRingConfig,
   IceServersConfig,
 } from './application/interfaces/call-webrtc-config.interface';
 import {
@@ -170,12 +170,8 @@ import { ChatGateway } from './presentation/gateways/chat.gateway';
       }),
     },
     {
-      provide: CALL_WEBRTC_CONFIG,
-      useFactory: (): CallWebRtcConfig => ({
-        stunUrls: EnvConfig.chat.webrtcStunUrls,
-        turnUrl: EnvConfig.chat.webrtcTurnUrl,
-        turnUsername: EnvConfig.chat.webrtcTurnUsername,
-        turnCredential: EnvConfig.chat.webrtcTurnCredential,
+      provide: CALL_RING_CONFIG,
+      useFactory: (): CallRingConfig => ({
         ringTimeoutSeconds: EnvConfig.chat.callRingTimeoutSeconds,
       }),
     },

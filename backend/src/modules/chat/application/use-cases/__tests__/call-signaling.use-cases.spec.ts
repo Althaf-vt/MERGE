@@ -12,7 +12,7 @@ import { IChatConversationRepository } from '../../../domain/interfaces/chat-con
 import { ICallLifecycleNotifier, ICallSignalingNotifier } from '../../interfaces/call-realtime-notifier.interface';
 import { ICallRingTimerService } from '../../interfaces/call-ring-timer.service.interface';
 import { ICallSignalPeerResolver } from '../../interfaces/call-signal-peer-resolver.interface';
-import { CallWebRtcConfig } from '../../interfaces/call-webrtc-config.interface';
+import { CallRingConfig } from '../../interfaces/call-webrtc-config.interface';
 import { IExpireRingingCallUseCase, IGetIceServersUseCase } from '../../interfaces/chat-call.use-cases.interface';
 import { IChatParticipantEligibilityService } from '../../interfaces/chat-participant-eligibility.service.interface';
 import { CallSignalPeerResolverService } from '../../services/call-signal-peer-resolver.service';
@@ -127,7 +127,7 @@ describe('WebRTC Call Signaling Use Cases', () => {
     const getIceServers: IGetIceServersUseCase = {
       execute: () => [{ urls: ['stun:stun.l.google.com:19302'] }],
     };
-    const webRtcConfig: CallWebRtcConfig = { stunUrls: ['stun:stun.l.google.com:19302'], ringTimeoutSeconds: 40 };
+    const ringConfig: CallRingConfig = { ringTimeoutSeconds: 40 };
     const schedule = jest.fn();
     const cancel = jest.fn();
     const ringTimer: ICallRingTimerService = { schedule, cancel };
@@ -140,7 +140,7 @@ describe('WebRTC Call Signaling Use Cases', () => {
       eligibility,
       profileFacade,
       getIceServers,
-      webRtcConfig,
+      ringConfig,
       ringTimer,
       expireUseCase,
       notifier,
@@ -176,7 +176,7 @@ describe('WebRTC Call Signaling Use Cases', () => {
       { ensureUsersCanChat: jest.fn().mockResolvedValue(undefined) },
       { getPublicProfiles: jest.fn() } as unknown as IPublicProfileFacade,
       { execute: () => [] },
-      { stunUrls: [], ringTimeoutSeconds: 40 },
+      { ringTimeoutSeconds: 40 },
       { schedule: jest.fn(), cancel: jest.fn() },
       { execute: jest.fn().mockResolvedValue(undefined) },
       createLifecycleNotifierMock().notifier,
