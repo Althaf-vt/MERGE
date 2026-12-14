@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ChatMessage } from '../../../domain/entities/chat-message.entity';
-import { MessageDeliveryStatus } from '../../../domain/enums/chat.enums';
+import { MessageDeliveryStatus, MessageType } from '../../../domain/enums/chat.enums';
 import { IChatMessageRepository } from '../../../domain/interfaces/chat-message-repository.interface';
 import {
   ChatMessagePage,
@@ -139,5 +139,34 @@ export class MongoChatMessageRepository implements IChatMessageRepository {
     ]);
 
     return { updatedCount: readResult.modifiedCount, messageIds: targetIds, readAt };
+  }
+
+  async consumeViewOnceAtomically(
+    messageId: string,
+    recipientId: string,
+    consumedAt = new Date(),
+  ): Promise<ChatMessage | null> {
+    if (!Types.ObjectId.isValid(messageId)) return null;
+
+    const doc = await this._model
+      .findOneAndUpdate(
+        {
+          _id: messageId,
+          recipientId,
+          type: MessageType.VIEW_ONCE_IMAGE,
+          viewOnceConsumedAt: null,
+        },
+        {
+          $set: {
+            viewOnceConsumedAt: consumedAt,
+            viewOnceConsumedBy: recipientId,
+            updatedAt: consumedAt,
+          },
+        },
+        { returnDocument: 'after' },
+      )
+      .exec();
+
+    return doc ? ChatMessagePersistenceMapper.toDomain(doc) : null;
   }
 }
