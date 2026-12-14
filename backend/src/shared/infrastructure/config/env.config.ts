@@ -146,6 +146,21 @@ export const EnvConfig = {
     get presenceTtlSeconds(): number {
       return readPositiveInteger(process.env.CHAT_PRESENCE_TTL_SECONDS, CHAT_CONFIG_DEFAULTS.PRESENCE_TTL_SECONDS);
     },
+    get imagePresignTtlSeconds(): number {
+      return readPositiveInteger(
+        process.env.CHAT_IMAGE_PRESIGN_TTL_SECONDS,
+        CHAT_CONFIG_DEFAULTS.IMAGE_PRESIGN_TTL_SECONDS,
+      );
+    },
+    get viewOncePresignTtlSeconds(): number {
+      return readPositiveInteger(
+        process.env.CHAT_VIEW_ONCE_PRESIGN_TTL_SECONDS,
+        CHAT_CONFIG_DEFAULTS.VIEW_ONCE_PRESIGN_TTL_SECONDS,
+      );
+    },
+    get maxImageBytes(): number {
+      return readPositiveInteger(process.env.CHAT_MAX_IMAGE_BYTES, CHAT_CONFIG_DEFAULTS.MAX_IMAGE_BYTES);
+    },
   },
 
   // Email / SMTP
