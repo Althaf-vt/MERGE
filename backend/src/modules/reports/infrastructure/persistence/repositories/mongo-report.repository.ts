@@ -6,7 +6,7 @@ import { DomainException } from '../../../../../shared/domain/exceptions/domain.
 import { REPORT_ERROR_MESSAGES } from '../../../domain/constants/report-error-messages.constant';
 import { REPORT_PAGINATION_DEFAULTS } from '../../../domain/constants/report.constants';
 import { Report } from '../../../domain/entities/report.entity';
-import { ReportClaimStatus, ReportSeverityRank, ReportStatus } from '../../../domain/enums/report.enums';
+import { ReportClaimStatus, ReportStatus } from '../../../domain/enums/report.enums';
 import { IReportRepository } from '../../../domain/interfaces/report-repository.interface';
 import {
   AppendReportEvidenceParams,
@@ -176,6 +176,7 @@ export class MongoReportRepository implements IReportRepository {
   public async takeoverClaimAtomically(
     reportId: string,
     superAdminId: string,
+    expectedVersion: number,
     now: Date,
     claimExpiresAt: Date | null = null,
   ): Promise<Report | null> {
@@ -188,6 +189,7 @@ export class MongoReportRepository implements IReportRepository {
         {
           _id: new Types.ObjectId(reportId),
           status: ReportStatus.PENDING,
+          version: expectedVersion,
         },
         {
           $set: {
@@ -397,7 +399,10 @@ export class MongoReportRepository implements IReportRepository {
 
   public async findQueuePage(query: ReportQueuePageQuery): Promise<ReportQueuePageResult<Report>> {
     const page = Math.max(REPORT_PAGINATION_DEFAULTS.DEFAULT_PAGE, query.page);
-    const limit = Math.min(Math.max(1, query.limit), REPORT_PAGINATION_DEFAULTS.MAX_LIMIT);
+    const limit = Math.min(
+      Math.max(REPORT_PAGINATION_DEFAULTS.MIN_LIMIT, query.limit),
+      REPORT_PAGINATION_DEFAULTS.MAX_LIMIT,
+    );
     const skip = (page - 1) * limit;
 
     const filter: Record<string, unknown> = {};
@@ -433,7 +438,7 @@ export class MongoReportRepository implements IReportRepository {
       page,
       limit,
       total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
+      totalPages: Math.max(REPORT_PAGINATION_DEFAULTS.DEFAULT_PAGE, Math.ceil(total / limit)),
     };
   }
 
@@ -461,31 +466,5 @@ export class MongoReportRepository implements IReportRepository {
 
     const docs = await this.reportModel.find(filter).sort({ createdAt: -1 }).lean<ReportPersistenceRecord[]>().exec();
     return ReportPersistenceMapper.toDomainList(docs);
-  }
-
-  public async findUrgentUnclaimedReports(cutoffDate: Date): Promise<Report[]> {
-    const docs = await this.reportModel
-      .find({
-        status: ReportStatus.PENDING,
-        'claimDetails.status': ReportClaimStatus.UNCLAIMED,
-        severityRank: ReportSeverityRank.CRITICAL,
-        urgentAlertSentAt: null,
-        createdAt: { $lte: cutoffDate },
-      })
-      .sort({ createdAt: 1 })
-      .lean<ReportPersistenceRecord[]>()
-      .exec();
-
-    return ReportPersistenceMapper.toDomainList(docs);
-  }
-
-  public async markUrgentAlertSent(reportId: string, sentAt: Date): Promise<void> {
-    if (!Types.ObjectId.isValid(reportId)) {
-      return;
-    }
-
-    await this.reportModel
-      .updateOne({ _id: new Types.ObjectId(reportId) }, { $set: { urgentAlertSentAt: sentAt } })
-      .exec();
   }
 }

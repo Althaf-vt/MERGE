@@ -21,9 +21,15 @@ export class TakeoverReportClaimUseCase implements ITakeoverReportClaimUseCase {
       throw new DomainException(ErrorCode.RESOURCE_NOT_FOUND, REPORT_ERROR_MESSAGES.REPORT_NOT_FOUND);
     }
 
+    const expectedVersion = existing.version;
     existing.takeoverClaim(command.adminId, command.isSuperAdmin, now);
 
-    const updated = await this.reportRepository.takeoverClaimAtomically(existing.id, command.adminId.trim(), now);
+    const updated = await this.reportRepository.takeoverClaimAtomically(
+      existing.id,
+      command.adminId.trim(),
+      expectedVersion,
+      now,
+    );
     if (!updated) {
       throw new DomainException(ErrorCode.CONFLICT, REPORT_ERROR_MESSAGES.REPORT_CLAIM_CONFLICT);
     }

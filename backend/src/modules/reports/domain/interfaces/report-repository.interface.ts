@@ -20,6 +20,7 @@ export interface IReportRepository {
   takeoverClaimAtomically(
     reportId: string,
     superAdminId: string,
+    expectedVersion: number,
     now: Date,
     claimExpiresAt?: Date | null,
   ): Promise<Report | null>;
@@ -32,6 +33,4 @@ export interface IReportRepository {
   findQueuePage(query: ReportQueuePageQuery): Promise<ReportQueuePageResult<Report>>;
   findOtherOpenReports(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
   findPastReportHistory(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
-  findUrgentUnclaimedReports(cutoffDate: Date): Promise<Report[]>;
-  markUrgentAlertSent(reportId: string, sentAt: Date): Promise<void>;
 }

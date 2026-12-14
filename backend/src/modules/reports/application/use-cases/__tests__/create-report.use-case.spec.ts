@@ -40,8 +40,6 @@ describe('CreateReportDto & CreateReportUseCase', () => {
       findQueuePage: jest.fn(),
       findOtherOpenReports: jest.fn(),
       findPastReportHistory: jest.fn(),
-      findUrgentUnclaimedReports: jest.fn(),
-      markUrgentAlertSent: jest.fn(),
     };
 
     const evidenceStorage: jest.Mocked<IReportEvidenceStoragePort> = {

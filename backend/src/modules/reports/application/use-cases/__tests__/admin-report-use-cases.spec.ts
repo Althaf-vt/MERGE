@@ -47,8 +47,6 @@ describe('Admin Report Use Cases', () => {
       findQueuePage: jest.fn(),
       findOtherOpenReports: jest.fn(),
       findPastReportHistory: jest.fn(),
-      findUrgentUnclaimedReports: jest.fn(),
-      markUrgentAlertSent: jest.fn(),
     };
     return { repo, claimAtomicallyMock, saveResolutionWithBulkCloseMock };
   };
