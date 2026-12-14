@@ -34,8 +34,10 @@ import {
   IChatPresenceService,
 } from '../../application/interfaces/chat-presence.service.interface';
 import {
+  ChatConversationUpdatedPayload,
   ChatReceiptUpdatePayload,
   ChatUnreadUpdatePayload,
+  ChatViewOnceConsumedPayload,
   IChatRealtimeNotifier,
 } from '../../application/interfaces/chat-realtime-notifier.interface';
 import {
@@ -137,6 +139,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
 
   notifyUnreadUpdate(userId: string, payload: ChatUnreadUpdatePayload): void {
     this._emitToUser(userId, CHAT_SOCKET_EVENTS.UNREAD_UPDATE, payload);
+  }
+
+  notifyConversationUpdated(userId: string, payload: ChatConversationUpdatedPayload): void {
+    this._emitToUser(userId, CHAT_SOCKET_EVENTS.CONVERSATION_UPDATED, payload);
+  }
+
+  notifyViewOnceConsumed(userId: string, payload: ChatViewOnceConsumedPayload): void {
+    this._emitToUser(userId, CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED, payload);
   }
 
   private async _runAuthorizedAction<T>(
