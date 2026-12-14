@@ -23,3 +23,25 @@ export enum ChatInboxTab {
   REQUESTS = 'REQUESTS',
   HIDDEN = 'HIDDEN',
 }
+
+export enum CallType {
+  AUDIO = 'AUDIO',
+  VIDEO = 'VIDEO',
+}
+
+export enum CallStatus {
+  RINGING = 'RINGING',
+  ACTIVE = 'ACTIVE',
+  ENDED = 'ENDED',
+  MISSED = 'MISSED',
+  DECLINED = 'DECLINED',
+  FAILED = 'FAILED',
+}
+
+export enum CallEndReason {
+  COMPLETED = 'COMPLETED',
+  DECLINED = 'DECLINED',
+  MISSED = 'MISSED',
+  CANCELLED = 'CANCELLED',
+  FAILED = 'FAILED',
+}
