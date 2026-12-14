@@ -9,6 +9,7 @@ import { BlockUserDto } from '../dtos/block-management.dto';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
+import { BlockReason } from '../../domain/enums/user.enums';
 
 @Injectable()
 export class BlockUserUseCase implements IBlockUserUseCase {
@@ -29,8 +30,16 @@ export class BlockUserUseCase implements IBlockUserUseCase {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.PROFILE_ALREADY_BLOCKED);
     }
 
+    let resolvedReason: BlockReason | undefined;
+    if (dto.reason !== undefined) {
+      resolvedReason = Object.values(BlockReason).find((candidate) => String(candidate) === String(dto.reason));
+      if (!resolvedReason) {
+        throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_BLOCK_REASON);
+      }
+    }
+
     // execute domain behavior
-    const blockedRelationship = user.blockUser(dto.blockedId, dto.reason);
+    const blockedRelationship = user.blockUser(dto.blockedId, resolvedReason);
 
     await this._blockRepo.create(blockedRelationship);
 

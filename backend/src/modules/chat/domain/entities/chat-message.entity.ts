@@ -4,15 +4,29 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { CHAT_ERROR_MESSAGES } from '../constants/chat-error-messages.constant';
 import { CHAT_POLICY } from '../constants/chat.constants';
 import { MessageDeliveryStatus, MessageType } from '../enums/chat.enums';
-import { ChatMessageProps, ChatMessageSnapshot, CreateChatMessageParams } from '../interfaces/chat-message.types';
+import {
+  ChatMessageProps,
+  ChatMessageSnapshot,
+  CreateChatImageMessageParams,
+  CreateChatMessageParams,
+} from '../interfaces/chat-message.types';
 
 export class ChatMessage extends AggregateRoot {
-  private readonly _props: ChatMessageProps;
+  private readonly _props: ChatMessageSnapshot;
 
   private constructor(props: ChatMessageProps) {
     super();
     this._validateInvariants(props);
-    this._props = { ...props };
+    this._props = {
+      ...props,
+      body: props.body.trim(),
+      mediaKey: props.mediaKey?.trim() ?? null,
+      mediaMimeType: props.mediaMimeType?.trim() ?? null,
+      mediaSizeBytes: props.mediaSizeBytes ?? null,
+      isViewOnce: props.isViewOnce ?? props.type === MessageType.VIEW_ONCE_IMAGE,
+      viewOnceConsumedAt: props.viewOnceConsumedAt ?? null,
+      viewOnceConsumedBy: props.viewOnceConsumedBy?.trim() ?? null,
+    };
   }
 
   public static createText(params: CreateChatMessageParams): ChatMessage {
@@ -28,6 +42,38 @@ export class ChatMessage extends AggregateRoot {
       body: params.body.trim(),
       deliveryStatus: MessageDeliveryStatus.SENT,
       clientMessageId,
+      mediaKey: null,
+      mediaMimeType: null,
+      mediaSizeBytes: null,
+      isViewOnce: false,
+      viewOnceConsumedAt: null,
+      viewOnceConsumedBy: null,
+      deliveredAt: null,
+      readAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  public static createImage(params: CreateChatImageMessageParams): ChatMessage {
+    const now = params.now ?? new Date();
+    const clientMessageId = params.clientMessageId?.trim() || null;
+
+    return new ChatMessage({
+      id: params.id,
+      conversationId: params.conversationId.trim(),
+      senderId: params.senderId.trim(),
+      recipientId: params.recipientId.trim(),
+      type: params.isViewOnce ? MessageType.VIEW_ONCE_IMAGE : MessageType.IMAGE,
+      body: params.caption?.trim() ?? '',
+      deliveryStatus: MessageDeliveryStatus.SENT,
+      clientMessageId,
+      mediaKey: params.mediaKey.trim(),
+      mediaMimeType: params.mediaMimeType.trim(),
+      mediaSizeBytes: params.mediaSizeBytes,
+      isViewOnce: params.isViewOnce,
+      viewOnceConsumedAt: null,
+      viewOnceConsumedBy: null,
       deliveredAt: null,
       readAt: null,
       createdAt: now,
@@ -53,7 +99,7 @@ export class ChatMessage extends AggregateRoot {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CANNOT_MESSAGE_SELF);
     }
     const body = props.body?.trim() ?? '';
-    if (!body) {
+    if (props.type === MessageType.TEXT && !body) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.MESSAGE_BODY_REQUIRED);
     }
     if (body.length > CHAT_POLICY.MAX_MESSAGE_LENGTH) {
@@ -61,6 +107,21 @@ export class ChatMessage extends AggregateRoot {
         ErrorCode.VALIDATION_FAILED,
         CHAT_ERROR_MESSAGES.MESSAGE_BODY_TOO_LONG(CHAT_POLICY.MAX_MESSAGE_LENGTH),
       );
+    }
+    if (props.type === MessageType.IMAGE || props.type === MessageType.VIEW_ONCE_IMAGE) {
+      if (!props.mediaKey?.trim()) {
+        throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.MEDIA_KEY_REQUIRED);
+      }
+      if (!props.mediaMimeType?.trim()) {
+        throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.MEDIA_MIME_TYPE_REQUIRED);
+      }
+      if (
+        typeof props.mediaSizeBytes !== 'number' ||
+        !Number.isFinite(props.mediaSizeBytes) ||
+        props.mediaSizeBytes <= 0
+      ) {
+        throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.MEDIA_SIZE_INVALID);
+      }
     }
   }
 
@@ -94,6 +155,30 @@ export class ChatMessage extends AggregateRoot {
 
   get clientMessageId(): string | null {
     return this._props.clientMessageId;
+  }
+
+  get mediaKey(): string | null {
+    return this._props.mediaKey;
+  }
+
+  get mediaMimeType(): string | null {
+    return this._props.mediaMimeType;
+  }
+
+  get mediaSizeBytes(): number | null {
+    return this._props.mediaSizeBytes;
+  }
+
+  get isViewOnce(): boolean {
+    return this._props.isViewOnce;
+  }
+
+  get viewOnceConsumedAt(): Date | null {
+    return this._props.viewOnceConsumedAt;
+  }
+
+  get viewOnceConsumedBy(): string | null {
+    return this._props.viewOnceConsumedBy;
   }
 
   get deliveredAt(): Date | null {
@@ -136,6 +221,35 @@ export class ChatMessage extends AggregateRoot {
     this._props.readAt = readAt;
     this._props.updatedAt = readAt;
     return true;
+  }
+
+  public isImageMessage(): boolean {
+    return this._props.type === MessageType.IMAGE || this._props.type === MessageType.VIEW_ONCE_IMAGE;
+  }
+
+  public isViewOnceConsumed(): boolean {
+    return this._props.isViewOnce && this._props.viewOnceConsumedAt !== null;
+  }
+
+  public isParticipant(userId: string): boolean {
+    const normalized = userId.trim();
+    return this._props.senderId === normalized || this._props.recipientId === normalized;
+  }
+
+  public consumeViewOnce(viewerId: string, consumedAt = new Date()): void {
+    if (this._props.type !== MessageType.VIEW_ONCE_IMAGE || !this._props.isViewOnce) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.MESSAGE_NOT_VIEW_ONCE);
+    }
+    if (viewerId.trim() !== this._props.recipientId) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.VIEW_ONCE_ONLY_RECIPIENT_CAN_CONSUME);
+    }
+    if (this._props.viewOnceConsumedAt !== null) {
+      throw new DomainException(ErrorCode.CONFLICT, CHAT_ERROR_MESSAGES.VIEW_ONCE_ALREADY_CONSUMED);
+    }
+
+    this._props.viewOnceConsumedAt = consumedAt;
+    this._props.viewOnceConsumedBy = this._props.recipientId;
+    this._props.updatedAt = consumedAt;
   }
 
   public toJSON(): ChatMessageSnapshot {

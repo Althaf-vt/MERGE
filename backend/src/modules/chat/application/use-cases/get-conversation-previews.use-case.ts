@@ -5,6 +5,7 @@ import {
   PUBLIC_PROFILE_FACADE,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { CHAT_POLICY } from '../../domain/constants/chat.constants';
+import { ChatInboxTab } from '../../domain/enums/chat.enums';
 import {
   CHAT_CONVERSATION_REPOSITORY,
   IChatConversationRepository,
@@ -28,12 +29,22 @@ export class GetConversationPreviewsUseCase implements IGetConversationPreviewsU
     const page = query.page ?? CHAT_POLICY.DEFAULT_PAGE;
     const limit = Math.min(query.limit ?? CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT, CHAT_POLICY.MAX_CONVERSATIONS_LIMIT);
 
-    const result = await this._conversationRepo.findUserConversationsPaginated({
-      userId,
-      page,
-      limit,
-    });
+    const [result, blockedUserIds] = await Promise.all([
+      this._conversationRepo.findUserConversationsPaginated({
+        userId,
+        tab: query.tab ?? ChatInboxTab.ACTIVE,
+        page,
+        limit,
+      }),
+      this._publicProfileFacade.getBlockedUserIds(userId),
+    ]);
 
-    return ChatConversationDtoMapper.toPaginatedDto(result, userId, this._publicProfileFacade, this._mediaFacade);
+    return ChatConversationDtoMapper.toPaginatedDto(
+      result,
+      userId,
+      this._publicProfileFacade,
+      this._mediaFacade,
+      new Set(blockedUserIds),
+    );
   }
 }

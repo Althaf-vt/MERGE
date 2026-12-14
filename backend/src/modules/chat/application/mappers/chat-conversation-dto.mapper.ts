@@ -18,12 +18,18 @@ export class ChatConversationDtoMapper {
     currentUserId: string,
     partnerProfile: PublicProfileSummaryDto | null,
     presignedPhotoUrl: string | null,
+    isBlocked = false,
   ): ChatConversationPreviewDto {
     const partnerId = conversation.getPartnerId(currentUserId);
 
     return {
       id: conversation.id ?? '',
       status: conversation.status,
+      requestInitiatorId: conversation.requestInitiatorId,
+      requestRecipientId: conversation.requestRecipientId,
+      isMuted: conversation.isMutedFor(currentUserId),
+      isHidden: conversation.isHiddenFor(currentUserId),
+      isBlocked,
       partner: {
         id: partnerId,
         displayName: partnerProfile?.displayName ?? CHAT_POLICY.UNKNOWN_PARTNER_DISPLAY_NAME,
@@ -46,12 +52,14 @@ export class ChatConversationDtoMapper {
     currentUserId: string,
     publicProfileFacade: IPublicProfileFacade,
     mediaFacade: IMediaFacade,
+    blockedUserIds?: ReadonlySet<string>,
   ): Promise<ChatConversationPreviewDto> {
     const items = await ChatConversationDtoMapper.toHydratedPreviewDtoList(
       [conversation],
       currentUserId,
       publicProfileFacade,
       mediaFacade,
+      blockedUserIds,
     );
     return items[0];
   }
@@ -61,6 +69,7 @@ export class ChatConversationDtoMapper {
     currentUserId: string,
     publicProfileFacade: IPublicProfileFacade,
     mediaFacade: IMediaFacade,
+    blockedUserIds?: ReadonlySet<string>,
   ): Promise<ChatConversationPreviewDto[]> {
     if (!conversations.length) return [];
 
@@ -89,6 +98,7 @@ export class ChatConversationDtoMapper {
         currentUserId,
         profilesMap.get(partnerId) ?? null,
         photoUrlsByPartner.get(partnerId) ?? null,
+        blockedUserIds?.has(partnerId) ?? false,
       );
     });
   }
@@ -98,12 +108,14 @@ export class ChatConversationDtoMapper {
     currentUserId: string,
     publicProfileFacade: IPublicProfileFacade,
     mediaFacade: IMediaFacade,
+    blockedUserIds?: ReadonlySet<string>,
   ): Promise<PaginatedChatConversationsDto> {
     const items = await ChatConversationDtoMapper.toHydratedPreviewDtoList(
       result.items,
       currentUserId,
       publicProfileFacade,
       mediaFacade,
+      blockedUserIds,
     );
 
     return {

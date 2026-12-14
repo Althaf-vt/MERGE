@@ -8,6 +8,7 @@ export const CONNECTION_CONSTANTS = {
 
 export const CONNECTION_DOMAIN_EVENTS = {
   ACCEPTED: 'connection.accepted',
+  PRIORITY_INTRO_SENT: 'connections.priority_intro_sent',
 } as const;
 
 export const CONNECTION_ERROR_MESSAGES = {

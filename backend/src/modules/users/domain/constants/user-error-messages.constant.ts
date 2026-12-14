@@ -85,6 +85,7 @@ export const USER_ERROR_MESSAGES = {
   TARGET_PROFILE_NOT_FOUND: 'Target profile does not exist.',
   PROFILE_ALREADY_BLOCKED: 'This profile is already blocked.',
   PROFILE_NOT_BLOCKED: 'This user is not blocked.',
+  INVALID_BLOCK_REASON: 'Invalid block reason provided.',
 
   // Lumen
   LUMEN_NOT_ENABLED: 'Lumen is not enabled for this user.',

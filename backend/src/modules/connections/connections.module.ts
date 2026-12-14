@@ -47,6 +47,12 @@ import { GET_INTERACTED_USER_IDS_USE_CASE } from './application/interfaces/get-i
 import { GetInteractedUserIdsUseCase } from './application/use-cases/get-interacted-user-ids.use-case';
 import { CHECK_USERS_MATCHED_USE_CASE } from './application/interfaces/check-users-matched.use-case.interface';
 import { CheckUsersMatchedUseCase } from './application/use-cases/check-users-matched.use-case';
+import {
+  DECLINE_PENDING_CONNECTION_USE_CASE,
+  ENSURE_ACCEPTED_CONNECTION_USE_CASE,
+} from './application/interfaces/message-request-connection.use-cases.interface';
+import { EnsureAcceptedConnectionUseCase } from './application/use-cases/ensure-accepted-connection.use-case';
+import { DeclinePendingConnectionUseCase } from './application/use-cases/decline-pending-connection.use-case';
 
 @Module({
   imports: [
@@ -67,6 +73,8 @@ import { CheckUsersMatchedUseCase } from './application/use-cases/check-users-ma
 
     { provide: GET_INTERACTED_USER_IDS_USE_CASE, useClass: GetInteractedUserIdsUseCase },
     { provide: CHECK_USERS_MATCHED_USE_CASE, useClass: CheckUsersMatchedUseCase },
+    { provide: ENSURE_ACCEPTED_CONNECTION_USE_CASE, useClass: EnsureAcceptedConnectionUseCase },
+    { provide: DECLINE_PENDING_CONNECTION_USE_CASE, useClass: DeclinePendingConnectionUseCase },
     { provide: CONNECTIONS_FACADE, useClass: ConnectionsFacade },
 
     { provide: GET_CONNECTIONS_USE_CASE, useClass: GetConnectionsUseCase },

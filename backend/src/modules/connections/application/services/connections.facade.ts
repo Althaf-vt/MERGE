@@ -5,6 +5,12 @@ import {
   ICheckUsersMatchedUseCase,
 } from '../interfaces/check-users-matched.use-case.interface';
 import {
+  DECLINE_PENDING_CONNECTION_USE_CASE,
+  ENSURE_ACCEPTED_CONNECTION_USE_CASE,
+  IDeclinePendingConnectionUseCase,
+  IEnsureAcceptedConnectionUseCase,
+} from '../interfaces/message-request-connection.use-cases.interface';
+import {
   GET_INTERACTED_USER_IDS_USE_CASE,
   IGetInteractedUserIdsUseCase,
 } from '../interfaces/get-interacted-user-ids.use-case.interface';
@@ -16,6 +22,10 @@ export class ConnectionsFacade implements IConnectionsFacade {
     private readonly _getInteractedUserIdsUseCase: IGetInteractedUserIdsUseCase,
     @Inject(CHECK_USERS_MATCHED_USE_CASE)
     private readonly _checkUsersMatchedUseCase: ICheckUsersMatchedUseCase,
+    @Inject(ENSURE_ACCEPTED_CONNECTION_USE_CASE)
+    private readonly _ensureAcceptedConnectionUseCase: IEnsureAcceptedConnectionUseCase,
+    @Inject(DECLINE_PENDING_CONNECTION_USE_CASE)
+    private readonly _declinePendingConnectionUseCase: IDeclinePendingConnectionUseCase,
   ) {}
 
   async getInteractedUserIds(userId: string): Promise<string[]> {
@@ -24,5 +34,13 @@ export class ConnectionsFacade implements IConnectionsFacade {
 
   async areUsersMatched(userAId: string, userBId: string): Promise<boolean> {
     return this._checkUsersMatchedUseCase.execute(userAId, userBId);
+  }
+
+  async ensureAcceptedConnection(requesterId: string, recipientId: string): Promise<void> {
+    return this._ensureAcceptedConnectionUseCase.execute(requesterId, recipientId);
+  }
+
+  async declinePendingConnection(userAId: string, userBId: string): Promise<void> {
+    return this._declinePendingConnectionUseCase.execute(userAId, userBId);
   }
 }

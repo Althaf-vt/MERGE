@@ -9,6 +9,12 @@ export interface ChatMessageProps {
   body: string;
   deliveryStatus: MessageDeliveryStatus;
   clientMessageId: string | null;
+  mediaKey?: string | null;
+  mediaMimeType?: string | null;
+  mediaSizeBytes?: number | null;
+  isViewOnce?: boolean;
+  viewOnceConsumedAt?: Date | null;
+  viewOnceConsumedBy?: string | null;
   deliveredAt: Date | null;
   readAt: Date | null;
   createdAt: Date;
@@ -25,6 +31,20 @@ export interface CreateChatMessageParams {
   now?: Date;
 }
 
+export interface CreateChatImageMessageParams {
+  id?: string;
+  conversationId: string;
+  senderId: string;
+  recipientId: string;
+  mediaKey: string;
+  mediaMimeType: string;
+  mediaSizeBytes: number;
+  isViewOnce: boolean;
+  caption?: string | null;
+  clientMessageId?: string | null;
+  now?: Date;
+}
+
 export interface ChatMessageSnapshot {
   id?: string;
   conversationId: string;
@@ -34,6 +54,12 @@ export interface ChatMessageSnapshot {
   body: string;
   deliveryStatus: MessageDeliveryStatus;
   clientMessageId: string | null;
+  mediaKey: string | null;
+  mediaMimeType: string | null;
+  mediaSizeBytes: number | null;
+  isViewOnce: boolean;
+  viewOnceConsumedAt: Date | null;
+  viewOnceConsumedBy: string | null;
   deliveredAt: Date | null;
   readAt: Date | null;
   createdAt: Date;

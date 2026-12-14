@@ -18,7 +18,7 @@ export class ChatMessageSchemaClass {
   @Prop({ type: String, enum: MessageType, required: true, default: MessageType.TEXT })
   type: MessageType;
 
-  @Prop({ type: String, required: true })
+  @Prop({ type: String, default: '' })
   body: string;
 
   @Prop({ type: String, enum: MessageDeliveryStatus, required: true, default: MessageDeliveryStatus.SENT })
@@ -26,6 +26,24 @@ export class ChatMessageSchemaClass {
 
   @Prop({ type: String, default: null })
   clientMessageId: string | null;
+
+  @Prop({ type: String, default: null })
+  mediaKey: string | null;
+
+  @Prop({ type: String, default: null })
+  mediaMimeType: string | null;
+
+  @Prop({ type: Number, default: null })
+  mediaSizeBytes: number | null;
+
+  @Prop({ type: Boolean, required: true, default: false })
+  isViewOnce: boolean;
+
+  @Prop({ type: Date, default: null })
+  viewOnceConsumedAt: Date | null;
+
+  @Prop({ type: String, default: null })
+  viewOnceConsumedBy: string | null;
 
   @Prop({ type: Date, default: null })
   deliveredAt: Date | null;

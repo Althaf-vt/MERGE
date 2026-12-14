@@ -2,26 +2,22 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { AggregateRoot } from '../../../../shared/domain/events/aggregate-root';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { CHAT_ERROR_MESSAGES } from '../constants/chat-error-messages.constant';
-import { CHAT_POLICY } from '../constants/chat.constants';
+import { CHAT_DELIVERY_STATUS_RANK, CHAT_POLICY } from '../constants/chat.constants';
 import { ConversationStatus, MessageDeliveryStatus, MessageType } from '../enums/chat.enums';
 import {
   ChatConversationProps,
   ChatConversationSnapshot,
+  ConversationParticipantSettings,
   ConversationUnreadEntry,
   CreateDirectConversationParams,
+  CreateMessageRequestConversationParams,
   RecordConversationMessageParams,
 } from '../interfaces/chat-conversation.types';
 import { ParticipantPairVO } from '../value-objects/participant-pair.vo';
 
-const DELIVERY_STATUS_RANK: Readonly<Record<MessageDeliveryStatus, number>> = {
-  [MessageDeliveryStatus.SENT]: 1,
-  [MessageDeliveryStatus.DELIVERED]: 2,
-  [MessageDeliveryStatus.READ]: 3,
-};
-
 export class ChatConversation extends AggregateRoot {
   private readonly _pair: ParticipantPairVO;
-  private readonly _props: ChatConversationProps;
+  private readonly _props: ChatConversationSnapshot;
 
   private constructor(props: ChatConversationProps) {
     super();
@@ -35,6 +31,8 @@ export class ChatConversation extends AggregateRoot {
       participantIds: this._pair.participantIds,
       participantKey: this._pair.participantKey,
       status: props.status,
+      requestInitiatorId: props.requestInitiatorId?.trim() || null,
+      requestRecipientId: props.requestRecipientId?.trim() || null,
       lastMessageId: props.lastMessageId,
       lastMessagePreview: props.lastMessagePreview,
       lastMessageType: props.lastMessageType,
@@ -42,6 +40,7 @@ export class ChatConversation extends AggregateRoot {
       lastMessageDeliveryStatus: props.lastMessageDeliveryStatus,
       lastMessageAt: props.lastMessageAt,
       unreadCounts: this._normalizeUnreadCounts(props.unreadCounts),
+      participantSettings: this._normalizeParticipantSettings(props.participantSettings ?? []),
       createdAt: props.createdAt,
       updatedAt: props.updatedAt,
     };
@@ -59,6 +58,8 @@ export class ChatConversation extends AggregateRoot {
       participantIds: pair.participantIds,
       participantKey: pair.participantKey,
       status: ConversationStatus.ACTIVE,
+      requestInitiatorId: null,
+      requestRecipientId: null,
       lastMessageId: null,
       lastMessagePreview: null,
       lastMessageType: null,
@@ -69,6 +70,42 @@ export class ChatConversation extends AggregateRoot {
         { userId: pair.participantIds[0], count: 0 },
         { userId: pair.participantIds[1], count: 0 },
       ],
+      participantSettings: [],
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  public static createMessageRequest(params: CreateMessageRequestConversationParams): ChatConversation {
+    const now = params.now ?? new Date();
+    const initiatorId = params.initiatorId?.trim();
+    const recipientId = params.recipientId?.trim();
+    if (!initiatorId || !recipientId) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        CHAT_ERROR_MESSAGES.REQUEST_INITIATOR_AND_RECIPIENT_REQUIRED,
+      );
+    }
+
+    const pair = ParticipantPairVO.create({ userAId: initiatorId, userBId: recipientId });
+    return new ChatConversation({
+      id: params.id,
+      participantIds: pair.participantIds,
+      participantKey: pair.participantKey,
+      status: ConversationStatus.REQUEST,
+      requestInitiatorId: initiatorId,
+      requestRecipientId: recipientId,
+      lastMessageId: null,
+      lastMessagePreview: null,
+      lastMessageType: null,
+      lastMessageSenderId: null,
+      lastMessageDeliveryStatus: null,
+      lastMessageAt: null,
+      unreadCounts: [
+        { userId: pair.participantIds[0], count: 0 },
+        { userId: pair.participantIds[1], count: 0 },
+      ],
+      participantSettings: [],
       createdAt: now,
       updatedAt: now,
     });
@@ -92,6 +129,14 @@ export class ChatConversation extends AggregateRoot {
 
   get status(): ConversationStatus {
     return this._props.status;
+  }
+
+  get requestInitiatorId(): string | null {
+    return this._props.requestInitiatorId;
+  }
+
+  get requestRecipientId(): string | null {
+    return this._props.requestRecipientId;
   }
 
   get lastMessageId(): string | null {
@@ -122,6 +167,10 @@ export class ChatConversation extends AggregateRoot {
     return this._props.unreadCounts.map((entry) => ({ ...entry }));
   }
 
+  get participantSettings(): ConversationParticipantSettings[] {
+    return this._props.participantSettings.map((entry) => ({ ...entry }));
+  }
+
   get createdAt(): Date {
     return this._props.createdAt;
   }
@@ -142,6 +191,24 @@ export class ChatConversation extends AggregateRoot {
     return this._props.status === ConversationStatus.ACTIVE;
   }
 
+  public isRequest(): boolean {
+    return this._props.status === ConversationStatus.REQUEST;
+  }
+
+  public isDeclined(): boolean {
+    return this._props.status === ConversationStatus.DECLINED;
+  }
+
+  public isMutedFor(userId: string): boolean {
+    const normalized = userId.trim();
+    return this._props.participantSettings.find((entry) => entry.userId === normalized)?.isMuted ?? false;
+  }
+
+  public isHiddenFor(userId: string): boolean {
+    const normalized = userId.trim();
+    return this._props.participantSettings.find((entry) => entry.userId === normalized)?.isHidden ?? false;
+  }
+
   public getUnreadCountFor(userId: string): number {
     const normalized = userId.trim();
     if (!this.isParticipant(normalized)) {
@@ -154,7 +221,17 @@ export class ChatConversation extends AggregateRoot {
     if (!this.isActive()) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_ACTIVE);
     }
+    this._applyRecordedMessage(params);
+  }
 
+  public recordRequestMessage(params: RecordConversationMessageParams): void {
+    if (!this.isRequest()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_A_REQUEST);
+    }
+    this._applyRecordedMessage(params);
+  }
+
+  private _applyRecordedMessage(params: RecordConversationMessageParams): void {
     const senderId = params.senderId.trim();
     const recipientId = params.recipientId.trim();
     if (!this.isParticipant(senderId) || !this.isParticipant(recipientId) || senderId === recipientId) {
@@ -180,6 +257,111 @@ export class ChatConversation extends AggregateRoot {
     this._props.updatedAt = params.sentAt;
   }
 
+  public acceptRequest(userId: string, now = new Date()): void {
+    this._ensureRequestResponder(userId);
+    this._props.status = ConversationStatus.ACTIVE;
+    this._props.updatedAt = now;
+  }
+
+  public declineRequest(userId: string, now = new Date()): void {
+    const normalized = this._ensureRequestResponder(userId);
+    this._props.status = ConversationStatus.DECLINED;
+    this._props.unreadCounts = this._props.unreadCounts.map((entry) =>
+      entry.userId === normalized ? { userId: entry.userId, count: 0 } : { ...entry },
+    );
+    this._props.updatedAt = now;
+  }
+
+  public markDeclinedByBlock(now = new Date()): boolean {
+    if (!this.isRequest()) {
+      return false;
+    }
+    this._props.status = ConversationStatus.DECLINED;
+    this._props.unreadCounts = this._props.unreadCounts.map((entry) => ({ userId: entry.userId, count: 0 }));
+    this._props.updatedAt = now;
+    return true;
+  }
+
+  public hideForUser(userId: string, now = new Date()): void {
+    if (this.isDeclined()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CANNOT_HIDE_DECLINED_CONVERSATION);
+    }
+    this._updateParticipantSetting(
+      userId,
+      (entry) => ({
+        ...entry,
+        isHidden: true,
+        hiddenAt: now,
+      }),
+      now,
+    );
+  }
+
+  public unhideForUser(userId: string, now = new Date()): void {
+    this._updateParticipantSetting(
+      userId,
+      (entry) => ({
+        ...entry,
+        isHidden: false,
+        hiddenAt: null,
+      }),
+      now,
+    );
+  }
+
+  public muteForUser(userId: string, now = new Date()): void {
+    this._updateParticipantSetting(
+      userId,
+      (entry) => ({
+        ...entry,
+        isMuted: true,
+        mutedAt: now,
+      }),
+      now,
+    );
+  }
+
+  public unmuteForUser(userId: string, now = new Date()): void {
+    this._updateParticipantSetting(
+      userId,
+      (entry) => ({
+        ...entry,
+        isMuted: false,
+        mutedAt: null,
+      }),
+      now,
+    );
+  }
+
+  private _ensureRequestResponder(userId: string): string {
+    const normalized = userId.trim();
+    if (!this.isParticipant(normalized)) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.NOT_A_PARTICIPANT);
+    }
+    if (!this.isRequest()) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, CHAT_ERROR_MESSAGES.CONVERSATION_NOT_A_REQUEST);
+    }
+    if (this._props.requestRecipientId !== normalized) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.ONLY_REQUEST_RECIPIENT_CAN_RESPOND);
+    }
+    return normalized;
+  }
+
+  private _updateParticipantSetting(
+    userId: string,
+    updater: (entry: ConversationParticipantSettings) => ConversationParticipantSettings,
+    now: Date,
+  ): void {
+    const normalized = userId.trim();
+    if (!this.isParticipant(normalized)) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CHAT_ERROR_MESSAGES.NOT_A_PARTICIPANT);
+    }
+    this._props.participantSettings = this._props.participantSettings.map((entry) =>
+      entry.userId === normalized ? updater(entry) : { ...entry },
+    );
+    this._props.updatedAt = now;
+  }
+
   public markParticipantRead(userId: string, now = new Date()): void {
     const normalized = userId.trim();
     if (!this.isParticipant(normalized)) {
@@ -200,9 +382,9 @@ export class ChatConversation extends AggregateRoot {
       return;
     }
     const currentRank = this._props.lastMessageDeliveryStatus
-      ? DELIVERY_STATUS_RANK[this._props.lastMessageDeliveryStatus]
+      ? CHAT_DELIVERY_STATUS_RANK[this._props.lastMessageDeliveryStatus]
       : 0;
-    if (DELIVERY_STATUS_RANK[status] <= currentRank) {
+    if (CHAT_DELIVERY_STATUS_RANK[status] <= currentRank) {
       return;
     }
     this._props.lastMessageDeliveryStatus = status;
@@ -217,11 +399,25 @@ export class ChatConversation extends AggregateRoot {
     });
   }
 
+  private _normalizeParticipantSettings(entries: ConversationParticipantSettings[]): ConversationParticipantSettings[] {
+    return this._pair.participantIds.map((participantId) => {
+      const existing = entries.find((entry) => entry.userId === participantId);
+      return {
+        userId: participantId,
+        isMuted: existing?.isMuted ?? false,
+        isHidden: existing?.isHidden ?? false,
+        mutedAt: existing?.mutedAt ?? null,
+        hiddenAt: existing?.hiddenAt ?? null,
+      };
+    });
+  }
+
   public toJSON(): ChatConversationSnapshot {
     return {
       ...this._props,
       participantIds: this._pair.participantIds,
       unreadCounts: this.unreadCounts,
+      participantSettings: this.participantSettings,
     };
   }
 }

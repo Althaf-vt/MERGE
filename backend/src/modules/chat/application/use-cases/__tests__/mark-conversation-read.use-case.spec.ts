@@ -33,11 +33,17 @@ describe('MarkConversationReadUseCase', () => {
       findById: findConversationByIdMock,
       findByParticipantPair: jest.fn(),
       findOrCreateDirect: jest.fn(),
+      findOrCreateMessageRequest: jest.fn(),
       findUserConversationsPaginated: jest.fn(),
       recordLatestMessageAndIncrementUnread: jest.fn(),
       markLastMessageStatusIfMatches: jest.fn(),
       resetUnreadCount: resetUnreadCountMock,
       sumUnreadCountsForUser: jest.fn().mockResolvedValue(0),
+      acceptMessageRequest: jest.fn(),
+      declineMessageRequest: jest.fn(),
+      declinePendingRequestBetween: jest.fn(),
+      setParticipantHidden: jest.fn(),
+      setParticipantMuted: jest.fn(),
     };
     const messageRepo: jest.Mocked<IChatMessageRepository> = {
       create: jest.fn(),
@@ -47,11 +53,14 @@ describe('MarkConversationReadUseCase', () => {
       markDeliveredByIds: jest.fn(),
       markAllPendingAsDeliveredForRecipient: jest.fn(),
       markConversationMessagesRead: markConversationReadMock,
+      consumeViewOnceAtomically: jest.fn(),
     };
     const realtimeNotifier: jest.Mocked<IChatRealtimeNotifier> = {
       notifyNewMessage: jest.fn(),
       notifyReceiptUpdate: notifyReceiptUpdateMock,
       notifyUnreadUpdate: notifyUnreadUpdateMock,
+      notifyConversationUpdated: jest.fn(),
+      notifyViewOnceConsumed: jest.fn(),
     };
 
     useCase = new MarkConversationReadUseCase(conversationRepo, messageRepo, realtimeNotifier);

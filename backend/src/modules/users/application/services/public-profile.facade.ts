@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { BLOCK_USER_USE_CASE, IBlockUserUseCase } from '../interfaces/block-management.use-case.interface';
 import {
   IPublicProfileFacade,
   PublicProfileDto,
@@ -14,6 +15,7 @@ import {
 export class PublicProfileFacade implements IPublicProfileFacade {
   constructor(
     @Inject(GET_PUBLIC_PROFILE_USE_CASE) private readonly _getPublicProfileUseCase: IGetPublicProfileUseCase,
+    @Inject(BLOCK_USER_USE_CASE) private readonly _blockUserUseCase: IBlockUserUseCase,
   ) {}
 
   async isProfileInteractable(userId: string): Promise<boolean> {
@@ -34,5 +36,12 @@ export class PublicProfileFacade implements IPublicProfileFacade {
 
   async getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>> {
     return this._getPublicProfileUseCase.getPublicProfiles(userIds);
+  }
+
+  async blockUser(blockerId: string, targetUserId: string, reason?: string): Promise<void> {
+    await this._blockUserUseCase.execute(blockerId, {
+      blockedId: targetUserId,
+      reason,
+    });
   }
 }

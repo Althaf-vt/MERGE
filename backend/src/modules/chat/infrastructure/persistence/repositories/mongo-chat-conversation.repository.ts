@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ChatConversation } from '../../../domain/entities/chat-conversation.entity';
-import { ConversationStatus, MessageDeliveryStatus } from '../../../domain/enums/chat.enums';
+import { ChatInboxTab, ConversationStatus, MessageDeliveryStatus } from '../../../domain/enums/chat.enums';
 import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
 import {
   ChatConversationPage,
   ChatConversationPageQuery,
+  ConversationParticipantSettings,
   RecordConversationMessageParams,
 } from '../../../domain/interfaces/chat-conversation.types';
 import { ParticipantPairVO } from '../../../domain/value-objects/participant-pair.vo';
@@ -33,6 +34,23 @@ export class MongoChatConversationRepository implements IChatConversationReposit
   }
 
   async findOrCreateDirect(pair: ParticipantPairVO): Promise<ChatConversation> {
+    return this._findOrCreateConversation(pair, ConversationStatus.ACTIVE, null, null);
+  }
+
+  async findOrCreateMessageRequest(
+    pair: ParticipantPairVO,
+    initiatorId: string,
+    recipientId: string,
+  ): Promise<ChatConversation> {
+    return this._findOrCreateConversation(pair, ConversationStatus.REQUEST, initiatorId, recipientId);
+  }
+
+  private async _findOrCreateConversation(
+    pair: ParticipantPairVO,
+    status: ConversationStatus,
+    requestInitiatorId: string | null,
+    requestRecipientId: string | null,
+  ): Promise<ChatConversation> {
     const doc = await this._model
       .findOneAndUpdate(
         { participantKey: pair.participantKey },
@@ -40,7 +58,9 @@ export class MongoChatConversationRepository implements IChatConversationReposit
           $setOnInsert: {
             participantIds: pair.participantIds,
             participantKey: pair.participantKey,
-            status: ConversationStatus.ACTIVE,
+            status,
+            requestInitiatorId,
+            requestRecipientId,
             lastMessageId: null,
             lastMessagePreview: null,
             lastMessageType: null,
@@ -51,6 +71,7 @@ export class MongoChatConversationRepository implements IChatConversationReposit
               { userId: pair.participantIds[0], count: 0 },
               { userId: pair.participantIds[1], count: 0 },
             ],
+            participantSettings: this._defaultParticipantSettings(pair),
           },
         },
         { upsert: true, returnDocument: 'after' },
@@ -64,7 +85,7 @@ export class MongoChatConversationRepository implements IChatConversationReposit
     query: ChatConversationPageQuery,
   ): Promise<ChatConversationPage<ChatConversation>> {
     const skip = (query.page - 1) * query.limit;
-    const filter = { participantIds: query.userId, status: ConversationStatus.ACTIVE };
+    const filter = this._buildInboxFilter(query.userId, query.tab ?? ChatInboxTab.ACTIVE);
 
     const [docs, total] = await Promise.all([
       this._model.find(filter).sort({ lastMessageAt: -1, updatedAt: -1 }).skip(skip).limit(query.limit).exec(),
@@ -165,5 +186,176 @@ export class MongoChatConversationRepository implements IChatConversationReposit
       .exec();
 
     return rows[0]?.total ?? 0;
+  }
+
+  async acceptMessageRequest(
+    conversationId: string,
+    recipientId: string,
+    now = new Date(),
+  ): Promise<ChatConversation | null> {
+    if (!Types.ObjectId.isValid(conversationId)) return null;
+
+    const doc = await this._model
+      .findOneAndUpdate(
+        {
+          _id: conversationId,
+          status: ConversationStatus.REQUEST,
+          requestRecipientId: recipientId,
+        },
+        { $set: { status: ConversationStatus.ACTIVE, updatedAt: now } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+
+    return doc ? ChatConversationPersistenceMapper.toDomain(doc) : null;
+  }
+
+  async declineMessageRequest(
+    conversationId: string,
+    recipientId: string,
+    now = new Date(),
+  ): Promise<ChatConversation | null> {
+    if (!Types.ObjectId.isValid(conversationId)) return null;
+
+    const doc = await this._model
+      .findOneAndUpdate(
+        {
+          _id: conversationId,
+          status: ConversationStatus.REQUEST,
+          requestRecipientId: recipientId,
+        },
+        {
+          $set: {
+            status: ConversationStatus.DECLINED,
+            'unreadCounts.$[elem].count': 0,
+            updatedAt: now,
+          },
+        },
+        {
+          arrayFilters: [{ 'elem.userId': recipientId }],
+          returnDocument: 'after',
+        },
+      )
+      .exec();
+
+    return doc ? ChatConversationPersistenceMapper.toDomain(doc) : null;
+  }
+
+  async declinePendingRequestBetween(pair: ParticipantPairVO, now = new Date()): Promise<ChatConversation | null> {
+    const doc = await this._model
+      .findOneAndUpdate(
+        {
+          participantKey: pair.participantKey,
+          status: ConversationStatus.REQUEST,
+        },
+        {
+          $set: {
+            status: ConversationStatus.DECLINED,
+            'unreadCounts.$[].count': 0,
+            updatedAt: now,
+          },
+        },
+        { returnDocument: 'after' },
+      )
+      .exec();
+
+    return doc ? ChatConversationPersistenceMapper.toDomain(doc) : null;
+  }
+
+  async setParticipantHidden(
+    conversationId: string,
+    userId: string,
+    isHidden: boolean,
+    now = new Date(),
+  ): Promise<ChatConversation | null> {
+    return this._updateParticipantSettingFlag(
+      conversationId,
+      userId,
+      { 'participantSettings.$.isHidden': isHidden, 'participantSettings.$.hiddenAt': isHidden ? now : null },
+      { userId, isMuted: false, isHidden, mutedAt: null, hiddenAt: isHidden ? now : null },
+      now,
+    );
+  }
+
+  async setParticipantMuted(
+    conversationId: string,
+    userId: string,
+    isMuted: boolean,
+    now = new Date(),
+  ): Promise<ChatConversation | null> {
+    return this._updateParticipantSettingFlag(
+      conversationId,
+      userId,
+      { 'participantSettings.$.isMuted': isMuted, 'participantSettings.$.mutedAt': isMuted ? now : null },
+      { userId, isMuted, isHidden: false, mutedAt: isMuted ? now : null, hiddenAt: null },
+      now,
+    );
+  }
+
+  private async _updateParticipantSettingFlag(
+    conversationId: string,
+    userId: string,
+    setFields: Record<string, unknown>,
+    fallbackEntry: ConversationParticipantSettings,
+    now: Date,
+  ): Promise<ChatConversation | null> {
+    if (!Types.ObjectId.isValid(conversationId)) return null;
+
+    const updated = await this._model
+      .findOneAndUpdate(
+        { _id: conversationId, participantIds: userId, 'participantSettings.userId': userId },
+        { $set: { ...setFields, updatedAt: now } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+
+    if (updated) {
+      return ChatConversationPersistenceMapper.toDomain(updated);
+    }
+
+    const pushed = await this._model
+      .findOneAndUpdate(
+        { _id: conversationId, participantIds: userId, 'participantSettings.userId': { $ne: userId } },
+        { $push: { participantSettings: fallbackEntry }, $set: { updatedAt: now } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+
+    return pushed ? ChatConversationPersistenceMapper.toDomain(pushed) : null;
+  }
+
+  private _buildInboxFilter(userId: string, tab: ChatInboxTab): Record<string, unknown> {
+    if (tab === ChatInboxTab.REQUESTS) {
+      return {
+        participantIds: userId,
+        status: ConversationStatus.REQUEST,
+        requestRecipientId: userId,
+        participantSettings: { $not: { $elemMatch: { userId, isHidden: true } } },
+      };
+    }
+
+    if (tab === ChatInboxTab.HIDDEN) {
+      return {
+        participantIds: userId,
+        status: { $in: [ConversationStatus.ACTIVE, ConversationStatus.REQUEST] },
+        participantSettings: { $elemMatch: { userId, isHidden: true } },
+      };
+    }
+
+    return {
+      participantIds: userId,
+      status: ConversationStatus.ACTIVE,
+      participantSettings: { $not: { $elemMatch: { userId, isHidden: true } } },
+    };
+  }
+
+  private _defaultParticipantSettings(pair: ParticipantPairVO): ConversationParticipantSettings[] {
+    return pair.participantIds.map((userId) => ({
+      userId,
+      isMuted: false,
+      isHidden: false,
+      mutedAt: null,
+      hiddenAt: null,
+    }));
   }
 }

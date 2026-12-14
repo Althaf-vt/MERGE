@@ -36,6 +36,7 @@ describe('ChatSocketAuthService', () => {
       getBlockedUserIds: jest.fn(),
       getPublicProfile: jest.fn(),
       getPublicProfiles: jest.fn(),
+      blockUser: jest.fn(),
     };
 
     service = new ChatSocketAuthService(tokenService, sessionService, publicProfileFacade);

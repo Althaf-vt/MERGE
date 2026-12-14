@@ -17,3 +17,9 @@ export enum MessageDeliveryStatus {
   DELIVERED = 'DELIVERED',
   READ = 'READ',
 }
+
+export enum ChatInboxTab {
+  ACTIVE = 'ACTIVE',
+  REQUESTS = 'REQUESTS',
+  HIDDEN = 'HIDDEN',
+}

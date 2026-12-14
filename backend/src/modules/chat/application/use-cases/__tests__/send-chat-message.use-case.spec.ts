@@ -6,15 +6,18 @@ import { ChatMessage } from '../../../domain/entities/chat-message.entity';
 import { MessageDeliveryStatus } from '../../../domain/enums/chat.enums';
 import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
 import { IChatMessageRepository } from '../../../domain/interfaces/chat-message-repository.interface';
+import { IChatMediaStorageService } from '../../interfaces/chat-media-storage.interface';
 import { ChatRateLimitConfig } from '../../interfaces/chat-message.use-cases.interface';
 import { IChatParticipantEligibilityService } from '../../interfaces/chat-participant-eligibility.service.interface';
 import { IChatPresenceService } from '../../interfaces/chat-presence.service.interface';
 import { IChatPushAlertService } from '../../interfaces/chat-push-alert.interface';
 import { IChatRateLimiter } from '../../interfaces/chat-rate-limiter.interface';
 import { IChatRealtimeNotifier } from '../../interfaces/chat-realtime-notifier.interface';
+import { ChatMessageDispatchService } from '../../services/chat-message-dispatch.service';
 import { SendChatMessageUseCase } from '../send-chat-message.use-case';
 
 describe('SendChatMessageUseCase', () => {
+  let conversation: ChatConversation;
   let createMessageMock: jest.Mock<Promise<ChatMessage>, [ChatMessage]>;
   let findByClientMessageIdMock: jest.Mock<Promise<ChatMessage | null>, [string, string, string]>;
   let ensureUsersCanChatMock: jest.Mock<Promise<void>, [string, string]>;
@@ -29,7 +32,7 @@ describe('SendChatMessageUseCase', () => {
   const rateLimitConfig: ChatRateLimitConfig = { maxMessages: 30, windowSeconds: 60 };
 
   beforeEach(() => {
-    const conversation = ChatConversation.createDirect({ id: 'conv-1', userAId: 'user-1', userBId: 'user-2' });
+    conversation = ChatConversation.createDirect({ id: 'conv-1', userAId: 'user-1', userBId: 'user-2' });
 
     createMessageMock = jest
       .fn<Promise<ChatMessage>, [ChatMessage]>()
@@ -49,11 +52,17 @@ describe('SendChatMessageUseCase', () => {
       findById: jest.fn().mockResolvedValue(conversation),
       findByParticipantPair: jest.fn(),
       findOrCreateDirect: jest.fn(),
+      findOrCreateMessageRequest: jest.fn(),
       findUserConversationsPaginated: jest.fn(),
       recordLatestMessageAndIncrementUnread: jest.fn().mockResolvedValue(conversation),
       markLastMessageStatusIfMatches: jest.fn().mockResolvedValue(undefined),
       resetUnreadCount: jest.fn(),
       sumUnreadCountsForUser: jest.fn().mockResolvedValue(1),
+      acceptMessageRequest: jest.fn(),
+      declineMessageRequest: jest.fn(),
+      declinePendingRequestBetween: jest.fn(),
+      setParticipantHidden: jest.fn(),
+      setParticipantMuted: jest.fn(),
     };
     const messageRepo: jest.Mocked<IChatMessageRepository> = {
       create: createMessageMock,
@@ -63,6 +72,7 @@ describe('SendChatMessageUseCase', () => {
       markDeliveredByIds: jest.fn().mockResolvedValue({ updatedCount: 1, messageIds: ['msg-1'] }),
       markAllPendingAsDeliveredForRecipient: jest.fn(),
       markConversationMessagesRead: jest.fn(),
+      consumeViewOnceAtomically: jest.fn(),
     };
     const eligibilityService: jest.Mocked<IChatParticipantEligibilityService> = {
       ensureUsersCanChat: ensureUsersCanChatMock,
@@ -80,12 +90,19 @@ describe('SendChatMessageUseCase', () => {
       notifyNewMessage: notifyNewMessageMock,
       notifyReceiptUpdate: notifyReceiptUpdateMock,
       notifyUnreadUpdate: notifyUnreadUpdateMock,
+      notifyConversationUpdated: jest.fn(),
+      notifyViewOnceConsumed: jest.fn(),
     };
     const pushAlertService: jest.Mocked<IChatPushAlertService> = {
       dispatchNewMessageAlert: dispatchPushAlertMock,
     };
+    const mediaStorage: jest.Mocked<IChatMediaStorageService> = {
+      uploadChatImage: jest.fn(),
+      presignChatImage: jest.fn(),
+      deleteChatImage: jest.fn(),
+    };
 
-    useCase = new SendChatMessageUseCase(
+    const dispatchService = new ChatMessageDispatchService(
       conversationRepo,
       messageRepo,
       eligibilityService,
@@ -94,7 +111,9 @@ describe('SendChatMessageUseCase', () => {
       presenceService,
       realtimeNotifier,
       pushAlertService,
+      mediaStorage,
     );
+    useCase = new SendChatMessageUseCase(dispatchService);
   });
 
   it('delivers online messages as DELIVERED with socket notifications and skips push alert', async () => {
@@ -132,6 +151,19 @@ describe('SendChatMessageUseCase', () => {
       expect.objectContaining({ recipientId: 'user-2', conversationId: 'conv-1', messageId: 'msg-1' }),
     );
     expect(notifyNewMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('suppresses offline push alert when recipient muted the conversation', async () => {
+    isUserOnlineMock.mockResolvedValue(false);
+    conversation.muteForUser('user-2');
+
+    const result = await useCase.execute('user-1', {
+      conversationId: 'conv-1',
+      body: 'Muted ping',
+    });
+
+    expect(result.deliveryStatus).toBe(MessageDeliveryStatus.SENT);
+    expect(dispatchPushAlertMock).not.toHaveBeenCalled();
   });
 
   it('returns existing message idempotently when clientMessageId already exists', async () => {

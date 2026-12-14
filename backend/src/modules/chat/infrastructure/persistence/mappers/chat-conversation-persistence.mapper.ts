@@ -10,6 +10,8 @@ export class ChatConversationPersistenceMapper {
       participantIds: [firstId, secondId],
       participantKey: doc.participantKey,
       status: doc.status,
+      requestInitiatorId: doc.requestInitiatorId ?? null,
+      requestRecipientId: doc.requestRecipientId ?? null,
       lastMessageId: doc.lastMessageId ?? null,
       lastMessagePreview: doc.lastMessagePreview ?? null,
       lastMessageType: doc.lastMessageType ?? null,
@@ -19,6 +21,13 @@ export class ChatConversationPersistenceMapper {
       unreadCounts: (doc.unreadCounts ?? []).map((entry) => ({
         userId: entry.userId,
         count: entry.count,
+      })),
+      participantSettings: (doc.participantSettings ?? []).map((entry) => ({
+        userId: entry.userId,
+        isMuted: Boolean(entry.isMuted),
+        isHidden: Boolean(entry.isHidden),
+        mutedAt: entry.mutedAt ?? null,
+        hiddenAt: entry.hiddenAt ?? null,
       })),
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
@@ -35,6 +44,8 @@ export class ChatConversationPersistenceMapper {
       participantIds: snapshot.participantIds,
       participantKey: snapshot.participantKey,
       status: snapshot.status,
+      requestInitiatorId: snapshot.requestInitiatorId,
+      requestRecipientId: snapshot.requestRecipientId,
       lastMessageId: snapshot.lastMessageId,
       lastMessagePreview: snapshot.lastMessagePreview,
       lastMessageType: snapshot.lastMessageType,
@@ -42,6 +53,7 @@ export class ChatConversationPersistenceMapper {
       lastMessageDeliveryStatus: snapshot.lastMessageDeliveryStatus,
       lastMessageAt: snapshot.lastMessageAt,
       unreadCounts: snapshot.unreadCounts,
+      participantSettings: snapshot.participantSettings,
       updatedAt: snapshot.updatedAt,
     };
   }

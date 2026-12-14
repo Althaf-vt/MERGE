@@ -34,8 +34,10 @@ import {
   IChatPresenceService,
 } from '../../application/interfaces/chat-presence.service.interface';
 import {
+  ChatConversationUpdatedPayload,
   ChatReceiptUpdatePayload,
   ChatUnreadUpdatePayload,
+  ChatViewOnceConsumedPayload,
   IChatRealtimeNotifier,
 } from '../../application/interfaces/chat-realtime-notifier.interface';
 import {
@@ -43,11 +45,11 @@ import {
   IChatSocketAuthService,
 } from '../../application/interfaces/chat-socket-auth.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
-import { CHAT_POLICY, CHAT_SOCKET_EVENTS } from '../../domain/constants/chat.constants';
+import { CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../constants/chat-transport.constant';
 import { ChatAuthenticatedSocket, ChatSocketAck } from '../interfaces/chat-gateway.types';
 
 @WebSocketGateway({
-  namespace: CHAT_POLICY.SOCKET_NAMESPACE,
+  namespace: CHAT_TRANSPORT.SOCKET_NAMESPACE,
   cors: { origin: EnvConfig.app.frontendUrl, credentials: true },
 })
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }))
@@ -139,6 +141,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
     this._emitToUser(userId, CHAT_SOCKET_EVENTS.UNREAD_UPDATE, payload);
   }
 
+  notifyConversationUpdated(userId: string, payload: ChatConversationUpdatedPayload): void {
+    this._emitToUser(userId, CHAT_SOCKET_EVENTS.CONVERSATION_UPDATED, payload);
+  }
+
+  notifyViewOnceConsumed(userId: string, payload: ChatViewOnceConsumedPayload): void {
+    this._emitToUser(userId, CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED, payload);
+  }
+
   private async _runAuthorizedAction<T>(
     client: ChatAuthenticatedSocket,
     action: (userId: string) => Promise<ChatSocketAck<T>>,
@@ -175,6 +185,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, IC
   }
 
   private _userRoom(userId: string): string {
-    return `${CHAT_POLICY.USER_ROOM_PREFIX}${userId}`;
+    return `${CHAT_TRANSPORT.USER_ROOM_PREFIX}${userId}`;
   }
 }

@@ -18,7 +18,7 @@ export class BlockUserDto {
 
   @IsOptional()
   @IsEnum(BlockReason, { message: 'Invalid block reason provided.' })
-  reason?: BlockReason;
+  reason?: BlockReason | string;
 }
 
 export interface BlockedUserResponseDto {
