@@ -6,4 +6,6 @@ export const CHAT_CONFIG_DEFAULTS = {
   VIEW_ONCE_PRESIGN_TTL_SECONDS: 60,
   MAX_IMAGE_BYTES: 5 * 1024 * 1024,
   IMAGE_FOLDER_PREFIX: 'chat-media',
+  CALL_RING_TIMEOUT_SECONDS: 40,
+  DEFAULT_STUN_URLS: ['stun:stun.l.google.com:19302'] as readonly string[],
 } as const;
