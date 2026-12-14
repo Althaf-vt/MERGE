@@ -27,6 +27,7 @@ describe('SendPriorityIntroUseCase', () => {
       getBlockedUserIds: jest.fn(),
       getPublicProfile: jest.fn(),
       getPublicProfiles: jest.fn(),
+      blockUser: jest.fn(),
     };
     const billingFacade: jest.Mocked<IBillingFacade> = {
       deductPriorityCredit: deductPriorityCreditMock,
