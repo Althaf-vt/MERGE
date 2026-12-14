@@ -39,6 +39,7 @@ export interface ChatPartnerPreviewDto {
   displayName: string;
   profilePhotoUrl: string | null;
   isInteractable: boolean;
+  isOnline: boolean;
 }
 
 export interface ChatConversationPreviewDto {
