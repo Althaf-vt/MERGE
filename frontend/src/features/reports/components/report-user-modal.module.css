@@ -1,0 +1,446 @@
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.5);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 1rem;
+}
+
+.modalContent {
+    background-color: #ffffff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.18);
+    border: 1px solid #f3f4f6;
+    overflow: hidden;
+    animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modalHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.headerLeft {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.headerIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.headerText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.sourceBadge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6d28d9;
+    background-color: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.closeButton {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.closeButton:hover:not(:disabled) {
+    color: #111827;
+    background-color: #f3f4f6;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.modalBody {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.fieldGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fieldLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fieldLabel {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.fieldHint {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.requiredBadge {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.reasonList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.reasonOption {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.reasonOption:hover {
+    border-color: #d1d5db;
+    background-color: #f9fafb;
+}
+
+.reasonOptionSelected {
+    border-color: #7c3aed;
+    background-color: #f5f3ff;
+}
+
+.reasonRadio {
+    margin-top: 0.2rem;
+    accent-color: #7c3aed;
+    cursor: pointer;
+}
+
+.reasonContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.reasonTitle {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.reasonDescription {
+    font-size: 0.75rem;
+    color: #6b7280;
+    line-height: 1.35;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    padding: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: #111827;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.uploadRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.uploadButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 10px;
+    border: 1px dashed #d1d5db;
+    background-color: #f9fafb;
+    color: #374151;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.uploadButton:hover:not(:disabled) {
+    border-color: #7c3aed;
+    background-color: #f5f3ff;
+    color: #6d28d9;
+}
+
+.hiddenInput {
+    display: none;
+}
+
+.fileChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.fileChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 9999px;
+    background-color: #f3f4f6;
+    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 500;
+    max-width: 220px;
+}
+
+.fileChipName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fileRemoveButton {
+    background: transparent;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.fileRemoveButton:hover {
+    color: #dc2626;
+}
+
+.blockCheckboxRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+}
+
+.blockCheckbox {
+    margin-top: 0.15rem;
+    accent-color: #dc2626;
+    cursor: pointer;
+}
+
+.blockLabel {
+    font-size: 0.8125rem;
+    color: #374151;
+    line-height: 1.4;
+}
+
+.errorBanner {
+    padding: 0.625rem 0.875rem;
+    border-radius: 10px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.modalFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #f3f4f6;
+    background-color: #fafafa;
+}
+
+.cancelButton {
+    padding: 0.5625rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancelButton:hover:not(:disabled) {
+    background-color: #f9fafb;
+}
+
+.submitButton {
+    padding: 0.5625rem 1.125rem;
+    border-radius: 10px;
+    border: none;
+    background-color: #dc2626;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+.submitButton:disabled,
+.cancelButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.successBody {
+    padding: 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+}
+
+.successIcon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #ecfdf5;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.successTitle {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.successText {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #4b5563;
+    line-height: 1.5;
+}
+
+.reportCodePill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background-color: #f3f4f6;
+    color: #111827;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.doneButton {
+    padding: 0.5625rem 1.25rem;
+    border-radius: 10px;
+    border: none;
+    background-color: #7c3aed;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.doneButton:hover {
+    background-color: #6d28d9;
+}
