@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { ChatMediaPresignResponseDto } from '../types/chat.types';
+import { CloseIcon, ViewOnceIcon } from './chat-icons.component';
 import styles from './chat-view-once-modal.module.css';
 
 export interface ChatViewOnceModalProps {
@@ -30,9 +31,19 @@ export const ChatViewOnceModal = ({ isOpen, media, isLoading, errorMessage, onCl
         <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="View-once photo" onClick={onClose}>
             <div className={styles.modalCard} onClick={(event) => event.stopPropagation()}>
                 <div className={styles.modalHeader}>
-                    <span className={styles.modalTitle}>View-Once Photo</span>
-                    <button type="button" className={styles.closeButton} onClick={onClose}>
-                        Close
+                    <div className={styles.modalTitleGroup}>
+                        <span className={styles.viewOnceBadge}>
+                            <ViewOnceIcon size={16} />
+                        </span>
+                        <span className={styles.modalTitle}>View-Once Photo</span>
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.closeButton}
+                        onClick={onClose}
+                        aria-label="Close view-once photo"
+                    >
+                        <CloseIcon size={18} />
                     </button>
                 </div>
 
@@ -46,9 +57,7 @@ export const ChatViewOnceModal = ({ isOpen, media, isLoading, errorMessage, onCl
                     ) : media?.mediaUrl ? (
                         <>
                             <img src={media.mediaUrl} alt="View-once attachment" className={styles.mediaImage} />
-                            <p className={styles.noticeText}>
-                                This photo can only be viewed once and will disappear after you close it.
-                            </p>
+                            <p className={styles.noticeText}>View once · Disappears after closing</p>
                         </>
                     ) : (
                         <p className={styles.statusText}>This view-once photo is no longer available.</p>
