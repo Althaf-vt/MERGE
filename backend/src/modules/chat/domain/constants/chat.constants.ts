@@ -14,6 +14,12 @@ export const CHAT_POLICY = {
   SOCKET_NAMESPACE: '/chat',
   USER_ROOM_PREFIX: 'user:',
   CONVERSATION_ROOM_PREFIX: 'conversation:',
+  IMAGE_UPLOAD_FIELD: 'file',
+  MAX_IMAGE_BYTES: 5 * 1024 * 1024,
+  DEFAULT_IMAGE_PRESIGN_TTL_SECONDS: 900,
+  DEFAULT_VIEW_ONCE_PRESIGN_TTL_SECONDS: 60,
+  IMAGE_PREVIEW_LABEL: 'Photo',
+  VIEW_ONCE_IMAGE_PREVIEW_LABEL: 'View-once photo',
 } as const;
 
 export const CHAT_SOCKET_EVENTS = {
@@ -26,6 +32,7 @@ export const CHAT_SOCKET_EVENTS = {
   RECEIPT_UPDATE: 'chat:receipt_update',
   UNREAD_UPDATE: 'chat:unread_update',
   CONVERSATION_UPDATED: 'chat:conversation_updated',
+  VIEW_ONCE_CONSUMED: 'chat:view_once_consumed',
   ERROR: 'chat:error',
 } as const;
 
