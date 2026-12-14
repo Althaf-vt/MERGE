@@ -42,7 +42,9 @@ export const CHAT_ERROR_MESSAGES = {
   CALL_ALREADY_ACTIVE: 'An active or ringing call already exists for this conversation.',
   CALL_NOT_PARTICIPANT: 'User is not a participant in this call session.',
   CALL_ONLY_CALLEE_CAN_RESPOND: 'Only the callee can accept or decline an incoming call.',
-  CALL_NOT_RINGING: 'This call is no longer ringing.',
+  CALL_ONLY_CALLER_CAN_CANCEL: 'Only the caller can cancel a ringing call.',
   CALL_NOT_SIGNALABLE: 'WebRTC signaling is only allowed while a call is ringing or active.',
+  CALL_DURATION_INVALID: 'Call duration cannot be negative.',
+  CALL_ID_MISSING_FOR_DTO: 'Call session must be persisted before mapping to response DTO.',
   CALL_INVALID_TRANSITION: (from: string, to: string) => `Invalid call status transition from ${from} to ${to}.`,
 } as const;

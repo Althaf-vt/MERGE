@@ -16,7 +16,21 @@ export interface CallSessionProps {
   readonly updatedAt: Date;
 }
 
-export type CallSessionSnapshot = CallSessionProps;
+export interface CallSessionSnapshot {
+  readonly id: string | undefined;
+  readonly callId: string;
+  readonly conversationId: string;
+  readonly callerId: string;
+  readonly calleeId: string;
+  readonly callType: CallType;
+  readonly status: CallStatus;
+  readonly startedAt: Date | null;
+  readonly endedAt: Date | null;
+  readonly durationSeconds: number;
+  readonly endReason: CallEndReason | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
 
 export interface CreateCallSessionParams {
   readonly callId: string;
@@ -24,15 +38,5 @@ export interface CreateCallSessionParams {
   readonly callerId: string;
   readonly calleeId: string;
   readonly callType: CallType;
-  readonly now?: Date;
-}
-
-export interface CallSessionStatusTransition {
-  readonly expectedStatuses: readonly CallStatus[];
-  readonly nextStatus: CallStatus;
-  readonly startedAt?: Date | null;
-  readonly endedAt?: Date | null;
-  readonly durationSeconds?: number;
-  readonly endReason?: CallEndReason | null;
   readonly now?: Date;
 }
