@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
@@ -12,6 +12,7 @@ import {
     useDeclineMessageRequestMutation,
     useGetConversationMessagesQuery,
     useGetConversationsQuery,
+    useGetIceServersQuery,
     useHideConversationMutation,
     useMarkConversationReadMutation,
     useMuteConversationMutation,
@@ -20,6 +21,7 @@ import {
     useUnmuteConversationMutation,
 } from '../api/chat.api';
 import { ChatActionConfirmModal, type ChatConfirmActionType } from '../components/chat-action-confirm-modal.component';
+import { ChatCallModal } from '../components/chat-call-modal.component';
 import { CloseIcon } from '../components/chat-icons.component';
 import { ChatImageLightboxModal } from '../components/chat-image-lightbox-modal.component';
 import { ChatInboxList } from '../components/chat-inbox-list.component';
@@ -29,7 +31,15 @@ import { ChatThreadHeader } from '../components/chat-thread-header.component';
 import { ChatViewOnceModal } from '../components/chat-view-once-modal.component';
 import { CHAT_POLICY } from '../constants/chat.constants';
 import { useChatSocket } from '../hooks/use-chat-socket.hook';
+import { useWebRtcCall } from '../hooks/use-webrtc-call.hook';
 import type {
+    CallAcceptedPayload,
+    CallEndedPayload,
+    CallIceCandidatePayload,
+    CallIncomingPayload,
+    CallRingingPayload,
+    CallSdpPayload,
+    CallType,
     ChatConversationPreviewDto,
     ChatInboxTab,
     ChatMediaPresignResponseDto,
@@ -61,9 +71,89 @@ export const ChatInboxPage = () => {
     const [viewOnceMedia, setViewOnceMedia] = useState<ChatMediaPresignResponseDto | null>(null);
     const [viewOnceError, setViewOnceError] = useState<string | null>(null);
 
-    const { isConnected, sendMessage, markRead } = useChatSocket({
+    const callSocketHandlersRef = useRef<{
+        onCallRinging?: (payload: CallRingingPayload) => void;
+        onCallIncoming?: (payload: CallIncomingPayload) => void;
+        onCallAccepted?: (payload: CallAcceptedPayload) => void;
+        onCallOffer?: (payload: CallSdpPayload) => void;
+        onCallAnswer?: (payload: CallSdpPayload) => void;
+        onCallIceCandidate?: (payload: CallIceCandidatePayload) => void;
+        onCallEnded?: (payload: CallEndedPayload) => void;
+    }>({});
+
+    const {
+        isConnected,
+        sendMessage,
+        markRead,
+        initiateCall,
+        acceptCall,
+        declineCall,
+        endCall,
+        sendCallOffer,
+        sendCallAnswer,
+        sendCallIceCandidate,
+    } = useChatSocket({
         onSocketError: (payload) => setActionError(payload.message),
+        onCallRinging: (payload) => callSocketHandlersRef.current.onCallRinging?.(payload),
+        onCallIncoming: (payload) => callSocketHandlersRef.current.onCallIncoming?.(payload),
+        onCallAccepted: (payload) => callSocketHandlersRef.current.onCallAccepted?.(payload),
+        onCallOffer: (payload) => callSocketHandlersRef.current.onCallOffer?.(payload),
+        onCallAnswer: (payload) => callSocketHandlersRef.current.onCallAnswer?.(payload),
+        onCallIceCandidate: (payload) => callSocketHandlersRef.current.onCallIceCandidate?.(payload),
+        onCallEnded: (payload) => callSocketHandlersRef.current.onCallEnded?.(payload),
     });
+
+    const { data: iceServersResponse } = useGetIceServersQuery(undefined, {
+        skip: !currentUserId,
+    });
+
+    const {
+        callState,
+        startCall,
+        acceptIncomingCall,
+        declineIncomingCall,
+        hangupCall,
+        toggleMute,
+        toggleCamera,
+        dismissEndedCall,
+        handleCallRinging,
+        handleCallIncoming,
+        handleCallAccepted,
+        handleCallOffer,
+        handleCallAnswer,
+        handleCallIceCandidate,
+        handleCallEnded,
+    } = useWebRtcCall({
+        initiateCall,
+        acceptCall,
+        declineCall,
+        endCall,
+        sendCallOffer,
+        sendCallAnswer,
+        sendCallIceCandidate,
+        fallbackIceServers: iceServersResponse?.data ?? [],
+        onCallError: (message) => setActionError(message),
+    });
+
+    useEffect(() => {
+        callSocketHandlersRef.current = {
+            onCallRinging: handleCallRinging,
+            onCallIncoming: handleCallIncoming,
+            onCallAccepted: handleCallAccepted,
+            onCallOffer: handleCallOffer,
+            onCallAnswer: handleCallAnswer,
+            onCallIceCandidate: handleCallIceCandidate,
+            onCallEnded: handleCallEnded,
+        };
+    }, [
+        handleCallRinging,
+        handleCallIncoming,
+        handleCallAccepted,
+        handleCallOffer,
+        handleCallAnswer,
+        handleCallIceCandidate,
+        handleCallEnded,
+    ]);
 
     const {
         data: conversationsResponse,
@@ -256,6 +346,24 @@ export const ChatInboxPage = () => {
         }
     };
 
+    const handleStartCall = (callType: CallType) => {
+        if (!selectedConversation) return;
+        setActionError(null);
+        void startCall({
+            conversationId: selectedConversation.id,
+            callType,
+            peerSummary: {
+                userId: selectedConversation.partner.id,
+                displayName: selectedConversation.partner.displayName,
+                profilePhotoUrl: selectedConversation.partner.profilePhotoUrl,
+            },
+        });
+    };
+
+    const handleInCallReport = () => {
+        setActionError('Safety report action triggered. Full report modal integration is scheduled next.');
+    };
+
     return (
         <div className={styles.pageWrapper}>
             <div className={`${styles.shell} ${selectedConversation ? styles.hasSelection : ''}`}>
@@ -319,6 +427,8 @@ export const ChatInboxPage = () => {
                                 }
                                 onBlockUser={() => requestSafetyConfirm('block', selectedConversation)}
                                 onUnblockUser={() => requestSafetyConfirm('unblock', selectedConversation)}
+                                onStartAudioCall={() => handleStartCall('AUDIO')}
+                                onStartVideoCall={() => handleStartCall('VIDEO')}
                                 onBackToInbox={() => navigate(APP_ROUTES.APP.MESSAGES)}
                             />
                             <ChatMessageList
@@ -379,6 +489,17 @@ export const ChatInboxPage = () => {
                 isLoading={isConsumingViewOnce}
                 errorMessage={viewOnceError}
                 onClose={handleCloseViewOnce}
+            />
+
+            <ChatCallModal
+                callState={callState}
+                onAccept={() => void acceptIncomingCall()}
+                onDecline={() => void declineIncomingCall()}
+                onHangup={() => void hangupCall()}
+                onToggleMute={toggleMute}
+                onToggleCamera={toggleCamera}
+                onDismissEnded={dismissEndedCall}
+                onReportInCall={handleInCallReport}
             />
         </div>
     );
