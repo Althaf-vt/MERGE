@@ -6,6 +6,16 @@ import { chatApi } from '../api/chat.api';
 import { CHAT_POLICY, CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../constants/chat.constants';
 import type {
     AckMessagesDeliveredSocketPayload,
+    CallAcceptedPayload,
+    CallActionSocketPayload,
+    CallEndedPayload,
+    CallIceCandidatePayload,
+    CallIceCandidateSocketPayload,
+    CallIncomingPayload,
+    CallRingingPayload,
+    CallSdpPayload,
+    CallSdpSignalSocketPayload,
+    CallSessionResponseDto,
     ChatConversationUpdatedPayload,
     ChatMessageResponseDto,
     ChatReceiptUpdatePayload,
@@ -13,6 +23,7 @@ import type {
     ChatSocketErrorPayload,
     ChatUnreadUpdatePayload,
     ChatViewOnceConsumedPayload,
+    InitiateCallSocketPayload,
     MarkConversationReadSocketPayload,
     SendChatMessageSocketPayload,
 } from '../types/chat.types';
@@ -26,6 +37,13 @@ const resolveSocketOrigin = (): string => {
 
 export interface UseChatSocketOptions {
     onSocketError?: (payload: ChatSocketErrorPayload) => void;
+    onCallRinging?: (payload: CallRingingPayload) => void;
+    onCallIncoming?: (payload: CallIncomingPayload) => void;
+    onCallAccepted?: (payload: CallAcceptedPayload) => void;
+    onCallOffer?: (payload: CallSdpPayload) => void;
+    onCallAnswer?: (payload: CallSdpPayload) => void;
+    onCallIceCandidate?: (payload: CallIceCandidatePayload) => void;
+    onCallEnded?: (payload: CallEndedPayload) => void;
 }
 
 export interface UseChatSocketResult {
@@ -33,6 +51,13 @@ export interface UseChatSocketResult {
     sendMessage: (payload: SendChatMessageSocketPayload) => Promise<ChatSocketAck<ChatMessageResponseDto>>;
     ackDelivered: (payload: AckMessagesDeliveredSocketPayload) => Promise<ChatSocketAck>;
     markRead: (payload: MarkConversationReadSocketPayload) => Promise<ChatSocketAck>;
+    initiateCall: (payload: InitiateCallSocketPayload) => Promise<ChatSocketAck<CallSessionResponseDto>>;
+    acceptCall: (payload: CallActionSocketPayload) => Promise<ChatSocketAck<CallSessionResponseDto>>;
+    declineCall: (payload: CallActionSocketPayload) => Promise<ChatSocketAck<CallSessionResponseDto>>;
+    endCall: (payload: CallActionSocketPayload) => Promise<ChatSocketAck<CallSessionResponseDto>>;
+    sendCallOffer: (payload: CallSdpSignalSocketPayload) => Promise<ChatSocketAck>;
+    sendCallAnswer: (payload: CallSdpSignalSocketPayload) => Promise<ChatSocketAck>;
+    sendCallIceCandidate: (payload: CallIceCandidateSocketPayload) => Promise<ChatSocketAck>;
 }
 
 export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocketResult => {
@@ -43,11 +68,40 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
     const [socketConnected, setSocketConnected] = useState(false);
     const socketRef = useRef<Socket | null>(null);
     const onSocketErrorRef = useRef(options.onSocketError);
+    const callHandlersRef = useRef({
+        onCallRinging: options.onCallRinging,
+        onCallIncoming: options.onCallIncoming,
+        onCallAccepted: options.onCallAccepted,
+        onCallOffer: options.onCallOffer,
+        onCallAnswer: options.onCallAnswer,
+        onCallIceCandidate: options.onCallIceCandidate,
+        onCallEnded: options.onCallEnded,
+    });
     const currentUserIdRef = useRef(currentUserId);
 
     useEffect(() => {
         onSocketErrorRef.current = options.onSocketError;
     }, [options.onSocketError]);
+
+    useEffect(() => {
+        callHandlersRef.current = {
+            onCallRinging: options.onCallRinging,
+            onCallIncoming: options.onCallIncoming,
+            onCallAccepted: options.onCallAccepted,
+            onCallOffer: options.onCallOffer,
+            onCallAnswer: options.onCallAnswer,
+            onCallIceCandidate: options.onCallIceCandidate,
+            onCallEnded: options.onCallEnded,
+        };
+    }, [
+        options.onCallRinging,
+        options.onCallIncoming,
+        options.onCallAccepted,
+        options.onCallOffer,
+        options.onCallAnswer,
+        options.onCallIceCandidate,
+        options.onCallEnded,
+    ]);
 
     useEffect(() => {
         currentUserIdRef.current = currentUserId;
@@ -140,6 +194,48 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
         [dispatch, emitWithAck],
     );
 
+    const initiateCall = useCallback(
+        (payload: InitiateCallSocketPayload): Promise<ChatSocketAck<CallSessionResponseDto>> =>
+            emitWithAck<InitiateCallSocketPayload, CallSessionResponseDto>(CHAT_SOCKET_EVENTS.CALL_INITIATE, payload),
+        [emitWithAck],
+    );
+
+    const acceptCall = useCallback(
+        (payload: CallActionSocketPayload): Promise<ChatSocketAck<CallSessionResponseDto>> =>
+            emitWithAck<CallActionSocketPayload, CallSessionResponseDto>(CHAT_SOCKET_EVENTS.CALL_ACCEPT, payload),
+        [emitWithAck],
+    );
+
+    const declineCall = useCallback(
+        (payload: CallActionSocketPayload): Promise<ChatSocketAck<CallSessionResponseDto>> =>
+            emitWithAck<CallActionSocketPayload, CallSessionResponseDto>(CHAT_SOCKET_EVENTS.CALL_DECLINE, payload),
+        [emitWithAck],
+    );
+
+    const endCall = useCallback(
+        (payload: CallActionSocketPayload): Promise<ChatSocketAck<CallSessionResponseDto>> =>
+            emitWithAck<CallActionSocketPayload, CallSessionResponseDto>(CHAT_SOCKET_EVENTS.CALL_END, payload),
+        [emitWithAck],
+    );
+
+    const sendCallOffer = useCallback(
+        (payload: CallSdpSignalSocketPayload): Promise<ChatSocketAck> =>
+            emitWithAck<CallSdpSignalSocketPayload>(CHAT_SOCKET_EVENTS.CALL_OFFER, payload),
+        [emitWithAck],
+    );
+
+    const sendCallAnswer = useCallback(
+        (payload: CallSdpSignalSocketPayload): Promise<ChatSocketAck> =>
+            emitWithAck<CallSdpSignalSocketPayload>(CHAT_SOCKET_EVENTS.CALL_ANSWER, payload),
+        [emitWithAck],
+    );
+
+    const sendCallIceCandidate = useCallback(
+        (payload: CallIceCandidateSocketPayload): Promise<ChatSocketAck> =>
+            emitWithAck<CallIceCandidateSocketPayload>(CHAT_SOCKET_EVENTS.CALL_ICE_CANDIDATE, payload),
+        [emitWithAck],
+    );
+
     useEffect(() => {
         if (!accessToken) {
             return;
@@ -226,6 +322,40 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
             );
         });
 
+        socket.on(CHAT_SOCKET_EVENTS.CALL_RINGING, (payload: CallRingingPayload) => {
+            callHandlersRef.current.onCallRinging?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_INCOMING, (payload: CallIncomingPayload) => {
+            callHandlersRef.current.onCallIncoming?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ACCEPTED, (payload: CallAcceptedPayload) => {
+            callHandlersRef.current.onCallAccepted?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_OFFER, (payload: CallSdpPayload) => {
+            callHandlersRef.current.onCallOffer?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ANSWER, (payload: CallSdpPayload) => {
+            callHandlersRef.current.onCallAnswer?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ICE_CANDIDATE, (payload: CallIceCandidatePayload) => {
+            callHandlersRef.current.onCallIceCandidate?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ENDED, (payload: CallEndedPayload) => {
+            callHandlersRef.current.onCallEnded?.(payload);
+            dispatch(
+                chatApi.util.invalidateTags([
+                    { type: 'Chat', id: 'LIST' },
+                    { type: 'Chat', id: `MESSAGES_${payload.conversationId}` },
+                ]),
+            );
+        });
+
         socket.on(CHAT_SOCKET_EVENTS.UNREAD_UPDATE, (payload: ChatUnreadUpdatePayload) => {
             dispatch(
                 chatApi.util.updateQueryData('getUnreadCount', undefined, (draft) => {
@@ -275,6 +405,40 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
             );
         });
 
+        socket.on(CHAT_SOCKET_EVENTS.CALL_RINGING, (payload: CallRingingPayload) => {
+            callHandlersRef.current.onCallRinging?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_INCOMING, (payload: CallIncomingPayload) => {
+            callHandlersRef.current.onCallIncoming?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ACCEPTED, (payload: CallAcceptedPayload) => {
+            callHandlersRef.current.onCallAccepted?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_OFFER, (payload: CallSdpPayload) => {
+            callHandlersRef.current.onCallOffer?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ANSWER, (payload: CallSdpPayload) => {
+            callHandlersRef.current.onCallAnswer?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ICE_CANDIDATE, (payload: CallIceCandidatePayload) => {
+            callHandlersRef.current.onCallIceCandidate?.(payload);
+        });
+
+        socket.on(CHAT_SOCKET_EVENTS.CALL_ENDED, (payload: CallEndedPayload) => {
+            callHandlersRef.current.onCallEnded?.(payload);
+            dispatch(
+                chatApi.util.invalidateTags([
+                    { type: 'Chat', id: 'LIST' },
+                    { type: 'Chat', id: `MESSAGES_${payload.conversationId}` },
+                ]),
+            );
+        });
+
         return () => {
             socket.removeAllListeners();
             socket.disconnect();
@@ -288,5 +452,12 @@ export const useChatSocket = (options: UseChatSocketOptions = {}): UseChatSocket
         sendMessage,
         ackDelivered,
         markRead,
+        initiateCall,
+        acceptCall,
+        declineCall,
+        endCall,
+        sendCallOffer,
+        sendCallAnswer,
+        sendCallIceCandidate,
     };
 };
