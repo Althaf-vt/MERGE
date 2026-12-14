@@ -60,3 +60,9 @@ export enum ReportSanctionAction {
   SUSPEND = 'SUSPEND',
   BAN = 'BAN',
 }
+
+export enum ReportResolutionDecision {
+  DISMISS_NO_VIOLATION = 'DISMISS_NO_VIOLATION',
+  DISMISS_FALSE_OR_ABUSIVE = 'DISMISS_FALSE_OR_ABUSIVE',
+  SANCTION = 'SANCTION',
+}
