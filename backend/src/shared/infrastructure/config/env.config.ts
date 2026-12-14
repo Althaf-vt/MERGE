@@ -161,6 +161,33 @@ export const EnvConfig = {
     get maxImageBytes(): number {
       return readPositiveInteger(process.env.CHAT_MAX_IMAGE_BYTES, CHAT_CONFIG_DEFAULTS.MAX_IMAGE_BYTES);
     },
+    get callRingTimeoutSeconds(): number {
+      return readPositiveInteger(
+        process.env.CHAT_CALL_RING_TIMEOUT_SECONDS,
+        CHAT_CONFIG_DEFAULTS.CALL_RING_TIMEOUT_SECONDS,
+      );
+    },
+    get webrtcStunUrls(): string[] {
+      const raw = process.env.WEBRTC_STUN_URLS;
+      if (!raw) return [...CHAT_CONFIG_DEFAULTS.DEFAULT_STUN_URLS];
+      const parsed = raw
+        .split(',')
+        .map((url) => url.trim())
+        .filter((url) => url.length > 0);
+      return parsed.length > 0 ? parsed : [...CHAT_CONFIG_DEFAULTS.DEFAULT_STUN_URLS];
+    },
+    get webrtcTurnUrl(): string | undefined {
+      const value = process.env.WEBRTC_TURN_URL?.trim();
+      return value ? value : undefined;
+    },
+    get webrtcTurnUsername(): string | undefined {
+      const value = process.env.WEBRTC_TURN_USERNAME?.trim();
+      return value ? value : undefined;
+    },
+    get webrtcTurnCredential(): string | undefined {
+      const value = process.env.WEBRTC_TURN_CREDENTIAL?.trim();
+      return value ? value : undefined;
+    },
   },
 
   // Email / SMTP
