@@ -79,6 +79,56 @@ export interface ReportData {
   readonly updatedAt: Date;
 }
 
+export interface AppendReportEvidenceParams {
+  readonly reportId: string;
+  readonly expectedVersion: number;
+  readonly newEntries: readonly ReportEvidenceEntry[];
+  readonly nextSeverityRank: ReportSeverityRank;
+  readonly nextQueuePriorityScore: number;
+  readonly now: Date;
+}
+
+export interface UpdateReportAiTriageParams {
+  readonly reportId: string;
+  readonly aiSignal: ReportAiSignal;
+  readonly nextSeverityRank: ReportSeverityRank;
+  readonly nextQueuePriorityScore: number;
+  readonly now: Date;
+}
+
+export interface ResolveAndBulkCloseReportsParams {
+  readonly report: ReportData;
+  readonly expectedVersion: number;
+  readonly relatedReportIdsToClose: readonly string[];
+  readonly resolvedByAdminId: string;
+  readonly actionTaken: ReportSanctionAction | null;
+  readonly moderationNote: string | null;
+  readonly now: Date;
+}
+
+export interface ResolveAndBulkCloseReportsResult {
+  readonly resolvedReportId: string;
+  readonly bulkClosedReportIds: readonly string[];
+}
+
+export interface ReportQueuePageQuery {
+  readonly page: number;
+  readonly limit: number;
+  readonly status?: ReportStatus;
+  readonly claimStatus?: ReportClaimStatus;
+  readonly severityRank?: ReportSeverityRank;
+  readonly source?: ReportSource;
+  readonly claimedByAdminId?: string;
+}
+
+export interface ReportQueuePageResult<TReport> {
+  readonly items: readonly TReport[];
+  readonly page: number;
+  readonly limit: number;
+  readonly total: number;
+  readonly totalPages: number;
+}
+
 export interface ReportSnapshot {
   readonly id: string;
   readonly reportCode: string;
