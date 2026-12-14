@@ -164,7 +164,6 @@ export const ChatInboxList = ({
                                     <div className={styles.itemContent}>
                                         <div className={styles.itemTopRow}>
                                             <span className={styles.partnerName}>{partnerName}</span>
-                                            {timestamp && <span className={styles.timestamp}>{timestamp}</span>}
                                         </div>
 
                                         <div className={styles.itemBottomRow}>
@@ -196,6 +195,7 @@ export const ChatInboxList = ({
                                                             : conversation.unreadCount}
                                                     </span>
                                                 )}
+                                                {timestamp && <span className={styles.timestamp}>{timestamp}</span>}
                                             </div>
                                         </div>
                                     </div>
