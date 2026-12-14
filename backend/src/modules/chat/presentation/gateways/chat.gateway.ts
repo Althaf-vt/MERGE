@@ -8,7 +8,6 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Server } from 'socket.io';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
@@ -79,7 +78,12 @@ import {
 } from '../../application/interfaces/chat-socket-auth.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../constants/chat-transport.constant';
-import { ChatAuthenticatedSocket, ChatSocketAck } from '../interfaces/chat-gateway.types';
+import {
+  ChatAuthenticatedSocket,
+  ChatServerToClientEvents,
+  ChatSocketAck,
+  ChatSocketServer,
+} from '../interfaces/chat-gateway.types';
 
 @WebSocketGateway({
   namespace: CHAT_TRANSPORT.SOCKET_NAMESPACE,
@@ -96,7 +100,7 @@ export class ChatGateway
     ICallSignalingNotifier
 {
   @WebSocketServer()
-  server: Server;
+  server: ChatSocketServer;
 
   private readonly _logger = new Logger(ChatGateway.name);
 
@@ -322,12 +326,16 @@ export class ChatGateway
     }
   }
 
-  private _emitToUser(userId: string, event: string, payload: unknown): void {
+  private _emitToUser<E extends keyof ChatServerToClientEvents>(
+    userId: string,
+    event: E,
+    ...args: Parameters<ChatServerToClientEvents[E]>
+  ): void {
     if (!this.server) {
-      this._logger.warn(`Cannot emit ${event}: WebSocket server is not initialized.`);
+      this._logger.warn(`Cannot emit ${String(event)}: WebSocket server is not initialized.`);
       return;
     }
-    this.server.to(this._userRoom(userId)).emit(event, payload);
+    this.server.to(this._userRoom(userId)).emit(event, ...args);
   }
 
   private _emitClientError(client: ChatAuthenticatedSocket, error: unknown): string {
