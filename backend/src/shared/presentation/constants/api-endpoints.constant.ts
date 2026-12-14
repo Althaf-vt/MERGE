@@ -156,6 +156,9 @@ export const API_ENDPOINTS = {
     UNREAD_COUNT: 'unread-count',
     ICE_SERVERS: 'ice-servers',
   },
+  REPORTS: {
+    BASE: 'reports',
+  },
   ADMIN: {
     AUTH: {
       BASE: 'admin/auth',
@@ -265,6 +268,17 @@ export const API_ENDPOINTS = {
       WORKLOAD: 'workload',
       METRICS: 'metrics',
       REPLAY_ASSIGNMENT_AUDIT: 'activities/:activityId/replay-audit',
+    },
+    REPORTS: {
+      BASE: 'admin/reports',
+      BY_ID: ':id',
+      CLAIM: ':id/claim',
+      RELEASE: ':id/release',
+      TAKEOVER: ':id/takeover',
+      DISMISS: ':id/dismiss',
+      SANCTION: ':id/sanction',
+      RESOLVE: ':id/resolve',
+      EVIDENCE_PRESIGN: ':id/evidence/:evidenceIndex/presign',
     },
   },
 } as const;
