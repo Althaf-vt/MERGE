@@ -48,6 +48,10 @@ export const REPORT_QUEUE_SCORING = {
   LOW_TRUST_REPORTER_PENALTY: -250,
 } as const;
 
+export const REPORT_TIME_MS = {
+  MS_PER_MINUTE: 60_000,
+} as const;
+
 export const REPORT_PAGINATION_DEFAULTS = {
   DEFAULT_PAGE: 1,
   DEFAULT_LIMIT: 20,
