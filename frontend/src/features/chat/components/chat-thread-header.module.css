@@ -78,6 +78,9 @@
 }
 
 .statusText {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.72rem;
     font-weight: 600;
     line-height: 1.15;
@@ -85,6 +88,18 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.onlineText {
+    color: #15803d;
+}
+
+.onlineDot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: #22c55e;
+    flex-shrink: 0;
 }
 
 .blockedText {

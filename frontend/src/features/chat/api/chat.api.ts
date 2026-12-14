@@ -12,6 +12,7 @@ import type {
     EnsureDirectConversationRequest,
     GetConversationMessagesQueryParams,
     GetConversationsQueryParams,
+    IceServerDto,
     PaginatedChatConversationsDto,
     PaginatedChatMessagesDto,
     SendChatImagePayload,
@@ -207,6 +208,13 @@ export const chatApi = rootApi.injectEndpoints({
                 'BlockedUsers',
             ],
         }),
+
+        getIceServers: builder.query<ApiResponse<IceServerDto[]>, void>({
+            query: () => ({
+                url: API_ENDPOINTS.CHAT.ICE_SERVERS,
+                method: 'GET',
+            }),
+        }),
     }),
     overrideExisting: false,
 });
@@ -228,4 +236,6 @@ export const {
     useMuteConversationMutation,
     useUnmuteConversationMutation,
     useBlockParticipantMutation,
+    useGetIceServersQuery,
+    useLazyGetIceServersQuery,
 } = chatApi;

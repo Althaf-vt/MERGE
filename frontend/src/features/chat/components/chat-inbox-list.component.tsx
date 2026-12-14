@@ -149,16 +149,25 @@ export const ChatInboxList = ({
                                     className={styles.itemButton}
                                     onClick={() => onSelectConversation(conversation.id)}
                                 >
-                                    <div className={styles.avatarWrap}>
-                                        {conversation.partner.profilePhotoUrl ? (
-                                            <img
-                                                src={conversation.partner.profilePhotoUrl}
-                                                alt={partnerName}
-                                                className={styles.avatarImage}
-                                            />
-                                        ) : (
-                                            <span className={styles.avatarFallback}>{getInitials(partnerName)}</span>
-                                        )}
+                                    <div className={styles.avatarContainer}>
+                                        <div className={styles.avatarWrap}>
+                                            {conversation.partner.profilePhotoUrl ? (
+                                                <img
+                                                    src={conversation.partner.profilePhotoUrl}
+                                                    alt={partnerName}
+                                                    className={styles.avatarImage}
+                                                />
+                                            ) : (
+                                                <span className={styles.avatarFallback}>
+                                                    {getInitials(partnerName)}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {conversation.partner.isOnline &&
+                                            !conversation.isBlocked &&
+                                            conversation.partner.isInteractable && (
+                                                <span className={styles.onlineDot} title="Online" aria-label="Online" />
+                                            )}
                                     </div>
 
                                     <div className={styles.itemContent}>

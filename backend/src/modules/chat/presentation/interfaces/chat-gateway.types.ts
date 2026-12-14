@@ -11,6 +11,7 @@ import {
 } from '../../application/interfaces/call-realtime-notifier.interface';
 import {
   ChatConversationUpdatedPayload,
+  ChatPresenceUpdatePayload,
   ChatReceiptUpdatePayload,
   ChatUnreadUpdatePayload,
   ChatViewOnceConsumedPayload,
@@ -33,6 +34,7 @@ export interface ChatServerToClientEvents {
   [CHAT_SOCKET_EVENTS.UNREAD_UPDATE]: (payload: ChatUnreadUpdatePayload) => void;
   [CHAT_SOCKET_EVENTS.CONVERSATION_UPDATED]: (payload: ChatConversationUpdatedPayload) => void;
   [CHAT_SOCKET_EVENTS.VIEW_ONCE_CONSUMED]: (payload: ChatViewOnceConsumedPayload) => void;
+  [CHAT_SOCKET_EVENTS.PRESENCE_UPDATE]: (payload: ChatPresenceUpdatePayload) => void;
   [CHAT_SOCKET_EVENTS.CALL_RINGING]: (payload: CallRingingPayload) => void;
   [CHAT_SOCKET_EVENTS.CALL_INCOMING]: (payload: CallIncomingPayload) => void;
   [CHAT_SOCKET_EVENTS.CALL_ACCEPTED]: (payload: CallAcceptedPayload) => void;

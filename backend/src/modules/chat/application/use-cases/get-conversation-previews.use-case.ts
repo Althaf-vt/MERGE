@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { IMediaFacade, MEDIA_FACADE } from '../../../users/application/interfaces/media-facade.interface';
 import {
   IPublicProfileFacade,
@@ -12,6 +12,7 @@ import {
 } from '../../domain/interfaces/chat-conversation-repository.interface';
 import { GetConversationsQueryDto, PaginatedChatConversationsDto } from '../dtos/chat-conversation.dto';
 import { IGetConversationPreviewsUseCase } from '../interfaces/chat-conversation.use-cases.interface';
+import { CHAT_PRESENCE_SERVICE, IChatPresenceService } from '../interfaces/chat-presence.service.interface';
 import { ChatConversationDtoMapper } from '../mappers/chat-conversation-dto.mapper';
 
 @Injectable()
@@ -23,6 +24,9 @@ export class GetConversationPreviewsUseCase implements IGetConversationPreviewsU
     private readonly _publicProfileFacade: IPublicProfileFacade,
     @Inject(MEDIA_FACADE)
     private readonly _mediaFacade: IMediaFacade,
+    @Optional()
+    @Inject(CHAT_PRESENCE_SERVICE)
+    private readonly _presenceService?: IChatPresenceService,
   ) {}
 
   async execute(userId: string, query: GetConversationsQueryDto): Promise<PaginatedChatConversationsDto> {
@@ -39,12 +43,29 @@ export class GetConversationPreviewsUseCase implements IGetConversationPreviewsU
       this._publicProfileFacade.getBlockedUserIds(userId),
     ]);
 
+    const onlineUserIds = new Set<string>();
+    if (this._presenceService && result.items.length > 0) {
+      const partnerIds = Array.from(new Set(result.items.map((conversation) => conversation.getPartnerId(userId))));
+      const statuses = await Promise.all(
+        partnerIds.map(async (partnerId) => ({
+          partnerId,
+          isOnline: await this._presenceService!.isUserOnline(partnerId),
+        })),
+      );
+      for (const entry of statuses) {
+        if (entry.isOnline) {
+          onlineUserIds.add(entry.partnerId);
+        }
+      }
+    }
+
     return ChatConversationDtoMapper.toPaginatedDto(
       result,
       userId,
       this._publicProfileFacade,
       this._mediaFacade,
       new Set(blockedUserIds),
+      onlineUserIds,
     );
   }
 }

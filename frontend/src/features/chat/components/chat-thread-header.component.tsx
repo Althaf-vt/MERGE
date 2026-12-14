@@ -19,11 +19,16 @@ export interface ChatThreadHeaderProps {
     onBackToInbox?: () => void;
 }
 
-const getStatusLabel = (conversation: ChatConversationPreviewDto): { text: string; isDanger?: boolean } | null => {
+const getStatusLabel = (
+    conversation: ChatConversationPreviewDto,
+): { text: string; isDanger?: boolean; isOnline?: boolean } | null => {
     if (conversation.isBlocked) return { text: 'Blocked', isDanger: true };
     if (conversation.status === 'REQUEST') return { text: 'Message Request' };
     if (conversation.status === 'DECLINED') return { text: 'Declined' };
     if (conversation.isHidden) return { text: 'Hidden' };
+    if (conversation.partner.isInteractable) {
+        return { text: conversation.partner.isOnline ? 'Online' : 'Offline', isOnline: conversation.partner.isOnline };
+    }
     return null;
 };
 
@@ -95,7 +100,10 @@ export const ChatThreadHeader = ({
                         )}
                     </div>
                     {statusLabel && (
-                        <span className={`${styles.statusText} ${statusLabel.isDanger ? styles.blockedText : ''}`}>
+                        <span
+                            className={`${styles.statusText} ${statusLabel.isDanger ? styles.blockedText : ''} ${statusLabel.isOnline ? styles.onlineText : ''}`}
+                        >
+                            {statusLabel.isOnline && <span className={styles.onlineDot} aria-hidden="true" />}
                             {statusLabel.text}
                         </span>
                     )}
