@@ -1,4 +1,4 @@
-import type { ChatInboxTab, MessageDeliveryStatus } from '../types/chat.types';
+import type { CallEndReason, ChatInboxTab, MessageDeliveryStatus } from '../types/chat.types';
 
 export const CHAT_TRANSPORT = {
     SOCKET_NAMESPACE: '/chat',
@@ -14,6 +14,17 @@ export const CHAT_SOCKET_EVENTS = {
     UNREAD_UPDATE: 'chat:unread_update',
     CONVERSATION_UPDATED: 'chat:conversation_updated',
     VIEW_ONCE_CONSUMED: 'chat:view_once_consumed',
+    CALL_INITIATE: 'call:initiate',
+    CALL_ACCEPT: 'call:accept',
+    CALL_DECLINE: 'call:decline',
+    CALL_OFFER: 'call:offer',
+    CALL_ANSWER: 'call:answer',
+    CALL_ICE_CANDIDATE: 'call:ice_candidate',
+    CALL_END: 'call:end',
+    CALL_RINGING: 'call:ringing',
+    CALL_INCOMING: 'call:incoming',
+    CALL_ACCEPTED: 'call:accepted',
+    CALL_ENDED: 'call:ended',
     ERROR: 'chat:error',
 } as const;
 
@@ -43,3 +54,11 @@ export const CHAT_INBOX_TABS: ReadonlyArray<{ value: ChatInboxTab; label: string
     { value: 'REQUESTS', label: 'Message Requests' },
     { value: 'HIDDEN', label: 'Hidden' },
 ];
+
+export const CALL_END_REASON_LABELS: Readonly<Record<CallEndReason, string>> = {
+    COMPLETED: 'Call ended',
+    DECLINED: 'Call declined',
+    MISSED: 'No answer',
+    CANCELLED: 'Call cancelled',
+    FAILED: 'Call failed',
+} as const;
