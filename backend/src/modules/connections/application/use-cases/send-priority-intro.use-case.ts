@@ -30,9 +30,15 @@ export class SendPriorityIntroUseCase implements ISendPriorityIntroUseCase {
       icebreakerMessage: dto.icebreakerMessage,
     });
 
-    const isInteractable = await this._publicProfileFacade.isProfileInteractable(dto.targetUserId);
+    const [isInteractable, isBlocked] = await Promise.all([
+      this._publicProfileFacade.isProfileInteractable(dto.targetUserId),
+      this._publicProfileFacade.isBlockedBetween(requesterId, dto.targetUserId),
+    ]);
     if (!isInteractable) {
       throw new DomainException(ErrorCode.USER_NOT_FOUND, PRIORITY_INTRO_ERROR_MESSAGES.TARGET_PROFILE_UNAVAILABLE);
+    }
+    if (isBlocked) {
+      throw new DomainException(ErrorCode.FORBIDDEN, PRIORITY_INTRO_ERROR_MESSAGES.USERS_BLOCKED);
     }
 
     await this._billingFacade.deductPriorityCredit(requesterId);
