@@ -32,7 +32,7 @@
 /* --- Left Column --- */
 .navLeft {
     display: flex;
-    gap: 2rem;
+    gap: 1.35rem;
     align-items: center;
 }
 
@@ -47,6 +47,27 @@
 
 .navLink:hover {
     color: #111827;
+}
+
+.navLinkWithBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.unreadBadge {
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.35rem;
+    border-radius: 9999px;
+    background-color: #6d28d9;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* --- Center Column --- */

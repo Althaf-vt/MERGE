@@ -1,9 +1,10 @@
-import { Inject, Injectable, Logger, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional, UsePipes, ValidationPipe } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -78,6 +79,7 @@ import {
 } from '../../application/interfaces/chat-socket-auth.interface';
 import { CHAT_ERROR_MESSAGES } from '../../domain/constants/chat-error-messages.constant';
 import { CHAT_SOCKET_EVENTS, CHAT_TRANSPORT } from '../constants/chat-transport.constant';
+import { ChatRealtimeNotifierService } from '../../infrastructure/services/chat-realtime-notifier.service';
 import {
   ChatAuthenticatedSocket,
   ChatServerToClientEvents,
@@ -93,6 +95,7 @@ import {
 @Injectable()
 export class ChatGateway
   implements
+    OnGatewayInit,
     OnGatewayConnection,
     OnGatewayDisconnect,
     IChatRealtimeNotifier,
@@ -122,7 +125,12 @@ export class ChatGateway
     @Inject(RELAY_CALL_ANSWER_USE_CASE) private readonly _relayCallAnswerUseCase: IRelayCallAnswerUseCase,
     @Inject(RELAY_CALL_ICE_CANDIDATE_USE_CASE)
     private readonly _relayCallIceCandidateUseCase: IRelayCallIceCandidateUseCase,
+    @Optional() private readonly _realtimeNotifier?: ChatRealtimeNotifierService,
   ) {}
+
+  afterInit(server: ChatSocketServer): void {
+    this._realtimeNotifier?.setServer(server);
+  }
 
   async handleConnection(client: ChatAuthenticatedSocket): Promise<void> {
     try {

@@ -55,6 +55,7 @@ import { APP_ROUTES } from './shared/constants/app-routes.constant';
 import { DiscoveryPage } from './features/discovery/pages/discovery.page';
 import { DiscoveryProfilePage } from './features/discovery/pages/discovery-profile.page';
 import { ConnectionsPage } from './features/connections/pages/connections.page';
+import { ChatInboxPage } from './features/chat/pages/chat-inbox.page';
 import { ScenePartnerPage } from './features/scene-partner/pages/scene-partner.page';
 import { SupportCenterPage } from './features/support/pages/support-center.page';
 import { SupportTicketDetailPage } from './features/support/pages/support-ticket-detail.page';
@@ -134,6 +135,11 @@ export const App = () => {
                                     element={<DiscoveryProfilePage />}
                                 />
                                 <Route path={APP_ROUTES.APP.CONNECTIONS} element={<ConnectionsPage />} />
+                                <Route path={APP_ROUTES.APP.MESSAGES} element={<ChatInboxPage />} />
+                                <Route
+                                    path={APP_ROUTES.APP.MESSAGE_THREAD(':conversationId')}
+                                    element={<ChatInboxPage />}
+                                />
                                 <Route path={APP_ROUTES.APP.SCENE_PARTNER} element={<ScenePartnerPage />} />
                                 <Route path={APP_ROUTES.SUPPORT.CENTER} element={<SupportCenterPage />} />
                                 <Route

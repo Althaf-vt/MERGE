@@ -127,6 +127,7 @@ import { RedisChatPresenceService } from './infrastructure/services/redis-chat-p
 import { RedisChatRateLimiterService } from './infrastructure/services/redis-chat-rate-limiter.service';
 import { ChatController } from './presentation/controllers/chat.controller';
 import { ChatGateway } from './presentation/gateways/chat.gateway';
+import { ChatRealtimeNotifierService } from './infrastructure/services/chat-realtime-notifier.service';
 
 @Module({
   imports: [
@@ -185,10 +186,11 @@ import { ChatGateway } from './presentation/gateways/chat.gateway';
     { provide: CONVERSATION_PREFERENCE_SERVICE, useClass: ConversationPreferenceService },
     { provide: CALL_RING_TIMER_SERVICE, useClass: CallRingTimerService },
     { provide: CALL_SIGNAL_PEER_RESOLVER, useClass: CallSignalPeerResolverService },
+    ChatRealtimeNotifierService,
     ChatGateway,
-    { provide: CHAT_REALTIME_NOTIFIER, useExisting: ChatGateway },
-    { provide: CALL_LIFECYCLE_NOTIFIER, useExisting: ChatGateway },
-    { provide: CALL_SIGNALING_NOTIFIER, useExisting: ChatGateway },
+    { provide: CHAT_REALTIME_NOTIFIER, useExisting: ChatRealtimeNotifierService },
+    { provide: CALL_LIFECYCLE_NOTIFIER, useExisting: ChatRealtimeNotifierService },
+    { provide: CALL_SIGNALING_NOTIFIER, useExisting: ChatRealtimeNotifierService },
     { provide: ENSURE_DIRECT_CONVERSATION_USE_CASE, useClass: EnsureDirectConversationUseCase },
     { provide: GET_CONVERSATION_PREVIEWS_USE_CASE, useClass: GetConversationPreviewsUseCase },
     { provide: GET_UNREAD_COUNT_USE_CASE, useClass: GetUnreadCountUseCase },

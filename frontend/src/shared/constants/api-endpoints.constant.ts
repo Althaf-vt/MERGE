@@ -91,6 +91,27 @@ export const API_ENDPOINTS = {
         ADD: '/private-lists/add',
         REMOVE: (targetUserId: string) => `/private-lists/${targetUserId}`,
     },
+    CHAT: {
+        BASE: '/chat',
+        CONVERSATIONS: '/chat/conversations',
+        DIRECT_CONVERSATION: '/chat/conversations/direct',
+        CONVERSATION_MESSAGES: (conversationId: string) => `/chat/conversations/${conversationId}/messages`,
+        CONVERSATION_IMAGES: (conversationId: string) => `/chat/conversations/${conversationId}/images`,
+        MESSAGE_MEDIA_PRESIGN: (conversationId: string, messageId: string) =>
+            `/chat/conversations/${conversationId}/messages/${messageId}/media`,
+        MESSAGE_VIEW_ONCE_CONSUME: (conversationId: string, messageId: string) =>
+            `/chat/conversations/${conversationId}/messages/${messageId}/view-once`,
+        CONVERSATION_READ: (conversationId: string) => `/chat/conversations/${conversationId}/read`,
+        REQUEST_ACCEPT: (conversationId: string) => `/chat/conversations/${conversationId}/request/accept`,
+        REQUEST_DECLINE: (conversationId: string) => `/chat/conversations/${conversationId}/request/decline`,
+        CONVERSATION_HIDE: (conversationId: string) => `/chat/conversations/${conversationId}/hide`,
+        CONVERSATION_UNHIDE: (conversationId: string) => `/chat/conversations/${conversationId}/unhide`,
+        CONVERSATION_MUTE: (conversationId: string) => `/chat/conversations/${conversationId}/mute`,
+        CONVERSATION_UNMUTE: (conversationId: string) => `/chat/conversations/${conversationId}/unmute`,
+        CONVERSATION_BLOCK: (conversationId: string) => `/chat/conversations/${conversationId}/block`,
+        UNREAD_COUNT: '/chat/unread-count',
+        ICE_SERVERS: '/chat/ice-servers',
+    },
     BILLING: {
         BASE: '/billing',
         PLANS: '/billing/plans',

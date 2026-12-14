@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { BlockedRelationship } from '../../../domain/entities/blocked-relationship.entity';
 import { BlockedRelationshipDocument } from '../blocked-relationship.schema';
 
@@ -18,8 +19,8 @@ export class BlockedRelationshipPersistenceMapper {
 
   public static toPersistence(entity: BlockedRelationship): Record<string, unknown> {
     return {
-      blockerId: entity.blockerId,
-      blockedId: entity.blockedId,
+      blockerId: Types.ObjectId.isValid(entity.blockerId) ? new Types.ObjectId(entity.blockerId) : entity.blockerId,
+      blockedId: Types.ObjectId.isValid(entity.blockedId) ? new Types.ObjectId(entity.blockedId) : entity.blockedId,
       reason: entity.reason,
     };
   }

@@ -1,0 +1,230 @@
+.threadContainer {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f9fafb;
+}
+
+.requestBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: #f5f3ff;
+    border-bottom: 1px solid #ddd6fe;
+    flex-wrap: wrap;
+}
+
+.requestTextGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.requestTitle {
+    font-size: 0.9rem;
+    color: #5b21b6;
+}
+
+.requestSubtitle {
+    font-size: 0.82rem;
+    color: #4b5563;
+}
+
+.requestActions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.acceptButton {
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.5rem;
+    border: 1px solid #6d28d9;
+    background: #6d28d9;
+    color: #ffffff;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.declineButton {
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.acceptButton:disabled,
+.declineButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.acceptButton:focus-visible,
+.declineButton:focus-visible,
+.retryButton:focus-visible,
+.viewOnceButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.messagesScroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.stateBox {
+    margin: auto;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.errorText {
+    margin: 0 0 0.75rem;
+    color: #b91c1c;
+}
+
+.retryButton {
+    padding: 0.45rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #ddd6fe;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.callLogRow {
+    display: flex;
+    justify-content: center;
+    margin: 0.25rem 0;
+}
+
+.callLogPill {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: #e5e7eb;
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.messageRow {
+    display: flex;
+    width: 100%;
+}
+
+.outgoingRow {
+    justify-content: flex-end;
+}
+
+.incomingRow {
+    justify-content: flex-start;
+}
+
+.bubble {
+    max-width: min(72%, 28rem);
+    padding: 0.625rem 0.875rem;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    word-break: break-word;
+}
+
+.outgoingBubble {
+    background: #6d28d9;
+    color: #ffffff;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.incomingBubble {
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+    border-bottom-left-radius: 0.25rem;
+}
+
+.messageText {
+    margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.imageWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.chatImage {
+    max-width: 100%;
+    max-height: 18rem;
+    border-radius: 0.625rem;
+    object-fit: cover;
+}
+
+.mediaUnavailable {
+    font-size: 0.825rem;
+    opacity: 0.85;
+}
+
+.imageCaption {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.viewOnceBox {
+    display: flex;
+    align-items: center;
+}
+
+.viewOnceOpened,
+.viewOnceSent {
+    font-size: 0.85rem;
+    font-style: italic;
+    opacity: 0.9;
+}
+
+.viewOnceButton {
+    padding: 0.45rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid #c4b5fd;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-size: 0.825rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bubbleMeta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    font-size: 0.7rem;
+    opacity: 0.82;
+}
+
+.timeText {
+    font-variant-numeric: tabular-nums;
+}
+
+.receiptText {
+    font-weight: 600;
+}
