@@ -152,6 +152,9 @@ export const API_ENDPOINTS = {
         ATTACHMENT_PRESIGN: (ticketCode: string, messageId: string, attachmentIndex: number) =>
             `/support/appeals/tickets/${ticketCode}/attachments/${messageId}/${attachmentIndex}/presign`,
     },
+    REPORTS: {
+        BASE: '/reports',
+    },
     ADMIN: {
         AUTH: {
             BASE: '/admin/auth',
@@ -259,6 +262,14 @@ export const API_ENDPOINTS = {
             WORKLOAD: '/admin/support/workload',
             METRICS: '/admin/support/metrics',
             REPLAY_ASSIGNMENT_AUDIT: (activityId: string) => `/admin/support/activities/${activityId}/replay-audit`,
+        },
+        REPORTS: {
+            BASE: '/admin/reports',
+            BY_ID: (id: string) => `/admin/reports/${id}`,
+            CLAIM: (id: string) => `/admin/reports/${id}/claim`,
+            RELEASE: (id: string) => `/admin/reports/${id}/release`,
+            TAKEOVER: (id: string) => `/admin/reports/${id}/takeover`,
+            RESOLVE: (id: string) => `/admin/reports/${id}/resolve`,
         },
     },
 } as const;
