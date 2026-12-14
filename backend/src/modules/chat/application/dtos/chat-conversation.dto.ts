@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 import { CHAT_POLICY } from '../../domain/constants/chat.constants';
-import { ConversationStatus, MessageDeliveryStatus, MessageType } from '../../domain/enums/chat.enums';
+import { ChatInboxTab, ConversationStatus, MessageDeliveryStatus, MessageType } from '../../domain/enums/chat.enums';
 
 export class EnsureDirectConversationDto {
   @IsString()
@@ -10,6 +10,10 @@ export class EnsureDirectConversationDto {
 }
 
 export class GetConversationsQueryDto {
+  @IsOptional()
+  @IsEnum(ChatInboxTab)
+  tab?: ChatInboxTab = ChatInboxTab.ACTIVE;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -24,6 +28,12 @@ export class GetConversationsQueryDto {
   limit?: number = CHAT_POLICY.DEFAULT_CONVERSATIONS_LIMIT;
 }
 
+export class BlockChatParticipantDto {
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}
+
 export interface ChatPartnerPreviewDto {
   id: string;
   displayName: string;
@@ -34,6 +44,11 @@ export interface ChatPartnerPreviewDto {
 export interface ChatConversationPreviewDto {
   id: string;
   status: ConversationStatus;
+  requestInitiatorId: string | null;
+  requestRecipientId: string | null;
+  isMuted: boolean;
+  isHidden: boolean;
+  isBlocked: boolean;
   partner: ChatPartnerPreviewDto;
   lastMessageId: string | null;
   lastMessagePreview: string | null;
