@@ -1,4 +1,7 @@
 import React from 'react';
+import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
+import { AdminTable } from '../../../../shared/admin/components/admin-table.component';
+import type { AdminTableColumn } from '../../../../shared/admin/types/admin-ui.types';
 import { REPORT_REASON_LABELS, REPORT_SOURCE_LABELS } from '../../../reports/constants/report.constants';
 import {
     REPORT_AI_SIGNAL_LABELS,
@@ -11,10 +14,12 @@ import styles from '../pages/admin-reports-queue.module.css';
 
 interface ReportQueueTableProps {
     items: readonly AdminReportQueueItemDto[];
+    currentAdminId: string;
     total: number;
     page: number;
-    totalPages: number;
+    limit: number;
     isLoading: boolean;
+    isFetching: boolean;
     onPageChange: (page: number) => void;
     onSelectReport: (reportId: string) => void;
 }
@@ -24,7 +29,7 @@ const formatTimestamp = (iso: string): string => {
     if (Number.isNaN(date.getTime())) {
         return iso;
     }
-    return date.toLocaleString(undefined, {
+    return date.toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -34,148 +39,145 @@ const formatTimestamp = (iso: string): string => {
 
 export const ReportQueueTable: React.FC<ReportQueueTableProps> = ({
     items,
+    currentAdminId,
     total,
     page,
-    totalPages,
+    limit,
     isLoading,
+    isFetching,
     onPageChange,
     onSelectReport,
 }) => {
-    return (
-        <div>
-            <div className={styles.tableWrapper}>
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            <th>Report</th>
-                            <th>Reported User</th>
-                            <th>Reason &amp; Source</th>
-                            <th>Severity &amp; Score</th>
-                            <th>Claim</th>
-                            <th>Status</th>
-                            <th>Submitted</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {isLoading ? (
-                            <tr>
-                                <td colSpan={8} className={styles.emptyCell}>
-                                    Loading report moderation queue...
-                                </td>
-                            </tr>
-                        ) : items.length === 0 ? (
-                            <tr>
-                                <td colSpan={8} className={styles.emptyCell}>
-                                    No reports match the current filters.
-                                </td>
-                            </tr>
-                        ) : (
-                            items.map((item) => {
-                                const { report, openReportCount, isUrgentUnclaimed } = item;
-                                return (
-                                    <tr
-                                        key={report.id}
-                                        className={`${styles.row} ${isUrgentUnclaimed ? styles.urgentRow : ''}`}
-                                        onClick={() => onSelectReport(report.id)}
-                                    >
-                                        <td>
-                                            <div className={styles.reportCode}>{report.reportCode}</div>
-                                            {isUrgentUnclaimed && <span className={styles.urgentTag}>URGENT SLA</span>}
-                                        </td>
-                                        <td>
-                                            <div className={styles.primaryText}>
-                                                {report.reportedUserId.slice(0, 8)}…
-                                            </div>
-                                            {openReportCount > 0 && (
-                                                <span
-                                                    className={
-                                                        openReportCount >= 3 ? styles.repeatBadge : styles.metaText
-                                                    }
-                                                >
-                                                    {openReportCount} open report{openReportCount === 1 ? '' : 's'}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <div className={styles.primaryText}>
-                                                {REPORT_REASON_LABELS[report.reason]}
-                                            </div>
-                                            <div className={styles.metaText}>
-                                                {REPORT_SOURCE_LABELS[report.source]}
-                                                {report.evidenceCount > 0 ? ` · ${report.evidenceCount} evidence` : ''}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span
-                                                className={`${styles.badge} ${styles[`severity${report.severityRank}`]}`}
-                                            >
-                                                {REPORT_SEVERITY_LABELS[report.severityRank]}
-                                            </span>
-                                            <div className={styles.metaText}>
-                                                Score {report.queuePriorityScore}
-                                                {report.aiSignal !== 'NOT_EVALUATED'
-                                                    ? ` · ${REPORT_AI_SIGNAL_LABELS[report.aiSignal]}`
-                                                    : ''}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className={styles.badge}>
-                                                {REPORT_CLAIM_STATUS_LABELS[report.claimDetails.status]}
-                                            </span>
-                                            {report.claimDetails.claimedByAdminId && (
-                                                <div className={styles.metaText}>
-                                                    Admin {report.claimDetails.claimedByAdminId.slice(0, 8)}…
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <span className={styles.badge}>{REPORT_STATUS_LABELS[report.status]}</span>
-                                        </td>
-                                        <td className={styles.metaText}>{formatTimestamp(report.createdAt)}</td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className={styles.openBtn}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onSelectReport(report.id);
-                                                }}
-                                            >
-                                                Inspect
-                                            </button>
-                                        </td>
-                                    </tr>
-                                );
-                            })
-                        )}
-                    </tbody>
-                </table>
-            </div>
-
-            <div className={styles.pagination}>
-                <span className={styles.metaText}>
-                    Showing page {page} of {Math.max(1, totalPages)} ({total} reports)
-                </span>
-                <div className={styles.pageButtons}>
-                    <button
-                        type="button"
-                        className={styles.pageBtn}
-                        disabled={page <= 1}
-                        onClick={() => onPageChange(page - 1)}
-                    >
-                        Previous
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.pageBtn}
-                        disabled={page >= totalPages}
-                        onClick={() => onPageChange(page + 1)}
-                    >
-                        Next
-                    </button>
+    const columns: AdminTableColumn<AdminReportQueueItemDto>[] = [
+        {
+            id: 'report',
+            header: 'REPORT',
+            render: ({ report, isUrgentUnclaimed }) => (
+                <div className={styles.cellStack}>
+                    <span className={styles.primaryText}>{report.reportCode}</span>
+                    {isUrgentUnclaimed && <span className={`${styles.badge} ${styles.urgentTag}`}>URGENT SLA</span>}
                 </div>
-            </div>
-        </div>
+            ),
+        },
+        {
+            id: 'reportedUser',
+            header: 'REPORTED USER',
+            render: ({ report, openReportCount }) => (
+                <div className={styles.cellStack}>
+                    <span className={styles.primaryText}>{report.reportedUserId.slice(0, 10)}…</span>
+                    {openReportCount > 0 && (
+                        <span
+                            className={openReportCount >= 3 ? `${styles.badge} ${styles.repeatBadge}` : styles.subText}
+                        >
+                            {openReportCount} OPEN REPORT{openReportCount === 1 ? '' : 'S'}
+                        </span>
+                    )}
+                </div>
+            ),
+        },
+        {
+            id: 'reason',
+            header: 'REASON & SOURCE',
+            render: ({ report }) => (
+                <div className={styles.cellStack}>
+                    <span className={styles.primaryText}>{REPORT_REASON_LABELS[report.reason]}</span>
+                    <span className={styles.subText}>
+                        {REPORT_SOURCE_LABELS[report.source]}
+                        {report.evidenceCount > 0 ? ` · ${report.evidenceCount} EVIDENCE` : ''}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            id: 'severity',
+            header: 'SEVERITY & SCORE',
+            render: ({ report }) => (
+                <div className={styles.cellStack}>
+                    <span className={`${styles.badge} ${styles[`severity_${report.severityRank}`]}`}>
+                        {REPORT_SEVERITY_LABELS[report.severityRank]}
+                    </span>
+                    <span className={styles.subText}>
+                        SCORE {report.queuePriorityScore}
+                        {report.aiSignal !== 'NOT_EVALUATED' ? ` · ${REPORT_AI_SIGNAL_LABELS[report.aiSignal]}` : ''}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            id: 'claim',
+            header: 'CLAIM STATE',
+            render: ({ report }) => (
+                <div className={styles.cellStack}>
+                    <span className={`${styles.badge} ${styles[`claim_${report.claimDetails.status}`]}`}>
+                        {REPORT_CLAIM_STATUS_LABELS[report.claimDetails.status]}
+                    </span>
+                    {report.claimDetails.status === 'CLAIMED' && report.claimDetails.claimedByAdminId && (
+                        <span className={styles.subText}>
+                            BY:{' '}
+                            {report.claimDetails.claimedByAdminId === currentAdminId
+                                ? 'YOU'
+                                : report.claimDetails.claimedByAdminId.slice(0, 10)}
+                        </span>
+                    )}
+                </div>
+            ),
+        },
+        {
+            id: 'status',
+            header: 'STATUS',
+            render: ({ report }) => (
+                <span className={`${styles.badge} ${styles[`status_${report.status}`]}`}>
+                    {REPORT_STATUS_LABELS[report.status]}
+                </span>
+            ),
+        },
+        {
+            id: 'created',
+            header: 'SUBMITTED',
+            render: ({ report }) => <span className={styles.subText}>{formatTimestamp(report.createdAt)}</span>,
+        },
+        {
+            id: 'actions',
+            header: 'ACTIONS',
+            render: ({ report }) => (
+                <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectReport(report.id);
+                    }}
+                >
+                    {report.status !== 'PENDING'
+                        ? 'VIEW'
+                        : report.claimDetails.status === 'UNCLAIMED'
+                          ? 'CLAIM'
+                          : 'REVIEW'}
+                </button>
+            ),
+        },
+    ];
+
+    return (
+        <>
+            <AdminTable
+                columns={columns}
+                data={[...items]}
+                keyExtractor={(item) => item.report.id}
+                isLoading={isLoading}
+                isFetching={isFetching}
+                loadingMessage="LOADING REPORT MODERATION QUEUE..."
+                emptyMessage="NO REPORTS MATCH THE CURRENT FILTERS."
+                onRowClick={(item) => onSelectReport(item.report.id)}
+            />
+
+            <AdminPagination
+                page={page}
+                limit={limit}
+                total={total}
+                onPageChange={onPageChange}
+                isLoading={isLoading}
+            />
+        </>
     );
 };
