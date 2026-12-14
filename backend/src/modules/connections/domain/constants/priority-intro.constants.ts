@@ -10,4 +10,5 @@ export const PRIORITY_INTRO_ERROR_MESSAGES = {
   ICEBREAKER_REQUIRED: 'Priority introductions require an icebreaker message.',
   ICEBREAKER_TOO_LONG: `Icebreaker message cannot exceed ${PRIORITY_INTRO_CONSTANTS.ICEBREAKER.MAX_LENGTH} characters.`,
   TARGET_PROFILE_UNAVAILABLE: 'Target profile is unavailable.',
+  USERS_BLOCKED: 'Cannot send a priority introduction when a block exists between users.',
 } as const;
