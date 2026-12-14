@@ -112,6 +112,8 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
     const localStreamRef = useRef<MediaStream | null>(null);
     const pendingIceCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
     const activeCallIdRef = useRef<string | null>(null);
+    const offerAppliedCallIdRef = useRef<string | null>(null);
+    const answerAppliedCallIdRef = useRef<string | null>(null);
     const iceServersRef = useRef<IceServerDto[]>(fallbackIceServers);
 
     useEffect(() => {
@@ -138,6 +140,8 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
 
         pendingIceCandidatesRef.current = [];
         activeCallIdRef.current = null;
+        offerAppliedCallIdRef.current = null;
+        answerAppliedCallIdRef.current = null;
     }, []);
 
     useEffect(() => () => cleanupMediaAndPeer(), [cleanupMediaAndPeer]);
@@ -161,12 +165,30 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
             throw new Error('Media devices are not supported in this browser.');
         }
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: callType === 'VIDEO',
-        });
-        localStreamRef.current = stream;
-        return stream;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: callType === 'VIDEO',
+            });
+            localStreamRef.current = stream;
+            return stream;
+        } catch (error: unknown) {
+            if (
+                callType === 'VIDEO' &&
+                error instanceof DOMException &&
+                (error.name === 'NotReadableError' ||
+                    error.name === 'NotFoundError' ||
+                    error.name === 'OverconstrainedError')
+            ) {
+                const audioOnlyStream = await navigator.mediaDevices.getUserMedia({
+                    audio: true,
+                    video: false,
+                });
+                localStreamRef.current = audioOnlyStream;
+                return audioOnlyStream;
+            }
+            throw error;
+        }
     }, []);
 
     const flushPendingIceCandidates = useCallback(async (pc: RTCPeerConnection): Promise<void> => {
@@ -296,6 +318,7 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
                 onCallError?.(ack.error || 'Unable to accept call.');
             }
         } catch (error: unknown) {
+            console.error('[WebRTC] acceptIncomingCall failed:', error);
             await declineCall({ callId: currentCallId });
             cleanupMediaAndPeer();
             setCallState(INITIAL_CALL_STATE);
@@ -397,6 +420,14 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
 
     const handleCallAccepted = useCallback(
         (payload: CallAcceptedPayload) => {
+            if (
+                activeCallIdRef.current === payload.callId &&
+                peerConnectionRef.current &&
+                peerConnectionRef.current.signalingState !== 'closed'
+            ) {
+                return;
+            }
+
             activeCallIdRef.current = payload.callId;
             iceServersRef.current = payload.iceServers;
 
@@ -414,8 +445,9 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
                     if (offer.sdp) {
                         await sendCallOffer({ callId: payload.callId, sdp: offer.sdp });
                     }
-                } catch {
-                    onCallError?.('Failed to negotiate call connection.');
+                } catch (error: unknown) {
+                    console.error('[WebRTC] handleCallAccepted failed:', error);
+                    onCallError?.(error instanceof Error ? error.message : 'Failed to negotiate call connection.');
                     await hangupCall();
                 }
             })();
@@ -425,9 +457,13 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
 
     const handleCallOffer = useCallback(
         (payload: CallSdpPayload) => {
-            if (activeCallIdRef.current !== payload.callId) {
+            if (activeCallIdRef.current !== payload.callId || offerAppliedCallIdRef.current === payload.callId) {
                 return;
             }
+            if (peerConnectionRef.current && peerConnectionRef.current.signalingState !== 'closed') {
+                return;
+            }
+            offerAppliedCallIdRef.current = payload.callId;
 
             const pc = createPeerConnection(payload.callId, iceServersRef.current);
             void (async () => {
@@ -443,8 +479,9 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
                         ...prev,
                         phase: 'ACTIVE',
                     }));
-                } catch {
-                    onCallError?.('Failed to answer incoming call.');
+                } catch (error: unknown) {
+                    console.error('[WebRTC] handleCallOffer failed:', error);
+                    onCallError?.(error instanceof Error ? error.message : 'Failed to answer incoming call.');
                     await hangupCall();
                 }
             })();
@@ -455,9 +492,15 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
     const handleCallAnswer = useCallback(
         (payload: CallSdpPayload) => {
             const pc = peerConnectionRef.current;
-            if (!pc || activeCallIdRef.current !== payload.callId) {
+            if (
+                !pc ||
+                activeCallIdRef.current !== payload.callId ||
+                answerAppliedCallIdRef.current === payload.callId ||
+                pc.signalingState !== 'have-local-offer'
+            ) {
                 return;
             }
+            answerAppliedCallIdRef.current = payload.callId;
 
             void (async () => {
                 try {
@@ -467,8 +510,9 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
                         ...prev,
                         phase: 'ACTIVE',
                     }));
-                } catch {
-                    onCallError?.('Failed to complete call connection.');
+                } catch (error: unknown) {
+                    console.error('[WebRTC] handleCallAnswer failed:', error);
+                    onCallError?.(error instanceof Error ? error.message : 'Failed to complete call connection.');
                     await hangupCall();
                 }
             })();
@@ -505,16 +549,20 @@ export const useWebRtcCall = (options: UseWebRtcCallOptions): UseWebRtcCallResul
             }
 
             cleanupMediaAndPeer();
-            setCallState((prev) => ({
-                ...prev,
-                phase: 'ENDED',
-                callId: payload.callId,
-                conversationId: payload.conversationId,
-                durationSeconds: payload.durationSeconds,
-                endReason: payload.reason,
-                localStream: null,
-                remoteStream: null,
-            }));
+            setCallState((prev) =>
+                prev.phase === 'IDLE'
+                    ? prev
+                    : {
+                          ...prev,
+                          phase: 'ENDED',
+                          callId: payload.callId,
+                          conversationId: payload.conversationId,
+                          durationSeconds: payload.durationSeconds,
+                          endReason: payload.reason,
+                          localStream: null,
+                          remoteStream: null,
+                      },
+            );
         },
         [cleanupMediaAndPeer],
     );
