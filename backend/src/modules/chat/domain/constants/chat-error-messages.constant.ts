@@ -46,5 +46,6 @@ export const CHAT_ERROR_MESSAGES = {
   CALL_NOT_SIGNALABLE: 'WebRTC signaling is only allowed while a call is ringing or active.',
   CALL_DURATION_INVALID: 'Call duration cannot be negative.',
   CALL_ID_MISSING_FOR_DTO: 'Call session must be persisted before mapping to response DTO.',
+  CALL_RING_TIMEOUT_FAILED: (callId: string, reason: string) => `Failed to expire ringing call ${callId}: ${reason}`,
   CALL_INVALID_TRANSITION: (from: string, to: string) => `Invalid call status transition from ${from} to ${to}.`,
 } as const;
