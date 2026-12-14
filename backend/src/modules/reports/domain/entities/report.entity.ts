@@ -80,11 +80,12 @@ export class Report extends AggregateRoot {
     Report.validateEvidenceLimit(evidenceEntries.length);
 
     const severityRank = Report.computeBaselineSeverityRank(props.reason, description, props.distinctOpenReporterCount);
-    const hasEvidenceOrCallContext =
-      evidenceEntries.length > 0 ||
-      props.source === ReportSource.AUDIO_CALL ||
-      props.source === ReportSource.VIDEO_CALL ||
-      Boolean(props.hasInteractionContext);
+    const hasEvidenceOrCallContext = Report.hasEvidenceOrInteractionContext(
+      props.source,
+      sourceRefId,
+      evidenceEntries.length,
+      props.hasInteractionContext,
+    );
 
     const queuePriorityScore = Report.computeQueuePriorityScore(
       severityRank,
@@ -208,6 +209,21 @@ export class Report extends AggregateRoot {
     if (description && description.length > REPORT_POLICY.DESCRIPTION_MAX_LENGTH) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, REPORT_ERROR_MESSAGES.DESCRIPTION_TOO_LONG);
     }
+  }
+
+  private static hasEvidenceOrInteractionContext(
+    source: ReportSource,
+    sourceRefId: string | null,
+    evidenceCount: number,
+    explicitInteractionContext?: boolean,
+  ): boolean {
+    return (
+      evidenceCount > 0 ||
+      source === ReportSource.AUDIO_CALL ||
+      source === ReportSource.VIDEO_CALL ||
+      (source === ReportSource.CHAT && Boolean(sourceRefId)) ||
+      Boolean(explicitInteractionContext)
+    );
   }
 
   private static validateEvidenceLimit(count: number): void {
@@ -335,10 +351,11 @@ export class Report extends AggregateRoot {
     );
     const upgradedSeverity = candidateSeverity > this._data.severityRank ? candidateSeverity : this._data.severityRank;
 
-    const hasEvidenceOrCallContext =
-      combined.length > 0 ||
-      this._data.source === ReportSource.AUDIO_CALL ||
-      this._data.source === ReportSource.VIDEO_CALL;
+    const hasEvidenceOrCallContext = Report.hasEvidenceOrInteractionContext(
+      this._data.source,
+      this._data.sourceRefId,
+      combined.length,
+    );
 
     const updatedScore = Report.computeQueuePriorityScore(
       upgradedSeverity,
@@ -372,10 +389,11 @@ export class Report extends AggregateRoot {
     const nextSeverity =
       recommendedSeverityRank > this._data.severityRank ? recommendedSeverityRank : this._data.severityRank;
 
-    const hasEvidenceOrCallContext =
-      this._data.evidenceEntries.length > 0 ||
-      this._data.source === ReportSource.AUDIO_CALL ||
-      this._data.source === ReportSource.VIDEO_CALL;
+    const hasEvidenceOrCallContext = Report.hasEvidenceOrInteractionContext(
+      this._data.source,
+      this._data.sourceRefId,
+      this._data.evidenceEntries.length,
+    );
 
     const updatedScore = Report.computeQueuePriorityScore(
       nextSeverity,
@@ -485,14 +503,6 @@ export class Report extends AggregateRoot {
         parentResolutionReportId: null,
       },
       version: this._data.version + 1,
-      updatedAt: new Date(now.getTime()),
-    };
-  }
-
-  public markUrgentAlertSent(now: Date = new Date()): void {
-    this._data = {
-      ...this._data,
-      urgentAlertSentAt: new Date(now.getTime()),
       updatedAt: new Date(now.getTime()),
     };
   }
