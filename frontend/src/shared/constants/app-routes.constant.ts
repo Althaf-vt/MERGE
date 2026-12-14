@@ -20,6 +20,8 @@ export const APP_ROUTES = {
         DISCOVERY: '/discovery',
         DISCOVERY_PROFILE: (candidateId: string) => `/discovery/profile/${candidateId}`,
         CONNECTIONS: '/connections',
+        MESSAGES: '/messages',
+        MESSAGE_THREAD: (conversationId: string) => `/messages/${conversationId}`,
         SCENE_PARTNER: '/scene-partner',
         CASTING_DIRECTOR: '/casting-director',
     },
