@@ -169,8 +169,27 @@
 }
 
 .imageBubble {
+    position: relative;
     padding: 3px;
-    max-width: 16.75rem;
+    max-width: 17.5rem;
+}
+
+.imageOnlyBubble {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.imageOnlyBubble .imageMeta {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 9999px;
+    background: rgba(17, 24, 39, 0.65);
+    color: #ffffff;
+    opacity: 1;
 }
 
 .messageText {

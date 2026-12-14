@@ -126,7 +126,9 @@ export const ChatMessageList = ({
                                 <div
                                     className={`${styles.bubble} ${
                                         isOutgoing ? styles.outgoingBubble : styles.incomingBubble
-                                    } ${isImageBubble ? styles.imageBubble : ''}`}
+                                    } ${isImageBubble ? styles.imageBubble : ''} ${
+                                        isImageBubble && !imageCaption ? styles.imageOnlyBubble : ''
+                                    }`}
                                 >
                                     {message.type === 'IMAGE' && (
                                         <div className={styles.imageWrapper}>
