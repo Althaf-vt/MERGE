@@ -4,6 +4,7 @@ import { IPublicProfileFacade } from '../../../../users/application/interfaces/p
 import { ChatConversation } from '../../../domain/entities/chat-conversation.entity';
 import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
 import { IChatRealtimeNotifier } from '../../interfaces/chat-realtime-notifier.interface';
+import { ConversationPreferenceService } from '../../services/conversation-preference.service';
 import { BlockChatParticipantUseCase } from '../block-chat-participant.use-case';
 import { SetConversationHiddenUseCase } from '../set-conversation-hidden.use-case';
 import { SetConversationMutedUseCase } from '../set-conversation-muted.use-case';
@@ -49,24 +50,20 @@ describe('ConversationPreferencesAndBlockUseCases', () => {
       notifyConversationUpdated: notifyConversationUpdatedMock,
       notifyViewOnceConsumed: jest.fn(),
     };
+    const preferenceService = new ConversationPreferenceService(
+      conversationRepo,
+      publicProfileFacade,
+      mediaFacade,
+      realtimeNotifier,
+    );
 
     return {
       setParticipantHiddenMock,
       setParticipantMutedMock,
       blockUserMock,
       notifyConversationUpdatedMock,
-      hideUseCase: new SetConversationHiddenUseCase(
-        conversationRepo,
-        publicProfileFacade,
-        mediaFacade,
-        realtimeNotifier,
-      ),
-      muteUseCase: new SetConversationMutedUseCase(
-        conversationRepo,
-        publicProfileFacade,
-        mediaFacade,
-        realtimeNotifier,
-      ),
+      hideUseCase: new SetConversationHiddenUseCase(conversationRepo, preferenceService),
+      muteUseCase: new SetConversationMutedUseCase(conversationRepo, preferenceService),
       blockUseCase: new BlockChatParticipantUseCase(conversationRepo, publicProfileFacade),
     };
   };

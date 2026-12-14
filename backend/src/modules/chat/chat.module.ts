@@ -17,6 +17,7 @@ import {
 import { CHAT_DELIVERY_RECEIPT_DISPATCHER } from './application/interfaces/chat-delivery-receipt-dispatcher.interface';
 import { CHAT_MEDIA_STORAGE_SERVICE } from './application/interfaces/chat-media-storage.interface';
 import { CHAT_MESSAGE_DISPATCH_SERVICE } from './application/interfaces/chat-message-dispatch.service.interface';
+import { CONVERSATION_PREFERENCE_SERVICE } from './application/interfaces/conversation-preference.service.interface';
 import {
   CHAT_MEDIA_PRESIGN_CONFIG,
   CHAT_RATE_LIMIT_CONFIG,
@@ -43,6 +44,7 @@ import { UserBlockedChatListener } from './application/listeners/user-blocked-ch
 import { ChatDeliveryReceiptDispatcher } from './application/services/chat-delivery-receipt.dispatcher';
 import { ChatMessageDispatchService } from './application/services/chat-message-dispatch.service';
 import { ChatParticipantEligibilityService } from './application/services/chat-participant-eligibility.service';
+import { ConversationPreferenceService } from './application/services/conversation-preference.service';
 import { AcceptMessageRequestUseCase } from './application/use-cases/accept-message-request.use-case';
 import { BlockChatParticipantUseCase } from './application/use-cases/block-chat-participant.use-case';
 import { ConsumeViewOnceImageUseCase } from './application/use-cases/consume-view-once-image.use-case';
@@ -112,6 +114,7 @@ import { ChatGateway } from './presentation/gateways/chat.gateway';
     { provide: CHAT_PARTICIPANT_ELIGIBILITY_SERVICE, useClass: ChatParticipantEligibilityService },
     { provide: CHAT_DELIVERY_RECEIPT_DISPATCHER, useClass: ChatDeliveryReceiptDispatcher },
     { provide: CHAT_MESSAGE_DISPATCH_SERVICE, useClass: ChatMessageDispatchService },
+    { provide: CONVERSATION_PREFERENCE_SERVICE, useClass: ConversationPreferenceService },
     ChatGateway,
     { provide: CHAT_REALTIME_NOTIFIER, useExisting: ChatGateway },
     { provide: ENSURE_DIRECT_CONVERSATION_USE_CASE, useClass: EnsureDirectConversationUseCase },
