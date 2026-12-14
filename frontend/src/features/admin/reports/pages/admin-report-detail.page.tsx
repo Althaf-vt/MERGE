@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
@@ -12,10 +13,15 @@ import {
     useResolveAdminReportMutation,
     useTakeoverAdminReportClaimMutation,
 } from '../api/admin-reports.api';
+import {
+    ReportActionConfirmModal,
+    type PendingReportConfirmAction,
+} from '../components/report-action-confirm-modal.component';
 import { ReportInvestigationContext } from '../components/report-investigation-context.component';
 import { ReportResolutionPanel } from '../components/report-resolution-panel.component';
-import type { ResolveReportPayload } from '../types/admin-reports.types';
 import styles from './admin-report-detail.module.css';
+
+const SUCCESS_BANNER_TIMEOUT_MS = 4000;
 
 export const AdminReportDetailPage: React.FC = () => {
     const { id: reportId = '' } = useParams<{ id: string }>();
@@ -24,6 +30,15 @@ export const AdminReportDetailPage: React.FC = () => {
 
     const [actionError, setActionError] = useState<string | null>(null);
     const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+    const [pendingConfirm, setPendingConfirm] = useState<PendingReportConfirmAction | null>(null);
+
+    useEffect(() => {
+        if (!actionSuccess) {
+            return;
+        }
+        const timer = setTimeout(() => setActionSuccess(null), SUCCESS_BANNER_TIMEOUT_MS);
+        return () => clearTimeout(timer);
+    }, [actionSuccess]);
 
     const isSuperAdmin = admin?.role === ADMIN_ROLES.SUPER_ADMIN;
     const canManage = useMemo(() => {
@@ -49,58 +64,44 @@ export const AdminReportDetailPage: React.FC = () => {
     const isMutating = isClaiming || isReleasing || isTakingOver || isResolving;
     const detail = detailResponse?.data;
 
-    const handleClaim = async () => {
+    const handleConfirmAction = async (action: PendingReportConfirmAction) => {
         if (!reportId) return;
         setActionError(null);
         setActionSuccess(null);
+
         try {
-            await claimReport(reportId).unwrap();
-            setActionSuccess('Report claimed for investigation.');
+            switch (action.type) {
+                case 'CLAIM':
+                    await claimReport(reportId).unwrap();
+                    setActionSuccess('Report claimed for investigation.');
+                    break;
+                case 'RELEASE':
+                    await releaseClaim(reportId).unwrap();
+                    setActionSuccess('Report claim released back to the queue.');
+                    break;
+                case 'TAKEOVER':
+                    await takeoverClaim(reportId).unwrap();
+                    setActionSuccess('Claim taken over. You now own this investigation.');
+                    break;
+                case 'RESOLVE': {
+                    const res = await resolveReport({ reportId, payload: action.payload }).unwrap();
+                    const closedCount = res.data?.bulkClosedReportIds.length ?? 0;
+                    setActionSuccess(
+                        closedCount > 0
+                            ? `Report resolved and ${closedCount} related unclaimed report(s) bulk-closed.`
+                            : 'Report resolved successfully.',
+                    );
+                    break;
+                }
+            }
+            setPendingConfirm(null);
         } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to claim report.'));
+            setPendingConfirm(null);
+            setActionError(getErrorMessage(err, 'Moderation action failed.'));
         }
     };
 
-    const handleRelease = async () => {
-        if (!reportId) return;
-        setActionError(null);
-        setActionSuccess(null);
-        try {
-            await releaseClaim(reportId).unwrap();
-            setActionSuccess('Report claim released back to the queue.');
-        } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to release claim.'));
-        }
-    };
-
-    const handleTakeover = async () => {
-        if (!reportId) return;
-        setActionError(null);
-        setActionSuccess(null);
-        try {
-            await takeoverClaim(reportId).unwrap();
-            setActionSuccess('Claim taken over. You now own this investigation.');
-        } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to take over claim.'));
-        }
-    };
-
-    const handleResolve = async (payload: ResolveReportPayload) => {
-        if (!reportId) return;
-        setActionError(null);
-        setActionSuccess(null);
-        try {
-            const res = await resolveReport({ reportId, payload }).unwrap();
-            const closedCount = res.data?.bulkClosedReportIds.length ?? 0;
-            setActionSuccess(
-                closedCount > 0
-                    ? `Report resolved and ${closedCount} related unclaimed report(s) bulk-closed.`
-                    : 'Report resolved successfully.',
-            );
-        } catch (err: unknown) {
-            setActionError(getErrorMessage(err, 'Failed to resolve report.'));
-        }
-    };
+    const reportedUserLabel = detail?.reportedUserProfile?.displayName ?? detail?.report.reportedUserId ?? '';
 
     return (
         <AdminPageTransition className={styles.container}>
@@ -125,17 +126,51 @@ export const AdminReportDetailPage: React.FC = () => {
                 )}
             </header>
 
-            {actionError && (
-                <div className={styles.errorBanner} role="alert">
-                    {actionError}
-                </div>
-            )}
+            <AnimatePresence>
+                {actionError && (
+                    <motion.div
+                        key="action-error"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                        className={styles.errorBanner}
+                        role="alert"
+                    >
+                        <span>{actionError}</span>
+                        <button
+                            type="button"
+                            className={styles.bannerCloseBtn}
+                            onClick={() => setActionError(null)}
+                            aria-label="Dismiss error"
+                        >
+                            &times;
+                        </button>
+                    </motion.div>
+                )}
 
-            {actionSuccess && (
-                <div className={styles.successBanner} role="status">
-                    {actionSuccess}
-                </div>
-            )}
+                {actionSuccess && (
+                    <motion.div
+                        key="action-success"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                        className={styles.successBanner}
+                        role="status"
+                    >
+                        <span>{actionSuccess}</span>
+                        <button
+                            type="button"
+                            className={styles.bannerCloseBtn}
+                            onClick={() => setActionSuccess(null)}
+                            aria-label="Dismiss success message"
+                        >
+                            &times;
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {isLoading ? (
                 <div className={styles.loadingBox}>INITIALIZING REPORT INVESTIGATION STREAM...</div>
@@ -155,13 +190,38 @@ export const AdminReportDetailPage: React.FC = () => {
                         isSuperAdmin={isSuperAdmin}
                         canManage={canManage}
                         isMutating={isMutating}
-                        onClaim={handleClaim}
-                        onRelease={handleRelease}
-                        onTakeover={handleTakeover}
-                        onResolve={handleResolve}
+                        onClaim={() => {
+                            setPendingConfirm({ type: 'CLAIM' });
+                            return Promise.resolve();
+                        }}
+                        onRelease={() => {
+                            setPendingConfirm({ type: 'RELEASE' });
+                            return Promise.resolve();
+                        }}
+                        onTakeover={() => {
+                            setPendingConfirm({ type: 'TAKEOVER' });
+                            return Promise.resolve();
+                        }}
+                        onResolve={(payload) => {
+                            setPendingConfirm({ type: 'RESOLVE', payload });
+                            return Promise.resolve();
+                        }}
                     />
                 </div>
             )}
+
+            <AnimatePresence>
+                {pendingConfirm && detail && (
+                    <ReportActionConfirmModal
+                        action={pendingConfirm}
+                        reportCode={detail.report.reportCode}
+                        reportedUserLabel={reportedUserLabel}
+                        isSubmitting={isMutating}
+                        onCancel={() => setPendingConfirm(null)}
+                        onConfirm={handleConfirmAction}
+                    />
+                )}
+            </AnimatePresence>
         </AdminPageTransition>
     );
 };
