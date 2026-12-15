@@ -4,6 +4,8 @@ export const CONNECTION_CONSTANTS = {
     DEFAULT_LIMIT: 20,
     MAX_LIMIT: 50,
   },
+  DASHBOARD_METRICS_WINDOW_DAYS: 30,
+  MS_PER_DAY: 86_400_000,
 } as const;
 
 export const CONNECTION_DOMAIN_EVENTS = {
