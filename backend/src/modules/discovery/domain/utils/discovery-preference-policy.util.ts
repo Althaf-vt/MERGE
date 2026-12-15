@@ -12,6 +12,8 @@ import {
   DiscoveryCandidatePreference,
   DiscoveryFilterCriteria,
   DiscoveryFilterOverrides,
+  DiscoveryPreferenceMatchInput,
+  DiscoveryProfileMatchInput,
   DobDateBounds,
 } from '../interfaces/discovery.types';
 import { DiscoveryIdentityResolver } from './discovery-identity-resolver.util';
@@ -212,5 +214,77 @@ export class DiscoveryPreferencePolicy {
 
   private static normalizeEnumList<T extends string>(values?: T[]): T[] | undefined {
     return values && values.length > 0 ? values : undefined;
+  }
+
+  public static doesProfileMatchPreferences(
+    profile: DiscoveryProfileMatchInput,
+    preference: DiscoveryPreferenceMatchInput | null | undefined,
+  ): boolean {
+    if (!preference) {
+      return true;
+    }
+
+    if (preference.preferredGender && preference.preferredGender.length > 0) {
+      const genderFilter = DiscoveryIdentityResolver.resolve(preference.preferredGender);
+      if (genderFilter) {
+        const normalizedIdentity = profile.genderIdentity?.trim().toLowerCase() ?? '';
+        const normalizedOrientation = profile.sexualOrientation?.trim().toLowerCase() ?? '';
+        const matchesIdentity =
+          normalizedIdentity.length > 0 &&
+          genderFilter.genderIdentities.some((allowed) => allowed.toLowerCase() === normalizedIdentity);
+        const matchesOrientation =
+          normalizedOrientation.length > 0 &&
+          genderFilter.sexualOrientations.some((allowed) => allowed.toLowerCase() === normalizedOrientation);
+
+        if (!matchesIdentity && !matchesOrientation) {
+          return false;
+        }
+      }
+    }
+
+    if (preference.preferredAgeMin !== null && preference.preferredAgeMin !== undefined) {
+      if (profile.age === null || profile.age === undefined || profile.age < preference.preferredAgeMin) {
+        return false;
+      }
+    }
+
+    if (preference.preferredAgeMax !== null && preference.preferredAgeMax !== undefined) {
+      if (profile.age === null || profile.age === undefined || profile.age > preference.preferredAgeMax) {
+        return false;
+      }
+    }
+
+    if (preference.minimumOutnessLevel !== null && preference.minimumOutnessLevel !== undefined) {
+      if (
+        profile.outnessLevel === null ||
+        profile.outnessLevel === undefined ||
+        profile.outnessLevel < preference.minimumOutnessLevel
+      ) {
+        return false;
+      }
+    }
+
+    if (preference.relationshipGoals && VALID_RELATIONSHIP_GOALS.has(preference.relationshipGoals)) {
+      if (profile.relationshipGoal !== preference.relationshipGoals) {
+        return false;
+      }
+    }
+
+    if (preference.openToAdoption === true) {
+      if (!profile.openToAdoption || !DISCOVERY_CONSTANTS.FLEXIBLE_ADOPTION_OPTIONS.includes(profile.openToAdoption)) {
+        return false;
+      }
+    }
+
+    if (preference.immigrationReady === true) {
+      if (
+        !profile.immigrationReady ||
+        !DISCOVERY_CONSTANTS.FLEXIBLE_IMMIGRATION_OPTIONS.includes(profile.immigrationReady)
+      ) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

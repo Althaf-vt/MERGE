@@ -65,7 +65,29 @@ export interface DiscoveryUserSearchContext {
   id: string;
   personalityVector: number[];
   location: DiscoveryGeoLocation;
+  profile?: DiscoveryCandidateProfile;
+  kycVerification?: DiscoveryCandidateKyc;
   preference?: DiscoveryCandidatePreference;
+}
+
+export interface DiscoveryProfileMatchInput {
+  genderIdentity: string | null;
+  sexualOrientation: string | null;
+  age: number | null;
+  outnessLevel: number | null;
+  relationshipGoal: string | null;
+  openToAdoption: string | null;
+  immigrationReady: string | null;
+}
+
+export interface DiscoveryPreferenceMatchInput {
+  preferredGender: string[];
+  preferredAgeMin: number | null;
+  preferredAgeMax: number | null;
+  relationshipGoals: string | null;
+  minimumOutnessLevel: number | null;
+  openToAdoption: boolean | null;
+  immigrationReady: boolean | null;
 }
 
 export interface DiscoveryCandidate {
