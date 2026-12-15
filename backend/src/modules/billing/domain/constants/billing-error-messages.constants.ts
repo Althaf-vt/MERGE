@@ -65,4 +65,6 @@ export const BILLING_ERROR_MESSAGES = {
   KILL_SWITCH_SUBSCRIPTIONS_DISABLED: 'Premium subscriptions are currently disabled by system policy.',
   KILL_SWITCH_CREDIT_PURCHASES_DISABLED: 'Credit purchases are currently disabled by system policy.',
   KILL_SWITCH_CREDIT_CONSUMPTION_DISABLED: 'Credit consumption is currently disabled by system policy.',
+  SUBSCRIPTION_ACTIVATED_EVENT_PUBLISH_FAILED: (userId: string) =>
+    `Failed to publish subscription activated event for user ${userId}.`,
 } as const;

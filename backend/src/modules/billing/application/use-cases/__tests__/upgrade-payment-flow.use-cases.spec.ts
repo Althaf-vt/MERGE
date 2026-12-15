@@ -1,4 +1,6 @@
 import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
+import { IDomainEventPublisher } from '../../../../../shared/domain/events/domain-event-publisher.interface';
+import { LUMEN_PREREQ_EVENTS } from '../../../../../shared/domain/events/lumen-prereq-events.contract';
 import { BILLING_ERROR_MESSAGES } from '../../../domain/constants/billing-error-messages.constants';
 import { PAYMENT_MESSAGES } from '../../../domain/constants/billing.constants';
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
@@ -223,6 +225,11 @@ describe('Prorated Upgrade Application Use Cases', () => {
     txRepo.findByGatewayOrderId.mockResolvedValue(pendingTx);
     userSubRepo.findById.mockResolvedValue(oldSub);
 
+    const publishMock = jest.fn().mockResolvedValue(undefined);
+    const eventPublisher: IDomainEventPublisher = {
+      publish: publishMock,
+    };
+
     const useCase = new VerifyPaymentUseCase(
       paymentGateway,
       planRepo,
@@ -230,6 +237,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
       userSubRepo,
       creditAccountRepo,
       txRepo,
+      eventPublisher,
     );
     const result = await useCase.execute('user-1', {
       orderId: 'order_123',
@@ -240,6 +248,13 @@ describe('Prorated Upgrade Application Use Cases', () => {
     });
 
     expect(result.success).toBe(true);
+    expect(publishMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: LUMEN_PREREQ_EVENTS.SUBSCRIPTION_ACTIVATED,
+        userId: 'user-1',
+        planId: yearlyPlan.id,
+      }),
+    );
     expect(markUpgradedMock).toHaveBeenCalledTimes(1);
     const createdSub = createSubMock.mock.calls[0][0];
     expect(createdSub.planId).toBe(yearlyPlan.id);
@@ -270,6 +285,9 @@ describe('Prorated Upgrade Application Use Cases', () => {
     });
     paymentGateway.verifyPaymentSignature = verifySigMock;
     txRepo.findByGatewayPaymentId.mockResolvedValue(completedTx);
+    const eventPublisher: IDomainEventPublisher = {
+      publish: jest.fn().mockResolvedValue(undefined),
+    };
     const useCase = new VerifyPaymentUseCase(
       paymentGateway,
       planRepo,
@@ -277,6 +295,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
       userSubRepo,
       creditAccountRepo,
       txRepo,
+      eventPublisher,
     );
 
     const dupResult = await useCase.execute('user-1', {

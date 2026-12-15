@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useTimezoneSync } from './features/auth/hooks/use-timezone-sync.hook';
 import { RegisterPage } from './features/auth/pages/register.page';
 import { LoginPage } from './features/auth/pages/login.page';
 import { KycPage } from './features/onboarding/Pages/kyc.page';
@@ -70,6 +71,8 @@ import {
 } from './features/billing';
 
 export const App = () => {
+    useTimezoneSync();
+
     return (
         <BrowserRouter>
             <Routes>

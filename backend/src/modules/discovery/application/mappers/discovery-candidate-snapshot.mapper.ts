@@ -33,6 +33,13 @@ export class DiscoveryCandidateSnapshotMapper {
   public static toUserContextSnapshot(userContext: DiscoveryUserSearchContext): DiscoveryUserContextSnapshotDto {
     return {
       id: userContext.id,
+      genderIdentity: userContext.profile?.genderIdentity ?? null,
+      sexualOrientation: userContext.profile?.sexualOrientation ?? null,
+      age: DateUtil.calculateAge(userContext.kycVerification?.verifiedDOB),
+      outnessLevel: userContext.profile?.outnessLevel ?? null,
+      relationshipGoal: userContext.profile?.relationshipGoal ?? null,
+      openToAdoption: userContext.profile?.openToAdoption ?? null,
+      immigrationReady: userContext.profile?.immigrationReady ?? null,
       preference: DiscoveryCandidateSnapshotMapper.toPreferenceSnapshot(userContext.preference),
     };
   }

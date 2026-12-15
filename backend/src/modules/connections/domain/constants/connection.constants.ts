@@ -17,6 +17,7 @@ export const CONNECTION_ERROR_MESSAGES = {
   SELF_CONNECTION_FORBIDDEN: 'A user cannot connect with themselves.',
   CANNOT_REQUEST_YOURSELF: 'You cannot request yourself.',
   TARGET_PROFILE_UNAVAILABLE: 'Target profile is unavailable.',
+  USERS_BLOCKED: 'Cannot send a connection request when a block exists between users.',
   INTERACTION_ALREADY_EXISTS: 'An active or pending interaction already exists with this user.',
   NOT_A_PARTICIPANT: 'User is not a participant in this connection.',
   ONLY_RECIPIENT_CAN_ACCEPT: 'Only the recipient can accept a connection request.',

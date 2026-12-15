@@ -47,8 +47,25 @@ export interface FindVectorCandidatesCriteriaDto {
   applySavedLifestyleDefaults?: boolean;
 }
 
+export interface DiscoveryProfileAttributesDto {
+  genderIdentity: string | null;
+  sexualOrientation: string | null;
+  age: number | null;
+  outnessLevel: number | null;
+  relationshipGoal: string | null;
+  openToAdoption: string | null;
+  immigrationReady: string | null;
+}
+
 export interface DiscoveryUserContextSnapshotDto {
   id: string;
+  genderIdentity: string | null;
+  sexualOrientation: string | null;
+  age: number | null;
+  outnessLevel: number | null;
+  relationshipGoal: string | null;
+  openToAdoption: string | null;
+  immigrationReady: string | null;
   preference: DiscoveryPreferenceSnapshotDto | null;
 }
 
@@ -77,4 +94,8 @@ export interface FindVectorCandidatesResultDto {
 
 export interface IDiscoveryFacade {
   findVectorCandidatesForPreferences(criteria: FindVectorCandidatesCriteriaDto): Promise<FindVectorCandidatesResultDto>;
+  doesProfileMatchPreferences(
+    profile: DiscoveryProfileAttributesDto,
+    preference: DiscoveryPreferenceSnapshotDto | null | undefined,
+  ): boolean;
 }

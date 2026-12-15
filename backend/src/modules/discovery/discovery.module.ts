@@ -16,6 +16,8 @@ import { PASS_CANDIDATE_USE_CASE } from './application/interfaces/pass-candidate
 import { PassCandidateUseCase } from './application/use-cases/pass-candidate.use-case';
 import { FIND_VECTOR_CANDIDATES_USE_CASE } from './application/interfaces/find-vector-candidates.use-case.interface';
 import { FindVectorCandidatesUseCase } from './application/use-cases/find-vector-candidates.use-case';
+import { DOES_PROFILE_MATCH_PREFERENCES_USE_CASE } from './application/interfaces/does-profile-match-preferences.use-case.interface';
+import { DoesProfileMatchPreferencesUseCase } from './application/use-cases/does-profile-match-preferences.use-case';
 import { DISCOVERY_FACADE } from './application/interfaces/discovery-facade.interface';
 import { DiscoveryFacade } from './application/services/discovery.facade';
 import { DiscoveryPassSchema, DiscoveryPassSchemaClass } from './infrastructure/persistence/discovery-pass.schema';
@@ -35,6 +37,7 @@ import { DiscoveryPassSchema, DiscoveryPassSchemaClass } from './infrastructure/
     { provide: GET_CANDIDATE_PROFILE_USE_CASE, useClass: GetCandidateProfileUseCase },
     { provide: PASS_CANDIDATE_USE_CASE, useClass: PassCandidateUseCase },
     { provide: FIND_VECTOR_CANDIDATES_USE_CASE, useClass: FindVectorCandidatesUseCase },
+    { provide: DOES_PROFILE_MATCH_PREFERENCES_USE_CASE, useClass: DoesProfileMatchPreferencesUseCase },
     DiscoveryFacade,
     { provide: DISCOVERY_FACADE, useExisting: DiscoveryFacade },
   ],

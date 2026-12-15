@@ -205,6 +205,15 @@ export const profileApi = rootApi.injectEndpoints({
             }),
             invalidatesTags: ['BlockedUsers'],
         }),
+
+        // --- Timezone Sync ---
+        updateTimezone: builder.mutation<ApiResponse<{ timezone: string }>, { timezone: string }>({
+            query: (body) => ({
+                url: API_ENDPOINTS.PROFILE.TIMEZONE,
+                method: 'PUT',
+                body,
+            }),
+        }),
     }),
     overrideExisting: false,
 });
@@ -230,4 +239,5 @@ export const {
     useGetBlockedUsersQuery,
     useBlockUserMutation,
     useUnblockUserMutation,
+    useUpdateTimezoneMutation,
 } = profileApi;

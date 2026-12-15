@@ -22,12 +22,18 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     if (!Types.ObjectId.isValid(userId)) {
       return null;
     }
-    const user = await this._connection
-      .collection('users')
-      .findOne(
-        { _id: new Types.ObjectId(userId) },
-        { projection: { personalityVector: 1, location: 1, preference: 1 } },
-      );
+    const user = await this._connection.collection('users').findOne(
+      { _id: new Types.ObjectId(userId) },
+      {
+        projection: {
+          personalityVector: 1,
+          location: 1,
+          preference: 1,
+          profile: 1,
+          'kycVerification.verifiedDOB': 1,
+        },
+      },
+    );
     if (!user) {
       return null;
     }

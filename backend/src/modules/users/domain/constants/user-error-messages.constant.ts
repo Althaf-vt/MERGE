@@ -90,6 +90,10 @@ export const USER_ERROR_MESSAGES = {
   // Lumen
   LUMEN_NOT_ENABLED: 'Lumen is not enabled for this user.',
   LUMEN_DAILY_QUOTA_REACHED: 'Daily lumen quota reached.',
+  INVALID_TIMEZONE: 'Invalid IANA timezone identifier.',
+  INVALID_LUMEN_RESET_LOCAL_DATE: 'Lumen reset local date must be in YYYY-MM-DD format.',
+  CASTING_DIRECTOR_EVENT_PUBLISH_FAILED: (userId: string) =>
+    `Failed to publish casting director completed event for user ${userId}.`,
 
   // KYC & Biometrics
   KYC_RECORDS_MISSING: 'KYC records are missing.',

@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -75,6 +76,12 @@ import {
   UPDATE_PREFERENCES_USE_CASE,
 } from '../../application/interfaces/update-preferences.use-case.interface';
 import { UpdatePreferencesDto } from '../../application/dtos/update-preferences.dto';
+import { UpdateTimezoneDto } from '../../application/dtos/update-timezone.dto';
+import {
+  IUpdateUserTimezoneUseCase,
+  UPDATE_USER_TIMEZONE_USE_CASE,
+  UpdateUserTimezoneResult,
+} from '../../application/interfaces/update-user-timezone.use-case.interface';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
 
 @Controller(API_ENDPOINTS.PROFILE.BASE)
@@ -96,6 +103,8 @@ export class ProfileController {
     @Inject(UPDATE_PREFERENCES_USE_CASE) private readonly _updatePreferences: IUpdatePreferencesUseCase,
     @Inject(UPDATE_FULL_PREFERENCES_USE_CASE)
     private readonly _updateFullPreferencesUseCase: IUpdateFullPreferencesUseCase,
+    @Inject(UPDATE_USER_TIMEZONE_USE_CASE)
+    private readonly _updateUserTimezoneUseCase: IUpdateUserTimezoneUseCase,
   ) {}
 
   @Patch(API_ENDPOINTS.PROFILE.PERSONA)
@@ -240,5 +249,16 @@ export class ProfileController {
     const userId = req.user.userId;
     await this._removeProfilePhotoUseCase.execute(userId, photoId);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.PROFILE.PHOTO_DELETED);
+  }
+
+  @Put(API_ENDPOINTS.PROFILE.TIMEZONE)
+  @HttpCode(HttpStatus.OK)
+  async updateTimezone(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateTimezoneDto,
+  ): Promise<ApiResponse<UpdateUserTimezoneResult>> {
+    const userId = req.user.userId;
+    const result = await this._updateUserTimezoneUseCase.execute(userId, dto);
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.PROFILE.TIMEZONE_UPDATED, result);
   }
 }

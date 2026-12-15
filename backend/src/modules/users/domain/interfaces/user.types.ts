@@ -37,6 +37,8 @@ export interface UserAggregateProps {
   dailyMatchHours: number[];
   lumenRecommendationGeneratedToday: number;
   lastLumenReset: Date;
+  timezone?: string;
+  lastLumenResetLocalDate?: string | null;
   lastLogin?: Date;
   createdAt?: Date;
   updatedAt?: Date;
@@ -70,6 +72,8 @@ export interface UserSnapshot {
   dailyMatchHours: number[];
   lumenRecommendationGeneratedToday: number;
   lastLumenReset: Date;
+  timezone: string;
+  lastLumenResetLocalDate: string | null;
   lastLogin?: Date;
   createdAt?: Date;
   updatedAt?: Date;

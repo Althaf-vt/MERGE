@@ -6,6 +6,7 @@ import {
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { IMediaFacade } from '../../../users/application/interfaces/media-facade.interface';
 import { PaginatedConnectionsResult } from '../../domain/interfaces/connection-repository.interface';
+import { LumenConnectionRequestResultDto } from '../interfaces/connections-facade.interface';
 
 export class ConnectionDtoMapper {
   public static toResponseDto(
@@ -75,6 +76,16 @@ export class ConnectionDtoMapper {
       total: result.total,
       page,
       limit,
+    };
+  }
+
+  public static toLumenConnectionRequestResultDto(
+    connection: ConnectionAggregate,
+    isMatch: boolean,
+  ): LumenConnectionRequestResultDto {
+    return {
+      isMatch,
+      connectionId: connection.id,
     };
   }
 }
