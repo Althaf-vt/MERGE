@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { LUMEN_ACTIVITY_EVENT_LABELS } from '../constants/admin-lumen.constants';
 import type { AdminLumenAnalyticsResponseDto } from '../types/admin-lumen.types';
@@ -37,6 +38,8 @@ export const AdminLumenAnalytics: React.FC<AdminLumenAnalyticsProps> = ({ analyt
         { label: 'AI Fallbacks', value: analytics.aiFallbackCount },
     ];
 
+    const totalEvents = analytics.eventBreakdown.reduce((sum, item) => sum + item.count, 0);
+
     return (
         <div className={styles.wrapper}>
             <div className={styles.kpiGrid}>
@@ -49,18 +52,39 @@ export const AdminLumenAnalytics: React.FC<AdminLumenAnalyticsProps> = ({ analyt
             </div>
 
             <section className={styles.panel}>
-                <h2 className={styles.panelTitle}>Activity Event Breakdown</h2>
+                <div className={styles.panelHeaderRow}>
+                    <h2 className={styles.panelTitle}>Activity Event Breakdown</h2>
+                    <span className={styles.totalEventsBadge}>{totalEvents} total events</span>
+                </div>
+
                 {analytics.eventBreakdown.length === 0 ? (
                     <p className={styles.muted}>No activity events recorded yet.</p>
                 ) : (
-                    <ul className={styles.eventList}>
-                        {analytics.eventBreakdown.map((item) => (
-                            <li key={item.eventType} className={styles.eventRow}>
-                                <span>{LUMEN_ACTIVITY_EVENT_LABELS[item.eventType] ?? item.eventType}</span>
-                                <strong>{item.count}</strong>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className={styles.breakdownList}>
+                        {analytics.eventBreakdown.map((item) => {
+                            const pct = totalEvents > 0 ? Math.round((item.count / totalEvents) * 100) : 0;
+                            return (
+                                <div key={item.eventType} className={styles.breakdownItem}>
+                                    <div className={styles.breakdownHeader}>
+                                        <span className={styles.breakdownLabel}>
+                                            {LUMEN_ACTIVITY_EVENT_LABELS[item.eventType] ?? item.eventType}
+                                        </span>
+                                        <span className={styles.breakdownCount}>
+                                            <strong>{item.count}</strong> ({pct}%)
+                                        </span>
+                                    </div>
+                                    <div className={styles.progressBarTrack}>
+                                        <motion.div
+                                            className={styles.progressBarFill}
+                                            initial={{ width: 0 }}
+                                            animate={{ width: `${pct}%` }}
+                                            transition={{ duration: 0.4, ease: 'easeOut' }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 )}
             </section>
         </div>

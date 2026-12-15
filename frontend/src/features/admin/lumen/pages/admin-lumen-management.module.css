@@ -37,9 +37,9 @@
 }
 
 .triggerButton {
-    background-color: var(--admin-accent-text, #d8b4fe);
-    color: #000000;
-    border: none;
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text, #d8b4fe);
+    border: 1px solid var(--admin-accent-text, #d8b4fe);
     padding: 8px 16px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
