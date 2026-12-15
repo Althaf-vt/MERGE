@@ -281,19 +281,23 @@ describe('LumenPromptScrubber & GeminiLumenAiService', () => {
     const apiKeySpy = jest.spyOn(EnvConfig.ai, 'apiKey', 'get').mockReturnValue('test-openrouter-key');
     const modelSpy = jest.spyOn(EnvConfig.ai, 'lumenModel', 'get').mockReturnValue('openrouter/test-model');
     const tempSpy = jest.spyOn(EnvConfig.ai, 'lumenTemperature', 'get').mockReturnValue(0.7);
-    const timeoutSpy = jest.spyOn(EnvConfig.ai, 'lumenTimeoutMs', 'get').mockReturnValue(15000);
+    const timeoutSpy = jest.spyOn(EnvConfig.ai, 'lumenTimeoutMs', 'get').mockReturnValue(45000);
 
     mockOpenAiCreate.mockResolvedValueOnce({
       choices: [
         {
           message: {
-            content: JSON.stringify({
-              assessment: 'Thoughtful match grounded in shared curiosity and reading.',
-              compatibilityHighlights: ['Both enjoy reading'],
-              selectionReasons: ['Strong personality vector fit'],
-              alignmentAreas: ['Shared curiosity'],
-              draftMessage: 'Hey Diya! What book are you reading right now?',
-            }),
+            content: [
+              '```json',
+              JSON.stringify({
+                assessment: 'Thoughtful match grounded in shared curiosity and reading.',
+                compatibilityHighlights: ['Both enjoy reading'],
+                selectionReasons: ['Strong personality vector fit'],
+                alignmentAreas: ['Shared curiosity'],
+                draftMessage: 'Hey Diya! What book are you reading right now?',
+              }),
+              '```',
+            ].join('\n'),
           },
         },
       ],
@@ -335,16 +339,14 @@ describe('LumenPromptScrubber & GeminiLumenAiService', () => {
       expect(OpenAI).toHaveBeenCalledWith(
         expect.objectContaining({
           apiKey: 'test-openrouter-key',
-          timeout: 15000,
+          timeout: 45000,
         }),
       );
       expect(mockOpenAiCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           model: 'openrouter/test-model',
           temperature: 0.7,
-          response_format: { type: LUMEN_AI_ADAPTER_CONFIG.OPENROUTER_RESPONSE_FORMAT_TYPE },
         }),
-        expect.objectContaining({}),
       );
       expect(result.aiFallbackUsed).toBe(false);
       expect(result.modelUsed).toBe('openrouter/test-model');
