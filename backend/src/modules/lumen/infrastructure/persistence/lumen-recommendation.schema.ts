@@ -9,7 +9,7 @@ export class LumenRecommendationSchemaClass {
   @Prop({ required: true, unique: true })
   recommendationCode: string;
 
-  @Prop({ type: MongooseSchema.Types.ObjectId, required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, required: true })
   userId: Types.ObjectId;
 
   @Prop({ type: MongooseSchema.Types.ObjectId, required: true })

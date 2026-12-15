@@ -50,6 +50,7 @@ export class MongoLumenRecommendationRepository
       .countDocuments({
         userId: new Types.ObjectId(userId),
         status: LumenRecommendationStatus.PENDING,
+        expiresAt: { $gt: new Date() },
       })
       .exec();
   }
@@ -60,6 +61,7 @@ export class MongoLumenRecommendationRepository
       .find({
         userId: new Types.ObjectId(userId),
         status: LumenRecommendationStatus.PENDING,
+        expiresAt: { $gt: new Date() },
       })
       .sort({ createdAt: -1 })
       .exec();

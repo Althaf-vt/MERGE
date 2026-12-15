@@ -7,7 +7,7 @@ export type LumenActivityLogDocument = LumenActivityLogSchemaClass & Document;
 
 @Schema({ collection: 'lumen_activity_logs', timestamps: { createdAt: true, updatedAt: false } })
 export class LumenActivityLogSchemaClass {
-  @Prop({ type: MongooseSchema.Types.ObjectId, required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, required: true })
   userId: Types.ObjectId;
 
   @Prop({ type: MongooseSchema.Types.ObjectId, default: null })
