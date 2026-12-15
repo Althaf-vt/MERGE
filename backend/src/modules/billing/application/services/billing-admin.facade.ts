@@ -31,7 +31,11 @@ import {
   GET_BILLING_DASHBOARD_METRICS_USE_CASE,
   IGetBillingDashboardMetricsUseCase,
 } from '../interfaces/billing-dashboard-metrics.use-case.interface';
-import { FacadeBillingDashboardMetricsDto, IBillingAdminFacade } from '../interfaces/billing-facades.interface';
+import {
+  FacadeBillingDashboardMetricsDto,
+  FacadeBillingDateRangeDto,
+  IBillingAdminFacade,
+} from '../interfaces/billing-facades.interface';
 
 @Injectable()
 export class BillingAdminFacade implements IBillingAdminFacade {
@@ -79,7 +83,7 @@ export class BillingAdminFacade implements IBillingAdminFacade {
     return this._updateCreditPackUseCase.execute(id, dto);
   }
 
-  async getDashboardMetrics(): Promise<FacadeBillingDashboardMetricsDto> {
-    return this._getBillingDashboardMetricsUseCase.execute();
+  async getDashboardMetrics(range?: FacadeBillingDateRangeDto): Promise<FacadeBillingDashboardMetricsDto> {
+    return this._getBillingDashboardMetricsUseCase.execute(range);
   }
 }
