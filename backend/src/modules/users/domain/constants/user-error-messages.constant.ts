@@ -90,6 +90,8 @@ export const USER_ERROR_MESSAGES = {
   // Lumen
   LUMEN_NOT_ENABLED: 'Lumen is not enabled for this user.',
   LUMEN_DAILY_QUOTA_REACHED: 'Daily lumen quota reached.',
+  INVALID_TIMEZONE: 'Invalid IANA timezone identifier.',
+  INVALID_LUMEN_RESET_LOCAL_DATE: 'Lumen reset local date must be in YYYY-MM-DD format.',
 
   // KYC & Biometrics
   KYC_RECORDS_MISSING: 'KYC records are missing.',
