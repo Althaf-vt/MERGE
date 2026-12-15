@@ -50,32 +50,39 @@ export const AdminLumenTriggerModal: React.FC<AdminLumenTriggerModalProps> = ({ 
             onClose={handleClose}
             title="Manual Lumen Trigger"
             subtitle="Run on-demand Lumen recommendation generation for a specific user."
-            size="sm"
+            size="md"
         >
-            <form onSubmit={handleSubmit} className={styles.formStack}>
-                <input
-                    type="text"
-                    value={userId}
-                    onChange={(e) => setUserId(e.target.value)}
-                    placeholder="Enter target User ID (ObjectId)"
-                    disabled={isLoading}
-                    className={styles.input}
-                />
+            <form onSubmit={handleSubmit} className={styles.modalBody}>
+                <label className={styles.fieldGroup}>
+                    <span className={styles.fieldLabel}>Target User ID</span>
+                    <input
+                        type="text"
+                        value={userId}
+                        onChange={(e) => setUserId(e.target.value)}
+                        placeholder="e.g. 67a1b2c3d4e5f60012345678"
+                        disabled={isLoading}
+                        className={styles.input}
+                    />
+                    <span className={styles.helperText}>
+                        Executes eligibility, quota, and compatibility scoring immediately without waiting for the
+                        hourly scheduler.
+                    </span>
+                </label>
 
                 {lastResult && (
                     <div className={styles.eventRow}>
                         <span>
-                            {lastResult.triggered ? 'Triggered' : 'Not Triggered'} ({lastResult.reason})
+                            {lastResult.triggered ? 'Triggered' : 'Skipped'} ({lastResult.reason})
                         </span>
                         {lastResult.recommendationId && <strong>{lastResult.recommendationId}</strong>}
                     </div>
                 )}
 
-                <div className={styles.modalActions}>
-                    <button type="button" onClick={handleClose} disabled={isLoading} className={styles.secondaryButton}>
+                <div className={styles.modalFooter}>
+                    <button type="button" onClick={handleClose} disabled={isLoading} className={styles.btnSecondary}>
                         Close
                     </button>
-                    <button type="submit" disabled={isLoading} className={styles.primaryButton}>
+                    <button type="submit" disabled={isLoading} className={styles.btnPrimary}>
                         {isLoading ? 'Running...' : 'Trigger Generation'}
                     </button>
                 </div>
