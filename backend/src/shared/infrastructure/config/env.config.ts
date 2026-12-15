@@ -1,4 +1,5 @@
 import * as path from 'path';
+import { AI_CONFIG_DEFAULTS } from '../constants/ai-config.constant';
 import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
@@ -11,6 +12,13 @@ function readPositiveInteger(value: string | undefined, fallback: number, minimu
 function readOptionalTrimmedString(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
+}
+
+function readNonNegativeNumber(value: string | undefined, fallback: number): number {
+  const trimmed = readOptionalTrimmedString(value);
+  if (!trimmed) return fallback;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
 // Centralized infrastructure and environment configuration.
@@ -327,6 +335,22 @@ export const EnvConfig = {
     get bioTemperature(): number {
       return Number(process.env.OPENROUTER_BIO_TEMPERATURE) || 0.7;
     },
+    get lumenProvider(): string {
+      return readOptionalTrimmedString(process.env.LUMEN_AI_PROVIDER)?.toLowerCase() || AI_CONFIG_DEFAULTS.LUMEN_PROVIDER;
+    },
+    get lumenModel(): string {
+      return (
+        readOptionalTrimmedString(process.env.OPENROUTER_LUMEN_MODEL) ||
+        readOptionalTrimmedString(process.env.OPENROUTER_CHAT_MODEL) ||
+        AI_CONFIG_DEFAULTS.OPENROUTER_MODEL
+      );
+    },
+    get lumenTemperature(): number {
+      return readNonNegativeNumber(process.env.OPENROUTER_LUMEN_TEMPERATURE, AI_CONFIG_DEFAULTS.LUMEN_TEMPERATURE);
+    },
+    get lumenTimeoutMs(): number {
+      return readPositiveInteger(process.env.OPENROUTER_LUMEN_TIMEOUT_MS, AI_CONFIG_DEFAULTS.LUMEN_TIMEOUT_MS);
+    },
   },
 
   // Google Gemini AI
@@ -359,6 +383,19 @@ export const EnvConfig = {
     get supportClassifierSafetyThreshold(): number {
       const parsed = Number(process.env.SUPPORT_CLASSIFIER_SAFETY_THRESHOLD);
       return Number.isFinite(parsed) && parsed > 0 && parsed <= 1 ? parsed : 0.65;
+    },
+    get lumenModel(): string {
+      return (
+        readOptionalTrimmedString(process.env.GEMINI_LUMEN_MODEL) ||
+        readOptionalTrimmedString(process.env.GEMINI_MODEL) ||
+        AI_CONFIG_DEFAULTS.GEMINI_MODEL
+      );
+    },
+    get lumenTimeoutMs(): number {
+      return readPositiveInteger(process.env.GEMINI_LUMEN_TIMEOUT_MS, AI_CONFIG_DEFAULTS.LUMEN_TIMEOUT_MS);
+    },
+    get lumenTemperature(): number {
+      return readNonNegativeNumber(process.env.GEMINI_LUMEN_TEMPERATURE, AI_CONFIG_DEFAULTS.LUMEN_TEMPERATURE);
     },
   },
 
