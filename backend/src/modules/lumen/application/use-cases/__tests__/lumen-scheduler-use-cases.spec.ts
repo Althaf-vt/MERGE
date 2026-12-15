@@ -21,6 +21,8 @@ import { ILumenAiService } from '../../interfaces/lumen-ai-service.interface';
 import { LumenPrereqEventsListener } from '../../listeners/lumen-prereq-events.listener';
 import { GenerateLumenRecommendationUseCase } from '../generate-lumen-recommendation.use-case';
 import { ReconcileUserDailyScheduleUseCase } from '../reconcile-user-daily-schedule.use-case';
+import { RunLumenHourlyDispatcherUseCase } from '../run-lumen-hourly-dispatcher.use-case';
+import { RunLumenHourlyPlannerUseCase } from '../run-lumen-hourly-planner.use-case';
 import { SweepExpiredLumenRecommendationsUseCase } from '../sweep-expired-lumen-recommendations.use-case';
 
 function buildSchedule(overrides: Partial<UserLumenScheduleDto> = {}): UserLumenScheduleDto {
@@ -331,5 +333,37 @@ describe('Lumen scheduler use cases & prereq listener', () => {
       entitlements: [SubscriptionEntitlement.LUMEN_HIGH_QUOTA],
     });
     expect(reconcileExecute).toHaveBeenCalledWith('user-b');
+  });
+
+  it('runs hourly planner for midnight-crossed users and dispatches bulk jobs', async () => {
+    const findEligibleLumenUsers = jest
+      .fn()
+      .mockResolvedValue([
+        buildSchedule({ userId: 'user-needs-reset', timezone: 'UTC', lastLumenResetLocalDate: '2026-12-14' }),
+        buildSchedule({ userId: 'user-already-reset', timezone: 'UTC', lastLumenResetLocalDate: '2026-12-15' }),
+      ]);
+    const findUsersScheduledForUtcHour = jest.fn().mockResolvedValue(['user-1', 'user-2']);
+    const userLumenFacade = {
+      findEligibleLumenUsers,
+      findUsersScheduledForUtcHour,
+    } as unknown as IUserLumenFacade;
+
+    const reconcileExecute = jest.fn().mockResolvedValue(undefined);
+    const planner = new RunLumenHourlyPlannerUseCase(userLumenFacade, { execute: reconcileExecute });
+    const reconciledCount = await planner.execute(now);
+    expect(reconciledCount).toBe(1);
+    expect(reconcileExecute).toHaveBeenCalledWith('user-needs-reset', now);
+
+    const enqueueGenerateRecommendationsBulk = jest.fn().mockResolvedValue(undefined);
+    const dispatcher = new RunLumenHourlyDispatcherUseCase(userLumenFacade, {
+      enqueueGenerateRecommendation: jest.fn(),
+      enqueueGenerateRecommendationsBulk,
+    });
+    const dispatchedCount = await dispatcher.execute(now);
+    expect(dispatchedCount).toBe(2);
+    expect(enqueueGenerateRecommendationsBulk).toHaveBeenCalledWith([
+      { userId: 'user-1', utcHour: 8, utcDateKey: '2026-12-15' },
+      { userId: 'user-2', utcHour: 8, utcDateKey: '2026-12-15' },
+    ]);
   });
 });
