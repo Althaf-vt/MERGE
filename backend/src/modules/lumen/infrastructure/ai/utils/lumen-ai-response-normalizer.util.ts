@@ -23,14 +23,20 @@ export class LumenAiResponseNormalizer {
     input: LumenInsightsGenerationInput,
     modelUsed: string,
   ): LumenInsightsResult {
-    const trimmed = rawText?.trim();
-    if (!trimmed) {
+    const cleaned = rawText
+      ?.replace(/```(?:json)?/gi, '')
+      .replace(/```/g, '')
+      .trim();
+    if (!cleaned) {
       return LumenPromptScrubber.buildDeterministicFallback(input);
     }
 
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    const jsonPayload = jsonMatch ? jsonMatch[0] : cleaned;
+
     let parsedRaw: unknown;
     try {
-      parsedRaw = JSON.parse(trimmed);
+      parsedRaw = JSON.parse(jsonPayload);
     } catch {
       return LumenPromptScrubber.buildDeterministicFallback(input);
     }

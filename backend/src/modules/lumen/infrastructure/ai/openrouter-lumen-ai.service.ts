@@ -54,18 +54,14 @@ export class OpenRouterLumenAiService implements ILumenAiService {
     });
 
     try {
-      const response = await this._client.chat.completions.create(
-        {
-          model: this._modelName,
-          temperature: this._temperature,
-          response_format: { type: LUMEN_AI_ADAPTER_CONFIG.OPENROUTER_RESPONSE_FORMAT_TYPE },
-          messages: [
-            { role: AI_MESSAGE_ROLE.SYSTEM, content: LUMEN_AI_ADAPTER_CONFIG.SYSTEM_INSTRUCTION },
-            { role: AI_MESSAGE_ROLE.USER, content: promptPayload },
-          ],
-        },
-        { signal: AbortSignal.timeout(this._timeoutMs) },
-      );
+      const response = await this._client.chat.completions.create({
+        model: this._modelName,
+        temperature: this._temperature,
+        messages: [
+          { role: AI_MESSAGE_ROLE.SYSTEM, content: LUMEN_AI_ADAPTER_CONFIG.SYSTEM_INSTRUCTION },
+          { role: AI_MESSAGE_ROLE.USER, content: promptPayload },
+        ],
+      });
 
       const rawText = response.choices[0]?.message?.content ?? undefined;
       return LumenAiResponseNormalizer.normalize(rawText, input, this._modelName);
