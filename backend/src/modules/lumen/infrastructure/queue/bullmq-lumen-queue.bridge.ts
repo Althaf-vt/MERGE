@@ -2,16 +2,12 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
+import {
+  ILumenQueueBridge,
+  LumenBulkGenerateJobItem,
+  LumenGenerateJobPayload,
+} from '../../application/interfaces/lumen-queue-bridge.interface';
 import { LUMEN_QUEUE_CONFIG } from './lumen-queue.constants';
-
-export interface LumenGenerateJobPayload {
-  userId: string;
-  scheduledUtcHour: number;
-}
-
-export interface ILumenQueueBridge {
-  enqueueGenerateRecommendation(userId: string, utcHour: number, utcDateKey: string): Promise<void>;
-}
 
 @Injectable()
 export class BullMqLumenQueueBridge implements ILumenQueueBridge, OnModuleInit {
@@ -27,17 +23,17 @@ export class BullMqLumenQueueBridge implements ILumenQueueBridge, OnModuleInit {
       await Promise.all([
         this._queue.upsertJobScheduler(
           LUMEN_QUEUE_CONFIG.PLANNER_SCHEDULER_ID,
-          { pattern: LUMEN_QUEUE_CONFIG.HOURLY_CRON_PATTERN },
+          { pattern: LUMEN_QUEUE_CONFIG.PLANNER_CRON_PATTERN },
           { name: LUMEN_QUEUE_CONFIG.PLANNER_JOB_NAME, data: {} },
         ),
         this._queue.upsertJobScheduler(
           LUMEN_QUEUE_CONFIG.DISPATCHER_SCHEDULER_ID,
-          { pattern: LUMEN_QUEUE_CONFIG.HOURLY_CRON_PATTERN },
+          { pattern: LUMEN_QUEUE_CONFIG.DISPATCHER_CRON_PATTERN },
           { name: LUMEN_QUEUE_CONFIG.DISPATCHER_JOB_NAME, data: {} },
         ),
         this._queue.upsertJobScheduler(
           LUMEN_QUEUE_CONFIG.EXPIRY_SWEEP_SCHEDULER_ID,
-          { pattern: LUMEN_QUEUE_CONFIG.HOURLY_CRON_PATTERN },
+          { pattern: LUMEN_QUEUE_CONFIG.EXPIRY_SWEEP_CRON_PATTERN },
           { name: LUMEN_QUEUE_CONFIG.EXPIRY_SWEEP_JOB_NAME, data: {} },
         ),
       ]);
@@ -52,6 +48,20 @@ export class BullMqLumenQueueBridge implements ILumenQueueBridge, OnModuleInit {
       LUMEN_QUEUE_CONFIG.GENERATE_RECOMMENDATION_JOB_NAME,
       { userId, scheduledUtcHour: utcHour },
       { jobId },
+    );
+  }
+
+  async enqueueGenerateRecommendationsBulk(items: LumenBulkGenerateJobItem[]): Promise<void> {
+    if (items.length === 0) return;
+
+    await this._queue.addBulk(
+      items.map((item) => ({
+        name: LUMEN_QUEUE_CONFIG.GENERATE_RECOMMENDATION_JOB_NAME,
+        data: { userId: item.userId, scheduledUtcHour: item.utcHour },
+        opts: {
+          jobId: `${LUMEN_QUEUE_CONFIG.GENERATE_JOB_ID_PREFIX}-${item.userId}-${item.utcDateKey}-${item.utcHour}`,
+        },
+      })),
     );
   }
 }

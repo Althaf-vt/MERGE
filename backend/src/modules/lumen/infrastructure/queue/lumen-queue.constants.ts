@@ -1,5 +1,3 @@
-export const LUMEN_QUEUE_BRIDGE = 'LUMEN_QUEUE_BRIDGE';
-
 export const LUMEN_QUEUE_CONFIG = {
   QUEUE_NAME: 'lumen-scheduler',
   PLANNER_SCHEDULER_ID: 'lumen-hourly-planner-cron',
@@ -9,7 +7,9 @@ export const LUMEN_QUEUE_CONFIG = {
   DISPATCHER_JOB_NAME: 'lumen-hourly-dispatcher',
   EXPIRY_SWEEP_JOB_NAME: 'lumen-expiry-sweep',
   GENERATE_RECOMMENDATION_JOB_NAME: 'generate-lumen-recommendation',
-  HOURLY_CRON_PATTERN: '0 * * * *',
+  PLANNER_CRON_PATTERN: '0 * * * *',
+  DISPATCHER_CRON_PATTERN: '5 * * * *',
+  EXPIRY_SWEEP_CRON_PATTERN: '30 * * * *',
   WORKER_CONCURRENCY: 5,
   RATE_LIMIT_MAX_JOBS: 10,
   RATE_LIMIT_DURATION_MS: 1000,
@@ -18,5 +18,4 @@ export const LUMEN_QUEUE_CONFIG = {
   BACKOFF_TYPE: 'exponential',
   REMOVE_ON_FAIL_COUNT: 100,
   GENERATE_JOB_ID_PREFIX: 'lumen-gen',
-  DATE_SLICE_END_INDEX: 10,
 } as const;
