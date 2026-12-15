@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useGetAdminRevenueMetricsQuery } from '../api/admin-dashboard.api';
-import type { AdminDashboardFilterQuery } from '../types/admin-dashboard.types';
-import { formatCount, formatCurrency, formatTimestamp } from '../utils/dashboard-formatters.util';
+import type { AdminDashboardFilterQuery, AdminDashboardTransactionType } from '../types/admin-dashboard.types';
+import { formatCount, formatCurrency, formatDate, formatTimestamp } from '../utils/dashboard-formatters.util';
+import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import styles from './admin-revenue-metrics.module.css';
 
 interface AdminRevenueMetricsProps {
@@ -29,6 +31,13 @@ const formatDateLabel = (isoDate: string): string => {
     if (Number.isNaN(date.getTime())) return isoDate;
     return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 };
+
+const formatTransactionType = (type: AdminDashboardTransactionType): string =>
+    type
+        .toLowerCase()
+        .split('_')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
 
 export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter }) => {
     const [activeTrendIndex, setActiveTrendIndex] = useState<number | null>(null);
@@ -353,6 +362,76 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                             )}
                         </article>
                     </div>
+
+                    <article className={styles.transactionsCard}>
+                        <div className={styles.transactionsHeader}>
+                            <div>
+                                <h3 className={styles.chartTitle}>Recent transactions</h3>
+                                <p className={styles.chartSubtitle}>Latest billing activity</p>
+                            </div>
+                            <Link to={APP_ROUTES.ADMIN.BILLING} className={styles.viewAllLink}>
+                                View all <span aria-hidden="true">→</span>
+                            </Link>
+                        </div>
+
+                        {metrics.recentTransactions.length === 0 ? (
+                            <div className={styles.transactionsEmpty}>No recent transactions in this range.</div>
+                        ) : (
+                            <div className={styles.tableScroll}>
+                                <table className={styles.transactionsTable}>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Description</th>
+                                            <th scope="col">Type</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Amount</th>
+                                            <th scope="col">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {metrics.recentTransactions.map((transaction) => (
+                                            <tr key={transaction.id}>
+                                                <td>
+                                                    <span className={styles.transactionDescription}>
+                                                        {transaction.description}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={styles.typeBadge}>
+                                                        {formatTransactionType(transaction.type)}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        className={`${styles.statusBadge} ${
+                                                            transaction.status === 'COMPLETED'
+                                                                ? styles.statusCompleted
+                                                                : transaction.status === 'FAILED'
+                                                                  ? styles.statusFailed
+                                                                  : styles.statusPending
+                                                        }`}
+                                                    >
+                                                        <span className={styles.statusDot} aria-hidden="true" />
+                                                        {transaction.status}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={styles.transactionAmount}>
+                                                        {formatCurrency(transaction.amount, transaction.currency)}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={styles.transactionDate}>
+                                                        {formatDate(transaction.createdAt)}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </article>
                 </>
             )}
         </section>
