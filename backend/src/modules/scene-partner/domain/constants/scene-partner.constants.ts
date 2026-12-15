@@ -71,3 +71,8 @@ export const SCENE_PARTNER_ERROR_MESSAGES = {
   NOT_PREVIEW_SESSION: 'The requested session is not an isolated preview session.',
   INVALID_PREVIEW_CONFIG: 'Either scenarioId or title and promptContext must be provided to start a preview.',
 } as const;
+
+export const SCENE_PARTNER_QUERY_DEFAULTS = {
+  COUNT_ONLY_PAGE: 1,
+  COUNT_ONLY_LIMIT: 1,
+} as const;
