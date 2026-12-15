@@ -43,9 +43,16 @@ import {
   TAKEOVER_REPORT_CLAIM_USE_CASE,
 } from '../../application/interfaces/report-use-cases.interface';
 import { ReportResolutionDecision } from '../../domain/enums/report.enums';
+import {
+  AuditReportClaim,
+  AuditReportRelease,
+  AuditReportTakeover,
+  UseAdminReportAudit,
+} from '../contracts/admin-report-audit.contract';
 
 @Controller(API_ENDPOINTS.ADMIN.REPORTS.BASE)
 @UseGuards(JwtAuthGuard, AdminPermissionsGuard)
+@UseAdminReportAudit()
 export class AdminReportsController {
   constructor(
     @Inject(GET_ADMIN_REPORTS_USE_CASE)
@@ -79,6 +86,7 @@ export class AdminReportsController {
   @Post(API_ENDPOINTS.ADMIN.REPORTS.CLAIM)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.REPORTS_MANAGE)
+  @AuditReportClaim()
   public async claimReport(
     @Param('id') reportId: string,
     @Req() req: AuthenticatedRequest,
@@ -94,6 +102,7 @@ export class AdminReportsController {
   @Post(API_ENDPOINTS.ADMIN.REPORTS.RELEASE)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.REPORTS_MANAGE)
+  @AuditReportRelease()
   public async releaseClaim(
     @Param('id') reportId: string,
     @Req() req: AuthenticatedRequest,
@@ -109,6 +118,7 @@ export class AdminReportsController {
   @Post(API_ENDPOINTS.ADMIN.REPORTS.TAKEOVER)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.REPORTS_MANAGE)
+  @AuditReportTakeover()
   public async takeoverClaim(
     @Param('id') reportId: string,
     @Req() req: AuthenticatedRequest,
