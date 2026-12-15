@@ -24,3 +24,23 @@ export const LUMEN_TIME_CONSTANTS = {
   INTL_LOCALE_US: 'en-US',
   RANDOM_UPPER_BOUND: 0.999999999999,
 } as const;
+
+export const LUMEN_SCRUBBER_CONSTANTS = {
+  MAX_BIO_LENGTH: 400,
+  MAX_INTERESTS_IN_PROMPT: 8,
+  MAX_TRAITS_IN_PROMPT: 8,
+  MAX_LIST_ITEMS_IN_INSIGHTS: 4,
+  MAX_SHARED_ITEMS_IN_HIGHLIGHT: 2,
+  DEFAULT_FALLBACK_DISPLAY_NAME: 'your match',
+  FALLBACK_HIGHLIGHT_DEFAULT: 'Compatible relationship values and mutual preferences',
+  FALLBACK_REASON_VECTOR: 'Strong overall personality and preference compatibility',
+  FALLBACK_ALIGNMENT_GENERAL: 'Core relationship intent',
+  FORMAT_SHARED_INTERESTS: (items: string) => `Shared interests: ${items}`,
+  FORMAT_SHARED_TRAITS: (items: string) => `Shared traits: ${items}`,
+  FORMAT_RELATIONSHIP_GOAL: (goal: string) => `Aligned relationship goal: ${goal}`,
+  FORMAT_SAME_CITY: (city: string) => `Both based in ${city}`,
+  FORMAT_FALLBACK_ASSESSMENT: (candidateName: string, matchScore: number, anchorHighlight: string) =>
+    `You and ${candidateName} share a ${Math.round(matchScore)}% mutual compatibility score, anchored by ${anchorHighlight.toLowerCase()}.`,
+  FORMAT_FALLBACK_DRAFT: (candidateName: string, anchorHighlight: string) =>
+    `Hi ${candidateName}, Lumen noticed we share ${anchorHighlight.toLowerCase()} — would love to connect and chat!`,
+} as const;
