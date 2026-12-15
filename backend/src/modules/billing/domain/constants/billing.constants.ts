@@ -22,10 +22,12 @@ export const BILLING_PERIOD_RANK: Record<BillingPeriod, number> = {
   [BillingPeriod.ANNUAL]: 3,
 } as const;
 
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
 export const PRORATION_POLICY = {
   MIN_PAYABLE_GATEWAY_AMOUNT_INR: 1,
   CURRENCY_PRECISION_FACTOR: 100,
-  MS_PER_DAY: 1000 * 60 * 60 * 24,
+  MS_PER_DAY,
 } as const;
 
 export const BILLING_POLICY = {
@@ -45,7 +47,7 @@ export const BILLING_POLICY = {
   REVENUE_TREND_TIMEZONE: 'UTC',
   ISO_DATE_PREFIX_LENGTH: 10,
   DAY_INCREMENT_STEP: 1,
-  MS_PER_DAY: 86_400_000,
+  MS_PER_DAY,
   ZERO_AMOUNT: 0,
   PAGINATION: {
     DEFAULT_PAGE: 1,
