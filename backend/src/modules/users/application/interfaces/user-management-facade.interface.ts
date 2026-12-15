@@ -37,6 +37,11 @@ export interface FacadeDailyCountPointDto {
   readonly count: number;
 }
 
+export interface FacadeUserDashboardDateRangeDto {
+  readonly startDate: Date;
+  readonly endDate: Date;
+}
+
 export interface FacadeUserDashboardMetricsDto {
   readonly totalUsers: number;
   readonly activeUsers: number;
@@ -57,5 +62,5 @@ export interface IUserManagementFacade {
   unbanUser(userId: string): Promise<void>;
   getUsers(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
   getUserById(userId: string): Promise<FacadeUserDto | null>;
-  getDashboardMetrics(): Promise<FacadeUserDashboardMetricsDto>;
+  getDashboardMetrics(range?: FacadeUserDashboardDateRangeDto): Promise<FacadeUserDashboardMetricsDto>;
 }

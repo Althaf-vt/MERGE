@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   FacadeSuspensionUnit,
+  FacadeUserDashboardDateRangeDto,
   FacadeUserDashboardMetricsDto,
   FacadeUserDto,
   GetUsersFilters,
@@ -58,7 +59,7 @@ export class UserManagementFacade implements IUserManagementFacade {
     return this._getAdminUserByIdUseCase.execute(userId);
   }
 
-  async getDashboardMetrics(): Promise<FacadeUserDashboardMetricsDto> {
-    return this._getUserDashboardMetricsUseCase.execute();
+  async getDashboardMetrics(range?: FacadeUserDashboardDateRangeDto): Promise<FacadeUserDashboardMetricsDto> {
+    return this._getUserDashboardMetricsUseCase.execute(range);
   }
 }
