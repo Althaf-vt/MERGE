@@ -1,5 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  IDomainEventPublisher,
+} from '../../../../shared/domain/events/domain-event-publisher.interface';
+import {
+  LUMEN_PREREQ_EVENTS,
+  SubscriptionActivatedDomainEvent,
+} from '../../../../shared/domain/events/lumen-prereq-events.contract';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import { BILLING_ID_PREFIXES, generateBillingId } from '../../domain/constants/billing.constants';
@@ -26,11 +34,14 @@ import { SubscriptionDtoMapper } from '../mappers/subscription-dto.mapper';
 
 @Injectable()
 export class SubscribeUserUseCase implements ISubscribeUserUseCase {
+  private readonly _logger = new Logger(SubscribeUserUseCase.name);
+
   constructor(
     @Inject(USER_SUBSCRIPTION_REPOSITORY) private readonly _userSubscriptionRepository: IUserSubscriptionRepository,
     @Inject(SUBSCRIPTION_PLAN_REPOSITORY) private readonly _subscriptionPlanRepository: ISubscriptionPlanRepository,
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
+    @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute(userId: string, dto: SubscribePlanDto): Promise<UserSubscriptionResponseDto> {
@@ -87,6 +98,24 @@ export class SubscribeUserUseCase implements ISubscribeUserUseCase {
       this._userSubscriptionRepository.create(subscription),
       this._billingTransactionRepository.create(transaction),
     ]);
+
+    const event: SubscriptionActivatedDomainEvent = {
+      eventName: LUMEN_PREREQ_EVENTS.SUBSCRIPTION_ACTIVATED,
+      occuredOn: new Date(),
+      userId: savedSubscription.userId,
+      subscriptionId: savedSubscription.id,
+      planId: savedSubscription.planId,
+      entitlements: [...savedSubscription.entitlements],
+    };
+
+    try {
+      await this._eventPublisher.publish(event);
+    } catch (error: unknown) {
+      this._logger.warn(
+        BILLING_ERROR_MESSAGES.SUBSCRIPTION_ACTIVATED_EVENT_PUBLISH_FAILED(savedSubscription.userId),
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
 
     return SubscriptionDtoMapper.toResponseDto(savedSubscription);
   }
