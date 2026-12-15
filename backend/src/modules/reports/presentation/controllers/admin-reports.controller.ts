@@ -46,6 +46,7 @@ import { ReportResolutionDecision } from '../../domain/enums/report.enums';
 import {
   AuditReportClaim,
   AuditReportRelease,
+  AuditReportResolution,
   AuditReportTakeover,
   UseAdminReportAudit,
 } from '../contracts/admin-report-audit.contract';
@@ -134,6 +135,7 @@ export class AdminReportsController {
   @Post(API_ENDPOINTS.ADMIN.REPORTS.RESOLVE)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.REPORTS_MANAGE)
+  @AuditReportResolution()
   public async resolveReport(
     @Param('id') reportId: string,
     @Req() req: AuthenticatedRequest,
