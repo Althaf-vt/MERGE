@@ -255,7 +255,9 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
             },
             {
               $project: {
-                date: { $dateToString: { format: '%Y-%m-%d', date: '$kycEventAt' } },
+                date: {
+                  $dateToString: { format: USER_DASHBOARD_METRICS_POLICY.ISO_DATE_FORMAT, date: '$kycEventAt' },
+                },
                 slot: {
                   $floor: {
                     $divide: [
@@ -284,7 +286,7 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
             { $match: { createdAt: { $gte: signupsStart, $lte: signupsEnd } } },
             {
               $group: {
-                _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                _id: { $dateToString: { format: USER_DASHBOARD_METRICS_POLICY.ISO_DATE_FORMAT, date: '$createdAt' } },
                 count: { $sum: 1 },
               },
             },
@@ -314,7 +316,7 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
         if (isToday && slot > currentUtcSlot) {
           slots.push(null);
         } else {
-          slots.push(heatmapLookup.get(`${dateStr}:${slot}`) ?? 0);
+          slots.push(heatmapLookup.get(`${dateStr}:${slot}`) ?? USER_DASHBOARD_METRICS_POLICY.ZERO_COUNT);
         }
       }
       kycHeatmap.push({ date: dateStr, label, slots });
@@ -332,7 +334,10 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
       dayMs += USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY
     ) {
       const dateStr = new Date(dayMs).toISOString().slice(0, USER_DASHBOARD_METRICS_POLICY.ISO_DATE_PREFIX_LENGTH);
-      dailySignups14d.push({ date: dateStr, count: signupLookup.get(dateStr) ?? 0 });
+      dailySignups14d.push({
+        date: dateStr,
+        count: signupLookup.get(dateStr) ?? USER_DASHBOARD_METRICS_POLICY.ZERO_COUNT,
+      });
     }
 
     return {
