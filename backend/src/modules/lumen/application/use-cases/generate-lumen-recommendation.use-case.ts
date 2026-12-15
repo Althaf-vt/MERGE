@@ -34,7 +34,7 @@ import {
 import { LumenReverseFitPolicy } from '../../domain/policies/lumen-reverse-fit.policy';
 import { LumenSchedulePolicy } from '../../domain/policies/lumen-schedule.policy';
 import { LumenPromptScrubber } from '../../domain/utils/lumen-prompt-scrubber.util';
-import { LUMEN_APPLICATION_CONSTANTS } from '../constants/lumen-application.constants';
+import { LUMEN_APPLICATION_CONSTANTS } from '../../domain/constants/lumen.constants';
 import { ILumenAiService, LUMEN_AI_SERVICE } from '../interfaces/lumen-ai-service.interface';
 import {
   GenerateLumenRecommendationInput,

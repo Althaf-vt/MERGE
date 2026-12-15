@@ -16,7 +16,7 @@ import { LumenRecommendation } from '../../../domain/entities/lumen-recommendati
 import { LumenActivityEventType } from '../../../domain/enums/lumen.enums';
 import { ILumenActivityLogRepository } from '../../../domain/interfaces/lumen-activity-log-repository.interface';
 import { ILumenRecommendationRepository } from '../../../domain/interfaces/lumen-recommendation-repository.interface';
-import { LUMEN_APPLICATION_CONSTANTS } from '../../constants/lumen-application.constants';
+import { LUMEN_APPLICATION_CONSTANTS } from '../../../domain/constants/lumen.constants';
 import { ILumenAiService } from '../../interfaces/lumen-ai-service.interface';
 import { LumenPrereqEventsListener } from '../../listeners/lumen-prereq-events.listener';
 import { GenerateLumenRecommendationUseCase } from '../generate-lumen-recommendation.use-case';

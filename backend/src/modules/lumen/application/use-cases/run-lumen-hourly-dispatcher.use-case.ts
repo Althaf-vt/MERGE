@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
-import { LUMEN_APPLICATION_CONSTANTS } from '../constants/lumen-application.constants';
+import {
+  LUMEN_APPLICATION_CONSTANTS,
+  LUMEN_POLICY,
+  LUMEN_TIME_CONSTANTS,
+} from '../../domain/constants/lumen.constants';
 import { ILumenQueueBridge, LUMEN_QUEUE_BRIDGE } from '../interfaces/lumen-queue-bridge.interface';
 import { IRunLumenHourlyDispatcherUseCase } from '../interfaces/lumen-scheduler.use-cases.interface';
 
