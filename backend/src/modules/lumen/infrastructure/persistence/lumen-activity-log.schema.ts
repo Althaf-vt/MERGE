@@ -26,4 +26,3 @@ export const LumenActivityLogSchema = SchemaFactory.createForClass(LumenActivity
 
 LumenActivityLogSchema.index({ userId: 1, createdAt: -1 });
 LumenActivityLogSchema.index({ eventType: 1, createdAt: -1 });
-

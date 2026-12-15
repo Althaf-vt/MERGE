@@ -75,4 +75,3 @@ export const LumenRecommendationSchema = SchemaFactory.createForClass(LumenRecom
 LumenRecommendationSchema.index({ userId: 1, status: 1, createdAt: -1 });
 LumenRecommendationSchema.index({ userId: 1, candidateId: 1 }, { unique: true });
 LumenRecommendationSchema.index({ status: 1, expiresAt: 1 });
-
