@@ -335,9 +335,6 @@ export const EnvConfig = {
     get bioTemperature(): number {
       return Number(process.env.OPENROUTER_BIO_TEMPERATURE) || 0.7;
     },
-    get lumenProvider(): string {
-      return readOptionalTrimmedString(process.env.LUMEN_AI_PROVIDER)?.toLowerCase() || AI_CONFIG_DEFAULTS.LUMEN_PROVIDER;
-    },
     get lumenModel(): string {
       return (
         readOptionalTrimmedString(process.env.OPENROUTER_LUMEN_MODEL) ||
@@ -349,7 +346,7 @@ export const EnvConfig = {
       return readNonNegativeNumber(process.env.OPENROUTER_LUMEN_TEMPERATURE, AI_CONFIG_DEFAULTS.LUMEN_TEMPERATURE);
     },
     get lumenTimeoutMs(): number {
-      return readPositiveInteger(process.env.OPENROUTER_LUMEN_TIMEOUT_MS, AI_CONFIG_DEFAULTS.LUMEN_TIMEOUT_MS);
+      return readPositiveInteger(process.env.OPENROUTER_LUMEN_TIMEOUT_MS, AI_CONFIG_DEFAULTS.OPENROUTER_LUMEN_TIMEOUT_MS);
     },
   },
 
