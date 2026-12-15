@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { DiscoveryPreferencePolicy } from '../../domain/utils/discovery-preference-policy.util';
 import {
+  DiscoveryPreferenceSnapshotDto,
+  DiscoveryProfileAttributesDto,
   FindVectorCandidatesCriteriaDto,
   FindVectorCandidatesResultDto,
   IDiscoveryFacade,
@@ -20,5 +23,12 @@ export class DiscoveryFacade implements IDiscoveryFacade {
     criteria: FindVectorCandidatesCriteriaDto,
   ): Promise<FindVectorCandidatesResultDto> {
     return this._findVectorCandidatesUseCase.execute(criteria);
+  }
+
+  doesProfileMatchPreferences(
+    profile: DiscoveryProfileAttributesDto,
+    preference: DiscoveryPreferenceSnapshotDto | null | undefined,
+  ): boolean {
+    return DiscoveryPreferencePolicy.doesProfileMatchPreferences(profile, preference);
   }
 }
