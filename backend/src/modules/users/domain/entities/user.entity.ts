@@ -21,7 +21,7 @@ import { UserKycEscalatedDomainEvent } from '../events/user-kyc-escalated.domain
 import { UserKycAutoApprovedDomainEvent } from '../events/user-kyc-auto-approved.domain-event';
 import { UserAggregateProps, UserSnapshot } from '../interfaces/user.types';
 import { USER_ERROR_MESSAGES } from '../constants/user-error-messages.constant';
-import { USER_POLICY } from '../constants/user.constants';
+import { USER_POLICY, USER_VALIDATION_PATTERNS } from '../constants/user.constants';
 import { DateUtil } from '../../../../shared/domain/utils/date.util';
 
 export class UserAggregate extends AggregateRoot {
@@ -49,6 +49,8 @@ export class UserAggregate extends AggregateRoot {
       lumenEnabled: props.lumenEnabled ?? true,
       dailyMatchHours: props.dailyMatchHours ?? [],
       lumenRecommendationGeneratedToday: props.lumenRecommendationGeneratedToday ?? 0,
+      timezone: props.timezone?.trim() || USER_POLICY.DEFAULT_TIMEZONE,
+      lastLumenResetLocalDate: props.lastLumenResetLocalDate ?? null,
       createdAt: props.createdAt ?? new Date(),
       updatedAt: props.updatedAt ?? new Date(),
     };
@@ -119,6 +121,12 @@ export class UserAggregate extends AggregateRoot {
   }
   get lastLumenReset(): Date | undefined {
     return this._props.lastLumenReset;
+  }
+  get timezone(): string {
+    return this._props.timezone?.trim() || USER_POLICY.DEFAULT_TIMEZONE;
+  }
+  get lastLumenResetLocalDate(): string | null {
+    return this._props.lastLumenResetLocalDate ?? null;
   }
   get lastLogin(): Date | undefined {
     return this._props.lastLogin;
@@ -511,6 +519,21 @@ export class UserAggregate extends AggregateRoot {
   }
 
   // 3. LUMEN AGENT SCHEDULING & QUOTAS
+  updateTimezone(timezone: string): void {
+    const trimmed = timezone?.trim();
+    if (!trimmed) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_TIMEZONE);
+    }
+    let canonicalTimezone: string;
+    try {
+      canonicalTimezone = new Intl.DateTimeFormat(undefined, { timeZone: trimmed }).resolvedOptions().timeZone;
+    } catch {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_TIMEZONE);
+    }
+    this._props.timezone = canonicalTimezone;
+    this.markUpdatedAt();
+  }
+
   toggleLumen(enabled: boolean): void {
     this._props.lumenEnabled = enabled;
     this.markUpdatedAt();
@@ -527,15 +550,28 @@ export class UserAggregate extends AggregateRoot {
     this.markUpdatedAt();
   }
 
-  resetLumenDailyCounters(newHours: number[]): void {
+  resetLumenDailyCounters(newHours: number[], resetLocalDate?: string | null): void {
+    if (resetLocalDate !== undefined) {
+      if (resetLocalDate !== null) {
+        if (!USER_VALIDATION_PATTERNS.LOCAL_DATE.test(resetLocalDate)) {
+          throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_LUMEN_RESET_LOCAL_DATE);
+        }
+        const [year, month, day] = resetLocalDate.split('-').map(Number);
+        const parsed = new Date(Date.UTC(year, month - 1, day));
+        if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+          throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_LUMEN_RESET_LOCAL_DATE);
+        }
+      }
+      this._props.lastLumenResetLocalDate = resetLocalDate;
+    }
     this._props.lumenRecommendationGeneratedToday = 0;
     this._props.dailyMatchHours = newHours;
     this._props.lastLumenReset = new Date();
     this.markUpdatedAt();
   }
 
-  resetLumendailyCounters(newHours: number[]): void {
-    this.resetLumenDailyCounters(newHours);
+  resetLumendailyCounters(newHours: number[], resetLocalDate?: string | null): void {
+    this.resetLumenDailyCounters(newHours, resetLocalDate);
   }
 
   isInteractable(): boolean {
@@ -561,6 +597,8 @@ export class UserAggregate extends AggregateRoot {
   toJSON(): UserSnapshot {
     return {
       ...this._props,
+      timezone: this.timezone,
+      lastLumenResetLocalDate: this.lastLumenResetLocalDate,
       email: this._props.email.getValue(), // EmailVO needs to be unwrapped.
       profile: this._props.profile?.toJSON(),
       preference: this._props.preferences?.toJSON(),
