@@ -18,4 +18,5 @@ export const LUMEN_ERROR_MESSAGES = {
   INVALID_DATE: 'A valid Date instance is required.',
   INVALID_SCHEDULED_UTC_HOUR: `Scheduled UTC hour must be an integer between ${LUMEN_POLICY.UTC_HOUR_MIN} and ${LUMEN_POLICY.UTC_HOUR_MAX}.`,
   TOO_MANY_COMPATIBILITY_HIGHLIGHTS: `Compatibility highlights cannot exceed ${LUMEN_POLICY.MAX_HIGHLIGHTS} items.`,
+  DUPLICATE_RECOMMENDATION: 'A Lumen recommendation already exists for this candidate.',
 } as const;
