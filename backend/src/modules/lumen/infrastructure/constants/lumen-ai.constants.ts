@@ -18,4 +18,14 @@ export const LUMEN_AI_ADAPTER_CONFIG = {
   ].join(' '),
   DISABLED_API_KEY_WARNING: 'GEMINI_API_KEY is not configured; Lumen AI adapter will use deterministic fallback.',
   GENERATION_FAILED_WARNING: (reason: string) => `Lumen Gemini AI generation failed; using fallback: ${reason}`,
+  OPENROUTER_DISABLED_API_KEY_WARNING:
+    'OPENROUTER_API_KEY is not configured; Lumen OpenRouter AI adapter will use deterministic fallback.',
+  OPENROUTER_GENERATION_FAILED_WARNING: (reason: string) =>
+    `Lumen OpenRouter AI generation failed; using fallback: ${reason}`,
+  MIN_DEADLINE_MS: 10000,
+  OPENROUTER_RESPONSE_FORMAT_TYPE: 'json_object',
+  PROVIDER_NAMES: {
+    GEMINI: 'gemini',
+    OPENROUTER: 'openrouter',
+  },
 } as const;
