@@ -1,18 +1,5 @@
 export const CONNECTIONS_FACADE = 'CONNECTIONS_FACADE';
 
-export interface FacadeConnectionsDateRangeDto {
-  readonly startDate: Date;
-  readonly endDate: Date;
-}
-
-export interface FacadeConnectionsDashboardMetricsDto {
-  readonly totalMatches: number;
-  readonly pendingRequests: number;
-  readonly priorityIntrosSent: number;
-  readonly acceptedInRange: number;
-  readonly declinedInRange: number;
-}
-
 export interface LumenConnectionRequestResultDto {
   isMatch: boolean;
   connectionId: string;
@@ -36,6 +23,4 @@ export interface IConnectionsFacade {
     recipientId: string,
     introMessage?: string,
   ): Promise<LumenConnectionRequestResultDto>;
-
-  getDashboardMetrics(range?: FacadeConnectionsDateRangeDto): Promise<FacadeConnectionsDashboardMetricsDto>;
 }

@@ -1,4 +1,7 @@
-import { FacadeConnectionsDashboardMetricsDto, FacadeConnectionsDateRangeDto } from './connections-facade.interface';
+import {
+  FacadeConnectionsDashboardMetricsDto,
+  FacadeConnectionsDateRangeDto,
+} from './connections-metrics-facade.interface';
 
 export const GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE = 'GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE';
 

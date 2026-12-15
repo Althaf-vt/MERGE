@@ -1,5 +1,5 @@
 import { ConnectionDashboardMetricsSnapshot } from '../../domain/interfaces/connection-repository.interface';
-import { FacadeConnectionsDashboardMetricsDto } from '../interfaces/connections-facade.interface';
+import { FacadeConnectionsDashboardMetricsDto } from '../interfaces/connections-metrics-facade.interface';
 
 export class ConnectionsMetricsDtoMapper {
   public static toFacadeDto(

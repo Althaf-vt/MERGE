@@ -1,14 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  FacadeConnectionsDashboardMetricsDto,
-  FacadeConnectionsDateRangeDto,
-  IConnectionsFacade,
-  LumenConnectionRequestResultDto,
-} from '../interfaces/connections-facade.interface';
-import {
-  GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE,
-  IGetConnectionsDashboardMetricsUseCase,
-} from '../interfaces/get-connections-dashboard-metrics.use-case.interface';
+import { IConnectionsFacade, LumenConnectionRequestResultDto } from '../interfaces/connections-facade.interface';
 import {
   CHECK_USERS_MATCHED_USE_CASE,
   ICheckUsersMatchedUseCase,
@@ -41,8 +32,6 @@ export class ConnectionsFacade implements IConnectionsFacade {
     private readonly _declinePendingConnectionUseCase: IDeclinePendingConnectionUseCase,
     @Inject(SEND_LUMEN_CONNECTION_REQUEST_USE_CASE)
     private readonly _sendLumenConnectionRequestUseCase: ISendLumenConnectionRequestUseCase,
-    @Inject(GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE)
-    private readonly _getConnectionsDashboardMetricsUseCase: IGetConnectionsDashboardMetricsUseCase,
   ) {}
 
   async getInteractedUserIds(userId: string): Promise<string[]> {
@@ -67,9 +56,5 @@ export class ConnectionsFacade implements IConnectionsFacade {
     introMessage?: string,
   ): Promise<LumenConnectionRequestResultDto> {
     return this._sendLumenConnectionRequestUseCase.execute(senderId, recipientId, introMessage);
-  }
-
-  async getDashboardMetrics(range?: FacadeConnectionsDateRangeDto): Promise<FacadeConnectionsDashboardMetricsDto> {
-    return this._getConnectionsDashboardMetricsUseCase.execute(range);
   }
 }

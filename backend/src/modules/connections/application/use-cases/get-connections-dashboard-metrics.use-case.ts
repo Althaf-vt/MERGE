@@ -12,7 +12,7 @@ import {
 import {
   FacadeConnectionsDashboardMetricsDto,
   FacadeConnectionsDateRangeDto,
-} from '../interfaces/connections-facade.interface';
+} from '../interfaces/connections-metrics-facade.interface';
 import { IGetConnectionsDashboardMetricsUseCase } from '../interfaces/get-connections-dashboard-metrics.use-case.interface';
 import { ConnectionsMetricsDtoMapper } from '../mappers/connections-metrics-dto.mapper';
 
