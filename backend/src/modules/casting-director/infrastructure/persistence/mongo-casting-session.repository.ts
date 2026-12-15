@@ -3,7 +3,11 @@ import { BaseRepository } from '../../../../shared/infrastructure/persistence/ba
 import { CastingSession } from '../../domain/entities/casting-session.entity';
 import { CastingSessionStatus } from '../../domain/enums/casting.enums';
 import { CastingSessionDocument, CastingSessionSchemaClass } from './casting-session.schema';
-import { ICastingSessionRepository } from '../../domain/interfaces/casting-session-repository.interface';
+import {
+  CastingSessionDashboardDateRangeFilter,
+  CastingSessionDashboardMetricsSnapshot,
+  ICastingSessionRepository,
+} from '../../domain/interfaces/casting-session-repository.interface';
 import { Model } from 'mongoose';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { CastingSessionPersistenceMapper } from './mappers/casting-session-persistence.mapper';
@@ -40,5 +44,32 @@ export class CastingSessionRepository
 
     if (!document) return null;
     return this.toDomain(document as CastingSessionDocument);
+  }
+
+  async getDashboardMetrics(
+    range: CastingSessionDashboardDateRangeFilter,
+  ): Promise<CastingSessionDashboardMetricsSnapshot> {
+    const [totalSessions, completedSessions, inProgressSessions, completedInRange] = await Promise.all([
+      this._model.countDocuments({}).exec(),
+      this._model.countDocuments({ status: CastingSessionStatus.COMPLETED }).exec(),
+      this._model
+        .countDocuments({
+          status: { $in: [CastingSessionStatus.IN_PROGRESS, CastingSessionStatus.ANALYZING] },
+        })
+        .exec(),
+      this._model
+        .countDocuments({
+          status: CastingSessionStatus.COMPLETED,
+          updatedAt: { $gte: range.startDate, $lte: range.endDate },
+        })
+        .exec(),
+    ]);
+
+    return {
+      totalSessions,
+      completedSessions,
+      inProgressSessions,
+      completedInRange,
+    };
   }
 }
