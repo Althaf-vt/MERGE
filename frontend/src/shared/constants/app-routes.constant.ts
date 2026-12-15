@@ -24,6 +24,8 @@ export const APP_ROUTES = {
         MESSAGE_THREAD: (conversationId: string) => `/messages/${conversationId}`,
         SCENE_PARTNER: '/scene-partner',
         CASTING_DIRECTOR: '/casting-director',
+        LUMEN: '/lumen',
+        LUMEN_DETAIL: (recommendationId: string) => `/lumen/${recommendationId}`,
     },
     PROFILE: {
         ROOT: '/profile',
@@ -67,5 +69,6 @@ export const APP_ROUTES = {
         REPORT_DETAIL: (id: string) => `/admin/reports/${id}`,
         SETTINGS: '/admin/settings',
         ACCOUNT: '/admin/account',
+        LUMEN: '/admin/lumen',
     },
 } as const;
