@@ -4,7 +4,15 @@ import {
   ENSURE_DIRECT_CONVERSATION_USE_CASE,
   IEnsureDirectConversationUseCase,
 } from '../interfaces/chat-conversation.use-cases.interface';
-import { IChatFacade } from '../interfaces/chat-facade.interface';
+import {
+  FacadeChatDashboardMetricsDto,
+  FacadeChatDateRangeDto,
+  IChatFacade,
+} from '../interfaces/chat-facade.interface';
+import {
+  GET_CHAT_DASHBOARD_METRICS_USE_CASE,
+  IGetChatDashboardMetricsUseCase,
+} from '../interfaces/get-chat-dashboard-metrics.use-case.interface';
 import {
   GET_CHAT_REPORT_CONTEXT_USE_CASE,
   IGetChatReportContextUseCase,
@@ -25,6 +33,8 @@ export class ChatFacade implements IChatFacade {
     private readonly _verifyCallInteractionUseCase: IVerifyCallInteractionUseCase,
     @Inject(GET_CHAT_REPORT_CONTEXT_USE_CASE)
     private readonly _getChatReportContextUseCase: IGetChatReportContextUseCase,
+    @Inject(GET_CHAT_DASHBOARD_METRICS_USE_CASE)
+    private readonly _getChatDashboardMetricsUseCase: IGetChatDashboardMetricsUseCase,
   ) {}
 
   async ensureActiveConversation(userAId: string, userBId: string): Promise<string> {
@@ -42,5 +52,9 @@ export class ChatFacade implements IChatFacade {
 
   getReportContext(conversationId?: string, callId?: string): Promise<ReportChatCallContextDto | null> {
     return this._getChatReportContextUseCase.execute(conversationId, callId);
+  }
+
+  getDashboardMetrics(range?: FacadeChatDateRangeDto): Promise<FacadeChatDashboardMetricsDto> {
+    return this._getChatDashboardMetricsUseCase.execute(range);
   }
 }

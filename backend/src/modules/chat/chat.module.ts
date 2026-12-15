@@ -88,6 +88,8 @@ import { EnsureDirectConversationUseCase } from './application/use-cases/ensure-
 import { ExpireRingingCallUseCase } from './application/use-cases/expire-ringing-call.use-case';
 import { GetChatMessageMediaUrlUseCase } from './application/use-cases/get-chat-message-media-url.use-case';
 import { GetChatReportContextUseCase } from './application/use-cases/get-chat-report-context.use-case';
+import { GetChatDashboardMetricsUseCase } from './application/use-cases/get-chat-dashboard-metrics.use-case';
+import { GET_CHAT_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-chat-dashboard-metrics.use-case.interface';
 import { GetConversationMessagesUseCase } from './application/use-cases/get-conversation-messages.use-case';
 import { GetConversationPreviewsUseCase } from './application/use-cases/get-conversation-previews.use-case';
 import { GetIceServersUseCase } from './application/use-cases/get-ice-servers.use-case';
@@ -219,6 +221,7 @@ import { ChatRealtimeNotifierService } from './infrastructure/services/chat-real
     { provide: VERIFY_CHAT_INTERACTION_USE_CASE, useClass: VerifyChatInteractionUseCase },
     { provide: VERIFY_CALL_INTERACTION_USE_CASE, useClass: VerifyCallInteractionUseCase },
     { provide: GET_CHAT_REPORT_CONTEXT_USE_CASE, useClass: GetChatReportContextUseCase },
+    { provide: GET_CHAT_DASHBOARD_METRICS_USE_CASE, useClass: GetChatDashboardMetricsUseCase },
     { provide: CHAT_FACADE, useClass: ChatFacade },
     ConnectionAcceptedChatListener,
     PriorityIntroSentChatListener,
