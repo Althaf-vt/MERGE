@@ -39,6 +39,8 @@ describe('AdminDashboard Use Cases', () => {
       suspendedUsers: 6,
       bannedUsers: 4,
       kycVerifiedUsers: 85,
+      kycHeatmap: [],
+      dailySignups14d: [],
     }),
   };
 
@@ -46,6 +48,7 @@ describe('AdminDashboard Use Cases', () => {
     getModerationQueueMetrics: jest.fn().mockResolvedValue({
       pendingPhotoVerifications: 7,
       pendingKycEscalations: 3,
+      dailyQueueHistory30d: [],
     }),
   };
 
@@ -142,10 +145,13 @@ describe('AdminDashboard Use Cases', () => {
       suspendedUsers: 6,
       bannedUsers: 4,
       kycVerifiedUsers: 85,
+      kycHeatmap: [],
+      dailySignups14d: [],
     });
     expect(result.queues).toEqual({
       pendingPhotoVerifications: 7,
       pendingKycEscalations: 3,
+      dailyQueueHistory30d: [],
     });
     expect(result.scenePartner).toEqual({
       totalScenarios: 12,
