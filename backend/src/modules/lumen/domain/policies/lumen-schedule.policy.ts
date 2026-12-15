@@ -1,7 +1,16 @@
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { LUMEN_ERROR_MESSAGES } from '../constants/lumen-error-messages.constant';
 import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../constants/lumen.constants';
 import { LocalClockParts, ReconcileScheduleInput, ReconcileScheduleResult } from '../interfaces/lumen-schedule.types';
 
 export class LumenSchedulePolicy {
+  private static assertValidDate(now: Date): void {
+    if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.INVALID_DATE);
+    }
+  }
+
   public static resolveValidTimezone(timezone: string | null | undefined): string {
     const trimmed = timezone?.trim();
     if (!trimmed) {
@@ -17,6 +26,7 @@ export class LumenSchedulePolicy {
   }
 
   public static getLocalClockParts(now: Date, timezone: string): LocalClockParts {
+    LumenSchedulePolicy.assertValidDate(now);
     const validTimezone = LumenSchedulePolicy.resolveValidTimezone(timezone);
     const formatter = new Intl.DateTimeFormat(LUMEN_TIME_CONSTANTS.INTL_LOCALE_ISO_DATE, {
       timeZone: validTimezone,
@@ -43,6 +53,7 @@ export class LumenSchedulePolicy {
   }
 
   public static getTimezoneOffsetMinutes(now: Date, timezone: string): number {
+    LumenSchedulePolicy.assertValidDate(now);
     const validTimezone = LumenSchedulePolicy.resolveValidTimezone(timezone);
     const formatter = new Intl.DateTimeFormat(LUMEN_TIME_CONSTANTS.INTL_LOCALE_US, {
       timeZone: validTimezone,
@@ -72,10 +83,20 @@ export class LumenSchedulePolicy {
   }
 
   public static localHourToUtcHour(localHour: number, now: Date, timezone: string): number {
-    const offsetMinutes = LumenSchedulePolicy.getTimezoneOffsetMinutes(now, timezone);
+    LumenSchedulePolicy.assertValidDate(now);
+    const validTimezone = LumenSchedulePolicy.resolveValidTimezone(timezone);
+    const { localDate } = LumenSchedulePolicy.getLocalClockParts(now, validTimezone);
+    const [year, month, day] = localDate.split('-').map((segment) => Number.parseInt(segment, 10));
+
+    // Evaluate offset at the target local hour on localDate to handle DST transitions accurately
+    const initialOffset = LumenSchedulePolicy.getTimezoneOffsetMinutes(now, validTimezone);
+    const targetUtcGuessMs =
+      Date.UTC(year, month - 1, day, localHour, 0, 0) - initialOffset * LUMEN_TIME_CONSTANTS.MS_PER_MINUTE;
+    const effectiveOffset = LumenSchedulePolicy.getTimezoneOffsetMinutes(new Date(targetUtcGuessMs), validTimezone);
+
     const targetLocalMinutes = localHour * LUMEN_TIME_CONSTANTS.MINUTES_PER_HOUR;
     const utcMinutes =
-      (((targetLocalMinutes - offsetMinutes) % LUMEN_TIME_CONSTANTS.MINUTES_PER_DAY) +
+      (((targetLocalMinutes - effectiveOffset) % LUMEN_TIME_CONSTANTS.MINUTES_PER_DAY) +
         LUMEN_TIME_CONSTANTS.MINUTES_PER_DAY) %
       LUMEN_TIME_CONSTANTS.MINUTES_PER_DAY;
     return Math.floor(utcMinutes / LUMEN_TIME_CONSTANTS.MINUTES_PER_HOUR);
@@ -83,6 +104,7 @@ export class LumenSchedulePolicy {
 
   public static reconcileDailySchedule(input: ReconcileScheduleInput): ReconcileScheduleResult {
     const now = input.now ?? new Date();
+    LumenSchedulePolicy.assertValidDate(now);
     const randomFn = input.randomFn ?? Math.random;
     const validTimezone = LumenSchedulePolicy.resolveValidTimezone(input.timezone);
     const { localDate, localHour } = LumenSchedulePolicy.getLocalClockParts(now, validTimezone);
@@ -115,11 +137,13 @@ export class LumenSchedulePolicy {
     const startLocalHour = isNewLocalDay
       ? LUMEN_POLICY.WAKING_HOUR_START
       : Math.max(LUMEN_POLICY.WAKING_HOUR_START, localHour + 1);
+    const currentUtcHour = now.getUTCHours();
 
     const candidateUtcHours: number[] = [];
     for (let hour = startLocalHour; hour <= LUMEN_POLICY.WAKING_HOUR_END; hour += 1) {
       const utcHour = LumenSchedulePolicy.localHourToUtcHour(hour, now, validTimezone);
-      if (!keptUtcHours.includes(utcHour) && !candidateUtcHours.includes(utcHour)) {
+      const isCurrentHourSameDay = !isNewLocalDay && utcHour === currentUtcHour;
+      if (!isCurrentHourSameDay && !keptUtcHours.includes(utcHour) && !candidateUtcHours.includes(utcHour)) {
         candidateUtcHours.push(utcHour);
       }
     }
