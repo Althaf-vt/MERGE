@@ -1,0 +1,111 @@
+.panel {
+    background: #ffffff;
+    border: 1px solid #f3f4f6;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.headerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.editedBadge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6d28d9;
+    background: rgba(109, 40, 217, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+}
+
+.textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #0f172a;
+    resize: vertical;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+}
+
+.metaRow {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.charCount {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.discardButton {
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.approveButton {
+    padding: 0.55rem 1.15rem;
+    border-radius: 10px;
+    border: none;
+    background: #6d28d9;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.discardButton:disabled,
+.approveButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.readOnlyMessage {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.statusNote {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #64748b;
+}
