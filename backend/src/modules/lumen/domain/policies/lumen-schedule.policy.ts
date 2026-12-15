@@ -16,6 +16,30 @@ export class LumenSchedulePolicy {
     return new Date(now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY);
   }
 
+  public static isUserDormant(lastLogin: Date | null | undefined, now: Date): boolean {
+    if (!lastLogin) {
+      return true;
+    }
+    return lastLogin < LumenSchedulePolicy.getDormantCutoff(now);
+  }
+
+  public static isScheduleEligible(
+    schedule: {
+      isAccountActive: boolean;
+      isKycApproved: boolean;
+      castingDirectorCompleted: boolean;
+      lumenEnabled: boolean;
+    } | null,
+  ): boolean {
+    return Boolean(
+      schedule &&
+      schedule.isAccountActive &&
+      schedule.isKycApproved &&
+      schedule.castingDirectorCompleted &&
+      schedule.lumenEnabled,
+    );
+  }
+
   public static resolveValidTimezone(timezone: string | null | undefined): string {
     const trimmed = timezone?.trim();
     if (!trimmed) {

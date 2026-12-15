@@ -34,18 +34,11 @@ export class ReconcileUserDailyScheduleUseCase implements IReconcileUserDailySch
     }
 
     const schedule = await this._userLumenFacade.getUserLumenSchedule(userId);
-    if (
-      !schedule ||
-      !schedule.isAccountActive ||
-      !schedule.isKycApproved ||
-      !schedule.castingDirectorCompleted ||
-      !schedule.lumenEnabled
-    ) {
+    if (!schedule || !LumenSchedulePolicy.isScheduleEligible(schedule)) {
       return;
     }
 
-    const dormantCutoff = LumenSchedulePolicy.getDormantCutoff(now);
-    if (!schedule.lastLogin || schedule.lastLogin < dormantCutoff) {
+    if (LumenSchedulePolicy.isUserDormant(schedule.lastLogin, now)) {
       return;
     }
 
