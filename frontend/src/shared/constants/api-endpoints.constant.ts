@@ -287,5 +287,10 @@ export const API_ENDPOINTS = {
             ANALYTICS: '/admin/lumen/analytics',
             TRIGGER_USER: (userId: string) => `/admin/lumen/users/${userId}/trigger`,
         },
+        DASHBOARD: {
+            BASE: '/admin/dashboard',
+            OVERVIEW: '/admin/dashboard/overview',
+            REVENUE: '/admin/dashboard/revenue',
+        },
     },
 } as const;
