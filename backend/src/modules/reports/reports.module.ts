@@ -27,6 +27,10 @@ import { MongoReportRepository } from './infrastructure/persistence/repositories
 import { ReportSchema, ReportSchemaClass } from './infrastructure/persistence/schemas/report.schema';
 import { AdminReportsController } from './presentation/controllers/admin-reports.controller';
 import { UserReportsController } from './presentation/controllers/user-reports.controller';
+import { GET_REPORTS_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-reports-dashboard-metrics.use-case.interface';
+import { GetReportsDashboardMetricsUseCase } from './application/use-cases/get-reports-dashboard-metrics.use-case';
+import { REPORTS_METRICS_FACADE } from './application/interfaces/reports-metrics-facade.interface';
+import { ReportsMetricsFacade } from './application/services/reports-metrics.facade';
 
 @Module({
   imports: [
@@ -76,6 +80,15 @@ import { UserReportsController } from './presentation/controllers/user-reports.c
       provide: RESOLVE_REPORT_USE_CASE,
       useClass: ResolveReportUseCase,
     },
+    {
+      provide: GET_REPORTS_DASHBOARD_METRICS_USE_CASE,
+      useClass: GetReportsDashboardMetricsUseCase,
+    },
+    {
+      provide: REPORTS_METRICS_FACADE,
+      useClass: ReportsMetricsFacade,
+    },
   ],
+  exports: [REPORTS_METRICS_FACADE],
 })
 export class ReportsModule {}
