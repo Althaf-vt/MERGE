@@ -521,12 +521,12 @@ export class UserAggregate extends AggregateRoot {
   // 3. LUMEN AGENT SCHEDULING & QUOTAS
   updateTimezone(timezone: string): void {
     const trimmed = timezone?.trim();
-    if (!trimmed) {
+    if (!trimmed || trimmed.length > USER_POLICY.TIMEZONE_MAX_LENGTH) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_TIMEZONE);
     }
     let canonicalTimezone: string;
     try {
-      canonicalTimezone = new Intl.DateTimeFormat(undefined, { timeZone: trimmed }).resolvedOptions().timeZone;
+      canonicalTimezone = new Intl.DateTimeFormat('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
     } catch {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_TIMEZONE);
     }
@@ -568,10 +568,6 @@ export class UserAggregate extends AggregateRoot {
     this._props.dailyMatchHours = newHours;
     this._props.lastLumenReset = new Date();
     this.markUpdatedAt();
-  }
-
-  resetLumendailyCounters(newHours: number[], resetLocalDate?: string | null): void {
-    this.resetLumenDailyCounters(newHours, resetLocalDate);
   }
 
   isInteractable(): boolean {
