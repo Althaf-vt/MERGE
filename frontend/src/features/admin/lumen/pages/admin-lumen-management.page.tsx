@@ -8,11 +8,16 @@ import { AdminLumenConfigPanel } from '../components/admin-lumen-config-panel.co
 import { AdminLumenRecommendationsTable } from '../components/admin-lumen-recommendations-table.component';
 import { AdminLumenTriggerModal } from '../components/admin-lumen-trigger-modal.component';
 import { ADMIN_LUMEN_TABS, type AdminLumenTabKey } from '../constants/admin-lumen.constants';
+import type { AdminTriggerLumenResponseDto } from '../types/admin-lumen.types';
 import styles from './admin-lumen-management.module.css';
 
 export const AdminLumenManagementPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<AdminLumenTabKey>('ANALYTICS');
     const [isTriggerOpen, setIsTriggerOpen] = useState(false);
+    const [lastTriggerNotice, setLastTriggerNotice] = useState<{
+        userId: string;
+        recommendationId: string | null;
+    } | null>(null);
 
     const { data: analyticsResponse, isLoading, isError, error } = useGetAdminLumenAnalyticsQuery();
 
@@ -29,6 +34,28 @@ export const AdminLumenManagementPage: React.FC = () => {
                     Manual Trigger
                 </button>
             </header>
+
+            {lastTriggerNotice && (
+                <div className={styles.successBanner} role="status">
+                    <span>
+                        Generated recommendation{' '}
+                        {lastTriggerNotice.recommendationId ? (
+                            <strong>{lastTriggerNotice.recommendationId}</strong>
+                        ) : (
+                            'successfully'
+                        )}{' '}
+                        for user <strong>{lastTriggerNotice.userId}</strong>.
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setLastTriggerNotice(null)}
+                        className={styles.dismissBtn}
+                        aria-label="Dismiss notification"
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
 
             <nav className={styles.tabs} aria-label="Admin Lumen sections">
                 {ADMIN_LUMEN_TABS.map((tab) => (
@@ -62,7 +89,16 @@ export const AdminLumenManagementPage: React.FC = () => {
                 {activeTab === 'CONFIG' && <AdminLumenConfigPanel />}
             </motion.div>
 
-            <AdminLumenTriggerModal isOpen={isTriggerOpen} onClose={() => setIsTriggerOpen(false)} />
+            <AdminLumenTriggerModal
+                isOpen={isTriggerOpen}
+                onClose={() => setIsTriggerOpen(false)}
+                onTriggeredSuccess={(result: AdminTriggerLumenResponseDto, targetUserId: string) =>
+                    setLastTriggerNotice({
+                        userId: targetUserId,
+                        recommendationId: result.recommendationId,
+                    })
+                }
+            />
         </AdminPageTransition>
     );
 };

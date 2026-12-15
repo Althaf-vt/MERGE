@@ -9,39 +9,52 @@ import styles from './admin-lumen-analytics.module.css';
 interface AdminLumenTriggerModalProps {
     isOpen: boolean;
     onClose: () => void;
+    onTriggeredSuccess?: (result: AdminTriggerLumenResponseDto, targetUserId: string) => void;
 }
 
-export const AdminLumenTriggerModal: React.FC<AdminLumenTriggerModalProps> = ({ isOpen, onClose }) => {
+export const AdminLumenTriggerModal: React.FC<AdminLumenTriggerModalProps> = ({
+    isOpen,
+    onClose,
+    onTriggeredSuccess,
+}) => {
     const [userId, setUserId] = useState('');
     const [lastResult, setLastResult] = useState<AdminTriggerLumenResponseDto | null>(null);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [triggerUser, { isLoading }] = useTriggerAdminLumenForUserMutation();
+
+    const handleClose = () => {
+        setUserId('');
+        setLastResult(null);
+        setErrorMsg(null);
+        onClose();
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setErrorMsg(null);
+        setLastResult(null);
+
         const trimmed = userId.trim();
         if (!trimmed) {
-            toast.notify('Please enter a valid User ID.', 'error');
+            setErrorMsg('Please enter a valid User ID.');
             return;
         }
         try {
             const res = await triggerUser(trimmed).unwrap();
             const outcome = res.data ?? null;
+            if (outcome?.triggered) {
+                toast.notify(
+                    `Lumen recommendation generated${outcome.recommendationId ? ` (${outcome.recommendationId})` : ''}.`,
+                    'success',
+                );
+                onTriggeredSuccess?.(outcome, trimmed);
+                handleClose();
+                return;
+            }
             setLastResult(outcome);
-            toast.notify(
-                outcome?.triggered
-                    ? 'Lumen recommendation generated for user.'
-                    : `Skipped: ${outcome?.reason ?? 'Not eligible'}`,
-                outcome?.triggered ? 'success' : 'info',
-            );
         } catch (err: unknown) {
-            toast.notify(getErrorMessage(err), 'error');
+            setErrorMsg(getErrorMessage(err));
         }
-    };
-
-    const handleClose = () => {
-        setUserId('');
-        setLastResult(null);
-        onClose();
     };
 
     return (
@@ -69,12 +82,11 @@ export const AdminLumenTriggerModal: React.FC<AdminLumenTriggerModalProps> = ({ 
                     </span>
                 </label>
 
-                {lastResult && (
-                    <div className={styles.eventRow}>
-                        <span>
-                            {lastResult.triggered ? 'Triggered' : 'Skipped'} ({lastResult.reason})
-                        </span>
-                        {lastResult.recommendationId && <strong>{lastResult.recommendationId}</strong>}
+                {errorMsg && <div className={styles.errorBox}>{errorMsg}</div>}
+
+                {lastResult && !lastResult.triggered && (
+                    <div className={styles.errorBox}>
+                        Not triggered: <strong>{lastResult.reason}</strong>
                     </div>
                 )}
 
