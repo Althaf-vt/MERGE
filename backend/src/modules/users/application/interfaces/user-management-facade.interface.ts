@@ -26,32 +26,6 @@ export interface GetUsersFilters {
   kycStatus?: string;
 }
 
-export interface FacadeKycHeatmapDayDto {
-  readonly date: string;
-  readonly label: string;
-  readonly slots: readonly (number | null)[];
-}
-
-export interface FacadeDailyCountPointDto {
-  readonly date: string;
-  readonly count: number;
-}
-
-export interface FacadeUserDashboardDateRangeDto {
-  readonly startDate: Date;
-  readonly endDate: Date;
-}
-
-export interface FacadeUserDashboardMetricsDto {
-  readonly totalUsers: number;
-  readonly activeUsers: number;
-  readonly suspendedUsers: number;
-  readonly bannedUsers: number;
-  readonly kycVerifiedUsers: number;
-  readonly kycHeatmap: readonly FacadeKycHeatmapDayDto[];
-  readonly dailySignups14d: readonly FacadeDailyCountPointDto[];
-}
-
 export const USER_MANAGEMENT_FACADE = 'USER_MANAGEMENT_FACADE';
 
 // Strict Facade Contract: No Domain Entities leak through this interface.
@@ -62,5 +36,4 @@ export interface IUserManagementFacade {
   unbanUser(userId: string): Promise<void>;
   getUsers(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
   getUserById(userId: string): Promise<FacadeUserDto | null>;
-  getDashboardMetrics(range?: FacadeUserDashboardDateRangeDto): Promise<FacadeUserDashboardMetricsDto>;
 }

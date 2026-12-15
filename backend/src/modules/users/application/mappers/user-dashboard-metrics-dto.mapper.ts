@@ -1,8 +1,8 @@
 import { UserDashboardMetricsSnapshot } from '../../domain/interfaces/user-repository.interface';
-import { FacadeUserDashboardMetricsDto } from '../interfaces/user-management-facade.interface';
+import { FacadeUserMetricsDto } from '../interfaces/user-metrics-facade.interface';
 
 export class UserDashboardMetricsDtoMapper {
-  public static toFacadeDto(snapshot: UserDashboardMetricsSnapshot): FacadeUserDashboardMetricsDto {
+  public static toFacadeDto(snapshot: UserDashboardMetricsSnapshot): FacadeUserMetricsDto {
     return {
       totalUsers: snapshot.totalUsers,
       activeUsers: snapshot.activeUsers,
