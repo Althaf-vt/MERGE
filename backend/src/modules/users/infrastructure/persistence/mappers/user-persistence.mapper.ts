@@ -9,6 +9,7 @@ import { UserPrivacy } from '../../../domain/entities/user-privacy.entity';
 import { UserMedical } from '../../../domain/entities/user-medical.entity';
 import { InfectiousVisibility, PhotoVerificationStatus, ProfileVisibility } from '../../../domain/enums/profile.enums';
 import { UserPhoto } from '../../../domain/entities/user-photo.entity';
+import { USER_POLICY } from '../../../domain/constants/user.constants';
 
 export class UserPersistenceMapper {
   public static toDomain(raw: UserDocument): UserAggregate {
@@ -160,6 +161,8 @@ export class UserPersistenceMapper {
       dailyMatchHours: raw.dailyMatchHours ?? [],
       lumenRecommendationGeneratedToday: raw.lumenRecommendationGeneratedToday ?? 0,
       lastLumenReset: raw.lastLumenReset ?? new Date(),
+      timezone: raw.timezone?.trim() || USER_POLICY.DEFAULT_TIMEZONE,
+      lastLumenResetLocalDate: raw.lastLumenResetLocalDate ?? null,
       lastLogin: raw.lastLogin,
       profile: profileEntity,
       preferences: preferenceEntity,
@@ -190,6 +193,8 @@ export class UserPersistenceMapper {
       dailyMatchHours: data.dailyMatchHours,
       lumenRecommendationGeneratedToday: data.lumenRecommendationGeneratedToday,
       lastLumenReset: data.lastLumenReset,
+      timezone: data.timezone,
+      lastLumenResetLocalDate: data.lastLumenResetLocalDate,
       lastLogin: data.lastLogin,
 
       profile: data.profile
