@@ -10,7 +10,10 @@ import {
   IPhotoVerificationTaskRepository,
   PHOTO_VERIFICATION_TASK_REPOSITORY,
 } from '../../domain/interfaces/photo-verification-task-repository.interface';
-import { FacadeAdminDateRangeDto, FacadeAdminModerationQueuesDto } from '../interfaces/admin-facade.interface';
+import {
+  FacadeAdminDateRangeDto,
+  FacadeAdminModerationQueuesDto,
+} from '../interfaces/admin-metrics-facade.interface';
 import { IGetModerationQueueMetricsUseCase } from '../interfaces/get-moderation-queue-metrics.use-case.interface';
 import { AdminModerationQueuesDtoMapper } from '../mappers/admin-moderation-queues-dto.mapper';
 

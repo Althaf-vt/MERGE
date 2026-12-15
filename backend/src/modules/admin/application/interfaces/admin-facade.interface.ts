@@ -10,25 +10,8 @@ export interface FacadeAdminSummaryDto {
   profilePhotoUrl: string | null;
 }
 
-export interface FacadeDailyQueueHealthPointDto {
-  readonly date: string;
-  readonly pendingCount: number;
-}
-
-export interface FacadeAdminDateRangeDto {
-  readonly startDate: Date;
-  readonly endDate: Date;
-}
-
-export interface FacadeAdminModerationQueuesDto {
-  readonly pendingPhotoVerifications: number;
-  readonly pendingKycEscalations: number;
-  readonly dailyQueueHistory30d: readonly FacadeDailyQueueHealthPointDto[];
-}
-
 export interface IAdminFacade {
   getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]>;
   invalidateAdminAuthCache(adminId: string): Promise<void>;
   revokeAllAdminSessions(adminId: string): Promise<void>;
-  getModerationQueueMetrics(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminModerationQueuesDto>;
 }

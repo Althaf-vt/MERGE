@@ -1,5 +1,8 @@
 import { ADMIN_POLICY } from '../../domain/constants/admin.constants';
-import { FacadeAdminModerationQueuesDto, FacadeDailyQueueHealthPointDto } from '../interfaces/admin-facade.interface';
+import {
+  FacadeAdminModerationQueuesDto,
+  FacadeDailyQueueHealthPointDto,
+} from '../interfaces/admin-metrics-facade.interface';
 
 export class AdminModerationQueuesDtoMapper {
   public static toFacadeDto(
