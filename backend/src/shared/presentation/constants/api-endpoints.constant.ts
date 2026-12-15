@@ -160,6 +160,14 @@ export const API_ENDPOINTS = {
   REPORTS: {
     BASE: 'reports',
   },
+  LUMEN: {
+    BASE: 'lumen',
+    TOGGLE: 'toggle',
+    RECOMMENDATIONS: 'recommendations',
+    RECOMMENDATION_BY_ID: 'recommendations/:id',
+    APPROVE: 'recommendations/:id/approve',
+    DISCARD: 'recommendations/:id/discard',
+  },
   ADMIN: {
     AUTH: {
       BASE: 'admin/auth',
@@ -277,6 +285,13 @@ export const API_ENDPOINTS = {
       RELEASE: ':id/release',
       TAKEOVER: ':id/takeover',
       RESOLVE: ':id/resolve',
+    },
+    LUMEN: {
+      BASE: 'admin/lumen',
+      RECOMMENDATIONS: 'recommendations',
+      ACTIVITY: 'activity',
+      ANALYTICS: 'analytics',
+      TRIGGER_USER: 'users/:userId/trigger',
     },
   },
 } as const;
