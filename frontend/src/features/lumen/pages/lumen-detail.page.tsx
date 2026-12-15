@@ -30,6 +30,8 @@ export const LumenDetailPage: React.FC = () => {
     const detail = response?.data;
     const recommendation = detail?.recommendation;
     const candidate = detail?.candidate;
+    const displayName = candidate?.displayName ?? 'Match Candidate';
+    const locationLabel = [candidate?.city, candidate?.country].filter(Boolean).join(', ');
 
     const handleApprove = async (editedMessage?: string) => {
         if (!recommendation) return;
@@ -60,7 +62,20 @@ export const LumenDetailPage: React.FC = () => {
         <div className={styles.container}>
             <div>
                 <button type="button" onClick={() => navigate(APP_ROUTES.APP.LUMEN)} className={styles.pageButton}>
-                    Back to Lumen Inbox
+                    <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    <span>Back to Lumen Inbox</span>
                 </button>
             </div>
 
@@ -68,81 +83,95 @@ export const LumenDetailPage: React.FC = () => {
             {isError && <div className={styles.errorBox}>{getErrorMessage(error)}</div>}
 
             {recommendation && (
-                <>
-                    <section className={styles.detailCard}>
-                        <div className={styles.candidateHeader}>
-                            {candidate?.profilePhotoUrl ? (
-                                <img
-                                    src={candidate.profilePhotoUrl}
-                                    alt={candidate.displayName}
-                                    className={styles.avatar}
-                                />
-                            ) : (
-                                <div className={styles.avatar}>
-                                    {(candidate?.displayName ?? 'L').charAt(0).toUpperCase()}
-                                </div>
-                            )}
-                            <div>
-                                <h1 className={styles.sectionHeading}>
-                                    {candidate?.displayName ?? 'Match Candidate'}
-                                    {candidate?.age ? `, ${candidate.age}` : ''}
-                                </h1>
-                                <p className={styles.pageInfo}>
-                                    {[candidate?.city, candidate?.country].filter(Boolean).join(', ') ||
-                                        recommendation.recommendationCode}{' '}
-                                    · {Math.round(recommendation.matchScore)}% Match ·{' '}
-                                    {LUMEN_STATUS_LABELS[recommendation.status]}
-                                </p>
-                            </div>
+                <div className={styles.detailGrid}>
+                    <aside className={styles.heroCard}>
+                        {candidate?.profilePhotoUrl ? (
+                            <img src={candidate.profilePhotoUrl} alt={displayName} className={styles.heroPhoto} />
+                        ) : (
+                            <div className={styles.heroFallback}>{displayName.charAt(0).toUpperCase()}</div>
+                        )}
+                        <div className={styles.heroGradient} />
+
+                        <div className={styles.heroTopBadges}>
+                            <span className={styles.heroScorePill}>{Math.round(recommendation.matchScore)}% Match</span>
+                            <span className={styles.heroStatusPill}>{LUMEN_STATUS_LABELS[recommendation.status]}</span>
                         </div>
 
-                        <p>{recommendation.assessment}</p>
+                        <div className={styles.heroBottom}>
+                            <h1 className={styles.heroName}>
+                                {displayName}
+                                {candidate?.age ? `, ${candidate.age}` : ''}
+                            </h1>
+                            {locationLabel && <p className={styles.heroLocation}>{locationLabel}</p>}
 
-                        {recommendation.compatibilityHighlights.length > 0 && (
-                            <div>
-                                <h2 className={styles.sectionHeading}>Compatibility Highlights</h2>
-                                <ul className={styles.bulletList}>
-                                    {recommendation.compatibilityHighlights.map((item, idx) => (
-                                        <li key={idx}>{item}</li>
-                                    ))}
-                                </ul>
+                            <div className={styles.heroTrustRow}>
+                                {candidate?.isKycVerified && <span className={styles.trustBadge}>KYC Verified</span>}
+                                {candidate?.isPhotoVerified && (
+                                    <span className={styles.trustBadge}>Photo Verified</span>
+                                )}
+                                {recommendation.isInstantMatch && (
+                                    <span className={styles.trustBadge}>Instant Match</span>
+                                )}
                             </div>
-                        )}
+                        </div>
+                    </aside>
 
-                        {recommendation.selectionReasons.length > 0 && (
-                            <div>
-                                <h2 className={styles.sectionHeading}>Why Lumen Selected This Match</h2>
-                                <ul className={styles.bulletList}>
-                                    {recommendation.selectionReasons.map((item, idx) => (
-                                        <li key={idx}>{item}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                    <div className={styles.detailColumn}>
+                        <section className={styles.detailCard}>
+                            <p className={styles.assessmentText}>{recommendation.assessment}</p>
 
-                        {recommendation.alignmentAreas.length > 0 && (
-                            <div>
-                                <h2 className={styles.sectionHeading}>Alignment Areas</h2>
-                                <ul className={styles.bulletList}>
-                                    {recommendation.alignmentAreas.map((item, idx) => (
-                                        <li key={idx}>{item}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                    </section>
+                            {recommendation.compatibilityHighlights.length > 0 && (
+                                <div className={styles.insightGroup}>
+                                    <h2 className={styles.sectionHeading}>Compatibility Highlights</h2>
+                                    <div className={styles.chipGrid}>
+                                        {recommendation.compatibilityHighlights.map((item, idx) => (
+                                            <span key={idx} className={styles.insightChip}>
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
-                    <LumenDraftEditor
-                        key={recommendation.id}
-                        initialDraft={recommendation.initialDraftMessage}
-                        finalSentMessage={recommendation.finalSentMessage}
-                        draftEdited={recommendation.draftEdited}
-                        status={recommendation.status}
-                        isSubmitting={isApproving || isDiscarding}
-                        onApprove={handleApprove}
-                        onDiscard={handleDiscard}
-                    />
-                </>
+                            {recommendation.selectionReasons.length > 0 && (
+                                <div className={styles.insightGroup}>
+                                    <h2 className={styles.sectionHeading}>Why You Match</h2>
+                                    <div className={styles.chipGrid}>
+                                        {recommendation.selectionReasons.map((item, idx) => (
+                                            <span key={idx} className={styles.insightChip}>
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {recommendation.alignmentAreas.length > 0 && (
+                                <div className={styles.insightGroup}>
+                                    <h2 className={styles.sectionHeading}>Alignment Areas</h2>
+                                    <div className={styles.chipGrid}>
+                                        {recommendation.alignmentAreas.map((item, idx) => (
+                                            <span key={idx} className={styles.insightChip}>
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+
+                        <LumenDraftEditor
+                            key={recommendation.id}
+                            initialDraft={recommendation.initialDraftMessage}
+                            finalSentMessage={recommendation.finalSentMessage}
+                            draftEdited={recommendation.draftEdited}
+                            status={recommendation.status}
+                            isSubmitting={isApproving || isDiscarding}
+                            onApprove={handleApprove}
+                            onDiscard={handleDiscard}
+                        />
+                    </div>
+                </div>
             )}
         </div>
     );
