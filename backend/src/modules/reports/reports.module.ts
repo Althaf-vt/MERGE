@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AdminModule } from '../admin/admin.module';
 import { ChatModule } from '../chat/chat.module';
 import { UserModule } from '../users/users.module';
 import { REPORT_AI_TRIAGE_PORT } from './application/interfaces/report-ai-triage.port';
@@ -35,6 +36,7 @@ import { ReportsMetricsFacade } from './application/services/reports-metrics.fac
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: ReportSchemaClass.name, schema: ReportSchema }]),
+    AdminModule,
     UserModule,
     ChatModule,
   ],
