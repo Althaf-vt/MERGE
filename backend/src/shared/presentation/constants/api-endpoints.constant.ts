@@ -293,5 +293,10 @@ export const API_ENDPOINTS = {
       ANALYTICS: 'analytics',
       TRIGGER_USER: 'users/:userId/trigger',
     },
+    DASHBOARD: {
+      BASE: 'admin/dashboard',
+      OVERVIEW: 'overview',
+      REVENUE: 'revenue',
+    },
   },
 } as const;

@@ -17,6 +17,7 @@ import { SupportModule } from './modules/support/support.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { LumenModule } from './modules/lumen/lumen.module';
+import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
 import { MaintenanceModeGuard } from './modules/system-settings/presentation/guards/maintenance-mode.guard';
 
 @Module({
@@ -43,6 +44,7 @@ import { MaintenanceModeGuard } from './modules/system-settings/presentation/gua
     ChatModule,
     ReportsModule,
     LumenModule,
+    AdminDashboardModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: MaintenanceModeGuard }],
 })

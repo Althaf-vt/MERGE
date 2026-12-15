@@ -252,5 +252,9 @@ export const RESPONSE_MESSAGES = {
       ANALYTICS_FETCHED: 'Admin Lumen analytics retrieved successfully.',
       TRIGGERED: 'Lumen recommendation generation triggered successfully.',
     },
+    DASHBOARD: {
+      OVERVIEW_FETCHED: 'Admin dashboard overview metrics retrieved successfully.',
+      REVENUE_FETCHED: 'Admin revenue metrics retrieved successfully.',
+    },
   },
 } as const;

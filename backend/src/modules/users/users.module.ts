@@ -77,6 +77,8 @@ import Redis from 'ioredis';
 import { ErrorCode } from '../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../shared/domain/exceptions/domain.exception';
 import { USER_ERROR_MESSAGES } from './domain/constants/user-error-messages.constant';
+import { GET_USER_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-user-dashboard-metrics.use-case.interface';
+import { GetUserDashboardMetricsUseCase } from './application/use-cases/get-user-dashboard-metrics.use-case';
 import { USER_MANAGEMENT_FACADE } from './application/interfaces/user-management-facade.interface';
 import { UserManagementFacade } from './application/services/user-management.facade';
 import { UserBannedListener } from './application/listeners/user-banned.listener';
@@ -299,6 +301,7 @@ import {
     { provide: MARK_CASTING_COMPLETE_USE_CASE, useClass: MarkCastingCompleteUseCase },
     { provide: GET_ADMIN_USERS_USE_CASE, useClass: GetAdminUsersUseCase },
     { provide: GET_ADMIN_USER_BY_ID_USE_CASE, useClass: GetAdminUserByIdUseCase },
+    { provide: GET_USER_DASHBOARD_METRICS_USE_CASE, useClass: GetUserDashboardMetricsUseCase },
     { provide: GET_CASTING_USER_CONTEXT_USE_CASE, useClass: GetCastingUserContextUseCase },
     { provide: USER_MANAGEMENT_FACADE, useClass: UserManagementFacade },
     { provide: CASTING_USER_FACADE, useClass: CastingUserFacade },

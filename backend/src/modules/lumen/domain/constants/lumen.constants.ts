@@ -39,8 +39,7 @@ export const LUMEN_SCRUBBER_CONSTANTS = {
   FALLBACK_ALIGNMENT_GENERAL: 'Core relationship intent',
   FORMAT_SHARED_INTERESTS: (items: string) => `Shared interests: ${items}`,
   FORMAT_SHARED_TRAITS: (items: string) => `Shared traits: ${items}`,
-  FORMAT_RELATIONSHIP_GOAL: (goal: string) =>
-    `Aligned relationship goal: ${goal.replace(/_/g, ' ').toLowerCase()}`,
+  FORMAT_RELATIONSHIP_GOAL: (goal: string) => `Aligned relationship goal: ${goal.replace(/_/g, ' ').toLowerCase()}`,
   FORMAT_SAME_CITY: (city: string) => `Both based in ${city}`,
   FORMAT_FALLBACK_ASSESSMENT: (candidateName: string, matchScore: number, anchorHighlight: string) =>
     `You and ${candidateName} share a ${Math.round(matchScore)}% mutual compatibility score, anchored by ${anchorHighlight.toLowerCase()}.`,

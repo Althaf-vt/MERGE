@@ -1,47 +1,30 @@
-import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
-import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
-import styles from './admin-dashboard.module.css';
+import { Fragment, type ReactNode } from 'react';
+import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import type { DashboardWidgetKind as Kind, DashboardWidget as Widget } from '../types/admin-dashboard.types';
+import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
+import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
+import { useGetAdminDashboardOverviewQuery } from '../api/admin-dashboard.api';
+import { AdminRevenueMetrics } from '../components/admin-revenue-metrics.component';
+import type {
+    AdminDashboardOverviewResponseDto,
+    DashboardWidgetKind as Kind,
+    DashboardWidget as Widget,
+} from '../types/admin-dashboard.types';
+import { formatCount as fmt, formatTimestamp } from '../utils/dashboard-formatters.util';
+import styles from './admin-dashboard.module.css';
+
+const AUTO_REFRESH_INTERVAL_MS = 60_000;
 
 const WIDGETS: Widget[] = [
-    { id: 'runs', kind: 'runs', size: 'wide', label: 'KYC Verifications today' },
-    { id: 'health', kind: 'health', size: 'sm', label: 'System status' },
-    { id: 'cost', kind: 'cost', size: 'sm', label: 'Infrastructure cost' },
-    { id: 'failures', kind: 'failures', size: 'sm', label: 'System Errors' },
-    { id: 'traces', kind: 'traces', size: 'wide', label: 'Recent KYC traces' },
-    { id: 'evals', kind: 'evals', size: 'sm', label: 'Liveness AI Score' },
-    { id: 'tools', kind: 'tools', size: 'wide', label: 'Partner API calls' },
-    { id: 'models', kind: 'models', size: 'wide', label: 'LLM Token usage' },
+    { id: 'runs', kind: 'runs', size: 'wide', label: 'KYC Verifications' },
+    { id: 'health', kind: 'health', size: 'sm', label: 'Moderation Queues' },
+    { id: 'cost', kind: 'cost', size: 'sm', label: 'User Growth' },
+    { id: 'failures', kind: 'failures', size: 'sm', label: 'Support & SLA' },
+    { id: 'traces', kind: 'traces', size: 'wide', label: 'Safety & Queue Activity' },
+    { id: 'evals', kind: 'evals', size: 'sm', label: 'Lumen AI Matchmaking' },
+    { id: 'tools', kind: 'tools', size: 'wide', label: 'Scene Partner Activity' },
+    { id: 'models', kind: 'models', size: 'wide', label: 'User Distribution' },
 ];
-
-const LiveContext = createContext(true);
-
-function useTick(ms = 2000) {
-    const live = useContext(LiveContext);
-    const [tick, setTick] = useState(0);
-    useEffect(() => {
-        if (!live) return;
-        const id = window.setInterval(() => {
-            if (!document.hidden) setTick((t) => t + 1);
-        }, ms);
-        return () => window.clearInterval(id);
-    }, [live, ms]);
-    return tick;
-}
-
-function noise(seed: number) {
-    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-}
-
-const fmt = (v: number) => v.toLocaleString('en-US');
-const median = (values: number[]) => {
-    const sorted = [...values].sort((a, b) => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
-const duration = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(2)}s` : `${Math.round(v)}ms`);
 
 /* ------------------------------------------------------------------ *
  * Building blocks
@@ -128,71 +111,72 @@ function Row({ children, value }: { children: ReactNode; value: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ *
- * Widgets
+ * Widgets (Original Layout + Live Backend Metrics)
  * ------------------------------------------------------------------ */
 
-const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Today'];
-const SLOTS = 32;
 const SLOT_MINUTES = 45;
-const NOW = 28;
 const HOURS = ['12AM', '6AM', '12PM', '6PM'];
 
-function runsAt(day: number, slot: number) {
-    const hour = (slot * SLOT_MINUTES) / 60;
-    const weekend = DAYS[day] === 'Sat' || DAYS[day] === 'Sun';
-    const shape = 3.5 + Math.exp(-((hour - 15) ** 2) / 30) * 18 + Math.exp(-((hour - 10) ** 2) / 10) * 11;
-    return Math.max(0, Math.round(shape * 3.3 * (weekend ? 0.5 : 1) * (0.5 + noise(day * 97 + slot))));
-}
 const slotClock = (slot: number) =>
     `${String(Math.floor((slot * SLOT_MINUTES) / 60)).padStart(2, '0')}:${String((slot * SLOT_MINUTES) % 60).padStart(2, '0')}`;
 
-function Runs() {
-    const t = useTick(2500);
-    const today = DAYS.length - 1;
-    const grid = DAYS.map((_, d) =>
-        Array.from({ length: SLOTS }, (_, s) =>
-            d === today && s > NOW ? null : runsAt(d, s) + (d === today && s === NOW ? t % 12 : 0),
-        ),
-    );
-    const peak = Math.max(...grid.flat().map((v) => v ?? 0));
-    const total = grid[today].reduce<number>((a, v) => a + (v ?? 0), 0);
+function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const kycVerified = data.users.kycVerifiedUsers;
+    const totalUsers = data.users.totalUsers;
+    const verifiedPct = totalUsers > 0 ? Math.round((kycVerified / totalUsers) * 100) : 0;
+    const grid = data.users.kycHeatmap;
+    const peak = Math.max(1, ...grid.flatMap((day) => day.slots.map((v) => v ?? 0)));
+    const lastDayIndex = grid.length - 1;
 
     return (
         <Shell
             title="KYC Verifications"
-            meta={<Delta value={12} against="compared with yesterday" suffix="vs yesterday" />}
+            meta={<Delta value={verifiedPct} against="of total users verified" suffix="verified" />}
         >
-            <Big>{fmt(total)}</Big>
+            <Big unit="verified" unitWide>
+                {fmt(kycVerified)}
+            </Big>
             <div className={styles.pushBottom}>
                 <div
                     role="img"
-                    aria-label={`Runs per 45 minutes over the last 5 days. ${fmt(total)} runs so far today.`}
+                    aria-label={`KYC verification activity heatmap. ${fmt(kycVerified)} verified users total.`}
                     className={styles.heatmapGrid}
                 >
-                    {grid.map((row, d) => (
-                        <Fragment key={DAYS[d]}>
-                            <span
-                                aria-hidden="true"
-                                className={`${styles.heatmapDay} ${d === today ? styles.textForeground : styles.textMuted}`}
-                            >
-                                {DAYS[d]}
-                            </span>
-                            <span className={styles.heatmapRow}>
-                                {row.map((v, s) => {
-                                    const level = v === null || v === 0 ? 0 : Math.max(1, Math.ceil((v / peak) * 4));
-                                    const heatClass = `heat${level}`;
-                                    const isActive = d === today && s === NOW;
-                                    return (
-                                        <span
-                                            key={s}
-                                            title={v === null ? undefined : `${DAYS[d]} ${slotClock(s)} · ${v} runs`}
-                                            className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`}
-                                        />
-                                    );
-                                })}
-                            </span>
-                        </Fragment>
-                    ))}
+                    {grid.map((day, d) => {
+                        const isToday = d === lastDayIndex;
+                        const activeSlotIndex = isToday
+                            ? day.slots.reduce<number>((acc, val, idx) => (val !== null ? idx : acc), -1)
+                            : -1;
+                        return (
+                            <Fragment key={day.date}>
+                                <span
+                                    aria-hidden="true"
+                                    className={`${styles.heatmapDay} ${isToday ? styles.textForeground : styles.textMuted}`}
+                                >
+                                    {day.label}
+                                </span>
+                                <span className={styles.heatmapRow}>
+                                    {day.slots.map((v, s) => {
+                                        const level =
+                                            v === null || v === 0 ? 0 : Math.max(1, Math.ceil((v / peak) * 4));
+                                        const heatClass = `heat${level}`;
+                                        const isActive = isToday && s === activeSlotIndex && (v ?? 0) > 0;
+                                        return (
+                                            <span
+                                                key={s}
+                                                title={
+                                                    v === null
+                                                        ? undefined
+                                                        : `${day.date} ${slotClock(s)} UTC · ${v} checks`
+                                                }
+                                                className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`}
+                                            />
+                                        );
+                                    })}
+                                </span>
+                            </Fragment>
+                        );
+                    })}
                     <span aria-hidden="true" className={styles.heatmapDay} />
                     <span aria-hidden="true" className={styles.heatmapHours}>
                         {HOURS.map((h) => (
@@ -205,25 +189,33 @@ function Runs() {
     );
 }
 
-const INCIDENTS: Record<number, boolean> = { 8: true, 21: true };
-function Health() {
-    const t = useTick(5000);
-    const degraded = t % 6 === 5;
+function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const totalPending = data.queues.pendingPhotoVerifications + data.queues.pendingKycEscalations;
+    const hasAlert = data.support.slaBreachedTickets > 0 || totalPending > 0;
+    const history = data.queues.dailyQueueHistory30d;
+
     return (
-        <Shell title="System status" meta="30d">
-            <Big unit="uptime" unitWide>
-                99.98%
+        <Shell title="Moderation Queues" meta="30d">
+            <Big unit="pending" unitWide>
+                {fmt(totalPending)}
             </Big>
-            <p className={`${styles.healthStatus} ${degraded ? styles.textWarn : styles.textForeground}`}>
-                <Dot tone={degraded ? 'warn' : 'ok'} pulse />
-                <span className={styles.truncate}>{degraded ? 'Degraded performance' : 'All systems operational'}</span>
+            <p className={`${styles.healthStatus} ${hasAlert ? styles.textWarn : styles.textForeground}`}>
+                <Dot tone={hasAlert ? 'warn' : 'ok'} pulse />
+                <span className={styles.truncate}>{hasAlert ? 'Pending queue items' : 'All queues clear'}</span>
             </p>
             <div className={styles.pushBottom}>
-                <div role="img" aria-label="Uptime over the last 30 days." className={styles.healthStrip}>
-                    {Array.from({ length: 30 }, (_, i) => (
+                <div
+                    role="img"
+                    aria-label="Pending moderation queue items over the last 30 days."
+                    className={styles.healthStrip}
+                >
+                    {history.map((day) => (
                         <span
-                            key={i}
-                            className={`${styles.healthDay} ${INCIDENTS[i] ? styles.bgWarnStrip : styles.bgMutedStrip}`}
+                            key={day.date}
+                            title={`${day.date} · ${day.pendingCount} pending`}
+                            className={`${styles.healthDay} ${
+                                day.pendingCount > 0 ? styles.bgWarnStrip : styles.bgMutedStrip
+                            }`}
                         />
                     ))}
                 </div>
@@ -232,28 +224,27 @@ function Health() {
     );
 }
 
-function Cost() {
-    const t = useTick(3000);
-    const days = Array.from({ length: 14 }, (_, i) => Math.round(9 + noise(i * 5) * 7 + i * 0.35));
-    days[13] = Math.round(12 + (t % 30) * 0.2);
-    const month = 184.2 + (t % 30) * 0.07;
-    const max = Math.max(...days);
+function Cost({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalUsers, activeUsers, dailySignups14d } = data.users;
+    const activePct = totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0;
+    const max = Math.max(1, ...dailySignups14d.map((d) => d.count));
+
     return (
-        <Shell
-            title="Infrastructure cost"
-            meta={<Delta value={8} against="compared with last month" suffix="MoM" good="down" />}
-        >
-            <Big unit="MTD">${month.toFixed(0)}</Big>
+        <Shell title="Total Users" meta={<Delta value={activePct} against="active user share" suffix="active" />}>
+            <Big unit="accounts" unitWide>
+                {fmt(totalUsers)}
+            </Big>
             <div
                 role="img"
-                aria-label={`Daily cost over the last 14 days.`}
+                aria-label="Daily user signups over the last 14 days."
                 className={`${styles.pushBottom} ${styles.costChart}`}
             >
-                {days.map((d, i) => (
+                {dailySignups14d.map((day, i) => (
                     <span
-                        key={i}
-                        className={`${styles.costBar} ${i === days.length - 1 ? styles.bgAccent : styles.bgMutedStrip}`}
-                        style={{ height: `${(d / max) * 100}%` }}
+                        key={day.date}
+                        title={`${day.date} · ${day.count} signups`}
+                        className={`${styles.costBar} ${i === dailySignups14d.length - 1 ? styles.bgAccent : styles.bgMutedStrip}`}
+                        style={{ height: `${Math.max(6, (day.count / max) * 100)}%` }}
                     />
                 ))}
             </div>
@@ -261,21 +252,21 @@ function Cost() {
     );
 }
 
-function Failures() {
-    const t = useTick(5000);
+function Failures({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const causes = [
-        { name: 'liveness-timeout', count: 9 + (Math.floor(t / 3) % 5) },
-        { name: 'uidai-rate-limit', count: 7 },
-        { name: 'pki-decryption-error', count: 5 + (Math.floor(t / 5) % 4) },
+        { name: 'unassigned-tickets', count: data.support.unassignedTickets, tone: 'warn' as const },
+        { name: 'sla-breached', count: data.support.slaBreachedTickets, tone: 'err' as const },
+        { name: 'open-reports', count: data.reports.openReports, tone: 'idle' as const },
     ];
-    const total = causes.reduce((a, c) => a + c.count, 0) + 2;
     return (
-        <Shell title="System Errors" meta="24h">
-            <Big unit={`${((total / 1262) * 100).toFixed(1)}% rate`}>{total}</Big>
+        <Shell title="Support & SLA" meta="live">
+            <Big unit="open tickets" unitWide>
+                {fmt(data.support.openTickets)}
+            </Big>
             <dl className={`${styles.pushBottom} ${styles.failureList}`}>
-                {causes.map((c, i) => (
-                    <Row key={c.name} value={c.count}>
-                        <Dot tone={i === 0 ? 'err' : 'idle'} /> {c.name}
+                {causes.map((c) => (
+                    <Row key={c.name} value={fmt(c.count)}>
+                        <Dot tone={c.count > 0 ? c.tone : 'idle'} /> {c.name}
                     </Row>
                 ))}
             </dl>
@@ -283,26 +274,25 @@ function Failures() {
     );
 }
 
-const AGENTS = ['liveness_worker', 'biometric_matcher', 'document_parser', 'pki_validator', 'moderation_sentinel'];
-function trace(n: number) {
-    const r = noise(n * 3);
-    return {
-        n,
-        id: `tr_${Math.floor(noise(n) * 0xffffff)
-            .toString(16)
-            .padStart(6, '0')}`,
-        agent: AGENTS[Math.floor(noise(n * 7) * AGENTS.length)],
-        ms: 400 + noise(n * 13) * 3200,
-        tone: r > 0.9 ? ('err' as const) : r > 0.8 ? ('warn' as const) : ('ok' as const),
-    };
-}
-function Traces() {
-    const t = useTick(2200);
-    const rows = Array.from({ length: 4 }, (_, i) => trace(t + 40 - i));
-    const longest = 3600;
+function Traces({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const rows = [
+        {
+            id: 'photo_queue',
+            agent: 'photo_verification',
+            count: data.queues.pendingPhotoVerifications,
+            tone: 'warn' as const,
+        },
+        { id: 'kyc_queue', agent: 'kyc_escalation', count: data.queues.pendingKycEscalations, tone: 'warn' as const },
+        { id: 'reports_open', agent: 'safety_reports_open', count: data.reports.openReports, tone: 'err' as const },
+        { id: 'reports_done', agent: 'safety_resolved', count: data.reports.resolvedReports, tone: 'ok' as const },
+    ];
+    const maxCount = Math.max(1, ...rows.map((r) => r.count));
+    const totalPending =
+        data.queues.pendingPhotoVerifications + data.queues.pendingKycEscalations + data.reports.openReports;
+
     return (
         <Shell
-            title="Recent KYC traces"
+            title="Safety & Queue Activity"
             meta={
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Dot tone="ok" pulse />
@@ -310,14 +300,16 @@ function Traces() {
                 </span>
             }
         >
-            <Big unit="p50">{duration(median(rows.map((r) => r.ms)))}</Big>
-            <ol aria-label="Most recent traces" className={`${styles.pushBottom} ${styles.traceList}`}>
+            <Big unit="active items" unitWide>
+                {fmt(totalPending)}
+            </Big>
+            <ol aria-label="Moderation and safety queue counts" className={`${styles.pushBottom} ${styles.traceList}`}>
                 {rows.map((r, i) => (
                     <li
-                        key={r.n}
+                        key={r.id}
                         className={`${styles.traceItem} ${i === 0 ? styles.textForeground : styles.textMuted} ${i >= 3 ? styles.hiddenSm : i === 2 ? styles.hiddenXs : ''}`}
                     >
-                        <Dot tone={r.tone} />
+                        <Dot tone={r.count > 0 ? r.tone : 'idle'} />
                         <span className={styles.truncate}>{r.id}</span>
                         <span aria-hidden="true" className={`${styles.truncate} ${styles.traceAgent}`}>
                             {r.agent}
@@ -325,10 +317,10 @@ function Traces() {
                         <span aria-hidden="true" className={styles.traceBarTrack}>
                             <span
                                 className={`${styles.traceBarFill} ${i === 0 ? styles.bgAccent : styles.bgMutedStrip}`}
-                                style={{ width: `${(r.ms / longest) * 100}%` }}
+                                style={{ width: `${(r.count / maxCount) * 100}%` }}
                             />
                         </span>
-                        <span className={styles.traceTime}>{duration(r.ms)}</span>
+                        <span className={styles.traceTime}>{fmt(r.count)}</span>
                     </li>
                 ))}
             </ol>
@@ -336,24 +328,29 @@ function Traces() {
     );
 }
 
-const EVALS = [
-    { name: 'Precision', value: 0.94 },
-    { name: 'Recall', value: 0.89 },
-    { name: 'F1 Score', value: 0.91 },
-];
-function Evals() {
-    const score = EVALS.reduce((a, e) => a + e.value, 0) / EVALS.length;
+function Evals({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalRecommendations, pendingRecommendations, approvedRecommendations } = data.lumen;
+    const approvalRate =
+        totalRecommendations > 0 ? Math.round((approvedRecommendations / totalRecommendations) * 100) : 0;
+
+    const rows = [
+        { name: 'Pending', value: fmt(pendingRecommendations) },
+        { name: 'Approved', value: fmt(approvedRecommendations) },
+        { name: 'Approval Rate', value: `${approvalRate}%` },
+    ];
+
     return (
-        <Shell title="Liveness AI Score">
+        <Shell title="Lumen AI Matchmaking">
             <div className={styles.evalScoreWrap}>
-                <Big>{score.toFixed(2)}</Big>
+                <Big>{fmt(totalRecommendations)}</Big>
                 <span className={`${styles.delta} ${styles.textOk}`}>
-                    <span aria-hidden="true">↑ </span>0.03
+                    <span aria-hidden="true">↑ </span>
+                    {approvalRate}%
                 </span>
             </div>
             <dl className={`${styles.pushBottom} ${styles.failureList}`}>
-                {EVALS.map((e) => (
-                    <Row key={e.name} value={e.value.toFixed(2)}>
+                {rows.map((e) => (
+                    <Row key={e.name} value={e.value}>
                         {e.name}
                     </Row>
                 ))}
@@ -362,20 +359,20 @@ function Evals() {
     );
 }
 
-const TOOLS = [
-    { name: 'aws_rekognition', calls: 412 },
-    { name: 'uidai_aadhaar_xml', calls: 268 },
-    { name: 'twilio_sms', calls: 197 },
-    { name: 'gemini_llm', calls: 143 },
-];
-function Tools() {
-    const t = useTick(3000);
-    const rows = TOOLS.map((tool, i) => ({ ...tool, calls: tool.calls + Math.floor((t % 50) * (4 - i) * 0.6) }));
-    const max = Math.max(...rows.map((r) => r.calls));
-    const total = rows.reduce((a, r) => a + r.calls, 0);
+function Tools({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const rows = [
+        { name: 'total_sessions', calls: data.scenePartner.totalSessions },
+        { name: 'active_sessions', calls: data.scenePartner.activeSessions },
+        { name: 'total_scenarios', calls: data.scenePartner.totalScenarios },
+        { name: 'active_scenarios', calls: data.scenePartner.activeScenarios },
+    ];
+    const max = Math.max(1, ...rows.map((r) => r.calls));
+
     return (
-        <Shell title="Partner API calls" meta="24h">
-            <Big>{fmt(total)}</Big>
+        <Shell title="Scene Partner Activity" meta="live">
+            <Big unit="sessions" unitWide>
+                {fmt(data.scenePartner.totalSessions)}
+            </Big>
             <table className={`${styles.pushBottom} ${styles.toolsTable}`}>
                 <tbody>
                     {rows.map((r, i) => (
@@ -394,7 +391,7 @@ function Tools() {
                                     />
                                 </span>
                             </td>
-                            <td className={styles.toolCount}>{r.calls}</td>
+                            <td className={styles.toolCount}>{fmt(r.calls)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -403,30 +400,33 @@ function Tools() {
     );
 }
 
-const MODELS = [
-    { name: 'gpt-4o-moderation', share: 0.52, swatch: styles.bgAccent },
-    { name: 'gemini-1.5-flash', share: 0.27, swatch: styles.bgAccentSecondary },
-    { name: 'gemini-1.5-pro', share: 0.13, swatch: styles.bgAccentTertiary },
-    { name: 'text-embedding-v3', share: 0.08, swatch: styles.bgMutedStrip },
-];
-function Models() {
+function Models({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalUsers, activeUsers, kycVerifiedUsers, suspendedUsers, bannedUsers } = data.users;
+    const denom = Math.max(1, totalUsers);
+    const segments = [
+        { name: 'active_users', share: activeUsers / denom, swatch: styles.bgAccent },
+        { name: 'kyc_verified', share: kycVerifiedUsers / denom, swatch: styles.bgAccentSecondary },
+        { name: 'suspended', share: suspendedUsers / denom, swatch: styles.bgAccentTertiary },
+        { name: 'banned', share: bannedUsers / denom, swatch: styles.bgMutedStrip },
+    ];
+
     return (
-        <Shell title="LLM Token usage" meta="by model · 24h">
-            <Big unit="tokens">12.3M</Big>
+        <Shell title="User Distribution" meta="by status">
+            <Big unit="users">{fmt(totalUsers)}</Big>
             <dl className={`${styles.pushBottom} ${styles.modelsGrid}`}>
-                {MODELS.map((m) => (
+                {segments.map((m) => (
                     <Row key={m.name} value={`${Math.round(m.share * 100)}%`}>
                         <span aria-hidden="true" className={`${styles.modelDot} ${m.swatch}`} />
                         <span className={styles.truncate}>{m.name}</span>
                     </Row>
                 ))}
             </dl>
-            <div role="img" className={styles.modelsStrip}>
-                {MODELS.map((m) => (
+            <div role="img" aria-label="User status distribution strip" className={styles.modelsStrip}>
+                {segments.map((m) => (
                     <span
                         key={m.name}
                         className={`${styles.modelsStripSeg} ${m.swatch}`}
-                        style={{ width: `${m.share * 100}%` }}
+                        style={{ width: `${Math.min(100, m.share * 100)}%` }}
                     />
                 ))}
             </div>
@@ -434,53 +434,101 @@ function Models() {
     );
 }
 
+const renderWidgetByKind = (kind: Kind, data: AdminDashboardOverviewResponseDto): ReactNode => {
+    switch (kind) {
+        case 'runs':
+            return <Runs data={data} />;
+        case 'health':
+            return <Health data={data} />;
+        case 'cost':
+            return <Cost data={data} />;
+        case 'failures':
+            return <Failures data={data} />;
+        case 'traces':
+            return <Traces data={data} />;
+        case 'evals':
+            return <Evals data={data} />;
+        case 'tools':
+            return <Tools data={data} />;
+        case 'models':
+            return <Models data={data} />;
+    }
+};
+
 /* ------------------------------------------------------------------ *
  * Board
  * ------------------------------------------------------------------ */
 
-const VIEWS: Record<Kind, () => ReactNode> = {
-    runs: Runs,
-    health: Health,
-    cost: Cost,
-    failures: Failures,
-    traces: Traces,
-    evals: Evals,
-    tools: Tools,
-    models: Models,
-};
-
 export const AdminDashboardPage = () => {
-    const [live] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const { admin } = useAppSelector((state) => state.adminAuth);
+    const isSuperAdmin = admin?.role === ADMIN_ROLES.SUPER_ADMIN;
+
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        refetch,
+    } = useGetAdminDashboardOverviewQuery(undefined, {
+        pollingInterval: AUTO_REFRESH_INTERVAL_MS,
+    });
+
+    const overview = response?.data;
 
     return (
         <AdminPageTransition className={styles.pageWrapper}>
             <div className={styles.contentConstraints}>
-                <header style={{ marginBottom: '1.5rem' }}>
-                    <h1 className={styles.pageTitle}>Observability Metrics</h1>
-                    <p className={styles.pageDescription}>
-                        <span className={styles.dragDesktopText}>
-                            Drag and rearrange widgets to customize the layout.
-                        </span>
-                        <span className={styles.dragMobileText}>
-                            Press and hold a widget, then drag to rearrange the layout.
-                        </span>
-                    </p>
+                <header className={styles.headerBar}>
+                    <div>
+                        <h1 className={styles.pageTitle}>Observability Metrics</h1>
+                        <p className={styles.pageDescription}>
+                            <span className={styles.dragDesktopText}>
+                                Drag and rearrange widgets to customize the layout.
+                            </span>
+                            <span className={styles.dragMobileText}>
+                                Press and hold a widget, then drag to rearrange the layout.
+                            </span>
+                        </p>
+                    </div>
+                    <div className={styles.headerActions}>
+                        {overview && (
+                            <span className={styles.lastUpdated}>Updated {formatTimestamp(overview.generatedAt)}</span>
+                        )}
+                        <button
+                            type="button"
+                            className={styles.refreshBtn}
+                            onClick={() => void refetch()}
+                            disabled={isFetching}
+                        >
+                            {isFetching ? 'Refreshing…' : 'Refresh'}
+                        </button>
+                    </div>
                 </header>
 
-                <section aria-labelledby="agent-observability-title">
-                    <h2 id="agent-observability-title" className={styles.srOnly}>
-                        Platform Telemetry
-                    </h2>
-                    <LiveContext.Provider value={live}>
+                {isError && !overview && (
+                    <div role="alert" className={styles.errorBanner}>
+                        <span>Failed to load platform overview metrics.</span>
+                        <button type="button" className={styles.retryBtn} onClick={() => void refetch()}>
+                            Retry
+                        </button>
+                    </div>
+                )}
+
+                {isLoading && !overview && <p className={styles.pageDescription}>Loading live platform metrics…</p>}
+
+                {overview && (
+                    <section aria-labelledby="agent-observability-title">
+                        <h2 id="agent-observability-title" className={styles.srOnly}>
+                            Platform Telemetry
+                        </h2>
                         <DraggableWidgetGrid
                             items={WIDGETS}
-                            renderItem={(item) => {
-                                const View = VIEWS[(item as Widget).kind];
-                                return <View />;
-                            }}
+                            renderItem={(item) => renderWidgetByKind((item as Widget).kind, overview)}
                         />
-                    </LiveContext.Provider>
-                </section>
+                    </section>
+                )}
+
+                {isSuperAdmin && <AdminRevenueMetrics />}
             </div>
         </AdminPageTransition>
     );

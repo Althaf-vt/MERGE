@@ -9,6 +9,7 @@ import { BillingTransaction } from '../../../domain/entities/billing-transaction
 import { BillingTransactionType, TransactionStatus } from '../../../domain/enums/billing.enums';
 import {
   BillingHistoryFilter,
+  BillingTransactionMetricsSnapshot,
   IBillingTransactionRepository,
   PaginatedBillingTransactionsResult,
 } from '../../../domain/interfaces/billing-transaction-repository.interface';
@@ -153,5 +154,78 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
     }
 
     return BillingTransactionPersistenceMapper.toDomain(updated);
+  }
+
+  async getRevenueMetrics(sinceDate: Date): Promise<BillingTransactionMetricsSnapshot> {
+    interface RevenueAggregationRow {
+      readonly totalRevenue: number;
+      readonly subscriptionRevenue: number;
+      readonly creditPackRevenue: number;
+      readonly recentRevenue30d: number;
+      readonly currency: string | null;
+    }
+
+    const subscriptionTypes: readonly BillingTransactionType[] = [
+      BillingTransactionType.SUBSCRIPTION_PURCHASE,
+      BillingTransactionType.SUBSCRIPTION_RENEWAL,
+      BillingTransactionType.SUBSCRIPTION_UPGRADE,
+    ];
+    const revenueTypes: readonly BillingTransactionType[] = [
+      ...subscriptionTypes,
+      BillingTransactionType.CREDIT_PURCHASE,
+    ];
+
+    const [totalTransactions, successfulTransactions, aggregatedRows] = await Promise.all([
+      this._model.countDocuments({}).exec(),
+      this._model.countDocuments({ status: TransactionStatus.COMPLETED }).exec(),
+      this._model
+        .aggregate<RevenueAggregationRow>([
+          {
+            $match: {
+              status: TransactionStatus.COMPLETED,
+              type: { $in: revenueTypes },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              currency: { $first: '$amount.currency' },
+              totalRevenue: { $sum: { $ifNull: ['$amount.amount', 0] } },
+              subscriptionRevenue: {
+                $sum: {
+                  $cond: [{ $in: ['$type', subscriptionTypes] }, { $ifNull: ['$amount.amount', 0] }, 0],
+                },
+              },
+              creditPackRevenue: {
+                $sum: {
+                  $cond: [
+                    { $eq: ['$type', BillingTransactionType.CREDIT_PURCHASE] },
+                    { $ifNull: ['$amount.amount', 0] },
+                    0,
+                  ],
+                },
+              },
+              recentRevenue30d: {
+                $sum: {
+                  $cond: [{ $gte: ['$createdAt', sinceDate] }, { $ifNull: ['$amount.amount', 0] }, 0],
+                },
+              },
+            },
+          },
+        ])
+        .exec(),
+    ]);
+
+    const row = aggregatedRows[0];
+
+    return {
+      currency: row?.currency ?? BILLING_POLICY.DEFAULT_CURRENCY,
+      totalRevenue: row?.totalRevenue ?? 0,
+      subscriptionRevenue: row?.subscriptionRevenue ?? 0,
+      creditPackRevenue: row?.creditPackRevenue ?? 0,
+      totalTransactions,
+      successfulTransactions,
+      recentRevenue30d: row?.recentRevenue30d ?? 0,
+    };
   }
 }

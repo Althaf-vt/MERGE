@@ -27,6 +27,17 @@ export interface IBillingPriorityCreditFacade {
   getCreditBalance(userId: string): Promise<number>;
 }
 
+export interface FacadeBillingDashboardMetricsDto {
+  readonly currency: string;
+  readonly totalRevenue: number;
+  readonly subscriptionRevenue: number;
+  readonly creditPackRevenue: number;
+  readonly activeSubscriptions: number;
+  readonly totalTransactions: number;
+  readonly successfulTransactions: number;
+  readonly recentRevenue30d: number;
+}
+
 export interface IBillingAdminFacade {
   getAdminBillingHistory(query?: AdminBillingHistoryQueryDto): Promise<PaginatedBillingHistoryResponseDto>;
   getAllSubscriptionPlans(includeInactive?: boolean): Promise<SubscriptionPlanResponseDto[]>;
@@ -35,4 +46,5 @@ export interface IBillingAdminFacade {
   getAllCreditPacks(includeUnlisted?: boolean): Promise<CreditPackResponseDto[]>;
   createCreditPack(dto: CreateCreditPackDto): Promise<CreditPackResponseDto>;
   updateCreditPack(id: string, dto: UpdateCreditPackDto): Promise<CreditPackResponseDto>;
+  getDashboardMetrics(): Promise<FacadeBillingDashboardMetricsDto>;
 }

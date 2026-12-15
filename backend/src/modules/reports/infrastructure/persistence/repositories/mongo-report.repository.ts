@@ -7,7 +7,10 @@ import { REPORT_ERROR_MESSAGES } from '../../../domain/constants/report-error-me
 import { REPORT_PAGINATION_DEFAULTS } from '../../../domain/constants/report.constants';
 import { Report } from '../../../domain/entities/report.entity';
 import { ReportClaimStatus, ReportStatus } from '../../../domain/enums/report.enums';
-import { IReportRepository } from '../../../domain/interfaces/report-repository.interface';
+import {
+  IReportRepository,
+  ReportsDashboardMetricsSnapshot,
+} from '../../../domain/interfaces/report-repository.interface';
 import {
   AppendReportEvidenceParams,
   ReportQueuePageQuery,
@@ -466,5 +469,24 @@ export class MongoReportRepository implements IReportRepository {
 
     const docs = await this.reportModel.find(filter).sort({ createdAt: -1 }).lean<ReportPersistenceRecord[]>().exec();
     return ReportPersistenceMapper.toDomainList(docs);
+  }
+
+  public async getDashboardMetrics(): Promise<ReportsDashboardMetricsSnapshot> {
+    const [openReports, claimedReports, resolvedReports] = await Promise.all([
+      this.reportModel.countDocuments({ status: ReportStatus.PENDING }).exec(),
+      this.reportModel
+        .countDocuments({
+          status: ReportStatus.PENDING,
+          'claimDetails.status': ReportClaimStatus.CLAIMED,
+        })
+        .exec(),
+      this.reportModel.countDocuments({ status: { $ne: ReportStatus.PENDING } }).exec(),
+    ]);
+
+    return {
+      openReports,
+      claimedReports,
+      resolvedReports,
+    };
   }
 }

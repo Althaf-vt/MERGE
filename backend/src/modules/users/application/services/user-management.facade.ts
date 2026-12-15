@@ -1,11 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   FacadeSuspensionUnit,
+  FacadeUserDashboardMetricsDto,
   FacadeUserDto,
   GetUsersFilters,
   IUserManagementFacade,
   PaginatedUsersResult,
 } from '../interfaces/user-management-facade.interface';
+import {
+  GET_USER_DASHBOARD_METRICS_USE_CASE,
+  IGetUserDashboardMetricsUseCase,
+} from '../interfaces/get-user-dashboard-metrics.use-case.interface';
 import { ISuspendUserUseCase, SUSPEND_USER_USE_CASE } from '../interfaces/suspend-user.use-case.interface';
 import { IUnsuspendUserUseCase, UNSUSPEND_USER_USE_CASE } from '../interfaces/unsuspend-user.use-case.interface';
 import { BAN_USER_USE_CASE, IBanUserUseCase } from '../interfaces/ban-user.use-case.interface';
@@ -25,6 +30,8 @@ export class UserManagementFacade implements IUserManagementFacade {
     @Inject(UNBAN_USER_USE_CASE) private readonly _unbanUserUseCase: IUnbanUserUseCase,
     @Inject(GET_ADMIN_USERS_USE_CASE) private readonly _getAdminUsersUseCase: IGetAdminUsersUseCase,
     @Inject(GET_ADMIN_USER_BY_ID_USE_CASE) private readonly _getAdminUserByIdUseCase: IGetAdminUserByIdUseCase,
+    @Inject(GET_USER_DASHBOARD_METRICS_USE_CASE)
+    private readonly _getUserDashboardMetricsUseCase: IGetUserDashboardMetricsUseCase,
   ) {}
 
   async suspendUser(userId: string, duration: number, unit: FacadeSuspensionUnit, reason: string): Promise<void> {
@@ -49,5 +56,9 @@ export class UserManagementFacade implements IUserManagementFacade {
 
   async getUserById(userId: string): Promise<FacadeUserDto | null> {
     return this._getAdminUserByIdUseCase.execute(userId);
+  }
+
+  async getDashboardMetrics(): Promise<FacadeUserDashboardMetricsDto> {
+    return this._getUserDashboardMetricsUseCase.execute();
   }
 }

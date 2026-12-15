@@ -14,6 +14,10 @@ import {
   GET_ADMIN_LUMEN_RECOMMENDATIONS_USE_CASE,
   TRIGGER_ADMIN_LUMEN_FOR_USER_USE_CASE,
 } from './application/interfaces/lumen-admin.use-cases.interface';
+import { GET_LUMEN_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-lumen-dashboard-metrics.use-case.interface';
+import { GetLumenDashboardMetricsUseCase } from './application/use-cases/get-lumen-dashboard-metrics.use-case';
+import { LUMEN_METRICS_FACADE } from './application/interfaces/lumen-metrics-facade.interface';
+import { LumenMetricsFacade } from './application/services/lumen-metrics.facade';
 import { LUMEN_QUEUE_BRIDGE } from './application/interfaces/lumen-queue-bridge.interface';
 import {
   GENERATE_LUMEN_RECOMMENDATION_USE_CASE,
@@ -115,10 +119,12 @@ import { LumenController } from './presentation/controllers/lumen.controller';
     { provide: GET_ADMIN_LUMEN_ACTIVITY_USE_CASE, useClass: GetAdminLumenActivityUseCase },
     { provide: GET_ADMIN_LUMEN_ANALYTICS_USE_CASE, useClass: GetAdminLumenAnalyticsUseCase },
     { provide: TRIGGER_ADMIN_LUMEN_FOR_USER_USE_CASE, useClass: TriggerAdminLumenForUserUseCase },
+    { provide: GET_LUMEN_DASHBOARD_METRICS_USE_CASE, useClass: GetLumenDashboardMetricsUseCase },
+    { provide: LUMEN_METRICS_FACADE, useClass: LumenMetricsFacade },
     { provide: LUMEN_QUEUE_BRIDGE, useClass: BullMqLumenQueueBridge },
     LumenPrereqEventsListener,
     LumenSchedulerProcessor,
   ],
-  exports: [],
+  exports: [LUMEN_METRICS_FACADE],
 })
 export class LumenModule {}

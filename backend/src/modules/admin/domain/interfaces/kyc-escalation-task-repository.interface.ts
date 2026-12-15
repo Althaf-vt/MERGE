@@ -25,4 +25,5 @@ export interface IKycEscalationTaskRepository extends IBaseRepository<KycEscalat
   existsForUser(targetUserId: string): Promise<boolean>;
   existsActiveForUser(targetUserId: string): Promise<boolean>;
   findLatestResubmissionOrPendingByUser(targetUserId: string): Promise<KycEscalationTask | null>;
+  countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>>;
 }

@@ -81,4 +81,28 @@ export class KycEscalationTaskRepository
     if (!document) return null;
     return this.toDomain(document);
   }
+
+  async countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>> {
+    interface DailyPendingRow {
+      readonly _id: string;
+      readonly count: number;
+    }
+    const rows = await this._model
+      .aggregate<DailyPendingRow>([
+        { $match: { taskStatus: KycTaskStatus.PENDING, createdAt: { $gte: sinceDate } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            count: { $sum: 1 },
+          },
+        },
+      ])
+      .exec();
+
+    const result: Record<string, number> = {};
+    for (const row of rows) {
+      result[row._id] = row.count;
+    }
+    return result;
+  }
 }
