@@ -31,6 +31,18 @@
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 1.5rem;
+    animation: dashboardHeaderEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dashboardHeaderEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .headerActions {
@@ -402,6 +414,21 @@
     aspect-ratio: 1/1;
     border-radius: 2.5px;
     transition: background-color 0.7s;
+    opacity: 0;
+    animation: dashboardMetricReveal 0.32s ease-out forwards;
+}
+
+.heatmapCell:nth-child(4n + 1) {
+    animation-delay: 0.08s;
+}
+.heatmapCell:nth-child(4n + 2) {
+    animation-delay: 0.14s;
+}
+.heatmapCell:nth-child(4n + 3) {
+    animation-delay: 0.2s;
+}
+.heatmapCell:nth-child(4n) {
+    animation-delay: 0.26s;
 }
 
 /* Dynamic Heat Levels using the RGB variable */
@@ -455,6 +482,21 @@
 .healthDay {
     flex: 1;
     border-radius: 1.5px;
+    transform-origin: bottom;
+    animation: dashboardMetricScale 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.healthDay:nth-child(4n + 1) {
+    animation-delay: 0.08s;
+}
+.healthDay:nth-child(4n + 2) {
+    animation-delay: 0.14s;
+}
+.healthDay:nth-child(4n + 3) {
+    animation-delay: 0.2s;
+}
+.healthDay:nth-child(4n) {
+    animation-delay: 0.26s;
 }
 
 /* Cost */
@@ -468,6 +510,51 @@
     flex: 1;
     border-radius: 9999px;
     transition: height 0.7s;
+    transform-origin: bottom;
+    animation: dashboardMetricScale 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.costBar:nth-child(1) {
+    animation-delay: 0.08s;
+}
+.costBar:nth-child(2) {
+    animation-delay: 0.12s;
+}
+.costBar:nth-child(3) {
+    animation-delay: 0.16s;
+}
+.costBar:nth-child(4) {
+    animation-delay: 0.2s;
+}
+.costBar:nth-child(5) {
+    animation-delay: 0.24s;
+}
+.costBar:nth-child(6) {
+    animation-delay: 0.28s;
+}
+.costBar:nth-child(7) {
+    animation-delay: 0.32s;
+}
+.costBar:nth-child(8) {
+    animation-delay: 0.36s;
+}
+.costBar:nth-child(9) {
+    animation-delay: 0.4s;
+}
+.costBar:nth-child(10) {
+    animation-delay: 0.44s;
+}
+.costBar:nth-child(11) {
+    animation-delay: 0.48s;
+}
+.costBar:nth-child(12) {
+    animation-delay: 0.52s;
+}
+.costBar:nth-child(13) {
+    animation-delay: 0.56s;
+}
+.costBar:nth-child(14) {
+    animation-delay: 0.6s;
 }
 
 /* Failures / Evals */
@@ -529,6 +616,8 @@
     display: block;
     height: 100%;
     border-radius: 9999px;
+    transform-origin: left;
+    animation: dashboardMetricWidth 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .traceTime {
     text-align: right;
@@ -596,11 +685,46 @@
 .modelsStripSeg {
     height: 100%;
     border-radius: 9999px;
+    transform-origin: left;
+    animation: dashboardMetricWidth 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .toolsBarTrack {
     display: block;
     width: 100%;
+}
+
+@keyframes dashboardMetricReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes dashboardMetricScale {
+    from {
+        opacity: 0;
+        transform: scaleY(0.08);
+    }
+    to {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+@keyframes dashboardMetricWidth {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
 }
 
 /* Platform Controls */
@@ -640,4 +764,17 @@
 .controlBadgeOff {
     color: var(--admin-text-secondary);
     background: var(--admin-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .headerBar,
+    .heatmapCell,
+    .healthDay,
+    .costBar,
+    .traceBarFill,
+    .modelsStripSeg {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
 }

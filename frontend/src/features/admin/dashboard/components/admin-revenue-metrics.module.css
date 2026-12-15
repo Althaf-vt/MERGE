@@ -5,6 +5,18 @@
     border-radius: 16px;
     background: var(--admin-surface);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    animation: revenuePanelEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes revenuePanelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .panelHeader {
@@ -116,6 +128,32 @@
     flex-direction: column;
     gap: 0.45rem;
     padding: 1rem 1.1rem;
+    opacity: 0;
+    animation: revenueContentEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kpiCard:nth-child(1) {
+    animation-delay: 0.08s;
+}
+.kpiCard:nth-child(2) {
+    animation-delay: 0.14s;
+}
+.kpiCard:nth-child(3) {
+    animation-delay: 0.2s;
+}
+.kpiCard:nth-child(4) {
+    animation-delay: 0.26s;
+}
+
+@keyframes revenueContentEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .kpiCard + .kpiCard {
@@ -179,10 +217,14 @@
 .chartCard {
     min-width: 0;
     padding: 1.25rem 1.1rem 1.1rem;
+    opacity: 0;
+    animation: revenueContentEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0.32s;
 }
 
 .chartCard + .chartCard {
     border-left: 1px solid var(--admin-border);
+    animation-delay: 0.38s;
 }
 
 .chartHeader {
@@ -219,6 +261,18 @@
     position: relative;
     width: 150px;
     height: 150px;
+    animation: donutEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+
+@keyframes donutEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.82) rotate(-8deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
 }
 
 .donutSvg {
@@ -235,6 +289,8 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
+    opacity: 0;
+    animation: revenueContentEnter 0.38s ease-out 1.05s forwards;
 }
 
 .donutCenterLabel {
@@ -266,6 +322,16 @@
     column-gap: 0.5rem;
     row-gap: 0.15rem;
     font-size: 0.76rem;
+}
+
+.legendRow {
+    opacity: 0;
+    animation: revenueContentEnter 0.38s ease-out forwards;
+    animation-delay: 0.78s;
+}
+
+.legendRow + .legendRow {
+    animation-delay: 0.86s;
 }
 
 .legendDot {
@@ -300,6 +366,34 @@
     color: var(--admin-text-secondary);
 }
 
+.donutSubscriptionSegment {
+    animation: drawSubscriptionSegment 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+
+.donutCreditSegment {
+    animation: drawCreditSegment 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+@keyframes drawSubscriptionSegment {
+    from {
+        stroke-dashoffset: 326.73;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes drawCreditSegment {
+    from {
+        opacity: 0;
+        stroke-dashoffset: 326.73;
+    }
+    to {
+        opacity: 1;
+        stroke-dashoffset: var(--credit-dash-offset);
+    }
+}
+
 .trendWrap {
     position: relative;
     min-height: 220px;
@@ -318,18 +412,33 @@
 }
 
 .trendArea {
-    opacity: 0.8;
+    opacity: 0;
+    transform-origin: bottom;
+    animation: trendAreaEnter 0.65s ease-out 0.92s forwards;
+}
+
+@keyframes trendAreaEnter {
+    from {
+        opacity: 0;
+        transform: scaleY(0);
+    }
+    to {
+        opacity: 0.8;
+        transform: scaleY(1);
+    }
 }
 
 .trendLine {
     stroke-dasharray: 1200;
     stroke-dashoffset: 1200;
-    animation: drawTrend 0.8s ease-out forwards;
+    animation: drawTrend 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
 }
 
 .trendPointGroup {
     cursor: crosshair;
     outline: none;
+    opacity: 0;
+    animation: revenueContentEnter 0.32s ease-out forwards;
 }
 
 .trendPoint {
@@ -386,6 +495,8 @@
 .transactionsCard {
     min-width: 0;
     padding: 1.25rem 0 0;
+    opacity: 0;
+    animation: revenueContentEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
 }
 
 .transactionsHeader {
@@ -439,6 +550,27 @@
 
 .transactionsTable tbody tr:last-child td {
     border-bottom: 0;
+}
+
+.transactionsTable tbody tr {
+    opacity: 0;
+    animation: revenueContentEnter 0.35s ease-out forwards;
+}
+
+.transactionsTable tbody tr:nth-child(1) {
+    animation-delay: 0.52s;
+}
+.transactionsTable tbody tr:nth-child(2) {
+    animation-delay: 0.58s;
+}
+.transactionsTable tbody tr:nth-child(3) {
+    animation-delay: 0.64s;
+}
+.transactionsTable tbody tr:nth-child(4) {
+    animation-delay: 0.7s;
+}
+.transactionsTable tbody tr:nth-child(5) {
+    animation-delay: 0.76s;
 }
 
 .transactionDescription {
@@ -575,6 +707,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .kpiCard,
+    .chartCard,
+    .transactionsCard,
+    .donutWrap,
+    .donutCenter,
+    .legendRow,
+    .trendPointGroup,
+    .transactionsTable tbody tr {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .donutSubscriptionSegment,
+    .donutCreditSegment,
+    .trendArea {
+        animation: none;
+        opacity: 1;
+    }
+
     .trendLine {
         animation: none;
         stroke-dashoffset: 0;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetAdminRevenueMetricsQuery } from '../api/admin-dashboard.api';
 import type { AdminDashboardFilterQuery, AdminDashboardTransactionType } from '../types/admin-dashboard.types';
@@ -174,6 +174,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                     strokeLinecap="butt"
                                                     strokeDasharray={`${(subscriptionShare / 100) * DONUT_CIRCUMFERENCE} ${DONUT_CIRCUMFERENCE}`}
                                                     transform="rotate(-90 70 70)"
+                                                    className={styles.donutSubscriptionSegment}
                                                 />
                                                 {creditShare > 0 && (
                                                     <circle
@@ -189,6 +190,12 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                             -((subscriptionShare / 100) * DONUT_CIRCUMFERENCE)
                                                         }
                                                         transform="rotate(-90 70 70)"
+                                                        className={styles.donutCreditSegment}
+                                                        style={
+                                                            {
+                                                                '--credit-dash-offset': `${-((subscriptionShare / 100) * DONUT_CIRCUMFERENCE)}px`,
+                                                            } as CSSProperties
+                                                        }
                                                     />
                                                 )}
                                             </>
@@ -355,6 +362,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                             onFocus={() => setActiveTrendIndex(index)}
                                                             onBlur={() => setActiveTrendIndex(null)}
                                                             className={styles.trendPointGroup}
+                                                            style={{ animationDelay: `${Math.min(index * 45, 600)}ms` }}
                                                         >
                                                             <rect
                                                                 x={pointPosition.x - 9}
