@@ -20,6 +20,14 @@ export interface PaginatedResult<T> {
   limit: number;
 }
 
+export interface UserDashboardMetricsSnapshot {
+  readonly totalUsers: number;
+  readonly activeUsers: number;
+  readonly suspendedUsers: number;
+  readonly bannedUsers: number;
+  readonly kycVerifiedUsers: number;
+}
+
 export const USER_REPOSITORY = 'USER_REPOSITORY';
 
 export interface IUserRepository extends IBaseRepository<UserAggregate> {
@@ -31,6 +39,7 @@ export interface IUserRepository extends IBaseRepository<UserAggregate> {
   saveLivenessUpdate(user: UserAggregate, record: LivenessEvaluationRecord): Promise<void>;
 
   findAllPaginated(filters: UserFilters): Promise<PaginatedResult<UserAggregate>>;
+  getDashboardMetrics(): Promise<UserDashboardMetricsSnapshot>;
 
   findEligibleLumenUsers(activeSince: Date): Promise<UserAggregate[]>;
   findUserIdsScheduledForLumenHour(utcHour: number, activeSince: Date): Promise<string[]>;

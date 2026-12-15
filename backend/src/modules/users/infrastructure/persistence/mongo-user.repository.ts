@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { IUserRepository, PaginatedResult, UserFilters } from '../../domain/interfaces/user-repository.interface';
+import {
+  IUserRepository,
+  PaginatedResult,
+  UserDashboardMetricsSnapshot,
+  UserFilters,
+} from '../../domain/interfaces/user-repository.interface';
 import { InjectModel } from '@nestjs/mongoose';
 import { UserAggregate } from '../../domain/entities/user.entity';
 import { UserPersistenceMapper } from './mappers/user-persistence.mapper';
@@ -192,5 +197,23 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
       .exec();
 
     return Boolean(updated);
+  }
+
+  async getDashboardMetrics(): Promise<UserDashboardMetricsSnapshot> {
+    const [totalUsers, activeUsers, suspendedUsers, bannedUsers, kycVerifiedUsers] = await Promise.all([
+      this._model.countDocuments({}).exec(),
+      this._model.countDocuments({ accountStatus: UserStatus.ACTIVE }).exec(),
+      this._model.countDocuments({ accountStatus: UserStatus.SUSPENDED }).exec(),
+      this._model.countDocuments({ accountStatus: UserStatus.BANNED }).exec(),
+      this._model.countDocuments({ 'kycVerification.verificationStatus': VerificationStatus.APPROVED }).exec(),
+    ]);
+
+    return {
+      totalUsers,
+      activeUsers,
+      suspendedUsers,
+      bannedUsers,
+      kycVerifiedUsers,
+    };
   }
 }
