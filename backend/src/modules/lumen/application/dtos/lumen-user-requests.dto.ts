@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
-import { LUMEN_DTO_VALIDATION, LUMEN_PAGINATION_DEFAULTS } from '../constants/lumen-application.constants';
+import { LUMEN_DTO_VALIDATION, LUMEN_PAGINATION_DEFAULTS } from '../../domain/constants/lumen.constants';
 
 export class ToggleUserLumenDto {
   @IsBoolean()
