@@ -21,16 +21,16 @@
 .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
+    gap: 0.4rem;
 }
 
 .tabButton {
-    padding: 0.5rem 1.05rem;
+    padding: 0.34rem 0.8rem;
     border-radius: 9999px;
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #475569;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -51,7 +51,7 @@
 .list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1.15rem;
 }
 
 @media (max-width: 1024px) {
