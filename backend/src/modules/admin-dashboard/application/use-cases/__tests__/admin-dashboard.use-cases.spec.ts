@@ -1,9 +1,24 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ADMIN_FACADE, IAdminFacade } from '../../../../admin/application/interfaces/admin-facade.interface';
 import {
-  BILLING_ADMIN_FACADE,
-  IBillingAdminFacade,
-} from '../../../../billing/application/interfaces/billing-facades.interface';
+  ADMIN_METRICS_FACADE,
+  IAdminMetricsFacade,
+} from '../../../../admin/application/interfaces/admin-metrics-facade.interface';
+import {
+  BILLING_METRICS_FACADE,
+  IBillingMetricsFacade,
+} from '../../../../billing/application/interfaces/billing-metrics-facade.interface';
+import {
+  CASTING_DIRECTOR_METRICS_FACADE,
+  ICastingDirectorMetricsFacade,
+} from '../../../../casting-director/application/interfaces/casting-director-metrics-facade.interface';
+import {
+  CHAT_METRICS_FACADE,
+  IChatMetricsFacade,
+} from '../../../../chat/application/interfaces/chat-metrics-facade.interface';
+import {
+  CONNECTIONS_METRICS_FACADE,
+  IConnectionsMetricsFacade,
+} from '../../../../connections/application/interfaces/connections-metrics-facade.interface';
 import {
   ILumenMetricsFacade,
   LUMEN_METRICS_FACADE,
@@ -13,18 +28,21 @@ import {
   REPORTS_METRICS_FACADE,
 } from '../../../../reports/application/interfaces/reports-metrics-facade.interface';
 import {
-  AdminGetScenariosFilters,
-  IScenePartnerAdminFacade,
-  SCENE_PARTNER_ADMIN_FACADE,
-} from '../../../../scene-partner/application/interfaces/scene-partner-admin-facade.interface';
+  IScenePartnerMetricsFacade,
+  SCENE_PARTNER_METRICS_FACADE,
+} from '../../../../scene-partner/application/interfaces/scene-partner-metrics-facade.interface';
 import {
   ISupportMetricsFacade,
   SUPPORT_METRICS_FACADE,
 } from '../../../../support/application/interfaces/support-metrics-facade.interface';
 import {
-  IUserManagementFacade,
-  USER_MANAGEMENT_FACADE,
-} from '../../../../users/application/interfaces/user-management-facade.interface';
+  ISystemSettingsMetricsFacade,
+  SYSTEM_SETTINGS_METRICS_FACADE,
+} from '../../../../system-settings/application/interfaces/system-settings-metrics-facade.interface';
+import {
+  IUserMetricsFacade,
+  USER_METRICS_FACADE,
+} from '../../../../users/application/interfaces/user-metrics-facade.interface';
 import { GetAdminDashboardOverviewUseCase } from '../get-admin-dashboard-overview.use-case';
 import { GetAdminRevenueMetricsUseCase } from '../get-admin-revenue-metrics.use-case';
 
@@ -32,7 +50,7 @@ describe('AdminDashboard Use Cases', () => {
   let overviewUseCase: GetAdminDashboardOverviewUseCase;
   let revenueUseCase: GetAdminRevenueMetricsUseCase;
 
-  const mockUserFacade: jest.Mocked<Pick<IUserManagementFacade, 'getDashboardMetrics'>> = {
+  const mockUserFacade: jest.Mocked<IUserMetricsFacade> = {
     getDashboardMetrics: jest.fn().mockResolvedValue({
       totalUsers: 120,
       activeUsers: 110,
@@ -44,40 +62,29 @@ describe('AdminDashboard Use Cases', () => {
     }),
   };
 
-  const mockAdminFacade: jest.Mocked<Pick<IAdminFacade, 'getModerationQueueMetrics'>> = {
+  const mockAdminMetricsFacade: jest.Mocked<IAdminMetricsFacade> = {
     getModerationQueueMetrics: jest.fn().mockResolvedValue({
       pendingPhotoVerifications: 7,
       pendingKycEscalations: 3,
       dailyQueueHistory30d: [],
     }),
+    getTeamAndAuditMetrics: jest.fn().mockResolvedValue({
+      totalAdmins: 8,
+      activeAdmins: 6,
+      invitedAdmins: 1,
+      suspendedAdmins: 1,
+      supportAvailableAdmins: 3,
+      auditEventsInRange: 42,
+    }),
   };
 
-  const mockScenePartnerFacade: jest.Mocked<Pick<IScenePartnerAdminFacade, 'getAnalytics' | 'getScenarios'>> = {
-    getAnalytics: jest.fn().mockResolvedValue({
+  const mockScenePartnerFacade: jest.Mocked<IScenePartnerMetricsFacade> = {
+    getDashboardMetrics: jest.fn().mockResolvedValue({
+      totalScenarios: 12,
+      activeScenarios: 9,
       totalSessions: 42,
-      completedSessions: 30,
-      inProgressSessions: 8,
-      pausedSessions: 4,
-      completionRate: 71.4,
-      coachingEnabledCount: 25,
-      coachingDisabledCount: 17,
-      coachingAdoptionRate: 59.5,
-      genericCount: 20,
-      matchBasedCount: 22,
-      averageScore: 8.2,
-      averageTurnCount: 6,
-      topScenarios: [],
-      categoryDistribution: [],
+      activeSessions: 12,
     }),
-    getScenarios: jest.fn().mockImplementation((filters: AdminGetScenariosFilters) =>
-      Promise.resolve({
-        items: [],
-        total: filters.isActive ? 9 : 12,
-        page: 1,
-        limit: 1,
-        totalPages: 1,
-      }),
-    ),
   };
 
   const mockSupportFacade: jest.Mocked<ISupportMetricsFacade> = {
@@ -104,7 +111,7 @@ describe('AdminDashboard Use Cases', () => {
     }),
   };
 
-  const mockBillingFacade: jest.Mocked<Pick<IBillingAdminFacade, 'getDashboardMetrics'>> = {
+  const mockBillingFacade: jest.Mocked<IBillingMetricsFacade> = {
     getDashboardMetrics: jest.fn().mockResolvedValue({
       currency: 'INR',
       totalRevenue: 150000,
@@ -114,6 +121,49 @@ describe('AdminDashboard Use Cases', () => {
       totalTransactions: 310,
       successfulTransactions: 295,
       recentRevenue30d: 45000,
+      recentRevenueInRange: 45000,
+      revenueTrend: [],
+      recentTransactions: [],
+    }),
+  };
+
+  const mockConnectionsFacade: jest.Mocked<IConnectionsMetricsFacade> = {
+    getDashboardMetrics: jest.fn().mockResolvedValue({
+      totalMatches: 88,
+      pendingRequests: 12,
+      priorityIntrosSent: 19,
+      acceptedInRange: 21,
+      declinedInRange: 4,
+    }),
+  };
+
+  const mockChatFacade: jest.Mocked<IChatMetricsFacade> = {
+    getDashboardMetrics: jest.fn().mockResolvedValue({
+      activeConversations: 64,
+      pendingMessageRequests: 9,
+      messagesInRange: 420,
+      totalCallSessions: 31,
+      callsInRange: 11,
+    }),
+  };
+
+  const mockCastingDirectorFacade: jest.Mocked<ICastingDirectorMetricsFacade> = {
+    getDashboardMetrics: jest.fn().mockResolvedValue({
+      totalSessions: 50,
+      completedSessions: 41,
+      inProgressSessions: 9,
+      completedInRange: 14,
+    }),
+  };
+
+  const mockSystemSettingsFacade: jest.Mocked<ISystemSettingsMetricsFacade> = {
+    getDashboardPlatformStatus: jest.fn().mockResolvedValue({
+      maintenanceMode: false,
+      allowRegistrations: true,
+      subscriptionsEnabled: true,
+      priorityCreditsEnabled: true,
+      lumenEnabled: true,
+      scenePartnerEnabled: true,
     }),
   };
 
@@ -122,13 +172,17 @@ describe('AdminDashboard Use Cases', () => {
       providers: [
         GetAdminDashboardOverviewUseCase,
         GetAdminRevenueMetricsUseCase,
-        { provide: USER_MANAGEMENT_FACADE, useValue: mockUserFacade },
-        { provide: ADMIN_FACADE, useValue: mockAdminFacade },
-        { provide: SCENE_PARTNER_ADMIN_FACADE, useValue: mockScenePartnerFacade },
+        { provide: USER_METRICS_FACADE, useValue: mockUserFacade },
+        { provide: ADMIN_METRICS_FACADE, useValue: mockAdminMetricsFacade },
+        { provide: SCENE_PARTNER_METRICS_FACADE, useValue: mockScenePartnerFacade },
         { provide: SUPPORT_METRICS_FACADE, useValue: mockSupportFacade },
         { provide: REPORTS_METRICS_FACADE, useValue: mockReportsFacade },
         { provide: LUMEN_METRICS_FACADE, useValue: mockLumenFacade },
-        { provide: BILLING_ADMIN_FACADE, useValue: mockBillingFacade },
+        { provide: CONNECTIONS_METRICS_FACADE, useValue: mockConnectionsFacade },
+        { provide: CHAT_METRICS_FACADE, useValue: mockChatFacade },
+        { provide: CASTING_DIRECTOR_METRICS_FACADE, useValue: mockCastingDirectorFacade },
+        { provide: SYSTEM_SETTINGS_METRICS_FACADE, useValue: mockSystemSettingsFacade },
+        { provide: BILLING_METRICS_FACADE, useValue: mockBillingFacade },
       ],
     }).compile();
 
