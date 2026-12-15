@@ -769,7 +769,7 @@ export const AdminDashboardPage = () => {
                     </section>
                 )}
 
-                {isSuperAdmin && <AdminRevenueMetrics />}
+                {isSuperAdmin && <AdminRevenueMetrics filter={filter} />}
             </div>
         </AdminPageTransition>
     );
