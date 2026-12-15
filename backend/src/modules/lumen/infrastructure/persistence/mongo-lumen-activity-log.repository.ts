@@ -89,9 +89,6 @@ export class MongoLumenActivityLogRepository implements ILumenActivityLogReposit
       ])
       .exec();
 
-    return rows.map((row) => ({
-      eventType: row._id,
-      count: row.count,
-    }));
+    return LumenActivityLogPersistenceMapper.toEventCountList(rows);
   }
 }
