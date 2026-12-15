@@ -15,3 +15,14 @@ export const LUMEN_APPLICATION_CONSTANTS = {
     GENERATED: 'generated',
   },
 } as const;
+
+export const LUMEN_PAGINATION_DEFAULTS = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MIN_LIMIT: 1,
+  MAX_LIMIT: 50,
+} as const;
+
+export const LUMEN_DTO_VALIDATION = {
+  MAX_EDITED_MESSAGE_LENGTH: 1000,
+} as const;
