@@ -134,6 +134,15 @@ export const RESPONSE_MESSAGES = {
     SUBMITTED: 'Report submitted successfully. Our safety team will review it.',
     APPENDED: 'Additional evidence added to your pending report.',
   },
+  LUMEN: {
+    ENABLED: 'Lumen AI matchmaking enabled successfully.',
+    DISABLED: 'Lumen AI matchmaking disabled successfully.',
+    RECOMMENDATIONS_FETCHED: 'Lumen recommendations retrieved successfully.',
+    RECOMMENDATION_FETCHED: 'Lumen recommendation details retrieved successfully.',
+    APPROVED_AND_SENT: 'Lumen recommendation approved and connection request sent.',
+    MUTUAL_MATCH: "It's a match! You are now connected via Lumen.",
+    DISCARDED: 'Lumen recommendation discarded.',
+  },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
     CLAIM_RELEASED: 'Claim released successfully.',
@@ -236,6 +245,12 @@ export const RESPONSE_MESSAGES = {
       DISMISSED_NO_VIOLATION: 'Report dismissed with no violation found.',
       DISMISSED_FALSE_OR_ABUSIVE: 'Report dismissed as false or abusive.',
       SANCTION_APPLIED: 'Disciplinary action applied and report resolved successfully.',
+    },
+    LUMEN: {
+      RECOMMENDATIONS_FETCHED: 'Admin Lumen recommendations retrieved successfully.',
+      ACTIVITY_FETCHED: 'Admin Lumen activity logs retrieved successfully.',
+      ANALYTICS_FETCHED: 'Admin Lumen analytics retrieved successfully.',
+      TRIGGERED: 'Lumen recommendation generation triggered successfully.',
     },
   },
 } as const;
