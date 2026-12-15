@@ -1,4 +1,4 @@
-import { rootApi } from '../../../../shared/api/base-api';
+import { adminRootApi } from '../../auth/api/admin-base-api';
 import { API_ENDPOINTS } from '../../../../shared/constants/api-endpoints.constant';
 import type { ApiResponse } from '../../../../shared/types/api-response.types';
 import type {
@@ -10,7 +10,7 @@ import type {
     GetAdminLumenRecommendationsQuery,
 } from '../types/admin-lumen.types';
 
-export const adminLumenApi = rootApi.injectEndpoints({
+export const adminLumenApi = adminRootApi.injectEndpoints({
     endpoints: (builder) => ({
         getAdminLumenRecommendations: builder.query<
             ApiResponse<AdminLumenRecommendationsResponseDto>,
