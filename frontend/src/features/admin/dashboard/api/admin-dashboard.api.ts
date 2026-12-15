@@ -1,0 +1,26 @@
+import { adminRootApi } from '../../auth/api/admin-base-api';
+import { API_ENDPOINTS } from '../../../../shared/constants/api-endpoints.constant';
+import type { ApiResponse } from '../../../../shared/types/api-response.types';
+import type { AdminDashboardOverviewResponseDto, AdminRevenueMetricsResponseDto } from '../types/admin-dashboard.types';
+
+export const adminDashboardApi = adminRootApi.injectEndpoints({
+    endpoints: (builder) => ({
+        getAdminDashboardOverview: builder.query<ApiResponse<AdminDashboardOverviewResponseDto>, void>({
+            query: () => ({
+                url: API_ENDPOINTS.ADMIN.DASHBOARD.OVERVIEW,
+                method: 'GET',
+            }),
+            providesTags: ['AdminDashboard'],
+        }),
+
+        getAdminRevenueMetrics: builder.query<ApiResponse<AdminRevenueMetricsResponseDto>, void>({
+            query: () => ({
+                url: API_ENDPOINTS.ADMIN.DASHBOARD.REVENUE,
+                method: 'GET',
+            }),
+            providesTags: ['AdminDashboard'],
+        }),
+    }),
+});
+
+export const { useGetAdminDashboardOverviewQuery, useGetAdminRevenueMetricsQuery } = adminDashboardApi;
