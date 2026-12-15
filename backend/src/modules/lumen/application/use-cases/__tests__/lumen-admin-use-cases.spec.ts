@@ -1,4 +1,4 @@
-import { LUMEN_TIME_CONSTANTS } from '../../../domain/constants/lumen.constants';
+import { LUMEN_APPLICATION_CONSTANTS, LUMEN_TIME_CONSTANTS } from '../../../domain/constants/lumen.constants';
 import { LumenActivityLog } from '../../../domain/entities/lumen-activity-log.entity';
 import { LumenRecommendation } from '../../../domain/entities/lumen-recommendation.entity';
 import { LumenActivityEventType, LumenRecommendationStatus } from '../../../domain/enums/lumen.enums';
@@ -130,7 +130,7 @@ describe('Admin Lumen management use cases', () => {
     const executeMock = jest.fn().mockResolvedValue({
       generated: true,
       recommendationId: 'rec-99',
-      reason: 'generated',
+      reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.GENERATED,
     });
     const generateUseCase = {
       execute: executeMock,
@@ -142,7 +142,7 @@ describe('Admin Lumen management use cases', () => {
     expect(executeMock).toHaveBeenCalledWith({ userId: 'user-42' });
     expect(response).toEqual({
       triggered: true,
-      reason: 'generated',
+      reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.GENERATED,
       recommendationId: 'rec-99',
     });
   });
