@@ -127,12 +127,12 @@ export interface AdminDashboardOverviewResponseDto {
   readonly support: AdminDashboardSupportMetricsDto;
   readonly reports: AdminDashboardReportsMetricsDto;
   readonly lumen: AdminDashboardLumenMetricsDto;
-  readonly connections?: AdminDashboardConnectionsMetricsDto;
-  readonly chat?: AdminDashboardChatMetricsDto;
-  readonly castingDirector?: AdminDashboardCastingMetricsDto;
-  readonly adminTeam?: AdminDashboardAdminTeamMetricsDto;
-  readonly platformControls?: AdminDashboardPlatformControlsDto;
-  readonly appliedRange?: AdminDashboardAppliedRangeDto;
+  readonly connections: AdminDashboardConnectionsMetricsDto;
+  readonly chat: AdminDashboardChatMetricsDto;
+  readonly castingDirector: AdminDashboardCastingMetricsDto;
+  readonly adminTeam: AdminDashboardAdminTeamMetricsDto;
+  readonly platformControls: AdminDashboardPlatformControlsDto;
+  readonly appliedRange: AdminDashboardAppliedRangeDto;
   readonly generatedAt: Date;
 }
 
@@ -145,9 +145,9 @@ export interface AdminRevenueMetricsResponseDto {
   readonly totalTransactions: number;
   readonly successfulTransactions: number;
   readonly recentRevenue30d: number;
-  readonly recentRevenueInRange?: number;
-  readonly revenueTrend?: readonly AdminDashboardRevenueTrendPointDto[];
-  readonly recentTransactions?: readonly AdminDashboardRecentTransactionDto[];
-  readonly appliedRange?: AdminDashboardAppliedRangeDto;
+  readonly recentRevenueInRange: number;
+  readonly revenueTrend: readonly AdminDashboardRevenueTrendPointDto[];
+  readonly recentTransactions: readonly AdminDashboardRecentTransactionDto[];
+  readonly appliedRange: AdminDashboardAppliedRangeDto;
   readonly generatedAt: Date;
 }
