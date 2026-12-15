@@ -23,6 +23,7 @@ import {
   SmokingHabit,
 } from '../../../../shared/domain/enums/profile-preferences.enums';
 import { InfectiousVisibility, PhotoVerificationStatus, ProfileVisibility } from '../../domain/enums/profile.enums';
+import { USER_POLICY } from '../../domain/constants/user.constants';
 
 export type UserDocument = User & Document;
 
@@ -398,6 +399,12 @@ export class User {
 
   @Prop({ default: Date.now })
   lastLumenReset: Date;
+
+  @Prop({ default: USER_POLICY.DEFAULT_TIMEZONE })
+  timezone: string;
+
+  @Prop({ type: String, default: null })
+  lastLumenResetLocalDate: string | null;
 
   @Prop({ default: null })
   lastLogin: Date;
