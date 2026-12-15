@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DiscoveryPreferencePolicy } from '../../domain/utils/discovery-preference-policy.util';
+import {
+  DOES_PROFILE_MATCH_PREFERENCES_USE_CASE,
+  IDoesProfileMatchPreferencesUseCase,
+} from '../interfaces/does-profile-match-preferences.use-case.interface';
 import {
   DiscoveryPreferenceSnapshotDto,
   DiscoveryProfileAttributesDto,
@@ -17,6 +20,8 @@ export class DiscoveryFacade implements IDiscoveryFacade {
   constructor(
     @Inject(FIND_VECTOR_CANDIDATES_USE_CASE)
     private readonly _findVectorCandidatesUseCase: IFindVectorCandidatesUseCase,
+    @Inject(DOES_PROFILE_MATCH_PREFERENCES_USE_CASE)
+    private readonly _doesProfileMatchPreferencesUseCase: IDoesProfileMatchPreferencesUseCase,
   ) {}
 
   async findVectorCandidatesForPreferences(
@@ -29,6 +34,6 @@ export class DiscoveryFacade implements IDiscoveryFacade {
     profile: DiscoveryProfileAttributesDto,
     preference: DiscoveryPreferenceSnapshotDto | null | undefined,
   ): boolean {
-    return DiscoveryPreferencePolicy.doesProfileMatchPreferences(profile, preference);
+    return this._doesProfileMatchPreferencesUseCase.execute(profile, preference);
   }
 }
