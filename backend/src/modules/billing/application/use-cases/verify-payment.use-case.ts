@@ -1,5 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  IDomainEventPublisher,
+} from '../../../../shared/domain/events/domain-event-publisher.interface';
+import {
+  LUMEN_PREREQ_EVENTS,
+  SubscriptionActivatedDomainEvent,
+} from '../../../../shared/domain/events/lumen-prereq-events.contract';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import { BILLING_ID_PREFIXES, generateBillingId, PAYMENT_MESSAGES } from '../../domain/constants/billing.constants';
@@ -35,6 +43,8 @@ import { IVerifyPaymentUseCase } from '../interfaces/payment.use-cases.interface
 
 @Injectable()
 export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
+  private readonly _logger = new Logger(VerifyPaymentUseCase.name);
+
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly _paymentGateway: IPaymentGateway,
     @Inject(SUBSCRIPTION_PLAN_REPOSITORY) private readonly _subscriptionPlanRepository: ISubscriptionPlanRepository,
@@ -43,6 +53,7 @@ export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
     @Inject(CREDIT_ACCOUNT_REPOSITORY) private readonly _creditAccountRepository: ICreditAccountRepository,
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
+    @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute(userId: string, dto: VerifyPaymentDto): Promise<PaymentVerificationResponseDto> {
@@ -244,6 +255,24 @@ export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
         }
 
         referenceId = subId;
+      }
+
+      const event: SubscriptionActivatedDomainEvent = {
+        eventName: LUMEN_PREREQ_EVENTS.SUBSCRIPTION_ACTIVATED,
+        occuredOn: new Date(),
+        userId: userId.trim(),
+        subscriptionId: referenceId,
+        planId: plan.id,
+        entitlements: [...plan.entitlements],
+      };
+
+      try {
+        await this._eventPublisher.publish(event);
+      } catch (error: unknown) {
+        this._logger.warn(
+          BILLING_ERROR_MESSAGES.SUBSCRIPTION_ACTIVATED_EVENT_PUBLISH_FAILED(userId.trim()),
+          error instanceof Error ? error.stack : String(error),
+        );
       }
     } else if (dto.itemType === BillingItemType.CREDIT_PACK) {
       const pack = await this._creditPackRepository.findById(dto.itemId.trim());
