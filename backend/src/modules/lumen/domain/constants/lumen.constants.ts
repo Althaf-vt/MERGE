@@ -15,3 +15,12 @@ export const LUMEN_POLICY = {
   TIE_BREAK_SCORE_TOLERANCE: 5,
   FALLBACK_MODEL_LABEL: 'deterministic-fallback',
 } as const;
+
+export const LUMEN_TIME_CONSTANTS = {
+  MINUTES_PER_HOUR: 60,
+  MINUTES_PER_DAY: 1440,
+  MS_PER_MINUTE: 60000,
+  INTL_LOCALE_ISO_DATE: 'en-CA',
+  INTL_LOCALE_US: 'en-US',
+  RANDOM_UPPER_BOUND: 0.999999999999,
+} as const;
