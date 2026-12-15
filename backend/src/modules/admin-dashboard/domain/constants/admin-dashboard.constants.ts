@@ -1,0 +1,4 @@
+export const ADMIN_DASHBOARD_QUERY_DEFAULTS = {
+  COUNT_ONLY_PAGE: 1,
+  COUNT_ONLY_LIMIT: 1,
+} as const;
