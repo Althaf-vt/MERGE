@@ -55,6 +55,8 @@ import { EnsureAcceptedConnectionUseCase } from './application/use-cases/ensure-
 import { DeclinePendingConnectionUseCase } from './application/use-cases/decline-pending-connection.use-case';
 import { SEND_LUMEN_CONNECTION_REQUEST_USE_CASE } from './application/interfaces/send-lumen-connection-request.use-case.interface';
 import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-lumen-connection-request.use-case';
+import { GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-connections-dashboard-metrics.use-case.interface';
+import { GetConnectionsDashboardMetricsUseCase } from './application/use-cases/get-connections-dashboard-metrics.use-case';
 
 @Module({
   imports: [
@@ -78,6 +80,7 @@ import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-
     { provide: ENSURE_ACCEPTED_CONNECTION_USE_CASE, useClass: EnsureAcceptedConnectionUseCase },
     { provide: DECLINE_PENDING_CONNECTION_USE_CASE, useClass: DeclinePendingConnectionUseCase },
     { provide: SEND_LUMEN_CONNECTION_REQUEST_USE_CASE, useClass: SendLumenConnectionRequestUseCase },
+    { provide: GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE, useClass: GetConnectionsDashboardMetricsUseCase },
     { provide: CONNECTIONS_FACADE, useClass: ConnectionsFacade },
 
     { provide: GET_CONNECTIONS_USE_CASE, useClass: GetConnectionsUseCase },
