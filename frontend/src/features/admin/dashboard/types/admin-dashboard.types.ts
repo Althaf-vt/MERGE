@@ -8,17 +8,36 @@ export interface DashboardWidget extends WidgetItem {
     kind: DashboardWidgetKind;
 }
 
+export interface AdminDashboardKycHeatmapDayDto {
+    readonly date: string;
+    readonly label: string;
+    readonly slots: readonly (number | null)[];
+}
+
+export interface AdminDashboardDailyCountDto {
+    readonly date: string;
+    readonly count: number;
+}
+
 export interface AdminDashboardUsersMetricsDto {
     readonly totalUsers: number;
     readonly activeUsers: number;
     readonly suspendedUsers: number;
     readonly bannedUsers: number;
     readonly kycVerifiedUsers: number;
+    readonly kycHeatmap: readonly AdminDashboardKycHeatmapDayDto[];
+    readonly dailySignups14d: readonly AdminDashboardDailyCountDto[];
+}
+
+export interface AdminDashboardQueueHealthPointDto {
+    readonly date: string;
+    readonly pendingCount: number;
 }
 
 export interface AdminDashboardModerationQueuesDto {
     readonly pendingPhotoVerifications: number;
     readonly pendingKycEscalations: number;
+    readonly dailyQueueHistory30d: readonly AdminDashboardQueueHealthPointDto[];
 }
 
 export interface AdminDashboardScenePartnerMetricsDto {

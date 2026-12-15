@@ -26,11 +26,6 @@ const WIDGETS: Widget[] = [
     { id: 'models', kind: 'models', size: 'wide', label: 'User Distribution' },
 ];
 
-function noise(seed: number) {
-    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-}
-
 /* ------------------------------------------------------------------ *
  * Building blocks
  * ------------------------------------------------------------------ */
@@ -119,32 +114,19 @@ function Row({ children, value }: { children: ReactNode; value: ReactNode }) {
  * Widgets (Original Layout + Live Backend Metrics)
  * ------------------------------------------------------------------ */
 
-const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Today'];
-const SLOTS = 32;
 const SLOT_MINUTES = 45;
-const NOW = 28;
 const HOURS = ['12AM', '6AM', '12PM', '6PM'];
 
-function runsAt(day: number, slot: number, scale: number) {
-    const hour = (slot * SLOT_MINUTES) / 60;
-    const weekend = DAYS[day] === 'Sat' || DAYS[day] === 'Sun';
-    const shape = 3.5 + Math.exp(-((hour - 15) ** 2) / 30) * 18 + Math.exp(-((hour - 10) ** 2) / 10) * 11;
-    return Math.max(0, Math.round(shape * scale * (weekend ? 0.5 : 1) * (0.5 + noise(day * 97 + slot))));
-}
 const slotClock = (slot: number) =>
     `${String(Math.floor((slot * SLOT_MINUTES) / 60)).padStart(2, '0')}:${String((slot * SLOT_MINUTES) % 60).padStart(2, '0')}`;
 
 function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
-    const today = DAYS.length - 1;
     const kycVerified = data.users.kycVerifiedUsers;
     const totalUsers = data.users.totalUsers;
     const verifiedPct = totalUsers > 0 ? Math.round((kycVerified / totalUsers) * 100) : 0;
-    const scale = Math.max(0.5, kycVerified / 40);
-
-    const grid = DAYS.map((_, d) =>
-        Array.from({ length: SLOTS }, (_, s) => (d === today && s > NOW ? null : runsAt(d, s, scale))),
-    );
-    const peak = Math.max(1, ...grid.flat().map((v) => v ?? 0));
+    const grid = data.users.kycHeatmap;
+    const peak = Math.max(1, ...grid.flatMap((day) => day.slots.map((v) => v ?? 0)));
+    const lastDayIndex = grid.length - 1;
 
     return (
         <Shell
@@ -160,30 +142,41 @@ function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
                     aria-label={`KYC verification activity heatmap. ${fmt(kycVerified)} verified users total.`}
                     className={styles.heatmapGrid}
                 >
-                    {grid.map((row, d) => (
-                        <Fragment key={DAYS[d]}>
-                            <span
-                                aria-hidden="true"
-                                className={`${styles.heatmapDay} ${d === today ? styles.textForeground : styles.textMuted}`}
-                            >
-                                {DAYS[d]}
-                            </span>
-                            <span className={styles.heatmapRow}>
-                                {row.map((v, s) => {
-                                    const level = v === null || v === 0 ? 0 : Math.max(1, Math.ceil((v / peak) * 4));
-                                    const heatClass = `heat${level}`;
-                                    const isActive = d === today && s === NOW;
-                                    return (
-                                        <span
-                                            key={s}
-                                            title={v === null ? undefined : `${DAYS[d]} ${slotClock(s)} · ${v} checks`}
-                                            className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`}
-                                        />
-                                    );
-                                })}
-                            </span>
-                        </Fragment>
-                    ))}
+                    {grid.map((day, d) => {
+                        const isToday = d === lastDayIndex;
+                        const activeSlotIndex = isToday
+                            ? day.slots.reduce<number>((acc, val, idx) => (val !== null ? idx : acc), -1)
+                            : -1;
+                        return (
+                            <Fragment key={day.date}>
+                                <span
+                                    aria-hidden="true"
+                                    className={`${styles.heatmapDay} ${isToday ? styles.textForeground : styles.textMuted}`}
+                                >
+                                    {day.label}
+                                </span>
+                                <span className={styles.heatmapRow}>
+                                    {day.slots.map((v, s) => {
+                                        const level =
+                                            v === null || v === 0 ? 0 : Math.max(1, Math.ceil((v / peak) * 4));
+                                        const heatClass = `heat${level}`;
+                                        const isActive = isToday && s === activeSlotIndex && (v ?? 0) > 0;
+                                        return (
+                                            <span
+                                                key={s}
+                                                title={
+                                                    v === null
+                                                        ? undefined
+                                                        : `${day.date} ${slotClock(s)} UTC · ${v} checks`
+                                                }
+                                                className={`${styles.heatmapCell} ${isActive ? styles.bgAccentLight : styles[heatClass as keyof typeof styles]}`}
+                                            />
+                                        );
+                                    })}
+                                </span>
+                            </Fragment>
+                        );
+                    })}
                     <span aria-hidden="true" className={styles.heatmapDay} />
                     <span aria-hidden="true" className={styles.heatmapHours}>
                         {HOURS.map((h) => (
@@ -199,8 +192,10 @@ function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
 function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const totalPending = data.queues.pendingPhotoVerifications + data.queues.pendingKycEscalations;
     const hasAlert = data.support.slaBreachedTickets > 0 || totalPending > 0;
+    const history = data.queues.dailyQueueHistory30d;
+
     return (
-        <Shell title="Moderation Queues" meta="live">
+        <Shell title="Moderation Queues" meta="30d">
             <Big unit="pending" unitWide>
                 {fmt(totalPending)}
             </Big>
@@ -209,12 +204,17 @@ function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
                 <span className={styles.truncate}>{hasAlert ? 'Pending queue items' : 'All queues clear'}</span>
             </p>
             <div className={styles.pushBottom}>
-                <div role="img" aria-label="Queue health over the last 30 intervals." className={styles.healthStrip}>
-                    {Array.from({ length: 30 }, (_, i) => (
+                <div
+                    role="img"
+                    aria-label="Pending moderation queue items over the last 30 days."
+                    className={styles.healthStrip}
+                >
+                    {history.map((day) => (
                         <span
-                            key={i}
+                            key={day.date}
+                            title={`${day.date} · ${day.pendingCount} pending`}
                             className={`${styles.healthDay} ${
-                                i === 29 && hasAlert ? styles.bgWarnStrip : styles.bgMutedStrip
+                                day.pendingCount > 0 ? styles.bgWarnStrip : styles.bgMutedStrip
                             }`}
                         />
                     ))}
@@ -225,11 +225,9 @@ function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
 }
 
 function Cost({ data }: { data: AdminDashboardOverviewResponseDto }) {
-    const { totalUsers, activeUsers } = data.users;
+    const { totalUsers, activeUsers, dailySignups14d } = data.users;
     const activePct = totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0;
-    const bars = Array.from({ length: 14 }, (_, i) => Math.max(1, Math.round(4 + noise(i * 5) * 6 + i * 0.4)));
-    bars[13] = Math.max(bars[13], Math.round((activePct / 100) * 16));
-    const max = Math.max(1, ...bars);
+    const max = Math.max(1, ...dailySignups14d.map((d) => d.count));
 
     return (
         <Shell title="Total Users" meta={<Delta value={activePct} against="active user share" suffix="active" />}>
@@ -238,14 +236,15 @@ function Cost({ data }: { data: AdminDashboardOverviewResponseDto }) {
             </Big>
             <div
                 role="img"
-                aria-label="User activity trend over 14 days."
+                aria-label="Daily user signups over the last 14 days."
                 className={`${styles.pushBottom} ${styles.costChart}`}
             >
-                {bars.map((d, i) => (
+                {dailySignups14d.map((day, i) => (
                     <span
-                        key={i}
-                        className={`${styles.costBar} ${i === bars.length - 1 ? styles.bgAccent : styles.bgMutedStrip}`}
-                        style={{ height: `${(d / max) * 100}%` }}
+                        key={day.date}
+                        title={`${day.date} · ${day.count} signups`}
+                        className={`${styles.costBar} ${i === dailySignups14d.length - 1 ? styles.bgAccent : styles.bgMutedStrip}`}
+                        style={{ height: `${Math.max(6, (day.count / max) * 100)}%` }}
                     />
                 ))}
             </div>
