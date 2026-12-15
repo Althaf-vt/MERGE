@@ -26,8 +26,13 @@ export class MarkCastingCompleteUseCase implements IMarkCastingCompleteUseCase {
     const user = await this._userRepository.findById(userId);
     if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_FOUND);
 
+    const wasAlreadyCompleted = user.castingDirectorCompleted;
     user.completeCastingDirector(personalityVector);
     await this._userRepository.update(user);
+
+    if (wasAlreadyCompleted) {
+      return;
+    }
 
     const resolvedUserId = user.id ?? userId;
     const event: CastingDirectorCompletedDomainEvent = {
@@ -38,8 +43,11 @@ export class MarkCastingCompleteUseCase implements IMarkCastingCompleteUseCase {
 
     try {
       await this._eventPublisher.publish(event);
-    } catch {
-      this._logger.warn(USER_ERROR_MESSAGES.CASTING_DIRECTOR_EVENT_PUBLISH_FAILED(resolvedUserId));
+    } catch (error: unknown) {
+      this._logger.warn(
+        USER_ERROR_MESSAGES.CASTING_DIRECTOR_EVENT_PUBLISH_FAILED(resolvedUserId),
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 }
