@@ -37,6 +37,7 @@ export interface LumenRecommendationDto {
     scheduledUtcHour: number;
     createdAt: string | null;
     updatedAt: string | null;
+    candidate?: LumenCandidateSummaryDto | null;
 }
 
 export interface LumenQuotaStatusDto {
