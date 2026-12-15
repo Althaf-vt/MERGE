@@ -1,0 +1,9 @@
+export const USER_DASHBOARD_METRICS_POLICY = {
+  KYC_HEATMAP_DAYS: 5,
+  KYC_HEATMAP_SLOTS: 32,
+  KYC_HEATMAP_SLOT_MINUTES: 45,
+  DAILY_SIGNUPS_DAYS: 14,
+  MS_PER_DAY: 86_400_000,
+  TODAY_LABEL: 'Today',
+  UTC_WEEKDAY_LABELS: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const,
+} as const;
