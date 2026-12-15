@@ -78,54 +78,42 @@ export const AdminLumenConfigPanel: React.FC = () => {
     };
 
     return (
-        <form onSubmit={handleSave} className={styles.panel}>
-            <div className={styles.panelHeaderRow}>
-                <div>
-                    <h2 className={styles.panelTitle}>Lumen AI Policy Configuration</h2>
-                    <p className={styles.muted}>
-                        {canEditSettings
-                            ? 'Manage Lumen global availability, quotas, and expiry rules directly.'
-                            : 'Read-only view (requires settings:edit permission to modify).'}
-                    </p>
-                </div>
-                {canEditSettings && (
-                    <div className={styles.modalActions}>
-                        <button
-                            type="button"
-                            onClick={() => setOverrides({})}
-                            disabled={!isDirty || isSaving}
-                            className={styles.secondaryButton}
-                        >
-                            Reset
-                        </button>
-                        <button type="submit" disabled={!isDirty || isSaving} className={styles.primaryButton}>
-                            {isSaving ? 'Saving...' : 'Save Policy'}
-                        </button>
-                    </div>
-                )}
-            </div>
+        <form onSubmit={handleSave} className={styles.sectionForm}>
+            <div className={styles.dividerGroup}>
+                <h2 className={styles.groupTitle}>Feature Switches</h2>
 
-            <div className={styles.eventList}>
-                <div className={styles.eventRow}>
-                    <span>Lumen Global Enabled</span>
+                <div className={styles.toggleRow}>
+                    <div className={styles.toggleMeta}>
+                        <span className={styles.toggleTitle}>Enable Lumen AI Engine</span>
+                        <span className={styles.toggleDesc}>
+                            Controls automated compatibility recommendations and daily match curation platform-wide.
+                        </span>
+                    </div>
                     <button
                         type="button"
                         role="switch"
                         aria-checked={form.lumenEnabled}
+                        aria-label="Enable Lumen AI Engine"
                         disabled={!canEditSettings || isSaving}
                         onClick={() => setOverrides((prev) => ({ ...prev, lumenEnabled: !form.lumenEnabled }))}
-                        className={`${styles.toggleBtn} ${form.lumenEnabled ? styles.toggleBtnActive : ''}`}
+                        className={`${styles.switchTrack} ${form.lumenEnabled ? styles.switchTrackOn : ''}`}
                     >
-                        {form.lumenEnabled ? 'Enabled' : 'Disabled'}
+                        <span className={styles.switchThumb} />
                     </button>
                 </div>
 
-                <div className={styles.eventRow}>
-                    <span>Icebreaker Draft Generation</span>
+                <div className={styles.toggleRow}>
+                    <div className={styles.toggleMeta}>
+                        <span className={styles.toggleTitle}>Enable Icebreaker Draft Generation</span>
+                        <span className={styles.toggleDesc}>
+                            Pre-generates personalized opening messages for each curated Lumen recommendation.
+                        </span>
+                    </div>
                     <button
                         type="button"
                         role="switch"
                         aria-checked={form.lumenDraftGenerationEnabled}
+                        aria-label="Enable Icebreaker Draft Generation"
                         disabled={!canEditSettings || isSaving}
                         onClick={() =>
                             setOverrides((prev) => ({
@@ -133,74 +121,115 @@ export const AdminLumenConfigPanel: React.FC = () => {
                                 lumenDraftGenerationEnabled: !form.lumenDraftGenerationEnabled,
                             }))
                         }
-                        className={`${styles.toggleBtn} ${form.lumenDraftGenerationEnabled ? styles.toggleBtnActive : ''}`}
+                        className={`${styles.switchTrack} ${form.lumenDraftGenerationEnabled ? styles.switchTrackOn : ''}`}
                     >
-                        {form.lumenDraftGenerationEnabled ? 'Enabled' : 'Disabled'}
+                        <span className={styles.switchThumb} />
                     </button>
                 </div>
+            </div>
 
-                <label className={styles.eventRow}>
-                    <span>Free User Daily Quota</span>
-                    <input
-                        type="number"
-                        min={0}
-                        max={20}
-                        value={form.lumenFreeDailyQuota}
-                        disabled={!canEditSettings || isSaving}
-                        onChange={(e) =>
-                            setOverrides((prev) => ({ ...prev, lumenFreeDailyQuota: Number(e.target.value) }))
-                        }
-                        className={styles.numberInput}
-                    />
-                </label>
+            <div className={styles.dividerGroup}>
+                <h2 className={styles.groupTitle}>Quotas &amp; Lifecycle Limits</h2>
 
-                <label className={styles.eventRow}>
-                    <span>Premium User Daily Quota</span>
-                    <input
-                        type="number"
-                        min={0}
-                        max={50}
-                        value={form.lumenPremiumDailyQuota}
-                        disabled={!canEditSettings || isSaving}
-                        onChange={(e) =>
-                            setOverrides((prev) => ({ ...prev, lumenPremiumDailyQuota: Number(e.target.value) }))
-                        }
-                        className={styles.numberInput}
-                    />
-                </label>
+                <div className={styles.gridTwoCol}>
+                    <label className={styles.fieldGroup}>
+                        <span className={styles.fieldLabel}>Free User Daily Quota</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={20}
+                            value={form.lumenFreeDailyQuota}
+                            disabled={!canEditSettings || isSaving}
+                            onChange={(e) =>
+                                setOverrides((prev) => ({ ...prev, lumenFreeDailyQuota: Number(e.target.value) }))
+                            }
+                            className={styles.input}
+                        />
+                        <span className={styles.helperText}>Daily curated matches generated for free-tier users.</span>
+                    </label>
 
-                <label className={styles.eventRow}>
-                    <span>Recommendation Expiry (Hours)</span>
-                    <input
-                        type="number"
-                        min={1}
-                        max={168}
-                        value={form.lumenRecommendationExpiryHours}
-                        disabled={!canEditSettings || isSaving}
-                        onChange={(e) =>
-                            setOverrides((prev) => ({
-                                ...prev,
-                                lumenRecommendationExpiryHours: Number(e.target.value),
-                            }))
-                        }
-                        className={styles.numberInput}
-                    />
-                </label>
+                    <label className={styles.fieldGroup}>
+                        <span className={styles.fieldLabel}>Premium User Daily Quota</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={50}
+                            value={form.lumenPremiumDailyQuota}
+                            disabled={!canEditSettings || isSaving}
+                            onChange={(e) =>
+                                setOverrides((prev) => ({ ...prev, lumenPremiumDailyQuota: Number(e.target.value) }))
+                            }
+                            className={styles.input}
+                        />
+                        <span className={styles.helperText}>
+                            Daily curated matches generated for active subscribers.
+                        </span>
+                    </label>
 
-                <label className={styles.eventRow}>
-                    <span>Max Pending Backlog</span>
-                    <input
-                        type="number"
-                        min={1}
-                        max={20}
-                        value={form.lumenMaxPendingBacklog}
-                        disabled={!canEditSettings || isSaving}
-                        onChange={(e) =>
-                            setOverrides((prev) => ({ ...prev, lumenMaxPendingBacklog: Number(e.target.value) }))
-                        }
-                        className={styles.numberInput}
-                    />
-                </label>
+                    <label className={styles.fieldGroup}>
+                        <span className={styles.fieldLabel}>Recommendation Expiry (Hours)</span>
+                        <input
+                            type="number"
+                            min={1}
+                            max={168}
+                            value={form.lumenRecommendationExpiryHours}
+                            disabled={!canEditSettings || isSaving}
+                            onChange={(e) =>
+                                setOverrides((prev) => ({
+                                    ...prev,
+                                    lumenRecommendationExpiryHours: Number(e.target.value),
+                                }))
+                            }
+                            className={styles.input}
+                        />
+                        <span className={styles.helperText}>
+                            Hours before an unacted recommendation expires automatically.
+                        </span>
+                    </label>
+
+                    <label className={styles.fieldGroup}>
+                        <span className={styles.fieldLabel}>Max Pending Backlog</span>
+                        <input
+                            type="number"
+                            min={1}
+                            max={20}
+                            value={form.lumenMaxPendingBacklog}
+                            disabled={!canEditSettings || isSaving}
+                            onChange={(e) =>
+                                setOverrides((prev) => ({ ...prev, lumenMaxPendingBacklog: Number(e.target.value) }))
+                            }
+                            className={styles.input}
+                        />
+                        <span className={styles.helperText}>
+                            Pauses new generation once a user reaches this pending cap.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div className={styles.footerBar}>
+                <span className={`${styles.dirtyIndicator} ${isDirty ? styles.dirtyIndicatorActive : ''}`}>
+                    {!canEditSettings
+                        ? 'Read-only (requires settings:edit permission)'
+                        : isDirty
+                          ? 'Unsaved policy changes'
+                          : 'All changes saved'}
+                </span>
+                {canEditSettings && (
+                    <div className={styles.modalActions}>
+                        <button
+                            type="button"
+                            onClick={() => setOverrides({})}
+                            disabled={!isDirty || isSaving}
+                            className={styles.btnSecondary}
+                        >
+                            Discard
+                        </button>
+                        <button type="submit" disabled={!isDirty || isSaving} className={styles.btnPrimary}>
+                            {isSaving ? 'Saving...' : 'Save Policy'}
+                        </button>
+                    </div>
+                )}
             </div>
         </form>
     );
