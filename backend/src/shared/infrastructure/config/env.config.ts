@@ -346,7 +346,10 @@ export const EnvConfig = {
       return readNonNegativeNumber(process.env.OPENROUTER_LUMEN_TEMPERATURE, AI_CONFIG_DEFAULTS.LUMEN_TEMPERATURE);
     },
     get lumenTimeoutMs(): number {
-      return readPositiveInteger(process.env.OPENROUTER_LUMEN_TIMEOUT_MS, AI_CONFIG_DEFAULTS.OPENROUTER_LUMEN_TIMEOUT_MS);
+      return readPositiveInteger(
+        process.env.OPENROUTER_LUMEN_TIMEOUT_MS,
+        AI_CONFIG_DEFAULTS.OPENROUTER_LUMEN_TIMEOUT_MS,
+      );
     },
   },
 
