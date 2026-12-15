@@ -85,11 +85,11 @@ export class ApproveLumenRecommendationUseCase implements IApproveLumenRecommend
       }),
     );
 
-    return {
-      recommendation: LumenRecommendationDtoMapper.toDto(updated),
-      connectionId: connectionResult.connectionId,
-      isMatch: connectionResult.isMatch,
-    };
+    return LumenRecommendationDtoMapper.toApproveResponseDto(
+      updated,
+      connectionResult.connectionId,
+      connectionResult.isMatch,
+    );
   }
 }
 
@@ -125,8 +125,6 @@ export class DiscardLumenRecommendationUseCase implements IDiscardLumenRecommend
       }),
     );
 
-    return {
-      recommendation: LumenRecommendationDtoMapper.toDto(updated),
-    };
+    return LumenRecommendationDtoMapper.toDiscardResponseDto(updated);
   }
 }

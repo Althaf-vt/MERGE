@@ -14,7 +14,6 @@ import { IMediaFacade, MEDIA_FACADE } from '../../../users/application/interface
 import {
   IPublicProfileFacade,
   PUBLIC_PROFILE_FACADE,
-  PublicProfileSummaryDto,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
 import { LUMEN_ERROR_MESSAGES } from '../../domain/constants/lumen-error-messages.constant';
@@ -91,18 +90,10 @@ export class GetUserLumenDetailUseCase implements IGetUserLumenDetailUseCase {
     const profilesMap = await this._publicProfileFacade.getPublicProfiles([recommendation.candidateId]);
     const rawCandidate = profilesMap.get(recommendation.candidateId) ?? null;
 
-    let candidate: PublicProfileSummaryDto | null = rawCandidate;
-    if (rawCandidate?.profilePhotoUrl) {
-      const signedPhotoUrl = await this._mediaFacade.getPresignedMediaUrl(rawCandidate.profilePhotoUrl);
-      candidate = {
-        ...rawCandidate,
-        profilePhotoUrl: signedPhotoUrl,
-      };
-    }
+    const signedPhotoUrl = rawCandidate?.profilePhotoUrl
+      ? await this._mediaFacade.getPresignedMediaUrl(rawCandidate.profilePhotoUrl)
+      : undefined;
 
-    return {
-      recommendation: LumenRecommendationDtoMapper.toDto(recommendation),
-      candidate,
-    };
+    return LumenRecommendationDtoMapper.toUserDetailResponseDto(recommendation, rawCandidate, signedPhotoUrl);
   }
 }

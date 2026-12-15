@@ -1,10 +1,14 @@
+import { PublicProfileSummaryDto } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { LumenRecommendation } from '../../domain/entities/lumen-recommendation.entity';
 import { PaginatedLumenRecommendationsResult } from '../../domain/interfaces/lumen-admin-query.types';
 import { AdminLumenRecommendationsResponseDto } from '../dtos/lumen-admin.dto';
 import {
+  ApproveLumenRecommendationResponseDto,
+  DiscardLumenRecommendationResponseDto,
   LumenQuotaStatusDto,
   LumenRecommendationDto,
   UserLumenFeedResponseDto,
+  UserLumenRecommendationDetailResponseDto,
 } from '../dtos/lumen-user-responses.dto';
 
 export class LumenRecommendationDtoMapper {
@@ -64,6 +68,41 @@ export class LumenRecommendationDtoMapper {
       page: result.page,
       limit: result.limit,
       totalPages: result.totalPages,
+    };
+  }
+
+  public static toUserDetailResponseDto(
+    recommendation: LumenRecommendation,
+    candidate: PublicProfileSummaryDto | null,
+    signedPhotoUrl?: string | null,
+  ): UserLumenRecommendationDetailResponseDto {
+    return {
+      recommendation: LumenRecommendationDtoMapper.toDto(recommendation),
+      candidate:
+        candidate && signedPhotoUrl !== undefined
+          ? {
+              ...candidate,
+              profilePhotoUrl: signedPhotoUrl,
+            }
+          : candidate,
+    };
+  }
+
+  public static toApproveResponseDto(
+    recommendation: LumenRecommendation,
+    connectionId: string,
+    isMatch: boolean,
+  ): ApproveLumenRecommendationResponseDto {
+    return {
+      recommendation: LumenRecommendationDtoMapper.toDto(recommendation),
+      connectionId,
+      isMatch,
+    };
+  }
+
+  public static toDiscardResponseDto(recommendation: LumenRecommendation): DiscardLumenRecommendationResponseDto {
+    return {
+      recommendation: LumenRecommendationDtoMapper.toDto(recommendation),
     };
   }
 }
