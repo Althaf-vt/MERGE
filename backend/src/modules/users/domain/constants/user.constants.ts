@@ -1,4 +1,5 @@
 export const USER_POLICY = {
+  DEFAULT_TIMEZONE: 'UTC',
   MAX_PHOTOS: 6,
   MAX_BIO_ATTEMPTS: 3,
   PASSWORD_RESET_OTP_TTL_SECONDS: 600,
@@ -25,4 +26,5 @@ export const USER_VALIDATION_PATTERNS = {
   PRONOUNS: /^[A-Za-z0-9/,\s-]+$/,
   DISPLAY_NAME: /^[A-Za-z]+(?: [A-Za-z]+)*$/,
   ALPHANUMERIC: /(?=.*[a-zA-Z0-9])/,
+  LOCAL_DATE: /^\d{4}-\d{2}-\d{2}$/,
 } as const;
