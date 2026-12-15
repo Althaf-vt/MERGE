@@ -55,6 +55,71 @@ export interface AdminDashboardLumenMetricsDto {
   readonly approvedRecommendations: number;
 }
 
+export interface AdminDashboardAppliedRangeDto {
+  readonly timeframe: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+export interface AdminDashboardConnectionsMetricsDto {
+  readonly totalMatches: number;
+  readonly pendingRequests: number;
+  readonly priorityIntrosSent: number;
+  readonly acceptedInRange: number;
+  readonly declinedInRange: number;
+}
+
+export interface AdminDashboardChatMetricsDto {
+  readonly activeConversations: number;
+  readonly pendingMessageRequests: number;
+  readonly messagesInRange: number;
+  readonly totalCallSessions: number;
+  readonly callsInRange: number;
+}
+
+export interface AdminDashboardCastingMetricsDto {
+  readonly totalSessions: number;
+  readonly completedSessions: number;
+  readonly inProgressSessions: number;
+  readonly completedInRange: number;
+}
+
+export interface AdminDashboardAdminTeamMetricsDto {
+  readonly totalAdmins: number;
+  readonly activeAdmins: number;
+  readonly invitedAdmins: number;
+  readonly suspendedAdmins: number;
+  readonly supportAvailableAdmins: number;
+  readonly auditEventsInRange: number;
+}
+
+export interface AdminDashboardPlatformControlsDto {
+  readonly maintenanceMode: boolean;
+  readonly allowRegistrations: boolean;
+  readonly subscriptionsEnabled: boolean;
+  readonly priorityCreditsEnabled: boolean;
+  readonly lumenEnabled: boolean;
+  readonly scenePartnerEnabled: boolean;
+}
+
+export interface AdminDashboardRevenueTrendPointDto {
+  readonly date: string;
+  readonly subscriptionRevenue: number;
+  readonly creditPackRevenue: number;
+  readonly totalRevenue: number;
+}
+
+export interface AdminDashboardRecentTransactionDto {
+  readonly id: string;
+  readonly userId: string;
+  readonly type: string;
+  readonly status: string;
+  readonly amount: number;
+  readonly currency: string;
+  readonly description: string;
+  readonly createdAt: Date;
+}
+
 export interface AdminDashboardOverviewResponseDto {
   readonly users: AdminDashboardUsersMetricsDto;
   readonly queues: AdminDashboardModerationQueuesDto;
@@ -62,6 +127,12 @@ export interface AdminDashboardOverviewResponseDto {
   readonly support: AdminDashboardSupportMetricsDto;
   readonly reports: AdminDashboardReportsMetricsDto;
   readonly lumen: AdminDashboardLumenMetricsDto;
+  readonly connections?: AdminDashboardConnectionsMetricsDto;
+  readonly chat?: AdminDashboardChatMetricsDto;
+  readonly castingDirector?: AdminDashboardCastingMetricsDto;
+  readonly adminTeam?: AdminDashboardAdminTeamMetricsDto;
+  readonly platformControls?: AdminDashboardPlatformControlsDto;
+  readonly appliedRange?: AdminDashboardAppliedRangeDto;
   readonly generatedAt: Date;
 }
 
@@ -74,5 +145,9 @@ export interface AdminRevenueMetricsResponseDto {
   readonly totalTransactions: number;
   readonly successfulTransactions: number;
   readonly recentRevenue30d: number;
+  readonly recentRevenueInRange?: number;
+  readonly revenueTrend?: readonly AdminDashboardRevenueTrendPointDto[];
+  readonly recentTransactions?: readonly AdminDashboardRecentTransactionDto[];
+  readonly appliedRange?: AdminDashboardAppliedRangeDto;
   readonly generatedAt: Date;
 }
