@@ -11,6 +11,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PhotoTaskPersistenceMapper } from './mappers/photo-task-persistence.mapper';
+import { PhotoTaskStatus } from '../../domain/enums/photo-task-status.enum';
 
 @Injectable()
 export class PhotoVerificationTaskRepository
@@ -56,5 +57,29 @@ export class PhotoVerificationTaskRepository
   async existsForPhoto(photoId: string): Promise<boolean> {
     const count = await this._model.countDocuments({ photoId }).exec();
     return count > 0;
+  }
+
+  async countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>> {
+    interface DailyPendingRow {
+      readonly _id: string;
+      readonly count: number;
+    }
+    const rows = await this._model
+      .aggregate<DailyPendingRow>([
+        { $match: { taskStatus: PhotoTaskStatus.PENDING, createdAt: { $gte: sinceDate } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            count: { $sum: 1 },
+          },
+        },
+      ])
+      .exec();
+
+    const result: Record<string, number> = {};
+    for (const row of rows) {
+      result[row._id] = row.count;
+    }
+    return result;
   }
 }

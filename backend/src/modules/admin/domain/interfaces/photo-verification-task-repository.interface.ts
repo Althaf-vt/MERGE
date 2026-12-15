@@ -24,4 +24,5 @@ export interface IPhotoVerificationTaskRepository extends IBaseRepository<PhotoV
   findAllPaginated(filters: GetPhotoTasksFilters): Promise<PaginatedPhotoTasksResult>;
   // Checks if an active task already exists for a specific photo to prevent duplicates
   existsForPhoto(photoId: string): Promise<boolean>;
+  countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>>;
 }
