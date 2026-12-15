@@ -4,6 +4,7 @@ import { Model, UpdateQuery } from 'mongoose';
 import { CallSession } from '../../../domain/entities/call-session.entity';
 import { CallStatus } from '../../../domain/enums/chat.enums';
 import {
+  CallSessionDashboardSnapshot,
   ICallInteractionQueryRepository,
   ICallSessionRepository,
 } from '../../../domain/interfaces/call-session-repository.interface';
@@ -85,5 +86,17 @@ export class MongoCallSessionRepository implements ICallSessionRepository, ICall
       .exec();
 
     return found !== null;
+  }
+
+  async getDashboardCounts(startDate: Date, endDate: Date): Promise<CallSessionDashboardSnapshot> {
+    const [totalCallSessions, callsInRange] = await Promise.all([
+      this._model.countDocuments({}).exec(),
+      this._model.countDocuments({ createdAt: { $gte: startDate, $lte: endDate } }).exec(),
+    ]);
+
+    return {
+      totalCallSessions,
+      callsInRange,
+    };
   }
 }

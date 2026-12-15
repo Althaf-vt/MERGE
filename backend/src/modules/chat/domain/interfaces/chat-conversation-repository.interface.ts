@@ -9,6 +9,11 @@ import { ParticipantPairVO } from '../value-objects/participant-pair.vo';
 
 export const CHAT_CONVERSATION_REPOSITORY = 'CHAT_CONVERSATION_REPOSITORY';
 
+export interface ChatConversationDashboardSnapshot {
+  readonly activeConversations: number;
+  readonly pendingMessageRequests: number;
+}
+
 export interface IChatConversationRepository {
   findById(id: string): Promise<ChatConversation | null>;
   findByParticipantPair(pair: ParticipantPairVO): Promise<ChatConversation | null>;
@@ -45,4 +50,5 @@ export interface IChatConversationRepository {
     isMuted: boolean,
     now?: Date,
   ): Promise<ChatConversation | null>;
+  getDashboardCounts(): Promise<ChatConversationDashboardSnapshot>;
 }

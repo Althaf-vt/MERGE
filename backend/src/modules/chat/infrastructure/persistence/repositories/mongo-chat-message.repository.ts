@@ -169,4 +169,8 @@ export class MongoChatMessageRepository implements IChatMessageRepository {
 
     return doc ? ChatMessagePersistenceMapper.toDomain(doc) : null;
   }
+
+  async countMessagesInRange(startDate: Date, endDate: Date): Promise<number> {
+    return this._model.countDocuments({ createdAt: { $gte: startDate, $lte: endDate } }).exec();
+  }
 }
