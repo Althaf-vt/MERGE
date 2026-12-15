@@ -84,7 +84,9 @@ import {
   GET_ADMIN_BILLING_HISTORY_USE_CASE,
   GET_USER_BILLING_HISTORY_USE_CASE,
 } from './application/interfaces/billing-history.use-cases.interface';
+import { GET_BILLING_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/billing-dashboard-metrics.use-case.interface';
 import { GetAdminBillingHistoryUseCase } from './application/use-cases/get-admin-billing-history.use-case';
+import { GetBillingDashboardMetricsUseCase } from './application/use-cases/get-billing-dashboard-metrics.use-case';
 import { GetUserBillingHistoryUseCase } from './application/use-cases/get-user-billing-history.use-case';
 
 import {
@@ -150,6 +152,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: GET_USER_BILLING_HISTORY_USE_CASE, useClass: GetUserBillingHistoryUseCase },
     { provide: GET_ADMIN_BILLING_HISTORY_USE_CASE, useClass: GetAdminBillingHistoryUseCase },
+    { provide: GET_BILLING_DASHBOARD_METRICS_USE_CASE, useClass: GetBillingDashboardMetricsUseCase },
 
     // Facades
     BillingSubscriptionFacade,
