@@ -353,6 +353,147 @@
     font-size: 0.78rem;
 }
 
+.transactionsCard {
+    min-width: 0;
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid var(--admin-border-color);
+    background: var(--admin-bg-elevated, var(--admin-bg-card));
+}
+
+.transactionsHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.viewAllLink {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--admin-accent-text);
+    text-decoration: none;
+}
+
+.viewAllLink:hover {
+    text-decoration: underline;
+}
+
+.tableScroll {
+    overflow-x: auto;
+}
+
+.transactionsTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.transactionsTable th {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-subtle);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.transactionsTable td {
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    vertical-align: middle;
+}
+
+.transactionsTable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.transactionDescription {
+    display: block;
+    max-width: 280px;
+    overflow: hidden;
+    color: var(--admin-text-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.typeBadge,
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.typeBadge {
+    padding: 0.32rem 0.48rem;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.statusBadge {
+    gap: 0.35rem;
+    padding: 0.32rem 0.48rem;
+    border: 1px solid transparent;
+}
+
+.statusDot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.statusCompleted {
+    border-color: rgba(52, 211, 153, 0.25);
+    background: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+}
+
+.statusPending {
+    border-color: rgba(251, 191, 36, 0.25);
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+}
+
+.statusFailed {
+    border-color: rgba(248, 113, 113, 0.25);
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+}
+
+.transactionAmount {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--admin-text-primary);
+    white-space: nowrap;
+}
+
+.transactionDate {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    white-space: nowrap;
+}
+
+.transactionsEmpty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    border: 1px dashed var(--admin-border);
+    border-radius: 6px;
+    color: var(--admin-text-secondary);
+    font-size: 0.78rem;
+}
+
 @media (max-width: 1100px) {
     .chartGrid {
         grid-template-columns: 1fr;
