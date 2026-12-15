@@ -14,6 +14,12 @@ import {
 
 export const SUPPORT_TICKET_REPOSITORY = 'SUPPORT_TICKET_REPOSITORY';
 
+export interface SupportDashboardMetricsSnapshot {
+  readonly openTickets: number;
+  readonly unassignedTickets: number;
+  readonly slaBreachedTickets: number;
+}
+
 export interface SupportTicketIdPage {
   readonly candidates: SupportTicket[];
   // Resume after this ID even when no candidate on the page produces work.
@@ -100,6 +106,7 @@ export interface ISupportTicketRepository
   findAdminQueuePage(query: SupportAdminTicketPageQuery): Promise<SupportTicketPage<SupportTicket>>;
   countAdminQueueViews(query: SupportAdminQueueCountQuery): Promise<AdminSupportQueueViewCounts>;
   getOperationalMetrics(query: SupportTicketOperationalMetricsQuery): Promise<SupportTicketOperationalMetrics>;
+  getDashboardMetrics(): Promise<SupportDashboardMetricsSnapshot>;
   findActiveAssignedToAdmin(adminId: string): Promise<SupportTicket[]>;
   assignUnassignedAtomically(
     ticket: SupportTicket,

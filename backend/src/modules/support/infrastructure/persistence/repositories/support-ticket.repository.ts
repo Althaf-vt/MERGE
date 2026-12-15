@@ -20,6 +20,7 @@ import {
 } from '../../../domain/enums/support.enums';
 import {
   ISupportTicketRepository,
+  SupportDashboardMetricsSnapshot,
   SupportRoutingPoolTicketPage,
   SupportTicketDatedCursor,
   SupportTicketDatedPage,
@@ -565,5 +566,33 @@ export class SupportTicketRepository implements ISupportTicketRepository {
       throw new DomainException(ErrorCode.CONFLICT, SUPPORT_ERROR_MESSAGES.TICKET_VERSION_CONFLICT);
     }
     return SupportTicketPersistenceMapper.toDomain(updated);
+  }
+
+  async getDashboardMetrics(): Promise<SupportDashboardMetricsSnapshot> {
+    const activeTicketFilter = {
+      status: { $nin: [TicketStatus.RESOLVED, TicketStatus.CLOSED] },
+    };
+
+    const [openTickets, unassignedTickets, slaBreachedTickets] = await Promise.all([
+      this._model.countDocuments(activeTicketFilter).exec(),
+      this._model
+        .countDocuments({
+          ...activeTicketFilter,
+          'assignment.status': TicketAssignmentStatus.UNASSIGNED,
+        })
+        .exec(),
+      this._model
+        .countDocuments({
+          ...activeTicketFilter,
+          'sla.slaBreached': true,
+        })
+        .exec(),
+    ]);
+
+    return {
+      openTickets,
+      unassignedTickets,
+      slaBreachedTickets,
+    };
   }
 }
