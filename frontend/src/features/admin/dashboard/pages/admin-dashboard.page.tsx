@@ -1,12 +1,16 @@
 import { type ReactNode } from 'react';
+import { useAppSelector } from '../../../../app/hooks';
+import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
 import { useGetAdminDashboardOverviewQuery } from '../api/admin-dashboard.api';
+import { AdminRevenueMetrics } from '../components/admin-revenue-metrics.component';
 import type {
     AdminDashboardOverviewResponseDto,
     DashboardWidgetKind as Kind,
     DashboardWidget as Widget,
 } from '../types/admin-dashboard.types';
+import { formatCount as fmt, formatTimestamp } from '../utils/dashboard-formatters.util';
 import styles from './admin-dashboard.module.css';
 
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
@@ -19,14 +23,6 @@ const WIDGETS: Widget[] = [
     { id: 'lumen', kind: 'lumen', size: 'wide', label: 'Lumen AI Matchmaking' },
     { id: 'scene-partner', kind: 'scene-partner', size: 'wide', label: 'Scene Partner' },
 ];
-
-const fmt = (value: number) => value.toLocaleString('en-US');
-
-const formatTimestamp = (iso: string): string => {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return 'Just now';
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-};
 
 /* ------------------------------------------------------------------ *
  * Building blocks
@@ -308,6 +304,9 @@ const renderWidgetByKind = (kind: Kind, data: AdminDashboardOverviewResponseDto)
  * ------------------------------------------------------------------ */
 
 export const AdminDashboardPage = () => {
+    const { admin } = useAppSelector((state) => state.adminAuth);
+    const isSuperAdmin = admin?.role === ADMIN_ROLES.SUPER_ADMIN;
+
     const {
         data: response,
         isLoading,
@@ -381,6 +380,8 @@ export const AdminDashboardPage = () => {
                         />
                     </section>
                 )}
+
+                {isSuperAdmin && <AdminRevenueMetrics />}
             </div>
         </AdminPageTransition>
     );
