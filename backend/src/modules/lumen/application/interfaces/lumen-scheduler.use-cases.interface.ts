@@ -24,3 +24,13 @@ export const SWEEP_EXPIRED_LUMEN_RECOMMENDATIONS_USE_CASE = 'SWEEP_EXPIRED_LUMEN
 export interface ISweepExpiredLumenRecommendationsUseCase {
   execute(now?: Date): Promise<number>;
 }
+
+export const RUN_LUMEN_HOURLY_PLANNER_USE_CASE = 'RUN_LUMEN_HOURLY_PLANNER_USE_CASE';
+export interface IRunLumenHourlyPlannerUseCase {
+  execute(now?: Date): Promise<number>;
+}
+
+export const RUN_LUMEN_HOURLY_DISPATCHER_USE_CASE = 'RUN_LUMEN_HOURLY_DISPATCHER_USE_CASE';
+export interface IRunLumenHourlyDispatcherUseCase {
+  execute(now?: Date): Promise<number>;
+}
