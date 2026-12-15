@@ -26,6 +26,14 @@ export interface GetUsersFilters {
   kycStatus?: string;
 }
 
+export interface FacadeUserDashboardMetricsDto {
+  readonly totalUsers: number;
+  readonly activeUsers: number;
+  readonly suspendedUsers: number;
+  readonly bannedUsers: number;
+  readonly kycVerifiedUsers: number;
+}
+
 export const USER_MANAGEMENT_FACADE = 'USER_MANAGEMENT_FACADE';
 
 // Strict Facade Contract: No Domain Entities leak through this interface.
@@ -36,4 +44,5 @@ export interface IUserManagementFacade {
   unbanUser(userId: string): Promise<void>;
   getUsers(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
   getUserById(userId: string): Promise<FacadeUserDto | null>;
+  getDashboardMetrics(): Promise<FacadeUserDashboardMetricsDto>;
 }
