@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EnvConfig } from '../../shared/infrastructure/config/env.config';
+import { AdminModule } from '../admin/admin.module';
 import { BillingModule } from '../billing/billing.module';
 import { ConnectionsModule } from '../connections/connections.module';
 import { DiscoveryModule } from '../discovery/discovery.module';
@@ -95,6 +96,7 @@ import { LumenController } from './presentation/controllers/lumen.controller';
       }),
     }),
     UserModule,
+    AdminModule,
     DiscoveryModule,
     ConnectionsModule,
     BillingModule,
