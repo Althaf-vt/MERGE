@@ -1,4 +1,5 @@
 import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
+import { BillingTransactionType, TransactionStatus } from '../../domain/enums/billing.enums';
 import {
   AdminBillingHistoryQueryDto,
   PaginatedBillingHistoryResponseDto,
@@ -27,6 +28,29 @@ export interface IBillingPriorityCreditFacade {
   getCreditBalance(userId: string): Promise<number>;
 }
 
+export interface FacadeBillingDateRangeDto {
+  readonly startDate: Date;
+  readonly endDate: Date;
+}
+
+export interface FacadeRevenueTrendPointDto {
+  readonly date: string;
+  readonly subscriptionRevenue: number;
+  readonly creditPackRevenue: number;
+  readonly totalRevenue: number;
+}
+
+export interface FacadeRecentTransactionDto {
+  readonly id: string;
+  readonly userId: string;
+  readonly type: BillingTransactionType;
+  readonly status: TransactionStatus;
+  readonly amount: number;
+  readonly currency: string;
+  readonly description: string;
+  readonly createdAt: Date;
+}
+
 export interface FacadeBillingDashboardMetricsDto {
   readonly currency: string;
   readonly totalRevenue: number;
@@ -36,6 +60,9 @@ export interface FacadeBillingDashboardMetricsDto {
   readonly totalTransactions: number;
   readonly successfulTransactions: number;
   readonly recentRevenue30d: number;
+  readonly recentRevenueInRange?: number;
+  readonly revenueTrend?: readonly FacadeRevenueTrendPointDto[];
+  readonly recentTransactions?: readonly FacadeRecentTransactionDto[];
 }
 
 export interface IBillingAdminFacade {
@@ -46,5 +73,5 @@ export interface IBillingAdminFacade {
   getAllCreditPacks(includeUnlisted?: boolean): Promise<CreditPackResponseDto[]>;
   createCreditPack(dto: CreateCreditPackDto): Promise<CreditPackResponseDto>;
   updateCreditPack(id: string, dto: UpdateCreditPackDto): Promise<CreditPackResponseDto>;
-  getDashboardMetrics(): Promise<FacadeBillingDashboardMetricsDto>;
+  getDashboardMetrics(range?: FacadeBillingDateRangeDto): Promise<FacadeBillingDashboardMetricsDto>;
 }
