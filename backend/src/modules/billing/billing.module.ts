@@ -166,14 +166,6 @@ import { SubscriptionController } from './presentation/controllers/subscription.
     { provide: BILLING_ADMIN_FACADE, useExisting: BillingAdminFacade },
     { provide: BILLING_METRICS_FACADE, useExisting: BillingMetricsFacade },
   ],
-  exports: [
-    BillingSubscriptionFacade,
-    BillingPriorityCreditFacade,
-    BillingAdminFacade,
-    BILLING_SUBSCRIPTION_FACADE,
-    BILLING_PRIORITY_CREDIT_FACADE,
-    BILLING_ADMIN_FACADE,
-    BILLING_METRICS_FACADE,
-  ],
+  exports: [BILLING_SUBSCRIPTION_FACADE, BILLING_PRIORITY_CREDIT_FACADE, BILLING_ADMIN_FACADE, BILLING_METRICS_FACADE],
 })
 export class BillingModule {}
