@@ -6,6 +6,7 @@ import { ISystemSettingsFacade } from '../../../../system-settings/application/i
 import { IMediaFacade } from '../../../../users/application/interfaces/media-facade.interface';
 import { IPublicProfileFacade } from '../../../../users/application/interfaces/public-profile-facade.interface';
 import { IUserLumenFacade } from '../../../../users/application/interfaces/user-lumen-facade.interface';
+import { LUMEN_TIME_CONSTANTS } from '../../../domain/constants/lumen.constants';
 import { LumenRecommendation } from '../../../domain/entities/lumen-recommendation.entity';
 import { LumenActivityEventType, LumenRecommendationStatus } from '../../../domain/enums/lumen.enums';
 import { ILumenActivityLogRepository } from '../../../domain/interfaces/lumen-activity-log-repository.interface';
@@ -40,7 +41,7 @@ function buildRecommendation(
     resultingConnectionId: null,
     isInstantMatch: false,
     actedAt: null,
-    expiresAt: overrides?.expiresAt ?? new Date(Date.now() + 3600_000),
+    expiresAt: overrides?.expiresAt ?? new Date(Date.now() + LUMEN_TIME_CONSTANTS.MS_PER_HOUR),
     scheduledForLocalDate: '2026-12-15',
     scheduledUtcHour: 11,
   });
@@ -190,7 +191,7 @@ describe('User Lumen use cases', () => {
   });
 
   it('ApproveLumenRecommendationUseCase rejects expired recommendation before calling connections', async () => {
-    const expiredRec = buildRecommendation({ expiresAt: new Date(Date.now() - 10_000) });
+    const expiredRec = buildRecommendation({ expiresAt: new Date(Date.now() - LUMEN_TIME_CONSTANTS.MS_PER_MINUTE) });
     const recRepo = {
       findByIdAndUserId: jest.fn().mockResolvedValue(expiredRec),
     } as unknown as jest.Mocked<ILumenRecommendationRepository>;
