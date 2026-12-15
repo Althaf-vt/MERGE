@@ -1,3 +1,4 @@
+import { ReportSanctionEnforcementFailedEvent } from '../../../../shared/domain/events/report-sanction-audit-events.contract';
 import { SupportAssignmentCommittedEvent } from '../../../../shared/domain/events/support-assignment-events.contract';
 import { AdminAuditLog } from '../../domain/entities/admin-audit-log.entity';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
@@ -38,6 +39,23 @@ export class AdminAuditDtoMapper {
       resourceType: AdminAuditResourceType.SUPPORT_TICKET,
       resourceId: ticketId,
       details: { assigneeId, previousAssigneeId, reason, capacityOverridden },
+      createdAt: event.occuredOn,
+    };
+  }
+
+  public static fromReportSanctionFailure(event: ReportSanctionEnforcementFailedEvent): RecordAdminAuditLogDto {
+    const bulkClosedReportIds = [...event.bulkClosedReportIds];
+    return {
+      adminId: event.adminId,
+      action: AdminAuditAction.REPORT_SANCTION_FAILED,
+      resourceType: AdminAuditResourceType.REPORT,
+      resourceId: event.reportId,
+      details: {
+        sanction: event.sanction,
+        enforcementOutcome: event.enforcementOutcome,
+        bulkClosedReportIds,
+        bulkClosedCount: bulkClosedReportIds.length,
+      },
       createdAt: event.occuredOn,
     };
   }
