@@ -9,6 +9,7 @@ import { UserKyc } from '../../domain/entities/kyc-verification.entity';
 import { LivenessEvaluationRecord } from '../../domain/interfaces/kyc-verification.types';
 import { BaseRepository } from '../../../../shared/infrastructure/persistence/base-mongo.repository';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { UserStatus, VerificationStatus } from '../../domain/enums/user.enums';
 
 @Injectable()
 export class UserRepository extends BaseRepository<UserAggregate, UserDocument> implements IUserRepository {
@@ -102,5 +103,94 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
       page: filters.page,
       limit: filters.limit,
     };
+  }
+
+  private buildLumenEligibilityFilter(activeSince: Date): Record<string, unknown> {
+    return {
+      accountStatus: UserStatus.ACTIVE,
+      'kycVerification.verificationStatus': VerificationStatus.APPROVED,
+      castingDirectorCompleted: true,
+      lumenEnabled: true,
+      lastLogin: { $gte: activeSince },
+    };
+  }
+
+  async findEligibleLumenUsers(activeSince: Date): Promise<UserAggregate[]> {
+    const documents = await this._model.find(this.buildLumenEligibilityFilter(activeSince)).exec();
+    return UserPersistenceMapper.toDomainList(documents);
+  }
+
+  async findUserIdsScheduledForLumenHour(utcHour: number, activeSince: Date): Promise<string[]> {
+    const query = {
+      ...this.buildLumenEligibilityFilter(activeSince),
+      dailyMatchHours: utcHour,
+    };
+    const documents = await this._model.find(query, { _id: 1 }).lean().exec();
+    return documents.map((doc) => doc._id.toString());
+  }
+
+  async updateLumenSchedule(
+    userId: string,
+    dailyMatchHours: number[],
+    resetLocalDate?: string | null,
+    resetDailyCounter?: boolean,
+  ): Promise<void> {
+    if (!Types.ObjectId.isValid(userId)) return;
+
+    const updateFields: Record<string, unknown> = {
+      dailyMatchHours,
+    };
+
+    if (resetLocalDate !== undefined) {
+      updateFields['lastLumenResetLocalDate'] = resetLocalDate;
+    }
+
+    if (resetDailyCounter) {
+      updateFields['lumenRecommendationGeneratedToday'] = 0;
+      updateFields['lastLumenReset'] = new Date();
+    }
+
+    await this._model.updateOne({ _id: userId }, { $set: updateFields }).exec();
+  }
+
+  async claimLumenMatchSlot(userId: string, utcHour: number, maxDailyQuota: number): Promise<boolean> {
+    if (!Types.ObjectId.isValid(userId)) return false;
+
+    const updated = await this._model
+      .findOneAndUpdate(
+        {
+          _id: userId,
+          lumenEnabled: true,
+          dailyMatchHours: utcHour,
+          lumenRecommendationGeneratedToday: { $lt: maxDailyQuota },
+        },
+        {
+          $pull: { dailyMatchHours: utcHour },
+        },
+        { new: true, projection: { _id: 1 } },
+      )
+      .exec();
+
+    return Boolean(updated);
+  }
+
+  async incrementLumenGeneratedToday(userId: string, maxDailyQuota: number): Promise<boolean> {
+    if (!Types.ObjectId.isValid(userId)) return false;
+
+    const updated = await this._model
+      .findOneAndUpdate(
+        {
+          _id: userId,
+          lumenEnabled: true,
+          lumenRecommendationGeneratedToday: { $lt: maxDailyQuota },
+        },
+        {
+          $inc: { lumenRecommendationGeneratedToday: 1 },
+        },
+        { new: true, projection: { _id: 1 } },
+      )
+      .exec();
+
+    return Boolean(updated);
   }
 }

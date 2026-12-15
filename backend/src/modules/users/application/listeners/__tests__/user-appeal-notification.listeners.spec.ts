@@ -59,6 +59,11 @@ function createUserRepository(user: UserAggregate): IUserRepository {
     addLivenessResult: jest.fn(),
     saveLivenessUpdate: jest.fn(),
     findAllPaginated: jest.fn(),
+    findEligibleLumenUsers: jest.fn(),
+    findUserIdsScheduledForLumenHour: jest.fn(),
+    updateLumenSchedule: jest.fn(),
+    claimLumenMatchSlot: jest.fn(),
+    incrementLumenGeneratedToday: jest.fn(),
   };
 }
 

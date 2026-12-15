@@ -172,6 +172,26 @@ import { GET_PUBLIC_PROFILE_USE_CASE } from './application/interfaces/get-public
 import { GetPublicProfileUseCase } from './application/use-cases/get-public-profile.use-case';
 import { USER_SUPPORT_APPEAL_LINK_FACTORY } from './application/interfaces/user-support-appeal-link.interface';
 import { SupportAppealLinkFactory } from './infrastructure/services/support-appeal-link.factory';
+import { USER_LUMEN_FACADE } from './application/interfaces/user-lumen-facade.interface';
+import { UserLumenFacade } from './application/services/user-lumen.facade';
+import {
+  CLAIM_USER_LUMEN_MATCH_SLOT_USE_CASE,
+  FIND_ELIGIBLE_LUMEN_USERS_USE_CASE,
+  FIND_USERS_SCHEDULED_FOR_LUMEN_HOUR_USE_CASE,
+  GET_USER_LUMEN_SCHEDULE_USE_CASE,
+  INCREMENT_USER_LUMEN_GENERATED_TODAY_USE_CASE,
+  SET_USER_LUMEN_ENABLED_USE_CASE,
+  UPDATE_USER_LUMEN_SCHEDULE_USE_CASE,
+} from './application/interfaces/user-lumen.use-cases.interface';
+import {
+  ClaimUserLumenMatchSlotUseCase,
+  FindEligibleLumenUsersUseCase,
+  FindUsersScheduledForLumenHourUseCase,
+  GetUserLumenScheduleUseCase,
+  IncrementUserLumenGeneratedTodayUseCase,
+  SetUserLumenEnabledUseCase,
+  UpdateUserLumenScheduleUseCase,
+} from './application/use-cases/user-lumen-scheduling.use-cases';
 
 @Module({
   imports: [
@@ -301,9 +321,24 @@ import { SupportAppealLinkFactory } from './infrastructure/services/support-appe
     { provide: PUBLIC_PROFILE_FACADE, useClass: PublicProfileFacade },
     { provide: UPDATE_USER_TIMEZONE_USE_CASE, useClass: UpdateUserTimezoneUseCase },
     { provide: USER_SUPPORT_APPEAL_LINK_FACTORY, useClass: SupportAppealLinkFactory },
+    { provide: GET_USER_LUMEN_SCHEDULE_USE_CASE, useClass: GetUserLumenScheduleUseCase },
+    { provide: FIND_ELIGIBLE_LUMEN_USERS_USE_CASE, useClass: FindEligibleLumenUsersUseCase },
+    { provide: FIND_USERS_SCHEDULED_FOR_LUMEN_HOUR_USE_CASE, useClass: FindUsersScheduledForLumenHourUseCase },
+    { provide: UPDATE_USER_LUMEN_SCHEDULE_USE_CASE, useClass: UpdateUserLumenScheduleUseCase },
+    { provide: CLAIM_USER_LUMEN_MATCH_SLOT_USE_CASE, useClass: ClaimUserLumenMatchSlotUseCase },
+    { provide: INCREMENT_USER_LUMEN_GENERATED_TODAY_USE_CASE, useClass: IncrementUserLumenGeneratedTodayUseCase },
+    { provide: SET_USER_LUMEN_ENABLED_USE_CASE, useClass: SetUserLumenEnabledUseCase },
+    { provide: USER_LUMEN_FACADE, useClass: UserLumenFacade },
     AdminPhotoReviewListener,
     AdminKycReviewListener,
   ],
-  exports: [USER_MANAGEMENT_FACADE, CASTING_USER_FACADE, MEDIA_FACADE, PUBLIC_PROFILE_FACADE, USER_SESSION_SERVICE],
+  exports: [
+    USER_MANAGEMENT_FACADE,
+    CASTING_USER_FACADE,
+    MEDIA_FACADE,
+    PUBLIC_PROFILE_FACADE,
+    USER_SESSION_SERVICE,
+    USER_LUMEN_FACADE,
+  ],
 })
 export class UserModule {}

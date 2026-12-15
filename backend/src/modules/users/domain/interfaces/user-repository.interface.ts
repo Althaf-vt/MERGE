@@ -31,4 +31,15 @@ export interface IUserRepository extends IBaseRepository<UserAggregate> {
   saveLivenessUpdate(user: UserAggregate, record: LivenessEvaluationRecord): Promise<void>;
 
   findAllPaginated(filters: UserFilters): Promise<PaginatedResult<UserAggregate>>;
+
+  findEligibleLumenUsers(activeSince: Date): Promise<UserAggregate[]>;
+  findUserIdsScheduledForLumenHour(utcHour: number, activeSince: Date): Promise<string[]>;
+  updateLumenSchedule(
+    userId: string,
+    dailyMatchHours: number[],
+    resetLocalDate?: string | null,
+    resetDailyCounter?: boolean,
+  ): Promise<void>;
+  claimLumenMatchSlot(userId: string, utcHour: number, maxDailyQuota: number): Promise<boolean>;
+  incrementLumenGeneratedToday(userId: string, maxDailyQuota: number): Promise<boolean>;
 }
