@@ -1,5 +1,10 @@
 export const CONNECTIONS_FACADE = 'CONNECTIONS_FACADE';
 
+export interface LumenConnectionRequestResultDto {
+  isMatch: boolean;
+  connectionId: string;
+}
+
 export interface IConnectionsFacade {
   getInteractedUserIds(userId: string): Promise<string[]>;
 
@@ -11,4 +16,11 @@ export interface IConnectionsFacade {
 
   // Declines any pending connection when a message request is declined.
   declinePendingConnection(userAId: string, userBId: string): Promise<void>;
+
+  // Sends a Lumen-approved connection request or auto-accepts an existing reverse pending request.
+  sendLumenConnectionRequest(
+    senderId: string,
+    recipientId: string,
+    introMessage?: string,
+  ): Promise<LumenConnectionRequestResultDto>;
 }
