@@ -15,6 +15,8 @@ export class DiscoveryPersistenceMapper {
       id,
       personalityVector: (raw.personalityVector as number[]) || [],
       location: raw.location as DiscoveryUserSearchContext['location'],
+      profile: raw.profile as DiscoveryUserSearchContext['profile'],
+      kycVerification: raw.kycVerification as DiscoveryUserSearchContext['kycVerification'],
       preference: DiscoveryPersistenceMapper.toDomainPreference(raw.preference),
     };
   }
