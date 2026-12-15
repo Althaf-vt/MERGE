@@ -1,4 +1,4 @@
-import { FacadeAdminTeamAuditMetricsDto } from '../interfaces/admin-facade.interface';
+import { FacadeAdminTeamAuditMetricsDto } from '../interfaces/admin-metrics-facade.interface';
 
 export interface AdminTeamAuditMetricsSource {
   readonly totalAdmins: number;

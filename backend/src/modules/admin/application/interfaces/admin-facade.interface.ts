@@ -26,19 +26,9 @@ export interface FacadeAdminModerationQueuesDto {
   readonly dailyQueueHistory30d: readonly FacadeDailyQueueHealthPointDto[];
 }
 
-export interface FacadeAdminTeamAuditMetricsDto {
-  readonly totalAdmins: number;
-  readonly activeAdmins: number;
-  readonly invitedAdmins: number;
-  readonly suspendedAdmins: number;
-  readonly supportAvailableAdmins: number;
-  readonly auditEventsInRange: number;
-}
-
 export interface IAdminFacade {
   getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]>;
   invalidateAdminAuthCache(adminId: string): Promise<void>;
   revokeAllAdminSessions(adminId: string): Promise<void>;
   getModerationQueueMetrics(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminModerationQueuesDto>;
-  getTeamAndAuditMetrics(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminTeamAuditMetricsDto>;
 }

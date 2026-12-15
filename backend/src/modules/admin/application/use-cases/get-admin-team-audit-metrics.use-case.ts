@@ -6,7 +6,7 @@ import {
   IAdminAuditLogRepository,
 } from '../../domain/interfaces/admin-audit-log-repository.interface';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
-import { FacadeAdminDateRangeDto, FacadeAdminTeamAuditMetricsDto } from '../interfaces/admin-facade.interface';
+import { FacadeAdminDateRangeDto, FacadeAdminTeamAuditMetricsDto } from '../interfaces/admin-metrics-facade.interface';
 import { IGetAdminTeamAuditMetricsUseCase } from '../interfaces/get-admin-team-audit-metrics.use-case.interface';
 import { AdminTeamAuditMetricsDtoMapper } from '../mappers/admin-team-audit-metrics-dto.mapper';
 

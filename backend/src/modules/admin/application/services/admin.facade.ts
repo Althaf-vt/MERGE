@@ -3,13 +3,8 @@ import {
   FacadeAdminDateRangeDto,
   FacadeAdminModerationQueuesDto,
   FacadeAdminSummaryDto,
-  FacadeAdminTeamAuditMetricsDto,
   IAdminFacade,
 } from '../interfaces/admin-facade.interface';
-import {
-  GET_ADMIN_TEAM_AUDIT_METRICS_USE_CASE,
-  IGetAdminTeamAuditMetricsUseCase,
-} from '../interfaces/get-admin-team-audit-metrics.use-case.interface';
 import {
   GET_MODERATION_QUEUE_METRICS_USE_CASE,
   IGetModerationQueueMetricsUseCase,
@@ -34,8 +29,6 @@ export class AdminFacade implements IAdminFacade {
     private readonly _revokeAllAdminSessionsUseCase: IRevokeAllAdminSessionsUseCase,
     @Inject(GET_MODERATION_QUEUE_METRICS_USE_CASE)
     private readonly _getModerationQueueMetricsUseCase: IGetModerationQueueMetricsUseCase,
-    @Inject(GET_ADMIN_TEAM_AUDIT_METRICS_USE_CASE)
-    private readonly _getAdminTeamAuditMetricsUseCase: IGetAdminTeamAuditMetricsUseCase,
   ) {}
 
   async getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]> {
@@ -52,9 +45,5 @@ export class AdminFacade implements IAdminFacade {
 
   async getModerationQueueMetrics(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminModerationQueuesDto> {
     return this._getModerationQueueMetricsUseCase.execute(range);
-  }
-
-  async getTeamAndAuditMetrics(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminTeamAuditMetricsDto> {
-    return this._getAdminTeamAuditMetricsUseCase.execute(range);
   }
 }
