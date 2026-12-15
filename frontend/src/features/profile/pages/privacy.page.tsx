@@ -18,7 +18,7 @@ export const PrivacyPage: React.FC = () => {
         blurPhotos: false,
         profileVisibility: 'VISIBLE',
     });
-    const [prevProfileResponse, setPrevProfileResponse] = useState(profileResponse);
+    const [prevProfileResponse, setPrevProfileResponse] = useState<typeof profileResponse | undefined>(undefined);
 
     if (profileResponse !== prevProfileResponse) {
         setPrevProfileResponse(profileResponse);

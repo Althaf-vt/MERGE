@@ -55,9 +55,9 @@ export const MedicalRecordsPage: React.FC = () => {
 
     const medicalRecord = profileResponse?.data?.medicalRecord;
     const hasData = Boolean(medicalRecord && Object.keys(medicalRecord).length > 0);
-    const [prevMedicalRecord, setPrevMedicalRecord] = useState(medicalRecord);
+    const [prevMedicalRecord, setPrevMedicalRecord] = useState<typeof medicalRecord | undefined>(undefined);
 
-    if (medicalRecord !== prevMedicalRecord) {
+    if (profileResponse?.data && medicalRecord !== prevMedicalRecord) {
         setPrevMedicalRecord(medicalRecord);
         if (medicalRecord) {
             const mapped: MedicalFormData = {
