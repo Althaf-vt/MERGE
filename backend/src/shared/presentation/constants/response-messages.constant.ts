@@ -39,6 +39,7 @@ export const RESPONSE_MESSAGES = {
     BLOCKED_USERS_FETCHED: 'Blocked users retrieved successfully.',
     BIO_GENERATED: 'Bio generated successfully.',
     PROFILE_FETCHED: 'Profile retrieved successfully.',
+    TIMEZONE_UPDATED: 'Timezone updated successfully.',
   },
   SECURITY: {
     SESSION_REVOKED: 'Session revoked successfully.',
