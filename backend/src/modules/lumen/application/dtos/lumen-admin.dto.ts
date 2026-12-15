@@ -2,7 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsInt, IsMongoId, IsOptional, Max, Min } from 'class-validator';
 import { LumenActivityEventType, LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
 import { LumenActivityMetadata } from '../../domain/interfaces/lumen-activity-log.types';
-import { LUMEN_PAGINATION_DEFAULTS } from '../constants/lumen-application.constants';
+import { LUMEN_PAGINATION_DEFAULTS } from '../../domain/constants/lumen.constants';
 import { LumenRecommendationDto } from './lumen-user-responses.dto';
 
 export class GetAdminLumenRecommendationsQueryDto {
