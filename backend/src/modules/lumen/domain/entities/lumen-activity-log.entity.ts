@@ -26,6 +26,7 @@ export class LumenActivityLog extends AggregateRoot {
       userId: props.userId.trim(),
       candidateId: props.candidateId?.trim() || null,
       metadata: { ...props.metadata },
+      createdAt: props.createdAt ? new Date(props.createdAt.getTime()) : undefined,
     };
   }
 
@@ -50,7 +51,7 @@ export class LumenActivityLog extends AggregateRoot {
   }
 
   get createdAt(): Date | undefined {
-    return this._props.createdAt;
+    return this._props.createdAt ? new Date(this._props.createdAt.getTime()) : undefined;
   }
 
   toJSON(): LumenActivityLogSnapshot {
@@ -60,7 +61,7 @@ export class LumenActivityLog extends AggregateRoot {
       candidateId: this._props.candidateId,
       eventType: this._props.eventType,
       metadata: { ...this._props.metadata },
-      createdAt: this._props.createdAt,
+      createdAt: this._props.createdAt ? new Date(this._props.createdAt.getTime()) : undefined,
     };
   }
 }

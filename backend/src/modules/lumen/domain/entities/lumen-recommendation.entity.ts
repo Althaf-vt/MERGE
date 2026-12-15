@@ -10,6 +10,21 @@ import {
   LumenRecommendationSnapshot,
 } from '../interfaces/lumen-recommendation.types';
 
+function cloneDate(value: Date): Date {
+  return new Date(value.getTime());
+}
+
+function cloneOptionalDate(value: Date | null): Date | null {
+  return value ? cloneDate(value) : null;
+}
+
+function assertValidDate(value: Date): Date {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+    throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.INVALID_DATE);
+  }
+  return cloneDate(value);
+}
+
 export class LumenRecommendation extends AggregateRoot {
   private readonly _props: LumenRecommendationProps;
 
@@ -25,6 +40,10 @@ export class LumenRecommendation extends AggregateRoot {
       compatibilityHighlights: [...props.compatibilityHighlights],
       selectionReasons: [...props.selectionReasons],
       alignmentAreas: [...props.alignmentAreas],
+      actedAt: cloneOptionalDate(props.actedAt),
+      expiresAt: cloneDate(props.expiresAt),
+      createdAt: props.createdAt ? cloneDate(props.createdAt) : undefined,
+      updatedAt: props.updatedAt ? cloneDate(props.updatedAt) : undefined,
     };
   }
 
@@ -54,8 +73,18 @@ export class LumenRecommendation extends AggregateRoot {
     if (!props.assessment?.trim()) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.ASSESSMENT_REQUIRED);
     }
+    if (props.compatibilityHighlights.length > LUMEN_POLICY.MAX_HIGHLIGHTS) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.TOO_MANY_COMPATIBILITY_HIGHLIGHTS);
+    }
     if (!(props.expiresAt instanceof Date) || Number.isNaN(props.expiresAt.getTime())) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.EXPIRES_AT_REQUIRED);
+    }
+    if (
+      !Number.isInteger(props.scheduledUtcHour) ||
+      props.scheduledUtcHour < LUMEN_POLICY.UTC_HOUR_MIN ||
+      props.scheduledUtcHour > LUMEN_POLICY.UTC_HOUR_MAX
+    ) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, LUMEN_ERROR_MESSAGES.INVALID_SCHEDULED_UTC_HOUR);
     }
   }
 
@@ -128,11 +157,11 @@ export class LumenRecommendation extends AggregateRoot {
   }
 
   get actedAt(): Date | null {
-    return this._props.actedAt;
+    return cloneOptionalDate(this._props.actedAt);
   }
 
   get expiresAt(): Date {
-    return this._props.expiresAt;
+    return cloneDate(this._props.expiresAt);
   }
 
   get scheduledForLocalDate(): string {
@@ -144,15 +173,16 @@ export class LumenRecommendation extends AggregateRoot {
   }
 
   get createdAt(): Date | undefined {
-    return this._props.createdAt;
+    return this._props.createdAt ? cloneDate(this._props.createdAt) : undefined;
   }
 
   get updatedAt(): Date | undefined {
-    return this._props.updatedAt;
+    return this._props.updatedAt ? cloneDate(this._props.updatedAt) : undefined;
   }
 
   isExpiredAt(now: Date = new Date()): boolean {
-    return this._props.expiresAt.getTime() <= now.getTime();
+    const validNow = assertValidDate(now);
+    return this._props.expiresAt.getTime() <= validNow.getTime();
   }
 
   private ensurePendingAndNotExpired(now: Date): void {
@@ -168,7 +198,7 @@ export class LumenRecommendation extends AggregateRoot {
   }
 
   approveAndSend(input: ApproveLumenRecommendationInput): void {
-    const actedAt = input.actedAt ?? new Date();
+    const actedAt = assertValidDate(input.actedAt ?? new Date());
     this.ensurePendingAndNotExpired(actedAt);
 
     this._props.status = LumenRecommendationStatus.APPROVED_AND_SENT;
@@ -180,13 +210,15 @@ export class LumenRecommendation extends AggregateRoot {
   }
 
   discard(actedAt: Date = new Date()): void {
-    this.ensurePendingAndNotExpired(actedAt);
+    const validActedAt = assertValidDate(actedAt);
+    this.ensurePendingAndNotExpired(validActedAt);
 
     this._props.status = LumenRecommendationStatus.DISCARDED;
-    this._props.actedAt = actedAt;
+    this._props.actedAt = validActedAt;
   }
 
   markExpired(now: Date = new Date()): void {
+    const validNow = assertValidDate(now);
     if (this._props.status !== LumenRecommendationStatus.PENDING) {
       throw new DomainException(
         ErrorCode.LUMEN_INVALID_STATE_TRANSITION,
@@ -195,7 +227,7 @@ export class LumenRecommendation extends AggregateRoot {
     }
 
     this._props.status = LumenRecommendationStatus.EXPIRED;
-    this._props.actedAt = now;
+    this._props.actedAt = validNow;
   }
 
   toJSON(): LumenRecommendationSnapshot {
@@ -217,12 +249,12 @@ export class LumenRecommendation extends AggregateRoot {
       draftEdited: this._props.draftEdited,
       resultingConnectionId: this._props.resultingConnectionId,
       isInstantMatch: this._props.isInstantMatch,
-      actedAt: this._props.actedAt,
-      expiresAt: this._props.expiresAt,
+      actedAt: cloneOptionalDate(this._props.actedAt),
+      expiresAt: cloneDate(this._props.expiresAt),
       scheduledForLocalDate: this._props.scheduledForLocalDate,
       scheduledUtcHour: this._props.scheduledUtcHour,
-      createdAt: this._props.createdAt,
-      updatedAt: this._props.updatedAt,
+      createdAt: this._props.createdAt ? cloneDate(this._props.createdAt) : undefined,
+      updatedAt: this._props.updatedAt ? cloneDate(this._props.updatedAt) : undefined,
     };
   }
 }
