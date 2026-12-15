@@ -10,10 +10,7 @@ import {
   IPhotoVerificationTaskRepository,
   PHOTO_VERIFICATION_TASK_REPOSITORY,
 } from '../../domain/interfaces/photo-verification-task-repository.interface';
-import {
-  FacadeAdminDateRangeDto,
-  FacadeAdminModerationQueuesDto,
-} from '../interfaces/admin-metrics-facade.interface';
+import { FacadeAdminDateRangeDto, FacadeAdminModerationQueuesDto } from '../interfaces/admin-metrics-facade.interface';
 import { IGetModerationQueueMetricsUseCase } from '../interfaces/get-moderation-queue-metrics.use-case.interface';
 import { AdminModerationQueuesDtoMapper } from '../mappers/admin-moderation-queues-dto.mapper';
 
@@ -39,13 +36,13 @@ export class GetModerationQueueMetricsUseCase implements IGetModerationQueueMetr
 
     const [photoTasks, kycTasks, photoDaily, kycDaily] = await Promise.all([
       this._photoTaskRepository.findAllPaginated({
-        page: ADMIN_POLICY.MODERATION_QUEUE_COUNT_PAGE,
-        limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
+        page: ADMIN_POLICY.COUNT_ONLY_PAGE,
+        limit: ADMIN_POLICY.COUNT_ONLY_LIMIT,
         status: PhotoTaskStatus.PENDING,
       }),
       this._kycTaskRepository.findAllPaginated({
-        page: ADMIN_POLICY.MODERATION_QUEUE_COUNT_PAGE,
-        limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
+        page: ADMIN_POLICY.COUNT_ONLY_PAGE,
+        limit: ADMIN_POLICY.COUNT_ONLY_LIMIT,
         status: KycTaskStatus.PENDING,
       }),
       this._photoTaskRepository.countPendingByDaySince(historyStart),
