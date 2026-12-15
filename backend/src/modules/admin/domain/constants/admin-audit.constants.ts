@@ -2,6 +2,7 @@ export const ADMIN_AUDIT_QUERY_LIMITS = {
   MIN_PAGE: 1,
   MAX_PAGE: Number.MAX_SAFE_INTEGER,
   MIN_LIMIT: 1,
+  DEFAULT_LIMIT: 20,
   MAX_LIMIT: 100,
 } as const;
 
