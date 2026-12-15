@@ -15,6 +15,16 @@ export const ADMIN_AUDIT_DATE_VALIDATION = {
   MAX_MINUTE_OR_SECOND: 59,
 } as const;
 
+export const ADMIN_AUDIT_DETAILS_LIMITS = {
+  MAX_STRING_LENGTH: 200,
+  MAX_ARRAY_LENGTH: 25,
+  MIN_PRINTABLE_CHAR_CODE: 32,
+  DEL_CHAR_CODE: 127,
+  TAB_CHAR_CODE: 9,
+  LF_CHAR_CODE: 10,
+  CR_CHAR_CODE: 13,
+} as const;
+
 export const ADMIN_AUDIT_ERROR_MESSAGES = {
   ADMIN_ID_REQUIRED: 'Admin ID is required to create an audit log.',
   INVALID_ACTION: (action: string) => `Invalid audit action: ${action}`,
