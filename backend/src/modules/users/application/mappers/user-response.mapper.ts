@@ -2,6 +2,7 @@ import { UserAggregate } from '../../domain/entities/user.entity';
 import { UserResponseDto } from '../dtos/user-response.dto';
 import { IStorageService } from '../interfaces/storage-service.interface';
 import { GetProfileDataResult } from '../interfaces/get-profile.use-case.interface';
+import { UpdateUserTimezoneResult } from '../interfaces/update-user-timezone.use-case.interface';
 
 export class UserResponseMapper {
   public static toResponse(entity: UserAggregate): UserResponseDto {
@@ -74,6 +75,12 @@ export class UserResponseMapper {
       medicalRecord: entity.medicalRecord ? entity.medicalRecord.toJSON() : null,
       kycCompleted: entity.kycCompleted,
       onboardingCompleted: entity.onboardingCompleted,
+    };
+  }
+
+  public static toTimezoneResult(entity: UserAggregate): UpdateUserTimezoneResult {
+    return {
+      timezone: entity.timezone,
     };
   }
 }

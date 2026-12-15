@@ -8,6 +8,7 @@ import {
   IUpdateUserTimezoneUseCase,
   UpdateUserTimezoneResult,
 } from '../interfaces/update-user-timezone.use-case.interface';
+import { UserResponseMapper } from '../mappers/user-response.mapper';
 
 @Injectable()
 export class UpdateUserTimezoneUseCase implements IUpdateUserTimezoneUseCase {
@@ -22,6 +23,6 @@ export class UpdateUserTimezoneUseCase implements IUpdateUserTimezoneUseCase {
     user.updateTimezone(dto.timezone);
     await this._userRepository.update(user);
 
-    return { timezone: user.timezone };
+    return UserResponseMapper.toTimezoneResult(user);
   }
 }
