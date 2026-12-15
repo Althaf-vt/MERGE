@@ -9,6 +9,15 @@ export class UserDashboardMetricsDtoMapper {
       suspendedUsers: snapshot.suspendedUsers,
       bannedUsers: snapshot.bannedUsers,
       kycVerifiedUsers: snapshot.kycVerifiedUsers,
+      kycHeatmap: snapshot.kycHeatmap.map((day) => ({
+        date: day.date,
+        label: day.label,
+        slots: [...day.slots],
+      })),
+      dailySignups14d: snapshot.dailySignups14d.map((point) => ({
+        date: point.date,
+        count: point.count,
+      })),
     };
   }
 }
