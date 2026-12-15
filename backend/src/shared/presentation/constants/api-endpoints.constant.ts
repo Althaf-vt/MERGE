@@ -41,6 +41,7 @@ export const API_ENDPOINTS = {
     LIFESTYLE: 'lifestyle',
     BIO_GENERATE: 'bio/generate',
     BIO_SAVE: 'bio/save',
+    TIMEZONE: 'timezone',
     SECURITY_OTP_REQUEST: 'security/otp/request',
     SECURITY_PASSWORD: 'security/password',
     SECURITY_EMAIL_INITIATE: 'security/email/initiate',
