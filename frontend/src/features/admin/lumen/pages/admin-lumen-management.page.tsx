@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { useGetAdminLumenAnalyticsQuery } from '../api/admin-lumen.api';
 import { AdminLumenActivityTable } from '../components/admin-lumen-activity-table.component';
@@ -42,17 +43,24 @@ export const AdminLumenManagementPage: React.FC = () => {
                 ))}
             </nav>
 
-            {activeTab === 'ANALYTICS' && (
-                <AdminLumenAnalytics
-                    analytics={analyticsResponse?.data}
-                    isLoading={isLoading}
-                    isError={isError}
-                    error={error}
-                />
-            )}
-            {activeTab === 'RECOMMENDATIONS' && <AdminLumenRecommendationsTable />}
-            {activeTab === 'ACTIVITY' && <AdminLumenActivityTable />}
-            {activeTab === 'CONFIG' && <AdminLumenConfigPanel />}
+            <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+            >
+                {activeTab === 'ANALYTICS' && (
+                    <AdminLumenAnalytics
+                        analytics={analyticsResponse?.data}
+                        isLoading={isLoading}
+                        isError={isError}
+                        error={error}
+                    />
+                )}
+                {activeTab === 'RECOMMENDATIONS' && <AdminLumenRecommendationsTable />}
+                {activeTab === 'ACTIVITY' && <AdminLumenActivityTable />}
+                {activeTab === 'CONFIG' && <AdminLumenConfigPanel />}
+            </motion.div>
 
             <AdminLumenTriggerModal isOpen={isTriggerOpen} onClose={() => setIsTriggerOpen(false)} />
         </AdminPageTransition>
