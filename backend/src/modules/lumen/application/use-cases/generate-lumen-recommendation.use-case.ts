@@ -1,6 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
+import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import {
   BILLING_SUBSCRIPTION_FACADE,
   IBillingSubscriptionFacade,
@@ -18,7 +19,7 @@ import {
   PUBLIC_PROFILE_FACADE,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY } from '../../domain/constants/lumen.constants';
+import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
 import { LumenActivityLog } from '../../domain/entities/lumen-activity-log.entity';
 import { LumenRecommendation } from '../../domain/entities/lumen-recommendation.entity';
 import { LumenActivityEventType, LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
@@ -41,8 +42,19 @@ import {
   IGenerateLumenRecommendationUseCase,
 } from '../interfaces/lumen-scheduler.use-cases.interface';
 
+function isMongoDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === LUMEN_APPLICATION_CONSTANTS.MONGO_DUPLICATE_KEY_ERROR_CODE
+  );
+}
+
 @Injectable()
 export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecommendationUseCase {
+  private readonly _logger = new Logger(GenerateLumenRecommendationUseCase.name);
+
   constructor(
     @Inject(USER_LUMEN_FACADE) private readonly _userLumenFacade: IUserLumenFacade,
     @Inject(SYSTEM_SETTINGS_FACADE) private readonly _systemSettingsFacade: ISystemSettingsFacade,
@@ -85,7 +97,7 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
     }
 
     const dormantCutoff = new Date(
-      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_APPLICATION_CONSTANTS.MS_PER_DAY,
+      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY,
     );
     if (!schedule.lastLogin || schedule.lastLogin < dormantCutoff) {
       return {
@@ -101,7 +113,11 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
     );
     const targetQuota = hasHighQuota ? aiPolicy.lumenPremiumDailyQuota : aiPolicy.lumenFreeDailyQuota;
 
-    if (schedule.lumenRecommendationGeneratedToday >= targetQuota) {
+    const { localDate } = LumenSchedulePolicy.getLocalClockParts(now, schedule.timezone);
+    const isNewLocalDay = localDate !== schedule.lastLumenResetLocalDate;
+    const effectiveGeneratedToday = isNewLocalDay ? 0 : schedule.lumenRecommendationGeneratedToday;
+
+    if (effectiveGeneratedToday >= targetQuota) {
       return {
         generated: false,
         recommendationId: null,
@@ -126,21 +142,6 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
         recommendationId: null,
         reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.PENDING_BACKLOG_FULL,
       };
-    }
-
-    if (input.scheduledUtcHour !== undefined) {
-      const slotClaimed = await this._userLumenFacade.claimLumenMatchSlot(
-        input.userId,
-        input.scheduledUtcHour,
-        targetQuota,
-      );
-      if (!slotClaimed) {
-        return {
-          generated: false,
-          recommendationId: null,
-          reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.SLOT_ALREADY_CLAIMED,
-        };
-      }
     }
 
     const priorCandidateIds = await this._recommendationRepository.findCandidateIdsForUser(input.userId);
@@ -201,12 +202,35 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
       draftGenerationEnabled: aiPolicy.lumenDraftGenerationEnabled,
     });
 
-    const { localDate } = LumenSchedulePolicy.getLocalClockParts(now, schedule.timezone);
+    if (input.scheduledUtcHour !== undefined) {
+      const slotClaimed = await this._userLumenFacade.claimLumenMatchSlot(
+        input.userId,
+        input.scheduledUtcHour,
+        targetQuota,
+      );
+      if (!slotClaimed) {
+        return {
+          generated: false,
+          recommendationId: null,
+          reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.SLOT_ALREADY_CLAIMED,
+        };
+      }
+    }
+
+    const quotaReserved = await this._userLumenFacade.incrementLumenGeneratedToday(input.userId, targetQuota);
+    if (!quotaReserved) {
+      return {
+        generated: false,
+        recommendationId: null,
+        reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.DAILY_QUOTA_REACHED,
+      };
+    }
+
     const expiryHours =
       aiPolicy.lumenRecommendationExpiryHours > 0
         ? aiPolicy.lumenRecommendationExpiryHours
         : LUMEN_POLICY.DEFAULT_EXPIRY_HOURS;
-    const expiresAt = new Date(now.getTime() + expiryHours * LUMEN_APPLICATION_CONSTANTS.MS_PER_HOUR);
+    const expiresAt = new Date(now.getTime() + expiryHours * LUMEN_TIME_CONSTANTS.MS_PER_HOUR);
     const recommendationCode = `${LUMEN_POLICY.RECOMMENDATION_CODE_PREFIX}-${localDate.replace(/-/g, '')}-${randomBytes(LUMEN_APPLICATION_CONSTANTS.RECOMMENDATION_CODE_RANDOM_BYTES).toString('hex').toUpperCase()}`;
 
     const recommendation = new LumenRecommendation({
@@ -232,8 +256,23 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
       scheduledUtcHour: input.scheduledUtcHour ?? now.getUTCHours(),
     });
 
-    const saved = await this._recommendationRepository.create(recommendation);
-    await this._userLumenFacade.incrementLumenGeneratedToday(input.userId, targetQuota);
+    let saved: LumenRecommendation;
+    try {
+      saved = await this._recommendationRepository.create(recommendation);
+    } catch (error: unknown) {
+      if (isMongoDuplicateKeyError(error)) {
+        this._logger.warn(
+          `Duplicate Lumen recommendation skipped for user ${input.userId} and candidate ${selection.winner.id}`,
+        );
+        return {
+          generated: false,
+          recommendationId: null,
+          reason: LUMEN_APPLICATION_CONSTANTS.OUTCOME_REASONS.DUPLICATE_CANDIDATE,
+        };
+      }
+      this._logger.error(`Failed to persist Lumen recommendation for user ${input.userId}: ${getErrorMessage(error)}`);
+      throw error;
+    }
 
     await this._activityLogRepository.create(
       new LumenActivityLog({

@@ -9,7 +9,7 @@ import {
   SYSTEM_SETTINGS_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY } from '../../domain/constants/lumen.constants';
+import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
 import { LumenActivityLog } from '../../domain/entities/lumen-activity-log.entity';
 import { LumenActivityEventType } from '../../domain/enums/lumen.enums';
 import {
@@ -17,7 +17,6 @@ import {
   LUMEN_ACTIVITY_LOG_REPOSITORY,
 } from '../../domain/interfaces/lumen-activity-log-repository.interface';
 import { LumenSchedulePolicy } from '../../domain/policies/lumen-schedule.policy';
-import { LUMEN_APPLICATION_CONSTANTS } from '../constants/lumen-application.constants';
 import { IReconcileUserDailyScheduleUseCase } from '../interfaces/lumen-scheduler.use-cases.interface';
 
 @Injectable()
@@ -47,7 +46,7 @@ export class ReconcileUserDailyScheduleUseCase implements IReconcileUserDailySch
     }
 
     const dormantCutoff = new Date(
-      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_APPLICATION_CONSTANTS.MS_PER_DAY,
+      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY,
     );
     if (!schedule.lastLogin || schedule.lastLogin < dormantCutoff) {
       return;
