@@ -223,6 +223,10 @@ import { SupportAttachmentStorageService } from './infrastructure/storage/suppor
 import { SupportController } from './presentation/controllers/support.controller';
 import { SupportAppealController } from './presentation/controllers/support-appeal.controller';
 import { AdminSupportController } from './presentation/controllers/admin-support.controller';
+import { GET_SUPPORT_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-support-dashboard-metrics.use-case.interface';
+import { GetSupportDashboardMetricsUseCase } from './application/use-cases/get-support-dashboard-metrics.use-case';
+import { SUPPORT_METRICS_FACADE } from './application/interfaces/support-metrics-facade.interface';
+import { SupportMetricsFacade } from './application/services/support-metrics.facade';
 
 @Module({
   imports: [
@@ -364,7 +368,10 @@ import { AdminSupportController } from './presentation/controllers/admin-support
     { provide: RESUME_SUPPORT_TICKET_FROM_USER_REPLY_USE_CASE, useClass: ResumeSupportTicketFromUserReplyUseCase },
     { provide: REOPEN_SUPPORT_TICKET_USE_CASE, useClass: ReopenSupportTicketUseCase },
     { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
+    { provide: GET_SUPPORT_DASHBOARD_METRICS_USE_CASE, useClass: GetSupportDashboardMetricsUseCase },
+    { provide: SUPPORT_METRICS_FACADE, useClass: SupportMetricsFacade },
   ],
+  exports: [SUPPORT_METRICS_FACADE],
   controllers: [SupportController, SupportAppealController, AdminSupportController],
 })
 export class SupportModule {}
