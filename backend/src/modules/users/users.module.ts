@@ -148,6 +148,8 @@ import { MediaFacade } from './application/services/media.facade';
 import { EnvConfig } from '../../shared/infrastructure/config/env.config';
 import { PUBLIC_PROFILE_FACADE } from './application/interfaces/public-profile-facade.interface';
 import { PublicProfileFacade } from './application/services/public-profile.facade';
+import { UPDATE_USER_TIMEZONE_USE_CASE } from './application/interfaces/update-user-timezone.use-case.interface';
+import { UpdateUserTimezoneUseCase } from './application/use-cases/update-user-timezone.use-case';
 import { HTTP_CLIENT } from './infrastructure/tokens/http-client.token';
 import { USER_APP_CONFIG } from './application/interfaces/user-app-config.interface';
 import { SUSPEND_USER_USE_CASE } from './application/interfaces/suspend-user.use-case.interface';
@@ -297,6 +299,7 @@ import { SupportAppealLinkFactory } from './infrastructure/services/support-appe
     { provide: GET_BLOCKED_USERS_USE_CASE, useClass: GetBlockedUsersUseCase },
     { provide: GET_PUBLIC_PROFILE_USE_CASE, useClass: GetPublicProfileUseCase },
     { provide: PUBLIC_PROFILE_FACADE, useClass: PublicProfileFacade },
+    { provide: UPDATE_USER_TIMEZONE_USE_CASE, useClass: UpdateUserTimezoneUseCase },
     { provide: USER_SUPPORT_APPEAL_LINK_FACTORY, useClass: SupportAppealLinkFactory },
     AdminPhotoReviewListener,
     AdminKycReviewListener,
