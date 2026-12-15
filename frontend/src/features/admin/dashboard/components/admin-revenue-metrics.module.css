@@ -1,9 +1,10 @@
 .panel {
     margin-top: 2rem;
-    padding: 1.4rem;
-    border-radius: 12px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-card);
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    background: var(--admin-surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .panelHeader {
@@ -23,24 +24,26 @@
 
 .panelTitle {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--admin-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--admin-text-secondary);
 }
 
 .roleBadge {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.08em;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    border: 1px solid var(--admin-border-color);
     color: var(--admin-text-secondary);
 }
 
 .panelSubtitle {
-    margin: 0.25rem 0 0;
+    margin: 0.45rem 0 0;
     font-size: 0.8rem;
     color: var(--admin-text-secondary);
 }
@@ -53,27 +56,33 @@
 
 .timestamp {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--admin-text-secondary);
 }
 
 .refreshBtn,
 .retryBtn {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.4rem 0.85rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--admin-border);
     border-radius: 6px;
-    border: 1px solid var(--admin-border-color);
-    background: transparent;
+    background: var(--admin-surface);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--admin-text-primary);
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
 }
 
 .refreshBtn:hover:not(:disabled),
-.retryBtn:hover {
+.retryBtn:hover,
+.refreshBtn:focus-visible,
+.retryBtn:focus-visible {
     border-color: var(--admin-border-hover);
+    color: var(--admin-accent-text);
+    outline: none;
 }
 
 .refreshBtn:disabled {
@@ -86,71 +95,69 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1.2rem;
+    border: 1px solid var(--admin-danger-border);
     border-radius: 8px;
-    border: 1px solid rgba(251, 113, 133, 0.35);
-    background: rgba(251, 113, 133, 0.08);
-    color: #fb7185;
+    background: var(--admin-danger-bg);
     font-size: 0.85rem;
+    color: var(--admin-danger-text);
 }
 
 .kpiGrid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-@media (max-width: 960px) {
-    .kpiGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 560px) {
-    .kpiGrid {
-        grid-template-columns: 1fr;
-    }
+    border-top: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--admin-border);
 }
 
 .kpiCard {
     display: flex;
+    min-width: 0;
     flex-direction: column;
     gap: 0.45rem;
     padding: 1rem 1.1rem;
-    border-radius: 8px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-elevated, var(--admin-bg-card));
+}
+
+.kpiCard + .kpiCard {
+    border-left: 1px solid var(--admin-border);
 }
 
 .kpiLabel {
     font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--admin-text-secondary);
 }
 
 .kpiValue {
     margin: 0;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 1.5rem;
-    font-weight: 500;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
     color: var(--admin-text-primary);
-    line-height: 1.15;
 }
 
 .kpiMeta {
+    overflow: hidden;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--admin-text-secondary);
 }
 
 .skeletonCard {
     height: 112px;
-    border-radius: 8px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-elevated, var(--admin-bg-card));
+    border-right: 1px solid var(--admin-border);
+    background: var(--admin-bg);
     animation: pulseSkeleton 1.5s ease-in-out infinite;
+}
+
+.skeletonCard:last-child {
+    border-right: 0;
 }
 
 @keyframes pulseSkeleton {
@@ -165,35 +172,37 @@
 
 .chartGrid {
     display: grid;
-    grid-template-columns: minmax(260px, 0.78fr) minmax(420px, 1.22fr);
-    gap: 1rem;
-    margin-top: 1rem;
+    grid-template-columns: minmax(280px, 0.78fr) minmax(420px, 1.22fr);
+    border-bottom: 1px solid var(--admin-border);
 }
 
 .chartCard {
     min-width: 0;
-    padding: 1rem 1.1rem;
-    border-radius: 8px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-elevated, var(--admin-bg-card));
+    padding: 1.25rem 1.1rem 1.1rem;
+}
+
+.chartCard + .chartCard {
+    border-left: 1px solid var(--admin-border);
 }
 
 .chartHeader {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
 }
 
 .chartTitle {
     margin: 0;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--admin-text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--admin-text-secondary);
 }
 
 .chartSubtitle {
-    margin: 0.2rem 0 0;
+    margin: 0.35rem 0 0;
     font-size: 0.72rem;
     color: var(--admin-text-secondary);
 }
@@ -260,8 +269,8 @@
 }
 
 .legendDot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
 }
 
@@ -308,14 +317,30 @@
     font-size: 9px;
 }
 
-.trendBarGroup {
+.trendArea {
+    opacity: 0.8;
+}
+
+.trendLine {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: drawTrend 0.8s ease-out forwards;
+}
+
+.trendPointGroup {
     cursor: crosshair;
     outline: none;
 }
 
-.trendBarGroup:focus rect,
-.trendBarGroup:hover rect {
-    filter: brightness(1.12);
+.trendPoint {
+    transition:
+        r 0.15s ease,
+        fill 0.15s ease;
+}
+
+.trendPointGroup:focus-visible .trendPoint {
+    fill: var(--admin-accent-bg);
+    filter: drop-shadow(0 0 4px rgba(var(--admin-accent-rgb), 0.5));
 }
 
 .trendTooltip {
@@ -324,14 +349,13 @@
     top: 0.15rem;
     right: 0.4rem;
     display: flex;
+    min-width: 190px;
     flex-direction: column;
     gap: 0.2rem;
-    min-width: 190px;
     padding: 0.55rem 0.65rem;
     border: 1px solid var(--admin-border-hover);
     border-radius: 6px;
-    background: var(--admin-bg);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    background: var(--admin-surface);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.68rem;
     color: var(--admin-text-secondary);
@@ -342,24 +366,26 @@
     color: var(--admin-text-primary);
 }
 
+@keyframes drawTrend {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
 .chartEmpty {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 220px;
-    border-radius: 6px;
     border: 1px dashed var(--admin-border);
-    color: var(--admin-text-secondary);
+    border-radius: 6px;
     font-size: 0.78rem;
+    color: var(--admin-text-secondary);
 }
 
 .transactionsCard {
     min-width: 0;
-    margin-top: 1rem;
-    padding: 1rem 1.1rem;
-    border-radius: 8px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-elevated, var(--admin-bg-card));
+    padding: 1.25rem 0 0;
 }
 
 .transactionsHeader {
@@ -378,8 +404,10 @@
     text-decoration: none;
 }
 
-.viewAllLink:hover {
+.viewAllLink:hover,
+.viewAllLink:focus-visible {
     text-decoration: underline;
+    outline: none;
 }
 
 .tableScroll {
@@ -395,18 +423,18 @@
 .transactionsTable th {
     padding: 0.55rem 0.65rem;
     border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-text-subtle);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.66rem;
     font-weight: 600;
     text-align: left;
+    color: var(--admin-text-subtle);
 }
 
 .transactionsTable td {
     padding: 0.75rem 0.65rem;
     border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-text-secondary);
     vertical-align: middle;
+    color: var(--admin-text-secondary);
 }
 
 .transactionsTable tbody tr:last-child td {
@@ -417,20 +445,20 @@
     display: block;
     max-width: 280px;
     overflow: hidden;
-    color: var(--admin-text-primary);
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: var(--admin-text-primary);
 }
 
 .typeBadge,
 .statusBadge {
     display: inline-flex;
-    align-items: center;
     width: fit-content;
-    border-radius: 999px;
+    align-items: center;
+    border-radius: 9999px;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.64rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
 }
@@ -444,7 +472,6 @@
 .statusBadge {
     gap: 0.35rem;
     padding: 0.32rem 0.48rem;
-    border: 1px solid transparent;
 }
 
 .statusDot {
@@ -455,54 +482,81 @@
 }
 
 .statusCompleted {
-    border-color: rgba(52, 211, 153, 0.25);
     background: rgba(16, 185, 129, 0.1);
     color: #34d399;
 }
 
 .statusPending {
-    border-color: rgba(251, 191, 36, 0.25);
     background: rgba(245, 158, 11, 0.1);
     color: #fbbf24;
 }
 
 .statusFailed {
-    border-color: rgba(248, 113, 113, 0.25);
     background: rgba(239, 68, 68, 0.1);
     color: #f87171;
 }
 
-.transactionAmount {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    color: var(--admin-text-primary);
-    white-space: nowrap;
-}
-
+.transactionAmount,
 .transactionDate {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     white-space: nowrap;
 }
 
+.transactionAmount {
+    color: var(--admin-text-primary);
+}
+
 .transactionsEmpty {
     display: flex;
+    min-height: 120px;
     align-items: center;
     justify-content: center;
-    min-height: 120px;
     border: 1px dashed var(--admin-border);
     border-radius: 6px;
-    color: var(--admin-text-secondary);
     font-size: 0.78rem;
+    color: var(--admin-text-secondary);
 }
 
 @media (max-width: 1100px) {
+    .kpiGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kpiCard:nth-child(3) {
+        border-left: 0;
+    }
+
+    .kpiCard:nth-child(n + 3) {
+        border-top: 1px solid var(--admin-border);
+    }
+
     .chartGrid {
         grid-template-columns: 1fr;
+    }
+
+    .chartCard + .chartCard {
+        border-top: 1px solid var(--admin-border);
+        border-left: 0;
     }
 }
 
 @media (max-width: 560px) {
-    .chartGrid {
-        grid-template-columns: minmax(0, 1fr);
+    .panel {
+        padding: 1.1rem;
+        border-radius: 12px;
+    }
+
+    .kpiGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpiCard + .kpiCard {
+        border-top: 1px solid var(--admin-border);
+        border-left: 0;
+    }
+
+    .kpiCard:nth-child(3) {
+        border-left: 0;
     }
 
     .donutLayout {
@@ -517,5 +571,16 @@
     .trendTooltip {
         right: 0;
         min-width: 170px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trendLine {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .skeletonCard {
+        animation: none;
     }
 }
