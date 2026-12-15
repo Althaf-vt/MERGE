@@ -19,6 +19,18 @@ export interface PaginatedBillingTransactionsResult {
   total: number;
 }
 
+export interface BillingDateRangeFilter {
+  readonly startDate: Date;
+  readonly endDate: Date;
+}
+
+export interface BillingRevenueTrendPoint {
+  readonly date: string;
+  readonly subscriptionRevenue: number;
+  readonly creditPackRevenue: number;
+  readonly totalRevenue: number;
+}
+
 export interface BillingTransactionMetricsSnapshot {
   readonly currency: string;
   readonly totalRevenue: number;
@@ -27,6 +39,7 @@ export interface BillingTransactionMetricsSnapshot {
   readonly totalTransactions: number;
   readonly successfulTransactions: number;
   readonly recentRevenue30d: number;
+  readonly recentRevenueInRange: number;
 }
 
 export interface IBillingTransactionRepository extends IBaseRepository<BillingTransaction> {
@@ -39,5 +52,7 @@ export interface IBillingTransactionRepository extends IBaseRepository<BillingTr
   ): Promise<PaginatedBillingTransactionsResult>;
   findLatestCompletedSubscriptionTransaction(userId: string, planId: string): Promise<BillingTransaction | null>;
   findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult>;
-  getRevenueMetrics(sinceDate: Date): Promise<BillingTransactionMetricsSnapshot>;
+  getRevenueMetrics(range: BillingDateRangeFilter): Promise<BillingTransactionMetricsSnapshot>;
+  getDailyRevenueTrend(range: BillingDateRangeFilter): Promise<readonly BillingRevenueTrendPoint[]>;
+  findRecentTransactions(limit: number): Promise<readonly BillingTransaction[]>;
 }
