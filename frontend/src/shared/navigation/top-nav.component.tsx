@@ -33,6 +33,7 @@ export const TopNav = () => {
     const { customLogoUrl, isCustomLogo, logoSrc } = resolveBrandLogo(publicSettings, failedLogoUrl, LogoFull);
 
     const showCoachingLink = publicSettings ? publicSettings.scenePartnerEnabled : true;
+    const showLumenLink = publicSettings ? publicSettings.lumenEnabled : true;
     const showRegisterButton = publicSettings ? publicSettings.allowRegistrations : true;
     const safetyHref = publicSettings?.privacyPolicyUrl?.trim() || '';
     const supportEmail = publicSettings?.supportEmail?.trim();
@@ -75,6 +76,11 @@ export const TopNav = () => {
                         {showCoachingLink && (
                             <Link to="/scene-partner" className={styles.logoLink}>
                                 <span className={styles.navLink}>Coaching</span>
+                            </Link>
+                        )}
+                        {showLumenLink && (
+                            <Link to={APP_ROUTES.APP.LUMEN} className={styles.logoLink}>
+                                <span className={styles.navLink}>Lumen</span>
                             </Link>
                         )}
                     </>
