@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { IUserRepository, USER_REPOSITORY } from '../../domain/interfaces/user-repository.interface';
 import { IGetUserDashboardMetricsUseCase } from '../interfaces/get-user-dashboard-metrics.use-case.interface';
 import { FacadeUserDashboardMetricsDto } from '../interfaces/user-management-facade.interface';
+import { UserDashboardMetricsDtoMapper } from '../mappers/user-dashboard-metrics-dto.mapper';
 
 @Injectable()
 export class GetUserDashboardMetricsUseCase implements IGetUserDashboardMetricsUseCase {
@@ -11,6 +12,7 @@ export class GetUserDashboardMetricsUseCase implements IGetUserDashboardMetricsU
   ) {}
 
   async execute(): Promise<FacadeUserDashboardMetricsDto> {
-    return this._userRepository.getDashboardMetrics();
+    const snapshot = await this._userRepository.getDashboardMetrics();
+    return UserDashboardMetricsDtoMapper.toFacadeDto(snapshot);
   }
 }
