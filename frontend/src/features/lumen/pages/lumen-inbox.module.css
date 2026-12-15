@@ -95,13 +95,13 @@
 .pageButton {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.5rem 1rem;
+    gap: 0.3rem;
+    padding: 0.36rem 0.8rem;
     border-radius: 9999px;
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #334155;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -125,8 +125,8 @@
 /* Detail Page Layout */
 .detailGrid {
     display: grid;
-    grid-template-columns: 360px 1fr;
-    gap: 1.75rem;
+    grid-template-columns: 290px 1fr;
+    gap: 1.25rem;
     align-items: start;
 }
 
@@ -138,13 +138,13 @@
 
 .heroCard {
     position: relative;
-    border-radius: 24px;
+    border-radius: 18px;
     overflow: hidden;
     background: #0f172a;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 4 / 5;
     box-shadow:
-        0 20px 44px -12px rgba(109, 40, 217, 0.22),
-        0 10px 24px -6px rgba(0, 0, 0, 0.12);
+        0 16px 34px -10px rgba(109, 40, 217, 0.2),
+        0 8px 18px -6px rgba(0, 0, 0, 0.1);
 }
 
 .heroPhoto {
@@ -175,70 +175,70 @@
 
 .heroTopBadges {
     position: absolute;
-    top: 1rem;
-    left: 1rem;
-    right: 1rem;
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.4rem;
 }
 
 .heroScorePill {
-    padding: 0.38rem 0.85rem;
+    padding: 0.26rem 0.65rem;
     border-radius: 9999px;
     background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
     color: #ffffff;
-    font-size: 0.82rem;
+    font-size: 0.74rem;
     font-weight: 700;
     box-shadow: 0 4px 12px rgba(109, 40, 217, 0.35);
 }
 
 .heroStatusPill {
-    padding: 0.35rem 0.8rem;
+    padding: 0.24rem 0.6rem;
     border-radius: 9999px;
     background: rgba(15, 23, 42, 0.72);
     backdrop-filter: blur(8px);
     color: #f8fafc;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 600;
 }
 
 .heroBottom {
     position: absolute;
-    bottom: 1.25rem;
-    left: 1.25rem;
-    right: 1.25rem;
+    bottom: 0.9rem;
+    left: 0.9rem;
+    right: 0.9rem;
     color: #ffffff;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.25rem;
 }
 
 .heroName {
     margin: 0;
-    font-size: 1.65rem;
+    font-size: 1.3rem;
     font-weight: 800;
     line-height: 1.15;
 }
 
 .heroLocation {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.88);
 }
 
 .heroTrustRow {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.35rem;
+    gap: 0.3rem;
+    margin-top: 0.25rem;
 }
 
 .trustBadge {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    padding: 0.22rem 0.6rem;
+    padding: 0.16rem 0.5rem;
     border-radius: 9999px;
     background: rgba(16, 185, 129, 0.22);
     border: 1px solid rgba(16, 185, 129, 0.45);
@@ -248,38 +248,38 @@
 .detailColumn {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
 .detailCard {
     background: #ffffff;
     border: 1px solid #f1f5f9;
-    border-radius: 20px;
-    padding: 1.5rem;
+    border-radius: 16px;
+    padding: 1.1rem 1.25rem;
     box-shadow:
-        0 10px 28px -8px rgba(109, 40, 217, 0.06),
-        0 4px 12px rgba(0, 0, 0, 0.03);
+        0 8px 22px -8px rgba(109, 40, 217, 0.06),
+        0 4px 10px rgba(0, 0, 0, 0.03);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 0.9rem;
 }
 
 .assessmentText {
     margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.6;
+    font-size: 0.9rem;
+    line-height: 1.5;
     color: #1e293b;
 }
 
 .insightGroup {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.4rem;
 }
 
 .sectionHeading {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -289,15 +289,15 @@
 .chipGrid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem;
 }
 
 .insightChip {
-    padding: 0.4rem 0.85rem;
-    border-radius: 12px;
+    padding: 0.3rem 0.68rem;
+    border-radius: 10px;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     color: #334155;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 500;
 }
