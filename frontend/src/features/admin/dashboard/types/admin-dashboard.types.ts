@@ -2,7 +2,20 @@ import type { WidgetItem } from '../../../../shared/types/ui.types';
 
 export type AdminTheme = 'dark' | 'light';
 
-export type DashboardWidgetKind = 'runs' | 'health' | 'cost' | 'failures' | 'traces' | 'evals' | 'tools' | 'models';
+export type DashboardWidgetKind =
+    | 'runs'
+    | 'health'
+    | 'cost'
+    | 'failures'
+    | 'traces'
+    | 'evals'
+    | 'tools'
+    | 'models'
+    | 'connections'
+    | 'chat'
+    | 'casting'
+    | 'adminTeam'
+    | 'platformControls';
 
 export type AdminDashboardTimeframe = '7d' | '14d' | '30d' | '90d';
 
