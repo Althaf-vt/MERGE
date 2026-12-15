@@ -11,6 +11,11 @@ export class LumenSchedulePolicy {
     }
   }
 
+  public static getDormantCutoff(now: Date): Date {
+    LumenSchedulePolicy.assertValidDate(now);
+    return new Date(now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY);
+  }
+
   public static resolveValidTimezone(timezone: string | null | undefined): string {
     const trimmed = timezone?.trim();
     if (!trimmed) {
