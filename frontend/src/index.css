@@ -1,6 +1,16 @@
 /* 1. Import the 'Inter' font with necessary weights */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+:root {
+    --top-nav-clearance: 6.5rem;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --top-nav-clearance: 5.5rem;
+    }
+}
+
 html,
 body {
     margin: 0;
