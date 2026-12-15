@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { BILLING_POLICY, PRORATION_POLICY } from '../../domain/constants/billing.constants';
+import { BILLING_POLICY } from '../../domain/constants/billing.constants';
 import {
   BILLING_TRANSACTION_REPOSITORY,
+  BillingDateRangeFilter,
   IBillingTransactionRepository,
 } from '../../domain/interfaces/billing-transaction-repository.interface';
 import {
@@ -9,7 +10,7 @@ import {
   USER_SUBSCRIPTION_REPOSITORY,
 } from '../../domain/interfaces/user-subscription-repository.interface';
 import { IGetBillingDashboardMetricsUseCase } from '../interfaces/billing-dashboard-metrics.use-case.interface';
-import { FacadeBillingDashboardMetricsDto } from '../interfaces/billing-facades.interface';
+import { FacadeBillingDashboardMetricsDto, FacadeBillingDateRangeDto } from '../interfaces/billing-facades.interface';
 import { BillingDashboardMetricsDtoMapper } from '../mappers/billing-dashboard-metrics-dto.mapper';
 
 @Injectable()
@@ -21,15 +22,27 @@ export class GetBillingDashboardMetricsUseCase implements IGetBillingDashboardMe
     private readonly _userSubscriptionRepository: IUserSubscriptionRepository,
   ) {}
 
-  async execute(): Promise<FacadeBillingDashboardMetricsDto> {
-    const windowMs = BILLING_POLICY.REVENUE_METRICS_WINDOW_DAYS * PRORATION_POLICY.MS_PER_DAY;
-    const sinceDate = new Date(Date.now() - windowMs);
+  async execute(range?: FacadeBillingDateRangeDto): Promise<FacadeBillingDashboardMetricsDto> {
+    const endDate = range ? new Date(range.endDate.getTime()) : new Date();
+    const startDate = range
+      ? new Date(range.startDate.getTime())
+      : new Date(endDate.getTime() - BILLING_POLICY.REVENUE_METRICS_WINDOW_DAYS * BILLING_POLICY.MS_PER_DAY);
 
-    const [transactionMetrics, activeSubscriptions] = await Promise.all([
-      this._billingTransactionRepository.getRevenueMetrics(sinceDate),
+    const dateRange: BillingDateRangeFilter = { startDate, endDate };
+
+    const [transactionMetrics, revenueTrend, recentTransactions, activeSubscriptions] = await Promise.all([
+      this._billingTransactionRepository.getRevenueMetrics(dateRange),
+      this._billingTransactionRepository.getDailyRevenueTrend(dateRange),
+      this._billingTransactionRepository.findRecentTransactions(BILLING_POLICY.RECENT_TRANSACTIONS_DASHBOARD_LIMIT),
       this._userSubscriptionRepository.countActiveSubscriptions(),
     ]);
 
-    return BillingDashboardMetricsDtoMapper.toFacadeDto(transactionMetrics, activeSubscriptions);
+    return BillingDashboardMetricsDtoMapper.toFacadeDto(
+      transactionMetrics,
+      activeSubscriptions,
+      revenueTrend,
+      recentTransactions,
+      dateRange,
+    );
   }
 }
