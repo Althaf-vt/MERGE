@@ -12,6 +12,10 @@ import { GetModerationQueueMetricsUseCase } from './application/use-cases/get-mo
 import { ADMIN_SUPPORT_FACADE } from './application/interfaces/admin-support-facade.interface';
 import { AdminSupportFacade } from './application/services/admin-support.facade';
 import { AdminFacade } from './application/services/admin.facade';
+import { ADMIN_SESSION_AUTHORIZATION_FACADE } from './application/interfaces/admin-session-authorization-facade.interface';
+import { AUTHORIZE_ADMIN_SESSION_USE_CASE } from './application/interfaces/authorize-admin-session.use-case.interface';
+import { AdminSessionAuthorizationFacade } from './application/services/admin-session-authorization.facade';
+import { AuthorizeAdminSessionUseCase } from './application/use-cases/authorize-admin-session.use-case';
 import {
   CHECK_SUPPORT_ADMIN_AUTHORIZATION_USE_CASE,
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
@@ -65,7 +69,6 @@ import { RecordAdminAuditLogUseCase } from './application/use-cases/record-admin
 import { GetAdminAuditLogsUseCase } from './application/use-cases/get-admin-audit-logs.use-case';
 import { GetScenarioActivityHistoryUseCase } from './application/use-cases/get-scenario-activity-history.use-case';
 import { AdminAuditInterceptor } from './presentation/interceptors/admin-audit.interceptor';
-import { AdminSessionGuard } from './infrastructure/security/guards/admin-session.guard';
 import { MANAGE_USER_STATUS_USE_CASE } from './application/interfaces/manage-user-status.use-case.interface';
 import { ManageUserStatusUseCase } from './application/use-cases/manage-user-status.use-case';
 import { GET_ADMIN_USERS_USE_CASE } from './application/interfaces/get-admin-users.use-case.interface';
@@ -474,7 +477,8 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: ADMIN_FACADE, useClass: AdminFacade },
     { provide: ADMIN_METRICS_FACADE, useClass: AdminMetricsFacade },
     { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
-    AdminSessionGuard,
+    { provide: AUTHORIZE_ADMIN_SESSION_USE_CASE, useClass: AuthorizeAdminSessionUseCase },
+    { provide: ADMIN_SESSION_AUTHORIZATION_FACADE, useClass: AdminSessionAuthorizationFacade },
     AdminAuditInterceptor,
     // Register Event Listener
     SupportAssignmentAuditListener,
@@ -486,9 +490,8 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     ADMIN_FACADE,
     ADMIN_METRICS_FACADE,
     ADMIN_SUPPORT_FACADE,
-    AdminSessionGuard,
     AdminAuditInterceptor,
-    ADMIN_SESSION_SERVICE,
+    ADMIN_SESSION_AUTHORIZATION_FACADE,
     RECORD_ADMIN_AUDIT_LOG_USE_CASE,
   ],
 })
