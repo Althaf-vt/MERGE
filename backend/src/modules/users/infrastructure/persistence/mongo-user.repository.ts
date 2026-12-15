@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
+  DailyCountSnapshot,
   IUserRepository,
+  KycHeatmapDaySnapshot,
   PaginatedResult,
   UserDashboardMetricsSnapshot,
   UserFilters,
 } from '../../domain/interfaces/user-repository.interface';
+import { USER_DASHBOARD_METRICS_POLICY } from '../../domain/constants/user-dashboard-metrics.constants';
 import { InjectModel } from '@nestjs/mongoose';
 import { UserAggregate } from '../../domain/entities/user.entity';
 import { UserPersistenceMapper } from './mappers/user-persistence.mapper';
@@ -200,13 +203,118 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
   }
 
   async getDashboardMetrics(): Promise<UserDashboardMetricsSnapshot> {
-    const [totalUsers, activeUsers, suspendedUsers, bannedUsers, kycVerifiedUsers] = await Promise.all([
-      this._model.countDocuments({}).exec(),
-      this._model.countDocuments({ accountStatus: UserStatus.ACTIVE }).exec(),
-      this._model.countDocuments({ accountStatus: UserStatus.SUSPENDED }).exec(),
-      this._model.countDocuments({ accountStatus: UserStatus.BANNED }).exec(),
-      this._model.countDocuments({ 'kycVerification.verificationStatus': VerificationStatus.APPROVED }).exec(),
-    ]);
+    interface HeatmapBucketRow {
+      readonly _id: { readonly date: string; readonly slot: number };
+      readonly count: number;
+    }
+    interface DailySignupRow {
+      readonly _id: string;
+      readonly count: number;
+    }
+
+    const now = new Date();
+    const todayUtcStartMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const heatmapStart = new Date(
+      todayUtcStartMs - (USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_DAYS - 1) * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY,
+    );
+    const signupsStart = new Date(
+      todayUtcStartMs -
+        (USER_DASHBOARD_METRICS_POLICY.DAILY_SIGNUPS_DAYS - 1) * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY,
+    );
+
+    const [totalUsers, activeUsers, suspendedUsers, bannedUsers, kycVerifiedUsers, heatmapRows, signupRows] =
+      await Promise.all([
+        this._model.countDocuments({}).exec(),
+        this._model.countDocuments({ accountStatus: UserStatus.ACTIVE }).exec(),
+        this._model.countDocuments({ accountStatus: UserStatus.SUSPENDED }).exec(),
+        this._model.countDocuments({ accountStatus: UserStatus.BANNED }).exec(),
+        this._model.countDocuments({ 'kycVerification.verificationStatus': VerificationStatus.APPROVED }).exec(),
+        this._model
+          .aggregate<HeatmapBucketRow>([
+            {
+              $addFields: {
+                kycEventAt: { $ifNull: ['$kycVerification.approvedAt', '$kycVerification.submittedAt'] },
+              },
+            },
+            {
+              $match: {
+                kycEventAt: { $gte: heatmapStart },
+              },
+            },
+            {
+              $project: {
+                date: { $dateToString: { format: '%Y-%m-%d', date: '$kycEventAt' } },
+                slot: {
+                  $floor: {
+                    $divide: [
+                      {
+                        $add: [{ $multiply: [{ $hour: '$kycEventAt' }, 60] }, { $minute: '$kycEventAt' }],
+                      },
+                      USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOT_MINUTES,
+                    ],
+                  },
+                },
+              },
+            },
+            {
+              $group: {
+                _id: { date: '$date', slot: '$slot' },
+                count: { $sum: 1 },
+              },
+            },
+          ])
+          .exec(),
+        this._model
+          .aggregate<DailySignupRow>([
+            { $match: { createdAt: { $gte: signupsStart } } },
+            {
+              $group: {
+                _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                count: { $sum: 1 },
+              },
+            },
+          ])
+          .exec(),
+      ]);
+
+    const heatmapLookup = new Map<string, number>();
+    for (const row of heatmapRows) {
+      heatmapLookup.set(`${row._id.date}:${row._id.slot}`, row.count);
+    }
+
+    const currentUtcSlot = Math.floor(
+      (now.getUTCHours() * 60 + now.getUTCMinutes()) / USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOT_MINUTES,
+    );
+    const kycHeatmap: KycHeatmapDaySnapshot[] = [];
+    for (let offset = USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_DAYS - 1; offset >= 0; offset -= 1) {
+      const dayDate = new Date(todayUtcStartMs - offset * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY);
+      const dateStr = dayDate.toISOString().slice(0, 10);
+      const isToday = offset === 0;
+      const label = isToday
+        ? USER_DASHBOARD_METRICS_POLICY.TODAY_LABEL
+        : USER_DASHBOARD_METRICS_POLICY.UTC_WEEKDAY_LABELS[dayDate.getUTCDay()];
+      const slots: (number | null)[] = [];
+      for (let slot = 0; slot < USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOTS; slot += 1) {
+        if (isToday && slot > currentUtcSlot) {
+          slots.push(null);
+        } else {
+          slots.push(heatmapLookup.get(`${dateStr}:${slot}`) ?? 0);
+        }
+      }
+      kycHeatmap.push({ date: dateStr, label, slots });
+    }
+
+    const signupLookup = new Map<string, number>();
+    for (const row of signupRows) {
+      signupLookup.set(row._id, row.count);
+    }
+
+    const dailySignups14d: DailyCountSnapshot[] = [];
+    for (let offset = USER_DASHBOARD_METRICS_POLICY.DAILY_SIGNUPS_DAYS - 1; offset >= 0; offset -= 1) {
+      const dayDate = new Date(todayUtcStartMs - offset * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY);
+      const dateStr = dayDate.toISOString().slice(0, 10);
+      dailySignups14d.push({ date: dateStr, count: signupLookup.get(dateStr) ?? 0 });
+    }
 
     return {
       totalUsers,
@@ -214,6 +322,8 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
       suspendedUsers,
       bannedUsers,
       kycVerifiedUsers,
+      kycHeatmap,
+      dailySignups14d,
     };
   }
 }

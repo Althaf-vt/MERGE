@@ -20,12 +20,25 @@ export interface PaginatedResult<T> {
   limit: number;
 }
 
+export interface KycHeatmapDaySnapshot {
+  readonly date: string;
+  readonly label: string;
+  readonly slots: readonly (number | null)[];
+}
+
+export interface DailyCountSnapshot {
+  readonly date: string;
+  readonly count: number;
+}
+
 export interface UserDashboardMetricsSnapshot {
   readonly totalUsers: number;
   readonly activeUsers: number;
   readonly suspendedUsers: number;
   readonly bannedUsers: number;
   readonly kycVerifiedUsers: number;
+  readonly kycHeatmap: readonly KycHeatmapDaySnapshot[];
+  readonly dailySignups14d: readonly DailyCountSnapshot[];
 }
 
 export const USER_REPOSITORY = 'USER_REPOSITORY';
