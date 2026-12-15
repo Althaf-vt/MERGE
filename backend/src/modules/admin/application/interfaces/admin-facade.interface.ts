@@ -10,9 +10,15 @@ export interface FacadeAdminSummaryDto {
   profilePhotoUrl: string | null;
 }
 
+export interface FacadeDailyQueueHealthPointDto {
+  readonly date: string;
+  readonly pendingCount: number;
+}
+
 export interface FacadeAdminModerationQueuesDto {
   readonly pendingPhotoVerifications: number;
   readonly pendingKycEscalations: number;
+  readonly dailyQueueHistory30d: readonly FacadeDailyQueueHealthPointDto[];
 }
 
 export interface IAdminFacade {

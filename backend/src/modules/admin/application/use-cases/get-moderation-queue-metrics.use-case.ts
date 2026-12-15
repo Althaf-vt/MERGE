@@ -10,7 +10,7 @@ import {
   IPhotoVerificationTaskRepository,
   PHOTO_VERIFICATION_TASK_REPOSITORY,
 } from '../../domain/interfaces/photo-verification-task-repository.interface';
-import { FacadeAdminModerationQueuesDto } from '../interfaces/admin-facade.interface';
+import { FacadeAdminModerationQueuesDto, FacadeDailyQueueHealthPointDto } from '../interfaces/admin-facade.interface';
 import { IGetModerationQueueMetricsUseCase } from '../interfaces/get-moderation-queue-metrics.use-case.interface';
 import { AdminModerationQueuesDtoMapper } from '../mappers/admin-moderation-queues-dto.mapper';
 
@@ -24,7 +24,13 @@ export class GetModerationQueueMetricsUseCase implements IGetModerationQueueMetr
   ) {}
 
   async execute(): Promise<FacadeAdminModerationQueuesDto> {
-    const [photoTasks, kycTasks] = await Promise.all([
+    const now = new Date();
+    const todayUtcStartMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const historyStart = new Date(
+      todayUtcStartMs - (ADMIN_POLICY.MODERATION_QUEUE_HISTORY_DAYS - 1) * ADMIN_POLICY.MS_PER_DAY,
+    );
+
+    const [photoTasks, kycTasks, photoDaily, kycDaily] = await Promise.all([
       this._photoTaskRepository.findAllPaginated({
         page: ADMIN_POLICY.MODERATION_QUEUE_COUNT_PAGE,
         limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
@@ -35,8 +41,20 @@ export class GetModerationQueueMetricsUseCase implements IGetModerationQueueMetr
         limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
         status: KycTaskStatus.PENDING,
       }),
+      this._photoTaskRepository.countPendingByDaySince(historyStart),
+      this._kycTaskRepository.countPendingByDaySince(historyStart),
     ]);
 
-    return AdminModerationQueuesDtoMapper.toFacadeDto(photoTasks.total, kycTasks.total);
+    const dailyQueueHistory30d: FacadeDailyQueueHealthPointDto[] = [];
+    for (let offset = ADMIN_POLICY.MODERATION_QUEUE_HISTORY_DAYS - 1; offset >= 0; offset -= 1) {
+      const dayDate = new Date(todayUtcStartMs - offset * ADMIN_POLICY.MS_PER_DAY);
+      const dateStr = dayDate.toISOString().slice(0, 10);
+      dailyQueueHistory30d.push({
+        date: dateStr,
+        pendingCount: (photoDaily[dateStr] ?? 0) + (kycDaily[dateStr] ?? 0),
+      });
+    }
+
+    return AdminModerationQueuesDtoMapper.toFacadeDto(photoTasks.total, kycTasks.total, dailyQueueHistory30d);
   }
 }
