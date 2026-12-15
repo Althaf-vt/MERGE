@@ -5,6 +5,7 @@ import {
 } from '../../domain/interfaces/support-ticket-repository.interface';
 import { IGetSupportDashboardMetricsUseCase } from '../interfaces/get-support-dashboard-metrics.use-case.interface';
 import { FacadeSupportMetricsDto } from '../interfaces/support-metrics-facade.interface';
+import { SupportMetricsDtoMapper } from '../mappers/support-metrics-dto.mapper';
 
 @Injectable()
 export class GetSupportDashboardMetricsUseCase implements IGetSupportDashboardMetricsUseCase {
@@ -14,6 +15,7 @@ export class GetSupportDashboardMetricsUseCase implements IGetSupportDashboardMe
   ) {}
 
   async execute(): Promise<FacadeSupportMetricsDto> {
-    return this._supportTicketRepository.getDashboardMetrics();
+    const snapshot = await this._supportTicketRepository.getDashboardMetrics();
+    return SupportMetricsDtoMapper.toFacadeDto(snapshot);
   }
 }
