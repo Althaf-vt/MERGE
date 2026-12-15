@@ -2,10 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BaseRepository } from '../../../../shared/infrastructure/persistence/base-mongo.repository';
+import { LUMEN_ERROR_MESSAGES } from '../../domain/constants/lumen-error-messages.constant';
 import { LumenRecommendation } from '../../domain/entities/lumen-recommendation.entity';
 import { LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
+import {
+  AdminLumenRecommendationsQuery,
+  LumenRecommendationAnalyticsSummary,
+  PaginatedLumenRecommendationsResult,
+  UserLumenFeedQuery,
+} from '../../domain/interfaces/lumen-admin-query.types';
 import { ILumenRecommendationRepository } from '../../domain/interfaces/lumen-recommendation-repository.interface';
+import { LUMEN_PERSISTENCE_CONFIG } from '../constants/lumen-persistence.constants';
+import { LumenRecommendationAggregateRow } from './interfaces/lumen-persistence.types';
 import { LumenRecommendationDocument, LumenRecommendationSchemaClass } from './lumen-recommendation.schema';
 import { LumenRecommendationPersistenceMapper } from './mappers/lumen-recommendation-persistence.mapper';
 
@@ -33,6 +44,22 @@ export class MongoLumenRecommendationRepository
   override async findById(id: string): Promise<LumenRecommendation | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     return super.findById(id);
+  }
+
+  override async create(entity: LumenRecommendation): Promise<LumenRecommendation> {
+    try {
+      return await super.create(entity);
+    } catch (error: unknown) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code?: unknown }).code === LUMEN_PERSISTENCE_CONFIG.MONGO_DUPLICATE_KEY_ERROR_CODE
+      ) {
+        throw new DomainException(ErrorCode.CONFLICT, LUMEN_ERROR_MESSAGES.DUPLICATE_RECOMMENDATION);
+      }
+      throw error;
+    }
   }
 
   async findCandidateIdsForUser(userId: string): Promise<string[]> {
@@ -96,5 +123,121 @@ export class MongoLumenRecommendationRepository
       )
       .exec();
     return result.modifiedCount ?? 0;
+  }
+
+  async findPaginatedForUser(query: UserLumenFeedQuery): Promise<PaginatedLumenRecommendationsResult> {
+    const safePage = Number.isFinite(query.page)
+      ? Math.max(LUMEN_PERSISTENCE_CONFIG.MIN_PAGE, Math.floor(query.page))
+      : LUMEN_PERSISTENCE_CONFIG.MIN_PAGE;
+    const safeLimit = Number.isFinite(query.limit)
+      ? Math.max(LUMEN_PERSISTENCE_CONFIG.MIN_LIMIT, Math.floor(query.limit))
+      : LUMEN_PERSISTENCE_CONFIG.MIN_LIMIT;
+
+    if (!Types.ObjectId.isValid(query.userId)) {
+      return { items: [], total: 0, page: safePage, limit: safeLimit, totalPages: 0 };
+    }
+
+    const filter: Record<string, unknown> = {
+      userId: new Types.ObjectId(query.userId),
+    };
+    if (query.status !== undefined) {
+      filter.status = query.status;
+      if (query.status === LumenRecommendationStatus.PENDING) {
+        filter.expiresAt = { $gt: new Date() };
+      }
+    }
+
+    return this.executePaginatedQuery(filter, safePage, safeLimit);
+  }
+
+  async findPaginatedForAdmin(query: AdminLumenRecommendationsQuery): Promise<PaginatedLumenRecommendationsResult> {
+    const safePage = Number.isFinite(query.page)
+      ? Math.max(LUMEN_PERSISTENCE_CONFIG.MIN_PAGE, Math.floor(query.page))
+      : LUMEN_PERSISTENCE_CONFIG.MIN_PAGE;
+    const safeLimit = Number.isFinite(query.limit)
+      ? Math.max(LUMEN_PERSISTENCE_CONFIG.MIN_LIMIT, Math.floor(query.limit))
+      : LUMEN_PERSISTENCE_CONFIG.MIN_LIMIT;
+    const filter: Record<string, unknown> = {};
+
+    if (query.userId !== undefined) {
+      if (!Types.ObjectId.isValid(query.userId)) {
+        return { items: [], total: 0, page: safePage, limit: safeLimit, totalPages: 0 };
+      }
+      filter.userId = new Types.ObjectId(query.userId);
+    }
+
+    if (query.candidateId !== undefined) {
+      if (!Types.ObjectId.isValid(query.candidateId)) {
+        return { items: [], total: 0, page: safePage, limit: safeLimit, totalPages: 0 };
+      }
+      filter.candidateId = new Types.ObjectId(query.candidateId);
+    }
+
+    if (query.status !== undefined) {
+      filter.status = query.status;
+    }
+
+    if (query.aiFallbackUsed !== undefined) {
+      filter.aiFallbackUsed = query.aiFallbackUsed;
+    }
+
+    return this.executePaginatedQuery(filter, safePage, safeLimit);
+  }
+
+  async getAnalyticsSummary(): Promise<LumenRecommendationAnalyticsSummary> {
+    const rows = await this._model
+      .aggregate<LumenRecommendationAggregateRow>([
+        {
+          $group: {
+            _id: null,
+            totalRecommendations: { $sum: 1 },
+            pendingCount: {
+              $sum: { $cond: [{ $eq: ['$status', LumenRecommendationStatus.PENDING] }, 1, 0] },
+            },
+            approvedCount: {
+              $sum: { $cond: [{ $eq: ['$status', LumenRecommendationStatus.APPROVED_AND_SENT] }, 1, 0] },
+            },
+            discardedCount: {
+              $sum: { $cond: [{ $eq: ['$status', LumenRecommendationStatus.DISCARDED] }, 1, 0] },
+            },
+            expiredCount: {
+              $sum: { $cond: [{ $eq: ['$status', LumenRecommendationStatus.EXPIRED] }, 1, 0] },
+            },
+            instantMatchCount: {
+              $sum: { $cond: ['$isInstantMatch', 1, 0] },
+            },
+            draftEditedCount: {
+              $sum: { $cond: ['$draftEdited', 1, 0] },
+            },
+            aiFallbackCount: {
+              $sum: { $cond: ['$aiFallbackUsed', 1, 0] },
+            },
+            averageMatchScore: { $avg: '$matchScore' },
+          },
+        },
+      ])
+      .exec();
+
+    return LumenRecommendationPersistenceMapper.toAnalyticsSummary(rows[0]);
+  }
+
+  private async executePaginatedQuery(
+    filter: Record<string, unknown>,
+    page: number,
+    limit: number,
+  ): Promise<PaginatedLumenRecommendationsResult> {
+    const skip = (page - 1) * limit;
+    const [documents, total] = await Promise.all([
+      this._model.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
+      this._model.countDocuments(filter).exec(),
+    ]);
+
+    return {
+      items: LumenRecommendationPersistenceMapper.toDomainList(documents),
+      total,
+      page,
+      limit,
+      totalPages: total > 0 ? Math.ceil(total / limit) : 0,
+    };
   }
 }

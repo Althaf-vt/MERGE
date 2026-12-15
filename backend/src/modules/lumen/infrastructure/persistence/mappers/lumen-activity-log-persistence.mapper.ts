@@ -1,5 +1,7 @@
 import { Types } from 'mongoose';
 import { LumenActivityLog } from '../../../domain/entities/lumen-activity-log.entity';
+import { LumenActivityEventCount } from '../../../domain/interfaces/lumen-admin-query.types';
+import { LumenActivityEventAggregateRow } from '../interfaces/lumen-persistence.types';
 import { LumenActivityLogDocument } from '../lumen-activity-log.schema';
 
 export class LumenActivityLogPersistenceMapper {
@@ -26,5 +28,12 @@ export class LumenActivityLogPersistenceMapper {
       eventType: snapshot.eventType,
       metadata: snapshot.metadata,
     };
+  }
+
+  public static toEventCountList(rows: LumenActivityEventAggregateRow[]): LumenActivityEventCount[] {
+    return rows.map((row) => ({
+      eventType: row._id,
+      count: row.count,
+    }));
   }
 }

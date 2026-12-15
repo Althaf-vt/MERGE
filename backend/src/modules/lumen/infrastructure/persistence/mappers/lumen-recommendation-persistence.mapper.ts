@@ -1,5 +1,8 @@
 import { Types } from 'mongoose';
 import { LumenRecommendation } from '../../../domain/entities/lumen-recommendation.entity';
+import { LumenRecommendationAnalyticsSummary } from '../../../domain/interfaces/lumen-admin-query.types';
+import { LUMEN_PERSISTENCE_CONFIG } from '../../constants/lumen-persistence.constants';
+import { LumenRecommendationAggregateRow } from '../interfaces/lumen-persistence.types';
 import { LumenRecommendationDocument } from '../lumen-recommendation.schema';
 
 export class LumenRecommendationPersistenceMapper {
@@ -58,6 +61,36 @@ export class LumenRecommendationPersistenceMapper {
       expiresAt: snapshot.expiresAt,
       scheduledForLocalDate: snapshot.scheduledForLocalDate,
       scheduledUtcHour: snapshot.scheduledUtcHour,
+    };
+  }
+
+  public static toAnalyticsSummary(row?: LumenRecommendationAggregateRow): LumenRecommendationAnalyticsSummary {
+    if (!row) {
+      return {
+        totalRecommendations: 0,
+        pendingCount: 0,
+        approvedCount: 0,
+        discardedCount: 0,
+        expiredCount: 0,
+        instantMatchCount: 0,
+        draftEditedCount: 0,
+        aiFallbackCount: 0,
+        averageMatchScore: 0,
+      };
+    }
+
+    return {
+      totalRecommendations: row.totalRecommendations,
+      pendingCount: row.pendingCount,
+      approvedCount: row.approvedCount,
+      discardedCount: row.discardedCount,
+      expiredCount: row.expiredCount,
+      instantMatchCount: row.instantMatchCount,
+      draftEditedCount: row.draftEditedCount,
+      aiFallbackCount: row.aiFallbackCount,
+      averageMatchScore: Number(
+        (row.averageMatchScore ?? 0).toFixed(LUMEN_PERSISTENCE_CONFIG.ANALYTICS_DECIMAL_PLACES),
+      ),
     };
   }
 }

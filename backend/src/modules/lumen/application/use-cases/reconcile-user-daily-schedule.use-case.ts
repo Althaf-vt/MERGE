@@ -9,7 +9,6 @@ import {
   SYSTEM_SETTINGS_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-facade.interface';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
 import { LumenActivityLog } from '../../domain/entities/lumen-activity-log.entity';
 import { LumenActivityEventType } from '../../domain/enums/lumen.enums';
 import {
@@ -35,20 +34,11 @@ export class ReconcileUserDailyScheduleUseCase implements IReconcileUserDailySch
     }
 
     const schedule = await this._userLumenFacade.getUserLumenSchedule(userId);
-    if (
-      !schedule ||
-      !schedule.isAccountActive ||
-      !schedule.isKycApproved ||
-      !schedule.castingDirectorCompleted ||
-      !schedule.lumenEnabled
-    ) {
+    if (!schedule || !LumenSchedulePolicy.isScheduleEligible(schedule)) {
       return;
     }
 
-    const dormantCutoff = new Date(
-      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY,
-    );
-    if (!schedule.lastLogin || schedule.lastLogin < dormantCutoff) {
+    if (LumenSchedulePolicy.isUserDormant(schedule.lastLogin, now)) {
       return;
     }
 

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
-import { LUMEN_APPLICATION_CONSTANTS } from '../constants/lumen-application.constants';
+import { LUMEN_APPLICATION_CONSTANTS } from '../../domain/constants/lumen.constants';
+import { LumenSchedulePolicy } from '../../domain/policies/lumen-schedule.policy';
 import { ILumenQueueBridge, LUMEN_QUEUE_BRIDGE } from '../interfaces/lumen-queue-bridge.interface';
 import { IRunLumenHourlyDispatcherUseCase } from '../interfaces/lumen-scheduler.use-cases.interface';
 
@@ -13,9 +13,7 @@ export class RunLumenHourlyDispatcherUseCase implements IRunLumenHourlyDispatche
   ) {}
 
   async execute(now: Date = new Date()): Promise<number> {
-    const activeSince = new Date(
-      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY,
-    );
+    const activeSince = LumenSchedulePolicy.getDormantCutoff(now);
     const currentUtcHour = now.getUTCHours();
     const utcDateKey = now.toISOString().slice(0, LUMEN_APPLICATION_CONSTANTS.UTC_DATE_SLICE_END_INDEX);
     const userIds = await this._userLumenFacade.findUsersScheduledForUtcHour(currentUtcHour, activeSince);

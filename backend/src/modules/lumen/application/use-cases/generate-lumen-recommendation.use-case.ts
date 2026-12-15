@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'crypto';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import {
   BILLING_SUBSCRIPTION_FACADE,
@@ -19,7 +21,11 @@ import {
   PUBLIC_PROFILE_FACADE,
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { IUserLumenFacade, USER_LUMEN_FACADE } from '../../../users/application/interfaces/user-lumen-facade.interface';
-import { LUMEN_POLICY, LUMEN_TIME_CONSTANTS } from '../../domain/constants/lumen.constants';
+import {
+  LUMEN_APPLICATION_CONSTANTS,
+  LUMEN_POLICY,
+  LUMEN_TIME_CONSTANTS,
+} from '../../domain/constants/lumen.constants';
 import { LumenActivityLog } from '../../domain/entities/lumen-activity-log.entity';
 import { LumenRecommendation } from '../../domain/entities/lumen-recommendation.entity';
 import { LumenActivityEventType, LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
@@ -34,22 +40,12 @@ import {
 import { LumenReverseFitPolicy } from '../../domain/policies/lumen-reverse-fit.policy';
 import { LumenSchedulePolicy } from '../../domain/policies/lumen-schedule.policy';
 import { LumenPromptScrubber } from '../../domain/utils/lumen-prompt-scrubber.util';
-import { LUMEN_APPLICATION_CONSTANTS } from '../constants/lumen-application.constants';
 import { ILumenAiService, LUMEN_AI_SERVICE } from '../interfaces/lumen-ai-service.interface';
 import {
   GenerateLumenRecommendationInput,
   GenerateLumenRecommendationResult,
   IGenerateLumenRecommendationUseCase,
 } from '../interfaces/lumen-scheduler.use-cases.interface';
-
-function isMongoDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error as { code?: unknown }).code === LUMEN_APPLICATION_CONSTANTS.MONGO_DUPLICATE_KEY_ERROR_CODE
-  );
-}
 
 @Injectable()
 export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecommendationUseCase {
@@ -82,13 +78,7 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
     }
 
     const schedule = await this._userLumenFacade.getUserLumenSchedule(input.userId);
-    if (
-      !schedule ||
-      !schedule.isAccountActive ||
-      !schedule.isKycApproved ||
-      !schedule.castingDirectorCompleted ||
-      !schedule.lumenEnabled
-    ) {
+    if (!schedule || !LumenSchedulePolicy.isScheduleEligible(schedule)) {
       return {
         generated: false,
         recommendationId: null,
@@ -96,10 +86,7 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
       };
     }
 
-    const dormantCutoff = new Date(
-      now.getTime() - LUMEN_POLICY.DORMANT_USER_MAX_INACTIVE_DAYS * LUMEN_TIME_CONSTANTS.MS_PER_DAY,
-    );
-    if (!schedule.lastLogin || schedule.lastLogin < dormantCutoff) {
+    if (LumenSchedulePolicy.isUserDormant(schedule.lastLogin, now)) {
       return {
         generated: false,
         recommendationId: null,
@@ -260,7 +247,7 @@ export class GenerateLumenRecommendationUseCase implements IGenerateLumenRecomme
     try {
       saved = await this._recommendationRepository.create(recommendation);
     } catch (error: unknown) {
-      if (isMongoDuplicateKeyError(error)) {
+      if (error instanceof DomainException && error.code === ErrorCode.CONFLICT) {
         this._logger.warn(
           `Duplicate Lumen recommendation skipped for user ${input.userId} and candidate ${selection.winner.id}`,
         );
