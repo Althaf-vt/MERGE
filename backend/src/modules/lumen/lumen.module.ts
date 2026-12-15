@@ -52,7 +52,7 @@ import { SweepExpiredLumenRecommendationsUseCase } from './application/use-cases
 import { ToggleUserLumenUseCase } from './application/use-cases/toggle-user-lumen.use-case';
 import { LUMEN_ACTIVITY_LOG_REPOSITORY } from './domain/interfaces/lumen-activity-log-repository.interface';
 import { LUMEN_RECOMMENDATION_REPOSITORY } from './domain/interfaces/lumen-recommendation-repository.interface';
-import { GeminiLumenAiService } from './infrastructure/ai/gemini-lumen-ai.service';
+import { OpenRouterLumenAiService } from './infrastructure/ai/openrouter-lumen-ai.service';
 import {
   LumenActivityLogSchema,
   LumenActivityLogSchemaClass,
@@ -100,7 +100,7 @@ import { LumenController } from './presentation/controllers/lumen.controller';
   providers: [
     { provide: LUMEN_RECOMMENDATION_REPOSITORY, useClass: MongoLumenRecommendationRepository },
     { provide: LUMEN_ACTIVITY_LOG_REPOSITORY, useClass: MongoLumenActivityLogRepository },
-    { provide: LUMEN_AI_SERVICE, useClass: GeminiLumenAiService },
+    { provide: LUMEN_AI_SERVICE, useClass: OpenRouterLumenAiService },
     { provide: RECONCILE_USER_DAILY_SCHEDULE_USE_CASE, useClass: ReconcileUserDailyScheduleUseCase },
     { provide: GENERATE_LUMEN_RECOMMENDATION_USE_CASE, useClass: GenerateLumenRecommendationUseCase },
     { provide: SWEEP_EXPIRED_LUMEN_RECOMMENDATIONS_USE_CASE, useClass: SweepExpiredLumenRecommendationsUseCase },
