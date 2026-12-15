@@ -10,7 +10,7 @@ import {
   IPhotoVerificationTaskRepository,
   PHOTO_VERIFICATION_TASK_REPOSITORY,
 } from '../../domain/interfaces/photo-verification-task-repository.interface';
-import { FacadeAdminModerationQueuesDto, FacadeDailyQueueHealthPointDto } from '../interfaces/admin-facade.interface';
+import { FacadeAdminDateRangeDto, FacadeAdminModerationQueuesDto } from '../interfaces/admin-metrics-facade.interface';
 import { IGetModerationQueueMetricsUseCase } from '../interfaces/get-moderation-queue-metrics.use-case.interface';
 import { AdminModerationQueuesDtoMapper } from '../mappers/admin-moderation-queues-dto.mapper';
 
@@ -23,38 +23,39 @@ export class GetModerationQueueMetricsUseCase implements IGetModerationQueueMetr
     private readonly _kycTaskRepository: IKycEscalationTaskRepository,
   ) {}
 
-  async execute(): Promise<FacadeAdminModerationQueuesDto> {
+  async execute(range?: FacadeAdminDateRangeDto): Promise<FacadeAdminModerationQueuesDto> {
     const now = new Date();
-    const todayUtcStartMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const historyStart = new Date(
-      todayUtcStartMs - (ADMIN_POLICY.MODERATION_QUEUE_HISTORY_DAYS - 1) * ADMIN_POLICY.MS_PER_DAY,
-    );
+    const endDate = range ? new Date(range.endDate.getTime()) : now;
+    const endUtcStartMs = Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate());
+    const historyStart = range
+      ? new Date(
+          Date.UTC(range.startDate.getUTCFullYear(), range.startDate.getUTCMonth(), range.startDate.getUTCDate()),
+        )
+      : new Date(endUtcStartMs - (ADMIN_POLICY.MODERATION_QUEUE_HISTORY_DAYS - 1) * ADMIN_POLICY.MS_PER_DAY);
+    const historyStartMs = historyStart.getTime();
 
     const [photoTasks, kycTasks, photoDaily, kycDaily] = await Promise.all([
       this._photoTaskRepository.findAllPaginated({
-        page: ADMIN_POLICY.MODERATION_QUEUE_COUNT_PAGE,
-        limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
+        page: ADMIN_POLICY.COUNT_ONLY_PAGE,
+        limit: ADMIN_POLICY.COUNT_ONLY_LIMIT,
         status: PhotoTaskStatus.PENDING,
       }),
       this._kycTaskRepository.findAllPaginated({
-        page: ADMIN_POLICY.MODERATION_QUEUE_COUNT_PAGE,
-        limit: ADMIN_POLICY.MODERATION_QUEUE_COUNT_LIMIT,
+        page: ADMIN_POLICY.COUNT_ONLY_PAGE,
+        limit: ADMIN_POLICY.COUNT_ONLY_LIMIT,
         status: KycTaskStatus.PENDING,
       }),
       this._photoTaskRepository.countPendingByDaySince(historyStart),
       this._kycTaskRepository.countPendingByDaySince(historyStart),
     ]);
 
-    const dailyQueueHistory30d: FacadeDailyQueueHealthPointDto[] = [];
-    for (let offset = ADMIN_POLICY.MODERATION_QUEUE_HISTORY_DAYS - 1; offset >= 0; offset -= 1) {
-      const dayDate = new Date(todayUtcStartMs - offset * ADMIN_POLICY.MS_PER_DAY);
-      const dateStr = dayDate.toISOString().slice(0, 10);
-      dailyQueueHistory30d.push({
-        date: dateStr,
-        pendingCount: (photoDaily[dateStr] ?? 0) + (kycDaily[dateStr] ?? 0),
-      });
-    }
-
-    return AdminModerationQueuesDtoMapper.toFacadeDto(photoTasks.total, kycTasks.total, dailyQueueHistory30d);
+    return AdminModerationQueuesDtoMapper.toFacadeDto(
+      photoTasks.total,
+      kycTasks.total,
+      photoDaily,
+      kycDaily,
+      historyStartMs,
+      endUtcStartMs,
+    );
   }
 }

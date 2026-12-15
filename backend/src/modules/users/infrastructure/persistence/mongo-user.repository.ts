@@ -4,6 +4,7 @@ import {
   IUserRepository,
   KycHeatmapDaySnapshot,
   PaginatedResult,
+  UserDashboardDateRangeFilter,
   UserDashboardMetricsSnapshot,
   UserFilters,
 } from '../../domain/interfaces/user-repository.interface';
@@ -202,7 +203,7 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
     return Boolean(updated);
   }
 
-  async getDashboardMetrics(): Promise<UserDashboardMetricsSnapshot> {
+  async getDashboardMetrics(range?: UserDashboardDateRangeFilter): Promise<UserDashboardMetricsSnapshot> {
     interface HeatmapBucketRow {
       readonly _id: { readonly date: string; readonly slot: number };
       readonly count: number;
@@ -217,10 +218,21 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
     const heatmapStart = new Date(
       todayUtcStartMs - (USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_DAYS - 1) * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY,
     );
-    const signupsStart = new Date(
-      todayUtcStartMs -
-        (USER_DASHBOARD_METRICS_POLICY.DAILY_SIGNUPS_DAYS - 1) * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY,
+    const signupsEnd = range ? new Date(range.endDate.getTime()) : now;
+    const signupsEndUtcStartMs = Date.UTC(
+      signupsEnd.getUTCFullYear(),
+      signupsEnd.getUTCMonth(),
+      signupsEnd.getUTCDate(),
     );
+    const signupsStart = range
+      ? new Date(
+          Date.UTC(range.startDate.getUTCFullYear(), range.startDate.getUTCMonth(), range.startDate.getUTCDate()),
+        )
+      : new Date(
+          todayUtcStartMs -
+            (USER_DASHBOARD_METRICS_POLICY.DAILY_SIGNUPS_DAYS - 1) * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY,
+        );
+    const signupsStartUtcMs = signupsStart.getTime();
 
     const [totalUsers, activeUsers, suspendedUsers, bannedUsers, kycVerifiedUsers, heatmapRows, signupRows] =
       await Promise.all([
@@ -243,12 +255,17 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
             },
             {
               $project: {
-                date: { $dateToString: { format: '%Y-%m-%d', date: '$kycEventAt' } },
+                date: {
+                  $dateToString: { format: USER_DASHBOARD_METRICS_POLICY.ISO_DATE_FORMAT, date: '$kycEventAt' },
+                },
                 slot: {
                   $floor: {
                     $divide: [
                       {
-                        $add: [{ $multiply: [{ $hour: '$kycEventAt' }, 60] }, { $minute: '$kycEventAt' }],
+                        $add: [
+                          { $multiply: [{ $hour: '$kycEventAt' }, USER_DASHBOARD_METRICS_POLICY.MINUTES_PER_HOUR] },
+                          { $minute: '$kycEventAt' },
+                        ],
                       },
                       USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOT_MINUTES,
                     ],
@@ -266,10 +283,10 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
           .exec(),
         this._model
           .aggregate<DailySignupRow>([
-            { $match: { createdAt: { $gte: signupsStart } } },
+            { $match: { createdAt: { $gte: signupsStart, $lte: signupsEnd } } },
             {
               $group: {
-                _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                _id: { $dateToString: { format: USER_DASHBOARD_METRICS_POLICY.ISO_DATE_FORMAT, date: '$createdAt' } },
                 count: { $sum: 1 },
               },
             },
@@ -283,12 +300,13 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
     }
 
     const currentUtcSlot = Math.floor(
-      (now.getUTCHours() * 60 + now.getUTCMinutes()) / USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOT_MINUTES,
+      (now.getUTCHours() * USER_DASHBOARD_METRICS_POLICY.MINUTES_PER_HOUR + now.getUTCMinutes()) /
+        USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_SLOT_MINUTES,
     );
     const kycHeatmap: KycHeatmapDaySnapshot[] = [];
     for (let offset = USER_DASHBOARD_METRICS_POLICY.KYC_HEATMAP_DAYS - 1; offset >= 0; offset -= 1) {
       const dayDate = new Date(todayUtcStartMs - offset * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY);
-      const dateStr = dayDate.toISOString().slice(0, 10);
+      const dateStr = dayDate.toISOString().slice(0, USER_DASHBOARD_METRICS_POLICY.ISO_DATE_PREFIX_LENGTH);
       const isToday = offset === 0;
       const label = isToday
         ? USER_DASHBOARD_METRICS_POLICY.TODAY_LABEL
@@ -298,7 +316,7 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
         if (isToday && slot > currentUtcSlot) {
           slots.push(null);
         } else {
-          slots.push(heatmapLookup.get(`${dateStr}:${slot}`) ?? 0);
+          slots.push(heatmapLookup.get(`${dateStr}:${slot}`) ?? USER_DASHBOARD_METRICS_POLICY.ZERO_COUNT);
         }
       }
       kycHeatmap.push({ date: dateStr, label, slots });
@@ -310,10 +328,16 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
     }
 
     const dailySignups14d: DailyCountSnapshot[] = [];
-    for (let offset = USER_DASHBOARD_METRICS_POLICY.DAILY_SIGNUPS_DAYS - 1; offset >= 0; offset -= 1) {
-      const dayDate = new Date(todayUtcStartMs - offset * USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY);
-      const dateStr = dayDate.toISOString().slice(0, 10);
-      dailySignups14d.push({ date: dateStr, count: signupLookup.get(dateStr) ?? 0 });
+    for (
+      let dayMs = signupsStartUtcMs;
+      dayMs <= signupsEndUtcStartMs;
+      dayMs += USER_DASHBOARD_METRICS_POLICY.MS_PER_DAY
+    ) {
+      const dateStr = new Date(dayMs).toISOString().slice(0, USER_DASHBOARD_METRICS_POLICY.ISO_DATE_PREFIX_LENGTH);
+      dailySignups14d.push({
+        date: dateStr,
+        count: signupLookup.get(dateStr) ?? USER_DASHBOARD_METRICS_POLICY.ZERO_COUNT,
+      });
     }
 
     return {

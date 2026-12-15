@@ -31,6 +31,11 @@ export interface DailyCountSnapshot {
   readonly count: number;
 }
 
+export interface UserDashboardDateRangeFilter {
+  readonly startDate: Date;
+  readonly endDate: Date;
+}
+
 export interface UserDashboardMetricsSnapshot {
   readonly totalUsers: number;
   readonly activeUsers: number;
@@ -52,7 +57,7 @@ export interface IUserRepository extends IBaseRepository<UserAggregate> {
   saveLivenessUpdate(user: UserAggregate, record: LivenessEvaluationRecord): Promise<void>;
 
   findAllPaginated(filters: UserFilters): Promise<PaginatedResult<UserAggregate>>;
-  getDashboardMetrics(): Promise<UserDashboardMetricsSnapshot>;
+  getDashboardMetrics(range?: UserDashboardDateRangeFilter): Promise<UserDashboardMetricsSnapshot>;
 
   findEligibleLumenUsers(activeSince: Date): Promise<UserAggregate[]>;
   findUserIdsScheduledForLumenHour(utcHour: number, activeSince: Date): Promise<string[]>;

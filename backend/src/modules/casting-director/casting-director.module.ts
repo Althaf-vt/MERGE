@@ -13,6 +13,10 @@ import { PROCESS_CASTING_MESSAGE_USE_CASE } from './application/interfaces/proce
 import { ProcessCastingMessageUseCase } from './application/use-cases/process-casting-message.use-case';
 import { FINALIZE_CASTING_SESSION_USE_CASE } from './application/interfaces/finalize-casting-session.use-case.interface';
 import { FinalizeCastingSessionUseCase } from './application/use-cases/finalize-casting-session.use-case';
+import { CASTING_DIRECTOR_METRICS_FACADE } from './application/interfaces/casting-director-metrics-facade.interface';
+import { GET_CASTING_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-casting-dashboard-metrics.use-case.interface';
+import { CastingDirectorMetricsFacade } from './application/services/casting-director-metrics.facade';
+import { GetCastingDashboardMetricsUseCase } from './application/use-cases/get-casting-dashboard-metrics.use-case';
 
 @Module({
   imports: [
@@ -26,6 +30,9 @@ import { FinalizeCastingSessionUseCase } from './application/use-cases/finalize-
     { provide: INITIALIZE_CASTING_SESSION_USE_CASE, useClass: InitializeCastingSessionUseCase },
     { provide: PROCESS_CASTING_MESSAGE_USE_CASE, useClass: ProcessCastingMessageUseCase },
     { provide: FINALIZE_CASTING_SESSION_USE_CASE, useClass: FinalizeCastingSessionUseCase },
+    { provide: GET_CASTING_DASHBOARD_METRICS_USE_CASE, useClass: GetCastingDashboardMetricsUseCase },
+    { provide: CASTING_DIRECTOR_METRICS_FACADE, useClass: CastingDirectorMetricsFacade },
   ],
+  exports: [CASTING_DIRECTOR_METRICS_FACADE],
 })
 export class CastingDirectorModule {}

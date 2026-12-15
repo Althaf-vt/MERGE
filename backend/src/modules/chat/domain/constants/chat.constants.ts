@@ -21,6 +21,8 @@ export const CHAT_POLICY = {
   IMAGE_PREVIEW_LABEL: 'Photo',
   VIEW_ONCE_IMAGE_PREVIEW_LABEL: 'View-once photo',
   RATE_LIMIT_SCOPE_MESSAGE: 'send_message',
+  DASHBOARD_METRICS_WINDOW_DAYS: 30,
+  MS_PER_DAY: 86_400_000,
 } as const;
 
 export const CALL_POLICY = {

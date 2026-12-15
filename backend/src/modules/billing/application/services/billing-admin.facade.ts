@@ -27,11 +27,7 @@ import {
   IUpdateSubscriptionPlanUseCase,
   UPDATE_SUBSCRIPTION_PLAN_USE_CASE,
 } from '../interfaces/subscription-plan.use-cases.interface';
-import {
-  GET_BILLING_DASHBOARD_METRICS_USE_CASE,
-  IGetBillingDashboardMetricsUseCase,
-} from '../interfaces/billing-dashboard-metrics.use-case.interface';
-import { FacadeBillingDashboardMetricsDto, IBillingAdminFacade } from '../interfaces/billing-facades.interface';
+import { IBillingAdminFacade } from '../interfaces/billing-facades.interface';
 
 @Injectable()
 export class BillingAdminFacade implements IBillingAdminFacade {
@@ -47,8 +43,6 @@ export class BillingAdminFacade implements IBillingAdminFacade {
     @Inject(GET_CREDIT_PACKS_USE_CASE) private readonly _getCreditPacksUseCase: IGetCreditPacksUseCase,
     @Inject(CREATE_CREDIT_PACK_USE_CASE) private readonly _createCreditPackUseCase: ICreateCreditPackUseCase,
     @Inject(UPDATE_CREDIT_PACK_USE_CASE) private readonly _updateCreditPackUseCase: IUpdateCreditPackUseCase,
-    @Inject(GET_BILLING_DASHBOARD_METRICS_USE_CASE)
-    private readonly _getBillingDashboardMetricsUseCase: IGetBillingDashboardMetricsUseCase,
   ) {}
 
   async getAdminBillingHistory(query?: AdminBillingHistoryQueryDto): Promise<PaginatedBillingHistoryResponseDto> {
@@ -77,9 +71,5 @@ export class BillingAdminFacade implements IBillingAdminFacade {
 
   async updateCreditPack(id: string, dto: UpdateCreditPackDto): Promise<CreditPackResponseDto> {
     return this._updateCreditPackUseCase.execute(id, dto);
-  }
-
-  async getDashboardMetrics(): Promise<FacadeBillingDashboardMetricsDto> {
-    return this._getBillingDashboardMetricsUseCase.execute();
   }
 }

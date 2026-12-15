@@ -76,6 +76,10 @@ import { EXPORT_SCENARIOS_USE_CASE } from './application/interfaces/scene-partne
 import { ExportScenariosUseCase } from './application/use-cases/export-scenarios.use-case';
 import { GET_SCENARIO_IN_DEPTH_USE_CASE } from './application/interfaces/scene-partner-in-depth.use-cases.interface';
 import { GetScenarioInDepthUseCase } from './application/use-cases/get-scenario-in-depth.use-case';
+import { SCENE_PARTNER_METRICS_FACADE } from './application/interfaces/scene-partner-metrics-facade.interface';
+import { GET_SCENE_PARTNER_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-scene-partner-dashboard-metrics.use-case.interface';
+import { ScenePartnerMetricsFacade } from './application/services/scene-partner-metrics.facade';
+import { GetScenePartnerDashboardMetricsUseCase } from './application/use-cases/get-scene-partner-dashboard-metrics.use-case';
 
 @Module({
   imports: [
@@ -122,10 +126,12 @@ import { GetScenarioInDepthUseCase } from './application/use-cases/get-scenario-
     { provide: SEND_PREVIEW_TURN_USE_CASE, useClass: SendPreviewTurnUseCase },
     { provide: EXPORT_SCENARIOS_USE_CASE, useClass: ExportScenariosUseCase },
     { provide: GET_SCENARIO_IN_DEPTH_USE_CASE, useClass: GetScenarioInDepthUseCase },
+    { provide: GET_SCENE_PARTNER_DASHBOARD_METRICS_USE_CASE, useClass: GetScenePartnerDashboardMetricsUseCase },
     // Public Facades
     { provide: SCENE_PARTNER_FACADE, useClass: ScenePartnerFacade },
     { provide: SCENE_PARTNER_ADMIN_FACADE, useClass: ScenePartnerAdminFacade },
+    { provide: SCENE_PARTNER_METRICS_FACADE, useClass: ScenePartnerMetricsFacade },
   ],
-  exports: [SCENE_PARTNER_FACADE, SCENE_PARTNER_ADMIN_FACADE],
+  exports: [SCENE_PARTNER_FACADE, SCENE_PARTNER_ADMIN_FACADE, SCENE_PARTNER_METRICS_FACADE],
 })
 export class ScenePartnerModule {}

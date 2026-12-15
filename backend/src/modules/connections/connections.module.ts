@@ -11,7 +11,9 @@ import { PrivateListsController } from './presentation/controllers/private-lists
 import { PriorityIntrosController } from './presentation/controllers/priority-intros.controller';
 import { BILLING_FACADE } from './application/interfaces/billing-facade.interface';
 import { CONNECTIONS_FACADE } from './application/interfaces/connections-facade.interface';
+import { CONNECTIONS_METRICS_FACADE } from './application/interfaces/connections-metrics-facade.interface';
 import { ConnectionsFacade } from './application/services/connections.facade';
+import { ConnectionsMetricsFacade } from './application/services/connections-metrics.facade';
 import { SendConnectionRequestUseCase } from './application/use-cases/send-connection-request.use-case';
 import { SendPriorityIntroUseCase } from './application/use-cases/send-priority-intro.use-case';
 import { AcceptConnectionUseCase } from './application/use-cases/accept-connection.use-case';
@@ -55,6 +57,8 @@ import { EnsureAcceptedConnectionUseCase } from './application/use-cases/ensure-
 import { DeclinePendingConnectionUseCase } from './application/use-cases/decline-pending-connection.use-case';
 import { SEND_LUMEN_CONNECTION_REQUEST_USE_CASE } from './application/interfaces/send-lumen-connection-request.use-case.interface';
 import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-lumen-connection-request.use-case';
+import { GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-connections-dashboard-metrics.use-case.interface';
+import { GetConnectionsDashboardMetricsUseCase } from './application/use-cases/get-connections-dashboard-metrics.use-case';
 
 @Module({
   imports: [
@@ -78,7 +82,9 @@ import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-
     { provide: ENSURE_ACCEPTED_CONNECTION_USE_CASE, useClass: EnsureAcceptedConnectionUseCase },
     { provide: DECLINE_PENDING_CONNECTION_USE_CASE, useClass: DeclinePendingConnectionUseCase },
     { provide: SEND_LUMEN_CONNECTION_REQUEST_USE_CASE, useClass: SendLumenConnectionRequestUseCase },
+    { provide: GET_CONNECTIONS_DASHBOARD_METRICS_USE_CASE, useClass: GetConnectionsDashboardMetricsUseCase },
     { provide: CONNECTIONS_FACADE, useClass: ConnectionsFacade },
+    { provide: CONNECTIONS_METRICS_FACADE, useClass: ConnectionsMetricsFacade },
 
     { provide: GET_CONNECTIONS_USE_CASE, useClass: GetConnectionsUseCase },
     { provide: SEND_CONNECTION_REQUEST_USE_CASE, useClass: SendConnectionRequestUseCase },
@@ -94,6 +100,6 @@ import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-
 
     ConnectionAcceptedListener,
   ],
-  exports: [CONNECTIONS_FACADE],
+  exports: [CONNECTIONS_FACADE, CONNECTIONS_METRICS_FACADE],
 })
 export class ConnectionsModule {}

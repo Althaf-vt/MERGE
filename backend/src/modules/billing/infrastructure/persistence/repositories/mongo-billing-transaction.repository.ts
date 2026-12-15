@@ -8,7 +8,9 @@ import { BILLING_ERROR_MESSAGES } from '../../../domain/constants/billing-error-
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
 import { BillingTransactionType, TransactionStatus } from '../../../domain/enums/billing.enums';
 import {
+  BillingDateRangeFilter,
   BillingHistoryFilter,
+  BillingRevenueTrendPoint,
   BillingTransactionMetricsSnapshot,
   IBillingTransactionRepository,
   PaginatedBillingTransactionsResult,
@@ -156,15 +158,10 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
     return BillingTransactionPersistenceMapper.toDomain(updated);
   }
 
-  async getRevenueMetrics(sinceDate: Date): Promise<BillingTransactionMetricsSnapshot> {
-    interface RevenueAggregationRow {
-      readonly totalRevenue: number;
-      readonly subscriptionRevenue: number;
-      readonly creditPackRevenue: number;
-      readonly recentRevenue30d: number;
-      readonly currency: string | null;
-    }
-
+  private static getRevenueTypeSets(): {
+    readonly subscriptionTypes: readonly BillingTransactionType[];
+    readonly revenueTypes: readonly BillingTransactionType[];
+  } {
     const subscriptionTypes: readonly BillingTransactionType[] = [
       BillingTransactionType.SUBSCRIPTION_PURCHASE,
       BillingTransactionType.SUBSCRIPTION_RENEWAL,
@@ -174,6 +171,23 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
       ...subscriptionTypes,
       BillingTransactionType.CREDIT_PURCHASE,
     ];
+    return { subscriptionTypes, revenueTypes };
+  }
+
+  async getRevenueMetrics(range: BillingDateRangeFilter): Promise<BillingTransactionMetricsSnapshot> {
+    interface RevenueAggregationRow {
+      readonly totalRevenue: number;
+      readonly subscriptionRevenue: number;
+      readonly creditPackRevenue: number;
+      readonly recentRevenue30d: number;
+      readonly recentRevenueInRange: number;
+      readonly currency: string | null;
+    }
+
+    const { subscriptionTypes, revenueTypes } = BillingTransactionRepository.getRevenueTypeSets();
+    const thirtyDaysAgo = new Date(
+      range.endDate.getTime() - BILLING_POLICY.REVENUE_METRICS_WINDOW_DAYS * BILLING_POLICY.MS_PER_DAY,
+    );
 
     const [totalTransactions, successfulTransactions, aggregatedRows] = await Promise.all([
       this._model.countDocuments({}).exec(),
@@ -190,24 +204,43 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
             $group: {
               _id: null,
               currency: { $first: '$amount.currency' },
-              totalRevenue: { $sum: { $ifNull: ['$amount.amount', 0] } },
+              totalRevenue: { $sum: { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] } },
               subscriptionRevenue: {
                 $sum: {
-                  $cond: [{ $in: ['$type', subscriptionTypes] }, { $ifNull: ['$amount.amount', 0] }, 0],
+                  $cond: [
+                    { $in: ['$type', subscriptionTypes] },
+                    { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                    BILLING_POLICY.ZERO_AMOUNT,
+                  ],
                 },
               },
               creditPackRevenue: {
                 $sum: {
                   $cond: [
                     { $eq: ['$type', BillingTransactionType.CREDIT_PURCHASE] },
-                    { $ifNull: ['$amount.amount', 0] },
-                    0,
+                    { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                    BILLING_POLICY.ZERO_AMOUNT,
                   ],
                 },
               },
               recentRevenue30d: {
                 $sum: {
-                  $cond: [{ $gte: ['$createdAt', sinceDate] }, { $ifNull: ['$amount.amount', 0] }, 0],
+                  $cond: [
+                    { $gte: ['$createdAt', thirtyDaysAgo] },
+                    { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                    BILLING_POLICY.ZERO_AMOUNT,
+                  ],
+                },
+              },
+              recentRevenueInRange: {
+                $sum: {
+                  $cond: [
+                    {
+                      $and: [{ $gte: ['$createdAt', range.startDate] }, { $lte: ['$createdAt', range.endDate] }],
+                    },
+                    { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                    BILLING_POLICY.ZERO_AMOUNT,
+                  ],
                 },
               },
             },
@@ -220,12 +253,79 @@ export class BillingTransactionRepository implements IBillingTransactionReposito
 
     return {
       currency: row?.currency ?? BILLING_POLICY.DEFAULT_CURRENCY,
-      totalRevenue: row?.totalRevenue ?? 0,
-      subscriptionRevenue: row?.subscriptionRevenue ?? 0,
-      creditPackRevenue: row?.creditPackRevenue ?? 0,
+      totalRevenue: row?.totalRevenue ?? BILLING_POLICY.ZERO_AMOUNT,
+      subscriptionRevenue: row?.subscriptionRevenue ?? BILLING_POLICY.ZERO_AMOUNT,
+      creditPackRevenue: row?.creditPackRevenue ?? BILLING_POLICY.ZERO_AMOUNT,
       totalTransactions,
       successfulTransactions,
-      recentRevenue30d: row?.recentRevenue30d ?? 0,
+      recentRevenue30d: row?.recentRevenue30d ?? BILLING_POLICY.ZERO_AMOUNT,
+      recentRevenueInRange: row?.recentRevenueInRange ?? BILLING_POLICY.ZERO_AMOUNT,
     };
+  }
+
+  async getDailyRevenueTrend(range: BillingDateRangeFilter): Promise<readonly BillingRevenueTrendPoint[]> {
+    interface DailyRevenueAggregationRow {
+      readonly _id: string;
+      readonly subscriptionRevenue: number;
+      readonly creditPackRevenue: number;
+      readonly totalRevenue: number;
+    }
+
+    const { subscriptionTypes, revenueTypes } = BillingTransactionRepository.getRevenueTypeSets();
+
+    const rows = await this._model
+      .aggregate<DailyRevenueAggregationRow>([
+        {
+          $match: {
+            status: TransactionStatus.COMPLETED,
+            type: { $in: revenueTypes },
+            createdAt: { $gte: range.startDate, $lte: range.endDate },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: BILLING_POLICY.REVENUE_TREND_DATE_FORMAT,
+                date: '$createdAt',
+                timezone: BILLING_POLICY.REVENUE_TREND_TIMEZONE,
+              },
+            },
+            subscriptionRevenue: {
+              $sum: {
+                $cond: [
+                  { $in: ['$type', subscriptionTypes] },
+                  { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                  BILLING_POLICY.ZERO_AMOUNT,
+                ],
+              },
+            },
+            creditPackRevenue: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$type', BillingTransactionType.CREDIT_PURCHASE] },
+                  { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] },
+                  BILLING_POLICY.ZERO_AMOUNT,
+                ],
+              },
+            },
+            totalRevenue: { $sum: { $ifNull: ['$amount.amount', BILLING_POLICY.ZERO_AMOUNT] } },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ])
+      .exec();
+
+    return rows.map((row) => ({
+      date: row._id,
+      subscriptionRevenue: row.subscriptionRevenue,
+      creditPackRevenue: row.creditPackRevenue,
+      totalRevenue: row.totalRevenue,
+    }));
+  }
+
+  async findRecentTransactions(limit: number): Promise<readonly BillingTransaction[]> {
+    const documents = await this._model.find({}).sort({ createdAt: -1 }).limit(limit).exec();
+    return BillingTransactionPersistenceMapper.toDomainList(documents);
   }
 }

@@ -1,13 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  FacadeAdminModerationQueuesDto,
-  FacadeAdminSummaryDto,
-  IAdminFacade,
-} from '../interfaces/admin-facade.interface';
-import {
-  GET_MODERATION_QUEUE_METRICS_USE_CASE,
-  IGetModerationQueueMetricsUseCase,
-} from '../interfaces/get-moderation-queue-metrics.use-case.interface';
+import { FacadeAdminSummaryDto, IAdminFacade } from '../interfaces/admin-facade.interface';
 import {
   GET_ADMIN_SUMMARIES_BY_IDS_USE_CASE,
   IGetAdminSummariesByIdsUseCase,
@@ -26,8 +18,6 @@ export class AdminFacade implements IAdminFacade {
     private readonly _invalidateAdminAuthCacheUseCase: IInvalidateAdminAuthCacheUseCase,
     @Inject(REVOKE_ALL_ADMIN_SESSIONS_USE_CASE)
     private readonly _revokeAllAdminSessionsUseCase: IRevokeAllAdminSessionsUseCase,
-    @Inject(GET_MODERATION_QUEUE_METRICS_USE_CASE)
-    private readonly _getModerationQueueMetricsUseCase: IGetModerationQueueMetricsUseCase,
   ) {}
 
   async getAdminSummariesByIds(adminIds: string[]): Promise<FacadeAdminSummaryDto[]> {
@@ -40,9 +30,5 @@ export class AdminFacade implements IAdminFacade {
 
   async revokeAllAdminSessions(adminId: string): Promise<void> {
     return this._revokeAllAdminSessionsUseCase.execute(adminId);
-  }
-
-  async getModerationQueueMetrics(): Promise<FacadeAdminModerationQueuesDto> {
-    return this._getModerationQueueMetricsUseCase.execute();
   }
 }

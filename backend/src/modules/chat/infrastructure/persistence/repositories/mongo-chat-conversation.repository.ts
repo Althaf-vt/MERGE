@@ -3,7 +3,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ChatConversation } from '../../../domain/entities/chat-conversation.entity';
 import { ChatInboxTab, ConversationStatus, MessageDeliveryStatus } from '../../../domain/enums/chat.enums';
-import { IChatConversationRepository } from '../../../domain/interfaces/chat-conversation-repository.interface';
+import {
+  ChatConversationDashboardSnapshot,
+  IChatConversationRepository,
+} from '../../../domain/interfaces/chat-conversation-repository.interface';
 import {
   ChatConversationPage,
   ChatConversationPageQuery,
@@ -357,5 +360,17 @@ export class MongoChatConversationRepository implements IChatConversationReposit
       mutedAt: null,
       hiddenAt: null,
     }));
+  }
+
+  async getDashboardCounts(): Promise<ChatConversationDashboardSnapshot> {
+    const [activeConversations, pendingMessageRequests] = await Promise.all([
+      this._model.countDocuments({ status: ConversationStatus.ACTIVE }).exec(),
+      this._model.countDocuments({ status: ConversationStatus.REQUEST }).exec(),
+    ]);
+
+    return {
+      activeConversations,
+      pendingMessageRequests,
+    };
   }
 }

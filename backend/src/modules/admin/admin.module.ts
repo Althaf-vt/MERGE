@@ -3,7 +3,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Admin, AdminSchema } from './infrastructure/persistence/admin.schema';
 import { AdminSeederService } from './infrastructure/services/admin-seeder.service';
 import { ADMIN_FACADE } from './application/interfaces/admin-facade.interface';
+import { ADMIN_METRICS_FACADE } from './application/interfaces/admin-metrics-facade.interface';
+import { GET_ADMIN_TEAM_AUDIT_METRICS_USE_CASE } from './application/interfaces/get-admin-team-audit-metrics.use-case.interface';
 import { GET_MODERATION_QUEUE_METRICS_USE_CASE } from './application/interfaces/get-moderation-queue-metrics.use-case.interface';
+import { AdminMetricsFacade } from './application/services/admin-metrics.facade';
+import { GetAdminTeamAuditMetricsUseCase } from './application/use-cases/get-admin-team-audit-metrics.use-case';
 import { GetModerationQueueMetricsUseCase } from './application/use-cases/get-moderation-queue-metrics.use-case';
 import { ADMIN_SUPPORT_FACADE } from './application/interfaces/admin-support-facade.interface';
 import { AdminSupportFacade } from './application/services/admin-support.facade';
@@ -466,7 +470,9 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: REVOKE_OTHER_OWN_SESSIONS_USE_CASE, useClass: RevokeOtherOwnSessionsUseCase },
     { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
     { provide: GET_MODERATION_QUEUE_METRICS_USE_CASE, useClass: GetModerationQueueMetricsUseCase },
+    { provide: GET_ADMIN_TEAM_AUDIT_METRICS_USE_CASE, useClass: GetAdminTeamAuditMetricsUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
+    { provide: ADMIN_METRICS_FACADE, useClass: AdminMetricsFacade },
     { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
     AdminSessionGuard,
     AdminAuditInterceptor,
@@ -478,11 +484,11 @@ import { AdminAccountController } from './presentation/controllers/admin-account
   ],
   exports: [
     ADMIN_FACADE,
+    ADMIN_METRICS_FACADE,
     ADMIN_SUPPORT_FACADE,
     AdminSessionGuard,
     AdminAuditInterceptor,
     ADMIN_SESSION_SERVICE,
-    ADMIN_REPOSITORY,
     RECORD_ADMIN_AUDIT_LOG_USE_CASE,
   ],
 })

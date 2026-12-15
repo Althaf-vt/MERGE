@@ -176,6 +176,8 @@ import { USER_SUPPORT_APPEAL_LINK_FACTORY } from './application/interfaces/user-
 import { SupportAppealLinkFactory } from './infrastructure/services/support-appeal-link.factory';
 import { USER_LUMEN_FACADE } from './application/interfaces/user-lumen-facade.interface';
 import { UserLumenFacade } from './application/services/user-lumen.facade';
+import { USER_METRICS_FACADE } from './application/interfaces/user-metrics-facade.interface';
+import { UserMetricsFacade } from './application/services/user-metrics.facade';
 import {
   CLAIM_USER_LUMEN_MATCH_SLOT_USE_CASE,
   FIND_ELIGIBLE_LUMEN_USERS_USE_CASE,
@@ -304,6 +306,7 @@ import {
     { provide: GET_USER_DASHBOARD_METRICS_USE_CASE, useClass: GetUserDashboardMetricsUseCase },
     { provide: GET_CASTING_USER_CONTEXT_USE_CASE, useClass: GetCastingUserContextUseCase },
     { provide: USER_MANAGEMENT_FACADE, useClass: UserManagementFacade },
+    { provide: USER_METRICS_FACADE, useClass: UserMetricsFacade },
     { provide: CASTING_USER_FACADE, useClass: CastingUserFacade },
     { provide: MEDIA_FACADE, useClass: MediaFacade },
     { provide: GET_PROFILE_USE_CASE, useClass: GetProfileUseCase },
@@ -337,6 +340,7 @@ import {
   ],
   exports: [
     USER_MANAGEMENT_FACADE,
+    USER_METRICS_FACADE,
     CASTING_USER_FACADE,
     MEDIA_FACADE,
     PUBLIC_PROFILE_FACADE,

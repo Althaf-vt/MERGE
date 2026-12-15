@@ -94,7 +94,9 @@ import {
   BILLING_PRIORITY_CREDIT_FACADE,
   BILLING_SUBSCRIPTION_FACADE,
 } from './application/interfaces/billing-facades.interface';
+import { BILLING_METRICS_FACADE } from './application/interfaces/billing-metrics-facade.interface';
 import { BillingAdminFacade } from './application/services/billing-admin.facade';
+import { BillingMetricsFacade } from './application/services/billing-metrics.facade';
 import { BillingPriorityCreditFacade } from './application/services/billing-priority-credit.facade';
 import { BillingSubscriptionFacade } from './application/services/billing-subscription.facade';
 
@@ -158,17 +160,12 @@ import { SubscriptionController } from './presentation/controllers/subscription.
     BillingSubscriptionFacade,
     BillingPriorityCreditFacade,
     BillingAdminFacade,
+    BillingMetricsFacade,
     { provide: BILLING_SUBSCRIPTION_FACADE, useExisting: BillingSubscriptionFacade },
     { provide: BILLING_PRIORITY_CREDIT_FACADE, useExisting: BillingPriorityCreditFacade },
     { provide: BILLING_ADMIN_FACADE, useExisting: BillingAdminFacade },
+    { provide: BILLING_METRICS_FACADE, useExisting: BillingMetricsFacade },
   ],
-  exports: [
-    BillingSubscriptionFacade,
-    BillingPriorityCreditFacade,
-    BillingAdminFacade,
-    BILLING_SUBSCRIPTION_FACADE,
-    BILLING_PRIORITY_CREDIT_FACADE,
-    BILLING_ADMIN_FACADE,
-  ],
+  exports: [BILLING_SUBSCRIPTION_FACADE, BILLING_PRIORITY_CREDIT_FACADE, BILLING_ADMIN_FACADE, BILLING_METRICS_FACADE],
 })
 export class BillingModule {}

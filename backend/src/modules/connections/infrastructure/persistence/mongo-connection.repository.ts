@@ -6,6 +6,8 @@ import { BaseRepository } from '../../../../shared/infrastructure/persistence/ba
 import { ConnectionAggregate } from '../../domain/entities/connection.entity';
 import { ConnectionDocument, ConnectionSchemaClass } from './connection.schema';
 import {
+  ConnectionDashboardDateRangeFilter,
+  ConnectionDashboardMetricsSnapshot,
   GetConnectionsFilters,
   IConnectionRepository,
   PaginatedConnectionsResult,
@@ -119,5 +121,31 @@ export class ConnectionRepository
       }
     }
     return Array.from(partnerIds);
+  }
+
+  async getDashboardMetrics(range: ConnectionDashboardDateRangeFilter): Promise<ConnectionDashboardMetricsSnapshot> {
+    const [totalMatches, pendingRequests, acceptedInRange, declinedInRange] = await Promise.all([
+      this._model.countDocuments({ status: ConnectionStatus.ACCEPTED }).exec(),
+      this._model.countDocuments({ status: ConnectionStatus.PENDING }).exec(),
+      this._model
+        .countDocuments({
+          status: ConnectionStatus.ACCEPTED,
+          updatedAt: { $gte: range.startDate, $lte: range.endDate },
+        })
+        .exec(),
+      this._model
+        .countDocuments({
+          status: ConnectionStatus.DECLINED,
+          updatedAt: { $gte: range.startDate, $lte: range.endDate },
+        })
+        .exec(),
+    ]);
+
+    return {
+      totalMatches,
+      pendingRequests,
+      acceptedInRange,
+      declinedInRange,
+    };
   }
 }

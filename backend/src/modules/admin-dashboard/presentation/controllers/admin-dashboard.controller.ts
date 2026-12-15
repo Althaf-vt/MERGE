@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Inject } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Inject, Query } from '@nestjs/common';
 import { AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import { RequireRoles } from '../../../../shared/infrastructure/security/decorators/require-roles.decorator';
 import { API_ENDPOINTS } from '../../../../shared/presentation/constants/api-endpoints.constant';
@@ -6,6 +6,7 @@ import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/res
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
 import { UseAdminSessionAndRolesSecurity } from '../../../admin/presentation/contracts/admin-http-security.contract';
+import { AdminDashboardFilterQueryDto } from '../../application/dtos/admin-dashboard-filter.dto';
 import {
   AdminDashboardOverviewResponseDto,
   AdminRevenueMetricsResponseDto,
@@ -29,16 +30,20 @@ export class AdminDashboardController {
 
   @Get(API_ENDPOINTS.ADMIN.DASHBOARD.OVERVIEW)
   @HttpCode(HttpStatus.OK)
-  async getOverview(): Promise<ApiResponse<AdminDashboardOverviewResponseDto>> {
-    const overview = await this._getAdminDashboardOverviewUseCase.execute();
+  async getOverview(
+    @Query() filter: AdminDashboardFilterQueryDto,
+  ): Promise<ApiResponse<AdminDashboardOverviewResponseDto>> {
+    const overview = await this._getAdminDashboardOverviewUseCase.execute(filter);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.DASHBOARD.OVERVIEW_FETCHED, overview);
   }
 
   @Get(API_ENDPOINTS.ADMIN.DASHBOARD.REVENUE)
   @RequireRoles(AdminRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
-  async getRevenueMetrics(): Promise<ApiResponse<AdminRevenueMetricsResponseDto>> {
-    const metrics = await this._getAdminRevenueMetricsUseCase.execute();
+  async getRevenueMetrics(
+    @Query() filter: AdminDashboardFilterQueryDto,
+  ): Promise<ApiResponse<AdminRevenueMetricsResponseDto>> {
+    const metrics = await this._getAdminRevenueMetricsUseCase.execute(filter);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.DASHBOARD.REVENUE_FETCHED, metrics);
   }
 }
