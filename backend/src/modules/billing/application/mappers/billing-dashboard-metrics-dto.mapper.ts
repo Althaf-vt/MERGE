@@ -6,22 +6,22 @@ import {
   BillingTransactionMetricsSnapshot,
 } from '../../domain/interfaces/billing-transaction-repository.interface';
 import {
-  FacadeBillingDashboardMetricsDto,
-  FacadeRecentTransactionDto,
-  FacadeRevenueTrendPointDto,
-} from '../interfaces/billing-facades.interface';
+  FacadeBillingMetricsDto,
+  FacadeBillingRecentTransactionDto,
+  FacadeBillingRevenueTrendPointDto,
+} from '../interfaces/billing-metrics-facade.interface';
 
 export class BillingDashboardMetricsDtoMapper {
   public static toRevenueTrendDtoList(
     points: readonly BillingRevenueTrendPoint[],
     range: BillingDateRangeFilter,
-  ): readonly FacadeRevenueTrendPointDto[] {
+  ): readonly FacadeBillingRevenueTrendPointDto[] {
     const byDate = new Map<string, BillingRevenueTrendPoint>();
     for (const point of points) {
       byDate.set(point.date, point);
     }
 
-    const result: FacadeRevenueTrendPointDto[] = [];
+    const result: FacadeBillingRevenueTrendPointDto[] = [];
     const cursor = new Date(
       Date.UTC(range.startDate.getUTCFullYear(), range.startDate.getUTCMonth(), range.startDate.getUTCDate()),
     );
@@ -44,7 +44,7 @@ export class BillingDashboardMetricsDtoMapper {
     return result;
   }
 
-  public static toRecentTransactionDto(transaction: BillingTransaction): FacadeRecentTransactionDto {
+  public static toRecentTransactionDto(transaction: BillingTransaction): FacadeBillingRecentTransactionDto {
     return {
       id: transaction.id,
       userId: transaction.userId,
@@ -59,7 +59,7 @@ export class BillingDashboardMetricsDtoMapper {
 
   public static toRecentTransactionDtoList(
     transactions: readonly BillingTransaction[],
-  ): readonly FacadeRecentTransactionDto[] {
+  ): readonly FacadeBillingRecentTransactionDto[] {
     return transactions.map((transaction) => this.toRecentTransactionDto(transaction));
   }
 
@@ -69,7 +69,7 @@ export class BillingDashboardMetricsDtoMapper {
     revenueTrend: readonly BillingRevenueTrendPoint[],
     recentTransactions: readonly BillingTransaction[],
     range: BillingDateRangeFilter,
-  ): FacadeBillingDashboardMetricsDto {
+  ): FacadeBillingMetricsDto {
     return {
       currency: transactionMetrics.currency,
       totalRevenue: transactionMetrics.totalRevenue,

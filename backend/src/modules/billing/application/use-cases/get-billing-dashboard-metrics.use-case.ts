@@ -10,7 +10,7 @@ import {
   USER_SUBSCRIPTION_REPOSITORY,
 } from '../../domain/interfaces/user-subscription-repository.interface';
 import { IGetBillingDashboardMetricsUseCase } from '../interfaces/billing-dashboard-metrics.use-case.interface';
-import { FacadeBillingDashboardMetricsDto, FacadeBillingDateRangeDto } from '../interfaces/billing-facades.interface';
+import { FacadeBillingMetricsDateRangeDto, FacadeBillingMetricsDto } from '../interfaces/billing-metrics-facade.interface';
 import { BillingDashboardMetricsDtoMapper } from '../mappers/billing-dashboard-metrics-dto.mapper';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class GetBillingDashboardMetricsUseCase implements IGetBillingDashboardMe
     private readonly _userSubscriptionRepository: IUserSubscriptionRepository,
   ) {}
 
-  async execute(range?: FacadeBillingDateRangeDto): Promise<FacadeBillingDashboardMetricsDto> {
+  async execute(range?: FacadeBillingMetricsDateRangeDto): Promise<FacadeBillingMetricsDto> {
     const endDate = range ? new Date(range.endDate.getTime()) : new Date();
     const startDate = range
       ? new Date(range.startDate.getTime())
