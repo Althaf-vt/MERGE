@@ -8,6 +8,7 @@ import {
   PaginatedAdminAuditLogsResponseDto,
   RecordAdminAuditLogDto,
 } from '../dtos/admin-audit-log.dto';
+import { AdminAuditDetailsMapper } from './admin-audit-details.mapper';
 
 export class AdminAuditDtoMapper {
   public static toCreateProps(dto: RecordAdminAuditLogDto): CreateAdminAuditLogProps {
@@ -50,7 +51,7 @@ export class AdminAuditDtoMapper {
       action: entity.action,
       resourceType: entity.resourceType,
       resourceId: entity.resourceId,
-      details: entity.details ?? null,
+      details: AdminAuditDetailsMapper.sanitize(entity.action, entity.details),
       ipAddress: entity.ipAddress ?? null,
       userAgent: entity.userAgent ?? null,
       createdAt: entity.createdAt,
