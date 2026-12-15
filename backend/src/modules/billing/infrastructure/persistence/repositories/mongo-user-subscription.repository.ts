@@ -108,4 +108,13 @@ export class UserSubscriptionRepository implements IUserSubscriptionRepository {
 
     return UserSubscriptionPersistenceMapper.toDomain(updated);
   }
+
+  async countActiveSubscriptions(): Promise<number> {
+    return this._model
+      .countDocuments({
+        status: { $in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING] },
+        currentPeriodEnd: { $gt: new Date() },
+      })
+      .exec();
+  }
 }

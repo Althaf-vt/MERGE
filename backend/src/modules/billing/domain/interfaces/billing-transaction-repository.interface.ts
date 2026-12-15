@@ -19,6 +19,16 @@ export interface PaginatedBillingTransactionsResult {
   total: number;
 }
 
+export interface BillingTransactionMetricsSnapshot {
+  readonly currency: string;
+  readonly totalRevenue: number;
+  readonly subscriptionRevenue: number;
+  readonly creditPackRevenue: number;
+  readonly totalTransactions: number;
+  readonly successfulTransactions: number;
+  readonly recentRevenue30d: number;
+}
+
 export interface IBillingTransactionRepository extends IBaseRepository<BillingTransaction> {
   findByGatewayOrderId(orderId: string): Promise<BillingTransaction | null>;
   findByGatewayPaymentId(paymentId: string): Promise<BillingTransaction | null>;
@@ -29,4 +39,5 @@ export interface IBillingTransactionRepository extends IBaseRepository<BillingTr
   ): Promise<PaginatedBillingTransactionsResult>;
   findLatestCompletedSubscriptionTransaction(userId: string, planId: string): Promise<BillingTransaction | null>;
   findAll(filter: BillingHistoryFilter): Promise<PaginatedBillingTransactionsResult>;
+  getRevenueMetrics(sinceDate: Date): Promise<BillingTransactionMetricsSnapshot>;
 }
