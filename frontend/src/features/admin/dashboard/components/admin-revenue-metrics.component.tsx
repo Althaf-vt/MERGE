@@ -160,7 +160,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                             r={DONUT_RADIUS}
                                             fill="none"
                                             stroke="var(--admin-border)"
-                                            strokeWidth="16"
+                                            strokeWidth="12"
                                         />
                                         {metrics.totalRevenue > 0 && (
                                             <>
@@ -170,7 +170,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                     r={DONUT_RADIUS}
                                                     fill="none"
                                                     stroke="var(--admin-accent-text)"
-                                                    strokeWidth="16"
+                                                    strokeWidth="12"
                                                     strokeLinecap="butt"
                                                     strokeDasharray={`${(subscriptionShare / 100) * DONUT_CIRCUMFERENCE} ${DONUT_CIRCUMFERENCE}`}
                                                     transform="rotate(-90 70 70)"
@@ -182,7 +182,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                         r={DONUT_RADIUS}
                                                         fill="none"
                                                         stroke="#38bdf8"
-                                                        strokeWidth="16"
+                                                        strokeWidth="12"
                                                         strokeLinecap="butt"
                                                         strokeDasharray={`${(creditShare / 100) * DONUT_CIRCUMFERENCE} ${DONUT_CIRCUMFERENCE}`}
                                                         strokeDashoffset={
@@ -240,9 +240,27 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                     const plotHeight = height - top - bottom;
                                     const baseline = top + plotHeight;
                                     const maxRevenue = Math.max(1, ...trend.map((point) => point.totalRevenue));
-                                    const slotWidth = plotWidth / trend.length;
-                                    const barWidth = Math.min(18, Math.max(3, slotWidth * 0.62));
                                     const activePoint = activeTrendIndex !== null ? trend[activeTrendIndex] : undefined;
+                                    const points = trend.map((point, index) => ({
+                                        x:
+                                            left +
+                                            (trend.length === 1
+                                                ? plotWidth / 2
+                                                : (plotWidth * index) / (trend.length - 1)),
+                                        y: baseline - (point.totalRevenue / maxRevenue) * plotHeight,
+                                    }));
+                                    const linePath = points
+                                        .map((point, index) => {
+                                            if (index === 0) return `M ${point.x} ${point.y}`;
+                                            const previous = points[index - 1];
+                                            const middleX = (previous.x + point.x) / 2;
+                                            return `C ${middleX} ${previous.y}, ${middleX} ${point.y}, ${point.x} ${point.y}`;
+                                        })
+                                        .join(' ');
+                                    const areaPath =
+                                        points.length > 0
+                                            ? `${linePath} L ${points[points.length - 1].x} ${baseline} L ${points[0].x} ${baseline} Z`
+                                            : '';
 
                                     return (
                                         <div className={styles.trendWrap}>
@@ -273,7 +291,7 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                 className={styles.trendSvg}
                                                 viewBox={`0 0 ${width} ${height}`}
                                                 role="img"
-                                                aria-label="Daily stacked revenue trend chart"
+                                                aria-label="Daily total revenue trend line"
                                                 onMouseLeave={() => setActiveTrendIndex(null)}
                                             >
                                                 {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
@@ -302,14 +320,26 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                         </g>
                                                     );
                                                 })}
+                                                {areaPath && (
+                                                    <path
+                                                        d={areaPath}
+                                                        fill="var(--admin-accent-bg)"
+                                                        className={styles.trendArea}
+                                                    />
+                                                )}
+                                                {linePath && (
+                                                    <path
+                                                        d={linePath}
+                                                        fill="none"
+                                                        stroke="var(--admin-accent-text)"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        className={styles.trendLine}
+                                                    />
+                                                )}
                                                 {trend.map((point, index) => {
-                                                    const centerX = left + slotWidth * index + slotWidth / 2;
-                                                    const subscriptionHeight =
-                                                        (point.subscriptionRevenue / maxRevenue) * plotHeight;
-                                                    const creditHeight =
-                                                        (point.creditPackRevenue / maxRevenue) * plotHeight;
-                                                    const creditY = baseline - creditHeight;
-                                                    const subscriptionY = creditY - subscriptionHeight;
+                                                    const pointPosition = points[index];
                                                     const showLabel =
                                                         trend.length <= 14 ||
                                                         index === 0 ||
@@ -324,27 +354,38 @@ export const AdminRevenueMetrics: React.FC<AdminRevenueMetricsProps> = ({ filter
                                                             onMouseEnter={() => setActiveTrendIndex(index)}
                                                             onFocus={() => setActiveTrendIndex(index)}
                                                             onBlur={() => setActiveTrendIndex(null)}
-                                                            className={styles.trendBarGroup}
+                                                            className={styles.trendPointGroup}
                                                         >
                                                             <rect
-                                                                x={centerX - barWidth / 2}
-                                                                y={subscriptionY}
-                                                                width={barWidth}
-                                                                height={subscriptionHeight}
-                                                                fill="var(--admin-accent-text)"
-                                                                rx="2"
+                                                                x={pointPosition.x - 9}
+                                                                y={top}
+                                                                width="18"
+                                                                height={plotHeight}
+                                                                fill="transparent"
                                                             />
-                                                            <rect
-                                                                x={centerX - barWidth / 2}
-                                                                y={creditY}
-                                                                width={barWidth}
-                                                                height={creditHeight}
-                                                                fill="#38bdf8"
-                                                                rx="2"
+                                                            {activeTrendIndex === index && (
+                                                                <line
+                                                                    x1={pointPosition.x}
+                                                                    x2={pointPosition.x}
+                                                                    y1={top}
+                                                                    y2={baseline}
+                                                                    stroke="var(--admin-border-hover)"
+                                                                    strokeWidth="1"
+                                                                    strokeDasharray="3 4"
+                                                                />
+                                                            )}
+                                                            <circle
+                                                                cx={pointPosition.x}
+                                                                cy={pointPosition.y}
+                                                                r={activeTrendIndex === index ? 4.5 : 3}
+                                                                fill="var(--admin-surface)"
+                                                                stroke="var(--admin-accent-text)"
+                                                                strokeWidth="2"
+                                                                className={styles.trendPoint}
                                                             />
                                                             {showLabel && (
                                                                 <text
-                                                                    x={centerX}
+                                                                    x={pointPosition.x}
                                                                     y={height - 10}
                                                                     textAnchor="middle"
                                                                     className={styles.trendAxisLabel}
