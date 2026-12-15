@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { IConnectionsFacade } from '../interfaces/connections-facade.interface';
+import { IConnectionsFacade, LumenConnectionRequestResultDto } from '../interfaces/connections-facade.interface';
 import {
   CHECK_USERS_MATCHED_USE_CASE,
   ICheckUsersMatchedUseCase,
@@ -14,6 +14,10 @@ import {
   GET_INTERACTED_USER_IDS_USE_CASE,
   IGetInteractedUserIdsUseCase,
 } from '../interfaces/get-interacted-user-ids.use-case.interface';
+import {
+  ISendLumenConnectionRequestUseCase,
+  SEND_LUMEN_CONNECTION_REQUEST_USE_CASE,
+} from '../interfaces/send-lumen-connection-request.use-case.interface';
 
 @Injectable()
 export class ConnectionsFacade implements IConnectionsFacade {
@@ -26,6 +30,8 @@ export class ConnectionsFacade implements IConnectionsFacade {
     private readonly _ensureAcceptedConnectionUseCase: IEnsureAcceptedConnectionUseCase,
     @Inject(DECLINE_PENDING_CONNECTION_USE_CASE)
     private readonly _declinePendingConnectionUseCase: IDeclinePendingConnectionUseCase,
+    @Inject(SEND_LUMEN_CONNECTION_REQUEST_USE_CASE)
+    private readonly _sendLumenConnectionRequestUseCase: ISendLumenConnectionRequestUseCase,
   ) {}
 
   async getInteractedUserIds(userId: string): Promise<string[]> {
@@ -42,5 +48,13 @@ export class ConnectionsFacade implements IConnectionsFacade {
 
   async declinePendingConnection(userAId: string, userBId: string): Promise<void> {
     return this._declinePendingConnectionUseCase.execute(userAId, userBId);
+  }
+
+  async sendLumenConnectionRequest(
+    senderId: string,
+    recipientId: string,
+    introMessage?: string,
+  ): Promise<LumenConnectionRequestResultDto> {
+    return this._sendLumenConnectionRequestUseCase.execute(senderId, recipientId, introMessage);
   }
 }

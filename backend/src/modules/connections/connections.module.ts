@@ -53,6 +53,8 @@ import {
 } from './application/interfaces/message-request-connection.use-cases.interface';
 import { EnsureAcceptedConnectionUseCase } from './application/use-cases/ensure-accepted-connection.use-case';
 import { DeclinePendingConnectionUseCase } from './application/use-cases/decline-pending-connection.use-case';
+import { SEND_LUMEN_CONNECTION_REQUEST_USE_CASE } from './application/interfaces/send-lumen-connection-request.use-case.interface';
+import { SendLumenConnectionRequestUseCase } from './application/use-cases/send-lumen-connection-request.use-case';
 
 @Module({
   imports: [
@@ -75,6 +77,7 @@ import { DeclinePendingConnectionUseCase } from './application/use-cases/decline
     { provide: CHECK_USERS_MATCHED_USE_CASE, useClass: CheckUsersMatchedUseCase },
     { provide: ENSURE_ACCEPTED_CONNECTION_USE_CASE, useClass: EnsureAcceptedConnectionUseCase },
     { provide: DECLINE_PENDING_CONNECTION_USE_CASE, useClass: DeclinePendingConnectionUseCase },
+    { provide: SEND_LUMEN_CONNECTION_REQUEST_USE_CASE, useClass: SendLumenConnectionRequestUseCase },
     { provide: CONNECTIONS_FACADE, useClass: ConnectionsFacade },
 
     { provide: GET_CONNECTIONS_USE_CASE, useClass: GetConnectionsUseCase },
