@@ -1,5 +1,11 @@
 import 'reflect-metadata';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
+import { IDomainEventPublisher } from '../../../../../shared/domain/events/domain-event-publisher.interface';
+import {
+  REPORT_SANCTION_ENFORCEMENT_FAILED,
+  REPORT_SANCTION_ENFORCEMENT_OUTCOME_FAILED,
+  ReportSanctionEnforcementFailedEvent,
+} from '../../../../../shared/domain/events/report-sanction-audit-events.contract';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { IChatFacade } from '../../../../chat/application/interfaces/chat-facade.interface';
 import { IPublicProfileFacade } from '../../../../users/application/interfaces/public-profile-facade.interface';
@@ -230,7 +236,10 @@ describe('Admin Report Use Cases', () => {
       getUserById: jest.fn(),
     };
 
-    const useCase = new ResolveReportUseCase(repo, userManagementFacade);
+    const publishMock = jest.fn().mockResolvedValue(undefined);
+    const domainEventPublisher: IDomainEventPublisher = { publish: publishMock };
+
+    const useCase = new ResolveReportUseCase(repo, userManagementFacade, domainEventPublisher);
     const dto = new ResolveReportDto();
     dto.decision = ReportResolutionDecision.SANCTION;
     dto.actionTaken = ReportSanctionAction.SUSPEND;
@@ -242,8 +251,135 @@ describe('Admin Report Use Cases', () => {
     const res = await useCase.execute({ reportId: 'rpt-1', adminId: 'admin-1', dto });
 
     expect(suspendUserMock).toHaveBeenCalledWith('user-target', 7, 'DAYS', 'Repeated severe harassment');
+    expect(publishMock).not.toHaveBeenCalled();
     expect(res.bulkClosedReportIds).toEqual(['rpt-2']);
     expect(res.report.status).toBe(ReportStatus.ACTIONED);
     expect(res.report.claimDetails.status).toBe(ReportClaimStatus.RESOLVED);
+  });
+
+  it('does not publish sanction failure event when report persistence or conflict fails', async () => {
+    const { repo, saveResolutionWithBulkCloseMock } = createRepoMock();
+    const report = Report.create({
+      id: 'rpt-10',
+      reportCode: 'MRG-RPT-4010',
+      reporterId: 'user-1',
+      reportedUserId: 'user-target',
+      source: ReportSource.PROFILE,
+      reason: ReportReason.HARASSMENT_OR_HATE,
+      reporterTrustTier: ReporterTrustTier.NORMAL,
+      distinctOpenReporterCount: 0,
+      now: baseDate,
+    });
+    report.claim('admin-1', baseDate);
+    repo.findById.mockResolvedValue(report);
+    saveResolutionWithBulkCloseMock.mockRejectedValue(new DomainException(ErrorCode.CONFLICT, 'Version mismatch'));
+
+    const suspendUserMock = jest.fn();
+    const userManagementFacade = {
+      suspendUser: suspendUserMock,
+      banUser: jest.fn(),
+    } as unknown as IUserManagementFacade;
+    const publishMock = jest.fn();
+    const useCase = new ResolveReportUseCase(repo, userManagementFacade, { publish: publishMock });
+
+    const dto = new ResolveReportDto();
+    dto.decision = ReportResolutionDecision.SANCTION;
+    dto.actionTaken = ReportSanctionAction.SUSPEND;
+    dto.moderationNote = 'Harassment';
+
+    await expect(useCase.execute({ reportId: 'rpt-10', adminId: 'admin-1', dto })).rejects.toThrow('Version mismatch');
+    expect(suspendUserMock).not.toHaveBeenCalled();
+    expect(publishMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { actionTaken: ReportSanctionAction.SUSPEND, errorMessage: 'User already suspended' },
+    { actionTaken: ReportSanctionAction.BAN, errorMessage: 'User ban failed' },
+  ])(
+    'publishes REPORT_SANCTION_ENFORCEMENT_FAILED and rethrows original error on post-commit $actionTaken failure',
+    async ({ actionTaken, errorMessage }) => {
+      const { repo, saveResolutionWithBulkCloseMock } = createRepoMock();
+      const report = Report.create({
+        id: 'rpt-11',
+        reportCode: 'MRG-RPT-4011',
+        reporterId: 'user-1',
+        reportedUserId: 'user-target-secret',
+        source: ReportSource.PROFILE,
+        reason: ReportReason.HARASSMENT_OR_HATE,
+        reporterTrustTier: ReporterTrustTier.NORMAL,
+        distinctOpenReporterCount: 1,
+        now: baseDate,
+      });
+      report.claim('admin-1', baseDate);
+      repo.findById.mockResolvedValue(report);
+      saveResolutionWithBulkCloseMock.mockResolvedValue({
+        resolvedReportId: 'rpt-11',
+        bulkClosedReportIds: ['rpt-12'],
+      });
+
+      const userError = new DomainException(ErrorCode.CONFLICT, errorMessage);
+      const userManagementFacade = {
+        suspendUser: jest.fn().mockRejectedValue(userError),
+        banUser: jest.fn().mockRejectedValue(userError),
+      } as unknown as IUserManagementFacade;
+      const publishMock = jest.fn().mockResolvedValue(undefined);
+      const useCase = new ResolveReportUseCase(repo, userManagementFacade, { publish: publishMock });
+
+      const dto = new ResolveReportDto();
+      dto.decision = ReportResolutionDecision.SANCTION;
+      dto.actionTaken = actionTaken;
+      dto.moderationNote = 'Private user content note';
+
+      await expect(useCase.execute({ reportId: 'rpt-11', adminId: 'admin-1', dto })).rejects.toThrow(userError);
+
+      expect(publishMock).toHaveBeenCalledTimes(1);
+      const [publishedEvent] = publishMock.mock.calls[0] as [ReportSanctionEnforcementFailedEvent];
+      expect(publishedEvent).toMatchObject({
+        eventName: REPORT_SANCTION_ENFORCEMENT_FAILED,
+        reportId: 'rpt-11',
+        adminId: 'admin-1',
+        sanction: actionTaken,
+        enforcementOutcome: REPORT_SANCTION_ENFORCEMENT_OUTCOME_FAILED,
+        bulkClosedReportIds: ['rpt-12'],
+      });
+      expect(JSON.stringify(publishedEvent)).not.toContain('Private user content note');
+      expect(JSON.stringify(publishedEvent)).not.toContain('user-target-secret');
+      expect(JSON.stringify(publishedEvent)).not.toContain(errorMessage);
+    },
+  );
+
+  it('keeps initial business error visible when event publisher or listener fails', async () => {
+    const { repo, saveResolutionWithBulkCloseMock } = createRepoMock();
+    const report = Report.create({
+      id: 'rpt-13',
+      reportCode: 'MRG-RPT-4013',
+      reporterId: 'user-1',
+      reportedUserId: 'user-target',
+      source: ReportSource.PROFILE,
+      reason: ReportReason.HARASSMENT_OR_HATE,
+      reporterTrustTier: ReporterTrustTier.NORMAL,
+      distinctOpenReporterCount: 0,
+      now: baseDate,
+    });
+    report.claim('admin-1', baseDate);
+    repo.findById.mockResolvedValue(report);
+    saveResolutionWithBulkCloseMock.mockResolvedValue({
+      resolvedReportId: 'rpt-13',
+      bulkClosedReportIds: [],
+    });
+
+    const originalError = new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, 'User facade unavailable');
+    const userManagementFacade = {
+      banUser: jest.fn().mockRejectedValue(originalError),
+    } as unknown as IUserManagementFacade;
+    const publishMock = jest.fn().mockRejectedValue(new Error('Listener failed'));
+    const useCase = new ResolveReportUseCase(repo, userManagementFacade, { publish: publishMock });
+
+    const dto = new ResolveReportDto();
+    dto.decision = ReportResolutionDecision.SANCTION;
+    dto.actionTaken = ReportSanctionAction.BAN;
+    dto.moderationNote = 'Ban note';
+
+    await expect(useCase.execute({ reportId: 'rpt-13', adminId: 'admin-1', dto })).rejects.toThrow(originalError);
   });
 });
