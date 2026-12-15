@@ -185,14 +185,15 @@ export class LumenRecommendation extends AggregateRoot {
     return this._props.expiresAt.getTime() <= validNow.getTime();
   }
 
-  private ensurePendingAndNotExpired(now: Date): void {
+  ensurePendingAndNotExpired(now: Date = new Date()): void {
+    const validNow = assertValidDate(now);
     if (this._props.status !== LumenRecommendationStatus.PENDING) {
       throw new DomainException(
         ErrorCode.LUMEN_INVALID_STATE_TRANSITION,
         LUMEN_ERROR_MESSAGES.RECOMMENDATION_NOT_PENDING,
       );
     }
-    if (this.isExpiredAt(now)) {
+    if (this.isExpiredAt(validNow)) {
       throw new DomainException(ErrorCode.LUMEN_RECOMMENDATION_EXPIRED, LUMEN_ERROR_MESSAGES.RECOMMENDATION_EXPIRED);
     }
   }
