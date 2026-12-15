@@ -43,10 +43,15 @@ import {
   IUserMetricsFacade,
   USER_METRICS_FACADE,
 } from '../../../../users/application/interfaces/user-metrics-facade.interface';
+import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
+import { ADMIN_DASHBOARD_POLICY } from '../../../domain/constants/admin-dashboard.constants';
+import { AdminDashboardTimeframe } from '../../../domain/enums/admin-dashboard-timeframe.enum';
+import { DashboardDateRange } from '../../../domain/value-objects/dashboard-date-range.vo';
 import { GetAdminDashboardOverviewUseCase } from '../get-admin-dashboard-overview.use-case';
 import { GetAdminRevenueMetricsUseCase } from '../get-admin-revenue-metrics.use-case';
 
 describe('AdminDashboard Use Cases', () => {
+  const TEST_CURRENCY = 'INR';
   let overviewUseCase: GetAdminDashboardOverviewUseCase;
   let revenueUseCase: GetAdminRevenueMetricsUseCase;
 
@@ -113,7 +118,7 @@ describe('AdminDashboard Use Cases', () => {
 
   const mockBillingFacade: jest.Mocked<IBillingMetricsFacade> = {
     getDashboardMetrics: jest.fn().mockResolvedValue({
-      currency: 'INR',
+      currency: TEST_CURRENCY,
       totalRevenue: 150000,
       subscriptionRevenue: 110000,
       creditPackRevenue: 40000,
@@ -127,24 +132,28 @@ describe('AdminDashboard Use Cases', () => {
     }),
   };
 
+  const getConnectionsMetricsMock = jest.fn().mockResolvedValue({
+    totalMatches: 88,
+    pendingRequests: 12,
+    priorityIntrosSent: 19,
+    acceptedInRange: 21,
+    declinedInRange: 4,
+  });
+
   const mockConnectionsFacade: jest.Mocked<IConnectionsMetricsFacade> = {
-    getDashboardMetrics: jest.fn().mockResolvedValue({
-      totalMatches: 88,
-      pendingRequests: 12,
-      priorityIntrosSent: 19,
-      acceptedInRange: 21,
-      declinedInRange: 4,
-    }),
+    getDashboardMetrics: getConnectionsMetricsMock,
   };
 
+  const getChatMetricsMock = jest.fn().mockResolvedValue({
+    activeConversations: 64,
+    pendingMessageRequests: 9,
+    messagesInRange: 420,
+    totalCallSessions: 31,
+    callsInRange: 11,
+  });
+
   const mockChatFacade: jest.Mocked<IChatMetricsFacade> = {
-    getDashboardMetrics: jest.fn().mockResolvedValue({
-      activeConversations: 64,
-      pendingMessageRequests: 9,
-      messagesInRange: 420,
-      totalCallSessions: 31,
-      callsInRange: 11,
-    }),
+    getDashboardMetrics: getChatMetricsMock,
   };
 
   const mockCastingDirectorFacade: jest.Mocked<ICastingDirectorMetricsFacade> = {
@@ -228,13 +237,68 @@ describe('AdminDashboard Use Cases', () => {
       pendingRecommendations: 45,
       approvedRecommendations: 130,
     });
+    expect(result.connections).toEqual({
+      totalMatches: 88,
+      pendingRequests: 12,
+      priorityIntrosSent: 19,
+      acceptedInRange: 21,
+      declinedInRange: 4,
+    });
+    expect(result.chat).toEqual({
+      activeConversations: 64,
+      pendingMessageRequests: 9,
+      messagesInRange: 420,
+      totalCallSessions: 31,
+      callsInRange: 11,
+    });
+    expect(result.castingDirector).toEqual({
+      totalSessions: 50,
+      completedSessions: 41,
+      inProgressSessions: 9,
+      completedInRange: 14,
+    });
+    expect(result.adminTeam).toEqual({
+      totalAdmins: 8,
+      activeAdmins: 6,
+      invitedAdmins: 1,
+      suspendedAdmins: 1,
+      supportAvailableAdmins: 3,
+      auditEventsInRange: 42,
+    });
+    expect(result.platformControls).toEqual({
+      maintenanceMode: false,
+      allowRegistrations: true,
+      subscriptionsEnabled: true,
+      priorityCreditsEnabled: true,
+      lumenEnabled: true,
+      scenePartnerEnabled: true,
+    });
+    expect(result.appliedRange.timeframe).toBe(AdminDashboardTimeframe.THIRTY_DAYS);
     expect(result.generatedAt).toBeInstanceOf(Date);
   });
 
-  it('returns revenue metrics from billing admin facade', async () => {
-    const result = await revenueUseCase.execute();
+  it('forwards resolved preset timeframe range to range-aware facades', async () => {
+    const result = await overviewUseCase.execute({ timeframe: AdminDashboardTimeframe.SEVEN_DAYS });
 
-    expect(result.currency).toBe('INR');
+    expect(result.appliedRange.timeframe).toBe(AdminDashboardTimeframe.SEVEN_DAYS);
+    expect(getConnectionsMetricsMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        startDate: expect.any(Date) as Date,
+        endDate: expect.any(Date) as Date,
+      }),
+    );
+    expect(getChatMetricsMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        startDate: expect.any(Date) as Date,
+        endDate: expect.any(Date) as Date,
+      }),
+    );
+  });
+
+  it('returns revenue metrics from billing metrics facade with appliedRange', async () => {
+    const result = await revenueUseCase.execute({ from: '2026-12-01', to: '2026-12-10' });
+
+    expect(result.currency).toBe(TEST_CURRENCY);
     expect(result.totalRevenue).toBe(150000);
     expect(result.subscriptionRevenue).toBe(110000);
     expect(result.creditPackRevenue).toBe(40000);
@@ -242,6 +306,17 @@ describe('AdminDashboard Use Cases', () => {
     expect(result.totalTransactions).toBe(310);
     expect(result.successfulTransactions).toBe(295);
     expect(result.recentRevenue30d).toBe(45000);
+    expect(result.recentRevenueInRange).toBe(45000);
+    expect(result.revenueTrend).toEqual([]);
+    expect(result.recentTransactions).toEqual([]);
+    expect(result.appliedRange.timeframe).toBe(ADMIN_DASHBOARD_POLICY.CUSTOM_TIMEFRAME_LABEL);
     expect(result.generatedAt).toBeInstanceOf(Date);
+  });
+
+  it('clamps custom date range to MAX_RANGE_DAYS and rejects inverted ranges', () => {
+    const clamped = DashboardDateRange.fromFilter({ from: '2026-01-01', to: '2026-12-15' });
+    expect(clamped.days).toBe(ADMIN_DASHBOARD_POLICY.MAX_RANGE_DAYS);
+
+    expect(() => DashboardDateRange.fromFilter({ from: '2026-12-15', to: '2026-12-01' })).toThrow(DomainException);
   });
 });
