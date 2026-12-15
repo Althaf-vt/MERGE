@@ -8,6 +8,12 @@ import {
   UpdateReportAiTriageParams,
 } from './report.types';
 
+export interface ReportsDashboardMetricsSnapshot {
+  readonly openReports: number;
+  readonly claimedReports: number;
+  readonly resolvedReports: number;
+}
+
 export const REPORT_REPOSITORY = Symbol('REPORT_REPOSITORY');
 
 export interface IReportRepository {
@@ -33,4 +39,5 @@ export interface IReportRepository {
   findQueuePage(query: ReportQueuePageQuery): Promise<ReportQueuePageResult<Report>>;
   findOtherOpenReports(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
   findPastReportHistory(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
+  getDashboardMetrics(): Promise<ReportsDashboardMetricsSnapshot>;
 }
