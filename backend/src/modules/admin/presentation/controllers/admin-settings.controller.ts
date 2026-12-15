@@ -61,7 +61,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.GENERAL)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('GENERAL')
   async updateGeneral(
     @Body() dto: UpdateGeneralSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -73,7 +73,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.AUTHENTICATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('AUTHENTICATION')
   async updateAuthentication(
     @Body() dto: UpdateAuthSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -85,7 +85,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.MONETIZATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('MONETIZATION')
   async updateMonetization(
     @Body() dto: UpdateMonetizationSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -97,7 +97,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.AI_FEATURES)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('AI_FEATURES')
   async updateAiFeatures(
     @Body() dto: UpdateAiFeaturesSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -109,7 +109,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.MODERATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('MODERATION')
   async updateModeration(
     @Body() dto: UpdateModerationSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -121,7 +121,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.SUPPORT)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('SUPPORT')
   async updateSupport(
     @Body() dto: UpdateSupportSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -133,7 +133,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.NOTIFICATIONS)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate('NOTIFICATIONS')
   async updateNotifications(
     @Body() dto: UpdateNotificationSettingsDto,
     @Req() req: AuthenticatedRequest,
