@@ -4,6 +4,8 @@ import { EnvConfig } from '../../shared/infrastructure/config/env.config';
 import { ConnectionsModule } from '../connections/connections.module';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { UserModule } from '../users/users.module';
+import { CHAT_METRICS_FACADE } from './application/interfaces/chat-metrics-facade.interface';
+import { ChatMetricsFacade } from './application/services/chat-metrics.facade';
 import {
   CALL_LIFECYCLE_NOTIFIER,
   CALL_SIGNALING_NOTIFIER,
@@ -223,10 +225,11 @@ import { ChatRealtimeNotifierService } from './infrastructure/services/chat-real
     { provide: GET_CHAT_REPORT_CONTEXT_USE_CASE, useClass: GetChatReportContextUseCase },
     { provide: GET_CHAT_DASHBOARD_METRICS_USE_CASE, useClass: GetChatDashboardMetricsUseCase },
     { provide: CHAT_FACADE, useClass: ChatFacade },
+    { provide: CHAT_METRICS_FACADE, useClass: ChatMetricsFacade },
     ConnectionAcceptedChatListener,
     PriorityIntroSentChatListener,
     UserBlockedChatListener,
   ],
-  exports: [CHAT_FACADE],
+  exports: [CHAT_FACADE, CHAT_METRICS_FACADE],
 })
 export class ChatModule {}

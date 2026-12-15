@@ -12,7 +12,7 @@ import {
   CHAT_MESSAGE_REPOSITORY,
   IChatMessageRepository,
 } from '../../domain/interfaces/chat-message-repository.interface';
-import { FacadeChatDashboardMetricsDto, FacadeChatDateRangeDto } from '../interfaces/chat-facade.interface';
+import { FacadeChatDashboardMetricsDto, FacadeChatDateRangeDto } from '../interfaces/chat-metrics-facade.interface';
 import { IGetChatDashboardMetricsUseCase } from '../interfaces/get-chat-dashboard-metrics.use-case.interface';
 import { ChatMetricsDtoMapper } from '../mappers/chat-metrics-dto.mapper';
 

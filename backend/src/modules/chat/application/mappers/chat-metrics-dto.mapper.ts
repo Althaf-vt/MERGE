@@ -1,6 +1,6 @@
 import { CallSessionDashboardSnapshot } from '../../domain/interfaces/call-session-repository.interface';
 import { ChatConversationDashboardSnapshot } from '../../domain/interfaces/chat-conversation-repository.interface';
-import { FacadeChatDashboardMetricsDto } from '../interfaces/chat-facade.interface';
+import { FacadeChatDashboardMetricsDto } from '../interfaces/chat-metrics-facade.interface';
 
 export class ChatMetricsDtoMapper {
   public static toFacadeDto(
