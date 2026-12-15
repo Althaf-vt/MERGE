@@ -12,7 +12,21 @@ import {
 } from '../dtos/lumen-user-responses.dto';
 
 export class LumenRecommendationDtoMapper {
-  public static toDto(entity: LumenRecommendation): LumenRecommendationDto {
+  private static buildCandidateSummary(
+    candidate: PublicProfileSummaryDto | null,
+    signedPhotoUrl?: string | null,
+  ): PublicProfileSummaryDto | null {
+    if (!candidate) {
+      return null;
+    }
+    return signedPhotoUrl !== undefined ? { ...candidate, profilePhotoUrl: signedPhotoUrl } : candidate;
+  }
+
+  public static toDto(
+    entity: LumenRecommendation,
+    candidate?: PublicProfileSummaryDto | null,
+    signedPhotoUrl?: string | null,
+  ): LumenRecommendationDto {
     const snapshot = entity.toJSON();
     return {
       id: snapshot.id ?? '',
@@ -38,6 +52,9 @@ export class LumenRecommendationDtoMapper {
       scheduledUtcHour: snapshot.scheduledUtcHour,
       createdAt: snapshot.createdAt ?? null,
       updatedAt: snapshot.updatedAt ?? null,
+      ...(candidate !== undefined
+        ? { candidate: LumenRecommendationDtoMapper.buildCandidateSummary(candidate, signedPhotoUrl) }
+        : {}),
     };
   }
 
@@ -48,9 +65,15 @@ export class LumenRecommendationDtoMapper {
   public static toUserFeedResponseDto(
     result: PaginatedLumenRecommendationsResult,
     quota: LumenQuotaStatusDto,
+    profilesMap: ReadonlyMap<string, PublicProfileSummaryDto> = new Map(),
+    signedPhotoUrlsMap: ReadonlyMap<string, string | null> = new Map(),
   ): UserLumenFeedResponseDto {
     return {
-      items: LumenRecommendationDtoMapper.toDtoList(result.items),
+      items: result.items.map((entity) => {
+        const candidate = profilesMap.get(entity.candidateId) ?? null;
+        const signedPhotoUrl = signedPhotoUrlsMap.get(entity.candidateId);
+        return LumenRecommendationDtoMapper.toDto(entity, candidate, signedPhotoUrl);
+      }),
       total: result.total,
       page: result.page,
       limit: result.limit,
@@ -78,13 +101,7 @@ export class LumenRecommendationDtoMapper {
   ): UserLumenRecommendationDetailResponseDto {
     return {
       recommendation: LumenRecommendationDtoMapper.toDto(recommendation),
-      candidate:
-        candidate && signedPhotoUrl !== undefined
-          ? {
-              ...candidate,
-              profilePhotoUrl: signedPhotoUrl,
-            }
-          : candidate,
+      candidate: LumenRecommendationDtoMapper.buildCandidateSummary(candidate, signedPhotoUrl),
     };
   }
 

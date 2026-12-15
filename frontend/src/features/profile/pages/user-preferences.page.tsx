@@ -32,7 +32,7 @@ export const UserPreferencesPage: React.FC = () => {
     const [successMsg, setSuccessMsg] = useState('');
     const [initialData, setInitialData] = useState<PreferencesFormData | null>(null);
     const [formData, setFormData] = useState<PreferencesFormData>(DEFAULT_PREFERENCES_FORM);
-    const [prevProfileResponse, setPrevProfileResponse] = useState(profileResponse);
+    const [prevProfileResponse, setPrevProfileResponse] = useState<typeof profileResponse | undefined>(undefined);
 
     if (profileResponse !== prevProfileResponse) {
         setPrevProfileResponse(profileResponse);

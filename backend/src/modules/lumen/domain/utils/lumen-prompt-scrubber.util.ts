@@ -94,7 +94,7 @@ export class LumenPromptScrubber {
     );
 
     const draftMessage = input.draftGenerationEnabled
-      ? LUMEN_SCRUBBER_CONSTANTS.FORMAT_FALLBACK_DRAFT(candidateName, highlights[0])
+      ? LumenPromptScrubber.buildFallbackDraftMessage(candidateName, input.viewer, input.candidate)
       : null;
 
     return {
@@ -106,5 +106,47 @@ export class LumenPromptScrubber {
       aiFallbackUsed: true,
       modelUsed: LUMEN_POLICY.FALLBACK_MODEL_LABEL,
     };
+  }
+
+  private static buildFallbackDraftMessage(
+    candidateName: string,
+    viewer: LumenScrubbedProfile,
+    candidate: LumenScrubbedProfile,
+  ): string {
+    const sharedInterests = viewer.interests.filter((item) =>
+      candidate.interests.some((c) => c.toLowerCase() === item.toLowerCase()),
+    );
+    if (sharedInterests.length > 0) {
+      const topic = sharedInterests
+        .slice(0, LUMEN_SCRUBBER_CONSTANTS.MAX_SHARED_ITEMS_IN_HIGHLIGHT)
+        .map((s) => s.toLowerCase())
+        .join(' and ');
+      return `Hey ${candidateName}! I noticed we're both into ${topic} — what's been keeping you inspired lately?`;
+    }
+
+    const sameCity =
+      viewer.city && candidate.city && viewer.city.toLowerCase() === candidate.city.toLowerCase()
+        ? candidate.city
+        : null;
+    if (sameCity && candidate.occupation) {
+      return `Hey ${candidateName}! Fellow ${sameCity} local here — how's ${candidate.occupation.toLowerCase()} treating you lately? Would love to connect.`;
+    }
+
+    const sharedTraits = viewer.selectedTraits.filter((item) =>
+      candidate.selectedTraits.some((c) => c.toLowerCase() === item.toLowerCase()),
+    );
+    if (sharedTraits.length > 0) {
+      return `Hey ${candidateName}! Loved your vibe on your profile — always great meeting someone equally ${sharedTraits[0].toLowerCase()}. How's your week going?`;
+    }
+
+    if (candidate.occupation) {
+      return `Hey ${candidateName}! Really enjoyed reading your profile — ${candidate.occupation.toLowerCase()} sounds fascinating. What do you enjoy doing outside of work?`;
+    }
+
+    if (sameCity) {
+      return `Hey ${candidateName}! Great to see someone else from ${sameCity} on here — what's your favorite spot around town?`;
+    }
+
+    return LUMEN_SCRUBBER_CONSTANTS.FORMAT_FALLBACK_DRAFT(candidateName, '');
   }
 }

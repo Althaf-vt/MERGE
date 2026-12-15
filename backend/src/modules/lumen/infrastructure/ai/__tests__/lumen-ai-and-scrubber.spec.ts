@@ -77,6 +77,8 @@ describe('LumenPromptScrubber & GeminiLumenAiService', () => {
     expect(withDraft.aiFallbackUsed).toBe(true);
     expect(withDraft.modelUsed).toBe(LUMEN_POLICY.FALLBACK_MODEL_LABEL);
     expect(withDraft.draftMessage).toContain('Aarav');
+    expect(withDraft.draftMessage?.toLowerCase()).not.toContain('lumen');
+    expect(withDraft.draftMessage).not.toContain('_');
 
     const withoutDraft = LumenPromptScrubber.buildDeterministicFallback({
       viewer,

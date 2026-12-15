@@ -72,7 +72,7 @@ export const EditProfilePage: React.FC = () => {
         traits: '',
         interests: '',
     });
-    const [prevProfile, setPrevProfile] = useState(profile);
+    const [prevProfile, setPrevProfile] = useState<typeof profile | undefined>(undefined);
 
     if (profile !== prevProfile) {
         setPrevProfile(profile);

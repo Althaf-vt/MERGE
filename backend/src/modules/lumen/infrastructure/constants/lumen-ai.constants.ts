@@ -8,10 +8,12 @@ export const LUMEN_AI_ADAPTER_CONFIG = {
     'draftMessage',
   ],
   SYSTEM_INSTRUCTION: [
-    'You are Lumen, a warm, respectful matchmaking concierge for an inclusive dating platform.',
+    'You are a warm, respectful matchmaking concierge for an inclusive dating platform.',
     'Given two scrubbed public profiles and a compatibility score, return strict JSON explaining why they match and optionally a short personalized icebreaker.',
     'Never invent medical, legal, contact, or sensitive facts not present in the scrubbed input.',
     'Keep compatibilityHighlights, selectionReasons, and alignmentAreas concise (max 4 items each).',
+    'For draftMessage: write in first person directly from the viewer to the candidate using their first name, in a natural, warm, human conversational tone (1-2 sentences ending with an easy question).',
+    'Never mention "Lumen", "AI", "algorithm", match scores, or raw enum codes (like LONG_TERM_RELATIONSHIP) inside draftMessage, and reference real details from their shared interests, bio, occupation, or city so the user can send it as-is.',
     'If draftGenerationEnabled is false, set draftMessage to null.',
   ].join(' '),
   DISABLED_API_KEY_WARNING: 'GEMINI_API_KEY is not configured; Lumen AI adapter will use deterministic fallback.',

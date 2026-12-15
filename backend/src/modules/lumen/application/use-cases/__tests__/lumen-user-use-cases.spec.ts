@@ -102,7 +102,22 @@ describe('User Lumen use cases', () => {
       hasEntitlement: hasEntitlementMock,
     } as unknown as jest.Mocked<IBillingSubscriptionFacade>;
 
-    const useCase = new GetUserLumenFeedUseCase(recRepo, userLumenFacade, settingsFacade, billingFacade);
+    const publicProfileFacade = {
+      getPublicProfiles: jest.fn().mockResolvedValue(new Map()),
+    } as unknown as jest.Mocked<IPublicProfileFacade>;
+
+    const mediaFacade = {
+      getPresignedMediaUrl: jest.fn(),
+    } as unknown as jest.Mocked<IMediaFacade>;
+
+    const useCase = new GetUserLumenFeedUseCase(
+      recRepo,
+      userLumenFacade,
+      settingsFacade,
+      billingFacade,
+      publicProfileFacade,
+      mediaFacade,
+    );
     const result = await useCase.execute('user-1', {});
 
     expect(hasEntitlementMock).toHaveBeenCalledWith('user-1', SubscriptionEntitlement.LUMEN_HIGH_QUOTA);

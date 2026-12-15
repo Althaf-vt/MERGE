@@ -105,6 +105,7 @@ export const adminRootApi = createApi({
         'AdminSupportTicket',
         'AdminSupportWorkload',
         'AdminSupportMetrics',
+        'AdminLumen',
     ],
     endpoints: () => ({}),
 });

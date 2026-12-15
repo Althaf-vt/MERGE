@@ -35,6 +35,8 @@ export class GetUserLumenFeedUseCase implements IGetUserLumenFeedUseCase {
     @Inject(USER_LUMEN_FACADE) private readonly _userLumenFacade: IUserLumenFacade,
     @Inject(SYSTEM_SETTINGS_FACADE) private readonly _systemSettingsFacade: ISystemSettingsFacade,
     @Inject(BILLING_SUBSCRIPTION_FACADE) private readonly _billingFacade: IBillingSubscriptionFacade,
+    @Inject(PUBLIC_PROFILE_FACADE) private readonly _publicProfileFacade: IPublicProfileFacade,
+    @Inject(MEDIA_FACADE) private readonly _mediaFacade: IMediaFacade,
   ) {}
 
   async execute(userId: string, query: GetUserLumenFeedQueryDto): Promise<UserLumenFeedResponseDto> {
@@ -58,14 +60,33 @@ export class GetUserLumenFeedUseCase implements IGetUserLumenFeedUseCase {
     const generatedToday = schedule?.lumenRecommendationGeneratedToday ?? 0;
     const remainingToday = Math.max(0, dailyQuota - generatedToday);
 
-    return LumenRecommendationDtoMapper.toUserFeedResponseDto(paginated, {
-      lumenEnabled: schedule?.lumenEnabled ?? false,
-      dailyQuota,
-      generatedToday,
-      remainingToday,
-      pendingCount,
-      maxPendingBacklog: aiPolicy.lumenMaxPendingBacklog,
-    });
+    const candidateIds = Array.from(new Set(paginated.items.map((item) => item.candidateId)));
+    const profilesMap =
+      candidateIds.length > 0 ? await this._publicProfileFacade.getPublicProfiles(candidateIds) : new Map();
+
+    const signedPhotoUrlsMap = new Map<string, string | null>();
+    await Promise.all(
+      Array.from(profilesMap.entries()).map(async ([candidateId, profile]) => {
+        if (profile.profilePhotoUrl) {
+          const signedUrl = await this._mediaFacade.getPresignedMediaUrl(profile.profilePhotoUrl);
+          signedPhotoUrlsMap.set(candidateId, signedUrl);
+        }
+      }),
+    );
+
+    return LumenRecommendationDtoMapper.toUserFeedResponseDto(
+      paginated,
+      {
+        lumenEnabled: schedule?.lumenEnabled ?? false,
+        dailyQuota,
+        generatedToday,
+        remainingToday,
+        pendingCount,
+        maxPendingBacklog: aiPolicy.lumenMaxPendingBacklog,
+      },
+      profilesMap,
+      signedPhotoUrlsMap,
+    );
   }
 }
 

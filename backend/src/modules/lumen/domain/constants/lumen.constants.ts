@@ -39,12 +39,13 @@ export const LUMEN_SCRUBBER_CONSTANTS = {
   FALLBACK_ALIGNMENT_GENERAL: 'Core relationship intent',
   FORMAT_SHARED_INTERESTS: (items: string) => `Shared interests: ${items}`,
   FORMAT_SHARED_TRAITS: (items: string) => `Shared traits: ${items}`,
-  FORMAT_RELATIONSHIP_GOAL: (goal: string) => `Aligned relationship goal: ${goal}`,
+  FORMAT_RELATIONSHIP_GOAL: (goal: string) =>
+    `Aligned relationship goal: ${goal.replace(/_/g, ' ').toLowerCase()}`,
   FORMAT_SAME_CITY: (city: string) => `Both based in ${city}`,
   FORMAT_FALLBACK_ASSESSMENT: (candidateName: string, matchScore: number, anchorHighlight: string) =>
     `You and ${candidateName} share a ${Math.round(matchScore)}% mutual compatibility score, anchored by ${anchorHighlight.toLowerCase()}.`,
-  FORMAT_FALLBACK_DRAFT: (candidateName: string, anchorHighlight: string) =>
-    `Hi ${candidateName}, Lumen noticed we share ${anchorHighlight.toLowerCase()} — would love to connect and chat!`,
+  FORMAT_FALLBACK_DRAFT: (candidateName: string, _anchorHighlight: string) =>
+    `Hey ${candidateName}! Your profile really stood out to me and it feels like we're looking for a similar connection. How's your week going?`,
 } as const;
 
 export const LUMEN_PAGINATION_DEFAULTS = {

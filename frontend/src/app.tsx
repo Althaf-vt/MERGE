@@ -47,6 +47,7 @@ import { PhotoVerificationPage } from './features/admin/photo-verification/pages
 import { KycEscalationPage } from './features/admin/kyc-escalation/pages/kyc-escalation.page';
 import { ScenePartnerManagementPage } from './features/admin/scene-partner/pages/scene-partner-management.page';
 import { ScenarioDetailPage } from './features/admin/scene-partner/pages/scenario-detail.page';
+import { AdminLumenManagementPage } from './features/admin/lumen/pages/admin-lumen-management.page';
 import { AdminBillingManagementPage } from './features/admin/billing';
 import { AdminSupportPortalPage } from './features/admin/support/pages/admin-support-portal.page';
 import { AdminSupportTicketDetailPage } from './features/admin/support/pages/admin-support-ticket-detail.page';
@@ -60,6 +61,8 @@ import { DiscoveryProfilePage } from './features/discovery/pages/discovery-profi
 import { ConnectionsPage } from './features/connections/pages/connections.page';
 import { ChatInboxPage } from './features/chat/pages/chat-inbox.page';
 import { ScenePartnerPage } from './features/scene-partner/pages/scene-partner.page';
+import { LumenInboxPage } from './features/lumen/pages/lumen-inbox.page';
+import { LumenDetailPage } from './features/lumen/pages/lumen-detail.page';
 import { SupportCenterPage } from './features/support/pages/support-center.page';
 import { SupportTicketDetailPage } from './features/support/pages/support-ticket-detail.page';
 import { SupportAppealPage } from './features/support/pages/support-appeal.page';
@@ -97,6 +100,7 @@ export const App = () => {
                             <Route path="/admin/kyc-escalation" element={<KycEscalationPage />} />
                             <Route path="/admin/scene-partner" element={<ScenePartnerManagementPage />} />
                             <Route path="/admin/scene-partner/scenarios/:id" element={<ScenarioDetailPage />} />
+                            <Route path={APP_ROUTES.ADMIN.LUMEN} element={<AdminLumenManagementPage />} />
                             <Route path="/admin/billing" element={<AdminBillingManagementPage />} />
                             <Route path={APP_ROUTES.ADMIN.SUPPORT} element={<AdminSupportPortalPage />} />
                             <Route
@@ -148,6 +152,8 @@ export const App = () => {
                                     element={<ChatInboxPage />}
                                 />
                                 <Route path={APP_ROUTES.APP.SCENE_PARTNER} element={<ScenePartnerPage />} />
+                                <Route path={APP_ROUTES.APP.LUMEN} element={<LumenInboxPage />} />
+                                <Route path={APP_ROUTES.APP.LUMEN_DETAIL(':id')} element={<LumenDetailPage />} />
                                 <Route path={APP_ROUTES.SUPPORT.CENTER} element={<SupportCenterPage />} />
                                 <Route
                                     path={APP_ROUTES.SUPPORT.TICKET_DETAIL(':ticketId')}

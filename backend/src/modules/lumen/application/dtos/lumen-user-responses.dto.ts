@@ -25,6 +25,7 @@ export interface LumenRecommendationDto {
   readonly scheduledUtcHour: number;
   readonly createdAt: Date | null;
   readonly updatedAt: Date | null;
+  readonly candidate?: PublicProfileSummaryDto | null;
 }
 
 export interface LumenQuotaStatusDto {
