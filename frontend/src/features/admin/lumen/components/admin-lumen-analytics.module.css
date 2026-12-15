@@ -201,3 +201,59 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+.panelHeaderRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.numberInput {
+    width: 96px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: right;
+    outline: none;
+}
+
+.numberInput:focus {
+    border-color: var(--admin-border-focus);
+}
+
+.numberInput:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.toggleBtn {
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--admin-border);
+    background-color: var(--admin-surface);
+    color: var(--admin-text-subtle);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.toggleBtnActive {
+    background-color: var(--badge-active-bg);
+    border-color: transparent;
+    color: var(--badge-active-text);
+}
+
+.toggleBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
