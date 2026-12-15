@@ -54,13 +54,11 @@ export class AdminAuditInterceptor implements NestInterceptor {
 
               const details = metadata.extractDetails ? metadata.extractDetails(request, typedResponse) : undefined;
 
-              const ipAddress =
-                (request.headers['x-forwarded-for'] as string) ||
-                request.socket?.remoteAddress ||
-                request.ip ||
-                undefined;
+              const ipAddress = request.ip || request.socket?.remoteAddress || undefined;
 
-              const userAgent = (request.headers['user-agent'] as string) || undefined;
+              const rawUserAgent = request.headers['user-agent'];
+              const userAgent =
+                typeof rawUserAgent === 'string' && rawUserAgent.trim().length > 0 ? rawUserAgent.trim() : undefined;
 
               await this._recordAdminAuditLogUseCase.execute({
                 adminId,
