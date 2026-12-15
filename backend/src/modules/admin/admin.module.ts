@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Admin, AdminSchema } from './infrastructure/persistence/admin.schema';
 import { AdminSeederService } from './infrastructure/services/admin-seeder.service';
 import { ADMIN_FACADE } from './application/interfaces/admin-facade.interface';
+import { GET_MODERATION_QUEUE_METRICS_USE_CASE } from './application/interfaces/get-moderation-queue-metrics.use-case.interface';
+import { GetModerationQueueMetricsUseCase } from './application/use-cases/get-moderation-queue-metrics.use-case';
 import { ADMIN_SUPPORT_FACADE } from './application/interfaces/admin-support-facade.interface';
 import { AdminSupportFacade } from './application/services/admin-support.facade';
 import { AdminFacade } from './application/services/admin.facade';
@@ -463,6 +465,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: REVOKE_OWN_SESSION_USE_CASE, useClass: RevokeOwnSessionUseCase },
     { provide: REVOKE_OTHER_OWN_SESSIONS_USE_CASE, useClass: RevokeOtherOwnSessionsUseCase },
     { provide: TOGGLE_SUPPORT_AVAILABILITY_USE_CASE, useClass: ToggleSupportAvailabilityUseCase },
+    { provide: GET_MODERATION_QUEUE_METRICS_USE_CASE, useClass: GetModerationQueueMetricsUseCase },
     { provide: ADMIN_FACADE, useClass: AdminFacade },
     { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
     AdminSessionGuard,
