@@ -210,7 +210,6 @@ describe('Lumen persistence mappers & repositories', () => {
     expect(summary.totalRecommendations).toBe(4);
     expect(summary.approvedCount).toBe(2);
     expect(summary.averageMatchScore).toBe(85.3);
-    expect(summary.approvalRate).toBe(50);
   });
 
   it('paginates admin activity logs and aggregates event breakdown', async () => {

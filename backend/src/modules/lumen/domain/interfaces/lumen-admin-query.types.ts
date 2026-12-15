@@ -51,7 +51,6 @@ export interface LumenRecommendationAnalyticsSummary {
   draftEditedCount: number;
   aiFallbackCount: number;
   averageMatchScore: number;
-  approvalRate: number;
 }
 
 export interface LumenActivityEventCount {

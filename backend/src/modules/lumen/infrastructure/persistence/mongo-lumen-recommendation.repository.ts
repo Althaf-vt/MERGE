@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { BaseRepository } from '../../../../shared/infrastructure/persistence/base-mongo.repository';
+import { LUMEN_ERROR_MESSAGES } from '../../domain/constants/lumen-error-messages.constant';
 import { LumenRecommendation } from '../../domain/entities/lumen-recommendation.entity';
 import { LumenRecommendationStatus } from '../../domain/enums/lumen.enums';
 import {
@@ -41,6 +44,22 @@ export class MongoLumenRecommendationRepository
   override async findById(id: string): Promise<LumenRecommendation | null> {
     if (!Types.ObjectId.isValid(id)) return null;
     return super.findById(id);
+  }
+
+  override async create(entity: LumenRecommendation): Promise<LumenRecommendation> {
+    try {
+      return await super.create(entity);
+    } catch (error: unknown) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code?: unknown }).code === LUMEN_PERSISTENCE_CONFIG.MONGO_DUPLICATE_KEY_ERROR_CODE
+      ) {
+        throw new DomainException(ErrorCode.CONFLICT, LUMEN_ERROR_MESSAGES.DUPLICATE_RECOMMENDATION);
+      }
+      throw error;
+    }
   }
 
   async findCandidateIdsForUser(userId: string): Promise<string[]> {
@@ -199,46 +218,7 @@ export class MongoLumenRecommendationRepository
       ])
       .exec();
 
-    const summary = rows[0];
-    if (!summary) {
-      return {
-        totalRecommendations: 0,
-        pendingCount: 0,
-        approvedCount: 0,
-        discardedCount: 0,
-        expiredCount: 0,
-        instantMatchCount: 0,
-        draftEditedCount: 0,
-        aiFallbackCount: 0,
-        averageMatchScore: 0,
-        approvalRate: 0,
-      };
-    }
-
-    const averageMatchScore = Number(
-      (summary.averageMatchScore ?? 0).toFixed(LUMEN_PERSISTENCE_CONFIG.ANALYTICS_DECIMAL_PLACES),
-    );
-    const approvalRate =
-      summary.totalRecommendations > 0
-        ? Number(
-            ((summary.approvedCount / summary.totalRecommendations) * LUMEN_PERSISTENCE_CONFIG.PERCENTAGE_BASE).toFixed(
-              LUMEN_PERSISTENCE_CONFIG.ANALYTICS_DECIMAL_PLACES,
-            ),
-          )
-        : 0;
-
-    return {
-      totalRecommendations: summary.totalRecommendations,
-      pendingCount: summary.pendingCount,
-      approvedCount: summary.approvedCount,
-      discardedCount: summary.discardedCount,
-      expiredCount: summary.expiredCount,
-      instantMatchCount: summary.instantMatchCount,
-      draftEditedCount: summary.draftEditedCount,
-      aiFallbackCount: summary.aiFallbackCount,
-      averageMatchScore,
-      approvalRate,
-    };
+    return LumenRecommendationPersistenceMapper.toAnalyticsSummary(rows[0]);
   }
 
   private async executePaginatedQuery(
