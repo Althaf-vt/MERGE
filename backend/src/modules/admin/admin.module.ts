@@ -489,7 +489,6 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     AdminSessionGuard,
     AdminAuditInterceptor,
     ADMIN_SESSION_SERVICE,
-    ADMIN_REPOSITORY,
     RECORD_ADMIN_AUDIT_LOG_USE_CASE,
   ],
 })
