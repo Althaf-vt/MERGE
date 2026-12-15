@@ -35,7 +35,10 @@ export const AdminLumenConfigPanel: React.FC = () => {
             <h2 className={styles.panelTitle}>Lumen AI Policy (Read-Only)</h2>
             <p className={styles.muted}>
                 Active policy values are governed centrally in{' '}
-                <Link to={APP_ROUTES.ADMIN.SETTINGS}>Admin System Settings</Link>.
+                <Link to={APP_ROUTES.ADMIN.SETTINGS} className={styles.configLink}>
+                    Admin System Settings
+                </Link>
+                .
             </p>
             <ul className={styles.eventList}>
                 {rows.map((row) => (
