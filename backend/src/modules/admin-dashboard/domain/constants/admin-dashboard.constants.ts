@@ -1,10 +1,5 @@
 import { AdminDashboardTimeframe } from '../enums/admin-dashboard-timeframe.enum';
 
-export const ADMIN_DASHBOARD_QUERY_DEFAULTS = {
-  COUNT_ONLY_PAGE: 1,
-  COUNT_ONLY_LIMIT: 1,
-} as const;
-
 export const ADMIN_DASHBOARD_POLICY = {
   DEFAULT_TIMEFRAME: AdminDashboardTimeframe.THIRTY_DAYS,
   CUSTOM_TIMEFRAME_LABEL: 'custom',
