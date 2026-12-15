@@ -64,7 +64,13 @@ export class OpenRouterLumenAiService implements ILumenAiService {
       });
 
       const rawText = response.choices[0]?.message?.content ?? undefined;
-      return LumenAiResponseNormalizer.normalize(rawText, input, this._modelName);
+      const result = LumenAiResponseNormalizer.normalize(rawText, input, this._modelName);
+      if (result.aiFallbackUsed) {
+        this._logger.warn(
+          LUMEN_AI_ADAPTER_CONFIG.OPENROUTER_GENERATION_FAILED_WARNING('Invalid or empty JSON payload from model.'),
+        );
+      }
+      return result;
     } catch (error: unknown) {
       this._logger.warn(LUMEN_AI_ADAPTER_CONFIG.OPENROUTER_GENERATION_FAILED_WARNING(getErrorMessage(error)));
       return LumenPromptScrubber.buildDeterministicFallback(input);
