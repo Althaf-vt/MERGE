@@ -2,12 +2,9 @@ import { GoogleGenAI, Schema, Type } from '@google/genai';
 import { Injectable, Logger } from '@nestjs/common';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
-import {
-  GenerateLumenInsightsInput,
-  ILumenAiService,
-  LumenAiInsightsResult,
-} from '../../application/interfaces/lumen-ai-service.interface';
+import { ILumenAiService } from '../../application/interfaces/lumen-ai-service.interface';
 import { LUMEN_POLICY, LUMEN_SCRUBBER_CONSTANTS } from '../../domain/constants/lumen.constants';
+import { LumenInsightsGenerationInput, LumenInsightsResult } from '../../domain/interfaces/lumen-scrubber.types';
 import { LumenPromptScrubber } from '../../domain/utils/lumen-prompt-scrubber.util';
 import { LUMEN_AI_ADAPTER_CONFIG } from '../constants/lumen-ai.constants';
 
@@ -51,7 +48,7 @@ export class GeminiLumenAiService implements ILumenAiService {
     }
   }
 
-  async generateInsights(input: GenerateLumenInsightsInput): Promise<LumenAiInsightsResult> {
+  async generateInsights(input: LumenInsightsGenerationInput): Promise<LumenInsightsResult> {
     if (!this._client) {
       return LumenPromptScrubber.buildDeterministicFallback(input);
     }
@@ -83,7 +80,12 @@ export class GeminiLumenAiService implements ILumenAiService {
         return LumenPromptScrubber.buildDeterministicFallback(input);
       }
 
-      const parsed = JSON.parse(rawText) as ParsedLumenGeminiJson;
+      const parsedRaw: unknown = JSON.parse(rawText);
+      if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+        return LumenPromptScrubber.buildDeterministicFallback(input);
+      }
+
+      const parsed = parsedRaw as ParsedLumenGeminiJson;
       const assessment = typeof parsed.assessment === 'string' ? parsed.assessment.trim() : '';
       if (!assessment) {
         return LumenPromptScrubber.buildDeterministicFallback(input);

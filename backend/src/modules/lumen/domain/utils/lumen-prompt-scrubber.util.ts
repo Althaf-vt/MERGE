@@ -1,7 +1,7 @@
 import { LUMEN_POLICY, LUMEN_SCRUBBER_CONSTANTS } from '../constants/lumen.constants';
 import {
-  LumenDeterministicFallbackInput,
-  LumenDeterministicFallbackOutput,
+  LumenInsightsGenerationInput,
+  LumenInsightsResult,
   LumenProfileScrubInput,
   LumenScrubbedProfile,
 } from '../interfaces/lumen-scrubber.types';
@@ -75,7 +75,7 @@ export class LumenPromptScrubber {
     return highlights.slice(0, LUMEN_POLICY.MAX_HIGHLIGHTS);
   }
 
-  public static buildDeterministicFallback(input: LumenDeterministicFallbackInput): LumenDeterministicFallbackOutput {
+  public static buildDeterministicFallback(input: LumenInsightsGenerationInput): LumenInsightsResult {
     const cleanedProvidedHighlights = (input.deterministicHighlights ?? [])
       .map((item) => item.trim())
       .filter((item) => item.length > 0)
@@ -86,7 +86,7 @@ export class LumenPromptScrubber {
         ? cleanedProvidedHighlights
         : LumenPromptScrubber.computeDeterministicHighlights(input.viewer, input.candidate);
 
-    const candidateName = input.candidate.displayName || LUMEN_SCRUBBER_CONSTANTS.DEFAULT_FALLBACK_DISPLAY_NAME;
+    const candidateName = input.candidate.displayName?.trim() || LUMEN_SCRUBBER_CONSTANTS.DEFAULT_FALLBACK_DISPLAY_NAME;
     const assessment = LUMEN_SCRUBBER_CONSTANTS.FORMAT_FALLBACK_ASSESSMENT(
       candidateName,
       input.matchScore,

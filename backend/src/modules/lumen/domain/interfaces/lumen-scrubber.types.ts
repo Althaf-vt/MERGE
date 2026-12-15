@@ -30,7 +30,7 @@ export interface LumenScrubbedProfile {
   relationshipGoal: string | null;
 }
 
-export interface LumenDeterministicFallbackInput {
+export interface LumenInsightsGenerationInput {
   viewer: LumenScrubbedProfile;
   candidate: LumenScrubbedProfile;
   matchScore: number;
@@ -38,7 +38,7 @@ export interface LumenDeterministicFallbackInput {
   draftGenerationEnabled: boolean;
 }
 
-export interface LumenDeterministicFallbackOutput {
+export interface LumenInsightsResult {
   assessment: string;
   compatibilityHighlights: string[];
   selectionReasons: string[];
