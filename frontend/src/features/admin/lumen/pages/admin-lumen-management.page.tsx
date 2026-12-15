@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { useGetAdminLumenAnalyticsQuery } from '../api/admin-lumen.api';
@@ -20,6 +20,14 @@ export const AdminLumenManagementPage: React.FC = () => {
     } | null>(null);
 
     const { data: analyticsResponse, isLoading, isError, error } = useGetAdminLumenAnalyticsQuery();
+
+    useEffect(() => {
+        if (!lastTriggerNotice) return;
+        const timer = window.setTimeout(() => {
+            setLastTriggerNotice(null);
+        }, 5000);
+        return () => window.clearTimeout(timer);
+    }, [lastTriggerNotice]);
 
     return (
         <AdminPageTransition className={styles.container}>
