@@ -1,40 +1,49 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
 import { useGetAdminDashboardOverviewQuery } from '../api/admin-dashboard.api';
 import { AdminRevenueMetrics } from '../components/admin-revenue-metrics.component';
+import { DashboardFilterBar } from '../components/dashboard-filter-bar.component';
+import {
+    ADMIN_DASHBOARD_AUTO_REFRESH_INTERVAL_MS,
+    ADMIN_DASHBOARD_DEFAULT_TIMEFRAME,
+    ADMIN_DASHBOARD_HEATMAP_HOURS,
+    ADMIN_DASHBOARD_HEATMAP_SLOT_MINUTES,
+    ADMIN_DASHBOARD_WIDGET_ITEMS,
+    ADMIN_DASHBOARD_WIDGET_LINKS,
+} from '../constants/admin-dashboard.constants';
 import type {
+    AdminDashboardFilterQuery,
     AdminDashboardOverviewResponseDto,
     DashboardWidgetKind as Kind,
     DashboardWidget as Widget,
 } from '../types/admin-dashboard.types';
-import { formatCount as fmt, formatTimestamp } from '../utils/dashboard-formatters.util';
+import { formatCount as fmt, formatDate, formatTimestamp } from '../utils/dashboard-formatters.util';
 import styles from './admin-dashboard.module.css';
-
-const AUTO_REFRESH_INTERVAL_MS = 60_000;
-
-const WIDGETS: Widget[] = [
-    { id: 'runs', kind: 'runs', size: 'wide', label: 'KYC Verifications' },
-    { id: 'health', kind: 'health', size: 'sm', label: 'Moderation Queues' },
-    { id: 'cost', kind: 'cost', size: 'sm', label: 'User Growth' },
-    { id: 'failures', kind: 'failures', size: 'sm', label: 'Support & SLA' },
-    { id: 'traces', kind: 'traces', size: 'wide', label: 'Safety & Queue Activity' },
-    { id: 'evals', kind: 'evals', size: 'sm', label: 'Lumen AI Matchmaking' },
-    { id: 'tools', kind: 'tools', size: 'wide', label: 'Scene Partner Activity' },
-    { id: 'models', kind: 'models', size: 'wide', label: 'User Distribution' },
-];
 
 /* ------------------------------------------------------------------ *
  * Building blocks
  * ------------------------------------------------------------------ */
 
-function Shell({ title, meta, children }: { title: string; meta?: ReactNode; children: ReactNode }) {
+function Shell({ title, to, meta, children }: { title: string; to?: string; meta?: ReactNode; children: ReactNode }) {
     return (
         <section className={styles.shell}>
             <header className={styles.shellHeader}>
-                <h3 className={styles.shellTitle}>{title}</h3>
+                <h3 className={styles.shellTitle}>
+                    {to ? (
+                        <Link to={to} className={styles.shellTitleLink}>
+                            <span>{title}</span>
+                            <span aria-hidden="true" className={styles.shellTitleArrow}>
+                                ↗
+                            </span>
+                        </Link>
+                    ) : (
+                        title
+                    )}
+                </h3>
                 {meta && <span className={styles.shellMeta}>{meta}</span>}
             </header>
             <div className={styles.shellContent}>{children}</div>
@@ -111,14 +120,11 @@ function Row({ children, value }: { children: ReactNode; value: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ *
- * Widgets (Original Layout + Live Backend Metrics)
+ * Widgets
  * ------------------------------------------------------------------ */
 
-const SLOT_MINUTES = 45;
-const HOURS = ['12AM', '6AM', '12PM', '6PM'];
-
 const slotClock = (slot: number) =>
-    `${String(Math.floor((slot * SLOT_MINUTES) / 60)).padStart(2, '0')}:${String((slot * SLOT_MINUTES) % 60).padStart(2, '0')}`;
+    `${String(Math.floor((slot * ADMIN_DASHBOARD_HEATMAP_SLOT_MINUTES) / 60)).padStart(2, '0')}:${String((slot * ADMIN_DASHBOARD_HEATMAP_SLOT_MINUTES) % 60).padStart(2, '0')}`;
 
 function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const kycVerified = data.users.kycVerifiedUsers;
@@ -131,6 +137,7 @@ function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
     return (
         <Shell
             title="KYC Verifications"
+            to={ADMIN_DASHBOARD_WIDGET_LINKS.runs}
             meta={<Delta value={verifiedPct} against="of total users verified" suffix="verified" />}
         >
             <Big unit="verified" unitWide>
@@ -179,7 +186,7 @@ function Runs({ data }: { data: AdminDashboardOverviewResponseDto }) {
                     })}
                     <span aria-hidden="true" className={styles.heatmapDay} />
                     <span aria-hidden="true" className={styles.heatmapHours}>
-                        {HOURS.map((h) => (
+                        {ADMIN_DASHBOARD_HEATMAP_HOURS.map((h) => (
                             <span key={h}>{h}</span>
                         ))}
                     </span>
@@ -195,7 +202,7 @@ function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const history = data.queues.dailyQueueHistory30d;
 
     return (
-        <Shell title="Moderation Queues" meta="30d">
+        <Shell title="Moderation Queues" to={ADMIN_DASHBOARD_WIDGET_LINKS.health} meta={data.appliedRange.timeframe}>
             <Big unit="pending" unitWide>
                 {fmt(totalPending)}
             </Big>
@@ -206,7 +213,7 @@ function Health({ data }: { data: AdminDashboardOverviewResponseDto }) {
             <div className={styles.pushBottom}>
                 <div
                     role="img"
-                    aria-label="Pending moderation queue items over the last 30 days."
+                    aria-label="Pending moderation queue items across the selected date range."
                     className={styles.healthStrip}
                 >
                     {history.map((day) => (
@@ -230,13 +237,17 @@ function Cost({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const max = Math.max(1, ...dailySignups14d.map((d) => d.count));
 
     return (
-        <Shell title="Total Users" meta={<Delta value={activePct} against="active user share" suffix="active" />}>
+        <Shell
+            title="Total Users"
+            to={ADMIN_DASHBOARD_WIDGET_LINKS.cost}
+            meta={<Delta value={activePct} against="active user share" suffix="active" />}
+        >
             <Big unit="accounts" unitWide>
                 {fmt(totalUsers)}
             </Big>
             <div
                 role="img"
-                aria-label="Daily user signups over the last 14 days."
+                aria-label="Daily user signups across the selected date range."
                 className={`${styles.pushBottom} ${styles.costChart}`}
             >
                 {dailySignups14d.map((day, i) => (
@@ -259,7 +270,7 @@ function Failures({ data }: { data: AdminDashboardOverviewResponseDto }) {
         { name: 'open-reports', count: data.reports.openReports, tone: 'idle' as const },
     ];
     return (
-        <Shell title="Support & SLA" meta="live">
+        <Shell title="Support & SLA" to={ADMIN_DASHBOARD_WIDGET_LINKS.failures} meta="live">
             <Big unit="open tickets" unitWide>
                 {fmt(data.support.openTickets)}
             </Big>
@@ -284,6 +295,7 @@ function Traces({ data }: { data: AdminDashboardOverviewResponseDto }) {
         },
         { id: 'kyc_queue', agent: 'kyc_escalation', count: data.queues.pendingKycEscalations, tone: 'warn' as const },
         { id: 'reports_open', agent: 'safety_reports_open', count: data.reports.openReports, tone: 'err' as const },
+        { id: 'reports_claimed', agent: 'safety_claimed', count: data.reports.claimedReports, tone: 'warn' as const },
         { id: 'reports_done', agent: 'safety_resolved', count: data.reports.resolvedReports, tone: 'ok' as const },
     ];
     const maxCount = Math.max(1, ...rows.map((r) => r.count));
@@ -293,8 +305,9 @@ function Traces({ data }: { data: AdminDashboardOverviewResponseDto }) {
     return (
         <Shell
             title="Safety & Queue Activity"
+            to={ADMIN_DASHBOARD_WIDGET_LINKS.traces}
             meta={
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span className={styles.liveMeta}>
                     <Dot tone="ok" pulse />
                     live
                 </span>
@@ -340,7 +353,7 @@ function Evals({ data }: { data: AdminDashboardOverviewResponseDto }) {
     ];
 
     return (
-        <Shell title="Lumen AI Matchmaking">
+        <Shell title="Lumen AI Matchmaking" to={ADMIN_DASHBOARD_WIDGET_LINKS.evals}>
             <div className={styles.evalScoreWrap}>
                 <Big>{fmt(totalRecommendations)}</Big>
                 <span className={`${styles.delta} ${styles.textOk}`}>
@@ -369,7 +382,7 @@ function Tools({ data }: { data: AdminDashboardOverviewResponseDto }) {
     const max = Math.max(1, ...rows.map((r) => r.calls));
 
     return (
-        <Shell title="Scene Partner Activity" meta="live">
+        <Shell title="Scene Partner Activity" to={ADMIN_DASHBOARD_WIDGET_LINKS.tools} meta="live">
             <Big unit="sessions" unitWide>
                 {fmt(data.scenePartner.totalSessions)}
             </Big>
@@ -384,7 +397,7 @@ function Tools({ data }: { data: AdminDashboardOverviewResponseDto }) {
                                 {r.name}
                             </th>
                             <td>
-                                <span className={styles.traceBarTrack} style={{ display: 'block', width: '100%' }}>
+                                <span className={`${styles.traceBarTrack} ${styles.toolsBarTrack}`}>
                                     <span
                                         className={`${styles.traceBarFill} ${i === 0 ? styles.bgAccent : styles.bgMutedStrip}`}
                                         style={{ width: `${(r.calls / max) * 100}%` }}
@@ -411,7 +424,7 @@ function Models({ data }: { data: AdminDashboardOverviewResponseDto }) {
     ];
 
     return (
-        <Shell title="User Distribution" meta="by status">
+        <Shell title="User Distribution" to={ADMIN_DASHBOARD_WIDGET_LINKS.models} meta="by status">
             <Big unit="users">{fmt(totalUsers)}</Big>
             <dl className={`${styles.pushBottom} ${styles.modelsGrid}`}>
                 {segments.map((m) => (
@@ -434,6 +447,212 @@ function Models({ data }: { data: AdminDashboardOverviewResponseDto }) {
     );
 }
 
+function ConnectionsWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalMatches, pendingRequests, priorityIntrosSent, acceptedInRange, declinedInRange } = data.connections;
+    const rows = [
+        {
+            name: 'pending_requests',
+            value: fmt(pendingRequests),
+            tone: pendingRequests > 0 ? ('warn' as const) : ('idle' as const),
+        },
+        { name: 'priority_intros', value: fmt(priorityIntrosSent), tone: 'ok' as const },
+        { name: 'accepted_range', value: fmt(acceptedInRange), tone: 'ok' as const },
+        { name: 'declined_range', value: fmt(declinedInRange), tone: 'idle' as const },
+    ];
+
+    return (
+        <Shell title="Connections & Matches" meta={data.appliedRange.timeframe}>
+            <Big unit="matches" unitWide>
+                {fmt(totalMatches)}
+            </Big>
+            <dl className={`${styles.pushBottom} ${styles.failureList}`}>
+                {rows.map((r) => (
+                    <Row key={r.name} value={r.value}>
+                        <Dot tone={r.tone} /> {r.name}
+                    </Row>
+                ))}
+            </dl>
+        </Shell>
+    );
+}
+
+function ChatWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { activeConversations, pendingMessageRequests, messagesInRange, totalCallSessions, callsInRange } = data.chat;
+    const rows = [
+        {
+            name: 'msg_requests',
+            value: fmt(pendingMessageRequests),
+            tone: pendingMessageRequests > 0 ? ('warn' as const) : ('idle' as const),
+        },
+        { name: 'messages_range', value: fmt(messagesInRange), tone: 'ok' as const },
+        { name: 'calls_range', value: `${fmt(callsInRange)} / ${fmt(totalCallSessions)}`, tone: 'idle' as const },
+    ];
+
+    return (
+        <Shell title="Chat & Calls" meta={data.appliedRange.timeframe}>
+            <Big unit="active" unitWide>
+                {fmt(activeConversations)}
+            </Big>
+            <dl className={`${styles.pushBottom} ${styles.failureList}`}>
+                {rows.map((r) => (
+                    <Row key={r.name} value={r.value}>
+                        <Dot tone={r.tone} /> {r.name}
+                    </Row>
+                ))}
+            </dl>
+        </Shell>
+    );
+}
+
+function CastingWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalSessions, completedSessions, inProgressSessions, completedInRange } = data.castingDirector;
+    const completionRate = totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0;
+    const rows = [
+        { name: 'completed_total', value: fmt(completedSessions) },
+        { name: 'in_progress', value: fmt(inProgressSessions) },
+        { name: 'completed_range', value: fmt(completedInRange) },
+    ];
+
+    return (
+        <Shell title="Casting Director" meta={<Delta value={completionRate} against="completion rate" suffix="done" />}>
+            <Big unit="sessions" unitWide>
+                {fmt(totalSessions)}
+            </Big>
+            <dl className={`${styles.pushBottom} ${styles.failureList}`}>
+                {rows.map((r) => (
+                    <Row key={r.name} value={r.value}>
+                        {r.name}
+                    </Row>
+                ))}
+            </dl>
+        </Shell>
+    );
+}
+
+function AdminTeamWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { totalAdmins, activeAdmins, invitedAdmins, suspendedAdmins, supportAvailableAdmins, auditEventsInRange } =
+        data.adminTeam;
+    const rows = [
+        { name: 'total_admins', value: fmt(totalAdmins), tone: 'idle' as const },
+        {
+            name: 'support_online',
+            value: fmt(supportAvailableAdmins),
+            tone: supportAvailableAdmins > 0 ? ('ok' as const) : ('warn' as const),
+        },
+        {
+            name: 'invited_admins',
+            value: fmt(invitedAdmins),
+            tone: invitedAdmins > 0 ? ('warn' as const) : ('idle' as const),
+        },
+        {
+            name: 'suspended_admins',
+            value: fmt(suspendedAdmins),
+            tone: suspendedAdmins > 0 ? ('err' as const) : ('idle' as const),
+        },
+        { name: 'audit_events', value: fmt(auditEventsInRange), tone: 'ok' as const },
+    ];
+
+    return (
+        <Shell
+            title="Admin Team & Audit"
+            to={ADMIN_DASHBOARD_WIDGET_LINKS.adminTeam}
+            meta={data.appliedRange.timeframe}
+        >
+            <Big unit="active admins" unitWide>
+                {fmt(activeAdmins)}
+            </Big>
+            <dl className={`${styles.pushBottom} ${styles.modelsGrid}`}>
+                {rows.map((r) => (
+                    <Row key={r.name} value={r.value}>
+                        <Dot tone={r.tone} />
+                        <span className={styles.truncate}>{r.name}</span>
+                    </Row>
+                ))}
+            </dl>
+        </Shell>
+    );
+}
+
+function PlatformControlsWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const controls = [
+        {
+            name: 'maintenance_mode',
+            enabled: data.platformControls.maintenanceMode,
+            warnWhenOn: true,
+        },
+        {
+            name: 'registrations',
+            enabled: data.platformControls.allowRegistrations,
+            warnWhenOn: false,
+        },
+        {
+            name: 'subscriptions',
+            enabled: data.platformControls.subscriptionsEnabled,
+            warnWhenOn: false,
+        },
+        {
+            name: 'priority_credits',
+            enabled: data.platformControls.priorityCreditsEnabled,
+            warnWhenOn: false,
+        },
+        {
+            name: 'lumen_ai',
+            enabled: data.platformControls.lumenEnabled,
+            warnWhenOn: false,
+        },
+        {
+            name: 'scene_partner',
+            enabled: data.platformControls.scenePartnerEnabled,
+            warnWhenOn: false,
+        },
+    ];
+
+    const featureControls = controls.filter((c) => !c.warnWhenOn);
+    const enabledCount = featureControls.filter((c) => c.enabled).length;
+
+    return (
+        <Shell
+            title="Platform Controls"
+            to={ADMIN_DASHBOARD_WIDGET_LINKS.platformControls}
+            meta={
+                <span className={styles.liveMeta}>
+                    <Dot tone={data.platformControls.maintenanceMode ? 'warn' : 'ok'} pulse />
+                    {data.platformControls.maintenanceMode ? 'maintenance' : 'operational'}
+                </span>
+            }
+        >
+            <Big unit="features active" unitWide>
+                {`${enabledCount}/${featureControls.length}`}
+            </Big>
+            <dl className={`${styles.pushBottom} ${styles.controlsGrid}`}>
+                {controls.map((c) => {
+                    const badgeClass = c.warnWhenOn
+                        ? c.enabled
+                            ? styles.controlBadgeWarn
+                            : styles.controlBadgeOff
+                        : c.enabled
+                          ? styles.controlBadgeOn
+                          : styles.controlBadgeOff;
+                    const dotTone = c.warnWhenOn ? (c.enabled ? 'warn' : 'idle') : c.enabled ? 'ok' : 'idle';
+                    return (
+                        <Row
+                            key={c.name}
+                            value={
+                                <span className={`${styles.controlBadge} ${badgeClass}`}>
+                                    <Dot tone={dotTone} />
+                                    {c.enabled ? 'ON' : 'OFF'}
+                                </span>
+                            }
+                        >
+                            <span className={styles.truncate}>{c.name}</span>
+                        </Row>
+                    );
+                })}
+            </dl>
+        </Shell>
+    );
+}
+
 const renderWidgetByKind = (kind: Kind, data: AdminDashboardOverviewResponseDto): ReactNode => {
     switch (kind) {
         case 'runs':
@@ -452,6 +671,16 @@ const renderWidgetByKind = (kind: Kind, data: AdminDashboardOverviewResponseDto)
             return <Tools data={data} />;
         case 'models':
             return <Models data={data} />;
+        case 'connections':
+            return <ConnectionsWidget data={data} />;
+        case 'chat':
+            return <ChatWidget data={data} />;
+        case 'casting':
+            return <CastingWidget data={data} />;
+        case 'adminTeam':
+            return <AdminTeamWidget data={data} />;
+        case 'platformControls':
+            return <PlatformControlsWidget data={data} />;
     }
 };
 
@@ -462,6 +691,9 @@ const renderWidgetByKind = (kind: Kind, data: AdminDashboardOverviewResponseDto)
 export const AdminDashboardPage = () => {
     const { admin } = useAppSelector((state) => state.adminAuth);
     const isSuperAdmin = admin?.role === ADMIN_ROLES.SUPER_ADMIN;
+    const [filter, setFilter] = useState<AdminDashboardFilterQuery>({
+        timeframe: ADMIN_DASHBOARD_DEFAULT_TIMEFRAME,
+    });
 
     const {
         data: response,
@@ -469,8 +701,8 @@ export const AdminDashboardPage = () => {
         isFetching,
         isError,
         refetch,
-    } = useGetAdminDashboardOverviewQuery(undefined, {
-        pollingInterval: AUTO_REFRESH_INTERVAL_MS,
+    } = useGetAdminDashboardOverviewQuery(filter, {
+        pollingInterval: ADMIN_DASHBOARD_AUTO_REFRESH_INTERVAL_MS,
     });
 
     const overview = response?.data;
@@ -492,7 +724,14 @@ export const AdminDashboardPage = () => {
                     </div>
                     <div className={styles.headerActions}>
                         {overview && (
-                            <span className={styles.lastUpdated}>Updated {formatTimestamp(overview.generatedAt)}</span>
+                            <>
+                                <span className={styles.appliedRangeBadge}>
+                                    {`${formatDate(overview.appliedRange.from)} – ${formatDate(overview.appliedRange.to)}`}
+                                </span>
+                                <span className={styles.lastUpdated}>
+                                    Updated {formatTimestamp(overview.generatedAt)}
+                                </span>
+                            </>
                         )}
                         <button
                             type="button"
@@ -504,6 +743,8 @@ export const AdminDashboardPage = () => {
                         </button>
                     </div>
                 </header>
+
+                <DashboardFilterBar onApply={setFilter} />
 
                 {isError && !overview && (
                     <div role="alert" className={styles.errorBanner}>
@@ -522,7 +763,7 @@ export const AdminDashboardPage = () => {
                             Platform Telemetry
                         </h2>
                         <DraggableWidgetGrid
-                            items={WIDGETS}
+                            items={ADMIN_DASHBOARD_WIDGET_ITEMS}
                             renderItem={(item) => renderWidgetByKind((item as Widget).kind, overview)}
                         />
                     </section>

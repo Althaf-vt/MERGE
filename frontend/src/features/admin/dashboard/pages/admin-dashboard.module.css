@@ -35,8 +35,19 @@
 
 .headerActions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
+}
+
+.appliedRangeBadge {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+    color: var(--admin-text-secondary);
 }
 
 .lastUpdated {
@@ -52,8 +63,8 @@
     font-weight: 500;
     padding: 0.45rem 0.9rem;
     border-radius: 6px;
-    border: 1px solid var(--admin-border-color);
-    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    background: var(--admin-surface);
     color: var(--admin-text-primary);
     cursor: pointer;
     transition: border-color 0.15s ease;
@@ -77,9 +88,9 @@
     padding: 0.9rem 1.2rem;
     margin-bottom: 1.25rem;
     border-radius: 8px;
-    border: 1px solid rgba(251, 113, 133, 0.35);
-    background: rgba(251, 113, 133, 0.08);
-    color: #fb7185;
+    border: 1px solid var(--admin-danger-border);
+    background: var(--admin-danger-bg);
+    color: var(--admin-danger-text);
     font-size: 0.85rem;
 }
 
@@ -139,6 +150,33 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.shellTitleLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.shellTitleLink:hover,
+.shellTitleLink:focus-visible {
+    color: var(--admin-accent-text);
+    outline: none;
+}
+
+.shellTitleArrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.7rem;
+    opacity: 0.75;
+}
+
+.liveMeta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .shellMeta {
@@ -213,7 +251,7 @@
     color: #fcd34d;
 }
 .textErr {
-    color: #fb7185;
+    color: var(--admin-danger-text);
 }
 .textForeground {
     color: var(--admin-text-primary);
@@ -269,7 +307,7 @@
     background-color: #f59e0b;
 }
 .dotErr {
-    background-color: #e11d48;
+    background-color: var(--admin-danger-text);
 }
 .dotIdle {
     background-color: var(--admin-border-hover);
@@ -558,4 +596,48 @@
 .modelsStripSeg {
     height: 100%;
     border-radius: 9999px;
+}
+
+.toolsBarTrack {
+    display: block;
+    width: 100%;
+}
+
+/* Platform Controls */
+.controlsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 20px;
+}
+@container (min-width: 360px) {
+    .controlsGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.controlBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--admin-border);
+}
+
+.controlBadgeOn {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.controlBadgeWarn {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+.controlBadgeOff {
+    color: var(--admin-text-secondary);
+    background: var(--admin-surface);
 }
