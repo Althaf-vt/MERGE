@@ -7,4 +7,5 @@ export interface IPriorityIntroRepository extends IBaseRepository<PriorityIntroA
   findBySenderId(senderId: string): Promise<PriorityIntroAggregate[]>;
   findByRecipientId(recipientId: string): Promise<PriorityIntroAggregate[]>;
   findInteractedUserIds(userId: string): Promise<string[]>;
+  countAll(): Promise<number>;
 }

@@ -56,4 +56,8 @@ export class PriorityIntroRepository
     }
     return Array.from(partnerIds);
   }
+
+  async countAll(): Promise<number> {
+    return this._model.countDocuments({}).exec();
+  }
 }
