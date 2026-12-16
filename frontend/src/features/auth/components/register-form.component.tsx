@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterUserMutation } from '../api/auth.api';
-import { setRegisteredEmail, setRegistrationStep } from '../slices/auth.slice';
+import { setCredentials, setRegisteredEmail, setRegistrationStep } from '../slices/auth.slice';
 import { useAppDispatch } from '../../../app/hooks';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
 import styles from './register-form.module.css';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { GoogleAuthButton } from './google-auth.component';
@@ -10,8 +13,13 @@ import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
 
 export const RegisterForm = () => {
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const { publicSettings } = usePublicSettings();
+    const allowRegistrations = publicSettings?.allowRegistrations ?? true;
+    const isGoogleLoginEnabled = publicSettings?.enableGoogleLogin ?? true;
+    const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
-    const [register, { isLoading, error }] = useRegisterUserMutation();
+    const [register, { isLoading }] = useRegisterUserMutation();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -68,14 +76,43 @@ export const RegisterForm = () => {
         }
 
         try {
-            await register({ email, password, confirmPassword }).unwrap();
+            const response = await register({ email, password, confirmPassword }).unwrap();
+            if (response.data?.accessToken && response.data?.user) {
+                dispatch(
+                    setCredentials({
+                        accessToken: response.data.accessToken,
+                        user: response.data.user,
+                    }),
+                );
+                navigate(resolveAuthenticatedDestination(response.data.user, requireProfileCompletion), {
+                    replace: true,
+                });
+                return;
+            }
+
             dispatch(setRegisteredEmail(email));
             dispatch(setRegistrationStep('OTP'));
         } catch (err: unknown) {
-            console.error('Registration failed: ', err);
             setClientError(getErrorMessage(err, 'Registration failed.'));
         }
     };
+
+    if (!allowRegistrations) {
+        return (
+            <div className={styles.glassCard}>
+                <div className={styles.branding}>
+                    <h1 className={styles.title}>Registration Closed</h1>
+                    <p className={styles.subtitle}>New user registration is currently disabled by system settings.</p>
+                </div>
+                <p className={styles.footerText}>
+                    Already have an account?{' '}
+                    <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.footerLink}>
+                        Sign in
+                    </Link>
+                </p>
+            </div>
+        );
+    }
 
     return (
         <div className={styles.glassCard}>
@@ -86,7 +123,6 @@ export const RegisterForm = () => {
 
             <form className={styles.form} onSubmit={handleSubmit}>
                 {clientError && <div className={styles.errorBanner}>{clientError}</div>}
-                {error && <div className={styles.errorBanner}>Registration failed. Please check your credentials.</div>}
 
                 <div className={styles.inputGroup}>
                     <input
@@ -108,7 +144,12 @@ export const RegisterForm = () => {
                         placeholder="Password"
                         required
                     />
-                    <button type="button" className={styles.iconBtn} onClick={() => setShowPassword(!showPassword)}>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword(!showPassword)}
+                    >
                         {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
                 </div>
@@ -142,10 +183,8 @@ export const RegisterForm = () => {
                                     Uppercase
                                 </li>
                                 <li className={passwordChecks.hasLower ? styles.rulePassed : styles.rulePending}>
-                                    <span className={passwordChecks.hasLower ? styles.rulePassed : styles.rulePending}>
-                                        <span className={styles.ruleIcon}>{passwordChecks.hasLower ? '✓' : '•'}</span>{' '}
-                                        Lowercase
-                                    </span>
+                                    <span className={styles.ruleIcon}>{passwordChecks.hasLower ? '✓' : '•'}</span>{' '}
+                                    Lowercase
                                 </li>
                                 <li className={passwordChecks.hasNumber ? styles.rulePassed : styles.rulePending}>
                                     <span className={styles.ruleIcon}>{passwordChecks.hasNumber ? '✓' : '•'}</span>{' '}
@@ -176,6 +215,7 @@ export const RegisterForm = () => {
                     <button
                         type="button"
                         className={styles.iconBtn}
+                        aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
                         {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -187,15 +227,19 @@ export const RegisterForm = () => {
                 </button>
             </form>
 
-            <div className={styles.divider}>
-                <span>or</span>
-            </div>
+            {isGoogleLoginEnabled && (
+                <>
+                    <div className={styles.divider}>
+                        <span>or</span>
+                    </div>
 
-            <GoogleAuthButton />
+                    <GoogleAuthButton mode="register" />
+                </>
+            )}
 
             <p className={styles.footerText}>
                 Already have an account?{' '}
-                <Link to="/login" className={styles.footerLink}>
+                <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.footerLink}>
                     Sign in
                 </Link>
             </p>
