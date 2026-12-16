@@ -1,5 +1,9 @@
+import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { ReportSanctionEnforcementFailedEvent } from '../../../../shared/domain/events/report-sanction-audit-events.contract';
 import { SupportAssignmentCommittedEvent } from '../../../../shared/domain/events/support-assignment-events.contract';
+import { SupportTicketIntakeCommittedEvent } from '../../../../shared/domain/events/support-ticket-intake-audit-events.contract';
+import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { ADMIN_AUDIT_ERROR_MESSAGES, ADMIN_AUDIT_SYSTEM_ACTOR } from '../../domain/constants/admin-audit.constants';
 import { AdminAuditLog } from '../../domain/entities/admin-audit-log.entity';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import { PaginatedAdminAuditLogsResult } from '../../domain/interfaces/admin-audit-log-repository.interface';
@@ -59,6 +63,31 @@ export class AdminAuditDtoMapper {
         bulkClosedReportIds,
         bulkClosedCount: bulkClosedReportIds.length,
       },
+      createdAt: event.occuredOn,
+    };
+  }
+
+  public static fromSupportTicketIntake(event: SupportTicketIntakeCommittedEvent): RecordAdminAuditLogDto {
+    const activityId = event.activityId?.trim();
+    const ticketId = event.ticketId?.trim();
+    const submissionChannel = event.submissionChannel?.trim();
+    const hasValidTimestamp = event.occuredOn instanceof Date && !Number.isNaN(event.occuredOn.getTime());
+
+    if (!activityId || !ticketId || !submissionChannel || !hasValidTimestamp) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        ADMIN_AUDIT_ERROR_MESSAGES.INCOMPLETE_SUPPORT_INTAKE_EVENT,
+      );
+    }
+
+    return {
+      supportActivityId: activityId,
+      adminId: ADMIN_AUDIT_SYSTEM_ACTOR.ADMIN_ID,
+      adminName: ADMIN_AUDIT_SYSTEM_ACTOR.ADMIN_NAME,
+      action: AdminAuditAction.SUPPORT_TICKET_CREATED,
+      resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+      resourceId: ticketId,
+      details: { channel: submissionChannel },
       createdAt: event.occuredOn,
     };
   }
