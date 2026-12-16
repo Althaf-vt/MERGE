@@ -1,4 +1,4 @@
-import { SystemSettingsSectionsProps } from '../interfaces/system-settings.types';
+import { CoreNotificationTemplateMetadata, SystemSettingsSectionsProps } from '../interfaces/system-settings.types';
 
 export const SYSTEM_SETTINGS_KEY = 'PLATFORM_DEFAULT';
 
@@ -43,10 +43,55 @@ export const SYSTEM_SETTINGS_BOUNDS = {
   SLA_MINUTES_MIN: 1,
   INACTIVE_PROMPT_DAYS_MIN: 3,
   INACTIVE_PROMPT_DAYS_MAX: 90,
+  TEMPLATE_KEY_MIN_LENGTH: 1,
+  TEMPLATE_KEY_MAX_LENGTH: 64,
+  TEMPLATE_NAME_MIN_LENGTH: 1,
+  TEMPLATE_NAME_MAX_LENGTH: 80,
+  TEMPLATE_DESC_MIN_LENGTH: 0,
+  TEMPLATE_DESC_MAX_LENGTH: 200,
+  TEMPLATE_SUBJECT_MIN_LENGTH: 1,
   TEMPLATE_SUBJECT_MAX_LENGTH: 120,
+  TEMPLATE_BODY_MIN_LENGTH: 1,
   TEMPLATE_BODY_MAX_LENGTH: 2000,
+  MAX_CUSTOM_TEMPLATES: 25,
   REVISION_MIN: 1,
 } as const;
+
+export const NOTIFICATION_TEMPLATE_KEY_REGEX = /^[a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*$/;
+
+export const CORE_NOTIFICATION_TEMPLATE_KEYS = [
+  'lumenMatchAlert',
+  'subscriptionExpiry',
+  'inactivityReminder',
+  'maintenanceNotice',
+] as const;
+
+export const CORE_NOTIFICATION_TEMPLATE_METADATA: readonly CoreNotificationTemplateMetadata[] = [
+  {
+    id: 'core-lumenMatchAlert',
+    key: 'lumenMatchAlert',
+    name: 'Lumen Match Alert',
+    description: 'Sent when Lumen curates a new match recommendation.',
+  },
+  {
+    id: 'core-subscriptionExpiry',
+    key: 'subscriptionExpiry',
+    name: 'Subscription Expiry Warning',
+    description: 'Sent before a user subscription expires.',
+  },
+  {
+    id: 'core-inactivityReminder',
+    key: 'inactivityReminder',
+    name: 'Inactivity Reminder',
+    description: 'Sent to prompt inactive users to return to MERGE.',
+  },
+  {
+    id: 'core-maintenanceNotice',
+    key: 'maintenanceNotice',
+    name: 'Maintenance Notice',
+    description: 'Sent to notify users of scheduled platform maintenance.',
+  },
+] as const;
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
   general: {
