@@ -68,7 +68,7 @@ export const AdminLumenConfigPanel: React.FC = () => {
             await updateAiFeatures({
                 ...ai,
                 ...form,
-                expectedVersion: settings.version,
+                expectedRevision: settings.version,
             }).unwrap();
             setOverrides({});
             toast.notify('Lumen AI policy updated.', 'success');
