@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAppSelector } from '../../../../app/hooks';
 import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
+import {
+    ADMIN_PERMISSIONS,
+    ADMIN_ROLES,
+    type AdminPermission,
+} from '../../../../shared/admin/constants/admin-rbac.constants';
+import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import { getAdminAuditActionLabel, getAdminAuditResourceLabel } from '../constants/admin-audit-log.constants';
-import { ADMIN_AUDIT_ACTION, type AdminAuditLogItemDto } from '../types/admin-audit-log.types';
+import {
+    ADMIN_AUDIT_ACTION,
+    ADMIN_AUDIT_RESOURCE_TYPE,
+    type AdminAuditLogItemDto,
+} from '../types/admin-audit-log.types';
 import { formatAuditDetailValue, formatAuditTimestamp, resolveAuditActorDisplay } from '../utils/admin-audit-log.utils';
 import styles from './admin-audit-log-table.module.css';
 
@@ -11,12 +23,62 @@ interface AdminAuditLogDetailsProps {
     renderResourceValue?: (log: AdminAuditLogItemDto) => React.ReactNode;
 }
 
+function resolveVerifiedResourceRoute(
+    log: AdminAuditLogItemDto,
+    isSuperAdmin: boolean,
+    hasAnyPermission: (permissions: readonly AdminPermission[]) => boolean,
+): string | null {
+    const trimmedId = log.resourceId?.trim();
+    if (!trimmedId) {
+        return null;
+    }
+    const encodedId = encodeURIComponent(trimmedId);
+
+    switch (log.resourceType) {
+        case ADMIN_AUDIT_RESOURCE_TYPE.REPORT:
+            return hasAnyPermission([ADMIN_PERMISSIONS.REPORTS_VIEW, ADMIN_PERMISSIONS.REPORTS_MANAGE])
+                ? APP_ROUTES.ADMIN.REPORT_DETAIL(encodedId)
+                : null;
+        case ADMIN_AUDIT_RESOURCE_TYPE.SUPPORT_TICKET:
+            return hasAnyPermission([
+                ADMIN_PERMISSIONS.SUPPORT_VIEW,
+                ADMIN_PERMISSIONS.SUPPORT_MANAGE,
+                ADMIN_PERMISSIONS.SUPPORT_ASSIGN,
+                ADMIN_PERMISSIONS.SUPPORT_TRIAGE,
+                ADMIN_PERMISSIONS.SUPPORT_SAFETY_REVIEW,
+                ADMIN_PERMISSIONS.SUPPORT_OVERRIDE,
+            ])
+                ? APP_ROUTES.ADMIN.SUPPORT_TICKET_DETAIL(encodedId)
+                : null;
+        case ADMIN_AUDIT_RESOURCE_TYPE.USER:
+        case ADMIN_AUDIT_RESOURCE_TYPE.MODERATION:
+            return hasAnyPermission([ADMIN_PERMISSIONS.USERS_VIEW]) ? APP_ROUTES.ADMIN.USER_DETAILS(encodedId) : null;
+        case ADMIN_AUDIT_RESOURCE_TYPE.SCENARIO:
+            return hasAnyPermission([ADMIN_PERMISSIONS.SCENE_PARTNER_MANAGE])
+                ? APP_ROUTES.ADMIN.SCENARIO_DETAIL(encodedId)
+                : null;
+        case ADMIN_AUDIT_RESOURCE_TYPE.SETTINGS:
+        case ADMIN_AUDIT_RESOURCE_TYPE.SYSTEM:
+            return hasAnyPermission([ADMIN_PERMISSIONS.SETTINGS_VIEW]) ? APP_ROUTES.ADMIN.SETTINGS : null;
+        case ADMIN_AUDIT_RESOURCE_TYPE.ADMIN:
+            return isSuperAdmin ? APP_ROUTES.ADMIN.MANAGEMENT_DETAILS(encodedId) : null;
+        default:
+            return null;
+    }
+}
+
 export const AdminAuditLogDetails: React.FC<AdminAuditLogDetailsProps> = ({ log, onClose, renderResourceValue }) => {
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
+    const { admin } = useAppSelector((state) => state.adminAuth);
 
     if (!log) {
         return null;
     }
+
+    const isSuperAdmin = admin?.role === ADMIN_ROLES.SUPER_ADMIN;
+    const hasAnyPermission = (permissions: readonly AdminPermission[]) =>
+        isSuperAdmin || permissions.some((permission) => admin?.permissions?.includes(permission));
+    const verifiedRoute = resolveVerifiedResourceRoute(log, isSuperAdmin, hasAnyPermission);
 
     const handleCopy = async (key: string, value: string) => {
         if (!value || typeof navigator === 'undefined' || !navigator.clipboard) {
@@ -88,6 +150,10 @@ export const AdminAuditLogDetails: React.FC<AdminAuditLogDetailsProps> = ({ log,
                         <div className={styles.detailValueRow}>
                             {renderResourceValue ? (
                                 renderResourceValue(log)
+                            ) : verifiedRoute ? (
+                                <Link to={verifiedRoute} className={styles.monoId} onClick={onClose}>
+                                    {log.resourceId}
+                                </Link>
                             ) : (
                                 <span className={styles.monoId}>{log.resourceId || '—'}</span>
                             )}
