@@ -49,7 +49,7 @@ import {
   AuditReportResolution,
   AuditReportTakeover,
   UseAdminReportAudit,
-} from '../contracts/admin-report-audit.contract';
+} from '../../../admin/presentation/contracts/admin-report-http.contract';
 
 @Controller(API_ENDPOINTS.ADMIN.REPORTS.BASE)
 @UseGuards(JwtAuthGuard, AdminPermissionsGuard)

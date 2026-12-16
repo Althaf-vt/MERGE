@@ -1,12 +1,24 @@
 import { UseInterceptors } from '@nestjs/common';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
-import { AdminAuditAction, AdminAuditResourceType } from '../../../admin/domain/enums/admin-audit.enums';
-import { AuditLog } from '../../../admin/presentation/decorators/audit-log.decorator';
-import { AdminAuditInterceptor } from '../../../admin/presentation/interceptors/admin-audit.interceptor';
-import { ResolveReportResponseDto } from '../../application/dtos/admin-report.dto';
-import { ReportSummaryResponseDto } from '../../application/dtos/report-response.dto';
-import { ReportStatus } from '../../domain/enums/report.enums';
+import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
+import { AuditLog } from '../decorators/audit-log.decorator';
+import { AdminAuditInterceptor } from '../interceptors/admin-audit.interceptor';
+
+interface ReportSummaryAuditResponse {
+  readonly id?: string;
+}
+
+interface ResolveReportAuditResponse {
+  readonly report?: {
+    readonly id?: string;
+    readonly status?: string;
+  };
+  readonly bulkClosedReportIds?: readonly string[];
+  readonly appliedSanction?: string | null;
+}
+
+const REPORT_ACTIONED_STATUS = 'ACTIONED';
 
 const getRouteParam = (value: string | string[] | undefined): string | undefined => {
   if (typeof value !== 'string') {
@@ -18,7 +30,7 @@ const getRouteParam = (value: string | string[] | undefined): string | undefined
 
 const extractReportId = (
   request: AuthenticatedRequest,
-  response: ApiResponse<ReportSummaryResponseDto>,
+  response: ApiResponse<ReportSummaryAuditResponse>,
 ): string | undefined => {
   const responseId = response.data?.id?.trim();
   if (responseId) {
@@ -28,7 +40,7 @@ const extractReportId = (
 };
 
 const auditReportLifecycle = (action: AdminAuditAction): MethodDecorator =>
-  AuditLog<ReportSummaryResponseDto>({
+  AuditLog<ReportSummaryAuditResponse>({
     action,
     resourceType: AdminAuditResourceType.REPORT,
     extractResourceId: extractReportId,
@@ -51,22 +63,22 @@ export function AuditReportTakeover(): MethodDecorator {
 }
 
 export function AuditReportResolution(): MethodDecorator {
-  return AuditLog<ResolveReportResponseDto>({
-    action: (_request, response: ApiResponse<ResolveReportResponseDto>) =>
-      response.data?.appliedSanction || response.data?.report?.status === ReportStatus.ACTIONED
+  return AuditLog<ResolveReportAuditResponse>({
+    action: (_request, response: ApiResponse<ResolveReportAuditResponse>) =>
+      response.data?.appliedSanction || response.data?.report?.status === REPORT_ACTIONED_STATUS
         ? AdminAuditAction.REPORT_SANCTIONED
         : AdminAuditAction.REPORT_DISMISSED,
     resourceType: AdminAuditResourceType.REPORT,
-    extractResourceId: (request: AuthenticatedRequest, response: ApiResponse<ResolveReportResponseDto>) => {
+    extractResourceId: (request: AuthenticatedRequest, response: ApiResponse<ResolveReportAuditResponse>) => {
       const responseId = response.data?.report?.id?.trim();
       if (responseId) {
         return responseId;
       }
       return getRouteParam(request.params?.id);
     },
-    extractDetails: (_request, response: ApiResponse<ResolveReportResponseDto>) => {
+    extractDetails: (_request, response: ApiResponse<ResolveReportAuditResponse>) => {
       const data = response.data;
-      if (!data?.report) {
+      if (!data?.report?.status) {
         return undefined;
       }
 
