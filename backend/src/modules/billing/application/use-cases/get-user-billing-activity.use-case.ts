@@ -14,8 +14,7 @@ import {
 } from '../../domain/interfaces/user-subscription-repository.interface';
 import { BillingUserActivityDto } from '../dtos/billing-user-activity.dto';
 import { IGetUserBillingActivityUseCase } from '../interfaces/get-user-billing-activity.use-case.interface';
-import { BillingTransactionDtoMapper } from '../mappers/billing-transaction-dto.mapper';
-import { SubscriptionDtoMapper } from '../mappers/subscription-dto.mapper';
+import { BillingUserActivityFacadeMapper } from '../mappers/billing-user-activity-facade.mapper';
 
 @Injectable()
 export class GetUserBillingActivityUseCase implements IGetUserBillingActivityUseCase {
@@ -33,7 +32,7 @@ export class GetUserBillingActivityUseCase implements IGetUserBillingActivityUse
     limit: number = BILLING_POLICY.PAGINATION.DEFAULT_LIMIT,
   ): Promise<BillingUserActivityDto> {
     const boundedLimit = Math.min(
-      Math.max(BILLING_POLICY.PAGINATION.DEFAULT_PAGE, Math.floor(limit)),
+      Math.max(BILLING_POLICY.PAGINATION.MIN_LIMIT, Math.floor(limit)),
       BILLING_POLICY.PAGINATION.MAX_LIMIT,
     );
 
@@ -46,11 +45,6 @@ export class GetUserBillingActivityUseCase implements IGetUserBillingActivityUse
       }),
     ]);
 
-    return {
-      subscription: subscription ? SubscriptionDtoMapper.toResponseDto(subscription) : null,
-      creditBalance: creditAccount ? creditAccount.balance : BILLING_POLICY.ZERO_AMOUNT,
-      transactions: BillingTransactionDtoMapper.toDtoList(transactionResult.items),
-      totalTransactions: transactionResult.total,
-    };
+    return BillingUserActivityFacadeMapper.toDto(subscription, creditAccount, transactionResult);
   }
 }
