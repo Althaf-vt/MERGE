@@ -41,7 +41,7 @@ export class DiscoveryRepository implements IDiscoveryRepository {
   }
 
   async findVectorMatches(params: VectorSearchParams): Promise<DiscoveryCandidate[]> {
-    const { userContext, isGlobal, excludedIds, limit, skip, filters } = params;
+    const { userContext, isGlobal, excludedIds, limit, skip, filters, requireCompletedProfile } = params;
     const collection = this._connection.collection('users');
 
     const objectIdExcludedIds = (excludedIds || [])
@@ -81,7 +81,12 @@ export class DiscoveryRepository implements IDiscoveryRepository {
       },
     ];
 
-    const postVectorMatch = this._buildPostVectorMatchStage(userContext, isGlobal, filters);
+    const postVectorMatch = this._buildPostVectorMatchStage(
+      userContext,
+      isGlobal,
+      filters,
+      requireCompletedProfile,
+    );
     pipeline.push({ $match: postVectorMatch });
 
     pipeline.push(
@@ -110,6 +115,7 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     userContext: DiscoveryUserSearchContext,
     isGlobal: boolean,
     filters?: DiscoveryFilterCriteria,
+    requireCompletedProfile?: boolean,
   ): Record<string, unknown> {
     const conditions: Record<string, unknown>[] = [
       { 'profile.isProfileVisible': { $ne: false } },
@@ -119,6 +125,10 @@ export class DiscoveryRepository implements IDiscoveryRepository {
         },
       },
     ];
+
+    if (requireCompletedProfile) {
+      conditions.push({ profileCompleted: true });
+    }
 
     if (!isGlobal && userContext.location?.coordinates?.length === 2) {
       const radiusKm = filters?.radiusKm ?? DISCOVERY_CONSTANTS.LOCAL_SEARCH_RADIUS_KM;
