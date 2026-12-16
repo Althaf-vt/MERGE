@@ -29,16 +29,19 @@ export class AdminAuditDtoMapper {
   }
 
   public static fromSupportAssignment(event: SupportAssignmentCommittedEvent): RecordAdminAuditLogDto {
-    const { activityId, ticketId, actorId, assigneeId, previousAssigneeId, reason, capacityOverridden } = event;
+    const { activityId, ticketId, actorId, assigneeId, previousAssigneeId, capacityOverridden } = event;
+    const action = capacityOverridden
+      ? AdminAuditAction.SUPPORT_CAPACITY_OVERRIDDEN
+      : previousAssigneeId
+        ? AdminAuditAction.SUPPORT_TICKET_REASSIGNED
+        : AdminAuditAction.SUPPORT_TICKET_ASSIGNED;
     return {
       supportActivityId: activityId,
       adminId: actorId,
-      action: previousAssigneeId
-        ? AdminAuditAction.SUPPORT_TICKET_REASSIGNED
-        : AdminAuditAction.SUPPORT_TICKET_ASSIGNED,
+      action,
       resourceType: AdminAuditResourceType.SUPPORT_TICKET,
       resourceId: ticketId,
-      details: { assigneeId, previousAssigneeId, reason, capacityOverridden },
+      details: { assigneeId, previousAssigneeId, capacityOverridden },
       createdAt: event.occuredOn,
     };
   }
