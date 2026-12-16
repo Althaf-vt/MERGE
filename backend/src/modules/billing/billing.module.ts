@@ -73,12 +73,14 @@ import {
   DEDUCT_PRIORITY_CREDIT_USE_CASE,
   GET_CREDIT_PACKS_USE_CASE,
   GET_USER_CREDIT_BALANCE_USE_CASE,
+  HAS_ENOUGH_PRIORITY_CREDITS_USE_CASE,
   UPDATE_CREDIT_PACK_USE_CASE,
 } from './application/interfaces/credit.use-cases.interface';
 import { CreateCreditPackUseCase } from './application/use-cases/create-credit-pack.use-case';
 import { DeductPriorityCreditUseCase } from './application/use-cases/deduct-priority-credit.use-case';
 import { GetCreditPacksUseCase } from './application/use-cases/get-credit-packs.use-case';
 import { GetUserCreditBalanceUseCase } from './application/use-cases/get-user-credit-balance.use-case';
+import { HasEnoughPriorityCreditsUseCase } from './application/use-cases/has-enough-priority-credits.use-case';
 import { UpdateCreditPackUseCase } from './application/use-cases/update-credit-pack.use-case';
 
 import {
@@ -150,6 +152,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: GET_CREDIT_PACKS_USE_CASE, useClass: GetCreditPacksUseCase },
     { provide: GET_USER_CREDIT_BALANCE_USE_CASE, useClass: GetUserCreditBalanceUseCase },
+    { provide: HAS_ENOUGH_PRIORITY_CREDITS_USE_CASE, useClass: HasEnoughPriorityCreditsUseCase },
     { provide: DEDUCT_PRIORITY_CREDIT_USE_CASE, useClass: DeductPriorityCreditUseCase },
     { provide: CREATE_CREDIT_PACK_USE_CASE, useClass: CreateCreditPackUseCase },
     { provide: UPDATE_CREDIT_PACK_USE_CASE, useClass: UpdateCreditPackUseCase },
