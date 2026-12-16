@@ -48,6 +48,11 @@ export const ADMIN_SUPPORT_AUDIT_CONSTANTS = {
   OUTCOME_RELEASED: 'RELEASED',
 } as const;
 
+export const ADMIN_AUDIT_SYSTEM_ACTOR = {
+  ADMIN_ID: 'SYSTEM',
+  ADMIN_NAME: 'System',
+} as const;
+
 export const ADMIN_AUDIT_ERROR_MESSAGES = {
   ADMIN_ID_REQUIRED: 'Admin ID is required to create an audit log.',
   INVALID_ACTION: (action: string) => `Invalid audit action: ${action}`,
@@ -59,4 +64,5 @@ export const ADMIN_AUDIT_ERROR_MESSAGES = {
   INVALID_START_DATE: 'Start date must be a valid ISO-8601 date.',
   INVALID_END_DATE: 'End date must be a valid ISO-8601 date.',
   INVALID_DATE_RANGE: 'Start date must not be after end date.',
+  INCOMPLETE_SUPPORT_INTAKE_EVENT: 'Incomplete support ticket intake audit event.',
 } as const;
