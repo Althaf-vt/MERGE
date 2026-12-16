@@ -3,6 +3,7 @@ export const RESPONSE_MESSAGES = {
     LOGIN_SUCCESS: 'Login successful.',
     LOGOUT_SUCCESS: 'Logged out successfully.',
     REGISTER_SUCCESS: 'Registration step completed. OTP sent.',
+    REGISTER_AUTHENTICATED_SUCCESS: 'Registration completed successfully.',
     OTP_VERIFIED: 'OTP verified successfully.',
     OTP_RESENT: 'A new verification code has been sent to your email.',
     PASSWORD_RESET_OTP_SENT: 'If an account exists, a reset code has been sent.',
