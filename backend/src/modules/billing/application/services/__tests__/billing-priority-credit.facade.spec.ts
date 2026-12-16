@@ -19,16 +19,20 @@ import { BillingPriorityCreditFacade } from '../billing-priority-credit.facade';
 const PACK_CREDITS = 10;
 const PACK_PRICE_INR = 299;
 const INITIAL_BALANCE = 5;
+const DEFAULT_INTRO_COST = 1;
 const DYNAMIC_INTRO_COST = 3;
 const EXPLICIT_OVERRIDE_AMOUNT = 4;
 const LOW_BALANCE = 2;
+const ZERO_USAGE = 0;
+const FIRST_CALL_INDEX = 0;
+const PRIORITY_INTRO_REASON = 'Priority intro';
 
 const createMonetizationPolicy = (
   overrides: Partial<MonetizationPolicyDto> = {},
 ): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
-  priorityIntroCreditCost: 1,
+  priorityIntroCreditCost: DEFAULT_INTRO_COST,
   allowSubscriptionPurchases: true,
   allowCreditPurchases: true,
   ...overrides,
@@ -62,6 +66,7 @@ describe('Batch 14: Credit catalog and dynamic deduction', () => {
     } as unknown as jest.Mocked<ICreditPackRepository>;
     const account = createAccountFixture(balance);
     const accountRepo = {
+      findByUserId: jest.fn().mockResolvedValue(account),
       getOrCreate: jest.fn().mockResolvedValue(account),
       update: jest.fn().mockImplementation(async (acc: CreditAccount) => acc),
     } as unknown as jest.Mocked<ICreditAccountRepository>;
@@ -74,7 +79,7 @@ describe('Batch 14: Credit catalog and dynamic deduction', () => {
         userId: account.userId,
         balance,
         lifetimePurchased: balance,
-        lifetimeUsed: 0,
+        lifetimeUsed: ZERO_USAGE,
       }),
     };
 
@@ -115,14 +120,14 @@ describe('Batch 14: Credit catalog and dynamic deduction', () => {
     await expect(deps.creditFacade.hasEnoughCredits('user-1')).resolves.toBe(true);
     await expect(deps.creditFacade.hasEnoughCredits('user-1', EXPLICIT_OVERRIDE_AMOUNT)).resolves.toBe(true);
 
-    await deps.creditFacade.deductPriorityCredit('user-1', 'Priority intro', 'intro-1');
+    await deps.creditFacade.deductPriorityCredit('user-1', PRIORITY_INTRO_REASON, 'intro-1');
 
     expect(deps.accountRepo.update).toHaveBeenCalledTimes(1);
-    const updatedAccount = deps.accountRepo.update.mock.calls[0][0];
+    const updatedAccount = deps.accountRepo.update.mock.calls[FIRST_CALL_INDEX][FIRST_CALL_INDEX];
     expect(updatedAccount.balance).toBe(INITIAL_BALANCE - DYNAMIC_INTRO_COST);
 
     expect(deps.txRepo.create).toHaveBeenCalledTimes(1);
-    const createdTx = deps.txRepo.create.mock.calls[0][0];
+    const createdTx = deps.txRepo.create.mock.calls[FIRST_CALL_INDEX][FIRST_CALL_INDEX];
     expect(createdTx.creditsDelta).toBe(-DYNAMIC_INTRO_COST);
   });
 
