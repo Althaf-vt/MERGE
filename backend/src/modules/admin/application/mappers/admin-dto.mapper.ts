@@ -3,6 +3,11 @@ import { AdminResponseDto } from '../dtos/admin-login.dto';
 import { AdminAggregate } from '../../domain/entities/admin.entity';
 import { PaginatedAdminsResult } from '../../domain/interfaces/admin-repository.interface';
 
+export interface AdminActorSummary {
+  fullName: string;
+  email: string;
+}
+
 export class AdminDtoMapper {
   public static toDetailsDto(entity: AdminAggregate): AdminDetailsDto {
     return {
@@ -58,5 +63,19 @@ export class AdminDtoMapper {
 
   public static toAuthResponseDtoList(entities: AdminAggregate[]): AdminResponseDto[] {
     return entities.map((entity) => AdminDtoMapper.toAuthResponseDto(entity));
+  }
+
+  public static toActorSummaryMap(admins: AdminAggregate[]): ReadonlyMap<string, AdminActorSummary> {
+    return new Map(
+      admins
+        .filter((admin): admin is AdminAggregate & { id: string } => Boolean(admin.id))
+        .map((admin) => [
+          admin.id,
+          {
+            fullName: admin.fullName,
+            email: admin.email.getValue(),
+          },
+        ]),
+    );
   }
 }
