@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AI_FEATURES_SETTINGS_FACADE } from './application/interfaces/ai-features-settings-facade.interface';
 import { AUTH_SETTINGS_FACADE } from './application/interfaces/auth-settings-facade.interface';
 import { GENERAL_SETTINGS_FACADE } from './application/interfaces/general-settings-facade.interface';
 import { MONETIZATION_SETTINGS_FACADE } from './application/interfaces/monetization-settings-facade.interface';
@@ -61,6 +62,7 @@ import { PublicSettingsController } from './presentation/controllers/public-sett
     { provide: UPDATE_SUPPORT_SETTINGS_USE_CASE, useClass: UpdateSupportSettingsUseCase },
     { provide: UPDATE_NOTIFICATION_SETTINGS_USE_CASE, useClass: UpdateNotificationSettingsUseCase },
     { provide: SYSTEM_SETTINGS_FACADE, useClass: SystemSettingsFacade },
+    { provide: AI_FEATURES_SETTINGS_FACADE, useExisting: SYSTEM_SETTINGS_FACADE },
     { provide: AUTH_SETTINGS_FACADE, useExisting: SYSTEM_SETTINGS_FACADE },
     { provide: GENERAL_SETTINGS_FACADE, useExisting: SYSTEM_SETTINGS_FACADE },
     { provide: MONETIZATION_SETTINGS_FACADE, useExisting: SYSTEM_SETTINGS_FACADE },
@@ -70,6 +72,7 @@ import { PublicSettingsController } from './presentation/controllers/public-sett
   ],
   exports: [
     SYSTEM_SETTINGS_FACADE,
+    AI_FEATURES_SETTINGS_FACADE,
     AUTH_SETTINGS_FACADE,
     GENERAL_SETTINGS_FACADE,
     MONETIZATION_SETTINGS_FACADE,
