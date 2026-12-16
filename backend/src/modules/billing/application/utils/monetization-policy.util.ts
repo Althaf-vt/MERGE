@@ -7,7 +7,7 @@ import { BillingItemType } from '../../domain/enums/billing.enums';
 
 export function resolvePriorityIntroCreditCost(policy: MonetizationPolicyDto): number {
   const cost = policy.priorityIntroCreditCost;
-  if (!Number.isFinite(cost) || cost <= 0) {
+  if (!Number.isFinite(cost) || cost <= BILLING_POLICY.ZERO_AMOUNT) {
     return BILLING_POLICY.PRIORITY_INTRO_CREDIT_COST;
   }
   return Math.floor(cost);
