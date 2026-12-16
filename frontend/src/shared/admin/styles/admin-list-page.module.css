@@ -1,0 +1,100 @@
+.container {
+    padding: var(--admin-list-page-padding, 24px);
+    background-color: var(--admin-bg);
+    width: 100%;
+    color: var(--admin-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    box-sizing: border-box;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--admin-border);
+    padding-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--admin-text-subtle);
+    font-size: 11px;
+    margin: 6px 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.control {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    outline: none;
+    transition:
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.control:focus {
+    border-color: var(--admin-border-focus);
+    color: var(--admin-text-primary);
+}
+
+.actionButton {
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 7px 14px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s,
+        opacity 0.15s ease;
+}
+
+.actionButton:hover:not(:disabled) {
+    background-color: var(--admin-border);
+    color: var(--admin-text-primary);
+}
+
+.actionButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.control:focus-visible,
+.actionButton:focus-visible {
+    outline: 2px solid var(--admin-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .container,
+    .control,
+    .actionButton {
+        transition: none;
+    }
+}

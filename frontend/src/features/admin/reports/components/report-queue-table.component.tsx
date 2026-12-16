@@ -10,6 +10,7 @@ import {
     REPORT_STATUS_LABELS,
 } from '../constants/admin-reports.constants';
 import type { AdminReportQueueItemDto } from '../types/admin-reports.types';
+import listStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import styles from '../pages/admin-reports-queue.module.css';
 
 interface ReportQueueTableProps {
@@ -142,7 +143,7 @@ export const ReportQueueTable: React.FC<ReportQueueTableProps> = ({
             render: ({ report }) => (
                 <button
                     type="button"
-                    className={styles.actionBtn}
+                    className={listStyles.actionButton}
                     onClick={(e) => {
                         e.stopPropagation();
                         onSelectReport(report.id);
