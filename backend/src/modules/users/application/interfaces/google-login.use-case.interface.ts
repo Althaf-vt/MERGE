@@ -6,6 +6,7 @@ export const GOOGLE_LOGIN_USE_CASE = 'GOOGLE_LOGIN_USE_CASE';
 export interface GoogleLoginResult {
   accessToken: string;
   refreshToken: string;
+  sessionTtlSeconds: number;
   user: UserResponseDto;
 }
 
