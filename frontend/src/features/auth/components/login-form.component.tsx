@@ -3,6 +3,8 @@ import { useAppDispatch } from '../../../app/hooks';
 import { useLoginUserMutation } from '../api/auth.api';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
 import styles from './login-form.module.css';
 import { setCredentials } from '../slices/auth.slice';
 import { GoogleAuthButton } from './google-auth.component';
@@ -16,6 +18,10 @@ export const LoginForm = () => {
     const location = useLocation();
 
     const [login, { isLoading }] = useLoginUserMutation();
+    const { publicSettings } = usePublicSettings();
+    const isEmailLoginEnabled = publicSettings?.enableEmailLogin ?? true;
+    const isGoogleLoginEnabled = publicSettings?.enableGoogleLogin ?? true;
+    const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
     // Form State
     const [email, setEmail] = useState('');
@@ -50,11 +56,11 @@ export const LoginForm = () => {
                 }),
             );
 
-            // 3. Redirect the user to the KYC onboarding screen
-            navigate('/onboarding/kyc', { replace: true });
+            // 3. Redirect using the active profile-completion policy
+            navigate(resolveAuthenticatedDestination(response.data.user, requireProfileCompletion), {
+                replace: true,
+            });
         } catch (err: unknown) {
-            console.error('Login failed: ', err);
-
             const errorCode = getErrorCode(err);
 
             // Route unverified accounts directly to OTP verification
@@ -75,54 +81,69 @@ export const LoginForm = () => {
                 <p className={styles.subtitle}>Welcome back. Connect with your match.</p>
             </div>
 
-            <form className={styles.form} onSubmit={handleSubmit}>
-                {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
-                {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+            {isEmailLoginEnabled ? (
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
+                    {clientError && <div className={styles.errorBanner}>{clientError}</div>}
 
-                <div className={styles.inputGroup}>
-                    <input
-                        className={styles.input}
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Email Address"
-                        required
-                    />
-                </div>
-                <div className={styles.inputGroup}>
-                    <input
-                        className={styles.input}
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
-                        required
-                    />
-                    <button type="button" className={styles.iconBtn} onClick={() => setShowPassword(!showPassword)}>
-                        {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                    <div className={styles.inputGroup}>
+                        <input
+                            className={styles.input}
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Email Address"
+                            required
+                        />
+                    </div>
+                    <div className={styles.inputGroup}>
+                        <input
+                            className={styles.input}
+                            type={showPassword ? 'text' : 'password'}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Password"
+                            required
+                        />
+                        <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                        </button>
+                    </div>
+
+                    <div className={styles.forgotWrapper}>
+                        <Link to={APP_ROUTES.PUBLIC.FORGOT_PASSWORD} className={styles.forgotLink}>
+                            Forgot Password?
+                        </Link>
+                    </div>
+
+                    <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
+                        <span>{isLoading ? 'Logging in...' : 'Sign In'}</span>
                     </button>
+                </form>
+            ) : (
+                <div className={styles.errorBanner}>
+                    {isGoogleLoginEnabled
+                        ? 'Email sign-in is currently disabled. Please sign in with Google.'
+                        : 'Sign-in is currently disabled by system policy.'}
                 </div>
+            )}
 
-                <div className={styles.forgotWrapper}>
-                    <Link to="/forgot-password" className={styles.forgotLink}>
-                        Forgot Password?
-                    </Link>
+            {isEmailLoginEnabled && isGoogleLoginEnabled && (
+                <div className={styles.divider}>
+                    <span>or</span>
                 </div>
+            )}
 
-                <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
-                    <span>{isLoading ? 'Logging in...' : 'Sign In'}</span>
-                </button>
-            </form>
-
-            <div className={styles.divider}>
-                <span>or</span>
-            </div>
-
-            <GoogleAuthButton />
+            {isGoogleLoginEnabled && <GoogleAuthButton />}
 
             <p className={styles.footerText}>
                 Don't have an account?{' '}
-                <Link to="/register" className={styles.footerLink}>
+                <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.footerLink}>
                     Register.
                 </Link>
             </p>
