@@ -44,7 +44,6 @@ const createScenarioFixture = (): Scenario =>
     description: 'Practice a relaxed first coffee conversation.',
     category: ScenarioCategory.FIRST_MESSAGE,
     promptContext: 'You are meeting at a quiet neighborhood coffee shop.',
-    difficultyLevel: 1,
     isActive: true,
   });
 
