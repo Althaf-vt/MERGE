@@ -6,10 +6,12 @@ import {
   ModerationSettingsProps,
   MonetizationSettingsProps,
   NotificationSettingsProps,
+  NotificationTemplateRecord,
   SupportSettingsProps,
   SystemSettingsSnapshot,
 } from '../../domain/interfaces/system-settings.types';
 import { PublicSettingsResponseDto } from '../dtos/system-settings-response.dto';
+import { INotificationSettingsFacade } from '../interfaces/notification-settings-facade.interface';
 import { ISystemSettingsFacade } from '../interfaces/system-settings-facade.interface';
 import {
   GET_PUBLIC_SETTINGS_USE_CASE,
@@ -17,9 +19,10 @@ import {
   IGetPublicSettingsUseCase,
   IGetSystemSettingsSnapshotUseCase,
 } from '../interfaces/system-settings.use-cases.interface';
+import { SystemSettingsDtoMapper } from '../mappers/system-settings-dto.mapper';
 
 @Injectable()
-export class SystemSettingsFacade implements ISystemSettingsFacade {
+export class SystemSettingsFacade implements ISystemSettingsFacade, INotificationSettingsFacade {
   constructor(
     @Inject(GET_SYSTEM_SETTINGS_SNAPSHOT_USE_CASE)
     private readonly _getSnapshotUseCase: IGetSystemSettingsSnapshotUseCase,
@@ -73,5 +76,10 @@ export class SystemSettingsFacade implements ISystemSettingsFacade {
   async getNotificationPolicy(): Promise<NotificationSettingsProps> {
     const snapshot = await this._getSnapshotUseCase.execute();
     return snapshot.notifications;
+  }
+
+  async getTemplateByKey(key: string): Promise<NotificationTemplateRecord | null> {
+    const snapshot = await this._getSnapshotUseCase.execute();
+    return SystemSettingsDtoMapper.toEnabledTemplateByKey(snapshot.notifications.templates, key);
   }
 }

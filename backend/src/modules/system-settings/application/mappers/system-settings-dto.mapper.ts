@@ -5,6 +5,7 @@ import {
   ModerationSettingsProps,
   MonetizationSettingsProps,
   NotificationTemplateCatalogEntryInput,
+  NotificationTemplateRecord,
   SupportSettingsProps,
   SupportSlaDefaults,
   SystemSettingsSnapshot,
@@ -169,6 +170,19 @@ export class SystemSettingsDtoMapper {
       inactiveUserPromptDays: dto.inactiveUserPromptDays,
       templates,
     };
+  }
+
+  public static toEnabledTemplateByKey(
+    templates: readonly NotificationTemplateRecord[],
+    key: string,
+  ): NotificationTemplateRecord | null {
+    const normalizedKey = key.trim().toLowerCase();
+    if (!normalizedKey) {
+      return null;
+    }
+
+    const match = templates.find((template) => template.key.toLowerCase() === normalizedKey && template.isEnabled);
+    return match ? { ...match } : null;
   }
 
   private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
