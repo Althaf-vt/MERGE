@@ -1,8 +1,14 @@
 import { Test } from '@nestjs/testing';
+import { DOMAIN_EVENT_PUBLISHER } from '../../../../../shared/domain/events/domain-event-publisher.interface';
+import {
+  SUPPORT_TICKET_INTAKE_COMMITTED,
+  SupportTicketIntakeCommittedEvent,
+} from '../../../../../shared/domain/events/support-ticket-intake-audit-events.contract';
 import { EMAIL_SERVICE } from '../../../../../shared/domain/interfaces/email-service.interface';
 import { SUPPORT_APPEAL_TOKEN_SERVICE } from '../../../../../shared/domain/interfaces/support-appeal-token.interface';
 import { SUPPORT_DEFAULT_SLA_MINUTES } from '../../../domain/constants/support.constants';
 import { SUPPORT_ERROR_MESSAGES } from '../../../domain/constants/support-error-messages.constant';
+import { SupportTicketActivity } from '../../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../../domain/entities/support-ticket.entity';
 import {
   AttachmentScanStatus,
@@ -44,7 +50,11 @@ describe('SubmitSupportTicketCoreService', () => {
     },
   };
 
-  function createFixture(options?: { existingTicket?: SupportTicket | null; failActivity?: boolean }) {
+  function createFixture(options?: {
+    existingTicket?: SupportTicket | null;
+    failActivity?: boolean;
+    failAuditPublish?: boolean;
+  }) {
     const order: string[] = [];
     const ticketRepository = {
       findByIdempotencyKey: jest.fn().mockResolvedValue(options?.existingTicket ?? null),
@@ -63,10 +73,15 @@ describe('SubmitSupportTicketCoreService', () => {
       }),
     };
     const activityRepository = {
-      append: jest.fn((activity: unknown) => {
+      append: jest.fn((activity: SupportTicketActivity) => {
         order.push('activity');
         if (options?.failActivity) return Promise.reject(new Error('activity persistence failed'));
-        return Promise.resolve(activity);
+        return Promise.resolve(
+          SupportTicketActivity.restore({
+            ...activity.toJSON(),
+            id: activity.id ?? 'activity-1',
+          }),
+        );
       }),
     };
     const transactions = {
@@ -113,6 +128,13 @@ describe('SubmitSupportTicketCoreService', () => {
     const attachmentScans = {
       enqueueAttachmentScan: jest.fn().mockResolvedValue(undefined),
     };
+    const domainEvents = {
+      publish: jest.fn<Promise<void>, [SupportTicketIntakeCommittedEvent]>(() => {
+        order.push('auditEvent');
+        if (options?.failAuditPublish) return Promise.reject(new Error('audit event bus failed'));
+        return Promise.resolve();
+      }),
+    };
 
     const moduleRef = Test.createTestingModule({
       providers: [
@@ -136,6 +158,7 @@ describe('SubmitSupportTicketCoreService', () => {
         },
         { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useValue: appealTokens },
         { provide: ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB, useValue: attachmentScans },
+        { provide: DOMAIN_EVENT_PUBLISHER, useValue: domainEvents },
       ],
     }).compile();
 
@@ -152,6 +175,7 @@ describe('SubmitSupportTicketCoreService', () => {
       routingDrains,
       email,
       appealTokens,
+      domainEvents,
     }));
   }
 
@@ -166,7 +190,7 @@ describe('SubmitSupportTicketCoreService', () => {
     expect(result.ticket.ticketCode).toMatch(/^MRG-TKT-\d{8}-[A-F0-9]{24}$/);
     expect(result.trackingToken).toBeNull();
     expect(fixture.transactions.runInTransaction).toHaveBeenCalledTimes(1);
-    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'classification', 'email']);
+    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'auditEvent', 'classification', 'email']);
     expect(fixture.ticketRepository.create).toHaveBeenCalledWith(expect.any(SupportTicket), session);
     expect(fixture.messageRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -211,7 +235,7 @@ describe('SubmitSupportTicketCoreService', () => {
     });
 
     await classifierStarted;
-    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'alert', 'drain', 'classification']);
+    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'auditEvent', 'alert', 'drain', 'classification']);
     expect(fixture.supervisorAlerts.enqueueSupervisorAlert).toHaveBeenCalledTimes(1);
     expect(fixture.routingDrains.enqueuePoolDrain).toHaveBeenCalledWith(SupportRoutingPoolKey.SAFETY);
     expect(fixture.email.sendSupportTicketCreatedEmail).not.toHaveBeenCalled();
@@ -221,7 +245,16 @@ describe('SubmitSupportTicketCoreService', () => {
 
     expect(result.ticket.priority).toBe(TicketPriority.P0);
     expect(result.ticket.classification.routingPool).toBe(SupportRoutingPoolKey.SAFETY);
-    expect(fixture.order).toEqual(['ticket', 'message', 'activity', 'alert', 'drain', 'classification', 'email']);
+    expect(fixture.order).toEqual([
+      'ticket',
+      'message',
+      'activity',
+      'auditEvent',
+      'alert',
+      'drain',
+      'classification',
+      'email',
+    ]);
     expect(fixture.supervisorAlerts.enqueueSupervisorAlert).toHaveBeenCalledWith(result.ticket.id);
     expect(fixture.routingDrains.enqueuePoolDrain).toHaveBeenCalledWith(SupportRoutingPoolKey.SAFETY);
   });
@@ -334,5 +367,78 @@ describe('SubmitSupportTicketCoreService', () => {
     ).rejects.toThrow('activity persistence failed');
     expect(fixture.attachmentStorage.delete).toHaveBeenCalledWith('support-attachments/ticket-id/evidence.pdf');
     expect(fixture.classification.enqueueClassification).not.toHaveBeenCalled();
+    expect(fixture.domainEvents.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { channel: SubmissionChannel.AUTHENTICATED_IN_APP },
+    { channel: SubmissionChannel.PUBLIC_OTP },
+    { channel: SubmissionChannel.APPEAL_TOKEN },
+  ])(
+    'publishes minimal SUPPORT_TICKET_INTAKE_COMMITTED after commit for $channel without private ticket info',
+    async ({ channel }) => {
+      const fixture = await createFixture();
+      const result =
+        channel === SubmissionChannel.AUTHENTICATED_IN_APP
+          ? await fixture.service.submit({
+              ...request,
+              userId: 'user-1',
+              submissionChannel: SubmissionChannel.AUTHENTICATED_IN_APP,
+            })
+          : await fixture.service.submit({
+              ...request,
+              userId: null,
+              submissionChannel: channel,
+            });
+
+      expect(fixture.domainEvents.publish).toHaveBeenCalledTimes(1);
+      const publishedEvent = fixture.domainEvents.publish.mock.calls[0]?.[0];
+      expect(publishedEvent).toEqual({
+        eventName: SUPPORT_TICKET_INTAKE_COMMITTED,
+        occuredOn: expect.any(Date) as Date,
+        activityId: 'activity-1',
+        ticketId: result.ticket.id,
+        submissionChannel: channel,
+      });
+
+      const serialized = JSON.stringify(publishedEvent);
+      expect(serialized).not.toContain(request.requesterEmail);
+      expect(serialized).not.toContain(request.content.subject);
+      expect(serialized).not.toContain(request.content.description);
+      expect(serialized).not.toContain('tracking-token');
+    },
+  );
+
+  it('does not publish intake audit event on idempotency replay', async () => {
+    const existing = SupportTicket.create({
+      id: 'existing-ticket-1',
+      ticketCode: 'MRG-TKT-20261216-EXISTING',
+      userId: 'user-1',
+      requesterEmail: request.requesterEmail,
+      submissionChannel: request.submissionChannel,
+      idempotencyKey: request.idempotencyKey,
+      subject: request.content.subject,
+      description: request.content.description,
+      initialPriority: TicketPriority.P3,
+      slaWindow: SUPPORT_DEFAULT_SLA_MINUTES.P3,
+      now: new Date('2026-12-16T00:00:00.000Z'),
+    });
+    const fixture = await createFixture({ existingTicket: existing });
+
+    const result = await fixture.service.submit(request);
+
+    expect(result.ticket.id).toBe('existing-ticket-1');
+    expect(fixture.domainEvents.publish).not.toHaveBeenCalled();
+  });
+
+  it('records observable failure without retrying or rolling back when intake audit publication fails', async () => {
+    const fixture = await createFixture({ failAuditPublish: true });
+
+    const result = await fixture.service.submit(request);
+
+    expect(result.ticket.id).toBeDefined();
+    expect(fixture.domainEvents.publish).toHaveBeenCalledTimes(1);
+    expect(fixture.classification.enqueueClassification).toHaveBeenCalledTimes(1);
+    expect(fixture.email.sendSupportTicketCreatedEmail).toHaveBeenCalledTimes(1);
   });
 });
