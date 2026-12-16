@@ -9,13 +9,16 @@ import { DISCOVERY_ERROR_MESSAGES } from '../constants/discovery-error-messages.
 import { DISCOVERY_CONSTANTS } from '../constants/discovery.constants';
 import {
   BuildFilterCriteriaOptions,
+  DiscoveryCandidate,
   DiscoveryCandidatePreference,
   DiscoveryFilterCriteria,
   DiscoveryFilterOverrides,
+  DiscoveryGeoLocation,
   DiscoveryPreferenceMatchInput,
   DiscoveryProfileMatchInput,
   DobDateBounds,
 } from '../interfaces/discovery.types';
+import { GeoUtil } from '../../../../shared/domain/utils/geo.util';
 import { DiscoveryIdentityResolver } from './discovery-identity-resolver.util';
 
 const VALID_RELATIONSHIP_GOALS = new Set<string>(Object.values(RelationshipGoal));
@@ -286,5 +289,60 @@ export class DiscoveryPreferencePolicy {
     }
 
     return true;
+  }
+
+  // Computes weighted rank score combining similarity (0..1) and distance proximity (0..1).
+  public static calculateWeightedRankScore(
+    similarityScore: number,
+    distanceKm: number | null,
+    distanceScaleKm: number,
+  ): number {
+    const similarity = Math.min(1, Math.max(0, Number.isFinite(similarityScore) ? similarityScore : 0));
+    const safeScale = Math.max(DISCOVERY_CONSTANTS.MIN_RANKING_DISTANCE_SCALE_KM, distanceScaleKm);
+    const distanceScore =
+      distanceKm !== null && Number.isFinite(distanceKm) && distanceKm >= 0
+        ? Math.max(0, 1 - distanceKm / safeScale)
+        : 0;
+
+    return (
+      DISCOVERY_CONSTANTS.SIMILARITY_RANK_WEIGHT * similarity + DISCOVERY_CONSTANTS.DISTANCE_RANK_WEIGHT * distanceScore
+    );
+  }
+
+  // Sorts candidates by weighted similarity + distance score while preserving original candidate objects.
+  public static rankCandidatesByProximityAndSimilarity(
+    candidates: DiscoveryCandidate[],
+    viewerLocation: DiscoveryGeoLocation | undefined,
+    distanceScaleKm: number,
+  ): DiscoveryCandidate[] {
+    if (!viewerLocation?.coordinates || viewerLocation.coordinates.length !== 2) {
+      return [...candidates];
+    }
+
+    const [viewerLng, viewerLat] = viewerLocation.coordinates;
+    const scored = candidates.map((candidate) => {
+      const similarity = candidate.matchScore ?? 0;
+      const candidateCoords = candidate.location?.coordinates;
+      const distanceKm =
+        candidateCoords && candidateCoords.length === 2
+          ? GeoUtil.calculateHaversineDistanceKm(viewerLng, viewerLat, candidateCoords[0], candidateCoords[1])
+          : null;
+      const rankScore = DiscoveryPreferencePolicy.calculateWeightedRankScore(similarity, distanceKm, distanceScaleKm);
+      return { candidate, rankScore, similarity, distanceKm };
+    });
+
+    scored.sort((a, b) => {
+      if (b.rankScore !== a.rankScore) {
+        return b.rankScore - a.rankScore;
+      }
+      if (b.similarity !== a.similarity) {
+        return b.similarity - a.similarity;
+      }
+      const distA = a.distanceKm ?? Number.POSITIVE_INFINITY;
+      const distB = b.distanceKm ?? Number.POSITIVE_INFINITY;
+      return distA - distB;
+    });
+
+    return scored.map((entry) => entry.candidate);
   }
 }
