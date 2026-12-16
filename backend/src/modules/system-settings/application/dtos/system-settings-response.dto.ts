@@ -4,9 +4,18 @@ import {
   GeneralSettingsProps,
   ModerationSettingsProps,
   MonetizationSettingsProps,
-  NotificationSettingsProps,
+  NotificationTemplatesMap,
   SupportSettingsProps,
 } from '../../domain/interfaces/system-settings.types';
+
+export interface AdminNotificationSettingsResponseDto {
+  pushNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  recommendationRemindersEnabled: boolean;
+  subscriptionExpiryWarningsEnabled: boolean;
+  inactiveUserPromptDays: number;
+  templates: NotificationTemplatesMap;
+}
 
 export interface AdminSystemSettingsResponseDto {
   id: string;
@@ -17,7 +26,7 @@ export interface AdminSystemSettingsResponseDto {
   aiFeatures: AiFeaturesSettingsProps;
   moderation: ModerationSettingsProps;
   support: SupportSettingsProps;
-  notifications: NotificationSettingsProps;
+  notifications: AdminNotificationSettingsResponseDto;
   lastUpdatedByAdminId: string | null;
   lastUpdatedSection: string | null;
   updatedAt: Date | null;

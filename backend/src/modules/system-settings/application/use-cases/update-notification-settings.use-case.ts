@@ -28,7 +28,10 @@ export class UpdateNotificationSettingsUseCase
 
   execute(dto: UpdateNotificationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
     return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
-      aggregate.updateNotifications(SystemSettingsDtoMapper.toNotificationProps(dto), adminId);
+      aggregate.updateNotifications(
+        SystemSettingsDtoMapper.toNotificationProps(dto, aggregate.notifications.templates),
+        adminId,
+      );
       return {
         section: SettingsSection.NOTIFICATIONS,
         data: aggregate.notifications,

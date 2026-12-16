@@ -1,14 +1,18 @@
+import { DEFAULT_NOTIFICATION_TEMPLATE_COPY } from '../../domain/constants/system-settings.constants';
 import {
   AiFeaturesSettingsProps,
   AuthSettingsProps,
   GeneralSettingsProps,
   ModerationSettingsProps,
   MonetizationSettingsProps,
-  NotificationSettingsProps,
+  NotificationTemplateCatalogEntryInput,
+  NotificationTemplateCopy,
+  NotificationTemplateRecord,
   NotificationTemplatesMap,
   SupportSettingsProps,
   SupportSlaDefaults,
   SystemSettingsSnapshot,
+  UpdateNotificationsInput,
 } from '../../domain/interfaces/system-settings.types';
 import { AdminSystemSettingsResponseDto, PublicSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateAiFeaturesSettingsDto, UpdateModerationSettingsDto } from '../dtos/update-ai-moderation-settings.dto';
@@ -35,7 +39,7 @@ export class SystemSettingsDtoMapper {
       },
       notifications: {
         ...snapshot.notifications,
-        templates: SystemSettingsDtoMapper._cloneNotificationTemplates(snapshot.notifications.templates),
+        templates: SystemSettingsDtoMapper.toLegacyTemplatesMap(snapshot.notifications.templates),
       },
       lastUpdatedByAdminId: snapshot.lastUpdatedByAdminId ?? null,
       lastUpdatedSection: snapshot.lastUpdatedSection ?? null,
@@ -149,15 +153,66 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toNotificationProps(dto: UpdateNotificationSettingsDto): NotificationSettingsProps {
+  public static toNotificationProps(
+    dto: UpdateNotificationSettingsDto,
+    currentTemplates: readonly NotificationTemplateRecord[],
+  ): UpdateNotificationsInput {
     return {
       pushNotificationsEnabled: dto.pushNotificationsEnabled,
       emailNotificationsEnabled: dto.emailNotificationsEnabled,
       recommendationRemindersEnabled: dto.recommendationRemindersEnabled,
       subscriptionExpiryWarningsEnabled: dto.subscriptionExpiryWarningsEnabled,
       inactiveUserPromptDays: dto.inactiveUserPromptDays,
-      templates: SystemSettingsDtoMapper._cloneNotificationTemplates(dto.templates),
+      templates: SystemSettingsDtoMapper._mapLegacyCopyOntoCatalog(dto.templates, currentTemplates),
     };
+  }
+
+  /** Temporary projection from record array to legacy 4-key Admin wire map until Batch 12. */
+  public static toLegacyTemplatesMap(templates: readonly NotificationTemplateRecord[]): NotificationTemplatesMap {
+    const byKey = new Map<string, NotificationTemplateCopy>(
+      templates.map((record) => [record.key, { subject: record.subject, body: record.body }]),
+    );
+
+    return {
+      lumenMatchAlert: {
+        ...(byKey.get('lumenMatchAlert') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert),
+      },
+      subscriptionExpiry: {
+        ...(byKey.get('subscriptionExpiry') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry),
+      },
+      inactivityReminder: {
+        ...(byKey.get('inactivityReminder') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder),
+      },
+      maintenanceNotice: {
+        ...(byKey.get('maintenanceNotice') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice),
+      },
+    };
+  }
+
+  private static _mapLegacyCopyOntoCatalog(
+    legacyMap: NotificationTemplatesMap,
+    currentTemplates: readonly NotificationTemplateRecord[],
+  ): NotificationTemplateCatalogEntryInput[] {
+    const legacyCopyByKey = new Map<string, NotificationTemplateCopy>([
+      ['lumenMatchAlert', legacyMap.lumenMatchAlert],
+      ['subscriptionExpiry', legacyMap.subscriptionExpiry],
+      ['inactivityReminder', legacyMap.inactivityReminder],
+      ['maintenanceNotice', legacyMap.maintenanceNotice],
+    ]);
+
+    return currentTemplates.map((record) => {
+      const copyEdit = legacyCopyByKey.get(record.key);
+      return {
+        id: record.id,
+        key: record.key,
+        name: record.name,
+        description: record.description,
+        subject: copyEdit ? copyEdit.subject : record.subject,
+        body: copyEdit ? copyEdit.body : record.body,
+        isCore: record.isCore,
+        isEnabled: record.isEnabled,
+      };
+    });
   }
 
   private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
@@ -166,15 +221,6 @@ export class SystemSettingsDtoMapper {
       P1: { ...slaDefaults.P1 },
       P2: { ...slaDefaults.P2 },
       P3: { ...slaDefaults.P3 },
-    };
-  }
-
-  private static _cloneNotificationTemplates(templates: NotificationTemplatesMap): NotificationTemplatesMap {
-    return {
-      lumenMatchAlert: { ...templates.lumenMatchAlert },
-      subscriptionExpiry: { ...templates.subscriptionExpiry },
-      inactivityReminder: { ...templates.inactivityReminder },
-      maintenanceNotice: { ...templates.maintenanceNotice },
     };
   }
 }
