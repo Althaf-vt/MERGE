@@ -33,10 +33,10 @@ export class JwtTokenService implements ITokenservice {
     });
   }
 
-  generateRefreshToken(payload: ITokenPayload): string {
+  generateRefreshToken(payload: ITokenPayload, expiresInSeconds?: number): string {
     return this._jwtService.sign(payload, {
       secret: this._refreshSecret,
-      expiresIn: this._refreshExpiration,
+      expiresIn: expiresInSeconds ?? this._refreshExpiration,
     });
   }
 
