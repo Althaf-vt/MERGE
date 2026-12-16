@@ -51,7 +51,7 @@ describe('Authentication login policy', () => {
       lastLumenReset: new Date(),
     });
 
-  const createDependencies = (authPolicy: AuthSettingsProps) => {
+  const createDependencies = (authPolicy: AuthPolicy) => {
     const repository = {
       findByEmail: jest.fn(),
       update: jest.fn(),
