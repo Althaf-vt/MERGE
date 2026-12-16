@@ -15,6 +15,7 @@ import { ResendOtpUseCase } from '../resend-otp.use-case';
 
 const VALID_EXPIRY_HOURS = 2;
 const INVALID_EXPIRY_HOURS = 0;
+const DEFAULT_SESSION_TTL_SECONDS = 3600;
 
 describe('Registration OTP duration policy', () => {
   type AuthPolicy = Awaited<ReturnType<IAuthSettingsFacade['getAuthPolicy']>>;
@@ -55,7 +56,7 @@ describe('Registration OTP duration policy', () => {
     } as unknown as jest.Mocked<IUserSessionService>;
     const config: IUserAppConfig = {
       frontendUrl: 'http://localhost:3000',
-      sessionTtlSeconds: 3600,
+      sessionTtlSeconds: DEFAULT_SESSION_TTL_SECONDS,
     };
     const authSettingsFacade = {
       getAuthPolicy: jest.fn().mockResolvedValue(authPolicy),
