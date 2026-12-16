@@ -1,19 +1,10 @@
 import { applyDecorators, UseGuards, UseInterceptors } from '@nestjs/common';
 import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards/jwt-auth.guard';
 import { AdminPermissionsGuard } from '../../../../shared/infrastructure/security/guards/admin-permissions.guard';
-import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
-import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import { AdminSessionGuard } from '../../infrastructure/security/guards/admin-session.guard';
 import { AuditLog } from '../decorators/audit-log.decorator';
 import { AdminAuditInterceptor } from '../interceptors/admin-audit.interceptor';
-
-interface SupportAssignmentAuditResponse {
-  readonly assignment: {
-    readonly assignedTo: string | null;
-    readonly capacityOverridden: boolean;
-  };
-}
 
 const getRouteParam = (value: string | string[] | undefined): string | undefined =>
   typeof value === 'string' ? value : undefined;
@@ -46,24 +37,6 @@ export function AuditSupportTicketStatusUpdate(): MethodDecorator {
 
 export function AuditSupportTicketResolution(): MethodDecorator {
   return auditSupportTicket(AdminAuditAction.SUPPORT_TICKET_RESOLVED);
-}
-
-export function AuditSupportTicketAssignment(): MethodDecorator {
-  return AuditLog<SupportAssignmentAuditResponse>({
-    action: (_request, response: ApiResponse<SupportAssignmentAuditResponse>) =>
-      response.data?.assignment.capacityOverridden
-        ? AdminAuditAction.SUPPORT_CAPACITY_OVERRIDDEN
-        : AdminAuditAction.SUPPORT_TICKET_ASSIGNED,
-    resourceType: AdminAuditResourceType.SUPPORT_TICKET,
-    extractResourceId: (request: AuthenticatedRequest) => getRouteParam(request.params.id),
-    extractDetails: (_request, response: ApiResponse<SupportAssignmentAuditResponse>) =>
-      response.data
-        ? {
-            assigneeId: response.data.assignment.assignedTo,
-            capacityOverridden: response.data.assignment.capacityOverridden,
-          }
-        : undefined,
-  });
 }
 
 export function AuditSupportTicketRelease(): MethodDecorator {
