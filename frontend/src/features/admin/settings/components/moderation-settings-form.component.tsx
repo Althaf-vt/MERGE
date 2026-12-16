@@ -14,7 +14,7 @@ export interface ModerationSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 const getThresholdBadgeMeta = (value: number): { label: string; className: string } => {

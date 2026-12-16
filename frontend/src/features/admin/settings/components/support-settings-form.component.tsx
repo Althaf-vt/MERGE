@@ -21,7 +21,7 @@ export interface SupportSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 export const SupportSettingsForm: React.FC<SupportSettingsFormProps> = ({

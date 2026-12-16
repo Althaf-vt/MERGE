@@ -16,6 +16,7 @@ import type { AdminSettingsTabId, AdminSystemSettingsResponseDto } from '../type
 import {
     formatSettingsAdminAttribution,
     formatSettingsSectionLabel,
+    formatSettingsSemVer,
     formatSettingsTimestamp,
     getSettingsErrorMessage,
 } from '../utils/admin-settings-format.util';
@@ -70,13 +71,13 @@ export const SystemSettingsPage: React.FC = () => {
         setSaveMessage(null);
     };
 
-    const handleSaveSuccess = (sectionLabel: string, version: number) => {
+    const handleSaveSuccess = (sectionLabel: string, version: string) => {
         setHasConflict(false);
-        setSaveMessage(`Saved ${sectionLabel} cleanly (v${version}).`);
+        setSaveMessage(`Saved ${sectionLabel} cleanly (${formatSettingsSemVer(version)}).`);
     };
 
     const renderActiveSectionForm = (data: AdminSystemSettingsResponseDto) => {
-        const formKey = `${activeTab}-${data.version}-${reloadNonce}`;
+        const formKey = `${activeTab}-${data.revision}-${reloadNonce}`;
 
         switch (activeTab) {
             case 'general':
@@ -84,7 +85,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <GeneralSettingsForm
                         key={formKey}
                         initialValues={data.general}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -95,7 +96,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <AuthSettingsForm
                         key={formKey}
                         initialValues={data.authentication}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -106,7 +107,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <MonetizationSettingsForm
                         key={formKey}
                         initialValues={data.monetization}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -117,7 +118,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <AiFeaturesSettingsForm
                         key={formKey}
                         initialValues={data.aiFeatures}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -128,7 +129,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <ModerationSettingsForm
                         key={formKey}
                         initialValues={data.moderation}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -139,7 +140,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <SupportSettingsForm
                         key={formKey}
                         initialValues={data.support}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -150,7 +151,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <NotificationSettingsForm
                         key={formKey}
                         initialValues={data.notifications}
-                        expectedRevision={data.version}
+                        expectedRevision={data.revision}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -185,7 +186,12 @@ export const SystemSettingsPage: React.FC = () => {
 
                     {settings && (
                         <div className={styles.headerControls}>
-                            <span className={`${styles.metaPill} ${styles.versionPill}`}>v{settings.version}</span>
+                            <span
+                                className={`${styles.metaPill} ${styles.versionPill}`}
+                                title={`Revision ${settings.revision}`}
+                            >
+                                {formatSettingsSemVer(settings.version)}
+                            </span>
                             <span className={styles.metaPill}>
                                 Updated: {formatSettingsTimestamp(settings.updatedAt)}
                             </span>

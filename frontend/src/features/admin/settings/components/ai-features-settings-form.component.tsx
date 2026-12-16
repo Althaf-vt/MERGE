@@ -14,7 +14,7 @@ export interface AiFeaturesSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 const buildAiImpactBullets = (initialValues: AiFeaturesSettingsDto, nextValues: AiFeaturesSettingsDto): string[] => {

@@ -14,7 +14,7 @@ export interface AuthSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 const buildAuthImpactBullets = (initialValues: AuthSettingsDto, nextValues: AuthSettingsDto): string[] => {

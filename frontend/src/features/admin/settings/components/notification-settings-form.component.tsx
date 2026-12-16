@@ -19,7 +19,7 @@ export interface NotificationSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> = ({

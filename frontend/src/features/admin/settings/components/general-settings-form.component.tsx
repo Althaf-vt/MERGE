@@ -14,7 +14,7 @@ export interface GeneralSettingsFormProps {
     expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 export const GeneralSettingsForm: React.FC<GeneralSettingsFormProps> = ({
