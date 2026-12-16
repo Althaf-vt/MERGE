@@ -1,26 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
-import { LOGIN_ATTEMPTS_REDIS_KEYS } from '../constants/redis-keys.constant';
+import { LOGIN_ATTEMPTS_REDIS_KEYS, LOGIN_ATTEMPTS_REDIS_SCRIPTS } from '../constants/redis-keys.constant';
 import { ILoginAttemptsService, LoginAttemptFailureResult } from '../../domain/interfaces/login-attempts.interface';
 import { REDIS_CLIENT } from './redis-handoff.service';
-
-const RECORD_LOGIN_FAILURE_SCRIPT = `
-local lockTtl = redis.call('TTL', KEYS[2])
-if lockTtl > 0 then
-  local currentAttempts = tonumber(redis.call('GET', KEYS[1])) or tonumber(ARGV[1])
-  return { currentAttempts, 1, lockTtl }
-end
-local attempts = redis.call('INCR', KEYS[1])
-if attempts == 1 then
-  redis.call('EXPIRE', KEYS[1], ARGV[2])
-end
-if attempts >= tonumber(ARGV[1]) then
-  redis.call('SET', KEYS[2], '1', 'EX', ARGV[2])
-  redis.call('DEL', KEYS[1])
-  return { attempts, 1, tonumber(ARGV[2]) }
-end
-return { attempts, 0, 0 }
-`;
 
 @Injectable()
 export class RedisLoginAttemptsService implements ILoginAttemptsService {
@@ -53,7 +35,7 @@ export class RedisLoginAttemptsService implements ILoginAttemptsService {
     }
 
     const result = (await this._redis.eval(
-      RECORD_LOGIN_FAILURE_SCRIPT,
+      LOGIN_ATTEMPTS_REDIS_SCRIPTS.RECORD_FAILURE,
       2,
       this._getAttemptsKey(email),
       this._getLockKey(email),
