@@ -48,6 +48,7 @@ import { UpdateSubscriptionPlanUseCase } from './application/use-cases/update-su
 
 import {
   CANCEL_SUBSCRIPTION_USE_CASE,
+  GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE,
   GET_USER_SUBSCRIPTION_USE_CASE,
   PREVIEW_SUBSCRIPTION_UPGRADE_USE_CASE,
   PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE,
@@ -55,6 +56,7 @@ import {
   TOGGLE_AUTO_RENEWAL_USE_CASE,
 } from './application/interfaces/subscription-lifecycle.use-cases.interface';
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription.use-case';
+import { GetActiveUserEntitlementsUseCase } from './application/use-cases/get-active-user-entitlements.use-case';
 import { GetUserSubscriptionUseCase } from './application/use-cases/get-user-subscription.use-case';
 import { PreviewSubscriptionUpgradeUseCase } from './application/use-cases/preview-subscription-upgrade.use-case';
 import { ProcessSubscriptionRenewalsUseCase } from './application/use-cases/process-subscription-renewals.use-case';
@@ -142,6 +144,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: SUBSCRIBE_USER_USE_CASE, useClass: SubscribeUserUseCase },
     { provide: GET_USER_SUBSCRIPTION_USE_CASE, useClass: GetUserSubscriptionUseCase },
+    { provide: GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE, useClass: GetActiveUserEntitlementsUseCase },
     { provide: CANCEL_SUBSCRIPTION_USE_CASE, useClass: CancelSubscriptionUseCase },
     { provide: TOGGLE_AUTO_RENEWAL_USE_CASE, useClass: ToggleAutoRenewalUseCase },
     { provide: PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE, useClass: ProcessSubscriptionRenewalsUseCase },
