@@ -450,3 +450,14 @@
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+.modalForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 24px 24px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    box-sizing: border-box;
+}

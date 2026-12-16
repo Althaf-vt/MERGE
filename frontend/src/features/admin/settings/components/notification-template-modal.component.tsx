@@ -83,7 +83,7 @@ const NotificationTemplateModalBody: React.FC<NotificationTemplateModalBodyProps
     };
 
     return (
-        <form className={styles.sectionForm} onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+        <form className={styles.modalForm} onSubmit={handleSubmit(handleFormSubmit)} noValidate>
             <div className={styles.fieldGroup}>
                 <label htmlFor="modal-template-key" className={styles.label}>
                     Template Key <span className={styles.required}>*</span>
@@ -205,7 +205,7 @@ export const NotificationTemplateModal: React.FC<NotificationTemplateModalProps>
             onClose={onCancel}
             title={mode === 'create' ? 'Add Notification Template' : 'Edit Notification Template'}
             subtitle={initialTemplate?.isCore ? 'CORE SYSTEM TEMPLATE (KEY PROTECTED)' : 'CUSTOM NOTIFICATION TEMPLATE'}
-            size="md"
+            maxWidth="620px"
         >
             {isOpen && (
                 <NotificationTemplateModalBody
