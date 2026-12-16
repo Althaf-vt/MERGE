@@ -21,7 +21,7 @@ import {
 import { EmailVO } from '../src/shared/domain/value-objects/email.vo';
 import { ADMIN_AUDIT_LOG_REPOSITORY } from '../src/modules/admin/domain/interfaces/admin-audit-log-repository.interface';
 import { IAdminAuditLogRepository } from '../src/modules/admin/domain/interfaces/admin-audit-log-repository.interface';
-import { AdminAuditResourceType } from '../src/modules/admin/domain/enums/admin-audit.enums';
+import { AdminAuditAction, AdminAuditResourceType } from '../src/modules/admin/domain/enums/admin-audit.enums';
 import { AdminAggregate } from '../src/modules/admin/domain/entities/admin.entity';
 import { AdminStatus, AdminSuspensionUnit } from '../src/modules/admin/domain/enums/admin.enums';
 import { ADMIN_REPOSITORY, IAdminRepository } from '../src/modules/admin/domain/interfaces/admin-repository.interface';
@@ -363,6 +363,22 @@ describe('Support routing e2e (MongoDB replica-set + Redis + BullMQ)', () => {
       resourceId: ticketId,
     });
     expect(deduplicated.total).toBe(1);
+    expect(deduplicated.data[0]?.supportActivityId).toBe(activityId);
+    expect(deduplicated.data[0]?.action).toBe(AdminAuditAction.SUPPORT_TICKET_ASSIGNED);
+
+    // Same-assignee no-op should not create a second activity or audit row.
+    await manualAssign.execute({
+      ticketId,
+      actorId: supervisor.id ?? '',
+      assigneeId: agent.id ?? '',
+    });
+    const afterNoOpActivities = await activityRepo.findByTicketId(ticketId);
+    expect(afterNoOpActivities).toHaveLength(1);
+    const afterNoOpAudits = await auditRepo.findAllPaginated({
+      resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+      resourceId: ticketId,
+    });
+    expect(afterNoOpAudits.total).toBe(1);
 
     // Suspending the assigned Admin fires AdminSupportEligibilityChangedEvent -> Support listener releases assignment.
     await suspendAdmin.execute(
