@@ -58,9 +58,8 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
     expect(publicDto).not.toHaveProperty('version');
     const adminDto = SystemSettingsDtoMapper.toAdminResponseDto(snapshot);
     expect(adminDto.version).toBe(4);
-    expect(adminDto.notifications.templates.lumenMatchAlert).toEqual({
-      subject: defaults.notifications.templates[0].subject,
-      body: defaults.notifications.templates[0].body,
-    });
+    expect(adminDto.notifications.templates).toHaveLength(defaults.notifications.templates.length);
+    expect(adminDto.notifications.templates[0]).toEqual(defaults.notifications.templates[0]);
+    expect(adminDto.notifications.templates[0]).not.toBe(defaults.notifications.templates[0]);
   });
 });
