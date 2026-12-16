@@ -59,6 +59,11 @@ export class PhotoVerificationTaskRepository
     return count > 0;
   }
 
+  async findByTargetUserId(targetUserId: string, limit: number): Promise<PhotoVerificationTask[]> {
+    const documents = await this._model.find({ targetUserId }).sort({ createdAt: -1 }).limit(limit).exec();
+    return PhotoTaskPersistenceMapper.toDomainList(documents);
+  }
+
   async countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>> {
     interface DailyPendingRow {
       readonly _id: string;
