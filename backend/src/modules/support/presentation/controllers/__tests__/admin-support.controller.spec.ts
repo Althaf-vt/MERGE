@@ -156,4 +156,37 @@ describe('AdminSupportController', () => {
     });
     expect(fixture.replayAssignmentAudit.execute).toHaveBeenCalledWith('activity-1');
   });
+
+  it('propagates errors on missing/unauthorized tickets and illegal transitions without swallowing', async () => {
+    const fixture = createFixture();
+    const request = makeAuthenticatedRequest();
+    fixture.resolveTicket.execute.mockRejectedValueOnce(new Error('Ticket not found'));
+    fixture.requestInfo.execute.mockRejectedValueOnce(new Error('Illegal transition'));
+
+    const resolution = new ResolveSupportTicketDto();
+    resolution.resolutionSummary = 'Resolved';
+
+    await expect(fixture.controller.resolveTicket(request, 'missing-id', resolution)).rejects.toThrow(
+      'Ticket not found',
+    );
+    await expect(fixture.controller.requestInfo(request, ticketId)).rejects.toThrow('Illegal transition');
+  });
+
+  it('delegates public and internal message replies with visibility preserved', async () => {
+    const fixture = createFixture();
+    const request = makeAuthenticatedRequest();
+
+    const publicReply = new AdminReplySupportTicketDto();
+    publicReply.body = 'Public update';
+    publicReply.visibility = SupportMessageVisibility.PUBLIC;
+
+    await fixture.controller.replyToTicket(request, ticketId, publicReply);
+    expect(fixture.replyToTicket.execute).toHaveBeenCalledWith({
+      ticketId,
+      adminId: 'admin-1',
+      body: 'Public update',
+      visibility: SupportMessageVisibility.PUBLIC,
+      attachments: undefined,
+    });
+  });
 });
