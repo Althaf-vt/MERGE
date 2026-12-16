@@ -18,6 +18,8 @@ import { IUserAppConfig } from '../../interfaces/user-app-config.interface';
 import { GoogleLoginDto } from '../../dtos/google-login.dto';
 import { LoginUserDto } from '../../dtos/login-user.dto';
 
+const DEFAULT_SESSION_TTL_SECONDS = 3600;
+
 describe('Authentication login policy', () => {
   type AuthPolicy = Awaited<ReturnType<IAuthSettingsFacade['getAuthPolicy']>>;
 
@@ -43,7 +45,7 @@ describe('Authentication login policy', () => {
       isEmailVerified,
       accountStatus: UserStatus.ACTIVE,
       kycCompleted: false,
-      onboardingStep: 1,
+      onboardingStep: USER_POLICY.ONBOARDING_STEPS.INITIAL,
       onboardingCompleted: false,
       profileCompleted: false,
       castingDirectorCompleted: false,
@@ -83,7 +85,7 @@ describe('Authentication login policy', () => {
     } as jest.Mocked<ILoginAttemptsService>;
     const config: IUserAppConfig = {
       frontendUrl: 'http://localhost:3000',
-      sessionTtlSeconds: 3600,
+      sessionTtlSeconds: DEFAULT_SESSION_TTL_SECONDS,
     };
 
     return {
