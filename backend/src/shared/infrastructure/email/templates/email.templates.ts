@@ -61,10 +61,7 @@ function formatOtpExpiryDuration(expiresInSeconds?: number): string {
     return `${USER_OTP_EMAIL.DEFAULT_EXPIRY_MINUTES} minutes`;
   }
 
-  if (
-    expiresInSeconds >= USER_OTP_EMAIL.SECONDS_PER_HOUR &&
-    expiresInSeconds % USER_OTP_EMAIL.SECONDS_PER_HOUR === 0
-  ) {
+  if (expiresInSeconds >= USER_OTP_EMAIL.SECONDS_PER_HOUR && expiresInSeconds % USER_OTP_EMAIL.SECONDS_PER_HOUR === 0) {
     const hours = expiresInSeconds / USER_OTP_EMAIL.SECONDS_PER_HOUR;
     return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
   }
@@ -101,11 +98,7 @@ export const EmailTemplates = {
     };
   },
 
-  supportTicketCreated(
-    ticketCode: string,
-    trackingUrl: string,
-    branding?: EmailBrandingOptions,
-  ): EmailRenderOutput {
+  supportTicketCreated(ticketCode: string, trackingUrl: string, branding?: EmailBrandingOptions): EmailRenderOutput {
     const { platformName, supportEmail } = resolveBranding(branding);
     return {
       fromName: `${platformName} Support`,
@@ -114,11 +107,7 @@ export const EmailTemplates = {
     };
   },
 
-  supportTicketReply(
-    ticketCode: string,
-    trackingUrl: string,
-    branding?: EmailBrandingOptions,
-  ): EmailRenderOutput {
+  supportTicketReply(ticketCode: string, trackingUrl: string, branding?: EmailBrandingOptions): EmailRenderOutput {
     const { platformName, supportEmail } = resolveBranding(branding);
     return {
       fromName: `${platformName} Support`,
@@ -127,11 +116,7 @@ export const EmailTemplates = {
     };
   },
 
-  supportTicketResolved(
-    ticketCode: string,
-    trackingUrl: string,
-    branding?: EmailBrandingOptions,
-  ): EmailRenderOutput {
+  supportTicketResolved(ticketCode: string, trackingUrl: string, branding?: EmailBrandingOptions): EmailRenderOutput {
     const { platformName, supportEmail } = resolveBranding(branding);
     return {
       fromName: `${platformName} Support`,

@@ -47,50 +47,54 @@ describe('UserRedisSessionService session expiry', () => {
     }
   });
 
-  it('extends an existing owned session and allows it to expire at the renewed TTL', async () => {
-    const userId = `expiry-test:${randomUUID()}`;
-    userIds.push(userId);
-    const sessionId = await sessionService.createSession(
-      userId,
-      'expiry-test-device',
-      '127.0.0.1',
-      INITIAL_SESSION_TTL_SECONDS,
-    );
-    const [createdSession] = await sessionService.getSessions(userId);
+  it(
+    'extends an existing owned session and allows it to expire at the renewed TTL',
+    async () => {
+      const userId = `expiry-test:${randomUUID()}`;
+      userIds.push(userId);
+      const sessionId = await sessionService.createSession(
+        userId,
+        'expiry-test-device',
+        '127.0.0.1',
+        INITIAL_SESSION_TTL_SECONDS,
+      );
+      const [createdSession] = await sessionService.getSessions(userId);
 
-    await new Promise((resolve) => setTimeout(resolve, SESSION_TTL_SAFETY_MARGIN_MS));
-    await expect(sessionService.renewSession(userId, sessionId, EXTENDED_SESSION_TTL_SECONDS)).resolves.toBe(true);
+      await new Promise((resolve) => setTimeout(resolve, SESSION_TTL_SAFETY_MARGIN_MS));
+      await expect(sessionService.renewSession(userId, sessionId, EXTENDED_SESSION_TTL_SECONDS)).resolves.toBe(true);
 
-    const sessionKey = `${USER_REDIS_KEYS.SESSION_DATA_PREFIX}:${sessionId}`;
-    const timeToLive = await redis.pttl(sessionKey);
-    expect(timeToLive).toBeGreaterThan(
-      EXTENDED_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND - SESSION_TTL_SAFETY_MARGIN_MS,
-    );
-    await expect(sessionService.getSessions(userId)).resolves.toEqual(
-      expect.arrayContaining([expect.objectContaining({ sessionId })]),
-    );
+      const sessionKey = `${USER_REDIS_KEYS.SESSION_DATA_PREFIX}:${sessionId}`;
+      const timeToLive = await redis.pttl(sessionKey);
+      expect(timeToLive).toBeGreaterThan(
+        EXTENDED_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND - SESSION_TTL_SAFETY_MARGIN_MS,
+      );
+      await expect(sessionService.getSessions(userId)).resolves.toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionId })]),
+      );
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, INITIAL_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND + SESSION_TTL_SAFETY_MARGIN_MS),
-    );
-    await expect(sessionService.getSessions(userId)).resolves.toEqual(
-      expect.arrayContaining([expect.objectContaining({ sessionId })]),
-    );
-    const [renewedSession] = await sessionService.getSessions(userId);
-    expect(new Date(renewedSession.lastActive).getTime()).toBeGreaterThan(
-      new Date(createdSession.lastActive).getTime(),
-    );
+      await new Promise((resolve) =>
+        setTimeout(resolve, INITIAL_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND + SESSION_TTL_SAFETY_MARGIN_MS),
+      );
+      await expect(sessionService.getSessions(userId)).resolves.toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionId })]),
+      );
+      const [renewedSession] = await sessionService.getSessions(userId);
+      expect(new Date(renewedSession.lastActive).getTime()).toBeGreaterThan(
+        new Date(createdSession.lastActive).getTime(),
+      );
 
-    const expiryDeadline =
-      Date.now() + EXTENDED_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND + SESSION_EXPIRY_TIMEOUT_MS;
-    let activeSessions = await sessionService.getSessions(userId);
-    while (activeSessions.length > 0 && Date.now() < expiryDeadline) {
-      await new Promise((resolve) => setTimeout(resolve, SESSION_EXPIRY_POLL_INTERVAL_MS));
-      activeSessions = await sessionService.getSessions(userId);
-    }
-    expect(activeSessions).toHaveLength(0);
-    expect(await redis.exists(sessionKey)).toBe(0);
-  }, SESSION_EXPIRY_TEST_TIMEOUT_MS);
+      const expiryDeadline =
+        Date.now() + EXTENDED_SESSION_TTL_SECONDS * MILLISECONDS_PER_SECOND + SESSION_EXPIRY_TIMEOUT_MS;
+      let activeSessions = await sessionService.getSessions(userId);
+      while (activeSessions.length > 0 && Date.now() < expiryDeadline) {
+        await new Promise((resolve) => setTimeout(resolve, SESSION_EXPIRY_POLL_INTERVAL_MS));
+        activeSessions = await sessionService.getSessions(userId);
+      }
+      expect(activeSessions).toHaveLength(0);
+      expect(await redis.exists(sessionKey)).toBe(0);
+    },
+    SESSION_EXPIRY_TEST_TIMEOUT_MS,
+  );
 
   it('rejects expired sessions and removes their stale user-set membership', async () => {
     const userId = `expired-session-test:${randomUUID()}`;
@@ -142,9 +146,9 @@ describe('UserRedisSessionService session expiry', () => {
       LONG_SESSION_TTL_SECONDS,
     );
 
-    await expect(
-      sessionService.renewSession(otherUserId, sessionId, EXTENDED_SESSION_TTL_SECONDS),
-    ).resolves.toBe(false);
+    await expect(sessionService.renewSession(otherUserId, sessionId, EXTENDED_SESSION_TTL_SECONDS)).resolves.toBe(
+      false,
+    );
     await expect(sessionService.validateSession(ownerUserId, sessionId)).resolves.toBe(true);
   });
 });
