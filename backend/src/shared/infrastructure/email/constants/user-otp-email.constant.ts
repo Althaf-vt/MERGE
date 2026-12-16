@@ -1,0 +1,5 @@
+export const USER_OTP_EMAIL = {
+  DEFAULT_EXPIRY_MINUTES: 10,
+  SECONDS_PER_HOUR: 3_600,
+  SECONDS_PER_MINUTE: 60,
+} as const;
