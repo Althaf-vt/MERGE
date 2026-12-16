@@ -2,7 +2,8 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
-import { ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
+import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
+import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import DraggableWidgetGrid from '../../../../shared/components/ui/draggable-widget-grid';
 import { useGetAdminDashboardOverviewQuery } from '../api/admin-dashboard.api';
 import { AdminRevenueMetrics } from '../components/admin-revenue-metrics.component';
@@ -530,6 +531,11 @@ function CastingWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
 }
 
 function AdminTeamWidget({ data }: { data: AdminDashboardOverviewResponseDto }) {
+    const { admin } = useAppSelector((state) => state.adminAuth);
+    const canViewAuditLogs = Boolean(
+        admin &&
+        (admin.role === ADMIN_ROLES.SUPER_ADMIN || admin.permissions?.includes(ADMIN_PERMISSIONS.AUDIT_LOGS_VIEW)),
+    );
     const { totalAdmins, activeAdmins, invitedAdmins, suspendedAdmins, supportAvailableAdmins, auditEventsInRange } =
         data.adminTeam;
     const rows = [
@@ -556,7 +562,18 @@ function AdminTeamWidget({ data }: { data: AdminDashboardOverviewResponseDto }) 
         <Shell
             title="Admin Team & Audit"
             to={ADMIN_DASHBOARD_WIDGET_LINKS.adminTeam}
-            meta={data.appliedRange.timeframe}
+            meta={
+                canViewAuditLogs ? (
+                    <Link to={APP_ROUTES.ADMIN.AUDIT_LOGS} className={styles.shellTitleLink}>
+                        <span>Audit Logs</span>
+                        <span aria-hidden="true" className={styles.shellTitleArrow}>
+                            ↗
+                        </span>
+                    </Link>
+                ) : (
+                    data.appliedRange.timeframe
+                )
+            }
         >
             <Big unit="active admins" unitWide>
                 {fmt(activeAdmins)}
