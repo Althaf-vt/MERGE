@@ -6,6 +6,8 @@ import { DomainException } from '../../domain/exceptions/domain.exception';
 import { normalizeError } from '../../domain/utils/error.util';
 import { GENERAL_SETTINGS_FACADE } from '../../../modules/system-settings/application/interfaces/general-settings-facade.interface';
 import type { IGeneralSettingsFacade } from '../../../modules/system-settings/application/interfaces/general-settings-facade.interface';
+import { NOTIFICATION_SETTINGS_FACADE } from '../../../modules/system-settings/application/interfaces/notification-settings-facade.interface';
+import type { INotificationSettingsFacade } from '../../../modules/system-settings/application/interfaces/notification-settings-facade.interface';
 import { EnvConfig } from '../config/env.config';
 import { FRONTEND_ROUTES } from '../constants/frontend-routes.constant';
 import { ADMIN_AUTH_EMAIL } from './constants/admin-auth-email.constant';
@@ -23,6 +25,9 @@ export class NodeMailerEmailService implements IEmailService {
     @Optional()
     @Inject(GENERAL_SETTINGS_FACADE)
     private readonly _generalSettingsFacade?: IGeneralSettingsFacade,
+    @Optional()
+    @Inject(NOTIFICATION_SETTINGS_FACADE)
+    private readonly _notificationSettingsFacade?: INotificationSettingsFacade,
   ) {
     this._transporter = nodemailer.createTransport({
       host: EnvConfig.smtp.host,
@@ -33,6 +38,21 @@ export class NodeMailerEmailService implements IEmailService {
         pass: EnvConfig.smtp.pass,
       },
     });
+  }
+
+  private async _isOperationalEmailEnabled(): Promise<boolean> {
+    if (!this._notificationSettingsFacade) {
+      return true;
+    }
+
+    try {
+      const notificationPolicy = await this._notificationSettingsFacade.getNotificationPolicy();
+      return notificationPolicy.emailNotificationsEnabled;
+    } catch (error: unknown) {
+      const { message } = normalizeError(error);
+      this._logger.warn(`Falling back to enabled operational email delivery: ${message}`);
+      return true;
+    }
   }
 
   private async _resolveBranding(): Promise<EmailBrandingOptions> {
@@ -118,6 +138,11 @@ export class NodeMailerEmailService implements IEmailService {
   }
 
   async sendSupportTicketCreatedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    if (!(await this._isOperationalEmailEnabled())) {
+      this._logger.log(`Skipping support ticket created email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      return;
+    }
+
     const branding = await this._resolveBranding();
     await this._sendEmail(
       to,
@@ -127,6 +152,11 @@ export class NodeMailerEmailService implements IEmailService {
   }
 
   async sendSupportTicketReplyEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    if (!(await this._isOperationalEmailEnabled())) {
+      this._logger.log(`Skipping support ticket reply email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      return;
+    }
+
     const branding = await this._resolveBranding();
     await this._sendEmail(
       to,
@@ -136,6 +166,11 @@ export class NodeMailerEmailService implements IEmailService {
   }
 
   async sendSupportTicketResolvedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
+    if (!(await this._isOperationalEmailEnabled())) {
+      this._logger.log(`Skipping support ticket resolved email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      return;
+    }
+
     const branding = await this._resolveBranding();
     await this._sendEmail(
       to,
@@ -145,6 +180,11 @@ export class NodeMailerEmailService implements IEmailService {
   }
 
   async sendSupportSupervisorAlertEmail(to: string, ticketReference: string): Promise<void> {
+    if (!(await this._isOperationalEmailEnabled())) {
+      this._logger.log(`Skipping support supervisor alert email to ${to} (${ticketReference}) because email notifications are disabled.`);
+      return;
+    }
+
     const configuredUrl = EnvConfig.app.frontendUrl;
     const frontend = URL.canParse(configuredUrl) ? new URL(configuredUrl) : null;
     if (
