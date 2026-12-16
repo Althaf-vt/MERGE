@@ -85,4 +85,14 @@ export class DiscoveryRecommendationMapper {
       hasMore,
     };
   }
+
+  public static toEmptyPaginatedResponseDto(page: number, limit: number): PaginatedRecommendationsDto {
+    return {
+      data: [],
+      total: 0,
+      page,
+      limit,
+      hasMore: false,
+    };
+  }
 }
