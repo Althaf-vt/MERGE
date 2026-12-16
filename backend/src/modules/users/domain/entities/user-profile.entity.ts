@@ -51,6 +51,9 @@ export class UserProfile {
   get displayName(): string | undefined {
     return this._props.displayName;
   }
+  get phoneNumber(): string | undefined {
+    return this._props.phoneNumber;
+  }
   get bio(): string | undefined {
     return this._props.bio;
   }
