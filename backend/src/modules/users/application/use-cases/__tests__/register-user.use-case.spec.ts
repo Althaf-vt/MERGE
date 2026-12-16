@@ -73,8 +73,8 @@ describe('Registration with or without OTP', () => {
           castingDirectorCompleted: entity.castingDirectorCompleted,
           lumenEnabled: entity.lumenEnabled,
           dailyMatchHours: entity.dailyMatchHours,
-          lumenRecommendationGeneratedToday: entity.lumenRecommendationGeneratedToday,
-          lastLumenReset: entity.lastLumenReset,
+          lumenRecommendationGeneratedToday: entity.lumenRecommendationsGeneratedToday,
+          lastLumenReset: entity.lastLumenReset ?? new Date(),
         }),
       ),
     } as unknown as jest.Mocked<IUserRepository>;
@@ -130,7 +130,11 @@ describe('Registration with or without OTP', () => {
     const deps = createDependencies(createAuthPolicy({ allowRegistrations: false }));
 
     await expect(
-      deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1'),
+      deps.registerUser.execute(
+        { email: 'newuser@example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
+        'device',
+        '127.0.0.1',
+      ),
     ).rejects.toMatchObject({
       code: ErrorCode.FORBIDDEN,
       message: USER_ERROR_MESSAGES.REGISTRATION_CLOSED,
@@ -148,7 +152,7 @@ describe('Registration with or without OTP', () => {
     const deps = createDependencies(createAuthPolicy({ requireEmailVerification: true }));
 
     const result = await deps.registerUser.execute(
-      { email: 'NewUser@Example.com', password: 'StrongPassword1!' },
+      { email: 'NewUser@Example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
       'device',
       '127.0.0.1',
     );
@@ -170,7 +174,7 @@ describe('Registration with or without OTP', () => {
     const expectedTtlSeconds = DIRECT_SIGNUP_SESSION_DAYS * USER_POLICY.SECONDS_PER_DAY;
 
     const result = await deps.registerUser.execute(
-      { email: 'NewUser@Example.com', password: 'StrongPassword1!' },
+      { email: 'NewUser@Example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
       'device',
       '127.0.0.1',
     );
@@ -203,7 +207,11 @@ describe('Registration with or without OTP', () => {
     deps.userRepository.findByEmail.mockResolvedValue(createPersistedUser());
 
     await expect(
-      deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1'),
+      deps.registerUser.execute(
+        { email: 'newuser@example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
+        'device',
+        '127.0.0.1',
+      ),
     ).rejects.toMatchObject({
       code: ErrorCode.USER_ALREADY_EXISTS,
       message: USER_ERROR_MESSAGES.USER_ALREADY_EXISTS,
