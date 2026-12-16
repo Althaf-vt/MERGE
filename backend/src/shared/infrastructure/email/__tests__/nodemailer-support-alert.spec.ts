@@ -10,6 +10,7 @@ import {
   INotificationSettingsFacade,
   NOTIFICATION_SETTINGS_FACADE,
 } from '../../../../modules/system-settings/application/interfaces/notification-settings-facade.interface';
+import { DEFAULT_SYSTEM_SETTINGS } from '../../../../modules/system-settings/domain/constants/system-settings.constants';
 import type {
   GeneralSettingsProps,
   NotificationSettingsProps,
@@ -50,12 +51,7 @@ const createNotificationPolicyFixture = (
   recommendationRemindersEnabled: true,
   subscriptionExpiryWarningsEnabled: true,
   inactiveUserPromptDays: 7,
-  templates: {
-    lumenMatchAlert: { subject: 's', body: 'b' },
-    subscriptionExpiry: { subject: 's', body: 'b' },
-    inactivityReminder: { subject: 's', body: 'b' },
-    maintenanceNotice: { subject: 's', body: 'b' },
-  },
+  templates: DEFAULT_SYSTEM_SETTINGS.notifications.templates.map((template) => ({ ...template })),
   ...overrides,
 });
 

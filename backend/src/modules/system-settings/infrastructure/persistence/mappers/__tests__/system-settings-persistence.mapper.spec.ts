@@ -1,5 +1,6 @@
 import {
   CORE_NOTIFICATION_TEMPLATE_METADATA,
+  DEFAULT_NOTIFICATION_TEMPLATE_COPY,
   DEFAULT_SYSTEM_SETTINGS,
   NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
   SYSTEM_SETTINGS_KEY,
@@ -16,12 +17,12 @@ describe('SystemSettingsPersistenceMapper', () => {
       notifications: {
         ...DEFAULT_SYSTEM_SETTINGS.notifications,
         templates: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates,
+          ...DEFAULT_NOTIFICATION_TEMPLATE_COPY,
           lumenMatchAlert: {
             subject: 'Custom Legacy Match Subject',
             body: 'Custom Legacy Match Body',
           },
-        },
+        } as unknown as typeof DEFAULT_SYSTEM_SETTINGS.notifications.templates,
       },
     };
 
@@ -29,9 +30,12 @@ describe('SystemSettingsPersistenceMapper', () => {
 
     expect(aggregate.revision).toBe(5);
     expect(aggregate.version).toBe('1.0.4');
-    expect(aggregate.notifications.templates.lumenMatchAlert).toEqual({
+    expect(aggregate.notifications.templates).toHaveLength(CORE_NOTIFICATION_TEMPLATE_METADATA.length);
+    expect(aggregate.notifications.templates.find((t) => t.key === 'lumenMatchAlert')).toMatchObject({
       subject: 'Custom Legacy Match Subject',
       body: 'Custom Legacy Match Body',
+      isCore: true,
+      isEnabled: true,
     });
   });
 
@@ -60,7 +64,7 @@ describe('SystemSettingsPersistenceMapper', () => {
       createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
     });
-    expect(first.templates[1].subject).toBe(DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry.subject);
+    expect(first.templates[1].subject).toBe(DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry.subject);
     expect(first).toEqual(second);
   });
 
