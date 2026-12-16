@@ -2,11 +2,14 @@ import { DomainException } from '../../../../../shared/domain/exceptions/domain.
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { IEmailService } from '../../../../../shared/domain/interfaces/email-service.interface';
 import { IPasswordHasher } from '../../../../../shared/domain/interfaces/password-hasher.interface';
+import { ITokenservice } from '../../../../../shared/domain/interfaces/token-service.interface';
+import { IUserSessionService } from '../../../../../shared/domain/interfaces/user-session.interface';
 import type { IAuthSettingsFacade } from '../../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import { USER_ERROR_MESSAGES } from '../../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../../domain/constants/user.constants';
 import { IOtpService } from '../../../domain/interfaces/otp-service.interface';
 import { IUserRepository } from '../../../domain/interfaces/user-repository.interface';
+import { IUserAppConfig } from '../../interfaces/user-app-config.interface';
 import { RegisterUserUseCase } from '../register-user.use-case';
 import { ResendOtpUseCase } from '../resend-otp.use-case';
 
@@ -43,6 +46,17 @@ describe('Registration OTP duration policy', () => {
     const passwordHasher = {
       hash: jest.fn().mockResolvedValue('hashed-password'),
     } as unknown as jest.Mocked<IPasswordHasher>;
+    const tokenService = {
+      generateAccessToken: jest.fn().mockReturnValue('access-token'),
+      generateRefreshToken: jest.fn().mockReturnValue('refresh-token'),
+    } as unknown as jest.Mocked<ITokenservice>;
+    const sessionService = {
+      createSession: jest.fn().mockResolvedValue('session-id'),
+    } as unknown as jest.Mocked<IUserSessionService>;
+    const config: IUserAppConfig = {
+      frontendUrl: 'http://localhost:3000',
+      sessionTtlSeconds: 3600,
+    };
     const authSettingsFacade = {
       getAuthPolicy: jest.fn().mockResolvedValue(authPolicy),
     } as unknown as jest.Mocked<IAuthSettingsFacade>;
@@ -58,6 +72,9 @@ describe('Registration OTP duration policy', () => {
         otpService,
         emailService,
         passwordHasher,
+        tokenService,
+        sessionService,
+        config,
         authSettingsFacade,
       ),
       resendOtp: new ResendOtpUseCase(
@@ -73,7 +90,7 @@ describe('Registration OTP duration policy', () => {
     const deps = createDependencies(createAuthPolicy({ verificationLinkExpiryHours: VALID_EXPIRY_HOURS }));
     const expectedTtlSeconds = VALID_EXPIRY_HOURS * USER_POLICY.SECONDS_PER_HOUR;
 
-    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' });
+    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1');
 
     expect(deps.otpService.storeRegistrationDraft).toHaveBeenCalledWith(
       'newuser@example.com',
@@ -91,7 +108,7 @@ describe('Registration OTP duration policy', () => {
   it('falls back to USER_POLICY.REGISTRATION_OTP_TTL_SECONDS when verificationLinkExpiryHours is invalid', async () => {
     const deps = createDependencies(createAuthPolicy({ verificationLinkExpiryHours: INVALID_EXPIRY_HOURS }));
 
-    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' });
+    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1');
 
     expect(deps.otpService.storeRegistrationDraft).toHaveBeenCalledWith(
       'newuser@example.com',
