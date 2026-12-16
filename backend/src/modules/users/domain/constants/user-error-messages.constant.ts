@@ -19,6 +19,7 @@ export const USER_ERROR_MESSAGES = {
   TOO_MANY_FAILED_LOGIN_ATTEMPTS: (remainingSeconds: number) =>
     `Too many failed login attempts. Please try again in ${remainingSeconds} seconds.`,
   REGISTRATION_CLOSED: 'New user registration is currently closed.',
+  REGISTRATION_VERIFICATION_DISABLED: 'Email verification for registration is currently disabled.',
   INVALID_GOOGLE_TOKEN_PAYLOAD: 'Invalid Google token payload.',
   USER_IDENTIFICATION_FAILED: 'User identification failed.',
   GOOGLE_TOKEN_VERIFICATION_FAILED: 'Google token verification failed.',
