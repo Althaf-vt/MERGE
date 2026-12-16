@@ -73,6 +73,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
       create: jest.fn(),
       update: jest.fn(),
       markAsUpgradedAtomically: jest.fn(),
+      countActiveSubscriptions: jest.fn(),
     };
     planRepo = {
       findById: jest.fn(),
@@ -94,6 +95,9 @@ describe('Prorated Upgrade Application Use Cases', () => {
       findAll: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      getRevenueMetrics: jest.fn(),
+      getDailyRevenueTrend: jest.fn(),
+      findRecentTransactions: jest.fn(),
     };
     creditPackRepo = {
       findById: jest.fn(),
