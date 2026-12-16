@@ -2,6 +2,12 @@ import { SystemSettingsSectionsProps } from '../interfaces/system-settings.types
 
 export const SYSTEM_SETTINGS_KEY = 'PLATFORM_DEFAULT';
 
+export const SYSTEM_SETTINGS_DEFAULT_REVISION = 1;
+export const SYSTEM_SETTINGS_DEFAULT_VERSION = '1.0.0';
+export const SYSTEM_SETTINGS_VERSION_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+export const SYSTEM_SETTINGS_LEGACY_VERSION_MAJOR = 1;
+export const SYSTEM_SETTINGS_LEGACY_VERSION_MINOR = 0;
+
 export const SYSTEM_SETTINGS_BOUNDS = {
   PLATFORM_NAME_MIN_LENGTH: 2,
   PLATFORM_NAME_MAX_LENGTH: 80,
