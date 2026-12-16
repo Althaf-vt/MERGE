@@ -13,6 +13,7 @@ import { UpgradePlanModal } from '../components/subscription/upgrade-plan-modal.
 import { PaymentSuccessModal } from '../components/payment/payment-success-modal.component';
 import { PaymentFailedModal } from '../components/payment/payment-failed-modal.component';
 import { BILLING_PERIOD_RANK, BILLING_ROUTES } from '../constants/billing.constants';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import type { SubscriptionPlanDto } from '../types/billing.types';
 import { toast } from '../../../shared/utils/toast.util';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -21,10 +22,17 @@ import styles from './manage-subscription.module.css';
 
 export const ManageSubscriptionPage: React.FC = () => {
     const navigate = useNavigate();
+    const { publicSettings } = usePublicSettings();
+    const platformName = publicSettings?.platformName?.trim() || 'MERGE';
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
 
     const { data: subscriptionResponse, isLoading: isSubscriptionLoading } = useGetUserSubscriptionQuery();
 
-    const { data: plansResponse, isLoading: isPlansLoading } = useGetPlansQuery();
+    const { data: plansResponse, isLoading: isPlansLoading } = useGetPlansQuery(undefined, {
+        skip: !subscriptionsEnabled,
+    });
 
     const [toggleAutoRenew, { isLoading: isUpdatingAutoRenew }] = useToggleAutoRenewMutation();
     const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
@@ -40,6 +48,7 @@ export const ManageSubscriptionPage: React.FC = () => {
     // Find active plan details
     const activePlan = plans.find((p) => p.id === subscription?.planId);
     const canUpgrade = Boolean(
+        canPurchaseSubscriptions &&
         subscription?.isActive &&
         activePlan &&
         plans.some((p) => BILLING_PERIOD_RANK[p.billingPeriod] > BILLING_PERIOD_RANK[activePlan.billingPeriod]),
@@ -55,6 +64,10 @@ export const ManageSubscriptionPage: React.FC = () => {
               : 'Monthly Billing';
 
     const handleToggleAutoRenew = async (autoRenew: boolean) => {
+        if (autoRenew && !canPurchaseSubscriptions) {
+            toast.error('Enabling auto-renewal is currently unavailable.');
+            return;
+        }
         try {
             await toggleAutoRenew({ autoRenew }).unwrap();
             toast.success(
@@ -80,6 +93,7 @@ export const ManageSubscriptionPage: React.FC = () => {
     };
 
     const handleUpgradePlan = (plan: SubscriptionPlanDto) => {
+        if (!canPurchaseSubscriptions) return;
         setIsUpgradeModalOpen(false);
         paymentHook.startCheckout({
             itemId: plan.id,
@@ -116,7 +130,7 @@ export const ManageSubscriptionPage: React.FC = () => {
             <div className={styles.pageHeader}>
                 <h2 className={styles.pageTitle}>Manage Subscription</h2>
                 <p className={styles.pageSubtitle}>
-                    View and manage your MERGE Premium membership, renewal preferences, and benefits.
+                    View and manage your {platformName} Premium membership, renewal preferences, and benefits.
                 </p>
             </div>
 
@@ -131,7 +145,7 @@ export const ManageSubscriptionPage: React.FC = () => {
                 onToggleAutoRenew={handleToggleAutoRenew}
                 onViewBillingHistory={() => navigate(BILLING_ROUTES.HISTORY)}
                 onCancelSubscription={() => setIsCancelModalOpen(true)}
-                onUpgrade={() => setIsUpgradeModalOpen(true)}
+                onUpgrade={canPurchaseSubscriptions ? () => setIsUpgradeModalOpen(true) : undefined}
             />
 
             <CancelSubscriptionModal
@@ -143,7 +157,7 @@ export const ManageSubscriptionPage: React.FC = () => {
             />
 
             <UpgradePlanModal
-                isOpen={isUpgradeModalOpen}
+                isOpen={isUpgradeModalOpen && canPurchaseSubscriptions}
                 onClose={() => setIsUpgradeModalOpen(false)}
                 plans={plans}
                 currentSubscription={subscription}
@@ -155,7 +169,7 @@ export const ManageSubscriptionPage: React.FC = () => {
             <PaymentSuccessModal
                 isOpen={paymentHook.isSuccessModalOpen}
                 onClose={paymentHook.closeSuccessModal}
-                itemName={paymentHook.successDetails?.itemName || 'MERGE Premium'}
+                itemName={paymentHook.successDetails?.itemName || `${platformName} Premium`}
                 amountFormatted={paymentHook.successDetails?.amountFormatted}
                 referenceId={paymentHook.successDetails?.referenceId}
                 isSubscription={true}
