@@ -40,7 +40,10 @@ import { AdminSessionGuard } from '../../infrastructure/security/guards/admin-se
 import { API_ENDPOINTS } from '../../../../shared/presentation/constants/api-endpoints.constant';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
 import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/response-messages.constant';
-import { FacadeUserDto } from '../../../users/application/interfaces/user-management-facade.interface';
+import {
+  FacadeUserDetailDto,
+  FacadeUserDto,
+} from '../../../users/application/interfaces/user-management-facade.interface';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
 import { AdminAuditAction } from '../../domain/enums/admin-audit.enums';
 import { AuditUserModeration } from '../decorators/user-moderation-audit-log.decorator';
@@ -72,7 +75,7 @@ export class AdminUsersController {
   @Get(API_ENDPOINTS.ADMIN.USERS.BY_ID)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.USERS_VIEW)
-  async getUserDetails(@Param('id') id: string): Promise<ApiResponse<FacadeUserDto>> {
+  async getUserDetails(@Param('id') id: string): Promise<ApiResponse<FacadeUserDetailDto>> {
     const user = await this._getUserDetailsUseCase.execute(id);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.USER_DETAILS_FETCHED, user);
   }
