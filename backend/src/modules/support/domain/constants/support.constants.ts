@@ -145,3 +145,7 @@ export const SUPPORT_TICKET_ACTIVITY_SUMMARIES = {
   TICKET_RESOLVED: 'Support ticket resolved by staff.',
   TICKET_RELEASED: 'Support ticket released back to the queue.',
 } as const;
+
+export const SUPPORT_POST_COMMIT_OPERATIONS = {
+  TICKET_INTAKE_AUDIT_EVENT: 'ticket intake audit event publication',
+} as const;
