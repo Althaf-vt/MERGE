@@ -23,8 +23,9 @@ export type SystemSettingsSectionUpdatePayload =
 
 export interface ISystemSettingsRepository {
   findOrCreateDefault(): Promise<SystemSettingsAggregate>;
-  updateSectionWithVersionCheck(
-    expectedVersion: number,
+  updateSectionWithRevisionCheck(
+    expectedRevision: number,
+    nextVersion: string,
     payload: SystemSettingsSectionUpdatePayload,
     updatedByAdminId: string,
   ): Promise<SystemSettingsAggregate>;

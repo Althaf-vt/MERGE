@@ -90,6 +90,12 @@ export class SystemSettingsAggregate {
     return this._props.version;
   }
 
+  /** Computes the next SemVer string for a settings update without mutating this aggregate. */
+  public computeNextVersion(bumpType: 'patch' | 'minor' = 'patch'): string {
+    const current = SystemSettingsVersionVO.fromString(this._props.version);
+    return (bumpType === 'minor' ? current.bumpMinor() : current.bumpPatch()).getValue();
+  }
+
   get general(): GeneralSettingsProps {
     return { ...this._props.general };
   }
