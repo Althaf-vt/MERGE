@@ -9,6 +9,8 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
     onShortlist,
     onConnect,
     onOpenPriorityIntro,
+    showPriorityIntro = true,
+    priorityIntroCreditCost = PRIORITY_INTRO_CONSTANTS.CREDIT_COST,
     completedAction = null,
     disabled = false,
 }) => {
@@ -155,20 +157,24 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                 </div>
 
                 {/* Priority Intro (Verified Backend Feature) */}
-                <button
-                    type="button"
-                    className={`${styles.priorityIntroBtn} ${isPriorityIntroDone ? styles.priorityIntroBtnDone : ''}`}
-                    onClick={onOpenPriorityIntro}
-                    disabled={disabled || isFinalized || isPriorityIntroDone}
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                    </svg>
-                    <span>{isPriorityIntroDone ? 'Intro Sent' : DISCOVERY_ACTION_LABELS.PRIORITY_INTRO}</span>
-                    {!isPriorityIntroDone && (
-                        <span className={styles.creditBadge}>{PRIORITY_INTRO_CONSTANTS.CREDIT_COST} Credit</span>
-                    )}
-                </button>
+                {showPriorityIntro && (
+                    <button
+                        type="button"
+                        className={`${styles.priorityIntroBtn} ${isPriorityIntroDone ? styles.priorityIntroBtnDone : ''}`}
+                        onClick={onOpenPriorityIntro}
+                        disabled={disabled || isFinalized || isPriorityIntroDone}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                        <span>{isPriorityIntroDone ? 'Intro Sent' : DISCOVERY_ACTION_LABELS.PRIORITY_INTRO}</span>
+                        {!isPriorityIntroDone && (
+                            <span className={styles.creditBadge}>
+                                {priorityIntroCreditCost} {priorityIntroCreditCost === 1 ? 'Credit' : 'Credits'}
+                            </span>
+                        )}
+                    </button>
+                )}
             </div>
         </div>
     );
