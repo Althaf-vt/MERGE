@@ -406,3 +406,47 @@
     border-color: var(--admin-danger-border);
     color: var(--admin-danger-text);
 }
+
+.templateGroupHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.templateActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btnSmall,
+.btnDangerSmall {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btnSmall {
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.btnDangerSmall {
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    color: var(--admin-danger-text);
+}
+
+.btnSmall:disabled,
+.btnDangerSmall:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
