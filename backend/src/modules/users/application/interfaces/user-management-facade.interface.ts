@@ -4,6 +4,8 @@ export type FacadeUserStatus = 'ACTIVE' | 'SUSPENDED' | 'BANNED' | 'DELETED';
 export interface FacadeUserDto {
   id: string;
   email: string;
+  legalName?: string | null;
+  displayName?: string | null;
   accountStatus: FacadeUserStatus;
   kycCompleted: boolean;
   suspendedUntil: Date | null;

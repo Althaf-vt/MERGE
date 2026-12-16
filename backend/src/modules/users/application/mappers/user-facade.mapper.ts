@@ -13,6 +13,8 @@ export class UserFacadeMapper {
     return {
       id: user.id as string,
       email: user.email.getValue(),
+      legalName: user.kycVerification?.legalName ?? null,
+      displayName: user.profile?.displayName ?? null,
       accountStatus: user.accountStatus as FacadeUserStatus,
       kycCompleted: user.kycCompleted,
       suspendedUntil: user.suspendedUntil ?? null,
