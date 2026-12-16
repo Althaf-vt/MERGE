@@ -9,7 +9,7 @@ const extractChangedFieldKeys = (body: unknown): string[] => {
   }
 
   return Object.entries(body)
-    .filter(([key, value]) => !ADMIN_SETTINGS_AUDIT_FIELDS.OPTIMISTIC_LOCK_FIELDS.includes(key) && value !== undefined)
+    .filter(([key, value]) => key !== ADMIN_SETTINGS_AUDIT_FIELDS.OPTIMISTIC_LOCK_FIELD && value !== undefined)
     .map(([key]) => key);
 };
 
