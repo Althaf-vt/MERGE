@@ -27,10 +27,13 @@ import {
   USER_SUBSCRIPTION_REPOSITORY,
 } from '../../domain/interfaces/user-subscription-repository.interface';
 import { PlanBillingPeriod } from '../../domain/value-objects/plan-billing-period.vo';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { SubscribePlanDto } from '../dtos/subscribe-plan.dto';
 import { UserSubscriptionResponseDto } from '../dtos/user-subscription-response.dto';
 import { ISubscribeUserUseCase } from '../interfaces/subscription-lifecycle.use-cases.interface';
 import { SubscriptionDtoMapper } from '../mappers/subscription-dto.mapper';
+import { assertSubscriptionPurchaseAllowed } from '../utils/monetization-policy.util';
 
 @Injectable()
 export class SubscribeUserUseCase implements ISubscribeUserUseCase {
@@ -42,6 +45,8 @@ export class SubscribeUserUseCase implements ISubscribeUserUseCase {
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _eventPublisher: IDomainEventPublisher,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(userId: string, dto: SubscribePlanDto): Promise<UserSubscriptionResponseDto> {
@@ -52,6 +57,9 @@ export class SubscribeUserUseCase implements ISubscribeUserUseCase {
     if (!dto.planId || dto.planId.trim().length === 0) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.PLAN_ID_REQUIRED);
     }
+
+    const monetizationPolicy = await this._monetizationSettingsFacade.getMonetizationPolicy();
+    assertSubscriptionPurchaseAllowed(monetizationPolicy);
 
     const now = new Date();
     const plan = await this._subscriptionPlanRepository.findById(dto.planId.trim());
