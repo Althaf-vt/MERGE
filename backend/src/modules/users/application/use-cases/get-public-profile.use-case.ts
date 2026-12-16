@@ -84,11 +84,14 @@ export class GetPublicProfileUseCase implements IGetPublicProfileUseCase {
     const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
     const users = await this._userRepository.findByIds(uniqueIds);
 
-    if (options?.enforceProfileCompletionPolicy) {
-      const authPolicy = await this._authSettingsFacade.getAuthPolicy();
-      return PublicProfileFacadeMapper.toSummaryDtoMap(users, authPolicy.requireProfileCompletion);
-    }
+    const requireCompletion = options?.enforceProfileCompletionPolicy
+      ? (await this._authSettingsFacade.getAuthPolicy()).requireProfileCompletion
+      : undefined;
 
-    return PublicProfileFacadeMapper.toSummaryDtoMap(users);
+    const eligibleUsers = users.filter((user) =>
+      requireCompletion !== undefined ? user.isProfileEligible(requireCompletion) : user.isInteractable(),
+    );
+
+    return PublicProfileFacadeMapper.toSummaryDtoMap(eligibleUsers);
   }
 }
