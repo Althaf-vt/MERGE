@@ -51,6 +51,7 @@ export const BILLING_POLICY = {
   ZERO_AMOUNT: 0,
   PAGINATION: {
     DEFAULT_PAGE: 1,
+    MIN_LIMIT: 1,
     DEFAULT_LIMIT: 20,
     MAX_LIMIT: 100,
   },
