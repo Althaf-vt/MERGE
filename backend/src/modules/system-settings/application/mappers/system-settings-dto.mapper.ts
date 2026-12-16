@@ -1,4 +1,3 @@
-import { DEFAULT_NOTIFICATION_TEMPLATE_COPY } from '../../domain/constants/system-settings.constants';
 import {
   AiFeaturesSettingsProps,
   AuthSettingsProps,
@@ -6,9 +5,6 @@ import {
   ModerationSettingsProps,
   MonetizationSettingsProps,
   NotificationTemplateCatalogEntryInput,
-  NotificationTemplateCopy,
-  NotificationTemplateRecord,
-  NotificationTemplatesMap,
   SupportSettingsProps,
   SupportSlaDefaults,
   SystemSettingsSnapshot,
@@ -39,7 +35,7 @@ export class SystemSettingsDtoMapper {
       },
       notifications: {
         ...snapshot.notifications,
-        templates: SystemSettingsDtoMapper.toLegacyTemplatesMap(snapshot.notifications.templates),
+        templates: snapshot.notifications.templates.map((template) => ({ ...template })),
       },
       lastUpdatedByAdminId: snapshot.lastUpdatedByAdminId ?? null,
       lastUpdatedSection: snapshot.lastUpdatedSection ?? null,
@@ -153,66 +149,26 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toNotificationProps(
-    dto: UpdateNotificationSettingsDto,
-    currentTemplates: readonly NotificationTemplateRecord[],
-  ): UpdateNotificationsInput {
+  public static toNotificationProps(dto: UpdateNotificationSettingsDto): UpdateNotificationsInput {
+    const templates: NotificationTemplateCatalogEntryInput[] = dto.templates.map((entry) => ({
+      id: entry.id,
+      key: entry.key,
+      name: entry.name,
+      description: entry.description,
+      subject: entry.subject,
+      body: entry.body,
+      isEnabled: entry.isEnabled,
+      isCore: entry.isCore,
+    }));
+
     return {
       pushNotificationsEnabled: dto.pushNotificationsEnabled,
       emailNotificationsEnabled: dto.emailNotificationsEnabled,
       recommendationRemindersEnabled: dto.recommendationRemindersEnabled,
       subscriptionExpiryWarningsEnabled: dto.subscriptionExpiryWarningsEnabled,
       inactiveUserPromptDays: dto.inactiveUserPromptDays,
-      templates: SystemSettingsDtoMapper._mapLegacyCopyOntoCatalog(dto.templates, currentTemplates),
+      templates,
     };
-  }
-
-  /** Temporary projection from record array to legacy 4-key Admin wire map until Batch 12. */
-  public static toLegacyTemplatesMap(templates: readonly NotificationTemplateRecord[]): NotificationTemplatesMap {
-    const byKey = new Map<string, NotificationTemplateCopy>(
-      templates.map((record) => [record.key, { subject: record.subject, body: record.body }]),
-    );
-
-    return {
-      lumenMatchAlert: {
-        ...(byKey.get('lumenMatchAlert') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert),
-      },
-      subscriptionExpiry: {
-        ...(byKey.get('subscriptionExpiry') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry),
-      },
-      inactivityReminder: {
-        ...(byKey.get('inactivityReminder') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder),
-      },
-      maintenanceNotice: {
-        ...(byKey.get('maintenanceNotice') ?? DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice),
-      },
-    };
-  }
-
-  private static _mapLegacyCopyOntoCatalog(
-    legacyMap: NotificationTemplatesMap,
-    currentTemplates: readonly NotificationTemplateRecord[],
-  ): NotificationTemplateCatalogEntryInput[] {
-    const legacyCopyByKey = new Map<string, NotificationTemplateCopy>([
-      ['lumenMatchAlert', legacyMap.lumenMatchAlert],
-      ['subscriptionExpiry', legacyMap.subscriptionExpiry],
-      ['inactivityReminder', legacyMap.inactivityReminder],
-      ['maintenanceNotice', legacyMap.maintenanceNotice],
-    ]);
-
-    return currentTemplates.map((record) => {
-      const copyEdit = legacyCopyByKey.get(record.key);
-      return {
-        id: record.id,
-        key: record.key,
-        name: record.name,
-        description: record.description,
-        subject: copyEdit ? copyEdit.subject : record.subject,
-        body: copyEdit ? copyEdit.body : record.body,
-        isCore: record.isCore,
-        isEnabled: record.isEnabled,
-      };
-    });
   }
 
   private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
