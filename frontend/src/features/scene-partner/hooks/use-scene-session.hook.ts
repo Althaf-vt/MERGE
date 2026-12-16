@@ -9,9 +9,13 @@ import {
 } from '../api/scene-partner.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 
 export const useSceneSession = (sessionId?: string) => {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
+    const { publicSettings } = usePublicSettings();
+    const coachingModeEnabled = publicSettings?.coachingModeEnabled ?? true;
+    const maxSessionDurationMinutes = publicSettings?.maxSessionDurationMinutes ?? 15;
 
     const {
         data: sessionData,
@@ -32,10 +36,11 @@ export const useSceneSession = (sessionId?: string) => {
     const [endSession, { isLoading: isEnding }] = useEndSessionMutation();
     const [updateCoachingMode, { isLoading: isUpdatingCoaching }] = useUpdateCoachingModeMutation();
 
-    // Timer logic: compute remaining duration
+    // Timer logic: compute remaining duration (prefer server-supplied session cap, fallback to public setting)
     const maxSeconds = useMemo(() => {
-        return (session?.maxDurationMinutes || 15) * 60;
-    }, [session?.maxDurationMinutes]);
+        const capMinutes = session?.maxDurationMinutes ?? maxSessionDurationMinutes;
+        return Math.max(1, capMinutes) * 60;
+    }, [session?.maxDurationMinutes, maxSessionDurationMinutes]);
 
     useEffect(() => {
         if (!session || session.status !== 'IN_PROGRESS') {
@@ -141,6 +146,10 @@ export const useSceneSession = (sessionId?: string) => {
 
     const handleToggleCoaching = useCallback(
         async (enabled: boolean) => {
+            if (!coachingModeEnabled) {
+                toast.info('Coaching mode is currently unavailable.');
+                return;
+            }
             if (!sessionId || isUpdatingCoaching || !session || session.status === 'COMPLETED') return;
             try {
                 await updateCoachingMode({ sessionId, isCoachingEnabled: enabled }).unwrap();
@@ -151,7 +160,7 @@ export const useSceneSession = (sessionId?: string) => {
                 console.error('Failed to toggle coaching mode:', err);
             }
         },
-        [sessionId, isUpdatingCoaching, session, updateCoachingMode],
+        [coachingModeEnabled, sessionId, isUpdatingCoaching, session, updateCoachingMode],
     );
 
     return {
