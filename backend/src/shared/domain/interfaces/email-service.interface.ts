@@ -13,7 +13,7 @@ export interface ISupportNotificationEmailSender {
 
 export interface IEmailService extends ISupportSupervisorAlertEmailSender, ISupportNotificationEmailSender {
   // For standard users (registration, etc.)
-  sendOtpEmail(to: string, otp: string): Promise<void>;
+  sendOtpEmail(to: string, otp: string, expiresInSeconds?: number): Promise<void>;
 
   // For admins (password resets, high-security actions)
   sendAdminResetOtpEmail(to: string, otp: string): Promise<void>;
