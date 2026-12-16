@@ -6,6 +6,7 @@ export const LOGIN_USER_USE_CASE = Symbol('LOGIN_USER_USE_CASE');
 export interface LoginUserResponse {
   accessToken: string;
   refreshToken: string;
+  sessionTtlSeconds: number;
   user: UserResponseDto;
 }
 
