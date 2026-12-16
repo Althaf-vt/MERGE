@@ -18,7 +18,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
     methodName: keyof AdminSettingsController,
   ): AuditLogMetadataOptions<AdminSystemSettingsResponseDto> {
     const descriptor = Object.getOwnPropertyDescriptor(AdminSettingsController.prototype, methodName);
-    const handler = descriptor?.value as object;
+    const handler = descriptor?.value as (...args: never[]) => unknown;
     const metadata = reflector.get<AuditLogMetadataOptions<AdminSystemSettingsResponseDto>>(
       AUDIT_LOG_METADATA_KEY,
       handler,
