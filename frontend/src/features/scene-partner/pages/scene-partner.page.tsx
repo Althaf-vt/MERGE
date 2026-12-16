@@ -11,6 +11,7 @@ import { SessionHistoryList } from '../components/session-history-list.component
 import { ScenePartnerToastContainer } from '../components/scene-partner-toast.component';
 import { UpgradePlanModal, useGetPlansQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
 import type { SceneSessionDto, SimulationType } from '../types/scene-partner.types';
@@ -18,6 +19,13 @@ import styles from './scene-partner.module.css';
 
 export const ScenePartnerPage: React.FC = () => {
     const navigate = useNavigate();
+    const { publicSettings } = usePublicSettings();
+    const scenePartnerEnabled = publicSettings?.scenePartnerEnabled ?? true;
+    const coachingModeEnabled = publicSettings?.coachingModeEnabled ?? true;
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
+
     const [mainTab, setMainTab] = useState<'SCENARIOS' | 'HISTORY'>('SCENARIOS');
     const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
@@ -27,7 +35,9 @@ export const ScenePartnerPage: React.FC = () => {
     const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
     // Plans query for upgrade modal
-    const { data: plansResponse, isLoading: isPlansLoading } = useGetPlansQuery();
+    const { data: plansResponse, isLoading: isPlansLoading } = useGetPlansQuery(undefined, {
+        skip: !canPurchaseSubscriptions,
+    });
 
     // Starting session mutation state
     const [startingScenarioId, setStartingScenarioId] = useState<string | null>(null);
@@ -35,7 +45,9 @@ export const ScenePartnerPage: React.FC = () => {
     const [endActiveSession, { isLoading: isEndingActive }] = useEndSessionMutation();
 
     // Active session query for hub banner
-    const { data: activeSessionResponse } = useGetActiveSessionQuery();
+    const { data: activeSessionResponse } = useGetActiveSessionQuery(undefined, {
+        skip: !scenePartnerEnabled,
+    });
     const activeSession = activeSessionResponse?.data ?? null;
 
     // Scenarios Hook
@@ -114,6 +126,12 @@ export const ScenePartnerPage: React.FC = () => {
     }, [handleEnd]);
 
     useEffect(() => {
+        if (!canPurchaseSubscriptions && isUpgradeModalOpen) {
+            setIsUpgradeModalOpen(false);
+        }
+    }, [canPurchaseSubscriptions, isUpgradeModalOpen]);
+
+    useEffect(() => {
         hasAutoEndedRef.current = false;
     }, [activeSessionId]);
 
@@ -141,6 +159,10 @@ export const ScenePartnerPage: React.FC = () => {
         customTitle?: string;
         isCoachingEnabled?: boolean;
     }) => {
+        if (!scenePartnerEnabled) {
+            toast.error('Scene Partner is currently disabled by platform settings.');
+            return;
+        }
         try {
             setStartingScenarioId(payload.scenarioId || 'custom');
             const res = await startSession({
@@ -149,7 +171,7 @@ export const ScenePartnerPage: React.FC = () => {
                 targetUserId: payload.targetUserId,
                 customPrompt: payload.customPrompt,
                 customTitle: payload.customTitle,
-                isCoachingEnabled: payload.isCoachingEnabled,
+                isCoachingEnabled: coachingModeEnabled ? payload.isCoachingEnabled : false,
             }).unwrap();
 
             if (res.data) {
@@ -160,9 +182,14 @@ export const ScenePartnerPage: React.FC = () => {
             if (
                 errorMsg.toLowerCase().includes('subscription') ||
                 errorMsg.toLowerCase().includes('premium') ||
-                errorMsg.toLowerCase().includes('upgrade')
+                errorMsg.toLowerCase().includes('upgrade') ||
+                errorMsg.toLowerCase().includes('quota')
             ) {
-                setIsUpgradeModalOpen(true);
+                if (canPurchaseSubscriptions) {
+                    setIsUpgradeModalOpen(true);
+                } else {
+                    toast.info(errorMsg);
+                }
             } else {
                 toast.error(errorMsg);
             }
@@ -229,7 +256,7 @@ export const ScenePartnerPage: React.FC = () => {
     const handleReturnToMatchesFromSummary = () => {
         setIsSummaryModalOpen(false);
         setActiveSessionId(null);
-        navigate('/connections');
+        navigate(APP_ROUTES.APP.CONNECTIONS);
     };
 
     // If active session ID is set but failed to load from backend
@@ -290,7 +317,7 @@ export const ScenePartnerPage: React.FC = () => {
                         onEnd={handleEndCurrentSimulation}
                         onRestart={handleRestartCurrentSimulation}
                         onBack={() => setActiveSessionId(null)}
-                        onToggleCoaching={handleToggleCoaching}
+                        onToggleCoaching={coachingModeEnabled ? handleToggleCoaching : undefined}
                         isUpdatingCoaching={isUpdatingCoaching}
                         isSendingTurn={isSendingTurn}
                         isPausing={isPausing}
@@ -378,11 +405,12 @@ export const ScenePartnerPage: React.FC = () => {
             />
 
             <UpgradePlanModal
-                isOpen={isUpgradeModalOpen}
+                isOpen={isUpgradeModalOpen && canPurchaseSubscriptions}
                 onClose={() => setIsUpgradeModalOpen(false)}
                 plans={plansResponse?.data ?? []}
                 isLoading={isPlansLoading}
                 onUpgrade={() => {
+                    if (!canPurchaseSubscriptions) return;
                     setIsUpgradeModalOpen(false);
                     navigate(APP_ROUTES.PROFILE.BILLING);
                 }}

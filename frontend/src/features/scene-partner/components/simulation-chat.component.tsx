@@ -305,6 +305,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                 </div>
 
                 {/* 3. Active Coaching Toggle Card */}
+                {onToggleCoaching && (
                 <div className={styles.sidebarCard}>
                     <div className={styles.activeCoachingRow}>
                         <div className={styles.coachingIconBox}>
@@ -333,7 +334,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                         <button
                             type="button"
                             className={`${styles.toggleSwitch} ${session.isCoachingEnabled ? styles.toggleSwitchActive : ''}`}
-                            onClick={() => onToggleCoaching?.(!session.isCoachingEnabled)}
+                            onClick={() => onToggleCoaching(!session.isCoachingEnabled)}
                             disabled={isUpdatingCoaching || isCompleted}
                             aria-label={`Toggle Coaching Mode. Currently ${session.isCoachingEnabled ? 'enabled' : 'disabled'}`}
                             aria-checked={session.isCoachingEnabled}
@@ -354,6 +355,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                         </button>
                     </div>
                 </div>
+                )}
 
                 {/* 4. Session Actions */}
                 <div className={styles.sidebarActionsBlock}>
