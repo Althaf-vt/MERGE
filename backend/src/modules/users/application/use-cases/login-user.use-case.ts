@@ -11,15 +11,14 @@ import type { ITokenservice } from '../../../../shared/domain/interfaces/token-s
 import { ILoginUserUseCase, LoginUserResponse } from '../interfaces/login-user.use-case.interface';
 import { IUserSessionService, USER_SESSION_SERVICE } from '../../../../shared/domain/interfaces/user-session.interface';
 import { IUserAppConfig, USER_APP_CONFIG } from '../interfaces/user-app-config.interface';
-import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
-import { AuthProvider, UserRole } from '../../domain/enums/user.enums';
+import { AuthProvider } from '../../domain/enums/user.enums';
 import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import { LOGIN_ATTEMPTS_SERVICE } from '../../domain/interfaces/login-attempts.interface';
 import type { ILoginAttemptsService } from '../../domain/interfaces/login-attempts.interface';
-import { resolveSessionTtlSeconds } from '../helpers/session-ttl.helper';
+import { issueUserAuthSession } from '../helpers/auth-session.helper';
 
 @Injectable()
 export class LoginUserUseCase implements ILoginUserUseCase {
@@ -98,21 +97,14 @@ export class LoginUserUseCase implements ILoginUserUseCase {
     user.recordLogin();
     await this._userRepository.update(user);
 
-    const ttlSeconds = resolveSessionTtlSeconds(authPolicy.sessionTimeoutDays, this._config.sessionTtlSeconds);
-    const sessionId = await this._sessionService.createSession(user.id!, deviceInfo, ipAddress, ttlSeconds);
-
-    const payload = {
-      userId: user.id!,
-      email: user.email.getValue(),
-      role: UserRole.USER,
-      sessionId,
-    };
-
-    return {
-      accessToken: this._tokenService.generateAccessToken(payload),
-      refreshToken: this._tokenService.generateRefreshToken(payload, ttlSeconds),
-      sessionTtlSeconds: ttlSeconds,
-      user: UserResponseMapper.toResponse(user),
-    };
+    return issueUserAuthSession({
+      user,
+      deviceInfo,
+      ipAddress,
+      sessionTimeoutDays: authPolicy.sessionTimeoutDays,
+      fallbackTtlSeconds: this._config.sessionTtlSeconds,
+      sessionService: this._sessionService,
+      tokenService: this._tokenService,
+    });
   }
 }
