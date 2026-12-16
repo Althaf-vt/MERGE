@@ -12,6 +12,8 @@ import { IUserRepository } from '../../../domain/interfaces/user-repository.inte
 import { IUserAppConfig } from '../../interfaces/user-app-config.interface';
 import { RefreshTokenUseCase } from '../refresh-token.use-case';
 
+const DEFAULT_SESSION_TTL_SECONDS = 3600;
+
 describe('RefreshTokenUseCase', () => {
   type AuthPolicy = Awaited<ReturnType<IAuthSettingsFacade['getAuthPolicy']>>;
 
@@ -36,7 +38,7 @@ describe('RefreshTokenUseCase', () => {
       isEmailVerified: true,
       accountStatus,
       kycCompleted: false,
-      onboardingStep: 1,
+      onboardingStep: USER_POLICY.ONBOARDING_STEPS.INITIAL,
       onboardingCompleted: false,
       profileCompleted: false,
       castingDirectorCompleted: false,
@@ -65,7 +67,7 @@ describe('RefreshTokenUseCase', () => {
     } as unknown as jest.Mocked<IUserSessionService>;
     const config: IUserAppConfig = {
       frontendUrl: 'http://localhost:3000',
-      sessionTtlSeconds: 3600,
+      sessionTtlSeconds: DEFAULT_SESSION_TTL_SECONDS,
     };
     const authSettingsFacade = {
       getAuthPolicy: jest.fn().mockResolvedValue(createAuthPolicy(sessionTimeoutDays)),
