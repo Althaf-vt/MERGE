@@ -7,16 +7,15 @@ import { IUserRepository, USER_REPOSITORY } from '../../domain/interfaces/user-r
 import { GoogleLoginDto } from '../dtos/google-login.dto';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { UserAggregate } from '../../domain/entities/user.entity';
-import { AuthProvider, UserRole, UserStatus } from '../../domain/enums/user.enums';
+import { AuthProvider, UserStatus } from '../../domain/enums/user.enums';
 import { ITokenservice, TOKEN_SERVICE } from '../../../../shared/domain/interfaces/token-service.interface';
 import { IUserSessionService, USER_SESSION_SERVICE } from '../../../../shared/domain/interfaces/user-session.interface';
 import { IUserAppConfig, USER_APP_CONFIG } from '../interfaces/user-app-config.interface';
-import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
 import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
-import { resolveSessionTtlSeconds } from '../helpers/session-ttl.helper';
+import { issueUserAuthSession } from '../helpers/auth-session.helper';
 
 @Injectable()
 export class GoogleLoginUseCase implements IGoogleLoginUseCase {
@@ -78,24 +77,14 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
       throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.USER_IDENTIFICATION_FAILED);
     }
 
-    const ttlSeconds = resolveSessionTtlSeconds(authPolicy.sessionTimeoutDays, this._config.sessionTtlSeconds);
-    const sessionId = await this._sessionService.createSession(user.id, deviceInfo, ipAddress, ttlSeconds);
-
-    const tokenPayload = {
-      userId: user.id,
-      email: user.email.getValue(),
-      role: UserRole.USER,
-      sessionId,
-    };
-
-    const accessToken = this._tokenService.generateAccessToken(tokenPayload);
-    const refreshToken = this._tokenService.generateRefreshToken(tokenPayload, ttlSeconds);
-
-    return {
-      accessToken,
-      refreshToken,
-      sessionTtlSeconds: ttlSeconds,
-      user: UserResponseMapper.toResponse(user),
-    };
+    return issueUserAuthSession({
+      user,
+      deviceInfo,
+      ipAddress,
+      sessionTimeoutDays: authPolicy.sessionTimeoutDays,
+      fallbackTtlSeconds: this._config.sessionTtlSeconds,
+      sessionService: this._sessionService,
+      tokenService: this._tokenService,
+    });
   }
 }
