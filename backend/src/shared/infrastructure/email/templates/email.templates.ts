@@ -1,6 +1,28 @@
 import { EnvConfig } from '../../config/env.config';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from '../constants/support-supervisor-alert-email.constant';
 import { SUPPORT_TICKET_EMAIL } from '../constants/support-ticket-email.constant';
+import { USER_OTP_EMAIL } from '../constants/user-otp-email.constant';
+
+function formatOtpExpiryDuration(expiresInSeconds?: number): string {
+  if (expiresInSeconds === undefined || !Number.isFinite(expiresInSeconds) || expiresInSeconds <= 0) {
+    return `${USER_OTP_EMAIL.DEFAULT_EXPIRY_MINUTES} minutes`;
+  }
+
+  if (
+    expiresInSeconds >= USER_OTP_EMAIL.SECONDS_PER_HOUR &&
+    expiresInSeconds % USER_OTP_EMAIL.SECONDS_PER_HOUR === 0
+  ) {
+    const hours = expiresInSeconds / USER_OTP_EMAIL.SECONDS_PER_HOUR;
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  }
+
+  if (expiresInSeconds >= USER_OTP_EMAIL.SECONDS_PER_MINUTE) {
+    const minutes = Math.ceil(expiresInSeconds / USER_OTP_EMAIL.SECONDS_PER_MINUTE);
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  }
+
+  return `${expiresInSeconds} ${expiresInSeconds === 1 ? 'second' : 'seconds'}`;
+}
 
 export interface EmailRenderOutput {
   fromName: string;
@@ -55,8 +77,9 @@ export const EmailTemplates = {
     };
   },
 
-  userOtp(otp: string): EmailRenderOutput {
+  userOtp(otp: string, expiresInSeconds?: number): EmailRenderOutput {
     const appName = EnvConfig.app.name;
+    const expiryText = formatOtpExpiryDuration(expiresInSeconds);
     return {
       fromName: appName,
       subject: `Your ${appName} Verification Code`,
@@ -64,7 +87,7 @@ export const EmailTemplates = {
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="font-weight: 600; font-size: 24px; margin-bottom: 24px;">Verify your email</h2>
     <p style="font-size: 16px; line-height: 1.5; margin-bottom: 32px;">
-    Enter the following 6-digit code to verify your ${appName} account. This code will expire in 10 minutes.
+    Enter the following 6-digit code to verify your ${appName} account. This code will expire in ${expiryText}.
     </p>
     <div style="background-color: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 32px;">
     <span style="font-size: 32px; font-weight: 700; letter-spacing: 4px; color: #000;">${otp}</span>
