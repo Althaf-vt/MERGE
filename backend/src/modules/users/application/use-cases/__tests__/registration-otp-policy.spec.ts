@@ -90,7 +90,11 @@ describe('Registration OTP duration policy', () => {
     const deps = createDependencies(createAuthPolicy({ verificationLinkExpiryHours: VALID_EXPIRY_HOURS }));
     const expectedTtlSeconds = VALID_EXPIRY_HOURS * USER_POLICY.SECONDS_PER_HOUR;
 
-    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1');
+    await deps.registerUser.execute(
+      { email: 'newuser@example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
+      'device',
+      '127.0.0.1',
+    );
 
     expect(deps.otpService.storeRegistrationDraft).toHaveBeenCalledWith(
       'newuser@example.com',
@@ -108,7 +112,11 @@ describe('Registration OTP duration policy', () => {
   it('falls back to USER_POLICY.REGISTRATION_OTP_TTL_SECONDS when verificationLinkExpiryHours is invalid', async () => {
     const deps = createDependencies(createAuthPolicy({ verificationLinkExpiryHours: INVALID_EXPIRY_HOURS }));
 
-    await deps.registerUser.execute({ email: 'newuser@example.com', password: 'StrongPassword1!' }, 'device', '127.0.0.1');
+    await deps.registerUser.execute(
+      { email: 'newuser@example.com', password: 'StrongPassword1!', confirmPassword: 'StrongPassword1!' },
+      'device',
+      '127.0.0.1',
+    );
 
     expect(deps.otpService.storeRegistrationDraft).toHaveBeenCalledWith(
       'newuser@example.com',
