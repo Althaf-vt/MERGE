@@ -9,7 +9,7 @@ import {
 } from '../../../users/application/interfaces/public-profile-facade.interface';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
-import { SCENE_PARTNER_ERROR_MESSAGES } from '../../domain/constants/scene-partner.constants';
+import { SCENE_PARTNER_ERROR_MESSAGES, SCENE_PARTNER_POLICY } from '../../domain/constants/scene-partner.constants';
 
 @Injectable()
 export class UserContextAdapter implements IUserContextFacade {
@@ -25,13 +25,20 @@ export class UserContextAdapter implements IUserContextFacade {
     simulationType: SimulationType,
     targetUserId?: string | null,
   ): Promise<SceneSimulationContext> {
-    let userDisplayName = 'User';
+    let userDisplayName: string = SCENE_PARTNER_POLICY.DEFAULT_USER_DISPLAY_NAME;
     let userRelationshipGoals: string | undefined;
     let userSelectedTraits: string[] | undefined;
 
     if (this._publicProfileFacade) {
+      const isUserEligible = await this._publicProfileFacade.isProfileEligible(userId);
+      if (!isUserEligible) {
+        throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.USER_PROFILE_INELIGIBLE);
+      }
+
       try {
-        const userProfile = await this._publicProfileFacade.getPublicProfile(userId);
+        const userProfile = await this._publicProfileFacade.getPublicProfile(userId, {
+          enforceProfileCompletionPolicy: true,
+        });
         if (userProfile) {
           userDisplayName = userProfile.displayName;
           userRelationshipGoals = userProfile.relationshipGoal ?? undefined;
@@ -56,7 +63,9 @@ export class UserContextAdapter implements IUserContextFacade {
         throw new DomainException(ErrorCode.USER_NOT_FOUND, SCENE_PARTNER_ERROR_MESSAGES.TARGET_PROFILE_UNAVAILABLE);
       }
 
-      const targetProfile = await this._publicProfileFacade.getPublicProfile(targetUserId);
+      const targetProfile = await this._publicProfileFacade.getPublicProfile(targetUserId, {
+        enforceProfileCompletionPolicy: true,
+      });
       if (!targetProfile || !targetProfile.isInteractable) {
         throw new DomainException(ErrorCode.USER_NOT_FOUND, SCENE_PARTNER_ERROR_MESSAGES.TARGET_PROFILE_UNAVAILABLE);
       }
