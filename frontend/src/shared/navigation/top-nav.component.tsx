@@ -47,7 +47,7 @@ export const TopNav = () => {
         } finally {
             dispatch(logout());
             resetAllApiCaches(dispatch);
-            navigate('/login', { replace: true });
+            navigate(APP_ROUTES.PUBLIC.LOGIN, { replace: true });
         }
     };
 
@@ -57,10 +57,10 @@ export const TopNav = () => {
             <div className={styles.navLeft}>
                 {isAuthenticated && (
                     <>
-                        <Link to="/discovery" className={styles.logoLink}>
+                        <Link to={APP_ROUTES.APP.DISCOVERY} className={styles.logoLink}>
                             <span className={styles.navLink}>Discover</span>
                         </Link>
-                        <Link to="/connections" className={styles.logoLink}>
+                        <Link to={APP_ROUTES.APP.CONNECTIONS} className={styles.logoLink}>
                             <span className={styles.navLink}>Connections</span>
                         </Link>
                         <Link to={APP_ROUTES.APP.MESSAGES} className={styles.logoLink}>
@@ -74,7 +74,7 @@ export const TopNav = () => {
                             </span>
                         </Link>
                         {showCoachingLink && (
-                            <Link to="/scene-partner" className={styles.logoLink}>
+                            <Link to={APP_ROUTES.APP.SCENE_PARTNER} className={styles.logoLink}>
                                 <span className={styles.navLink}>Coaching</span>
                             </Link>
                         )}
@@ -83,11 +83,11 @@ export const TopNav = () => {
                                 <span className={styles.navLink}>Lumen</span>
                             </Link>
                         )}
+                        <Link to={APP_ROUTES.PROFILE.EDIT} className={styles.logoLink}>
+                            <span className={styles.navLink}>Account</span>
+                        </Link>
                     </>
                 )}
-                <Link to="/profile/edit" className={styles.logoLink}>
-                    <span className={styles.navLink}>Account</span>
-                </Link>
                 {safetyHref ? (
                     <a href={safetyHref} target="_blank" rel="noopener noreferrer" className={styles.navLink}>
                         Safety
@@ -115,7 +115,7 @@ export const TopNav = () => {
 
             {/* Center: Replaced Text with the SVG Logo */}
             <div className={styles.logoContainer}>
-                <Link to="/" className={styles.logoLink}>
+                <Link to={APP_ROUTES.PUBLIC.LANDING} className={styles.logoLink}>
                     <img
                         src={logoSrc}
                         alt={platformName}
@@ -140,11 +140,11 @@ export const TopNav = () => {
                     </button>
                 ) : (
                     <>
-                        <Link to="/login" className={styles.textBtn}>
+                        <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.textBtn}>
                             Login
                         </Link>
                         {showRegisterButton && (
-                            <Link to="/register" className={styles.primaryBtn}>
+                            <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.primaryBtn}>
                                 Register
                             </Link>
                         )}

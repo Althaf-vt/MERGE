@@ -11,6 +11,7 @@ export const LandingComponent: React.FC = () => {
     const navigate = useNavigate();
     const { user, isAuthenticated } = useAppSelector((state) => state.auth);
     const { publicSettings } = usePublicSettings();
+    const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
     // Calculate onboarding progress using strict data presence checks
@@ -154,8 +155,13 @@ export const LandingComponent: React.FC = () => {
                         their lifelong partner.
                     </p>
                     {!isAuthenticated && (
-                        <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.PUBLIC.REGISTER)}>
-                            Find Your Match
+                        <button
+                            className={styles.primaryBtn}
+                            onClick={() =>
+                                navigate(allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN)
+                            }
+                        >
+                            {allowRegistrations ? 'Find Your Match' : 'Sign In'}
                         </button>
                     )}
                 </section>
@@ -284,8 +290,13 @@ export const LandingComponent: React.FC = () => {
                             Love That Naturally Merges.
                         </p>
                         {!isAuthenticated ? (
-                            <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.PUBLIC.REGISTER)}>
-                                Create Your Free Profile
+                            <button
+                                className={styles.primaryBtn}
+                                onClick={() =>
+                                    navigate(allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN)
+                                }
+                            >
+                                {allowRegistrations ? 'Create Your Free Profile' : 'Sign In'}
                             </button>
                         ) : isPartiallyOnboarded ? (
                             <button
