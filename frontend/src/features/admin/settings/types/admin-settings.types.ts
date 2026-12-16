@@ -103,7 +103,7 @@ export interface AdminSystemSettingsResponseDto {
 }
 
 export interface VersionedSettingsPayload {
-    expectedVersion: number;
+    expectedRevision: number;
 }
 
 export type UpdateGeneralSettingsPayload = GeneralSettingsDto & VersionedSettingsPayload;
