@@ -292,5 +292,8 @@ export const API_ENDPOINTS = {
             OVERVIEW: '/admin/dashboard/overview',
             REVENUE: '/admin/dashboard/revenue',
         },
+        AUDIT_LOGS: {
+            BASE: '/admin/audit-logs',
+        },
     },
 } as const;
