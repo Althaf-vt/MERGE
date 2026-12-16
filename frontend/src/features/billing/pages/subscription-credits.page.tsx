@@ -31,6 +31,9 @@ export const SubscriptionCreditsPage: React.FC = () => {
     const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
     const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
     const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const canPurchaseCredits = priorityCreditsEnabled && allowCreditPurchases;
 
     const [userSelectedPack, setUserSelectedPack] = useState<CreditPackDto | null>(null);
     const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
@@ -43,9 +46,13 @@ export const SubscriptionCreditsPage: React.FC = () => {
         skip: !subscriptionsEnabled,
     });
 
-    const { data: packsResponse, isLoading: isPacksLoading } = useGetCreditPacksQuery();
+    const { data: packsResponse, isLoading: isPacksLoading } = useGetCreditPacksQuery(undefined, {
+        skip: !canPurchaseCredits,
+    });
 
-    const { data: balanceResponse, isLoading: isBalanceLoading } = useGetUserCreditBalanceQuery();
+    const { data: balanceResponse, isLoading: isBalanceLoading } = useGetUserCreditBalanceQuery(undefined, {
+        skip: !priorityCreditsEnabled,
+    });
 
     const { data: historyResponse, isLoading: isHistoryLoading } = useGetBillingHistoryQuery({ page: 1, limit: 10 });
 
@@ -71,11 +78,12 @@ export const SubscriptionCreditsPage: React.FC = () => {
     );
 
     const handleScrollToStore = () => {
+        if (!canPurchaseCredits) return;
         storeRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
     const handleCheckoutPack = () => {
-        if (!selectedPack) return;
+        if (!canPurchaseCredits || !selectedPack) return;
         paymentHook.startCheckout({
             itemId: selectedPack.id,
             itemType: 'CREDIT_PACK',
@@ -116,30 +124,40 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     onUpgrade={canPurchaseSubscriptions ? () => setIsUpgradeModalOpen(true) : undefined}
                 />
 
-                <CreditBalanceCard balance={balance} isLoading={isBalanceLoading} onBuyCredits={handleScrollToStore} />
+                {priorityCreditsEnabled && (
+                    <CreditBalanceCard
+                        balance={balance}
+                        isLoading={isBalanceLoading}
+                        onBuyCredits={canPurchaseCredits ? handleScrollToStore : undefined}
+                    />
+                )}
             </div>
 
-            <div ref={storeRef} className={styles.storeSection}>
-                <div className={styles.storeLayout}>
-                    <CreditStoreCatalog
-                        packs={packs}
-                        selectedPackId={selectedPack?.id}
-                        onSelectPack={(pack) => setUserSelectedPack(pack)}
-                        isLoading={isPacksLoading}
-                    />
+            {priorityCreditsEnabled && (
+                <div ref={storeRef} className={styles.storeSection}>
+                    <div className={styles.storeLayout}>
+                        <CreditStoreCatalog
+                            packs={packs}
+                            selectedPackId={selectedPack?.id}
+                            onSelectPack={(pack) => setUserSelectedPack(pack)}
+                            isLoading={isPacksLoading}
+                        />
 
-                    <CheckoutSummaryCard
-                        itemName={selectedPack?.name}
-                        itemDescription={
-                            selectedPack ? `${selectedPack.creditsCount} Priority Introductions` : undefined
-                        }
-                        amountFormatted={selectedPack?.effectivePrice?.formatted || selectedPack?.price.formatted}
-                        isProcessing={paymentHook.isProcessing}
-                        onContinueToPayment={handleCheckoutPack}
-                        disabled={!selectedPack}
-                    />
+                        {canPurchaseCredits && (
+                            <CheckoutSummaryCard
+                                itemName={selectedPack?.name}
+                                itemDescription={
+                                    selectedPack ? `${selectedPack.creditsCount} Priority Introductions` : undefined
+                                }
+                                amountFormatted={selectedPack?.effectivePrice?.formatted || selectedPack?.price.formatted}
+                                isProcessing={paymentHook.isProcessing}
+                                onContinueToPayment={handleCheckoutPack}
+                                disabled={!selectedPack}
+                            />
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className={styles.historyGrid}>
                 <MiniBillingHistory
@@ -148,11 +166,13 @@ export const SubscriptionCreditsPage: React.FC = () => {
                     onViewAll={() => navigate(BILLING_ROUTES.HISTORY)}
                 />
 
-                <MiniCreditHistory
-                    transactions={transactions}
-                    isLoading={isHistoryLoading}
-                    onViewAll={() => navigate(BILLING_ROUTES.CREDIT_HISTORY)}
-                />
+                {priorityCreditsEnabled && (
+                    <MiniCreditHistory
+                        transactions={transactions}
+                        isLoading={isHistoryLoading}
+                        onViewAll={() => navigate(BILLING_ROUTES.CREDIT_HISTORY)}
+                    />
+                )}
             </div>
 
             <UpgradePlanModal
