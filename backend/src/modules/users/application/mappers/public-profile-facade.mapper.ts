@@ -40,13 +40,9 @@ export class PublicProfileFacadeMapper {
     };
   }
 
-  public static toSummaryDto(user: UserAggregate, requireProfileCompletion?: boolean): PublicProfileSummaryDto {
+  public static toSummaryDto(user: UserAggregate): PublicProfileSummaryDto {
     const approvedPhotos = PublicProfileFacadeMapper.getOrderedApprovedPhotos(user);
     const primaryPhoto = approvedPhotos[0];
-    const isEligible =
-      requireProfileCompletion !== undefined
-        ? user.isProfileEligible(requireProfileCompletion)
-        : user.isInteractable();
 
     return {
       id: user.id as string,
@@ -58,23 +54,15 @@ export class PublicProfileFacadeMapper {
       country: user.profile?.country ?? null,
       isKycVerified: Boolean(user.kycCompleted),
       isPhotoVerified: approvedPhotos.length > 0,
-      isInteractable: isEligible,
+      isInteractable: user.isInteractable(),
     };
   }
 
-  public static toSummaryDtoMap(
-    users: UserAggregate[],
-    requireProfileCompletion?: boolean,
-  ): Map<string, PublicProfileSummaryDto> {
+  public static toSummaryDtoMap(users: UserAggregate[]): Map<string, PublicProfileSummaryDto> {
     const resultMap = new Map<string, PublicProfileSummaryDto>();
     for (const user of users) {
-      const isEligible =
-        requireProfileCompletion !== undefined
-          ? user.isProfileEligible(requireProfileCompletion)
-          : user.isInteractable();
-
-      if (user.id && isEligible) {
-        resultMap.set(user.id, PublicProfileFacadeMapper.toSummaryDto(user, requireProfileCompletion));
+      if (user.id) {
+        resultMap.set(user.id, PublicProfileFacadeMapper.toSummaryDto(user));
       }
     }
     return resultMap;
