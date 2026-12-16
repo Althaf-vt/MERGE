@@ -2,7 +2,16 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import type { MonetizationPolicyDto } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
+import { BILLING_POLICY } from '../../domain/constants/billing.constants';
 import { BillingItemType } from '../../domain/enums/billing.enums';
+
+export function resolvePriorityIntroCreditCost(policy: MonetizationPolicyDto): number {
+  const cost = policy.priorityIntroCreditCost;
+  if (!Number.isFinite(cost) || cost <= 0) {
+    return BILLING_POLICY.PRIORITY_INTRO_CREDIT_COST;
+  }
+  return Math.floor(cost);
+}
 
 export function canPurchaseSubscriptions(policy: MonetizationPolicyDto): boolean {
   return policy.subscriptionsEnabled && policy.allowSubscriptionPurchases;
