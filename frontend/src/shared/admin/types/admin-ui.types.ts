@@ -41,8 +41,9 @@ export interface AdminTableColumn<T> {
 
 export interface AdminTableProps<T> {
     columns: AdminTableColumn<T>[];
-    data: T[];
+    data: readonly T[];
     keyExtractor: (item: T, index: number) => string;
+    ariaLabel?: string;
     isLoading?: boolean;
     isFetching?: boolean;
     loadingMessage?: string;
