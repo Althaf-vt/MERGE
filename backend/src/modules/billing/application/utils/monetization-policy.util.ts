@@ -1,21 +1,29 @@
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
-import type { MonetizationSettingsProps } from '../../../system-settings/domain/interfaces/system-settings.types';
+import type { MonetizationPolicyDto } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import { BillingItemType } from '../../domain/enums/billing.enums';
+
+export function canPurchaseSubscriptions(policy: MonetizationPolicyDto): boolean {
+  return policy.subscriptionsEnabled && policy.allowSubscriptionPurchases;
+}
+
+export function assertSubscriptionPurchaseAllowed(policy: MonetizationPolicyDto): void {
+  if (!policy.subscriptionsEnabled) {
+    throw new DomainException(ErrorCode.FORBIDDEN, BILLING_ERROR_MESSAGES.KILL_SWITCH_SUBSCRIPTIONS_DISABLED);
+  }
+  if (!policy.allowSubscriptionPurchases) {
+    throw new DomainException(ErrorCode.FORBIDDEN, BILLING_ERROR_MESSAGES.SUBSCRIPTION_PURCHASES_DISABLED);
+  }
+}
 
 
 export function assertCheckoutAllowedForItemType(
   itemType: BillingItemType,
-  policy: MonetizationSettingsProps,
+  policy: MonetizationPolicyDto,
 ): void {
   if (itemType === BillingItemType.PLAN) {
-    if (!policy.subscriptionsEnabled) {
-      throw new DomainException(ErrorCode.FORBIDDEN, BILLING_ERROR_MESSAGES.KILL_SWITCH_SUBSCRIPTIONS_DISABLED);
-    }
-    if (!policy.allowSubscriptionPurchases) {
-      throw new DomainException(ErrorCode.FORBIDDEN, BILLING_ERROR_MESSAGES.SUBSCRIPTION_PURCHASES_DISABLED);
-    }
+    assertSubscriptionPurchaseAllowed(policy);
     return;
   }
 
