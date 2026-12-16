@@ -26,10 +26,17 @@ export abstract class BaseUpdateSettingsSectionUseCase {
       throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
     }
 
+    const nextVersion = aggregate.computeNextVersion();
     const payload = applySectionUpdate(aggregate);
-    const updatedAggregate = await this._repository.updateSectionWithVersionCheck(expectedVersion, payload, adminId);
+    const updatedAggregate = await this._repository.updateSectionWithRevisionCheck(
+      expectedVersion,
+      nextVersion,
+      payload,
+      adminId,
+    );
 
     const snapshot = updatedAggregate.toSnapshot();
+    await this._cache.invalidate();
     await this._cache.setSnapshot(snapshot);
     return SystemSettingsDtoMapper.toAdminResponseDto(snapshot);
   }
