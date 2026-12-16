@@ -5,6 +5,7 @@ import { SYSTEM_SETTINGS_ERROR_MESSAGES } from '../constants/system-settings-err
 import {
   DEFAULT_SYSTEM_SETTINGS,
   SYSTEM_SETTINGS_BOUNDS,
+  SYSTEM_SETTINGS_DEFAULT_REVISION,
   SYSTEM_SETTINGS_KEY,
 } from '../constants/system-settings.constants';
 import { SettingsSection } from '../enums/system-settings.enums';
@@ -22,6 +23,7 @@ import {
 import { HttpUrlVO } from '../value-objects/http-url.vo';
 import { NotificationTemplateVO } from '../value-objects/notification-template.vo';
 import { SlaPriorityWindowVO } from '../value-objects/sla-priority-window.vo';
+import { SystemSettingsVersionVO } from '../value-objects/system-settings-version.vo';
 
 export class SystemSettingsAggregate {
   private readonly _props: SystemSettingsAggregateProps;
@@ -43,7 +45,8 @@ export class SystemSettingsAggregate {
     const now = new Date();
     return new SystemSettingsAggregate({
       settingsKey: SYSTEM_SETTINGS_KEY,
-      version: 1,
+      revision: SYSTEM_SETTINGS_DEFAULT_REVISION,
+      version: SystemSettingsVersionVO.createDefault().getValue(),
       ...DEFAULT_SYSTEM_SETTINGS,
       lastUpdatedByAdminId: null,
       lastUpdatedSection: null,
@@ -53,7 +56,22 @@ export class SystemSettingsAggregate {
   }
 
   public static restore(snapshot: SystemSettingsSnapshot): SystemSettingsAggregate {
-    return new SystemSettingsAggregate(snapshot);
+    if (
+      typeof snapshot.revision !== 'number' ||
+      !Number.isSafeInteger(snapshot.revision) ||
+      snapshot.revision < SYSTEM_SETTINGS_DEFAULT_REVISION
+    ) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_LEGACY_VERSION_REVISION,
+      );
+    }
+
+    const validatedVersion = SystemSettingsVersionVO.fromString(snapshot.version).getValue();
+    return new SystemSettingsAggregate({
+      ...snapshot,
+      version: validatedVersion,
+    });
   }
 
   get id(): string | undefined {
@@ -64,7 +82,11 @@ export class SystemSettingsAggregate {
     return this._props.settingsKey;
   }
 
-  get version(): number {
+  get revision(): number {
+    return this._props.revision;
+  }
+
+  get version(): string {
     return this._props.version;
   }
 
@@ -299,6 +321,7 @@ export class SystemSettingsAggregate {
     return {
       id: this._props.id,
       settingsKey: this._props.settingsKey,
+      revision: this._props.revision,
       version: this._props.version,
       general: this.general,
       authentication: this.authentication,
