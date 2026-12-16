@@ -91,7 +91,8 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
         timestamp: '2026-12-16T00:00:00.000Z',
         data: {
           id: 'settings-doc-1',
-          version: 6,
+          revision: 6,
+          version: '1.0.5',
           lastUpdatedSection: 'OTHER_PARALLEL_SECTION',
         } as unknown as AdminSystemSettingsResponseDto,
       } as ApiResponse<AdminSystemSettingsResponseDto>;
@@ -100,7 +101,8 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       const details = metadata.extractDetails?.(req, res);
       expect(details).toEqual({
         section,
-        version: 6,
+        revision: 6,
+        version: '1.0.5',
         changedFields: [field],
       });
       expect(JSON.stringify(details)).not.toContain(String(value));
@@ -114,17 +116,19 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       success: true,
       message: 'ok',
       timestamp: '2026-12-16T00:00:00.000Z',
-      data: { id: 'settings-doc-1', version: 2 } as unknown as AdminSystemSettingsResponseDto,
+      data: { id: 'settings-doc-1', revision: 2, version: '1.0.1' } as unknown as AdminSystemSettingsResponseDto,
     } as ApiResponse<AdminSystemSettingsResponseDto>;
 
     expect(metadata.extractDetails?.({ body: undefined } as AuthenticatedRequest, res)).toEqual({
       section: 'GENERAL',
-      version: 2,
+      revision: 2,
+      version: '1.0.1',
       changedFields: [],
     });
     expect(metadata.extractDetails?.({ body: ['invalid'] } as unknown as AuthenticatedRequest, res)).toEqual({
       section: 'GENERAL',
-      version: 2,
+      revision: 2,
+      version: '1.0.1',
       changedFields: [],
     });
   });

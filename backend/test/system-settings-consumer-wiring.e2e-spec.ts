@@ -260,7 +260,8 @@ describe('SystemSettings consumer wiring (e2e)', () => {
       'admin-e2e-2',
     );
 
-    expect(updated.version).toBe(2);
+    expect(updated.revision).toBe(2);
+    expect(updated.version).toBe('1.0.1');
     expect(currentAggregate.revision).toBe(2);
     expect(currentAggregate.version).toBe('1.0.1');
     expect(invalidateSpy).toHaveBeenCalledTimes(1);
@@ -332,7 +333,8 @@ describe('SystemSettings consumer wiring (e2e)', () => {
       })
       .expect(HttpStatus.OK);
 
-    expect(notifRes.body.data.version).toBe(2);
+    expect(notifRes.body.data.revision).toBe(2);
+    expect(notifRes.body.data.version).toBe('1.1.0');
     expect(currentAggregate.version).toBe('1.1.0');
 
     await request(server)
