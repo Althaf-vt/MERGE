@@ -11,6 +11,26 @@ export interface FacadeUserDto {
   createdAt: Date;
 }
 
+export interface FacadeUserDetailDto extends FacadeUserDto {
+  displayName: string | null;
+  legalName: string | null;
+  phoneNumber: string | null;
+  isEmailVerified: boolean;
+  authProvider: string;
+  lastLogin: Date | null;
+  timezone: string;
+  kycVerificationStatus: string;
+  onboardingCompleted: boolean;
+  onboardingStep: number;
+  profileCompleted: boolean;
+  castingDirectorCompleted: boolean;
+  lumenEnabled: boolean;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  occupation: string | null;
+}
+
 export interface PaginatedUsersResult {
   data: FacadeUserDto[];
   total: number;
@@ -36,4 +56,5 @@ export interface IUserManagementFacade {
   unbanUser(userId: string): Promise<void>;
   getUsers(filters: GetUsersFilters): Promise<PaginatedUsersResult>;
   getUserById(userId: string): Promise<FacadeUserDto | null>;
+  getUserDetailById(userId: string): Promise<FacadeUserDetailDto | null>;
 }
