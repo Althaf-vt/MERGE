@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import type { ScenePartnerHomeProps, SelectedPartnerState } from '../types/scene-partner.types';
 import { ActiveSessionBanner } from './active-session-banner.component';
 import styles from './scene-partner-home.module.css';
@@ -20,14 +22,23 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
     onRetryScenarios,
 }) => {
     const navigate = useNavigate();
+    const { publicSettings } = usePublicSettings();
+    const scenePartnerEnabled = publicSettings?.scenePartnerEnabled ?? true;
+    const coachingModeEnabled = publicSettings?.coachingModeEnabled ?? true;
+    const allowGenericSimulation = publicSettings?.allowGenericSimulation ?? true;
+    const allowMatchBasedSimulation = publicSettings?.allowMatchBasedSimulation ?? true;
+    const maxSessionDurationMinutes = publicSettings?.maxSessionDurationMinutes ?? 15;
 
     // Fetch accepted matches for Match-Based rehearsal
-    const { data: connectionsResponse, isLoading: isLoadingConnections } = useGetConnectionsQuery({
-        role: 'BOTH',
-        status: 'ACCEPTED',
-        page: 1,
-        limit: 20,
-    });
+    const { data: connectionsResponse, isLoading: isLoadingConnections } = useGetConnectionsQuery(
+        {
+            role: 'BOTH',
+            status: 'ACCEPTED',
+            page: 1,
+            limit: 20,
+        },
+        { skip: !scenePartnerEnabled || !allowMatchBasedSimulation },
+    );
 
     const activeMatches = connectionsResponse?.data ?? [];
 
@@ -35,6 +46,22 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
         type: 'GENERIC',
         name: 'Generic Practice Partner',
     });
+
+    const effectiveSelectedPartner: SelectedPartnerState | null = (() => {
+        if (!allowGenericSimulation && !allowMatchBasedSimulation) {
+            return null;
+        }
+        if (selectedPartner.type === 'GENERIC' && !allowGenericSimulation) {
+            const firstMatch = activeMatches[0];
+            return firstMatch
+                ? { type: 'MATCH_BASED', targetUserId: firstMatch.partnerId, name: firstMatch.partnerName }
+                : null;
+        }
+        if (selectedPartner.type === 'MATCH_BASED' && !allowMatchBasedSimulation) {
+            return { type: 'GENERIC', name: 'Generic Practice Partner' };
+        }
+        return selectedPartner;
+    })();
 
     const [userSelectedScenarioId, setUserSelectedScenarioId] = useState<string>(scenarios[0]?.id || '');
     const [customPrompt, setCustomPrompt] = useState<string>('');
@@ -76,6 +103,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
     };
 
     const handleStart = async () => {
+        if (!scenePartnerEnabled || !effectiveSelectedPartner) return;
         const isCustom = customPrompt.trim().length > 0;
         if (!isCustom && !selectedScenarioId) return;
 
@@ -83,10 +111,10 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
             scenarioId: isCustom ? undefined : selectedScenarioId,
             customPrompt: isCustom ? customPrompt.trim() : undefined,
             customTitle: isCustom ? 'Custom Scenario' : undefined,
-            simulationType: selectedPartner.type,
-            targetUserId: selectedPartner.targetUserId,
-            partnerName: selectedPartner.name,
-            isCoachingEnabled,
+            simulationType: effectiveSelectedPartner.type,
+            targetUserId: effectiveSelectedPartner.targetUserId,
+            partnerName: effectiveSelectedPartner.name,
+            isCoachingEnabled: coachingModeEnabled ? isCoachingEnabled : false,
         });
     };
 
@@ -123,31 +151,52 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                 </div>
                 <p className={styles.subtitle}>
                     Practice conversations before sending them in real life. Build confidence, explore scenarios, and
-                    prepare for meaningful connections.
+                    prepare for meaningful connections. Sessions are capped at {maxSessionDurationMinutes}{' '}
+                    {maxSessionDurationMinutes === 1 ? 'minute' : 'minutes'}.
                 </p>
             </header>
 
-            {/* Active Ongoing Practice Banner (Home Page only) */}
-            {activeSession && (
-                <ActiveSessionBanner
-                    session={activeSession}
-                    onResume={onResumeActive || (() => {})}
-                    onEnd={onEndActive || (() => {})}
-                    isEnding={isEndingActive}
-                />
-            )}
+            {!scenePartnerEnabled ? (
+                <div className={styles.hubCard}>
+                    <div className={styles.emptyNotice}>
+                        Scene Partner rehearsals are currently disabled by platform settings.
+                    </div>
+                    <div className={styles.actionsSection}>
+                        <button type="button" className={styles.historyLink} onClick={onViewHistory}>
+                            View Previous Sessions
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <>
+                    {/* Active Ongoing Practice Banner (Home Page only) */}
+                    {activeSession && (
+                        <ActiveSessionBanner
+                            session={activeSession}
+                            onResume={onResumeActive || (() => {})}
+                            onEnd={onEndActive || (() => {})}
+                            isEnding={isEndingActive}
+                        />
+                    )}
 
-            {/* Main Hub Card */}
-            <div className={styles.hubCard}>
-                {/* Section 1: Choose Practice Partner */}
-                <section aria-labelledby="partner-heading" className={styles.sectionBlock}>
-                    <h2 id="partner-heading" className={styles.sectionTitle}>
-                        Choose Practice Partner
-                    </h2>
+                    {/* Main Hub Card */}
+                    <div className={styles.hubCard}>
+                        {/* Section 1: Choose Practice Partner */}
+                        <section aria-labelledby="partner-heading" className={styles.sectionBlock}>
+                            <h2 id="partner-heading" className={styles.sectionTitle}>
+                                Choose Practice Partner
+                            </h2>
 
-                    {/* Generic Practice Partner Card */}
-                    <div
-                        className={`${styles.genericPartnerCard} ${selectedPartner.type === 'GENERIC' ? styles.genericPartnerCardSelected : ''}`}
+                            {!allowGenericSimulation && !allowMatchBasedSimulation && (
+                                <div className={styles.emptyNotice}>
+                                    All rehearsal simulation modes are currently paused by platform settings.
+                                </div>
+                            )}
+
+                            {/* Generic Practice Partner Card */}
+                            {allowGenericSimulation && (
+                                <div
+                                    className={`${styles.genericPartnerCard} ${effectiveSelectedPartner?.type === 'GENERIC' ? styles.genericPartnerCardSelected : ''}`}
                         onClick={handleSelectGeneric}
                         role="button"
                         tabIndex={0}
@@ -180,16 +229,18 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                             </span>
                         </div>
                     </div>
+                    )}
 
                     {/* Match Cards Carousel */}
+                    {allowMatchBasedSimulation && (
                     <div className={styles.matchesCarousel} role="region" aria-label="Available Practice Partners">
                         {isLoadingConnections ? (
                             <div className={styles.loadingMatchesNotice}>Loading matches...</div>
                         ) : activeMatches.length > 0 ? (
                             activeMatches.map((match) => {
                                 const isSelected =
-                                    selectedPartner.type === 'MATCH_BASED' &&
-                                    selectedPartner.targetUserId === match.partnerId;
+                                    effectiveSelectedPartner?.type === 'MATCH_BASED' &&
+                                    effectiveSelectedPartner.targetUserId === match.partnerId;
 
                                 return (
                                     <div
@@ -314,13 +365,13 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                         {/* View all matches tile */}
                         <div
                             className={styles.viewAllMatchesCard}
-                            onClick={() => navigate('/connections')}
+                            onClick={() => navigate(APP_ROUTES.APP.CONNECTIONS)}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
-                                    navigate('/connections');
+                                    navigate(APP_ROUTES.APP.CONNECTIONS);
                                 }
                             }}
                         >
@@ -342,6 +393,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                             <span className={styles.viewAllText}>View all matches</span>
                         </div>
                     </div>
+                    )}
                 </section>
 
                 {/* Section 2: Choose A Scenario */}
@@ -423,36 +475,38 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                 </section>
 
                 {/* Section 3: Coaching Mode Toggle */}
-                <section aria-labelledby="coaching-heading" className={styles.sectionBlock}>
-                    <h2 id="coaching-heading" className={styles.sectionTitle}>
-                        Coaching Mode
-                    </h2>
-                    <div className={styles.coachingToggleRow}>
-                        <div className={styles.segmentedToggle} role="group" aria-label="Coaching Mode">
-                            <button
-                                type="button"
-                                className={`${styles.segmentedBtn} ${isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
-                                onClick={() => setIsCoachingEnabled(true)}
-                                disabled={isStarting}
-                                aria-pressed={isCoachingEnabled}
-                            >
-                                Coach ON
-                            </button>
-                            <button
-                                type="button"
-                                className={`${styles.segmentedBtn} ${!isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
-                                onClick={() => setIsCoachingEnabled(false)}
-                                disabled={isStarting}
-                                aria-pressed={!isCoachingEnabled}
-                            >
-                                Coach OFF
-                            </button>
+                {coachingModeEnabled && (
+                    <section aria-labelledby="coaching-heading" className={styles.sectionBlock}>
+                        <h2 id="coaching-heading" className={styles.sectionTitle}>
+                            Coaching Mode
+                        </h2>
+                        <div className={styles.coachingToggleRow}>
+                            <div className={styles.segmentedToggle} role="group" aria-label="Coaching Mode">
+                                <button
+                                    type="button"
+                                    className={`${styles.segmentedBtn} ${isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
+                                    onClick={() => setIsCoachingEnabled(true)}
+                                    disabled={isStarting}
+                                    aria-pressed={isCoachingEnabled}
+                                >
+                                    Coach ON
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`${styles.segmentedBtn} ${!isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
+                                    onClick={() => setIsCoachingEnabled(false)}
+                                    disabled={isStarting}
+                                    aria-pressed={!isCoachingEnabled}
+                                >
+                                    Coach OFF
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                    <p className={styles.coachingDescription}>
-                        Get suggestions, conversation tips, and coaching feedback during your session.
-                    </p>
-                </section>
+                        <p className={styles.coachingDescription}>
+                            Get suggestions, conversation tips, and coaching feedback during your session.
+                        </p>
+                    </section>
+                )}
 
                 {/* Section 4: Ready Bar (Summary Strip) */}
                 <div className={styles.readyBar} aria-label="Session configuration summary">
@@ -472,7 +526,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                             <circle cx="12" cy="7" r="4" />
                         </svg>
-                        <span>{selectedPartner.name}</span>
+                        <span>{effectiveSelectedPartner?.name || 'No partner mode available'}</span>
                     </span>
                     <span className={styles.readyPill}>
                         <svg
@@ -491,23 +545,28 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                         </svg>
                         <span>{activeScenarioTitle}</span>
                     </span>
+                    {coachingModeEnabled && (
+                        <span className={styles.readyPill}>
+                            <svg
+                                width="12"
+                                height="12"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                <line x1="12" x2="12" y1="19" y2="22" />
+                            </svg>
+                            <span>Coach: {isCoachingEnabled ? 'ON' : 'OFF'}</span>
+                        </span>
+                    )}
                     <span className={styles.readyPill}>
-                        <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                            <line x1="12" x2="12" y1="19" y2="22" />
-                        </svg>
-                        <span>Coach: {isCoachingEnabled ? 'ON' : 'OFF'}</span>
+                        <span>Max: {maxSessionDurationMinutes} min</span>
                     </span>
                 </div>
 
@@ -517,7 +576,12 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                         type="button"
                         className={styles.startButton}
                         onClick={handleStart}
-                        disabled={isStarting || isLoadingScenarios || (!isCustomScenarioActive && !selectedScenarioId)}
+                        disabled={
+                            isStarting ||
+                            isLoadingScenarios ||
+                            !effectiveSelectedPartner ||
+                            (!isCustomScenarioActive && !selectedScenarioId)
+                        }
                     >
                         {isStarting ? (
                             <>
@@ -539,6 +603,8 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                     </button>
                 </div>
             </div>
+                </>
+            )}
         </div>
     );
 };
