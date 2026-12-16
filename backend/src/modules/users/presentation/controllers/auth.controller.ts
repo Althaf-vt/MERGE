@@ -56,8 +56,24 @@ export class AuthController {
 
   @Post(API_ENDPOINTS.AUTH.REGISTER)
   @HttpCode(HttpStatus.CREATED)
-  async register(@Body() dto: RegisterUserDto): Promise<ApiResponse<undefined>> {
-    await this._registerUserUseCase.execute(dto);
+  async register(
+    @Body() dto: RegisterUserDto,
+    @ClientInfo() client: ClientInfoData,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ApiResponse<{ accessToken: string; user: UserResponseDto } | undefined>> {
+    const result = await this._registerUserUseCase.execute(dto, client.deviceInfo, client.ipAddress);
+
+    if (!result.requiresVerification) {
+      CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken, {
+        maxAge: result.sessionTtlSeconds * USER_POLICY.MILLISECONDS_PER_SECOND,
+      });
+
+      return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.REGISTER_AUTHENTICATED_SUCCESS, {
+        accessToken: result.accessToken,
+        user: result.user,
+      });
+    }
+
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.REGISTER_SUCCESS);
   }
 
