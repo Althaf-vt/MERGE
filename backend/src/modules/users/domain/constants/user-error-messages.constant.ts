@@ -16,6 +16,8 @@ export const USER_ERROR_MESSAGES = {
   EMAIL_NOT_VERIFIED_LOGIN: 'Please verify your email before logging in.',
   EMAIL_LOGIN_DISABLED: 'Email sign-in is currently disabled.',
   GOOGLE_LOGIN_DISABLED: 'Google sign-in is currently disabled.',
+  TOO_MANY_FAILED_LOGIN_ATTEMPTS: (remainingSeconds: number) =>
+    `Too many failed login attempts. Please try again in ${remainingSeconds} seconds.`,
   REGISTRATION_CLOSED: 'New user registration is currently closed.',
   INVALID_GOOGLE_TOKEN_PAYLOAD: 'Invalid Google token payload.',
   USER_IDENTIFICATION_FAILED: 'User identification failed.',
