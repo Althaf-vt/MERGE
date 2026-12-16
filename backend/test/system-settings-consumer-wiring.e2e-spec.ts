@@ -24,7 +24,6 @@ import {
   SYSTEM_SETTINGS_REPOSITORY,
   type SystemSettingsSectionUpdatePayload,
 } from '../src/modules/system-settings/domain/interfaces/system-settings-repository.interface';
-import { SystemSettingsVersionVO } from '../src/modules/system-settings/domain/value-objects/system-settings-version.vo';
 import { SystemSettingsCacheService } from '../src/modules/system-settings/infrastructure/services/system-settings-cache.service';
 import { PublicSettingsController } from '../src/modules/system-settings/presentation/controllers/public-settings.controller';
 import { MaintenanceModeGuard } from '../src/modules/system-settings/presentation/guards/maintenance-mode.guard';
@@ -61,15 +60,20 @@ describe('SystemSettings consumer wiring (e2e)', () => {
 
   const inMemoryRepo: ISystemSettingsRepository = {
     findOrCreateDefault: async () => currentAggregate,
-    updateSectionWithVersionCheck: (expectedVersion, payload: SystemSettingsSectionUpdatePayload, adminId) => {
-      if (currentAggregate.revision !== expectedVersion) {
+    updateSectionWithRevisionCheck: (
+      expectedRevision,
+      nextVersion,
+      payload: SystemSettingsSectionUpdatePayload,
+      adminId,
+    ) => {
+      if (currentAggregate.revision !== expectedRevision) {
         return Promise.reject(new DomainException(ErrorCode.CONFLICT, 'Version conflict'));
       }
       const snap = currentAggregate.toSnapshot();
       const next = SystemSettingsAggregate.restore({
         ...snap,
         revision: snap.revision + 1,
-        version: SystemSettingsVersionVO.fromString(snap.version).bumpPatch().getValue(),
+        version: nextVersion,
         lastUpdatedByAdminId: adminId,
         lastUpdatedSection: payload.section,
         updatedAt: new Date(),
@@ -201,5 +205,36 @@ describe('SystemSettings consumer wiring (e2e)', () => {
     const cached = await cacheService.getSnapshot();
     expect(cached).toBeNull();
     expect(redisClient.del).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalidates cache before publishing the bumped SemVer and rejects stale revisions', async () => {
+    const invalidateSpy = jest.spyOn(cacheService, 'invalidate');
+    const setSnapshotSpy = jest.spyOn(cacheService, 'setSnapshot');
+
+    const updated = await updateGeneralUseCase.execute(
+      {
+        ...currentAggregate.general,
+        expectedVersion: 1,
+        platformName: 'MERGE Next',
+      },
+      'admin-e2e-2',
+    );
+
+    expect(updated.version).toBe(2);
+    expect(currentAggregate.revision).toBe(2);
+    expect(currentAggregate.version).toBe('1.0.1');
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+    expect(setSnapshotSpy).toHaveBeenCalledTimes(1);
+
+    await expect(
+      updateGeneralUseCase.execute(
+        {
+          ...currentAggregate.general,
+          expectedVersion: 1,
+          platformName: 'MERGE Stale',
+        },
+        'admin-e2e-2',
+      ),
+    ).rejects.toThrow(DomainException);
   });
 });
