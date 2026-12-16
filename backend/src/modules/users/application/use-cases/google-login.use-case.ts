@@ -16,6 +16,7 @@ import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.
 import { USER_POLICY } from '../../domain/constants/user.constants';
 import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import { resolveSessionTtlSeconds } from '../helpers/session-ttl.helper';
 
 @Injectable()
 export class GoogleLoginUseCase implements IGoogleLoginUseCase {
@@ -77,7 +78,7 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
       throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.USER_IDENTIFICATION_FAILED);
     }
 
-    const ttlSeconds = this._config.sessionTtlSeconds;
+    const ttlSeconds = resolveSessionTtlSeconds(authPolicy.sessionTimeoutDays, this._config.sessionTtlSeconds);
     const sessionId = await this._sessionService.createSession(user.id, deviceInfo, ipAddress, ttlSeconds);
 
     const tokenPayload = {
@@ -88,11 +89,12 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
     };
 
     const accessToken = this._tokenService.generateAccessToken(tokenPayload);
-    const refreshToken = this._tokenService.generateRefreshToken(tokenPayload);
+    const refreshToken = this._tokenService.generateRefreshToken(tokenPayload, ttlSeconds);
 
     return {
       accessToken,
       refreshToken,
+      sessionTtlSeconds: ttlSeconds,
       user: UserResponseMapper.toResponse(user),
     };
   }
