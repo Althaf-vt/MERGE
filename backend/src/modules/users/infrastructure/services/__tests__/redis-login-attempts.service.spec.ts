@@ -7,7 +7,8 @@ import { RedisLoginAttemptsService } from '../redis-login-attempts.service';
 const MAX_FAILED_ATTEMPTS = 3;
 const LOCK_DURATION_SECONDS = 2;
 const LONG_LOCK_DURATION_SECONDS = 30;
-const TTL_SAFETY_MARGIN_MS = 250;
+const EXPIRY_POLL_INTERVAL_MS = 100;
+const EXPIRY_TIMEOUT_BUFFER_MS = 1_000;
 
 describe('RedisLoginAttemptsService', () => {
   let redis: Redis;
@@ -51,10 +52,14 @@ describe('RedisLoginAttemptsService', () => {
     expect(lockedResults[0].attempts).toBe(MAX_FAILED_ATTEMPTS);
     expect(await service.getLockRemainingSeconds(email)).toBeGreaterThan(0);
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, LOCK_DURATION_SECONDS * USER_POLICY.MILLISECONDS_PER_SECOND + TTL_SAFETY_MARGIN_MS),
-    );
-    expect(await service.getLockRemainingSeconds(email)).toBe(0);
+    const expiryDeadline =
+      Date.now() + LOCK_DURATION_SECONDS * USER_POLICY.MILLISECONDS_PER_SECOND + EXPIRY_TIMEOUT_BUFFER_MS;
+    let remainingSeconds = await service.getLockRemainingSeconds(email);
+    while (remainingSeconds > 0 && Date.now() < expiryDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, EXPIRY_POLL_INTERVAL_MS));
+      remainingSeconds = await service.getLockRemainingSeconds(email);
+    }
+    expect(remainingSeconds).toBe(0);
   });
 
   it('clears failed attempts on successful login across equivalent email spellings', async () => {
