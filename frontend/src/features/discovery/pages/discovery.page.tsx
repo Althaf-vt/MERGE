@@ -12,6 +12,7 @@ import { PriorityIntroModal } from '../components/priority-intro-modal.component
 import { DiscoveryFilterDrawer } from '../components/discovery-filter-drawer.component';
 import { useGetUserCreditBalanceQuery, useGetUserSubscriptionQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import styles from './discovery.module.css';
 
 const emptyStateVariants: Variants = {
@@ -48,9 +49,13 @@ export const DiscoveryPage: React.FC = () => {
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
     const { data: subscriptionResponse } = useGetUserSubscriptionQuery();
+    const { publicSettings } = usePublicSettings();
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
     const subscription = subscriptionResponse?.data;
     const hasAdvancedFilters = Boolean(
-        subscription?.isActive && subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
+        subscriptionsEnabled &&
+        subscription?.isActive &&
+        subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
     );
 
     const wheelAccumulatorRef = useRef<number>(0);
