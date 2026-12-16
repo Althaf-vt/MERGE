@@ -2,6 +2,9 @@ import { ScenarioTimeframe } from '../../../../shared/domain/enums/scene-partner
 
 export const SCENE_PARTNER_POLICY = {
   DEFAULT_MAX_DURATION_MINUTES: 20,
+  DEFAULT_CUSTOM_SCENARIO_TITLE: 'Custom Scenario',
+  CUSTOM_SCENARIO_ID_PREFIX: 'scenario-custom-',
+  DEFAULT_USER_DISPLAY_NAME: 'User',
   MIN_MESSAGE_LENGTH: 1,
   MAX_MESSAGE_LENGTH: 1000,
   MIN_SCENARIO_TITLE_LENGTH: 3,
@@ -45,6 +48,10 @@ export const SCENE_PARTNER_ERROR_MESSAGES = {
   MESSAGE_TOO_LONG: (max: number) => `Message content cannot exceed ${max} characters.`,
   SUBSCRIPTION_REQUIRED:
     'Scene Partner is a premium capability. An active subscription is required to start a rehearsal session.',
+  SCENE_PARTNER_DISABLED: 'Scene Partner is currently disabled by system policy.',
+  GENERIC_SIMULATION_DISABLED: 'Generic simulations are currently disabled by system policy.',
+  MATCH_BASED_SIMULATION_DISABLED: 'Match-based simulations are currently disabled by system policy.',
+  USER_PROFILE_INELIGIBLE: 'Your profile must be active, visible, and eligible to start a Scene Partner session.',
   ACTIVE_SESSION_EXISTS:
     'You already have an active simulation session in progress. Please conclude or resume it before starting a new one.',
   SIMULATION_REPLY_EMPTY: 'AI simulation reply cannot be empty.',
