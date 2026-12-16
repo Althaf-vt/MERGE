@@ -47,13 +47,15 @@ const createAiPolicy = (overrides: Partial<AiFeaturesPolicyDto> = {}): AiFeature
   ...overrides,
 });
 
-const createActiveSession = (options: {
-  status?: SceneSessionStatus;
-  isCoachingEnabled?: boolean;
-  maxDurationMinutes?: number;
-  createdAt?: Date;
-  totalPausedMs?: number;
-} = {}): SceneSession =>
+const createActiveSession = (
+  options: {
+    status?: SceneSessionStatus;
+    isCoachingEnabled?: boolean;
+    maxDurationMinutes?: number;
+    createdAt?: Date;
+    totalPausedMs?: number;
+  } = {},
+): SceneSession =>
   new SceneSession({
     id: 'session-1',
     userId: 'user-1',
@@ -114,7 +116,7 @@ describe('Batch 19: Scene Partner active session and coaching policy', () => {
         sessionRepository,
         aiService,
         userContextFacade,
-        endSessionUseCase as IEndSceneSessionUseCase,
+        endSessionUseCase,
         aiFeaturesSettingsFacade,
       ),
       resumeSession: new ResumeSceneSessionUseCase(sessionRepository, aiFeaturesSettingsFacade),
@@ -167,10 +169,12 @@ describe('Batch 19: Scene Partner active session and coaching policy', () => {
       false,
     );
 
-    await expect(deps.updateCoaching.execute('user-1', 'session-1', { isCoachingEnabled: true })).rejects.toMatchObject({
-      code: ErrorCode.FORBIDDEN,
-      message: SCENE_PARTNER_ERROR_MESSAGES.COACHING_MODE_DISABLED,
-    } satisfies Partial<DomainException>);
+    await expect(deps.updateCoaching.execute('user-1', 'session-1', { isCoachingEnabled: true })).rejects.toMatchObject(
+      {
+        code: ErrorCode.FORBIDDEN,
+        message: SCENE_PARTNER_ERROR_MESSAGES.COACHING_MODE_DISABLED,
+      } satisfies Partial<DomainException>,
+    );
 
     const turnedOff = await deps.updateCoaching.execute('user-1', 'session-1', { isCoachingEnabled: false });
     expect(turnedOff.isCoachingEnabled).toBe(false);
