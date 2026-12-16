@@ -17,19 +17,21 @@ export abstract class BaseUpdateSettingsSectionUseCase {
   ) {}
 
   protected async _executeSectionUpdate(
-    expectedVersion: number,
+    expectedRevision: number,
     adminId: string,
-    applySectionUpdate: (aggregate: SystemSettingsAggregate) => SystemSettingsSectionUpdatePayload,
+    applySectionUpdate: (
+      aggregate: SystemSettingsAggregate,
+    ) => SystemSettingsSectionUpdatePayload & { bumpType?: 'patch' | 'minor' },
   ): Promise<AdminSystemSettingsResponseDto> {
     const aggregate = await this._repository.findOrCreateDefault();
-    if (aggregate.revision !== expectedVersion) {
+    if (aggregate.revision !== expectedRevision) {
       throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
     }
 
-    const nextVersion = aggregate.computeNextVersion();
-    const payload = applySectionUpdate(aggregate);
+    const { bumpType = 'patch', ...payload } = applySectionUpdate(aggregate);
+    const nextVersion = aggregate.computeNextVersion(bumpType);
     const updatedAggregate = await this._repository.updateSectionWithRevisionCheck(
-      expectedVersion,
+      expectedRevision,
       nextVersion,
       payload,
       adminId,
