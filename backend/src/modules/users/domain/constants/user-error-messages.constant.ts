@@ -69,6 +69,7 @@ export const USER_ERROR_MESSAGES = {
   UNSUPPORTED_COUNTRY: (country: string) => `Country '${country}' is not currently supported.`,
   INVALID_STATE_FOR_COUNTRY: (state: string, country: string) => `Invalid state '${state}' for country '${country}'.`,
   INVALID_CITY_FOR_STATE: (city: string, state: string) => `City '${city}' does not belong to state '${state}'.`,
+  INVALID_GEO_COORDINATES: 'Geographic coordinates must be valid [longitude, latitude] bounds.',
   AGE_MIN_EXCEEDS_MAX: 'Minimum age cannot exceed maximum age.',
   AGE_MIN_GREATER_THAN_MAX: 'Minimum age cannot be greater than maximum age.',
 
