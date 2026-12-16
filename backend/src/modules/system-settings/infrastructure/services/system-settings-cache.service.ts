@@ -91,7 +91,8 @@ export class SystemSettingsCacheService implements ISystemSettingsCacheService, 
         !Number.isSafeInteger(parsed.revision) ||
         parsed.revision < SYSTEM_SETTINGS_DEFAULT_REVISION ||
         typeof parsed.version !== 'string' ||
-        !parsed.general
+        !parsed.general ||
+        !Array.isArray(parsed.notifications?.templates)
       ) {
         return null;
       }
