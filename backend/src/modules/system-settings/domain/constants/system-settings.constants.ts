@@ -1,6 +1,17 @@
-import { SystemSettingsSectionsProps } from '../interfaces/system-settings.types';
+import {
+  CoreNotificationTemplateMetadata,
+  NotificationTemplatesMap,
+  SystemSettingsSectionsProps,
+} from '../interfaces/system-settings.types';
 
 export const SYSTEM_SETTINGS_KEY = 'PLATFORM_DEFAULT';
+
+export const SYSTEM_SETTINGS_DEFAULT_REVISION = 1;
+export const SYSTEM_SETTINGS_DEFAULT_VERSION = '1.0.0';
+export const SYSTEM_SETTINGS_VERSION_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+export const SYSTEM_SETTINGS_LEGACY_VERSION_MAJOR = 1;
+export const SYSTEM_SETTINGS_LEGACY_VERSION_MINOR = 0;
+export const NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 
 export const SYSTEM_SETTINGS_BOUNDS = {
   PLATFORM_NAME_MIN_LENGTH: 2,
@@ -37,9 +48,74 @@ export const SYSTEM_SETTINGS_BOUNDS = {
   SLA_MINUTES_MIN: 1,
   INACTIVE_PROMPT_DAYS_MIN: 3,
   INACTIVE_PROMPT_DAYS_MAX: 90,
+  TEMPLATE_KEY_MIN_LENGTH: 1,
+  TEMPLATE_KEY_MAX_LENGTH: 64,
+  TEMPLATE_NAME_MIN_LENGTH: 1,
+  TEMPLATE_NAME_MAX_LENGTH: 80,
+  TEMPLATE_DESC_MIN_LENGTH: 0,
+  TEMPLATE_DESC_MAX_LENGTH: 200,
+  TEMPLATE_SUBJECT_MIN_LENGTH: 1,
   TEMPLATE_SUBJECT_MAX_LENGTH: 120,
+  TEMPLATE_BODY_MIN_LENGTH: 1,
   TEMPLATE_BODY_MAX_LENGTH: 2000,
+  MAX_CUSTOM_TEMPLATES: 25,
+  REVISION_MIN: 1,
 } as const;
+
+export const NOTIFICATION_TEMPLATE_KEY_REGEX = /^[a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*$/;
+
+export const CORE_NOTIFICATION_TEMPLATE_KEYS = [
+  'lumenMatchAlert',
+  'subscriptionExpiry',
+  'inactivityReminder',
+  'maintenanceNotice',
+] as const;
+
+export const CORE_NOTIFICATION_TEMPLATE_METADATA: readonly CoreNotificationTemplateMetadata[] = [
+  {
+    id: 'core-lumenMatchAlert',
+    key: 'lumenMatchAlert',
+    name: 'Lumen Match Alert',
+    description: 'Sent when Lumen curates a new match recommendation.',
+  },
+  {
+    id: 'core-subscriptionExpiry',
+    key: 'subscriptionExpiry',
+    name: 'Subscription Expiry Warning',
+    description: 'Sent before a user subscription expires.',
+  },
+  {
+    id: 'core-inactivityReminder',
+    key: 'inactivityReminder',
+    name: 'Inactivity Reminder',
+    description: 'Sent to prompt inactive users to return to MERGE.',
+  },
+  {
+    id: 'core-maintenanceNotice',
+    key: 'maintenanceNotice',
+    name: 'Maintenance Notice',
+    description: 'Sent to notify users of scheduled platform maintenance.',
+  },
+] as const;
+
+export const DEFAULT_NOTIFICATION_TEMPLATE_COPY: NotificationTemplatesMap = {
+  lumenMatchAlert: {
+    subject: 'You have a new Lumen match recommendation',
+    body: 'Lumen found a thoughtful new match for you on MERGE. Open your inbox to review the introduction draft.',
+  },
+  subscriptionExpiry: {
+    subject: 'Your MERGE Premium subscription is expiring soon',
+    body: 'Renew your subscription to keep unlimited Lumen recommendations and Scene Partner access active.',
+  },
+  inactivityReminder: {
+    subject: 'New people are waiting to connect on MERGE',
+    body: 'Log back in to explore updated recommendations and active conversations.',
+  },
+  maintenanceNotice: {
+    subject: 'Scheduled MERGE platform maintenance',
+    body: 'MERGE will be briefly unavailable for scheduled maintenance. Thank you for your patience.',
+  },
+};
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
   general: {
@@ -108,23 +184,39 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
     recommendationRemindersEnabled: true,
     subscriptionExpiryWarningsEnabled: true,
     inactiveUserPromptDays: 7,
-    templates: {
-      lumenMatchAlert: {
-        subject: 'You have a new Lumen match recommendation',
-        body: 'Lumen found a thoughtful new match for you on MERGE. Open your inbox to review the introduction draft.',
+    templates: [
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[0],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      subscriptionExpiry: {
-        subject: 'Your MERGE Premium subscription is expiring soon',
-        body: 'Renew your subscription to keep unlimited Lumen recommendations and Scene Partner access active.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[1],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      inactivityReminder: {
-        subject: 'New people are waiting to connect on MERGE',
-        body: 'Log back in to explore updated recommendations and active conversations.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[2],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      maintenanceNotice: {
-        subject: 'Scheduled MERGE platform maintenance',
-        body: 'MERGE will be briefly unavailable for scheduled maintenance. Thank you for your patience.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[3],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-    },
+    ],
   },
 };

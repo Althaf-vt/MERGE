@@ -4,15 +4,20 @@ import { Model } from 'mongoose';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { SYSTEM_SETTINGS_ERROR_MESSAGES } from '../../domain/constants/system-settings-error-messages.constant';
-import { SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
+import { DEFAULT_SYSTEM_SETTINGS, SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
 import { SystemSettingsAggregate } from '../../domain/entities/system-settings.entity';
+import { SettingsSection } from '../../domain/enums/system-settings.enums';
 import {
   ISystemSettingsRepository,
   SystemSettingsSectionUpdatePayload,
 } from '../../domain/interfaces/system-settings-repository.interface';
 import { MONGO_DUPLICATE_KEY_ERROR_CODE } from '../constants/system-settings-persistence.constant';
 import { SystemSettingsPersistenceMapper } from './mappers/system-settings-persistence.mapper';
-import { SystemSettingsDocument, SystemSettingsSchemaClass } from './system-settings.schema';
+import {
+  SystemSettingsDocument,
+  SystemSettingsPersistenceRecord,
+  SystemSettingsSchemaClass,
+} from './system-settings.schema';
 
 @Injectable()
 export class MongoSystemSettingsRepository implements ISystemSettingsRepository {
@@ -22,7 +27,10 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
   ) {}
 
   async findOrCreateDefault(): Promise<SystemSettingsAggregate> {
-    const existing = await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).exec();
+    const existing = await this._model
+      .findOne({ settingsKey: SYSTEM_SETTINGS_KEY })
+      .lean<SystemSettingsPersistenceRecord>()
+      .exec();
     if (existing) {
       return SystemSettingsPersistenceMapper.toDomain(existing);
     }
@@ -37,6 +45,7 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
           { $setOnInsert: insertData },
           { upsert: true, returnDocument: 'after' },
         )
+        .lean<SystemSettingsPersistenceRecord>()
         .exec();
 
       if (!created) {
@@ -47,7 +56,10 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
     } catch (error: unknown) {
       const mongoError = error as { code?: number };
       if (mongoError.code === MONGO_DUPLICATE_KEY_ERROR_CODE) {
-        const doc = await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).exec();
+        const doc = await this._model
+          .findOne({ settingsKey: SYSTEM_SETTINGS_KEY })
+          .lean<SystemSettingsPersistenceRecord>()
+          .exec();
         if (doc) {
           return SystemSettingsPersistenceMapper.toDomain(doc);
         }
@@ -56,35 +68,129 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
     }
   }
 
-  async updateSectionWithVersionCheck(
-    expectedVersion: number,
+  async updateSectionWithRevisionCheck(
+    expectedRevision: number,
+    nextVersion: string,
     payload: SystemSettingsSectionUpdatePayload,
     updatedByAdminId: string,
   ): Promise<SystemSettingsAggregate> {
     const fieldName = SystemSettingsPersistenceMapper.getSectionField(payload.section);
+    const existingForMigration =
+      payload.section !== SettingsSection.NOTIFICATIONS
+        ? await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).lean<SystemSettingsPersistenceRecord>().exec()
+        : null;
 
-    const updated = await this._model
-      .findOneAndUpdate(
+    const migrated = await this._updateMigratedRow(
+      expectedRevision,
+      nextVersion,
+      fieldName,
+      payload,
+      updatedByAdminId,
+      existingForMigration ?? undefined,
+    );
+    if (migrated) {
+      return SystemSettingsPersistenceMapper.toDomain(migrated);
+    }
+
+    const unmigrated = await this._model
+      .findOne({ settingsKey: SYSTEM_SETTINGS_KEY, revision: { $exists: false } })
+      .lean<SystemSettingsPersistenceRecord>()
+      .exec();
+
+    if (unmigrated) {
+      const derivedRevision = SystemSettingsPersistenceMapper.deriveLegacyRevision(unmigrated.version);
+      if (derivedRevision !== expectedRevision) {
+        throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
+      }
+
+      const legacyUpdated = await this._model.collection.findOneAndUpdate(
         {
           settingsKey: SYSTEM_SETTINGS_KEY,
-          version: expectedVersion,
+          revision: { $exists: false },
+          version: unmigrated.version,
         },
         {
           $set: {
-            [fieldName]: payload.data,
-            lastUpdatedByAdminId: updatedByAdminId,
-            lastUpdatedSection: payload.section,
+            ...this._buildUpdateFields(fieldName, nextVersion, payload, updatedByAdminId, unmigrated),
+            revision: expectedRevision + 1,
+            updatedAt: new Date(),
           },
-          $inc: { version: 1 },
+        },
+        { returnDocument: 'after' },
+      );
+
+      if (legacyUpdated) {
+        return SystemSettingsPersistenceMapper.toDomain(legacyUpdated as unknown as SystemSettingsPersistenceRecord);
+      }
+
+      const retried = await this._updateMigratedRow(
+        expectedRevision,
+        nextVersion,
+        fieldName,
+        payload,
+        updatedByAdminId,
+        existingForMigration ?? undefined,
+      );
+      if (retried) {
+        return SystemSettingsPersistenceMapper.toDomain(retried);
+      }
+    }
+
+    throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
+  }
+
+  private async _updateMigratedRow(
+    expectedRevision: number,
+    nextVersion: string,
+    fieldName: string,
+    payload: SystemSettingsSectionUpdatePayload,
+    updatedByAdminId: string,
+    existingRecord?: SystemSettingsPersistenceRecord,
+  ): Promise<SystemSettingsPersistenceRecord | null> {
+    return this._model
+      .findOneAndUpdate(
+        {
+          settingsKey: SYSTEM_SETTINGS_KEY,
+          revision: expectedRevision,
+        },
+        {
+          $set: this._buildUpdateFields(fieldName, nextVersion, payload, updatedByAdminId, existingRecord),
+          $inc: { revision: 1 },
         },
         { returnDocument: 'after' },
       )
+      .lean<SystemSettingsPersistenceRecord>()
       .exec();
+  }
 
-    if (!updated) {
-      throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
+  private _buildUpdateFields(
+    fieldName: string,
+    nextVersion: string,
+    payload: SystemSettingsSectionUpdatePayload,
+    updatedByAdminId: string,
+    existingRecord?: SystemSettingsPersistenceRecord,
+  ): Record<string, unknown> {
+    const fields: Record<string, unknown> = {
+      [fieldName]: payload.data,
+      version: nextVersion,
+      lastUpdatedByAdminId: updatedByAdminId,
+      lastUpdatedSection: payload.section,
+    };
+
+    if (payload.section !== SettingsSection.NOTIFICATIONS && existingRecord) {
+      const normalized = SystemSettingsPersistenceMapper.normalizeNotificationTemplates(
+        existingRecord.notifications?.templates,
+        existingRecord.updatedAt ?? existingRecord.createdAt,
+      );
+      if (normalized.needsMigration) {
+        fields.notifications = {
+          ...DEFAULT_SYSTEM_SETTINGS.notifications,
+          ...(existingRecord.notifications ?? {}),
+          templates: normalized.templates,
+        };
+      }
     }
 
-    return SystemSettingsPersistenceMapper.toDomain(updated);
+    return fields;
   }
 }

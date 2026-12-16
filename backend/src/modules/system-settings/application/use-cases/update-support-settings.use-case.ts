@@ -27,7 +27,7 @@ export class UpdateSupportSettingsUseCase
   }
 
   execute(dto: UpdateSupportSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateSupport(SystemSettingsDtoMapper.toSupportProps(dto), adminId);
       return { section: SettingsSection.SUPPORT, data: aggregate.support };
     });

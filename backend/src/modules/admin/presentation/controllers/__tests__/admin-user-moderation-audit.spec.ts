@@ -40,9 +40,9 @@ describe('AdminUsersController direct moderation audit logging', () => {
     interceptor = new AdminAuditInterceptor(reflector, adminAuditFacade);
   });
 
-  function getHandler(methodName: keyof AdminUsersController): object {
+  function getHandler(methodName: keyof AdminUsersController): (...args: never[]) => unknown {
     const descriptor = Object.getOwnPropertyDescriptor(AdminUsersController.prototype, methodName);
-    return descriptor?.value as object;
+    return descriptor?.value as (...args: never[]) => unknown;
   }
 
   async function executeIntercepted(

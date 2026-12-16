@@ -3,7 +3,9 @@ import Redis from 'ioredis';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { ISystemSettingsCacheService } from '../../application/interfaces/system-settings-cache.interface';
+import { SYSTEM_SETTINGS_DEFAULT_REVISION } from '../../domain/constants/system-settings.constants';
 import { SystemSettingsSnapshot } from '../../domain/interfaces/system-settings.types';
+import { SystemSettingsVersionVO } from '../../domain/value-objects/system-settings-version.vo';
 import { SYSTEM_SETTINGS_CACHE_CONFIG } from '../constants/system-settings-redis.constant';
 
 @Injectable()
@@ -83,9 +85,19 @@ export class SystemSettingsCacheService implements ISystemSettingsCacheService, 
   private _deserializeSnapshot(raw: string): SystemSettingsSnapshot | null {
     try {
       const parsed = JSON.parse(raw) as SystemSettingsSnapshot;
-      if (!parsed || typeof parsed.version !== 'number' || !parsed.general) {
+      if (
+        !parsed ||
+        typeof parsed.revision !== 'number' ||
+        !Number.isSafeInteger(parsed.revision) ||
+        parsed.revision < SYSTEM_SETTINGS_DEFAULT_REVISION ||
+        typeof parsed.version !== 'string' ||
+        !parsed.general ||
+        !Array.isArray(parsed.notifications?.templates)
+      ) {
         return null;
       }
+
+      SystemSettingsVersionVO.fromString(parsed.version);
 
       return {
         ...parsed,

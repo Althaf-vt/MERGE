@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { ADMIN_SETTINGS_BOUNDS } from '../constants/admin-settings.constants';
+import {
+    ADMIN_SETTINGS_BOUNDS,
+    CORE_NOTIFICATION_TEMPLATE_KEYS,
+    NOTIFICATION_TEMPLATE_KEY_REGEX,
+} from '../constants/admin-settings.constants';
 import type {
     AiFeaturesSettingsDto,
     AuthSettingsDto,
@@ -7,6 +11,7 @@ import type {
     ModerationSettingsDto,
     MonetizationSettingsDto,
     NotificationSettingsDto,
+    NotificationTemplateEditableDto,
     SupportSettingsDto,
 } from '../types/admin-settings.types';
 
@@ -221,7 +226,34 @@ export const supportSettingsSchema: z.ZodType<SupportSettingsDto> = z.object({
     ),
 });
 
-const notificationTemplateCopySchema = z.object({
+const notificationTemplateEditableShape = {
+    key: z
+        .string()
+        .trim()
+        .min(ADMIN_SETTINGS_BOUNDS.TEMPLATE_KEY_MIN_LENGTH, 'Template key is required.')
+        .max(
+            ADMIN_SETTINGS_BOUNDS.TEMPLATE_KEY_MAX_LENGTH,
+            `Template key cannot exceed ${ADMIN_SETTINGS_BOUNDS.TEMPLATE_KEY_MAX_LENGTH} characters.`,
+        )
+        .regex(
+            NOTIFICATION_TEMPLATE_KEY_REGEX,
+            'Template key must use ASCII alphanumeric segments separated by single underscores.',
+        ),
+    name: z
+        .string()
+        .trim()
+        .min(ADMIN_SETTINGS_BOUNDS.TEMPLATE_NAME_MIN_LENGTH, 'Template name is required.')
+        .max(
+            ADMIN_SETTINGS_BOUNDS.TEMPLATE_NAME_MAX_LENGTH,
+            `Template name cannot exceed ${ADMIN_SETTINGS_BOUNDS.TEMPLATE_NAME_MAX_LENGTH} characters.`,
+        ),
+    description: z
+        .string()
+        .trim()
+        .max(
+            ADMIN_SETTINGS_BOUNDS.TEMPLATE_DESC_MAX_LENGTH,
+            `Description cannot exceed ${ADMIN_SETTINGS_BOUNDS.TEMPLATE_DESC_MAX_LENGTH} characters.`,
+        ),
     subject: z
         .string()
         .trim()
@@ -238,6 +270,19 @@ const notificationTemplateCopySchema = z.object({
             ADMIN_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH,
             `Body cannot exceed ${ADMIN_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH} characters.`,
         ),
+    isEnabled: z.boolean(),
+};
+
+export const notificationTemplateFormSchema: z.ZodType<NotificationTemplateEditableDto> = z.object(
+    notificationTemplateEditableShape,
+);
+
+const notificationTemplateRecordSchema = z.object({
+    id: z.string(),
+    ...notificationTemplateEditableShape,
+    isCore: z.boolean(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
 });
 
 export const notificationSettingsSchema: z.ZodType<NotificationSettingsDto> = z.object({
@@ -250,10 +295,7 @@ export const notificationSettingsSchema: z.ZodType<NotificationSettingsDto> = z.
         ADMIN_SETTINGS_BOUNDS.INACTIVE_PROMPT_DAYS_MAX,
         'Inactive user prompt days',
     ),
-    templates: z.object({
-        lumenMatchAlert: notificationTemplateCopySchema,
-        subscriptionExpiry: notificationTemplateCopySchema,
-        inactivityReminder: notificationTemplateCopySchema,
-        maintenanceNotice: notificationTemplateCopySchema,
-    }),
+    templates: z
+        .array(notificationTemplateRecordSchema)
+        .min(CORE_NOTIFICATION_TEMPLATE_KEYS.length, 'Core notification templates must remain present.'),
 });

@@ -1,4 +1,4 @@
-import type { AdminSettingsTabMeta, NotificationTemplateKey, SupportSlaPriority } from '../types/admin-settings.types';
+import type { AdminSettingsTabMeta, SupportSlaPriority } from '../types/admin-settings.types';
 
 export const ADMIN_SETTINGS_BOUNDS = {
     PLATFORM_NAME_MIN_LENGTH: 2,
@@ -35,8 +35,14 @@ export const ADMIN_SETTINGS_BOUNDS = {
     SLA_MINUTES_MIN: 1,
     INACTIVE_PROMPT_DAYS_MIN: 3,
     INACTIVE_PROMPT_DAYS_MAX: 90,
+    TEMPLATE_KEY_MIN_LENGTH: 1,
+    TEMPLATE_KEY_MAX_LENGTH: 64,
+    TEMPLATE_NAME_MIN_LENGTH: 1,
+    TEMPLATE_NAME_MAX_LENGTH: 80,
+    TEMPLATE_DESC_MAX_LENGTH: 200,
     TEMPLATE_SUBJECT_MAX_LENGTH: 120,
     TEMPLATE_BODY_MAX_LENGTH: 2000,
+    MAX_CUSTOM_TEMPLATES: 25,
 } as const;
 
 export const ADMIN_SETTINGS_TABS: readonly AdminSettingsTabMeta[] = [
@@ -86,28 +92,18 @@ export const SUPPORT_PRIORITY_META: Record<SupportSlaPriority, { label: string; 
     P3: { label: 'P3 · Low', hint: 'Feedback requests and minor UI issues' },
 };
 
-export const NOTIFICATION_TEMPLATE_ORDER: readonly NotificationTemplateKey[] = [
+export const NOTIFICATION_TEMPLATE_KEY_REGEX = /^[a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*$/;
+
+export const CORE_NOTIFICATION_TEMPLATE_KEYS = [
     'lumenMatchAlert',
     'subscriptionExpiry',
     'inactivityReminder',
     'maintenanceNotice',
 ] as const;
 
-export const NOTIFICATION_TEMPLATE_META: Record<NotificationTemplateKey, { label: string; description: string }> = {
-    lumenMatchAlert: {
-        label: 'Lumen Match Alert',
-        description: 'Sent when Lumen prepares new curated recommendations.',
-    },
-    subscriptionExpiry: {
-        label: 'Subscription Expiry Warning',
-        description: 'Sent prior to a subscription expiration or renewal failure.',
-    },
-    inactivityReminder: {
-        label: 'Inactivity Reminder',
-        description: 'Sent after a member remains inactive for the configured threshold.',
-    },
-    maintenanceNotice: {
-        label: 'Maintenance Notice',
-        description: 'Displayed when scheduled platform maintenance is announced.',
-    },
-};
+export const NOTIFICATION_TEMPLATE_BADGE_LABELS = {
+    CORE: 'Core',
+    CUSTOM: 'Custom',
+    ENABLED: 'Enabled',
+    DISABLED: 'Disabled',
+} as const;

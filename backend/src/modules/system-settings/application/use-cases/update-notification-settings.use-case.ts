@@ -27,11 +27,12 @@ export class UpdateNotificationSettingsUseCase
   }
 
   execute(dto: UpdateNotificationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
-      aggregate.updateNotifications(SystemSettingsDtoMapper.toNotificationProps(dto), adminId);
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
+      const bumpType = aggregate.updateNotifications(SystemSettingsDtoMapper.toNotificationProps(dto), adminId);
       return {
         section: SettingsSection.NOTIFICATIONS,
         data: aggregate.notifications,
+        bumpType,
       };
     });
   }

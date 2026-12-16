@@ -4,11 +4,12 @@ import {
   GeneralSettingsProps,
   ModerationSettingsProps,
   MonetizationSettingsProps,
-  NotificationSettingsProps,
-  NotificationTemplatesMap,
+  NotificationTemplateCatalogEntryInput,
+  NotificationTemplateRecord,
   SupportSettingsProps,
   SupportSlaDefaults,
   SystemSettingsSnapshot,
+  UpdateNotificationsInput,
 } from '../../domain/interfaces/system-settings.types';
 import { AdminSystemSettingsResponseDto, PublicSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateAiFeaturesSettingsDto, UpdateModerationSettingsDto } from '../dtos/update-ai-moderation-settings.dto';
@@ -23,6 +24,7 @@ export class SystemSettingsDtoMapper {
   public static toAdminResponseDto(snapshot: SystemSettingsSnapshot): AdminSystemSettingsResponseDto {
     return {
       id: snapshot.id ?? '',
+      revision: snapshot.revision,
       version: snapshot.version,
       general: { ...snapshot.general },
       authentication: { ...snapshot.authentication },
@@ -35,7 +37,7 @@ export class SystemSettingsDtoMapper {
       },
       notifications: {
         ...snapshot.notifications,
-        templates: SystemSettingsDtoMapper._cloneNotificationTemplates(snapshot.notifications.templates),
+        templates: snapshot.notifications.templates.map((template) => ({ ...template })),
       },
       lastUpdatedByAdminId: snapshot.lastUpdatedByAdminId ?? null,
       lastUpdatedSection: snapshot.lastUpdatedSection ?? null,
@@ -149,15 +151,39 @@ export class SystemSettingsDtoMapper {
     };
   }
 
-  public static toNotificationProps(dto: UpdateNotificationSettingsDto): NotificationSettingsProps {
+  public static toNotificationProps(dto: UpdateNotificationSettingsDto): UpdateNotificationsInput {
+    const templates: NotificationTemplateCatalogEntryInput[] = dto.templates.map((entry) => ({
+      id: entry.id,
+      key: entry.key,
+      name: entry.name,
+      description: entry.description,
+      subject: entry.subject,
+      body: entry.body,
+      isEnabled: entry.isEnabled,
+      isCore: entry.isCore,
+    }));
+
     return {
       pushNotificationsEnabled: dto.pushNotificationsEnabled,
       emailNotificationsEnabled: dto.emailNotificationsEnabled,
       recommendationRemindersEnabled: dto.recommendationRemindersEnabled,
       subscriptionExpiryWarningsEnabled: dto.subscriptionExpiryWarningsEnabled,
       inactiveUserPromptDays: dto.inactiveUserPromptDays,
-      templates: SystemSettingsDtoMapper._cloneNotificationTemplates(dto.templates),
+      templates,
     };
+  }
+
+  public static toEnabledTemplateByKey(
+    templates: readonly NotificationTemplateRecord[],
+    key: string,
+  ): NotificationTemplateRecord | null {
+    const normalizedKey = key.trim().toLowerCase();
+    if (!normalizedKey) {
+      return null;
+    }
+
+    const match = templates.find((template) => template.key.toLowerCase() === normalizedKey && template.isEnabled);
+    return match ? { ...match } : null;
   }
 
   private static _cloneSlaDefaults(slaDefaults: SupportSlaDefaults): SupportSlaDefaults {
@@ -166,15 +192,6 @@ export class SystemSettingsDtoMapper {
       P1: { ...slaDefaults.P1 },
       P2: { ...slaDefaults.P2 },
       P3: { ...slaDefaults.P3 },
-    };
-  }
-
-  private static _cloneNotificationTemplates(templates: NotificationTemplatesMap): NotificationTemplatesMap {
-    return {
-      lumenMatchAlert: { ...templates.lumenMatchAlert },
-      subscriptionExpiry: { ...templates.subscriptionExpiry },
-      inactivityReminder: { ...templates.inactivityReminder },
-      maintenanceNotice: { ...templates.maintenanceNotice },
     };
   }
 }

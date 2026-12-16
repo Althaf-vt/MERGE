@@ -17,12 +17,14 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
       monetization,
       aiFeatures,
       settingsKey: SYSTEM_SETTINGS_KEY,
-      version: 1,
+      revision: 4,
+      version: '1.0.3',
       lastUpdatedByAdminId: 'admin-fixture',
       lastUpdatedSection: 'general',
     };
 
-    expect(SystemSettingsDtoMapper.toPublicResponseDto(snapshot)).toStrictEqual({
+    const publicDto = SystemSettingsDtoMapper.toPublicResponseDto(snapshot);
+    expect(publicDto).toStrictEqual({
       platformName: general.platformName,
       platformDescription: general.platformDescription,
       supportEmail: general.supportEmail,
@@ -52,5 +54,30 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
       allowMatchBasedSimulation: aiFeatures.allowMatchBasedSimulation,
       maxSessionDurationMinutes: aiFeatures.maxSessionDurationMinutes,
     } satisfies PublicSettingsResponseDto);
+    expect(publicDto).not.toHaveProperty('revision');
+    expect(publicDto).not.toHaveProperty('version');
+    const adminDto = SystemSettingsDtoMapper.toAdminResponseDto(snapshot);
+    expect(adminDto.revision).toBe(4);
+    expect(adminDto.version).toBe('1.0.3');
+    expect(adminDto.notifications.templates).toHaveLength(defaults.notifications.templates.length);
+    expect(adminDto.notifications.templates[0]).toEqual(defaults.notifications.templates[0]);
+    expect(adminDto.notifications.templates[0]).not.toBe(defaults.notifications.templates[0]);
+  });
+
+  describe('toEnabledTemplateByKey', () => {
+    it('returns a cloned enabled template by case-insensitive key and null for disabled or missing keys', () => {
+      const templates = [
+        { ...DEFAULT_SYSTEM_SETTINGS.notifications.templates[0], isEnabled: true },
+        { ...DEFAULT_SYSTEM_SETTINGS.notifications.templates[1], isEnabled: false },
+      ];
+
+      const enabled = SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, '  LUMENMATCHALERT  ');
+      expect(enabled).toEqual(templates[0]);
+      expect(enabled).not.toBe(templates[0]);
+
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, 'subscriptionExpiry')).toBeNull();
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, 'nonexistent_key')).toBeNull();
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, '   ')).toBeNull();
+    });
   });
 });

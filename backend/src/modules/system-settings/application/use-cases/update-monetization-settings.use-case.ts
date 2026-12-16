@@ -27,7 +27,7 @@ export class UpdateMonetizationSettingsUseCase
   }
 
   execute(dto: UpdateMonetizationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateMonetization(SystemSettingsDtoMapper.toMonetizationProps(dto), adminId);
       return {
         section: SettingsSection.MONETIZATION,

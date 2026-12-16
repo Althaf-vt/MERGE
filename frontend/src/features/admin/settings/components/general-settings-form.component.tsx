@@ -11,15 +11,15 @@ import styles from './settings-shared.module.css';
 
 export interface GeneralSettingsFormProps {
     initialValues: GeneralSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 export const GeneralSettingsForm: React.FC<GeneralSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -47,7 +47,7 @@ export const GeneralSettingsForm: React.FC<GeneralSettingsFormProps> = ({
         try {
             const response = await updateGeneral({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             setPendingConfirmValues(null);
             if (response.data) {

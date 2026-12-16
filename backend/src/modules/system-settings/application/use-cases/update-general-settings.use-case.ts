@@ -27,7 +27,7 @@ export class UpdateGeneralSettingsUseCase
   }
 
   execute(dto: UpdateGeneralSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateGeneral(SystemSettingsDtoMapper.toGeneralProps(dto), adminId);
       return { section: SettingsSection.GENERAL, data: aggregate.general };
     });

@@ -68,15 +68,29 @@ export interface SupportSettingsDto {
     supportResolvedAutoCloseDays: number;
 }
 
-export type NotificationTemplateKey =
-    'lumenMatchAlert' | 'subscriptionExpiry' | 'inactivityReminder' | 'maintenanceNotice';
-
-export interface NotificationTemplateCopyDto {
+export interface NotificationTemplateEditableDto {
+    id?: string;
+    key: string;
+    name: string;
+    description: string;
     subject: string;
     body: string;
+    isEnabled: boolean;
+    isCore?: boolean;
 }
 
-export type NotificationTemplatesMapDto = Record<NotificationTemplateKey, NotificationTemplateCopyDto>;
+export interface NotificationTemplateRecordDto {
+    id: string;
+    key: string;
+    name: string;
+    description: string;
+    subject: string;
+    body: string;
+    isCore: boolean;
+    isEnabled: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
 
 export interface NotificationSettingsDto {
     pushNotificationsEnabled: boolean;
@@ -84,12 +98,13 @@ export interface NotificationSettingsDto {
     recommendationRemindersEnabled: boolean;
     subscriptionExpiryWarningsEnabled: boolean;
     inactiveUserPromptDays: number;
-    templates: NotificationTemplatesMapDto;
+    templates: NotificationTemplateRecordDto[];
 }
 
 export interface AdminSystemSettingsResponseDto {
     id: string;
-    version: number;
+    revision: number;
+    version: string;
     general: GeneralSettingsDto;
     authentication: AuthSettingsDto;
     monetization: MonetizationSettingsDto;
@@ -103,7 +118,7 @@ export interface AdminSystemSettingsResponseDto {
 }
 
 export interface VersionedSettingsPayload {
-    expectedVersion: number;
+    expectedRevision: number;
 }
 
 export type UpdateGeneralSettingsPayload = GeneralSettingsDto & VersionedSettingsPayload;
@@ -112,7 +127,14 @@ export type UpdateMonetizationSettingsPayload = MonetizationSettingsDto & Versio
 export type UpdateAiFeaturesSettingsPayload = AiFeaturesSettingsDto & VersionedSettingsPayload;
 export type UpdateModerationSettingsPayload = ModerationSettingsDto & VersionedSettingsPayload;
 export type UpdateSupportSettingsPayload = SupportSettingsDto & VersionedSettingsPayload;
-export type UpdateNotificationSettingsPayload = NotificationSettingsDto & VersionedSettingsPayload;
+export interface UpdateNotificationSettingsPayload extends VersionedSettingsPayload {
+    pushNotificationsEnabled: boolean;
+    emailNotificationsEnabled: boolean;
+    recommendationRemindersEnabled: boolean;
+    subscriptionExpiryWarningsEnabled: boolean;
+    inactiveUserPromptDays: number;
+    templates: NotificationTemplateEditableDto[];
+}
 
 export type AdminSettingsTabId =
     'general' | 'authentication' | 'monetization' | 'aiFeatures' | 'moderation' | 'support' | 'notifications';

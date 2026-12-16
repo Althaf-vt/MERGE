@@ -76,6 +76,48 @@ export interface NotificationTemplateCopy {
   body: string;
 }
 
+export interface NotificationTemplateEditableInput {
+  key: string;
+  name: string;
+  description: string;
+  subject: string;
+  body: string;
+  isEnabled: boolean;
+}
+
+export interface NotificationTemplateRecord extends NotificationTemplateEditableInput {
+  id: string;
+  isCore: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CoreNotificationTemplateMetadata {
+  id: string;
+  key: string;
+  name: string;
+  description: string;
+}
+
+export interface NotificationTemplateCatalogEntryInput extends NotificationTemplateEditableInput {
+  id?: string;
+  isCore?: boolean;
+}
+
+export interface NotificationTemplateCatalogReconcileResult {
+  templates: NotificationTemplateRecord[];
+  bumpType: 'patch' | 'minor';
+}
+
+export interface UpdateNotificationsInput {
+  pushNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  recommendationRemindersEnabled: boolean;
+  subscriptionExpiryWarningsEnabled: boolean;
+  inactiveUserPromptDays: number;
+  templates: readonly NotificationTemplateCatalogEntryInput[];
+}
+
 export interface NotificationTemplatesMap {
   lumenMatchAlert: NotificationTemplateCopy;
   subscriptionExpiry: NotificationTemplateCopy;
@@ -89,7 +131,7 @@ export interface NotificationSettingsProps {
   recommendationRemindersEnabled: boolean;
   subscriptionExpiryWarningsEnabled: boolean;
   inactiveUserPromptDays: number;
-  templates: NotificationTemplatesMap;
+  templates: NotificationTemplateRecord[];
 }
 
 export interface SystemSettingsSectionsProps {
@@ -105,7 +147,8 @@ export interface SystemSettingsSectionsProps {
 export interface SystemSettingsAggregateProps extends SystemSettingsSectionsProps {
   id?: string;
   settingsKey: string;
-  version: number;
+  revision: number;
+  version: string;
   lastUpdatedByAdminId?: string | null;
   lastUpdatedSection?: string | null;
   createdAt?: Date;
@@ -115,7 +158,8 @@ export interface SystemSettingsAggregateProps extends SystemSettingsSectionsProp
 export interface SystemSettingsSnapshot extends SystemSettingsSectionsProps {
   id?: string;
   settingsKey: string;
-  version: number;
+  revision: number;
+  version: string;
   lastUpdatedByAdminId?: string | null;
   lastUpdatedSection?: string | null;
   createdAt?: Date;

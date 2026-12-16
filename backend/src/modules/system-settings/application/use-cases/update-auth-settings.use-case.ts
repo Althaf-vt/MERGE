@@ -24,7 +24,7 @@ export class UpdateAuthSettingsUseCase extends BaseUpdateSettingsSectionUseCase 
   }
 
   execute(dto: UpdateAuthSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateAuthentication(SystemSettingsDtoMapper.toAuthProps(dto), adminId);
       return {
         section: SettingsSection.AUTHENTICATION,

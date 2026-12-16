@@ -18,7 +18,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
     methodName: keyof AdminSettingsController,
   ): AuditLogMetadataOptions<AdminSystemSettingsResponseDto> {
     const descriptor = Object.getOwnPropertyDescriptor(AdminSettingsController.prototype, methodName);
-    const handler = descriptor?.value as object;
+    const handler = descriptor?.value as (...args: never[]) => unknown;
     const metadata = reflector.get<AuditLogMetadataOptions<AdminSystemSettingsResponseDto>>(
       AUDIT_LOG_METADATA_KEY,
       handler,
@@ -71,7 +71,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       value: 'Sensitive template body',
     },
   ])(
-    'binds $section metadata and excludes expectedVersion and sensitive values on $method',
+    'binds $section metadata and excludes expectedRevision and sensitive values on $method',
     ({ method, section, field, value }) => {
       const metadata = getHandlerMetadata(method);
       expect(metadata.action).toBe(AdminAuditAction.SETTINGS_UPDATED);
@@ -79,7 +79,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
 
       const req = {
         body: {
-          expectedVersion: 5,
+          expectedRevision: 5,
           [field]: value,
           omittedField: undefined,
         },
@@ -91,7 +91,8 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
         timestamp: '2026-12-16T00:00:00.000Z',
         data: {
           id: 'settings-doc-1',
-          version: 6,
+          revision: 6,
+          version: '1.0.5',
           lastUpdatedSection: 'OTHER_PARALLEL_SECTION',
         } as unknown as AdminSystemSettingsResponseDto,
       } as ApiResponse<AdminSystemSettingsResponseDto>;
@@ -100,11 +101,12 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       const details = metadata.extractDetails?.(req, res);
       expect(details).toEqual({
         section,
-        version: 6,
+        revision: 6,
+        version: '1.0.5',
         changedFields: [field],
       });
       expect(JSON.stringify(details)).not.toContain(String(value));
-      expect(JSON.stringify(details)).not.toContain('expectedVersion');
+      expect(JSON.stringify(details)).not.toContain('expectedRevision');
     },
   );
 
@@ -114,17 +116,19 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       success: true,
       message: 'ok',
       timestamp: '2026-12-16T00:00:00.000Z',
-      data: { id: 'settings-doc-1', version: 2 } as unknown as AdminSystemSettingsResponseDto,
+      data: { id: 'settings-doc-1', revision: 2, version: '1.0.1' } as unknown as AdminSystemSettingsResponseDto,
     } as ApiResponse<AdminSystemSettingsResponseDto>;
 
     expect(metadata.extractDetails?.({ body: undefined } as AuthenticatedRequest, res)).toEqual({
       section: 'GENERAL',
-      version: 2,
+      revision: 2,
+      version: '1.0.1',
       changedFields: [],
     });
     expect(metadata.extractDetails?.({ body: ['invalid'] } as unknown as AuthenticatedRequest, res)).toEqual({
       section: 'GENERAL',
-      version: 2,
+      revision: 2,
+      version: '1.0.1',
       changedFields: [],
     });
   });
@@ -141,7 +145,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       switchToHttp: () => ({
         getRequest: () => ({
           user: { userId: 'admin-1', email: 'admin@merge.test' },
-          body: { expectedVersion: 1, platformName: 'MERGE' },
+          body: { expectedRevision: 1, platformName: 'MERGE' },
           ip: '127.0.0.1',
           headers: {},
         }),
@@ -167,7 +171,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       switchToHttp: () => ({
         getRequest: () => ({
           user: undefined,
-          body: { expectedVersion: 1, platformName: 'MERGE' },
+          body: { expectedRevision: 1, platformName: 'MERGE' },
           ip: '127.0.0.1',
           headers: {},
         }),

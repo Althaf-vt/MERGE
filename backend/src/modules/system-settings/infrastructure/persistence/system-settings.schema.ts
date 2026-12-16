@@ -1,6 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { DEFAULT_SYSTEM_SETTINGS, SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  SYSTEM_SETTINGS_DEFAULT_REVISION,
+  SYSTEM_SETTINGS_DEFAULT_VERSION,
+  SYSTEM_SETTINGS_KEY,
+} from '../../domain/constants/system-settings.constants';
 import {
   AiFeaturesSettingsProps,
   AuthSettingsProps,
@@ -13,6 +18,24 @@ import {
 
 export type SystemSettingsDocument = SystemSettingsSchemaClass & Document;
 
+export interface SystemSettingsPersistenceRecord {
+  _id: unknown;
+  settingsKey: string;
+  revision?: number;
+  version: number | string;
+  general?: Partial<GeneralSettingsProps>;
+  authentication?: Partial<AuthSettingsProps>;
+  monetization?: Partial<MonetizationSettingsProps>;
+  aiFeatures?: Partial<AiFeaturesSettingsProps>;
+  moderation?: Partial<ModerationSettingsProps>;
+  support?: Partial<SupportSettingsProps>;
+  notifications?: Partial<Omit<NotificationSettingsProps, 'templates'>> & { templates?: unknown };
+  lastUpdatedByAdminId?: string | null;
+  lastUpdatedSection?: string | null;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
 @Schema({ timestamps: true, collection: 'system_settings' })
 export class SystemSettingsSchemaClass {
   @Prop({
@@ -23,8 +46,11 @@ export class SystemSettingsSchemaClass {
   })
   settingsKey: string;
 
-  @Prop({ type: Number, required: true, default: 1 })
-  version: number;
+  @Prop({ type: Number, required: true, default: SYSTEM_SETTINGS_DEFAULT_REVISION })
+  revision: number;
+
+  @Prop({ type: String, required: true, default: SYSTEM_SETTINGS_DEFAULT_VERSION })
+  version: string;
 
   @Prop({
     type: Object,
@@ -81,20 +107,7 @@ export class SystemSettingsSchemaClass {
     required: true,
     default: () => ({
       ...DEFAULT_SYSTEM_SETTINGS.notifications,
-      templates: {
-        lumenMatchAlert: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.lumenMatchAlert,
-        },
-        subscriptionExpiry: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry,
-        },
-        inactivityReminder: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.inactivityReminder,
-        },
-        maintenanceNotice: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.maintenanceNotice,
-        },
-      },
+      templates: DEFAULT_SYSTEM_SETTINGS.notifications.templates.map((template) => ({ ...template })),
     }),
   })
   notifications: NotificationSettingsProps;

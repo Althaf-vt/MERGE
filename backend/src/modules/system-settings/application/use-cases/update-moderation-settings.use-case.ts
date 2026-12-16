@@ -27,7 +27,7 @@ export class UpdateModerationSettingsUseCase
   }
 
   execute(dto: UpdateModerationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateModeration(SystemSettingsDtoMapper.toModerationProps(dto), adminId);
       return {
         section: SettingsSection.MODERATION,

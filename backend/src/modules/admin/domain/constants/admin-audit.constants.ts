@@ -26,7 +26,7 @@ export const ADMIN_AUDIT_DETAILS_LIMITS = {
 } as const;
 
 export const ADMIN_SETTINGS_AUDIT_FIELDS = {
-  OPTIMISTIC_LOCK_FIELD: 'expectedVersion',
+  OPTIMISTIC_LOCK_FIELD: 'expectedRevision',
 } as const;
 
 export const ADMIN_SETTINGS_AUDIT_SECTION = {

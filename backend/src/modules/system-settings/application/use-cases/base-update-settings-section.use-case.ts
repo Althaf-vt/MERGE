@@ -17,19 +17,28 @@ export abstract class BaseUpdateSettingsSectionUseCase {
   ) {}
 
   protected async _executeSectionUpdate(
-    expectedVersion: number,
+    expectedRevision: number,
     adminId: string,
-    applySectionUpdate: (aggregate: SystemSettingsAggregate) => SystemSettingsSectionUpdatePayload,
+    applySectionUpdate: (
+      aggregate: SystemSettingsAggregate,
+    ) => SystemSettingsSectionUpdatePayload & { bumpType?: 'patch' | 'minor' },
   ): Promise<AdminSystemSettingsResponseDto> {
     const aggregate = await this._repository.findOrCreateDefault();
-    if (aggregate.version !== expectedVersion) {
+    if (aggregate.revision !== expectedRevision) {
       throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
     }
 
-    const payload = applySectionUpdate(aggregate);
-    const updatedAggregate = await this._repository.updateSectionWithVersionCheck(expectedVersion, payload, adminId);
+    const { bumpType = 'patch', ...payload } = applySectionUpdate(aggregate);
+    const nextVersion = aggregate.computeNextVersion(bumpType);
+    const updatedAggregate = await this._repository.updateSectionWithRevisionCheck(
+      expectedRevision,
+      nextVersion,
+      payload,
+      adminId,
+    );
 
     const snapshot = updatedAggregate.toSnapshot();
+    await this._cache.invalidate();
     await this._cache.setSnapshot(snapshot);
     return SystemSettingsDtoMapper.toAdminResponseDto(snapshot);
   }

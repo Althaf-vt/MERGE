@@ -10,7 +10,8 @@ import {
 
 export interface AdminSystemSettingsResponseDto {
   id: string;
-  version: number;
+  revision: number;
+  version: string;
   general: GeneralSettingsProps;
   authentication: AuthSettingsProps;
   monetization: MonetizationSettingsProps;

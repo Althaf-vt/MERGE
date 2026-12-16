@@ -5,6 +5,7 @@ import { SYSTEM_SETTINGS_ERROR_MESSAGES } from '../constants/system-settings-err
 import {
   DEFAULT_SYSTEM_SETTINGS,
   SYSTEM_SETTINGS_BOUNDS,
+  SYSTEM_SETTINGS_DEFAULT_REVISION,
   SYSTEM_SETTINGS_KEY,
 } from '../constants/system-settings.constants';
 import { SettingsSection } from '../enums/system-settings.enums';
@@ -18,10 +19,12 @@ import {
   SupportSettingsProps,
   SystemSettingsAggregateProps,
   SystemSettingsSnapshot,
+  UpdateNotificationsInput,
 } from '../interfaces/system-settings.types';
 import { HttpUrlVO } from '../value-objects/http-url.vo';
-import { NotificationTemplateVO } from '../value-objects/notification-template.vo';
+import { NotificationTemplateCatalogVO } from '../value-objects/notification-template-catalog.vo';
 import { SlaPriorityWindowVO } from '../value-objects/sla-priority-window.vo';
+import { SystemSettingsVersionVO } from '../value-objects/system-settings-version.vo';
 
 export class SystemSettingsAggregate {
   private readonly _props: SystemSettingsAggregateProps;
@@ -43,7 +46,8 @@ export class SystemSettingsAggregate {
     const now = new Date();
     return new SystemSettingsAggregate({
       settingsKey: SYSTEM_SETTINGS_KEY,
-      version: 1,
+      revision: SYSTEM_SETTINGS_DEFAULT_REVISION,
+      version: SystemSettingsVersionVO.createDefault().getValue(),
       ...DEFAULT_SYSTEM_SETTINGS,
       lastUpdatedByAdminId: null,
       lastUpdatedSection: null,
@@ -53,7 +57,22 @@ export class SystemSettingsAggregate {
   }
 
   public static restore(snapshot: SystemSettingsSnapshot): SystemSettingsAggregate {
-    return new SystemSettingsAggregate(snapshot);
+    if (
+      typeof snapshot.revision !== 'number' ||
+      !Number.isSafeInteger(snapshot.revision) ||
+      snapshot.revision < SYSTEM_SETTINGS_DEFAULT_REVISION
+    ) {
+      throw new DomainException(
+        ErrorCode.VALIDATION_FAILED,
+        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_LEGACY_VERSION_REVISION,
+      );
+    }
+
+    const validatedVersion = SystemSettingsVersionVO.fromString(snapshot.version).getValue();
+    return new SystemSettingsAggregate({
+      ...snapshot,
+      version: validatedVersion,
+    });
   }
 
   get id(): string | undefined {
@@ -64,8 +83,18 @@ export class SystemSettingsAggregate {
     return this._props.settingsKey;
   }
 
-  get version(): number {
+  get revision(): number {
+    return this._props.revision;
+  }
+
+  get version(): string {
     return this._props.version;
+  }
+
+  /** Computes the next SemVer string for a settings update without mutating this aggregate. */
+  public computeNextVersion(bumpType: 'patch' | 'minor' = 'patch'): string {
+    const current = SystemSettingsVersionVO.fromString(this._props.version);
+    return (bumpType === 'minor' ? current.bumpMinor() : current.bumpPatch()).getValue();
   }
 
   get general(): GeneralSettingsProps {
@@ -269,7 +298,7 @@ export class SystemSettingsAggregate {
     this._touch(SettingsSection.SUPPORT, adminId);
   }
 
-  updateNotifications(next: NotificationSettingsProps, adminId: string): void {
+  updateNotifications(next: UpdateNotificationsInput, adminId: string): 'patch' | 'minor' {
     this._assertRange(
       next.inactiveUserPromptDays,
       SYSTEM_SETTINGS_BOUNDS.INACTIVE_PROMPT_DAYS_MIN,
@@ -277,28 +306,25 @@ export class SystemSettingsAggregate {
       'inactiveUserPromptDays',
     );
 
+    const reconciled = NotificationTemplateCatalogVO.reconcile(this._props.notifications.templates, next.templates);
+
     this._props.notifications = {
-      ...next,
-      templates: {
-        lumenMatchAlert: new NotificationTemplateVO(next.templates.lumenMatchAlert, 'lumenMatchAlert').toJSON(),
-        subscriptionExpiry: new NotificationTemplateVO(
-          next.templates.subscriptionExpiry,
-          'subscriptionExpiry',
-        ).toJSON(),
-        inactivityReminder: new NotificationTemplateVO(
-          next.templates.inactivityReminder,
-          'inactivityReminder',
-        ).toJSON(),
-        maintenanceNotice: new NotificationTemplateVO(next.templates.maintenanceNotice, 'maintenanceNotice').toJSON(),
-      },
+      pushNotificationsEnabled: next.pushNotificationsEnabled,
+      emailNotificationsEnabled: next.emailNotificationsEnabled,
+      recommendationRemindersEnabled: next.recommendationRemindersEnabled,
+      subscriptionExpiryWarningsEnabled: next.subscriptionExpiryWarningsEnabled,
+      inactiveUserPromptDays: next.inactiveUserPromptDays,
+      templates: reconciled.templates,
     };
     this._touch(SettingsSection.NOTIFICATIONS, adminId);
+    return reconciled.bumpType;
   }
 
   toSnapshot(): SystemSettingsSnapshot {
     return {
       id: this._props.id,
       settingsKey: this._props.settingsKey,
+      revision: this._props.revision,
       version: this._props.version,
       general: this.general,
       authentication: this.authentication,
@@ -329,12 +355,7 @@ export class SystemSettingsAggregate {
   private static _cloneNotifications(notifications: NotificationSettingsProps): NotificationSettingsProps {
     return {
       ...notifications,
-      templates: {
-        lumenMatchAlert: { ...notifications.templates.lumenMatchAlert },
-        subscriptionExpiry: { ...notifications.templates.subscriptionExpiry },
-        inactivityReminder: { ...notifications.templates.inactivityReminder },
-        maintenanceNotice: { ...notifications.templates.maintenanceNotice },
-      },
+      templates: notifications.templates.map((template) => ({ ...template })),
     };
   }
 

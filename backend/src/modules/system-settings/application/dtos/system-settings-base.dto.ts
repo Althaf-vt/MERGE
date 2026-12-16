@@ -1,7 +1,8 @@
 import { IsInt, Min } from 'class-validator';
+import { SYSTEM_SETTINGS_BOUNDS } from '../../domain/constants/system-settings.constants';
 
 export class BaseVersionedSettingsDto {
   @IsInt()
-  @Min(1)
-  expectedVersion!: number;
+  @Min(SYSTEM_SETTINGS_BOUNDS.REVISION_MIN)
+  expectedRevision!: number;
 }

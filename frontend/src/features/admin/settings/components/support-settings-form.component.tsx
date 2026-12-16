@@ -18,15 +18,15 @@ import styles from './settings-shared.module.css';
 
 export interface SupportSettingsFormProps {
     initialValues: SupportSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 export const SupportSettingsForm: React.FC<SupportSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -54,7 +54,7 @@ export const SupportSettingsForm: React.FC<SupportSettingsFormProps> = ({
         try {
             const response = await updateSupport({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             if (response.data) {
                 reset(response.data.support);

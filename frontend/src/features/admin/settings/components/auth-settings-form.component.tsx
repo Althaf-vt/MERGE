@@ -11,10 +11,10 @@ import styles from './settings-shared.module.css';
 
 export interface AuthSettingsFormProps {
     initialValues: AuthSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
-    onSaveSuccess: (sectionLabel: string, version: number) => void;
+    onSaveSuccess: (sectionLabel: string, version: string) => void;
 }
 
 const buildAuthImpactBullets = (initialValues: AuthSettingsDto, nextValues: AuthSettingsDto): string[] => {
@@ -33,7 +33,7 @@ const buildAuthImpactBullets = (initialValues: AuthSettingsDto, nextValues: Auth
 
 export const AuthSettingsForm: React.FC<AuthSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -64,7 +64,7 @@ export const AuthSettingsForm: React.FC<AuthSettingsFormProps> = ({
         try {
             const response = await updateAuth({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             setPendingConfirmValues(null);
             if (response.data) {

@@ -27,7 +27,7 @@ export class UpdateAiFeaturesSettingsUseCase
   }
 
   execute(dto: UpdateAiFeaturesSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateAiFeatures(SystemSettingsDtoMapper.toAiFeaturesProps(dto), adminId);
       return {
         section: SettingsSection.AI_FEATURES,
