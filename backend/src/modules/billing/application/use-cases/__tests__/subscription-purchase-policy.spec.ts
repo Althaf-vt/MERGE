@@ -21,9 +21,7 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 const PAST_PERIOD_DAYS = 30;
 const DUE_DAYS_AGO = 1;
 
-const createMonetizationPolicy = (
-  overrides: Partial<MonetizationPolicyDto> = {},
-): MonetizationPolicyDto => ({
+const createMonetizationPolicy = (overrides: Partial<MonetizationPolicyDto> = {}): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
   priorityIntroCreditCost: PRIORITY_CREDIT_COST,
