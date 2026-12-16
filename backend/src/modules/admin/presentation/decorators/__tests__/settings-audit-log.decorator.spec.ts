@@ -71,7 +71,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       value: 'Sensitive template body',
     },
   ])(
-    'binds $section metadata and excludes expectedRevision, expectedVersion, and sensitive values on $method',
+    'binds $section metadata and excludes expectedRevision and sensitive values on $method',
     ({ method, section, field, value }) => {
       const metadata = getHandlerMetadata(method);
       expect(metadata.action).toBe(AdminAuditAction.SETTINGS_UPDATED);
@@ -80,7 +80,6 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       const req = {
         body: {
           expectedRevision: 5,
-          expectedVersion: 5,
           [field]: value,
           omittedField: undefined,
         },
@@ -106,7 +105,6 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       });
       expect(JSON.stringify(details)).not.toContain(String(value));
       expect(JSON.stringify(details)).not.toContain('expectedRevision');
-      expect(JSON.stringify(details)).not.toContain('expectedVersion');
     },
   );
 
@@ -143,7 +141,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       switchToHttp: () => ({
         getRequest: () => ({
           user: { userId: 'admin-1', email: 'admin@merge.test' },
-          body: { expectedVersion: 1, platformName: 'MERGE' },
+          body: { expectedRevision: 1, platformName: 'MERGE' },
           ip: '127.0.0.1',
           headers: {},
         }),
@@ -169,7 +167,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       switchToHttp: () => ({
         getRequest: () => ({
           user: undefined,
-          body: { expectedVersion: 1, platformName: 'MERGE' },
+          body: { expectedRevision: 1, platformName: 'MERGE' },
           ip: '127.0.0.1',
           headers: {},
         }),

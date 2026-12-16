@@ -146,7 +146,7 @@ describe('SystemSettings consumer wiring (e2e)', () => {
     await updateMonetizationUseCase.execute(
       {
         ...currentAggregate.monetization,
-        expectedVersion: currentAggregate.revision,
+        expectedRevision: currentAggregate.revision,
         allowSubscriptionPurchases: false,
         priorityIntroCreditCost: 3,
       },
@@ -164,7 +164,7 @@ describe('SystemSettings consumer wiring (e2e)', () => {
     await updateGeneralUseCase.execute(
       {
         ...currentAggregate.general,
-        expectedVersion: currentAggregate.revision,
+        expectedRevision: currentAggregate.revision,
         maintenanceMode: true,
         maintenanceMessage: 'Scheduled upgrade in progress',
       },
@@ -217,7 +217,7 @@ describe('SystemSettings consumer wiring (e2e)', () => {
     const updated = await updateGeneralUseCase.execute(
       {
         ...currentAggregate.general,
-        expectedVersion: 1,
+        expectedRevision: 1,
         platformName: 'MERGE Next',
       },
       'admin-e2e-2',
@@ -233,7 +233,7 @@ describe('SystemSettings consumer wiring (e2e)', () => {
       updateGeneralUseCase.execute(
         {
           ...currentAggregate.general,
-          expectedVersion: 1,
+          expectedRevision: 1,
           platformName: 'MERGE Stale',
         },
         'admin-e2e-2',
@@ -241,26 +241,17 @@ describe('SystemSettings consumer wiring (e2e)', () => {
     ).rejects.toThrow(DomainException);
   });
 
-  it('validates expectedRevision and legacy expectedVersion tokens at DTO boundary', async () => {
+  it('requires expectedRevision and rejects legacy expectedVersion-only payloads at DTO boundary', async () => {
     const missing = plainToInstance(BaseVersionedSettingsDto, {});
     expect((await validate(missing)).length).toBeGreaterThan(0);
+
+    const legacyOnly = plainToInstance(BaseVersionedSettingsDto, { expectedVersion: 1 });
+    expect((await validate(legacyOnly)).length).toBeGreaterThan(0);
 
     const invalidRevision = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 0 });
     expect((await validate(invalidRevision)).length).toBeGreaterThan(0);
 
-    const invalidLegacy = plainToInstance(BaseVersionedSettingsDto, { expectedVersion: 1.5 });
-    expect((await validate(invalidLegacy)).length).toBeGreaterThan(0);
-
-    const mismatch = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 2, expectedVersion: 1 });
-    expect((await validate(mismatch)).length).toBeGreaterThan(0);
-    expect(() => BaseVersionedSettingsDto.resolveExpectedRevision(mismatch)).toThrow(DomainException);
-
-    const matching = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 2, expectedVersion: 2 });
-    expect(await validate(matching)).toHaveLength(0);
-    expect(BaseVersionedSettingsDto.resolveExpectedRevision(matching)).toBe(2);
-
-    const revisionOnly = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 3 });
-    expect(await validate(revisionOnly)).toHaveLength(0);
-    expect(BaseVersionedSettingsDto.resolveExpectedRevision(revisionOnly)).toBe(3);
+    const validRevision = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 3 });
+    expect(await validate(validRevision)).toHaveLength(0);
   });
 });
