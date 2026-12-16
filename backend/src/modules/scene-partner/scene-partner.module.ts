@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UserModule } from '../users/users.module';
 import { BillingModule } from '../billing/billing.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { BILLING_SUBSCRIPTION_FACADE } from '../billing/application/interfaces/billing-facades.interface';
 import { SceneSessionSchema, SceneSessionSchemaClass } from './infrastructure/persistence/scene-session.schema';
 import { ScenarioSchema, ScenarioSchemaClass } from './infrastructure/persistence/scenario.schema';
@@ -89,6 +90,7 @@ import { GetScenePartnerDashboardMetricsUseCase } from './application/use-cases/
     ]),
     UserModule,
     BillingModule,
+    SystemSettingsModule,
   ],
   controllers: [ScenePartnerController],
   providers: [
