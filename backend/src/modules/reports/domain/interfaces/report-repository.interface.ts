@@ -39,5 +39,6 @@ export interface IReportRepository {
   findQueuePage(query: ReportQueuePageQuery): Promise<ReportQueuePageResult<Report>>;
   findOtherOpenReports(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
   findPastReportHistory(reportedUserId: string, excludeReportId: string): Promise<Report[]>;
+  findUserActivityReports(userId: string, limit: number): Promise<Report[]>;
   getDashboardMetrics(): Promise<ReportsDashboardMetricsSnapshot>;
 }

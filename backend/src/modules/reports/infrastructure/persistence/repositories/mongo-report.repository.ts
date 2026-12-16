@@ -471,6 +471,16 @@ export class MongoReportRepository implements IReportRepository {
     return ReportPersistenceMapper.toDomainList(docs);
   }
 
+  public async findUserActivityReports(userId: string, limit: number): Promise<Report[]> {
+    const docs = await this.reportModel
+      .find({ $or: [{ reporterId: userId }, { reportedUserId: userId }] })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean<ReportPersistenceRecord[]>()
+      .exec();
+    return ReportPersistenceMapper.toDomainList(docs);
+  }
+
   public async getDashboardMetrics(): Promise<ReportsDashboardMetricsSnapshot> {
     const [openReports, claimedReports, resolvedReports] = await Promise.all([
       this.reportModel.countDocuments({ status: ReportStatus.PENDING }).exec(),
