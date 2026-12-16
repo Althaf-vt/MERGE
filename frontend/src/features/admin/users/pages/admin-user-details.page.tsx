@@ -43,6 +43,8 @@ export const AdminUserDetailsPage: React.FC = () => {
         setActionModal({ isOpen: true, type, userId: user.id, userEmail: user.email });
     };
 
+    const formattedLocation = [user.city, user.state, user.country].filter(Boolean).join(', ') || '—';
+
     return (
         <AdminPageTransition className={styles.container}>
             <header className={styles.header}>
@@ -86,31 +88,115 @@ export const AdminUserDetailsPage: React.FC = () => {
                 </div>
             </header>
 
+            {(user.accountStatus === 'SUSPENDED' || user.accountStatus === 'BANNED') && (
+                <div className={styles.restrictionBanner}>
+                    <div className={styles.restrictionBannerHeader}>
+                        <span className={styles.restrictionLabel}>
+                            ACTIVE RESTRICTION: {user.accountStatus}
+                        </span>
+                        <span className={styles.restrictionBannerMeta}>
+                            EXPIRY:{' '}
+                            {user.accountStatus === 'BANNED'
+                                ? 'PERMANENT'
+                                : user.suspendedUntil
+                                  ? new Date(user.suspendedUntil).toLocaleString()
+                                  : 'UNKNOWN'}
+                        </span>
+                    </div>
+                    {user.statusReason && <p className={styles.restrictionReason}>{user.statusReason}</p>}
+                </div>
+            )}
+
             <div className={styles.grid}>
                 {/* Primary Data Card */}
                 <div className={styles.card}>
                     <h2 className={styles.cardTitle}>Core Telemetry</h2>
-                    <div className={styles.dataRow}>
-                        <span className={styles.label}>Email Address</span>
-                        <div className={styles.value}>{user.email}</div>
-                    </div>
-                    <div className={styles.dataRow}>
-                        <span className={styles.label}>Creation Timestamp</span>
-                        <div className={styles.value}>{new Date(user.createdAt).toLocaleString()}</div>
-                    </div>
-                    <div className={styles.dataRow}>
-                        <span className={styles.label}>Current Status</span>
-                        <div className={styles.value}>{getStatusBadge(user.accountStatus)}</div>
-                    </div>
-                    <div className={styles.dataRow}>
-                        <span className={styles.label}>KYC Verification</span>
-                        <div
-                            className={styles.value}
-                            style={{
-                                color: user.kycCompleted ? 'var(--badge-active-text)' : 'var(--admin-text-secondary)',
-                            }}
-                        >
-                            {user.kycCompleted ? 'VERIFIED' : 'PENDING'}
+                    <div className={styles.telemetryGrid}>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Display Name</span>
+                            <div className={styles.value}>{user.displayName || '—'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Legal Name (KYC)</span>
+                            <div className={styles.value}>{user.legalName || '—'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Email Address</span>
+                            <div className={`${styles.value} ${styles.inlineStatus}`}>
+                                <span>{user.email}</span>
+                                <span
+                                    className={`${styles.subTag} ${user.isEmailVerified ? styles.subTagVerified : ''}`}
+                                >
+                                    {user.isEmailVerified ? 'VERIFIED' : 'UNVERIFIED'}
+                                </span>
+                            </div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Phone Number</span>
+                            <div className={styles.value}>{user.phoneNumber || '—'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Auth Provider</span>
+                            <div className={styles.value}>{user.authProvider}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Current Status</span>
+                            <div className={styles.value}>{getStatusBadge(user.accountStatus)}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>KYC Verification</span>
+                            <div
+                                className={styles.value}
+                                style={{
+                                    color: user.kycCompleted
+                                        ? 'var(--badge-active-text)'
+                                        : 'var(--admin-text-secondary)',
+                                }}
+                            >
+                                {user.kycVerificationStatus}
+                            </div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Onboarding</span>
+                            <div className={styles.value}>
+                                {user.onboardingCompleted ? 'COMPLETED' : `STEP ${user.onboardingStep}`}
+                            </div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Profile Status</span>
+                            <div className={styles.value}>{user.profileCompleted ? 'COMPLETED' : 'INCOMPLETE'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Casting Director</span>
+                            <div className={styles.value}>
+                                {user.castingDirectorCompleted ? 'COMPLETED' : 'PENDING'}
+                            </div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Lumen AI</span>
+                            <div className={styles.value}>{user.lumenEnabled ? 'ENABLED' : 'DISABLED'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Location</span>
+                            <div className={styles.value}>{formattedLocation}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Occupation</span>
+                            <div className={styles.value}>{user.occupation || '—'}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Timezone</span>
+                            <div className={styles.value}>{user.timezone}</div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Last Login</span>
+                            <div className={styles.value}>
+                                {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'NEVER'}
+                            </div>
+                        </div>
+                        <div className={styles.dataRow}>
+                            <span className={styles.label}>Creation Timestamp</span>
+                            <div className={styles.value}>{new Date(user.createdAt).toLocaleString()}</div>
                         </div>
                     </div>
                 </div>
