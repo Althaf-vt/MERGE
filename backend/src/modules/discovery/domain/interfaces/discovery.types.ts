@@ -172,6 +172,7 @@ export interface VectorSearchParams {
   limit: number;
   skip: number;
   filters?: DiscoveryFilterCriteria;
+  requireCompletedProfile?: boolean;
   fetchExtraForHasMore?: boolean;
 }
 
