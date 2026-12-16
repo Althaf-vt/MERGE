@@ -25,8 +25,11 @@ import { SubscriptionProrationPolicy } from '../../domain/policies/subscription-
 import { MoneyVO } from '../../domain/value-objects/money.vo';
 import { CreatePaymentOrderDto } from '../dtos/create-payment-order.dto';
 import { PaymentOrderResponseDto } from '../dtos/payment-order-response.dto';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { IPaymentGateway, PAYMENT_GATEWAY } from '../interfaces/payment-gateway.interface';
 import { ICreatePaymentOrderUseCase } from '../interfaces/payment.use-cases.interface';
+import { assertCheckoutAllowedForItemType } from '../utils/monetization-policy.util';
 import { resolveEffectiveSubscriptionValue } from '../utils/subscription-effective-value.util';
 
 @Injectable()
@@ -38,6 +41,8 @@ export class CreatePaymentOrderUseCase implements ICreatePaymentOrderUseCase {
     @Inject(USER_SUBSCRIPTION_REPOSITORY) private readonly _userSubscriptionRepository: IUserSubscriptionRepository,
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(userId: string, dto: CreatePaymentOrderDto): Promise<PaymentOrderResponseDto> {
@@ -48,6 +53,9 @@ export class CreatePaymentOrderUseCase implements ICreatePaymentOrderUseCase {
     if (!dto.itemId || dto.itemId.trim().length === 0) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.ITEM_ID_REQUIRED);
     }
+
+    const monetizationPolicy = await this._monetizationSettingsFacade.getMonetizationPolicy();
+    assertCheckoutAllowedForItemType(dto.itemType, monetizationPolicy);
 
     let priceVO: MoneyVO;
     let itemName: string;
