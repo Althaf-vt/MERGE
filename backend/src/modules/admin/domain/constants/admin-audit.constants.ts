@@ -42,6 +42,12 @@ export const ADMIN_SETTINGS_AUDIT_SECTION = {
 export type AdminSettingsAuditSection =
   (typeof ADMIN_SETTINGS_AUDIT_SECTION)[keyof typeof ADMIN_SETTINGS_AUDIT_SECTION];
 
+export const ADMIN_SUPPORT_AUDIT_CONSTANTS = {
+  INTERNAL_VISIBILITY: 'INTERNAL_NOTE',
+  OUTCOME_RESOLVED: 'RESOLVED',
+  OUTCOME_RELEASED: 'RELEASED',
+} as const;
+
 export const ADMIN_AUDIT_ERROR_MESSAGES = {
   ADMIN_ID_REQUIRED: 'Admin ID is required to create an audit log.',
   INVALID_ACTION: (action: string) => `Invalid audit action: ${action}`,
