@@ -196,6 +196,7 @@ import {
   SetUserLumenEnabledUseCase,
   UpdateUserLumenScheduleUseCase,
 } from './application/use-cases/user-lumen-scheduling.use-cases';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 @Module({
   imports: [
@@ -204,6 +205,7 @@ import {
       { name: BlockedRelationshipSchemaClass.name, schema: BlockedRelationshipSchema },
     ]),
     HttpModule,
+    SystemSettingsModule,
   ],
   controllers: [
     AuthController,

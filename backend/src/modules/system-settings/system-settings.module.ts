@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AUTH_SETTINGS_FACADE } from './application/interfaces/auth-settings-facade.interface';
 import { SYSTEM_SETTINGS_ADMIN_FACADE } from './application/interfaces/system-settings-admin-facade.interface';
 import { SYSTEM_SETTINGS_CACHE_SERVICE } from './application/interfaces/system-settings-cache.interface';
 import { SYSTEM_SETTINGS_FACADE } from './application/interfaces/system-settings-facade.interface';
@@ -57,9 +58,10 @@ import { PublicSettingsController } from './presentation/controllers/public-sett
     { provide: UPDATE_SUPPORT_SETTINGS_USE_CASE, useClass: UpdateSupportSettingsUseCase },
     { provide: UPDATE_NOTIFICATION_SETTINGS_USE_CASE, useClass: UpdateNotificationSettingsUseCase },
     { provide: SYSTEM_SETTINGS_FACADE, useClass: SystemSettingsFacade },
+    { provide: AUTH_SETTINGS_FACADE, useExisting: SYSTEM_SETTINGS_FACADE },
     { provide: SYSTEM_SETTINGS_ADMIN_FACADE, useClass: SystemSettingsAdminFacade },
     { provide: SYSTEM_SETTINGS_METRICS_FACADE, useClass: SystemSettingsMetricsFacade },
   ],
-  exports: [SYSTEM_SETTINGS_FACADE, SYSTEM_SETTINGS_ADMIN_FACADE, SYSTEM_SETTINGS_METRICS_FACADE],
+  exports: [SYSTEM_SETTINGS_FACADE, AUTH_SETTINGS_FACADE, SYSTEM_SETTINGS_ADMIN_FACADE, SYSTEM_SETTINGS_METRICS_FACADE],
 })
 export class SystemSettingsModule {}

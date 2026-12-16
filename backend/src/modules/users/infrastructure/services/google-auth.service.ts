@@ -24,7 +24,7 @@ export class GoogleAuthService implements IGoogleAuthService {
       });
 
       const payload = ticket.getPayload();
-      if (!payload || !payload.email) {
+      if (!payload || !payload.email || payload.email_verified !== true) {
         return null;
       }
 

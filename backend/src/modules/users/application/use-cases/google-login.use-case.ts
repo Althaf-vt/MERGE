@@ -14,6 +14,8 @@ import { IUserAppConfig, USER_APP_CONFIG } from '../interfaces/user-app-config.i
 import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
+import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 
 @Injectable()
 export class GoogleLoginUseCase implements IGoogleLoginUseCase {
@@ -23,9 +25,15 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
     @Inject(USER_SESSION_SERVICE) private readonly _sessionService: IUserSessionService,
     @Inject(GOOGLE_AUTH_SERVICE) private readonly _googleAuthService: IGoogleAuthService,
     @Inject(USER_APP_CONFIG) private readonly _config: IUserAppConfig,
+    @Inject(AUTH_SETTINGS_FACADE) private readonly _authSettingsFacade: IAuthSettingsFacade,
   ) {}
 
   async execute(dto: GoogleLoginDto, deviceInfo: string, ipAddress: string): Promise<GoogleLoginResult> {
+    const authPolicy = await this._authSettingsFacade.getAuthPolicy();
+    if (!authPolicy.enableGoogleLogin) {
+      throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.GOOGLE_LOGIN_DISABLED);
+    }
+
     const payload = await this._googleAuthService.verifyToken(dto.idToken);
 
     if (!payload) {
@@ -36,6 +44,10 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
     let user = await this._userRepository.findByEmail(emailVo.getValue());
 
     if (!user) {
+      if (!authPolicy.allowRegistrations) {
+        throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.REGISTRATION_CLOSED);
+      }
+
       user = new UserAggregate({
         email: emailVo,
         passwordHash: null,

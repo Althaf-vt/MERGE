@@ -14,6 +14,8 @@ import { IUserAppConfig, USER_APP_CONFIG } from '../interfaces/user-app-config.i
 import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { AuthProvider } from '../../domain/enums/user.enums';
+import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 
 @Injectable()
 export class LoginUserUseCase implements ILoginUserUseCase {
@@ -23,9 +25,15 @@ export class LoginUserUseCase implements ILoginUserUseCase {
     @Inject(TOKEN_SERVICE) private readonly _tokenService: ITokenservice,
     @Inject(USER_SESSION_SERVICE) private readonly _sessionService: IUserSessionService,
     @Inject(USER_APP_CONFIG) private readonly _config: IUserAppConfig,
+    @Inject(AUTH_SETTINGS_FACADE) private readonly _authSettingsFacade: IAuthSettingsFacade,
   ) {}
 
   async execute(dto: LoginUserDto, deviceInfo: string, ipAddress: string): Promise<LoginUserResponse> {
+    const authPolicy = await this._authSettingsFacade.getAuthPolicy();
+    if (!authPolicy.enableEmailLogin) {
+      throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.EMAIL_LOGIN_DISABLED);
+    }
+
     const user = await this._userRepository.findByEmail(dto.email);
 
     if (!user) throw new DomainException(ErrorCode.USER_NOT_FOUND, USER_ERROR_MESSAGES.USER_NOT_EXISTS_REGISTER);
@@ -41,7 +49,7 @@ export class LoginUserUseCase implements ILoginUserUseCase {
     const isPasswordValid = await this._passwordHasher.compare(dto.password, user.passwordHash);
     if (!isPasswordValid)
       throw new DomainException(ErrorCode.INVALID_CREDENTIALS, USER_ERROR_MESSAGES.INVALID_CREDENTIALS);
-    if (!user.isEmailVerified)
+    if (authPolicy.requireEmailVerification && !user.isEmailVerified)
       throw new DomainException(ErrorCode.EMAIL_NOT_VERIFIED, USER_ERROR_MESSAGES.EMAIL_NOT_VERIFIED_LOGIN);
 
     user.recordLogin();
