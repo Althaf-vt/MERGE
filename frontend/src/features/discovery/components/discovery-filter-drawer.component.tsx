@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { GLOBAL_LOCATION_DATA } from '../../onboarding/constants/location-data.constant';
 import {
     DISCOVERY_ADOPTION_OPTIONS,
@@ -39,6 +40,11 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
     onApplyFilters,
 }) => {
     const navigate = useNavigate();
+    const { publicSettings } = usePublicSettings();
+    const platformName = publicSettings?.platformName?.trim() || 'MERGE';
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
     const [draft, setDraft] = useState<DiscoveryFilters>(currentFilters);
 
     useEffect(() => {
@@ -91,6 +97,7 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
     };
 
     const handleUpgradeClick = () => {
+        if (!canPurchaseSubscriptions) return;
         onClose();
         navigate(APP_ROUTES.PROFILE.BILLING);
     };
@@ -654,32 +661,38 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                     ))}
                                 </div>
 
-                                <div className={styles.upsellCard}>
-                                    <svg
-                                        className={styles.upsellIcon}
-                                        width="26"
-                                        height="26"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <polygon points="6 3 18 3 22 9 12 22 2 9 6 3" />
-                                        <line x1="2" y1="9" x2="22" y2="9" />
-                                        <line x1="12" y1="22" x2="8" y2="9" />
-                                        <line x1="12" y1="22" x2="16" y2="9" />
-                                    </svg>
-                                    <h4 className={styles.upsellTitle}>Unlock MERGE Premium</h4>
-                                    <p className={styles.upsellDescription}>
-                                        Gain access to deep compatibility filters for lifestyle, education, adoption,
-                                        and relocation readiness.
-                                    </p>
-                                    <button type="button" className={styles.upgradeButton} onClick={handleUpgradeClick}>
-                                        Upgrade Now
-                                    </button>
-                                </div>
+                                {canPurchaseSubscriptions && (
+                                    <div className={styles.upsellCard}>
+                                        <svg
+                                            className={styles.upsellIcon}
+                                            width="26"
+                                            height="26"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <polygon points="6 3 18 3 22 9 12 22 2 9 6 3" />
+                                            <line x1="2" y1="9" x2="22" y2="9" />
+                                            <line x1="12" y1="22" x2="8" y2="9" />
+                                            <line x1="12" y1="22" x2="16" y2="9" />
+                                        </svg>
+                                        <h4 className={styles.upsellTitle}>Unlock {platformName} Premium</h4>
+                                        <p className={styles.upsellDescription}>
+                                            Gain access to deep compatibility filters for lifestyle, education,
+                                            adoption, and relocation readiness.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            className={styles.upgradeButton}
+                                            onClick={handleUpgradeClick}
+                                        >
+                                            Upgrade Now
+                                        </button>
+                                    </div>
+                                )}
                             </>
                         )}
                     </section>
