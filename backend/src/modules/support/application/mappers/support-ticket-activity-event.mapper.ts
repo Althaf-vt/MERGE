@@ -3,10 +3,14 @@ import {
   SUPPORT_ASSIGNMENT_COMMITTED,
   SupportAssignmentCommittedEvent,
 } from '../../../../shared/domain/events/support-assignment-events.contract';
+import {
+  SUPPORT_TICKET_INTAKE_COMMITTED,
+  SupportTicketIntakeCommittedEvent,
+} from '../../../../shared/domain/events/support-ticket-intake-audit-events.contract';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
 import { SupportTicketActivity } from '../../domain/entities/support-ticket-activity.entity';
-import { SupportActivityType, SupportSenderType } from '../../domain/enums/support.enums';
+import { SubmissionChannel, SupportActivityType, SupportSenderType } from '../../domain/enums/support.enums';
 import { SupportCapacityOverrideReasonVO } from '../../domain/value-objects/support-capacity-override-reason.vo';
 
 export class SupportTicketActivityEventMapper {
@@ -40,6 +44,24 @@ export class SupportTicketActivityEventMapper {
       previousAssigneeId: isReassignment ? previousAssigneeId : null,
       capacityOverridden,
       reason: SupportTicketActivityEventMapper.toAuditReason(reason, capacityOverridden),
+    };
+  }
+
+  public static toTicketIntakeCommitted(
+    activity: SupportTicketActivity,
+    submissionChannel: SubmissionChannel,
+  ): SupportTicketIntakeCommittedEvent {
+    const { id: activityId, ticketId, activityType } = activity;
+    if (!activityId || !ticketId || activityType !== SupportActivityType.TICKET_CREATED || !submissionChannel) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, SUPPORT_ERROR_MESSAGES.INTAKE_ACTIVITY_NOT_AUDITABLE);
+    }
+
+    return {
+      eventName: SUPPORT_TICKET_INTAKE_COMMITTED,
+      occuredOn: activity.createdAt,
+      activityId,
+      ticketId,
+      submissionChannel,
     };
   }
 
