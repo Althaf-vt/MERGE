@@ -7,6 +7,7 @@ import {
     ADMIN_ROLES,
     type AdminPermission,
 } from '../../../../shared/admin/constants/admin-rbac.constants';
+import listStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import { getAdminAuditActionLabel, getAdminAuditResourceLabel } from '../constants/admin-audit-log.constants';
 import {
@@ -109,6 +110,7 @@ export const AdminAuditLogDetails: React.FC<AdminAuditLogDetailsProps> = ({ log,
             title={getAdminAuditActionLabel(log.action)}
             subtitle={`${getAdminAuditResourceLabel(log.resourceType)} • ${formatAuditTimestamp(log.createdAt, true)}`}
             size="lg"
+            contentClassName={styles.detailsModal}
         >
             <div className={styles.detailsBody}>
                 {isLumenSkipped && (
@@ -121,11 +123,11 @@ export const AdminAuditLogDetails: React.FC<AdminAuditLogDetailsProps> = ({ log,
                     <div className={styles.detailItem}>
                         <div className={styles.detailLabel}>Audit Entry ID</div>
                         <div className={styles.detailValueRow}>
-                            <span className={styles.monoId}>{log.id || '—'}</span>
+                            <span className={styles.detailValue}>{log.id || '—'}</span>
                             {log.id && (
                                 <button
                                     type="button"
-                                    className={styles.copyButton}
+                                    className={`${listStyles.actionButton} ${styles.copyButton}`}
                                     aria-label="Copy audit entry ID"
                                     onClick={() => void handleCopy('id', log.id)}
                                 >
@@ -151,16 +153,20 @@ export const AdminAuditLogDetails: React.FC<AdminAuditLogDetailsProps> = ({ log,
                             {renderResourceValue ? (
                                 renderResourceValue(log)
                             ) : verifiedRoute ? (
-                                <Link to={verifiedRoute} className={styles.monoId} onClick={onClose}>
+                                <Link
+                                    to={verifiedRoute}
+                                    className={`${styles.detailValue} ${styles.resourceLink}`}
+                                    onClick={onClose}
+                                >
                                     {log.resourceId}
                                 </Link>
                             ) : (
-                                <span className={styles.monoId}>{log.resourceId || '—'}</span>
+                                <span className={styles.detailValue}>{log.resourceId || '—'}</span>
                             )}
                             {log.resourceId && (
                                 <button
                                     type="button"
-                                    className={styles.copyButton}
+                                    className={`${listStyles.actionButton} ${styles.copyButton}`}
                                     aria-label="Copy resource ID"
                                     onClick={() => void handleCopy('resourceId', log.resourceId)}
                                 >

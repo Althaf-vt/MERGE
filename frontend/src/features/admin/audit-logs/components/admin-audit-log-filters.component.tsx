@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
+import listStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import { ADMIN_AUDIT_RESOURCE_OPTIONS } from '../constants/admin-audit-log.constants';
 import type { GetAdminAuditLogsQuery } from '../types/admin-audit-log.types';
 import {
@@ -63,7 +64,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
     };
 
     return (
-        <form className={styles.card} onSubmit={handleSubmit} aria-label="Audit log filters" noValidate>
+        <form className={styles.form} onSubmit={handleSubmit} aria-label="Audit log filters" noValidate>
             <div className={styles.grid}>
                 <div className={styles.field}>
                     <label htmlFor={resourceTypeId} className={styles.label}>
@@ -71,7 +72,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     </label>
                     <select
                         id={resourceTypeId}
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.resourceType}
                         onChange={(event) => handleResourceTypeChange(event.target.value)}
                     >
@@ -90,7 +91,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     </label>
                     <select
                         id={actionId}
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.action}
                         onChange={(event) => {
                             setValidationError(null);
@@ -113,9 +114,9 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     <input
                         id={resourceIdInputId}
                         type="text"
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.resourceId}
-                        placeholder="Exact resource or activity ID"
+                        placeholder="Resource or activity ID"
                         onChange={(event) => {
                             setValidationError(null);
                             setForm((prev) => ({ ...prev, resourceId: event.target.value }));
@@ -130,7 +131,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     <input
                         id={adminIdInputId}
                         type="text"
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.adminId}
                         placeholder="Exact admin ID or SYSTEM"
                         onChange={(event) => {
@@ -147,7 +148,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     <input
                         id={startDateId}
                         type="date"
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.startDate}
                         onChange={(event) => {
                             setValidationError(null);
@@ -163,7 +164,7 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     <input
                         id={endDateId}
                         type="date"
-                        className={styles.control}
+                        className={listStyles.control}
                         value={form.endDate}
                         onChange={(event) => {
                             setValidationError(null);
@@ -184,10 +185,10 @@ export const AdminAuditLogFilters: React.FC<AdminAuditLogFiltersProps> = ({
                     Date bounds are inclusive in your local timezone ({timezoneLabel}).
                 </span>
                 <div className={styles.actions}>
-                    <button type="button" className={styles.clearButton} onClick={handleClear}>
+                    <button type="button" className={listStyles.actionButton} onClick={handleClear}>
                         Clear
                     </button>
-                    <button type="submit" className={styles.applyButton}>
+                    <button type="submit" className={`${listStyles.actionButton} ${styles.applyButton}`}>
                         Apply filters
                     </button>
                 </div>

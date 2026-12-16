@@ -1,8 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { useAppSelector } from '../../../../app/hooks';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { AdminPagination } from '../../../../shared/admin/components/admin-pagination.component';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
+import listStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import { useGetAdminAuditLogsQuery } from '../api/admin-audit-logs.api';
 import { AdminAuditLogDetails } from '../components/admin-audit-log-details.component';
 import { AdminAuditLogFilters } from '../components/admin-audit-log-filters.component';
@@ -90,90 +92,96 @@ const AdminAuditLogsContent: React.FC<AdminAuditLogsContentProps> = ({ canViewAu
     const isInitialOrFilterLoading = !isAccessRevoked && isFetching && !currentData;
 
     return (
-        <AdminPageTransition className={styles.page}>
-            <header className={styles.header}>
-                <div>
-                    <h1 className={styles.title}>Audit Logs</h1>
-                    <p className={styles.subtitle}>
-                        Read-only activity history across Settings, Moderation, Reports, Lumen, and Support.
-                    </p>
-                </div>
-                {!isAccessRevoked && (
-                    <button
-                        type="button"
-                        className={styles.refreshButton}
-                        disabled={isFetching}
-                        onClick={() => void refetch()}
-                    >
-                        {isFetching ? 'Refreshing…' : 'Refresh'}
-                    </button>
-                )}
-            </header>
-
-            <div className={styles.srOnly} role="status" aria-live="polite">
-                {isFetching
-                    ? 'Loading audit logs.'
-                    : !isAccessRevoked && currentData
-                      ? `Loaded ${rows.length} of ${total} audit log entries.`
-                      : ''}
-            </div>
-
-            {isAccessRevoked ? (
-                <div role="alert" className={styles.errorCard}>
-                    <span>
-                        {isUnauthorizedError
-                            ? 'Your admin session has expired. Please sign in again to view audit logs.'
-                            : 'You do not have permission to view admin audit logs.'}
-                    </span>
-                </div>
-            ) : (
-                <>
-                    <AdminAuditLogFilters
-                        key={filterResetKey}
-                        onApply={handleApplyFilters}
-                        onClear={handleClearFilters}
-                    />
-
-                    {isError ? (
-                        <div role="alert" className={styles.errorCard}>
-                            <span>Unable to load audit logs right now. Please try again.</span>
-                            <button
-                                type="button"
-                                className={styles.retryButton}
-                                disabled={isFetching}
-                                onClick={() => void refetch()}
-                            >
-                                Retry
-                            </button>
-                        </div>
-                    ) : isInitialOrFilterLoading ? (
-                        <div className={styles.stateCard}>Loading audit logs…</div>
-                    ) : rows.length === 0 ? (
-                        <div className={styles.stateCard}>
-                            {hasActiveFilters
-                                ? 'No audit logs match the current filters.'
-                                : 'No audit logs have been recorded yet.'}
-                        </div>
-                    ) : (
-                        <>
-                            <AdminAuditLogTable logs={rows} onSelectLog={handleSelectLog} />
-                            <AdminPagination
-                                page={page}
-                                limit={limit}
-                                total={total}
-                                isLoading={isFetching}
-                                onPageChange={(nextPage) => {
-                                    setSelectedLog(null);
-                                    setPage(nextPage);
-                                }}
-                            />
-                        </>
+        <MotionConfig reducedMotion="user">
+            <AdminPageTransition className={`${listStyles.container} ${styles.page}`}>
+                <header className={listStyles.header}>
+                    <div>
+                        <h1 className={listStyles.title}>Audit Logs</h1>
+                        <p className={listStyles.subtitle}>
+                            Read-only activity history across Settings, Moderation, Reports, Lumen, and Support.
+                        </p>
+                    </div>
+                    {!isAccessRevoked && (
+                        <button
+                            type="button"
+                            className={listStyles.actionButton}
+                            disabled={isFetching}
+                            onClick={() => void refetch()}
+                        >
+                            {isFetching ? 'Refreshing…' : 'Refresh'}
+                        </button>
                     )}
+                </header>
 
-                    <AdminAuditLogDetails log={visibleSelectedLog} onClose={handleCloseDetails} />
-                </>
-            )}
-        </AdminPageTransition>
+                <div className={styles.srOnly} role="status" aria-live="polite">
+                    {isFetching
+                        ? 'Loading audit logs.'
+                        : !isAccessRevoked && currentData
+                          ? `Loaded ${rows.length} of ${total} audit log entries.`
+                          : ''}
+                </div>
+
+                {isAccessRevoked ? (
+                    <div role="alert" className={styles.errorCard}>
+                        <span>
+                            {isUnauthorizedError
+                                ? 'Your admin session has expired. Please sign in again to view audit logs.'
+                                : 'You do not have permission to view admin audit logs.'}
+                        </span>
+                    </div>
+                ) : (
+                    <>
+                        <AdminAuditLogFilters
+                            key={filterResetKey}
+                            onApply={handleApplyFilters}
+                            onClear={handleClearFilters}
+                        />
+
+                        {isError ? (
+                            <div role="alert" className={styles.errorCard}>
+                                <span>Unable to load audit logs right now. Please try again.</span>
+                                <button
+                                    type="button"
+                                    className={listStyles.actionButton}
+                                    disabled={isFetching}
+                                    onClick={() => void refetch()}
+                                >
+                                    Retry
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <AdminAuditLogTable
+                                    logs={rows}
+                                    isLoading={isInitialOrFilterLoading}
+                                    isFetching={isFetching}
+                                    emptyMessage={
+                                        hasActiveFilters
+                                            ? 'NO AUDIT LOGS MATCH THE CURRENT FILTERS.'
+                                            : 'NO AUDIT LOGS HAVE BEEN RECORDED YET.'
+                                    }
+                                    onSelectLog={handleSelectLog}
+                                />
+                                {rows.length > 0 && (
+                                    <AdminPagination
+                                        className={styles.pagination}
+                                        page={page}
+                                        limit={limit}
+                                        total={total}
+                                        isLoading={isFetching}
+                                        onPageChange={(nextPage) => {
+                                            setSelectedLog(null);
+                                            setPage(nextPage);
+                                        }}
+                                    />
+                                )}
+                            </>
+                        )}
+                    </>
+                )}
+            </AdminPageTransition>
+            {visibleSelectedLog && <AdminAuditLogDetails log={visibleSelectedLog} onClose={handleCloseDetails} />}
+        </MotionConfig>
     );
 };
 
