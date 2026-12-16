@@ -106,7 +106,12 @@ export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
       assertCheckoutAllowedForItemType(dto.itemType, monetizationPolicy);
     } catch (error: unknown) {
       this._logger.warn(
-        `Denied first-time payment fulfillment for order ${dto.orderId.trim()} (payment ${dto.paymentId.trim()}, user ${userId.trim()}, itemType ${dto.itemType}); manual gateway reconciliation may be required.`,
+        BILLING_ERROR_MESSAGES.PAYMENT_FULFILLMENT_POLICY_DENIED(
+          dto.orderId.trim(),
+          dto.paymentId.trim(),
+          userId.trim(),
+          dto.itemType,
+        ),
       );
       throw error;
     }
