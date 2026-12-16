@@ -5,6 +5,7 @@ import {
   NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
   SYSTEM_SETTINGS_KEY,
 } from '../../../../domain/constants/system-settings.constants';
+import { SystemSettingsAggregate } from '../../../../domain/entities/system-settings.entity';
 import { SystemSettingsPersistenceRecord } from '../../system-settings.schema';
 import { SystemSettingsPersistenceMapper } from '../system-settings-persistence.mapper';
 
@@ -117,5 +118,29 @@ describe('SystemSettingsPersistenceMapper', () => {
       createdAt: persistedTs.toISOString(),
       updatedAt: persistedTs.toISOString(),
     });
+  });
+
+  it('hydrates migrated records and serializes revision, SemVer version, and template arrays in toPersistence', () => {
+    const aggregate = SystemSettingsAggregate.createDefault();
+    const persisted = SystemSettingsPersistenceMapper.toPersistence(aggregate);
+
+    expect(persisted.revision).toBe(1);
+    expect(persisted.version).toBe('1.0.0');
+    expect(Array.isArray((persisted.notifications as { templates: unknown }).templates)).toBe(true);
+
+    const hydrated = SystemSettingsPersistenceMapper.toDomain({
+      _id: '507f1f77bcf86cd799439012',
+      settingsKey: SYSTEM_SETTINGS_KEY,
+      revision: 7,
+      version: '1.2.3',
+      notifications: {
+        ...DEFAULT_SYSTEM_SETTINGS.notifications,
+        templates: DEFAULT_SYSTEM_SETTINGS.notifications.templates,
+      },
+    });
+
+    expect(hydrated.revision).toBe(7);
+    expect(hydrated.version).toBe('1.2.3');
+    expect(hydrated.notifications.templates).toHaveLength(CORE_NOTIFICATION_TEMPLATE_METADATA.length);
   });
 });
