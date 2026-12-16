@@ -99,6 +99,16 @@ export interface CoreNotificationTemplateMetadata {
   description: string;
 }
 
+export interface NotificationTemplateCatalogEntryInput extends NotificationTemplateEditableInput {
+  id?: string;
+  isCore?: boolean;
+}
+
+export interface NotificationTemplateCatalogReconcileResult {
+  templates: NotificationTemplateRecord[];
+  bumpType: 'patch' | 'minor';
+}
+
 export interface NotificationTemplatesMap {
   lumenMatchAlert: NotificationTemplateCopy;
   subscriptionExpiry: NotificationTemplateCopy;
