@@ -77,6 +77,8 @@ export interface PriorityIntroModalProps {
     onConfirm: (message: string) => void;
     availableCredits?: number;
     isCreditLoading?: boolean;
+    creditCost?: number;
+    canBuyCredits?: boolean;
     onBuyCredits?: () => void;
 }
 
@@ -87,6 +89,8 @@ export interface PrivateListCardProps {
     onMove: (targetUserId: string, targetType: PrivateListType) => void;
     onRemove: (targetUserId: string) => void;
     onViewProfile?: (targetUserId: string) => void;
+    showPriorityIntro?: boolean;
+    priorityIntroCreditCost?: number;
     isConnecting?: boolean;
     isMoving?: boolean;
     isRemoving?: boolean;
@@ -113,6 +117,9 @@ export interface ShortlistTabSectionProps {
     hook: ReturnType<typeof usePrivateList>;
     availableCredits?: number;
     isCreditLoading?: boolean;
+    priorityCreditsEnabled?: boolean;
+    canPurchaseCredits?: boolean;
+    priorityIntroCreditCost?: number;
     onBuyCredits?: () => void;
 }
 
@@ -120,5 +127,8 @@ export interface ReviewLaterTabSectionProps {
     hook: ReturnType<typeof usePrivateList>;
     availableCredits?: number;
     isCreditLoading?: boolean;
+    priorityCreditsEnabled?: boolean;
+    canPurchaseCredits?: boolean;
+    priorityIntroCreditCost?: number;
     onBuyCredits?: () => void;
 }
