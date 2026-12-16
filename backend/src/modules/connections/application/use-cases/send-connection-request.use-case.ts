@@ -26,9 +26,19 @@ export class SendConnectionRequestUseCase implements ISendConnectionRequestUseCa
       throw new DomainException(ErrorCode.VALIDATION_FAILED, CONNECTION_ERROR_MESSAGES.CANNOT_REQUEST_YOURSELF);
     }
 
-    const isInteractable = await this._publicProfileFacade.isProfileInteractable(dto.targetUserId);
-    if (!isInteractable) {
+    const [isSenderEligible, isTargetEligible, isBlocked] = await Promise.all([
+      this._publicProfileFacade.isProfileEligible(requesterId),
+      this._publicProfileFacade.isProfileEligible(dto.targetUserId),
+      this._publicProfileFacade.isBlockedBetween(requesterId, dto.targetUserId),
+    ]);
+    if (!isSenderEligible) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CONNECTION_ERROR_MESSAGES.SENDER_PROFILE_INELIGIBLE);
+    }
+    if (!isTargetEligible) {
       throw new DomainException(ErrorCode.USER_NOT_FOUND, CONNECTION_ERROR_MESSAGES.TARGET_PROFILE_UNAVAILABLE);
+    }
+    if (isBlocked) {
+      throw new DomainException(ErrorCode.FORBIDDEN, CONNECTION_ERROR_MESSAGES.USERS_BLOCKED);
     }
 
     const existingInteraction = await this._connectionRepo.findExistingInteraction(requesterId, dto.targetUserId);
