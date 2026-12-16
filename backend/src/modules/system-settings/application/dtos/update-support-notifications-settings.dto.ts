@@ -1,6 +1,23 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsNotEmpty, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator';
-import { SYSTEM_SETTINGS_BOUNDS } from '../../domain/constants/system-settings.constants';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import {
+  CORE_NOTIFICATION_TEMPLATE_KEYS,
+  NOTIFICATION_TEMPLATE_KEY_REGEX,
+  SYSTEM_SETTINGS_BOUNDS,
+} from '../../domain/constants/system-settings.constants';
 import { BaseVersionedSettingsDto } from './system-settings-base.dto';
 
 export class SlaPriorityWindowDto {
@@ -52,7 +69,27 @@ export class UpdateSupportSettingsDto extends BaseVersionedSettingsDto {
   supportResolvedAutoCloseDays!: number;
 }
 
-export class NotificationTemplateCopyDto {
+export class NotificationTemplateEntryDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  id?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(SYSTEM_SETTINGS_BOUNDS.TEMPLATE_KEY_MAX_LENGTH)
+  @Matches(NOTIFICATION_TEMPLATE_KEY_REGEX)
+  key!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(SYSTEM_SETTINGS_BOUNDS.TEMPLATE_NAME_MAX_LENGTH)
+  name!: string;
+
+  @IsString()
+  @MaxLength(SYSTEM_SETTINGS_BOUNDS.TEMPLATE_DESC_MAX_LENGTH)
+  description!: string;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(SYSTEM_SETTINGS_BOUNDS.TEMPLATE_SUBJECT_MAX_LENGTH)
@@ -62,24 +99,13 @@ export class NotificationTemplateCopyDto {
   @IsNotEmpty()
   @MaxLength(SYSTEM_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH)
   body!: string;
-}
 
-export class NotificationTemplatesMapDto {
-  @ValidateNested()
-  @Type(() => NotificationTemplateCopyDto)
-  lumenMatchAlert!: NotificationTemplateCopyDto;
+  @IsBoolean()
+  isEnabled!: boolean;
 
-  @ValidateNested()
-  @Type(() => NotificationTemplateCopyDto)
-  subscriptionExpiry!: NotificationTemplateCopyDto;
-
-  @ValidateNested()
-  @Type(() => NotificationTemplateCopyDto)
-  inactivityReminder!: NotificationTemplateCopyDto;
-
-  @ValidateNested()
-  @Type(() => NotificationTemplateCopyDto)
-  maintenanceNotice!: NotificationTemplateCopyDto;
+  @IsOptional()
+  @IsBoolean()
+  isCore?: boolean;
 }
 
 export class UpdateNotificationSettingsDto extends BaseVersionedSettingsDto {
@@ -100,7 +126,9 @@ export class UpdateNotificationSettingsDto extends BaseVersionedSettingsDto {
   @Max(SYSTEM_SETTINGS_BOUNDS.INACTIVE_PROMPT_DAYS_MAX)
   inactiveUserPromptDays!: number;
 
-  @ValidateNested()
-  @Type(() => NotificationTemplatesMapDto)
-  templates!: NotificationTemplatesMapDto;
+  @IsArray()
+  @ArrayMinSize(CORE_NOTIFICATION_TEMPLATE_KEYS.length)
+  @ValidateNested({ each: true })
+  @Type(() => NotificationTemplateEntryDto)
+  templates!: NotificationTemplateEntryDto[];
 }
