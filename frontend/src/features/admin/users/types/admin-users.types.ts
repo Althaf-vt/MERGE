@@ -6,6 +6,8 @@ export type SuspensionUnit = 'HOURS' | 'DAYS';
 export interface AdminUserDto {
     id: string;
     email: string;
+    legalName?: string | null;
+    displayName?: string | null;
     accountStatus: AdminUserStatus;
     kycCompleted: boolean;
     suspendedUntil: string | null;
