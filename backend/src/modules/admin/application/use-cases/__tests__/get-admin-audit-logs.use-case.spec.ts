@@ -1,7 +1,12 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { AdminRole } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
+import { EmailVO } from '../../../../../shared/domain/value-objects/email.vo';
+import { AdminAggregate } from '../../../domain/entities/admin.entity';
+import { AdminAuditLog } from '../../../domain/entities/admin-audit-log.entity';
 import { AdminAuditAction, AdminAuditResourceType } from '../../../domain/enums/admin-audit.enums';
+import { AdminStatus } from '../../../domain/enums/admin.enums';
 import { IAdminAuditLogRepository } from '../../../domain/interfaces/admin-audit-log-repository.interface';
 import { GetAdminAuditLogsQueryDto, GetScenarioActivityHistoryQueryDto } from '../../dtos/admin-audit-log.dto';
 import { GetAdminAuditLogsUseCase } from '../get-admin-audit-logs.use-case';
@@ -167,6 +172,43 @@ describe('GetAdminAuditLogsUseCase & GetAdminAuditLogsQueryDto', () => {
         }
       }
       expect(findAllPaginatedMock).not.toHaveBeenCalled();
+    });
+
+    it('enriches missing adminName and adminEmail from admin repository', async () => {
+      const adminId = '6aa96505874531a8d4694a88';
+      findAllPaginatedMock.mockResolvedValue({
+        data: [
+          AdminAuditLog.create({
+            id: 'audit-1',
+            adminId,
+            adminEmail: 'merge.inclusive.test1@gmail.com',
+            action: AdminAuditAction.SETTINGS_UPDATED,
+            resourceType: AdminAuditResourceType.SETTINGS,
+            resourceId: 'settings-1',
+          }),
+        ],
+        total: 1,
+        page: 1,
+        limit: 20,
+      });
+      const findByIds = jest.fn().mockResolvedValue([
+        new AdminAggregate({
+          id: adminId,
+          email: new EmailVO('merge.inclusive.test1@gmail.com'),
+          fullName: 'Ada Lovelace',
+          passwordHash: 'hash',
+          role: AdminRole.ADMIN,
+          permissions: [],
+          status: AdminStatus.ACTIVE,
+        }),
+      ]);
+
+      const enrichedUseCase = new GetAdminAuditLogsUseCase(repository, { findByIds });
+      const result = await enrichedUseCase.execute({});
+
+      expect(findByIds).toHaveBeenCalledWith([adminId]);
+      expect(result.data[0].adminName).toBe('Ada Lovelace');
+      expect(result.data[0].adminEmail).toBe('merge.inclusive.test1@gmail.com');
     });
   });
 });
