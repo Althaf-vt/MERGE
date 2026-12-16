@@ -4,14 +4,23 @@ import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
 import { useGoogleLoginMutation } from '../api/auth.api';
 import { setCredentials } from '../slices/auth.slice';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
 import styles from './google-auth.module.css';
 
 export const GoogleAuthButton: React.FC = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const [googleLogin, { isLoading }] = useGoogleLoginMutation();
+    const { publicSettings } = usePublicSettings();
+    const isGoogleLoginEnabled = publicSettings?.enableGoogleLogin ?? true;
+    const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    if (!isGoogleLoginEnabled) {
+        return null;
+    }
 
     const handleSuccess = async (credentialResponse: CredentialResponse) => {
         setErrorMessage(null);
@@ -35,14 +44,11 @@ export const GoogleAuthButton: React.FC = () => {
                 }),
             );
 
-            // Redirect according to the user's progress
-            if (response.data.user.onboardingCompleted) {
-                navigate('/profile-live', { replace: true });
-            } else {
-                navigate('/onboarding/kyc', { replace: true });
-            }
+            // Redirect according to the active profile-completion policy
+            navigate(resolveAuthenticatedDestination(response.data.user, requireProfileCompletion), {
+                replace: true,
+            });
         } catch (err: unknown) {
-            console.error('Google backend authentication error:', err);
             setErrorMessage(getErrorMessage(err, 'Google authentication failed.'));
         }
     };
