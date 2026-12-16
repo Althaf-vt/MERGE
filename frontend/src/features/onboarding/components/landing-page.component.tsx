@@ -1,43 +1,51 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../../app/store';
+import { useAppSelector } from '../../../app/hooks';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { isUserFullyOnboarded, resolveAuthenticatedDestination } from '../../auth/utils/auth-navigation.util';
 import Topography from '../../../shared/components/ui/topography/topography.component';
 import styles from './landing-page.module.css';
 
 export const LandingComponent: React.FC = () => {
     const navigate = useNavigate();
-    const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
+    const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+    const { publicSettings } = usePublicSettings();
+    const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
     // Calculate onboarding progress using strict data presence checks
     const { progress, nextRoute, stepName } = useMemo(() => {
-        if (!isAuthenticated || !user) return { progress: 0, nextRoute: '/register', stepName: '' };
+        if (!isAuthenticated || !user) return { progress: 0, nextRoute: APP_ROUTES.PUBLIC.REGISTER, stepName: '' };
 
         // 1. MASTER COMPLETION CHECK
-        const isFullyOnboarded = user.onboardingCompleted || user.onboardingStep === 14;
+        const isFullyOnboarded = isUserFullyOnboarded(user);
 
         if (isFullyOnboarded) {
             // NEW: Check if the AI interview is pending
             if (!user.castingDirectorCompleted) {
-                return { progress: 95, nextRoute: '/casting-director', stepName: 'Casting Director Interview' };
+                return {
+                    progress: 95,
+                    nextRoute: APP_ROUTES.APP.CASTING_DIRECTOR,
+                    stepName: 'Casting Director Interview',
+                };
             }
             // Fully ready for the discovery feed
-            return { progress: 100, nextRoute: '/discovery', stepName: 'Platform Ready' };
+            return { progress: 100, nextRoute: APP_ROUTES.APP.DISCOVERY, stepName: 'Platform Ready' };
         }
 
         // 2. Check KYC (Phases 3-8)
         if (!user.kycCompleted) {
             const kyc = user.kycVerification;
             if (kyc?.verificationSubmitted && kyc?.reviewDecision !== 'APPROVED') {
-                return { progress: 40, nextRoute: '/onboarding/kyc', stepName: 'Awaiting Admin Review' };
+                return { progress: 40, nextRoute: APP_ROUTES.ONBOARDING.KYC, stepName: 'Awaiting Admin Review' };
             }
             if (kyc?.selfieVerificationStatus === 'APPROVED') {
-                return { progress: 25, nextRoute: '/onboarding/kyc', stepName: 'Complete Liveness & Review' };
+                return { progress: 25, nextRoute: APP_ROUTES.ONBOARDING.KYC, stepName: 'Complete Liveness & Review' };
             }
             if (kyc?.documentType) {
-                return { progress: 15, nextRoute: '/onboarding/kyc', stepName: 'Live Selfie Capture' };
+                return { progress: 15, nextRoute: APP_ROUTES.ONBOARDING.KYC, stepName: 'Live Selfie Capture' };
             }
-            return { progress: 10, nextRoute: '/onboarding/kyc', stepName: 'Identity Verification' };
+            return { progress: 10, nextRoute: APP_ROUTES.ONBOARDING.KYC, stepName: 'Identity Verification' };
         }
 
         // 3. Check Profile Onboarding (Phases 9-12)
@@ -49,28 +57,29 @@ export const LandingComponent: React.FC = () => {
         const hasCompletedPreferences = !!prefs?.relationshipGoals;
 
         if (step === 5 || hasCompletedPreferences) {
-            return { progress: 90, nextRoute: '/onboarding/bio', stepName: 'Bio Generation' };
+            return { progress: 90, nextRoute: APP_ROUTES.ONBOARDING.BIO, stepName: 'Bio Generation' };
         }
 
         // Did they finish Lifestyle?
         const hasCompletedLifestyle = !!prof?.occupation;
 
         if (step === 4 || hasCompletedLifestyle) {
-            return { progress: 80, nextRoute: '/onboarding/preferences', stepName: 'Partner Preferences' };
+            return { progress: 80, nextRoute: APP_ROUTES.ONBOARDING.PREFERENCES, stepName: 'Partner Preferences' };
         }
 
         // Did they finish Persona?
         const hasCompletedPersona = !!prof?.displayName;
 
         if (step === 3 || hasCompletedPersona) {
-            return { progress: 65, nextRoute: '/onboarding/lifestyle', stepName: 'Lifestyle Details' };
+            return { progress: 65, nextRoute: APP_ROUTES.ONBOARDING.LIFESTYLE, stepName: 'Lifestyle Details' };
         }
 
         // Catch-all: They just finished KYC
-        return { progress: 50, nextRoute: '/onboarding/profile', stepName: 'Build Persona' };
+        return { progress: 50, nextRoute: APP_ROUTES.ONBOARDING.PROFILE, stepName: 'Build Persona' };
     }, [user, isAuthenticated]);
 
     const isPartiallyOnboarded = isAuthenticated && progress < 100;
+    const platformEntryRoute = resolveAuthenticatedDestination(user, false);
 
     return (
         <div className={styles.landingContainer}>
@@ -111,8 +120,9 @@ export const LandingComponent: React.FC = () => {
                             <div className={styles.resumeText}>
                                 <h3 className={styles.resumeTitle}>Your Profile is {progress}% Complete</h3>
                                 <p className={styles.resumeDesc}>
-                                    Next step: {stepName}. Complete your profile to access matchmaking and community
-                                    features.
+                                    {requireProfileCompletion
+                                        ? `Next step: ${stepName}. Complete your profile to access matchmaking and community features.`
+                                        : `Optional next step: ${stepName}. You can already enter the platform or complete your profile anytime.`}
                                 </p>
                             </div>
                             <div className={styles.resumeAction}>
@@ -120,8 +130,16 @@ export const LandingComponent: React.FC = () => {
                                     <div className={styles.progressFill} style={{ width: `${progress}%` }}></div>
                                 </div>
                                 <button className={styles.resumeBtn} onClick={() => navigate(nextRoute)}>
-                                    Resume Journey
+                                    {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile (Optional)'}
                                 </button>
+                                {!requireProfileCompletion && (
+                                    <button
+                                        className={styles.resumeBtn}
+                                        onClick={() => navigate(platformEntryRoute)}
+                                    >
+                                        Enter Platform
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -136,7 +154,7 @@ export const LandingComponent: React.FC = () => {
                         their lifelong partner.
                     </p>
                     {!isAuthenticated && (
-                        <button className={styles.primaryBtn} onClick={() => navigate('/register')}>
+                        <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.PUBLIC.REGISTER)}>
                             Find Your Match
                         </button>
                     )}
@@ -266,15 +284,20 @@ export const LandingComponent: React.FC = () => {
                             Love That Naturally Merges.
                         </p>
                         {!isAuthenticated ? (
-                            <button className={styles.primaryBtn} onClick={() => navigate('/register')}>
+                            <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.PUBLIC.REGISTER)}>
                                 Create Your Free Profile
                             </button>
                         ) : isPartiallyOnboarded ? (
-                            <button className={styles.primaryBtn} onClick={() => navigate(nextRoute)}>
-                                Complete Your Profile
+                            <button
+                                className={styles.primaryBtn}
+                                onClick={() =>
+                                    navigate(requireProfileCompletion ? nextRoute : platformEntryRoute)
+                                }
+                            >
+                                {requireProfileCompletion ? 'Complete Your Profile' : 'Enter Platform'}
                             </button>
                         ) : (
-                            <button className={styles.primaryBtn} onClick={() => navigate('/profile-live')}>
+                            <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.APP.PROFILE_LIVE)}>
                                 Enter Platform
                             </button>
                         )}
