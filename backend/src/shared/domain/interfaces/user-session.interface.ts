@@ -12,6 +12,7 @@ export interface UserSessionData {
 
 export interface IUserSessionService {
   createSession(userId: string, deviceInfo: string, ipAddress: string, ttlSeconds: number): Promise<string>;
+  renewSession(userId: string, sessionId: string, ttlSeconds: number): Promise<boolean>;
   getSessions(userId: string): Promise<UserSessionData[]>;
   validateSession(userId: string, sessionId: string): Promise<boolean>;
   revokeSession(userId: string, sessionId: string): Promise<void>;

@@ -577,6 +577,14 @@ export class UserAggregate extends AggregateRoot {
     return isActive && isNotHidden && isProfileVisible;
   }
 
+  isProfileEligible(requireProfileCompletion: boolean): boolean {
+    if (!this.isInteractable()) {
+      return false;
+    }
+
+    return !requireProfileCompletion || this._props.profileCompleted;
+  }
+
   calculateAge(ignorePrivacy = false): number | null {
     if (!ignorePrivacy && this._props.privacySettings?.showAge === false) {
       return null;

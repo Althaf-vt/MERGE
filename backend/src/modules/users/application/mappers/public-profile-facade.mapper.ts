@@ -40,10 +40,6 @@ export class PublicProfileFacadeMapper {
     };
   }
 
-  public static isInteractable(user: UserAggregate): boolean {
-    return user.isInteractable();
-  }
-
   public static toSummaryDto(user: UserAggregate): PublicProfileSummaryDto {
     const approvedPhotos = PublicProfileFacadeMapper.getOrderedApprovedPhotos(user);
     const primaryPhoto = approvedPhotos[0];
@@ -65,7 +61,7 @@ export class PublicProfileFacadeMapper {
   public static toSummaryDtoMap(users: UserAggregate[]): Map<string, PublicProfileSummaryDto> {
     const resultMap = new Map<string, PublicProfileSummaryDto>();
     for (const user of users) {
-      if (user.id && user.isInteractable()) {
+      if (user.id) {
         resultMap.set(user.id, PublicProfileFacadeMapper.toSummaryDto(user));
       }
     }

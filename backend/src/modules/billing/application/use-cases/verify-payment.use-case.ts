@@ -36,10 +36,13 @@ import {
   USER_SUBSCRIPTION_REPOSITORY,
 } from '../../domain/interfaces/user-subscription-repository.interface';
 import { MoneyVO } from '../../domain/value-objects/money.vo';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { PaymentVerificationResponseDto } from '../dtos/payment-verification-response.dto';
 import { VerifyPaymentDto } from '../dtos/verify-payment.dto';
 import { IPaymentGateway, PAYMENT_GATEWAY } from '../interfaces/payment-gateway.interface';
 import { IVerifyPaymentUseCase } from '../interfaces/payment.use-cases.interface';
+import { assertCheckoutAllowedForItemType } from '../utils/monetization-policy.util';
 
 @Injectable()
 export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
@@ -54,6 +57,8 @@ export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _eventPublisher: IDomainEventPublisher,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(userId: string, dto: VerifyPaymentDto): Promise<PaymentVerificationResponseDto> {
@@ -94,6 +99,21 @@ export class VerifyPaymentUseCase implements IVerifyPaymentUseCase {
 
     if (!isValid) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.INVALID_PAYMENT_SIGNATURE);
+    }
+
+    const monetizationPolicy = await this._monetizationSettingsFacade.getMonetizationPolicy();
+    try {
+      assertCheckoutAllowedForItemType(dto.itemType, monetizationPolicy);
+    } catch (error: unknown) {
+      this._logger.warn(
+        BILLING_ERROR_MESSAGES.PAYMENT_FULFILLMENT_POLICY_DENIED(
+          dto.orderId.trim(),
+          dto.paymentId.trim(),
+          userId.trim(),
+          dto.itemType,
+        ),
+      );
+      throw error;
     }
 
     const now = new Date();

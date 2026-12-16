@@ -7,11 +7,22 @@ export const GlobalLayout = () => {
     const { publicSettings } = usePublicSettings();
 
     const platformName = getPlatformName(publicSettings);
+    const platformDescription = publicSettings?.platformDescription?.trim();
     const supportEmail = publicSettings?.supportEmail?.trim();
+    const contactPhone = publicSettings?.contactPhone?.trim();
+    const contactAddress = publicSettings?.contactAddress?.trim();
     const helpCenterUrl = publicSettings?.helpCenterUrl?.trim();
     const privacyPolicyUrl = publicSettings?.privacyPolicyUrl?.trim();
     const termsOfServiceUrl = publicSettings?.termsOfServiceUrl?.trim();
-    const hasFooterLinks = Boolean(supportEmail || helpCenterUrl || privacyPolicyUrl || termsOfServiceUrl);
+    const hasFooterLinks = Boolean(
+        platformDescription ||
+            supportEmail ||
+            contactPhone ||
+            contactAddress ||
+            helpCenterUrl ||
+            privacyPolicyUrl ||
+            termsOfServiceUrl,
+    );
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -36,6 +47,7 @@ export const GlobalLayout = () => {
                     }}
                 >
                     <span>{platformName}</span>
+                    {platformDescription && <span style={{ color: '#6b7280' }}>{platformDescription}</span>}
                     {helpCenterUrl && (
                         <a
                             href={helpCenterUrl}
@@ -71,6 +83,12 @@ export const GlobalLayout = () => {
                             {supportEmail}
                         </a>
                     )}
+                    {contactPhone && (
+                        <a href={`tel:${contactPhone}`} style={{ color: '#4b5563', textDecoration: 'none' }}>
+                            {contactPhone}
+                        </a>
+                    )}
+                    {contactAddress && <span style={{ color: '#6b7280' }}>{contactAddress}</span>}
                 </footer>
             )}
         </div>

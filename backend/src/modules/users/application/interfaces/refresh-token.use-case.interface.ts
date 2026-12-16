@@ -6,6 +6,7 @@ export const REFRESH_TOKEN_USE_CASE = Symbol('REFRESH_TOKEN_USE_CASE');
 export interface RefreshTokenResponse {
   accessToken: string;
   refreshToken: string;
+  sessionTtlSeconds: number;
   user: UserResponseDto;
 }
 

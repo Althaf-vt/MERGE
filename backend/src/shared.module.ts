@@ -13,6 +13,7 @@ import { JwtAuthGuard } from './shared/infrastructure/security/guards/jwt-auth.g
 import { USER_SESSION_SERVICE } from './shared/domain/interfaces/user-session.interface';
 import { UserRedisSessionService } from './shared/infrastructure/security/services/user-redis-session.service';
 import { EnvConfig } from './shared/infrastructure/config/env.config';
+import { SystemSettingsModule } from './modules/system-settings/system-settings.module';
 import { CONFIG_ERROR_MESSAGES } from './shared/infrastructure/constants/config-errors.constant';
 import { PRIVATE_S3_STORAGE_SERVICE } from './shared/domain/interfaces/private-s3-storage.interface';
 import { SUPPORT_APPEAL_TOKEN_SERVICE } from './shared/domain/interfaces/support-appeal-token.interface';
@@ -22,6 +23,7 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
 @Global()
 @Module({
   imports: [
+    SystemSettingsModule,
     // Configures JWT support for token generation and verification.
     JwtModule.registerAsync({
       useFactory: () => {

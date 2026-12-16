@@ -35,11 +35,19 @@ export class GetCandidateProfileUseCase implements IGetCandidateProfileUseCase {
       throw new DomainException(ErrorCode.USER_NOT_FOUND, DISCOVERY_ERROR_MESSAGES.CANDIDATE_PROFILE_UNAVAILABLE);
     }
 
+    const isViewerEligible = await this._publicProfileFacade.isProfileEligible(viewerId);
+    if (!isViewerEligible) {
+      throw new DomainException(ErrorCode.FORBIDDEN, DISCOVERY_ERROR_MESSAGES.VIEWER_PROFILE_INELIGIBLE);
+    }
+
     const [candidateProfile, viewerProfile, viewerSearchContext, candidateSearchContext] = await Promise.all([
       this._publicProfileFacade.getPublicProfile(normalizedCandidateId, {
         includeMatchOnlyMedical: false,
+        enforceProfileCompletionPolicy: true,
       }),
-      this._publicProfileFacade.getPublicProfile(viewerId),
+      this._publicProfileFacade.getPublicProfile(viewerId, {
+        enforceProfileCompletionPolicy: true,
+      }),
       this._repository.getUserSearchContext(viewerId),
       this._repository.getUserSearchContext(normalizedCandidateId),
     ]);

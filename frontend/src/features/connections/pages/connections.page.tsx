@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTabNavigation } from '../hooks/use-tab-navigation.hook';
 import { useActiveConnections } from '../hooks/use-active-connections.hook';
@@ -15,6 +15,8 @@ import { PrivateListCard } from '../components/private-list-card.component';
 import { PriorityIntroModal } from '../components/priority-intro-modal.component';
 import { useGetUserCreditBalanceQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './connections.module.css';
 import type {
@@ -51,7 +53,15 @@ export const ConnectionsPage: React.FC = () => {
     const reviewLaterHook = usePrivateList('REVIEW_LATER');
 
     // Credit balance hook for Priority Intro entitlement
-    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
+    const { publicSettings } = usePublicSettings();
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const canPurchaseCredits = priorityCreditsEnabled && allowCreditPurchases;
+    const priorityIntroCreditCost = publicSettings?.priorityIntroCreditCost ?? PRIORITY_INTRO_LIMITS.CREDIT_COST;
+
+    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery(undefined, {
+        skip: !priorityCreditsEnabled,
+    });
     const availableCredits = balanceResponse?.data?.balance ?? 0;
     const handleBuyCredits = () => navigate(APP_ROUTES.PROFILE.BILLING);
 
@@ -84,7 +94,10 @@ export const ConnectionsPage: React.FC = () => {
                             hook={shortlistHook}
                             availableCredits={availableCredits}
                             isCreditLoading={isCreditLoading}
-                            onBuyCredits={handleBuyCredits}
+                            priorityCreditsEnabled={priorityCreditsEnabled}
+                            canPurchaseCredits={canPurchaseCredits}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
                         />
                     )}
 
@@ -93,7 +106,10 @@ export const ConnectionsPage: React.FC = () => {
                             hook={reviewLaterHook}
                             availableCredits={availableCredits}
                             isCreditLoading={isCreditLoading}
-                            onBuyCredits={handleBuyCredits}
+                            priorityCreditsEnabled={priorityCreditsEnabled}
+                            canPurchaseCredits={canPurchaseCredits}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
                         />
                     )}
                 </main>
@@ -268,10 +284,19 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
     hook,
     availableCredits,
     isCreditLoading,
+    priorityCreditsEnabled = true,
+    canPurchaseCredits = true,
+    priorityIntroCreditCost = PRIORITY_INTRO_LIMITS.CREDIT_COST,
     onBuyCredits,
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+
+    useEffect(() => {
+        if (!priorityCreditsEnabled && priorityTarget) {
+            setPriorityTarget(null);
+        }
+    }, [priorityCreditsEnabled, priorityTarget]);
 
     const handleConnect = async (targetUserId: string) => {
         setActionState({ id: targetUserId, type: 'CONNECT' });
@@ -313,11 +338,12 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
     };
 
     const handleOpenPriorityIntro = (targetUserId: string, targetName: string) => {
+        if (!priorityCreditsEnabled) return;
         setPriorityTarget({ id: targetUserId, name: targetName });
     };
 
     const handleConfirmPriorityIntro = async (message: string) => {
-        if (!priorityTarget) return;
+        if (!priorityCreditsEnabled || !priorityTarget) return;
         try {
             await hook.actions.sendPriorityIntro(priorityTarget.id, message);
             setPriorityTarget(null);
@@ -345,6 +371,8 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                         onPriorityIntro={handleOpenPriorityIntro}
                         onMove={handleMove}
                         onRemove={handleRemove}
+                        showPriorityIntro={priorityCreditsEnabled}
+                        priorityIntroCreditCost={priorityIntroCreditCost}
                         isConnecting={
                             actionState?.id === item.targetUserId &&
                             actionState?.type === 'CONNECT' &&
@@ -373,14 +401,16 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
             />
 
             <PriorityIntroModal
-                isOpen={Boolean(priorityTarget)}
+                isOpen={Boolean(priorityTarget) && priorityCreditsEnabled}
                 recipientName={priorityTarget?.name || ''}
                 isSubmitting={hook.actionLoading.isSendingIntro}
                 onConfirm={handleConfirmPriorityIntro}
                 onClose={() => setPriorityTarget(null)}
                 availableCredits={availableCredits}
                 isCreditLoading={isCreditLoading}
-                onBuyCredits={onBuyCredits}
+                creditCost={priorityIntroCreditCost}
+                canBuyCredits={canPurchaseCredits}
+                onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
         </div>
     );
@@ -391,10 +421,19 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
     hook,
     availableCredits,
     isCreditLoading,
+    priorityCreditsEnabled = true,
+    canPurchaseCredits = true,
+    priorityIntroCreditCost = PRIORITY_INTRO_LIMITS.CREDIT_COST,
     onBuyCredits,
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+
+    useEffect(() => {
+        if (!priorityCreditsEnabled && priorityTarget) {
+            setPriorityTarget(null);
+        }
+    }, [priorityCreditsEnabled, priorityTarget]);
 
     const handleConnect = async (targetUserId: string) => {
         setActionState({ id: targetUserId, type: 'CONNECT' });
@@ -436,11 +475,12 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
     };
 
     const handleOpenPriorityIntro = (targetUserId: string, targetName: string) => {
+        if (!priorityCreditsEnabled) return;
         setPriorityTarget({ id: targetUserId, name: targetName });
     };
 
     const handleConfirmPriorityIntro = async (message: string) => {
-        if (!priorityTarget) return;
+        if (!priorityCreditsEnabled || !priorityTarget) return;
         try {
             await hook.actions.sendPriorityIntro(priorityTarget.id, message);
             setPriorityTarget(null);
@@ -468,6 +508,8 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                         onPriorityIntro={handleOpenPriorityIntro}
                         onMove={handleMove}
                         onRemove={handleRemove}
+                        showPriorityIntro={priorityCreditsEnabled}
+                        priorityIntroCreditCost={priorityIntroCreditCost}
                         isConnecting={
                             actionState?.id === item.targetUserId &&
                             actionState?.type === 'CONNECT' &&
@@ -496,14 +538,16 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
             />
 
             <PriorityIntroModal
-                isOpen={Boolean(priorityTarget)}
+                isOpen={Boolean(priorityTarget) && priorityCreditsEnabled}
                 recipientName={priorityTarget?.name || ''}
                 isSubmitting={hook.actionLoading.isSendingIntro}
                 onConfirm={handleConfirmPriorityIntro}
                 onClose={() => setPriorityTarget(null)}
                 availableCredits={availableCredits}
                 isCreditLoading={isCreditLoading}
-                onBuyCredits={onBuyCredits}
+                creditCost={priorityIntroCreditCost}
+                canBuyCredits={canPurchaseCredits}
+                onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
         </div>
     );

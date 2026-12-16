@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { IUserSessionService, UserSessionData } from '../../../domain/interfaces/user-session.interface';
 import { EnvConfig } from '../../config/env.config';
-import { USER_REDIS_KEYS } from '../../constants/user-redis.constant';
+import { USER_REDIS_KEYS, USER_REDIS_SCRIPTS } from '../../constants/user-redis.constant';
 
 @Injectable()
-export class UserRedisSessionService implements IUserSessionService {
+export class UserRedisSessionService implements IUserSessionService, OnModuleDestroy {
   private readonly _redis: Redis;
 
   constructor() {
@@ -21,8 +21,12 @@ export class UserRedisSessionService implements IUserSessionService {
     return `${USER_REDIS_KEYS.SESSION_DATA_PREFIX}:${sessionId}`;
   }
 
+  async onModuleDestroy(): Promise<void> {
+    await this._redis.quit();
+  }
+
   async createSession(userId: string, deviceInfo: string, ipAddress: string, ttlSeconds: number): Promise<string> {
-    const sessionId = uuidv4();
+    const sessionId = randomUUID();
     const sessionData: UserSessionData = {
       sessionId,
       userId,
@@ -38,6 +42,20 @@ export class UserRedisSessionService implements IUserSessionService {
     await pipeline.exec();
 
     return sessionId;
+  }
+
+  async renewSession(userId: string, sessionId: string, ttlSeconds: number): Promise<boolean> {
+    const result: unknown = await this._redis.eval(
+      USER_REDIS_SCRIPTS.RENEW_SESSION,
+      2,
+      this._getUserSetKey(userId),
+      this._getSessionKey(sessionId),
+      sessionId,
+      new Date().toISOString(),
+      String(ttlSeconds),
+    );
+
+    return result === 1;
   }
 
   async getSessions(userId: string): Promise<UserSessionData[]> {
@@ -73,8 +91,15 @@ export class UserRedisSessionService implements IUserSessionService {
   }
 
   async validateSession(userId: string, sessionId: string): Promise<boolean> {
-    const isMember = await this._redis.sismember(this._getUserSetKey(userId), sessionId);
-    return isMember === 1;
+    const result: unknown = await this._redis.eval(
+      USER_REDIS_SCRIPTS.VALIDATE_SESSION,
+      2,
+      this._getUserSetKey(userId),
+      this._getSessionKey(sessionId),
+      sessionId,
+    );
+
+    return result === 1;
   }
 
   async revokeSession(userId: string, sessionId: string): Promise<void> {

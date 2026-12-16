@@ -13,7 +13,12 @@ import { NotificationSettingsForm } from '../components/notification-settings-fo
 import { SupportSettingsForm } from '../components/support-settings-form.component';
 import { ADMIN_SETTINGS_TABS } from '../constants/admin-settings.constants';
 import type { AdminSettingsTabId, AdminSystemSettingsResponseDto } from '../types/admin-settings.types';
-import { formatSettingsTimestamp, getSettingsErrorMessage } from '../utils/admin-settings-format.util';
+import {
+    formatSettingsAdminAttribution,
+    formatSettingsSectionLabel,
+    formatSettingsTimestamp,
+    getSettingsErrorMessage,
+} from '../utils/admin-settings-format.util';
 import styles from './system-settings.module.css';
 
 const isValidSettingsTab = (tab: string | null): tab is AdminSettingsTabId => {
@@ -183,6 +188,21 @@ export const SystemSettingsPage: React.FC = () => {
                             <span className={`${styles.metaPill} ${styles.versionPill}`}>v{settings.version}</span>
                             <span className={styles.metaPill}>
                                 Updated: {formatSettingsTimestamp(settings.updatedAt)}
+                            </span>
+                            <span className={`${styles.metaPill} ${styles.attributionPill}`}>
+                                Section:{' '}
+                                <span className={styles.attributionValue}>
+                                    {formatSettingsSectionLabel(settings.lastUpdatedSection)}
+                                </span>
+                            </span>
+                            <span
+                                className={`${styles.metaPill} ${styles.attributionPill}`}
+                                title={settings.lastUpdatedByAdminId ?? undefined}
+                            >
+                                Admin:{' '}
+                                <span className={styles.attributionValue}>
+                                    {formatSettingsAdminAttribution(settings.lastUpdatedByAdminId)}
+                                </span>
                             </span>
                             <button
                                 type="button"

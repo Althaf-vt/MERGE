@@ -13,12 +13,15 @@ import {
   SCENE_PARTNER_SUBSCRIPTION_FACADE,
 } from '../interfaces/scene-partner-subscription-facade.interface';
 import { IUserContextFacade, USER_CONTEXT_FACADE } from '../interfaces/user-context-facade.interface';
+import { AI_FEATURES_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/ai-features-settings-facade.interface';
+import type { IAiFeaturesSettingsFacade } from '../../../system-settings/application/interfaces/ai-features-settings-facade.interface';
 import { SceneSession } from '../../domain/entities/scene-session.entity';
 import { Scenario } from '../../domain/entities/scenario.entity';
 import { SceneSessionDtoMapper } from '../mappers/scene-session-dto.mapper';
 import { SCENE_PARTNER_ERROR_MESSAGES, SCENE_PARTNER_POLICY } from '../../domain/constants/scene-partner.constants';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import { SimulationType } from '../../../../shared/domain/enums/scene-partner.enums';
 
 @Injectable()
 export class StartSceneSessionUseCase implements IStartSceneSessionUseCase {
@@ -28,10 +31,23 @@ export class StartSceneSessionUseCase implements IStartSceneSessionUseCase {
     @Inject(SCENE_PARTNER_AI_SERVICE) private readonly _aiService: IScenePartnerAiService,
     @Inject(SCENE_PARTNER_SUBSCRIPTION_FACADE) private readonly _subscriptionFacade: IScenePartnerSubscriptionFacade,
     @Inject(USER_CONTEXT_FACADE) private readonly _userContextFacade: IUserContextFacade,
+    @Inject(AI_FEATURES_SETTINGS_FACADE) private readonly _aiFeaturesSettingsFacade: IAiFeaturesSettingsFacade,
   ) {}
 
   async execute(userId: string, dto: StartSceneSessionDto): Promise<SceneSessionResponseDto> {
-    // 1. Subscription Check (Premium Feature Gating)
+    // 1. AI Feature & Simulation Mode Policy Check
+    const aiPolicy = await this._aiFeaturesSettingsFacade.getAiFeaturesPolicy();
+    if (!aiPolicy.scenePartnerEnabled) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.SCENE_PARTNER_DISABLED);
+    }
+    if (dto.simulationType === SimulationType.GENERIC && !aiPolicy.allowGenericSimulation) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.GENERIC_SIMULATION_DISABLED);
+    }
+    if (dto.simulationType === SimulationType.MATCH_BASED && !aiPolicy.allowMatchBasedSimulation) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.MATCH_BASED_SIMULATION_DISABLED);
+    }
+
+    // 2. Subscription Check (Premium Feature Gating)
     const isEntitled = await this._subscriptionFacade.canStartSession(userId);
     if (!isEntitled) {
       throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.SUBSCRIPTION_REQUIRED);
@@ -47,9 +63,9 @@ export class StartSceneSessionUseCase implements IStartSceneSessionUseCase {
     let scenario: Scenario;
     if (dto.customPrompt && dto.customPrompt.trim().length > 0) {
       const trimmedPrompt = dto.customPrompt.trim();
-      const trimmedTitle = dto.customTitle?.trim() || 'Custom Scenario';
+      const trimmedTitle = dto.customTitle?.trim() || SCENE_PARTNER_POLICY.DEFAULT_CUSTOM_SCENARIO_TITLE;
       scenario = Scenario.createCustom({
-        id: `scenario-custom-${Date.now()}`,
+        id: `${SCENE_PARTNER_POLICY.CUSTOM_SCENARIO_ID_PREFIX}${Date.now()}`,
         title: trimmedTitle,
         description: trimmedPrompt,
         promptContext: trimmedPrompt,
@@ -77,6 +93,12 @@ export class StartSceneSessionUseCase implements IStartSceneSessionUseCase {
     // 5. Generate Opening Partner Greeting via AI
     const openingGreeting = await this._aiService.generateInitialGreeting(simulationContext);
 
+    const isCoachingEnabled = aiPolicy.coachingModeEnabled ? (dto.isCoachingEnabled ?? true) : false;
+    const maxDurationMinutes =
+      Number.isFinite(aiPolicy.maxSessionDurationMinutes) && aiPolicy.maxSessionDurationMinutes > 0
+        ? Math.floor(aiPolicy.maxSessionDurationMinutes)
+        : SCENE_PARTNER_POLICY.DEFAULT_MAX_DURATION_MINUTES;
+
     // 6. Create Aggregate Root & Transition Lifecycle
     const session = SceneSession.create({
       userId,
@@ -86,8 +108,8 @@ export class StartSceneSessionUseCase implements IStartSceneSessionUseCase {
       scenarioCategory: scenario.category,
       scenarioPromptContext: scenario.promptContext,
       targetUserId: dto.targetUserId,
-      isCoachingEnabled: dto.isCoachingEnabled ?? true,
-      maxDurationMinutes: SCENE_PARTNER_POLICY.DEFAULT_MAX_DURATION_MINUTES,
+      isCoachingEnabled,
+      maxDurationMinutes,
     });
 
     session.startSession(openingGreeting);

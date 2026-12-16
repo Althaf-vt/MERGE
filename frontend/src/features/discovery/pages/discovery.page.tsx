@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useDiscoveryFeed } from '../hooks/use-discovery-feed.hook';
-import { DEFAULT_DISCOVERY_QUERY, SCROLL_CONFIG } from '../constants/discovery.constants';
+import { DEFAULT_DISCOVERY_QUERY, PRIORITY_INTRO_CONSTANTS, SCROLL_CONFIG } from '../constants/discovery.constants';
 import type { DiscoveryRecommendationDto, ExitDirection } from '../types/discovery.types';
 import { DiscoveryCard } from '../components/discovery-card.component';
 import { SwipeableDiscoveryCard } from '../components/swipeable-discovery-card.component';
@@ -12,6 +12,7 @@ import { PriorityIntroModal } from '../components/priority-intro-modal.component
 import { DiscoveryFilterDrawer } from '../components/discovery-filter-drawer.component';
 import { useGetUserCreditBalanceQuery, useGetUserSubscriptionQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import styles from './discovery.module.css';
 
 const emptyStateVariants: Variants = {
@@ -44,13 +45,24 @@ export const DiscoveryPage: React.FC = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [exitDirection, setExitDirection] = useState<ExitDirection>('right');
 
-    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
+    const { publicSettings } = usePublicSettings();
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const canPurchaseCredits = priorityCreditsEnabled && allowCreditPurchases;
+    const priorityIntroCreditCost = publicSettings?.priorityIntroCreditCost ?? PRIORITY_INTRO_CONSTANTS.CREDIT_COST;
+
+    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery(undefined, {
+        skip: !priorityCreditsEnabled,
+    });
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
     const { data: subscriptionResponse } = useGetUserSubscriptionQuery();
     const subscription = subscriptionResponse?.data;
     const hasAdvancedFilters = Boolean(
-        subscription?.isActive && subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
+        subscriptionsEnabled &&
+        subscription?.isActive &&
+        subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
     );
 
     const wheelAccumulatorRef = useRef<number>(0);
@@ -129,7 +141,14 @@ export const DiscoveryPage: React.FC = () => {
         }
     }, [actions]);
 
+    useEffect(() => {
+        if (!priorityCreditsEnabled && isPriorityIntroOpen) {
+            setIsPriorityIntroOpen(false);
+        }
+    }, [priorityCreditsEnabled, isPriorityIntroOpen]);
+
     const handleConfirmPriorityIntro = async (message: string) => {
+        if (!priorityCreditsEnabled) return;
         setExitDirection('up');
         try {
             await actions.handlePriorityIntro(message);
@@ -350,7 +369,13 @@ export const DiscoveryPage: React.FC = () => {
                                                 onReviewLater={handleReviewLater}
                                                 onShortlist={handleShortlist}
                                                 onConnect={handleConnectClick}
-                                                onOpenPriorityIntro={() => setIsPriorityIntroOpen(true)}
+                                                onOpenPriorityIntro={() => {
+                                                    if (priorityCreditsEnabled) {
+                                                        setIsPriorityIntroOpen(true);
+                                                    }
+                                                }}
+                                                showPriorityIntro={priorityCreditsEnabled}
+                                                priorityIntroCreditCost={priorityIntroCreditCost}
                                                 disabled={isFetching || isActionLoading}
                                             />
                                         </SwipeableDiscoveryCard>
@@ -441,7 +466,7 @@ export const DiscoveryPage: React.FC = () => {
 
             {activeProfile && (
                 <PriorityIntroModal
-                    isOpen={isPriorityIntroOpen}
+                    isOpen={isPriorityIntroOpen && priorityCreditsEnabled}
                     recipientName={activeProfile.displayName}
                     recipientPhotoUrl={activeProfile.blurPhotos ? null : activeProfile.primaryPhotoUrl}
                     onClose={() => setIsPriorityIntroOpen(false)}
@@ -449,10 +474,16 @@ export const DiscoveryPage: React.FC = () => {
                     isSubmitting={isActionLoading}
                     availableCredits={availableCredits}
                     isCreditLoading={isCreditLoading}
-                    onBuyCredits={() => {
-                        setIsPriorityIntroOpen(false);
-                        navigate(APP_ROUTES.PROFILE.BILLING);
-                    }}
+                    creditCost={priorityIntroCreditCost}
+                    canBuyCredits={canPurchaseCredits}
+                    onBuyCredits={
+                        canPurchaseCredits
+                            ? () => {
+                                  setIsPriorityIntroOpen(false);
+                                  navigate(APP_ROUTES.PROFILE.BILLING);
+                              }
+                            : undefined
+                    }
                 />
             )}
 

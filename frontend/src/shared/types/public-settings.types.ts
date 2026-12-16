@@ -31,5 +31,6 @@ export interface PublicSettingsDto {
 
 export interface PublicSettingsSliceState {
     maintenanceDetected: boolean;
+    maintenanceRevision: number;
     maintenanceMessageOverride: string | null;
 }

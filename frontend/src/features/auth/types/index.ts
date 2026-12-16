@@ -96,3 +96,7 @@ export interface AuthSessionData {
     accessToken: string;
     user: AuthUser;
 }
+
+export type RegisterUserResponseData = AuthSessionData | undefined;
+
+export type AuthRefreshOutcome = 'refreshed' | 'invalid-session' | 'maintenance' | 'transient-error';

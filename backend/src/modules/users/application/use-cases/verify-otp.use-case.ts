@@ -14,6 +14,8 @@ import { UserResponseDto } from '../dtos/user-response.dto';
 import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
+import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 
 // Handles the OTP verification process and marks the user's email as verified
 @Injectable()
@@ -22,9 +24,15 @@ export class VerifyOtpUseCase implements IVerifyOtpUseCase {
   constructor(
     @Inject(USER_REPOSITORY) private readonly _userRepository: IUserRepository,
     @Inject(OTP_SERVICE) private readonly _otpService: IOtpService,
+    @Inject(AUTH_SETTINGS_FACADE) private readonly _authSettingsFacade: IAuthSettingsFacade,
   ) {}
 
   async execute(dto: VerifyOtpDto): Promise<UserResponseDto> {
+    const authPolicy = await this._authSettingsFacade.getAuthPolicy();
+    if (!authPolicy.allowRegistrations) {
+      throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.REGISTRATION_CLOSED);
+    }
+
     // Verify OTP and retrieve temporary data from Redis
     const draftData = await this._otpService.verifyAndRetrieveDraft(dto.email, dto.otp);
 

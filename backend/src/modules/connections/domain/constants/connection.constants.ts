@@ -18,6 +18,7 @@ export const CONNECTION_ERROR_MESSAGES = {
   PARTICIPANTS_REQUIRED: 'Requester ID and Recipient ID are required.',
   SELF_CONNECTION_FORBIDDEN: 'A user cannot connect with themselves.',
   CANNOT_REQUEST_YOURSELF: 'You cannot request yourself.',
+  SENDER_PROFILE_INELIGIBLE: 'Your profile must be active, visible, and eligible to send connection requests.',
   TARGET_PROFILE_UNAVAILABLE: 'Target profile is unavailable.',
   USERS_BLOCKED: 'Cannot send a connection request when a block exists between users.',
   INTERACTION_ALREADY_EXISTS: 'An active or pending interaction already exists with this user.',

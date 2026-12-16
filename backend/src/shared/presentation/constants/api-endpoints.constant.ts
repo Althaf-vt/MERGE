@@ -1,5 +1,6 @@
 export const API_ENDPOINTS = {
   GLOBAL_PREFIX: 'api/v1',
+  HEALTH: 'health',
   AUTH: {
     BASE: 'auth',
     LOGIN: 'login',
@@ -169,6 +170,7 @@ export const API_ENDPOINTS = {
     DISCARD: 'recommendations/:id/discard',
   },
   ADMIN: {
+    BASE: 'admin',
     AUTH: {
       BASE: 'admin/auth',
       LOGIN: 'login',

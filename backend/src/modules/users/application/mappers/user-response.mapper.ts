@@ -2,6 +2,7 @@ import { UserAggregate } from '../../domain/entities/user.entity';
 import { UserResponseDto } from '../dtos/user-response.dto';
 import { IStorageService } from '../interfaces/storage-service.interface';
 import { GetProfileDataResult } from '../interfaces/get-profile.use-case.interface';
+import { RegisterUserResult } from '../interfaces/register-user.use-case.interface';
 import { UpdateUserTimezoneResult } from '../interfaces/update-user-timezone.use-case.interface';
 
 export class UserResponseMapper {
@@ -81,6 +82,40 @@ export class UserResponseMapper {
   public static toTimezoneResult(entity: UserAggregate): UpdateUserTimezoneResult {
     return {
       timezone: entity.timezone,
+    };
+  }
+
+  public static toAuthenticatedSessionResult(
+    entity: UserAggregate,
+    accessToken: string,
+    refreshToken: string,
+    sessionTtlSeconds: number,
+  ): {
+    accessToken: string;
+    refreshToken: string;
+    sessionTtlSeconds: number;
+    user: UserResponseDto;
+  } {
+    return {
+      accessToken,
+      refreshToken,
+      sessionTtlSeconds,
+      user: UserResponseMapper.toResponse(entity),
+    };
+  }
+
+  public static toRegisterAuthenticatedResult(
+    user: UserResponseDto,
+    accessToken: string,
+    refreshToken: string,
+    sessionTtlSeconds: number,
+  ): Extract<RegisterUserResult, { requiresVerification: false }> {
+    return {
+      requiresVerification: false,
+      accessToken,
+      refreshToken,
+      sessionTtlSeconds,
+      user,
     };
   }
 }

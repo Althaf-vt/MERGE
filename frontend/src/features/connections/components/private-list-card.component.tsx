@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { PrivateListType } from '../../../shared/types/connections.types';
 import type { PrivateListCardProps } from '../types/connections.types';
+import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './private-list-card.module.css';
 
@@ -11,6 +12,8 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
     onMove,
     onRemove,
     onViewProfile,
+    showPriorityIntro = true,
+    priorityIntroCreditCost = PRIORITY_INTRO_LIMITS.CREDIT_COST,
     isConnecting = false,
     isMoving = false,
     isRemoving = false,
@@ -138,18 +141,20 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                         )}
                     </button>
 
-                    <button
-                        type="button"
-                        className={styles.priorityIntroButton}
-                        onClick={() => onPriorityIntro(item.targetUserId, item.targetName)}
-                        disabled={disabled || isConnecting || isMoving || isRemoving}
-                        title="Send Priority Intro (1 Credit)"
-                        aria-label={`Send Priority Introduction to ${item.targetName}`}
-                    >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        </svg>
-                    </button>
+                    {showPriorityIntro && (
+                        <button
+                            type="button"
+                            className={styles.priorityIntroButton}
+                            onClick={() => onPriorityIntro(item.targetUserId, item.targetName)}
+                            disabled={disabled || isConnecting || isMoving || isRemoving}
+                            title={`Send Priority Intro (${priorityIntroCreditCost} ${priorityIntroCreditCost === 1 ? 'Credit' : 'Credits'})`}
+                            aria-label={`Send Priority Introduction to ${item.targetName}`}
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
 
                 {/* Secondary Actions & Move Switch */}

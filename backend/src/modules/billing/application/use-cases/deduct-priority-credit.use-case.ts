@@ -4,7 +4,6 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import {
   BILLING_ID_PREFIXES,
-  BILLING_POLICY,
   BILLING_TRANSACTION_DESCRIPTIONS,
   generateBillingId,
 } from '../../domain/constants/billing.constants';
@@ -17,9 +16,12 @@ import {
   CREDIT_ACCOUNT_REPOSITORY,
   ICreditAccountRepository,
 } from '../../domain/interfaces/credit-account-repository.interface';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { CreditBalanceResponseDto } from '../dtos/credit-balance-response.dto';
 import { IDeductPriorityCreditUseCase } from '../interfaces/credit.use-cases.interface';
 import { CreditAccountDtoMapper } from '../mappers/credit-account-dto.mapper';
+import { resolvePriorityIntroCreditCost } from '../utils/monetization-policy.util';
 
 @Injectable()
 export class DeductPriorityCreditUseCase implements IDeductPriorityCreditUseCase {
@@ -27,6 +29,8 @@ export class DeductPriorityCreditUseCase implements IDeductPriorityCreditUseCase
     @Inject(CREDIT_ACCOUNT_REPOSITORY) private readonly _creditAccountRepository: ICreditAccountRepository,
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(userId: string, reason?: string, referenceId?: string): Promise<CreditBalanceResponseDto> {
@@ -34,7 +38,12 @@ export class DeductPriorityCreditUseCase implements IDeductPriorityCreditUseCase
       throw new DomainException(ErrorCode.VALIDATION_FAILED, BILLING_ERROR_MESSAGES.USER_ID_REQUIRED);
     }
 
-    const cost = BILLING_POLICY.PRIORITY_INTRO_CREDIT_COST;
+    const monetizationPolicy = await this._monetizationSettingsFacade.getMonetizationPolicy();
+    if (!monetizationPolicy.priorityCreditsEnabled) {
+      throw new DomainException(ErrorCode.FORBIDDEN, BILLING_ERROR_MESSAGES.KILL_SWITCH_CREDIT_CONSUMPTION_DISABLED);
+    }
+
+    const cost = resolvePriorityIntroCreditCost(monetizationPolicy);
     const account = await this._creditAccountRepository.getOrCreate(userId.trim());
 
     if (!account.hasSufficientBalance(cost)) {

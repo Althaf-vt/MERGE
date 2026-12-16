@@ -63,8 +63,12 @@ export const BILLING_ERROR_MESSAGES = {
   OFFER_PAST_DATE_NOT_ALLOWED: 'Offer valid until date must be in the future.',
   AMOUNT_CANNOT_BE_NEGATIVE: 'Amount cannot be negative.',
   KILL_SWITCH_SUBSCRIPTIONS_DISABLED: 'Premium subscriptions are currently disabled by system policy.',
+  SUBSCRIPTION_PURCHASES_DISABLED: 'Subscription purchases are currently disabled by system policy.',
   KILL_SWITCH_CREDIT_PURCHASES_DISABLED: 'Credit purchases are currently disabled by system policy.',
+  PRIORITY_CREDITS_DISABLED: 'Priority credits are currently disabled by system policy.',
   KILL_SWITCH_CREDIT_CONSUMPTION_DISABLED: 'Credit consumption is currently disabled by system policy.',
   SUBSCRIPTION_ACTIVATED_EVENT_PUBLISH_FAILED: (userId: string) =>
     `Failed to publish subscription activated event for user ${userId}.`,
+  PAYMENT_FULFILLMENT_POLICY_DENIED: (orderId: string, paymentId: string, userId: string, itemType: string) =>
+    `Denied first-time payment fulfillment for order ${orderId} (payment ${paymentId}, user ${userId}, itemType ${itemType}); manual gateway reconciliation may be required.`,
 } as const;

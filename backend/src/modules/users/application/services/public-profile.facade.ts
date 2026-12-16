@@ -3,6 +3,7 @@ import { BLOCK_USER_USE_CASE, IBlockUserUseCase } from '../interfaces/block-mana
 import {
   IPublicProfileFacade,
   PublicProfileDto,
+  PublicProfileEligibilityOptions,
   PublicProfileSummaryDto,
   PublicProfileViewerOptions,
 } from '../interfaces/public-profile-facade.interface';
@@ -22,6 +23,10 @@ export class PublicProfileFacade implements IPublicProfileFacade {
     return this._getPublicProfileUseCase.isProfileInteractable(userId);
   }
 
+  async isProfileEligible(userId: string): Promise<boolean> {
+    return this._getPublicProfileUseCase.isProfileEligible(userId);
+  }
+
   async isBlockedBetween(userAId: string, userBId: string): Promise<boolean> {
     return this._getPublicProfileUseCase.isBlockedBetween(userAId, userBId);
   }
@@ -34,8 +39,11 @@ export class PublicProfileFacade implements IPublicProfileFacade {
     return this._getPublicProfileUseCase.getPublicProfile(userId, options);
   }
 
-  async getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>> {
-    return this._getPublicProfileUseCase.getPublicProfiles(userIds);
+  async getPublicProfiles(
+    userIds: string[],
+    options?: PublicProfileEligibilityOptions,
+  ): Promise<Map<string, PublicProfileSummaryDto>> {
+    return this._getPublicProfileUseCase.getPublicProfiles(userIds, options);
   }
 
   async blockUser(blockerId: string, targetUserId: string, reason?: string): Promise<void> {

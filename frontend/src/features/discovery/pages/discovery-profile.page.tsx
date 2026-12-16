@@ -14,8 +14,10 @@ import {
 import { useBlockUserMutation } from '../../profile/api/profile.api';
 import { useGetUserCreditBalanceQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import {
     DISCOVERY_PROFILE_SECTION_TITLES,
+    PRIORITY_INTRO_CONSTANTS,
     formatDiscoveryEnumLabel,
     formatHeightDisplay,
 } from '../constants/discovery.constants';
@@ -58,7 +60,15 @@ export const DiscoveryProfilePage: React.FC = () => {
         refetch,
     } = useGetCandidateProfileQuery(candidateId, { skip: !candidateId });
 
-    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery();
+    const { publicSettings } = usePublicSettings();
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const canPurchaseCredits = priorityCreditsEnabled && allowCreditPurchases;
+    const priorityIntroCreditCost = publicSettings?.priorityIntroCreditCost ?? PRIORITY_INTRO_CONSTANTS.CREDIT_COST;
+
+    const { data: balanceResponse, isLoading: isCreditLoading } = useGetUserCreditBalanceQuery(undefined, {
+        skip: !priorityCreditsEnabled,
+    });
     const availableCredits = balanceResponse?.data?.balance ?? 0;
 
     const [passCandidate, { isLoading: isPassing }] = usePassCandidateMutation();
@@ -84,6 +94,12 @@ export const DiscoveryProfilePage: React.FC = () => {
     }
 
     const isSubmittingAction = isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
+
+    useEffect(() => {
+        if (!priorityCreditsEnabled && isPriorityIntroOpen) {
+            setIsPriorityIntroOpen(false);
+        }
+    }, [priorityCreditsEnabled, isPriorityIntroOpen]);
 
     useEffect(() => {
         if (!actionError) return;
@@ -157,7 +173,7 @@ export const DiscoveryProfilePage: React.FC = () => {
     };
 
     const handleConfirmPriorityIntro = async (message: string) => {
-        if (!profile || isSubmittingAction) return;
+        if (!priorityCreditsEnabled || !profile || isSubmittingAction) return;
         setActionError(null);
         try {
             await sendPriorityIntro({
@@ -639,13 +655,19 @@ export const DiscoveryProfilePage: React.FC = () => {
                 onReviewLater={handleReviewLater}
                 onShortlist={handleShortlist}
                 onConnect={handleConnect}
-                onOpenPriorityIntro={() => setIsPriorityIntroOpen(true)}
+                onOpenPriorityIntro={() => {
+                    if (priorityCreditsEnabled) {
+                        setIsPriorityIntroOpen(true);
+                    }
+                }}
+                showPriorityIntro={priorityCreditsEnabled}
+                priorityIntroCreditCost={priorityIntroCreditCost}
                 completedAction={completedAction}
                 disabled={isSubmittingAction}
             />
 
             <PriorityIntroModal
-                isOpen={isPriorityIntroOpen}
+                isOpen={isPriorityIntroOpen && priorityCreditsEnabled}
                 recipientName={profile.displayName}
                 recipientPhotoUrl={profile.blurPhotos ? null : (profile.photos[0] ?? null)}
                 onClose={() => setIsPriorityIntroOpen(false)}
@@ -653,10 +675,16 @@ export const DiscoveryProfilePage: React.FC = () => {
                 isSubmitting={isSendingIntro}
                 availableCredits={availableCredits}
                 isCreditLoading={isCreditLoading}
-                onBuyCredits={() => {
-                    setIsPriorityIntroOpen(false);
-                    navigate(APP_ROUTES.PROFILE.BILLING);
-                }}
+                creditCost={priorityIntroCreditCost}
+                canBuyCredits={canPurchaseCredits}
+                onBuyCredits={
+                    canPurchaseCredits
+                        ? () => {
+                              setIsPriorityIntroOpen(false);
+                              navigate(APP_ROUTES.PROFILE.BILLING);
+                          }
+                        : undefined
+                }
             />
 
             <BlockCandidateModal

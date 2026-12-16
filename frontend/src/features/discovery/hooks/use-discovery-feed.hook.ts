@@ -5,13 +5,19 @@ import {
     useGetRecommendationsQuery,
     usePassCandidateMutation,
 } from '../api/discovery.api';
-import { buildBaselineDiscoveryFilters, hasActiveDiscoveryFilterOverrides } from '../utils/discovery-filter.util';
+import {
+    buildBaselineDiscoveryFilters,
+    hasActiveDiscoveryFilterOverrides,
+    sanitizeAppliedDiscoveryFilters,
+} from '../utils/discovery-filter.util';
 import type { DiscoveryFilters, GetRecommendationsQuery } from '../types/discovery.types';
 import {
     useSendConnectionRequestMutation,
     useSendPriorityIntroMutation,
     useAddToPrivateListMutation,
 } from '../../../shared/api/connections.api';
+import { useGetUserSubscriptionQuery } from '../../billing';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { useGetProfileQuery } from '../../profile/api/profile.api';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import {
@@ -34,12 +40,26 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
     );
 
     const { data: profileResponse } = useGetProfileQuery();
+    const { publicSettings } = usePublicSettings();
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const { data: subscriptionResponse, isLoading: isSubscriptionLoading } = useGetUserSubscriptionQuery();
+    const subscription = subscriptionResponse?.data;
+    const hasAdvancedFilters = Boolean(
+        subscriptionsEnabled &&
+        subscription?.isActive &&
+        subscription.entitlements.includes('ADVANCED_DISCOVERY_FILTERS'),
+    );
+
     const savedPreference =
         profileResponse?.data?.preference ?? profileResponse?.data?.preferences ?? authUser?.preference;
 
     const baselineFilters = useMemo(() => buildBaselineDiscoveryFilters(savedPreference), [savedPreference]);
 
-    const activeFilters: DiscoveryFilters = hasAppliedCustomFilters ? filters : baselineFilters;
+    const rawActiveFilters: DiscoveryFilters = hasAppliedCustomFilters ? filters : baselineFilters;
+    const activeFilters = useMemo(
+        () => sanitizeAppliedDiscoveryFilters(rawActiveFilters, hasAdvancedFilters),
+        [rawActiveFilters, hasAdvancedFilters],
+    );
     const isGlobal = Boolean(activeFilters.isGlobal);
 
     const effectiveQueryParams = useMemo<GetRecommendationsQuery>(
@@ -77,6 +97,24 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
             setActionError(null);
         }
     }
+
+    useEffect(() => {
+        if (isSubscriptionLoading || hasAdvancedFilters || !hasAppliedCustomFilters) return;
+        const hasPremiumOverride =
+            filters.openToAdoption !== undefined ||
+            filters.immigrationReady !== undefined ||
+            filters.educationLevels !== undefined ||
+            filters.occupation !== undefined ||
+            filters.incomeRanges !== undefined ||
+            filters.heightMinCm !== undefined ||
+            filters.heightMaxCm !== undefined ||
+            filters.diets !== undefined ||
+            filters.smokingHabits !== undefined ||
+            filters.drinkingHabits !== undefined;
+        if (hasPremiumOverride) {
+            dispatch(setDiscoveryFilters(sanitizeAppliedDiscoveryFilters(filters, false)));
+        }
+    }, [isSubscriptionLoading, hasAdvancedFilters, hasAppliedCustomFilters, filters, dispatch]);
 
     useEffect(() => {
         if (queryParams?.isGlobal !== undefined && queryParams.isGlobal !== isGlobal) {
@@ -182,10 +220,10 @@ export const useDiscoveryFeed = (queryParams?: GetRecommendationsQuery) => {
 
     const applyFilters = useCallback(
         (nextFilters: DiscoveryFilters) => {
-            dispatch(setDiscoveryFilters(nextFilters));
+            dispatch(setDiscoveryFilters(sanitizeAppliedDiscoveryFilters(nextFilters, hasAdvancedFilters)));
             setActionError(null);
         },
-        [dispatch],
+        [dispatch, hasAdvancedFilters],
     );
 
     const resetFilters = useCallback(() => {

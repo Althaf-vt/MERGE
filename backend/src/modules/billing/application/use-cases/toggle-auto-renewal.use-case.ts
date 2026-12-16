@@ -6,15 +6,20 @@ import {
   IUserSubscriptionRepository,
   USER_SUBSCRIPTION_REPOSITORY,
 } from '../../domain/interfaces/user-subscription-repository.interface';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { ToggleAutoRenewDto } from '../dtos/toggle-auto-renew.dto';
 import { UserSubscriptionResponseDto } from '../dtos/user-subscription-response.dto';
 import { IToggleAutoRenewalUseCase } from '../interfaces/subscription-lifecycle.use-cases.interface';
 import { SubscriptionDtoMapper } from '../mappers/subscription-dto.mapper';
+import { assertSubscriptionPurchaseAllowed } from '../utils/monetization-policy.util';
 
 @Injectable()
 export class ToggleAutoRenewalUseCase implements IToggleAutoRenewalUseCase {
   constructor(
     @Inject(USER_SUBSCRIPTION_REPOSITORY) private readonly _userSubscriptionRepository: IUserSubscriptionRepository,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(userId: string, dto: ToggleAutoRenewDto): Promise<UserSubscriptionResponseDto> {
@@ -28,6 +33,8 @@ export class ToggleAutoRenewalUseCase implements IToggleAutoRenewalUseCase {
     }
 
     if (dto.autoRenew) {
+      const monetizationPolicy = await this._monetizationSettingsFacade.getMonetizationPolicy();
+      assertSubscriptionPurchaseAllowed(monetizationPolicy);
       subscription.reactivateAutoRenewal();
     } else {
       subscription.cancelAutoRenewal();

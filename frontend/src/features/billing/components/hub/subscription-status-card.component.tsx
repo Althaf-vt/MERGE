@@ -1,6 +1,7 @@
 import React from 'react';
 import type { SubscriptionStatusCardProps } from '../../types/billing.types';
 import { ENTITLEMENT_DETAILS, SUBSCRIPTION_STATUS_CONFIG } from '../../constants/billing.constants';
+import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
 import styles from './subscription-status-card.module.css';
 
 export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
@@ -11,6 +12,11 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
     onManageSubscription,
     onUpgrade,
 }) => {
+    const { publicSettings } = usePublicSettings();
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
+
     if (isLoading) {
         return (
             <div className={styles.card}>
@@ -87,13 +93,17 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                             ? subscription?.autoRenew
                                 ? `Renews on ${formattedDate}`
                                 : `Auto-renewal paused • Access until ${formattedDate}`
-                            : 'Upgrade to unlock Scene Partner simulations, 5 daily recommendations, and deep filters.'}
+                            : !subscriptionsEnabled
+                              ? 'Subscription plans are currently unavailable.'
+                              : !allowSubscriptionPurchases
+                                ? 'New subscription purchases are currently paused.'
+                                : 'Upgrade to unlock Scene Partner simulations, 5 daily recommendations, and deep filters.'}
                     </p>
                 </div>
 
                 {isActive ? (
                     <div className={styles.actionsGroup}>
-                        {canUpgrade && onUpgrade && (
+                        {canPurchaseSubscriptions && canUpgrade && onUpgrade && (
                             <button type="button" className={styles.actionButton} onClick={onUpgrade}>
                                 Upgrade Plan
                             </button>
@@ -103,9 +113,12 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
                         </button>
                     </div>
                 ) : (
-                    <button type="button" className={styles.actionButton} onClick={onUpgrade}>
-                        Upgrade to Premium
-                    </button>
+                    canPurchaseSubscriptions &&
+                    onUpgrade && (
+                        <button type="button" className={styles.actionButton} onClick={onUpgrade}>
+                            Upgrade to Premium
+                        </button>
+                    )
                 )}
             </div>
 

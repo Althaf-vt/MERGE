@@ -4,6 +4,7 @@ import { BILLING_PERIOD_RANK } from '../../constants/billing.constants';
 import type { UpgradePlanModalProps } from '../../types/billing.types';
 import { formatCurrencyAmount, formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
+import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
 import styles from './upgrade-plan-modal.module.css';
 
 export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
@@ -16,6 +17,10 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     onUpgrade,
 }) => {
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+    const { publicSettings } = usePublicSettings();
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,7 +50,9 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
         null;
     const resolvedSelectedPlanId = selectedPlan?.id ?? null;
 
-    const shouldFetchPreview = Boolean(isOpen && isActiveSubscriber && currentPlan && selectedPlan);
+    const shouldFetchPreview = Boolean(
+        isOpen && canPurchaseSubscriptions && isActiveSubscriber && currentPlan && selectedPlan,
+    );
     const { data: previewResponse, isFetching: isPreviewLoading } = usePreviewSubscriptionUpgradeQuery(
         selectedPlan?.id ?? '',
         { skip: !shouldFetchPreview },
@@ -55,7 +62,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     if (!isOpen) return null;
 
     const handleUpgradeClick = () => {
-        if (selectedPlan && !isProcessing && (!isActiveSubscriber || preview?.isEligible)) {
+        if (canPurchaseSubscriptions && selectedPlan && !isProcessing && (!isActiveSubscriber || preview?.isEligible)) {
             onUpgrade(selectedPlan);
         }
     };
@@ -105,6 +112,12 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                 {isLoading ? (
                     <div style={{ textAlign: 'center', padding: '3rem 0', color: '#6b7280' }}>
                         Loading membership plans...
+                    </div>
+                ) : !canPurchaseSubscriptions ? (
+                    <div className={styles.highestTierNotice}>
+                        {!subscriptionsEnabled
+                            ? 'Subscriptions are currently disabled by platform settings.'
+                            : 'New subscription purchases and plan upgrades are currently paused.'}
                     </div>
                 ) : (
                     <>

@@ -7,13 +7,15 @@ import { IUserRepository, USER_REPOSITORY } from '../../domain/interfaces/user-r
 import { GoogleLoginDto } from '../dtos/google-login.dto';
 import { EmailVO } from '../../../../shared/domain/value-objects/email.vo';
 import { UserAggregate } from '../../domain/entities/user.entity';
-import { AuthProvider, UserRole, UserStatus } from '../../domain/enums/user.enums';
+import { AuthProvider, UserStatus } from '../../domain/enums/user.enums';
 import { ITokenservice, TOKEN_SERVICE } from '../../../../shared/domain/interfaces/token-service.interface';
 import { IUserSessionService, USER_SESSION_SERVICE } from '../../../../shared/domain/interfaces/user-session.interface';
 import { IUserAppConfig, USER_APP_CONFIG } from '../interfaces/user-app-config.interface';
-import { UserResponseMapper } from '../mappers/user-response.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
+import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import { issueUserAuthSession } from '../helpers/auth-session.helper';
 
 @Injectable()
 export class GoogleLoginUseCase implements IGoogleLoginUseCase {
@@ -23,9 +25,15 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
     @Inject(USER_SESSION_SERVICE) private readonly _sessionService: IUserSessionService,
     @Inject(GOOGLE_AUTH_SERVICE) private readonly _googleAuthService: IGoogleAuthService,
     @Inject(USER_APP_CONFIG) private readonly _config: IUserAppConfig,
+    @Inject(AUTH_SETTINGS_FACADE) private readonly _authSettingsFacade: IAuthSettingsFacade,
   ) {}
 
   async execute(dto: GoogleLoginDto, deviceInfo: string, ipAddress: string): Promise<GoogleLoginResult> {
+    const authPolicy = await this._authSettingsFacade.getAuthPolicy();
+    if (!authPolicy.enableGoogleLogin) {
+      throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.GOOGLE_LOGIN_DISABLED);
+    }
+
     const payload = await this._googleAuthService.verifyToken(dto.idToken);
 
     if (!payload) {
@@ -36,6 +44,10 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
     let user = await this._userRepository.findByEmail(emailVo.getValue());
 
     if (!user) {
+      if (!authPolicy.allowRegistrations) {
+        throw new DomainException(ErrorCode.FORBIDDEN, USER_ERROR_MESSAGES.REGISTRATION_CLOSED);
+      }
+
       user = new UserAggregate({
         email: emailVo,
         passwordHash: null,
@@ -65,23 +77,14 @@ export class GoogleLoginUseCase implements IGoogleLoginUseCase {
       throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.USER_IDENTIFICATION_FAILED);
     }
 
-    const ttlSeconds = this._config.sessionTtlSeconds;
-    const sessionId = await this._sessionService.createSession(user.id, deviceInfo, ipAddress, ttlSeconds);
-
-    const tokenPayload = {
-      userId: user.id,
-      email: user.email.getValue(),
-      role: UserRole.USER,
-      sessionId,
-    };
-
-    const accessToken = this._tokenService.generateAccessToken(tokenPayload);
-    const refreshToken = this._tokenService.generateRefreshToken(tokenPayload);
-
-    return {
-      accessToken,
-      refreshToken,
-      user: UserResponseMapper.toResponse(user),
-    };
+    return issueUserAuthSession({
+      user,
+      deviceInfo,
+      ipAddress,
+      sessionTimeoutDays: authPolicy.sessionTimeoutDays,
+      fallbackTtlSeconds: this._config.sessionTtlSeconds,
+      sessionService: this._sessionService,
+      tokenService: this._tokenService,
+    });
   }
 }

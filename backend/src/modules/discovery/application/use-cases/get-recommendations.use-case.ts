@@ -22,6 +22,8 @@ import {
   BILLING_SUBSCRIPTION_FACADE,
   IBillingSubscriptionFacade,
 } from '../../../billing/application/interfaces/billing-facades.interface';
+import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import { DISCOVERY_CONSTANTS } from '../../domain/constants/discovery.constants';
 import { DISCOVERY_ERROR_MESSAGES } from '../../domain/constants/discovery-error-messages.constant';
 import { DiscoveryPreferencePolicy } from '../../domain/utils/discovery-preference-policy.util';
@@ -36,9 +38,18 @@ export class GetRecommendationsUseCase implements IGetRecommendationsUseCase {
     @Inject(PUBLIC_PROFILE_FACADE) private readonly _publicProfileFacade: IPublicProfileFacade,
     @Inject(CONNECTIONS_FACADE) private readonly _connectionsFacade: IConnectionsFacade,
     @Inject(BILLING_SUBSCRIPTION_FACADE) private readonly _billingSubscriptionFacade: IBillingSubscriptionFacade,
+    @Inject(AUTH_SETTINGS_FACADE) private readonly _authSettingsFacade: IAuthSettingsFacade,
   ) {}
 
   async execute(userId: string, query: GetRecommendationsQueryDto): Promise<PaginatedRecommendationsDto> {
+    const [authPolicy, isViewerEligible] = await Promise.all([
+      this._authSettingsFacade.getAuthPolicy(),
+      this._publicProfileFacade.isProfileEligible(userId),
+    ]);
+    if (!isViewerEligible) {
+      throw new DomainException(ErrorCode.FORBIDDEN, DISCOVERY_ERROR_MESSAGES.VIEWER_PROFILE_INELIGIBLE);
+    }
+
     if (DiscoveryPreferencePolicy.hasAdvancedFilterOverrides(query)) {
       const hasEntitlement = await this._billingSubscriptionFacade.hasEntitlement(
         userId,
@@ -56,15 +67,19 @@ export class GetRecommendationsUseCase implements IGetRecommendationsUseCase {
       this._publicProfileFacade.getBlockedUserIds(userId),
     ]);
 
+    const page = query.page ?? DISCOVERY_CONSTANTS.DEFAULT_PAGE;
+    const limit = query.limit ?? DISCOVERY_CONSTANTS.DEFAULT_LIMIT;
+
     if (
       !userContext?.personalityVector ||
       userContext.personalityVector.length !== DISCOVERY_CONSTANTS.PERSONALITY_VECTOR_DIMENSIONS
     ) {
+      if (!authPolicy.requireProfileCompletion) {
+        return DiscoveryRecommendationMapper.toEmptyPaginatedResponseDto(page, limit);
+      }
       throw new DomainException(ErrorCode.VALIDATION_FAILED, DISCOVERY_ERROR_MESSAGES.INVALID_PERSONALITY_VECTOR);
     }
 
-    const page = query.page ?? DISCOVERY_CONSTANTS.DEFAULT_PAGE;
-    const limit = query.limit ?? DISCOVERY_CONSTANTS.DEFAULT_LIMIT;
     const hasSessionExcludeCursor = Boolean(query.excludeIds && query.excludeIds.length > 0);
     const skip = hasSessionExcludeCursor ? 0 : (page - 1) * limit;
 
@@ -82,6 +97,7 @@ export class GetRecommendationsUseCase implements IGetRecommendationsUseCase {
       limit: limit + 1,
       skip,
       filters: criteria,
+      requireCompletedProfile: authPolicy.requireProfileCompletion,
       fetchExtraForHasMore: true,
     });
 

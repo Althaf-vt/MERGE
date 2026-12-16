@@ -1,3 +1,4 @@
+import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscription-entitlement.enum';
 import { AutoRenewalAction } from '../../domain/enums/billing.enums';
 import { CancelSubscriptionDto } from '../dtos/cancel-subscription.dto';
 import { SubscribePlanDto } from '../dtos/subscribe-plan.dto';
@@ -6,6 +7,7 @@ import { UpgradePreviewResponseDto } from '../dtos/upgrade-preview.dto';
 import { UserSubscriptionResponseDto } from '../dtos/user-subscription-response.dto';
 
 export const GET_USER_SUBSCRIPTION_USE_CASE = 'GET_USER_SUBSCRIPTION_USE_CASE';
+export const GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE = 'GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE';
 export const SUBSCRIBE_USER_USE_CASE = 'SUBSCRIBE_USER_USE_CASE';
 export const TOGGLE_AUTO_RENEWAL_USE_CASE = 'TOGGLE_AUTO_RENEWAL_USE_CASE';
 export const CANCEL_SUBSCRIPTION_USE_CASE = 'CANCEL_SUBSCRIPTION_USE_CASE';
@@ -29,6 +31,10 @@ export interface SubscriptionRenewalBatchResult {
 
 export interface IGetUserSubscriptionUseCase {
   execute(userId: string): Promise<UserSubscriptionResponseDto | null>;
+}
+
+export interface IGetActiveUserEntitlementsUseCase {
+  execute(userId: string): Promise<SubscriptionEntitlement[]>;
 }
 
 export interface ISubscribeUserUseCase {

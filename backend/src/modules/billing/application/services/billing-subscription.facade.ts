@@ -3,7 +3,9 @@ import { SubscriptionEntitlement } from '../../../../shared/domain/enums/subscri
 import { UserSubscriptionResponseDto } from '../dtos/user-subscription-response.dto';
 import { IBillingSubscriptionFacade } from '../interfaces/billing-facades.interface';
 import {
+  GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE,
   GET_USER_SUBSCRIPTION_USE_CASE,
+  IGetActiveUserEntitlementsUseCase,
   IGetUserSubscriptionUseCase,
 } from '../interfaces/subscription-lifecycle.use-cases.interface';
 
@@ -11,6 +13,8 @@ import {
 export class BillingSubscriptionFacade implements IBillingSubscriptionFacade {
   constructor(
     @Inject(GET_USER_SUBSCRIPTION_USE_CASE) private readonly _getUserSubscriptionUseCase: IGetUserSubscriptionUseCase,
+    @Inject(GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE)
+    private readonly _getActiveUserEntitlementsUseCase: IGetActiveUserEntitlementsUseCase,
   ) {}
 
   async hasActiveSubscription(userId: string): Promise<boolean> {
@@ -19,15 +23,14 @@ export class BillingSubscriptionFacade implements IBillingSubscriptionFacade {
   }
 
   async getEntitlements(userId: string): Promise<SubscriptionEntitlement[]> {
-    const subscription = await this._getActiveSubscription(userId);
-    return subscription?.entitlements ?? [];
+    return this._getActiveUserEntitlementsUseCase.execute(userId);
   }
 
   async hasEntitlement(userId: string, entitlement: SubscriptionEntitlement): Promise<boolean> {
     if (!entitlement) return false;
 
-    const subscription = await this._getActiveSubscription(userId);
-    return subscription?.entitlements.includes(entitlement) ?? false;
+    const entitlements = await this._getActiveUserEntitlementsUseCase.execute(userId);
+    return entitlements.includes(entitlement);
   }
 
   async canStartSession(userId: string): Promise<boolean> {

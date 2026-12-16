@@ -135,6 +135,8 @@ export interface DiscoveryActionsProps {
     onShortlist: () => void;
     onConnect: () => void;
     onOpenPriorityIntro: () => void;
+    showPriorityIntro?: boolean;
+    priorityIntroCreditCost?: number;
     disabled?: boolean;
 }
 
@@ -177,6 +179,8 @@ export interface PriorityIntroModalProps {
     isSubmitting?: boolean;
     availableCredits?: number;
     isCreditLoading?: boolean;
+    creditCost?: number;
+    canBuyCredits?: boolean;
     onBuyCredits?: () => void;
 }
 
@@ -239,6 +243,8 @@ export interface CandidateDetailActionsProps {
     onShortlist: () => void;
     onConnect: () => void;
     onOpenPriorityIntro: () => void;
+    showPriorityIntro?: boolean;
+    priorityIntroCreditCost?: number;
     completedAction?: CandidateCompletedAction | null;
     disabled?: boolean;
 }

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 import {
   BillingTransactionSchema,
@@ -47,6 +48,7 @@ import { UpdateSubscriptionPlanUseCase } from './application/use-cases/update-su
 
 import {
   CANCEL_SUBSCRIPTION_USE_CASE,
+  GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE,
   GET_USER_SUBSCRIPTION_USE_CASE,
   PREVIEW_SUBSCRIPTION_UPGRADE_USE_CASE,
   PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE,
@@ -54,6 +56,7 @@ import {
   TOGGLE_AUTO_RENEWAL_USE_CASE,
 } from './application/interfaces/subscription-lifecycle.use-cases.interface';
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription.use-case';
+import { GetActiveUserEntitlementsUseCase } from './application/use-cases/get-active-user-entitlements.use-case';
 import { GetUserSubscriptionUseCase } from './application/use-cases/get-user-subscription.use-case';
 import { PreviewSubscriptionUpgradeUseCase } from './application/use-cases/preview-subscription-upgrade.use-case';
 import { ProcessSubscriptionRenewalsUseCase } from './application/use-cases/process-subscription-renewals.use-case';
@@ -72,12 +75,14 @@ import {
   DEDUCT_PRIORITY_CREDIT_USE_CASE,
   GET_CREDIT_PACKS_USE_CASE,
   GET_USER_CREDIT_BALANCE_USE_CASE,
+  HAS_ENOUGH_PRIORITY_CREDITS_USE_CASE,
   UPDATE_CREDIT_PACK_USE_CASE,
 } from './application/interfaces/credit.use-cases.interface';
 import { CreateCreditPackUseCase } from './application/use-cases/create-credit-pack.use-case';
 import { DeductPriorityCreditUseCase } from './application/use-cases/deduct-priority-credit.use-case';
 import { GetCreditPacksUseCase } from './application/use-cases/get-credit-packs.use-case';
 import { GetUserCreditBalanceUseCase } from './application/use-cases/get-user-credit-balance.use-case';
+import { HasEnoughPriorityCreditsUseCase } from './application/use-cases/has-enough-priority-credits.use-case';
 import { UpdateCreditPackUseCase } from './application/use-cases/update-credit-pack.use-case';
 
 import {
@@ -107,6 +112,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
 @Module({
   imports: [
+    SystemSettingsModule,
     MongooseModule.forFeature([
       { name: SubscriptionPlanSchemaClass.name, schema: SubscriptionPlanSchema },
       { name: CreditPackSchemaClass.name, schema: CreditPackSchema },
@@ -138,6 +144,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: SUBSCRIBE_USER_USE_CASE, useClass: SubscribeUserUseCase },
     { provide: GET_USER_SUBSCRIPTION_USE_CASE, useClass: GetUserSubscriptionUseCase },
+    { provide: GET_ACTIVE_USER_ENTITLEMENTS_USE_CASE, useClass: GetActiveUserEntitlementsUseCase },
     { provide: CANCEL_SUBSCRIPTION_USE_CASE, useClass: CancelSubscriptionUseCase },
     { provide: TOGGLE_AUTO_RENEWAL_USE_CASE, useClass: ToggleAutoRenewalUseCase },
     { provide: PROCESS_SUBSCRIPTION_RENEWALS_USE_CASE, useClass: ProcessSubscriptionRenewalsUseCase },
@@ -148,6 +155,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: GET_CREDIT_PACKS_USE_CASE, useClass: GetCreditPacksUseCase },
     { provide: GET_USER_CREDIT_BALANCE_USE_CASE, useClass: GetUserCreditBalanceUseCase },
+    { provide: HAS_ENOUGH_PRIORITY_CREDITS_USE_CASE, useClass: HasEnoughPriorityCreditsUseCase },
     { provide: DEDUCT_PRIORITY_CREDIT_USE_CASE, useClass: DeductPriorityCreditUseCase },
     { provide: CREATE_CREDIT_PACK_USE_CASE, useClass: CreateCreditPackUseCase },
     { provide: UPDATE_CREDIT_PACK_USE_CASE, useClass: UpdateCreditPackUseCase },

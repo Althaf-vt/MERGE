@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
+import { MONETIZATION_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { IMonetizationSettingsFacade } from '../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import { BILLING_ERROR_MESSAGES } from '../../domain/constants/billing-error-messages.constants';
 import {
   BILLING_ID_PREFIXES,
   generateBillingId,
@@ -26,6 +29,7 @@ import {
   SubscriptionRenewalBatchResult,
   SubscriptionRenewalItemResult,
 } from '../interfaces/subscription-lifecycle.use-cases.interface';
+import { canPurchaseSubscriptions } from '../utils/monetization-policy.util';
 
 @Injectable()
 export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionRenewalsUseCase {
@@ -34,11 +38,20 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
     @Inject(SUBSCRIPTION_PLAN_REPOSITORY) private readonly _subscriptionPlanRepository: ISubscriptionPlanRepository,
     @Inject(BILLING_TRANSACTION_REPOSITORY)
     private readonly _billingTransactionRepository: IBillingTransactionRepository,
+    @Inject(MONETIZATION_SETTINGS_FACADE)
+    private readonly _monetizationSettingsFacade: IMonetizationSettingsFacade,
   ) {}
 
   async execute(targetUserId?: string): Promise<SubscriptionRenewalBatchResult> {
     const now = new Date();
-    const subscriptionsToProcess = await this._resolveSubscriptions(targetUserId, now);
+    const [subscriptionsToProcess, monetizationPolicy] = await Promise.all([
+      this._resolveSubscriptions(targetUserId, now),
+      this._monetizationSettingsFacade.getMonetizationPolicy(),
+    ]);
+    const canRenew = canPurchaseSubscriptions(monetizationPolicy);
+    const renewalBlockedReason = !monetizationPolicy.subscriptionsEnabled
+      ? BILLING_ERROR_MESSAGES.KILL_SWITCH_SUBSCRIPTIONS_DISABLED
+      : BILLING_ERROR_MESSAGES.SUBSCRIPTION_PURCHASES_DISABLED;
 
     const details: SubscriptionRenewalItemResult[] = [];
     let renewedCount = 0;
@@ -46,7 +59,7 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
     let failedCount = 0;
 
     for (const subscription of subscriptionsToProcess) {
-      const result = await this._processSingleSubscription(subscription, now);
+      const result = await this._processSingleSubscription(subscription, now, canRenew, renewalBlockedReason);
       details.push(result);
 
       switch (result.action) {
@@ -84,6 +97,8 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
   private async _processSingleSubscription(
     subscription: UserSubscription,
     now: Date,
+    canRenew: boolean,
+    renewalBlockedReason: string,
   ): Promise<SubscriptionRenewalItemResult> {
     if (subscription.status === SubscriptionStatus.EXPIRED || subscription.status === SubscriptionStatus.INACTIVE) {
       return {
@@ -111,6 +126,15 @@ export class ProcessSubscriptionRenewalsUseCase implements IProcessSubscriptionR
         userId: subscription.userId,
         action: AutoRenewalAction.EXPIRED,
         reason: SUBSCRIPTION_RENEWAL_MESSAGES.AUTO_RENEW_DISABLED,
+      };
+    }
+
+    if (!canRenew) {
+      return {
+        subscriptionId: subscription.id,
+        userId: subscription.userId,
+        action: AutoRenewalAction.SKIPPED,
+        reason: renewalBlockedReason,
       };
     }
 

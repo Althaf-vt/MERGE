@@ -26,7 +26,11 @@ export interface PublicProfileMedicalDto {
   updatedAt: Date | null;
 }
 
-export interface PublicProfileViewerOptions {
+export interface PublicProfileEligibilityOptions {
+  enforceProfileCompletionPolicy?: boolean;
+}
+
+export interface PublicProfileViewerOptions extends PublicProfileEligibilityOptions {
   includeMatchOnlyMedical?: boolean;
 }
 
@@ -69,6 +73,9 @@ export interface IPublicProfileFacade {
   // Replaces direct UserStatus/admin moderation checks in peer modules.
   isProfileInteractable(userId: string): Promise<boolean>;
 
+  // Checks baseline interactability plus requireProfileCompletion policy for scoped consumers.
+  isProfileEligible(userId: string): Promise<boolean>;
+
   // Checks whether either user has blocked the other.
   isBlockedBetween(userAId: string, userBId: string): Promise<boolean>;
 
@@ -81,7 +88,10 @@ export interface IPublicProfileFacade {
 
   // Bulk hydration method to prevent N+1 queries when loading feeds or candidate lists.
   // Returns a Map of user ID to PublicProfileSummaryDto for all interactable users.
-  getPublicProfiles(userIds: string[]): Promise<Map<string, PublicProfileSummaryDto>>;
+  getPublicProfiles(
+    userIds: string[],
+    options?: PublicProfileEligibilityOptions,
+  ): Promise<Map<string, PublicProfileSummaryDto>>;
 
   // Blocks targetUserId on behalf of blockerId and emits UserBlockedDomainEvent.
   blockUser(blockerId: string, targetUserId: string, reason?: string): Promise<void>;

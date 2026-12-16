@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import type { PriorityIntroModalProps } from '../types/connections.types';
+import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import styles from './priority-intro-modal.module.css';
 
 export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = (props) => {
-    if (!props.isOpen) return null;
+    const { publicSettings } = usePublicSettings();
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    if (!props.isOpen || !priorityCreditsEnabled) return null;
     return <PriorityIntroModalContent key={props.recipientName} {...props} />;
 };
 
@@ -17,12 +20,20 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     onConfirm,
     availableCredits = 0,
     isCreditLoading = false,
+    creditCost,
+    canBuyCredits,
     onBuyCredits,
 }) => {
+    const { publicSettings } = usePublicSettings();
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const effectiveCost = creditCost ?? publicSettings?.priorityIntroCreditCost ?? PRIORITY_INTRO_LIMITS.CREDIT_COST;
+    const effectiveCanBuyCredits = (canBuyCredits ?? true) && priorityCreditsEnabled && allowCreditPurchases;
+
     const [message, setMessage] = useState('');
     const [imageError, setImageError] = useState(false);
 
-    const hasSufficientCredits = availableCredits >= PRIORITY_INTRO_LIMITS.CREDIT_COST;
+    const hasSufficientCredits = availableCredits >= effectiveCost;
 
     // Handle Escape key
     useEffect(() => {
@@ -54,7 +65,7 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!message.trim()) return;
+        if (!priorityCreditsEnabled || !hasSufficientCredits || !message.trim()) return;
         onConfirm(message.trim());
     };
 
@@ -142,12 +153,12 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
                                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                                 </svg>
                                 <span>
-                                    Cost: {PRIORITY_INTRO_LIMITS.CREDIT_COST} Credit
+                                    Cost: {effectiveCost} {effectiveCost === 1 ? 'Credit' : 'Credits'}
                                     {isCreditLoading ? '' : ` (Bal: ${availableCredits})`}
                                 </span>
                             </div>
 
-                            {!hasSufficientCredits && !isCreditLoading && onBuyCredits && (
+                            {!hasSufficientCredits && !isCreditLoading && effectiveCanBuyCredits && onBuyCredits && (
                                 <button type="button" className={styles.buyCreditsCta} onClick={onBuyCredits}>
                                     Buy Credits
                                 </button>

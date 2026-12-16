@@ -1,37 +1,53 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'react-redux';
 import { Outlet } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { RootState } from '../../../app/store';
 import { refreshAuthSession } from '../../../shared/api/base-api';
+import { publicSettingsApi } from '../../../shared/api/public-settings.api';
 import { setInitialized } from '../slices/auth.slice';
+
+const selectPublicSettings = publicSettingsApi.endpoints.getPublicSettings.select();
 
 export const PersistLogin = () => {
     const dispatch = useAppDispatch();
     const store = useStore<RootState>();
-    const { accessToken, isAuthenticated, isInitializing } = useAppSelector((state) => state.auth);
-    const effectRan = useRef(false);
+    const auth = useAppSelector((state) => state.auth);
+    const maintenanceDetected = useAppSelector((state) => state.publicSettings.maintenanceDetected);
+    const settingsAvailableAt = useAppSelector((state) => {
+        const settings = selectPublicSettings(state);
+        return settings.data?.maintenanceMode === false ? settings.fulfilledTimeStamp : undefined;
+    });
+    const isRestoring = useRef(false);
+    const wasInterrupted = useRef(false);
+    const lastAttemptedAt = useRef<number | undefined>(undefined);
+    const [sessionRecoveryFailed, setSessionRecoveryFailed] = useState(false);
 
     useEffect(() => {
-        // Restore session strictly once during initial app boot; never re-fire on logout().
-        if (effectRan.current || !isInitializing) return;
-        effectRan.current = true;
+        if (isRestoring.current || !auth.isInitializing || maintenanceDetected) return;
+        if (sessionRecoveryFailed && (!settingsAvailableAt || settingsAvailableAt === lastAttemptedAt.current)) return;
 
-        if (accessToken || isAuthenticated) {
+        if (auth.accessToken || auth.isAuthenticated) {
             dispatch(setInitialized());
             return;
         }
 
         const restoreSession = async () => {
-            try {
-                await refreshAuthSession(dispatch, store.getState);
-            } finally {
+            isRestoring.current = true;
+            lastAttemptedAt.current = settingsAvailableAt;
+            const outcome = await refreshAuthSession(dispatch, store.getState);
+            isRestoring.current = false;
+            if (outcome === 'maintenance') {
+                wasInterrupted.current = true;
+            } else if (outcome === 'transient-error' && wasInterrupted.current) {
+                setSessionRecoveryFailed(true);
+            } else {
                 dispatch(setInitialized());
             }
         };
 
         restoreSession();
-    }, [accessToken, isAuthenticated, isInitializing, dispatch, store]);
+    }, [auth, maintenanceDetected, settingsAvailableAt, sessionRecoveryFailed, dispatch, store]);
 
-    return <Outlet />;
+    return <Outlet context={auth.isInitializing && sessionRecoveryFailed} />;
 };

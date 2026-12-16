@@ -12,6 +12,8 @@ import {
 } from '../../domain/interfaces/scene-session-repository.interface';
 import { IScenePartnerAiService, SCENE_PARTNER_AI_SERVICE } from '../../domain/interfaces/scene-partner-ai.interface';
 import { IUserContextFacade, USER_CONTEXT_FACADE } from '../interfaces/user-context-facade.interface';
+import { AI_FEATURES_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/ai-features-settings-facade.interface';
+import type { IAiFeaturesSettingsFacade } from '../../../system-settings/application/interfaces/ai-features-settings-facade.interface';
 import { SceneSessionDtoMapper } from '../mappers/scene-session-dto.mapper';
 import { PREDEFINED_SCENARIOS } from '../../domain/constants/predefined-scenarios.constant';
 import { Scenario } from '../../domain/entities/scenario.entity';
@@ -28,9 +30,15 @@ export class SendSceneTurnUseCase implements ISendSceneTurnUseCase {
     @Inject(SCENE_PARTNER_AI_SERVICE) private readonly _aiService: IScenePartnerAiService,
     @Inject(USER_CONTEXT_FACADE) private readonly _userContextFacade: IUserContextFacade,
     @Inject(END_SCENE_SESSION_USE_CASE) private readonly _endSceneSessionUseCase: IEndSceneSessionUseCase,
+    @Inject(AI_FEATURES_SETTINGS_FACADE) private readonly _aiFeaturesSettingsFacade: IAiFeaturesSettingsFacade,
   ) {}
 
   async execute(userId: string, sessionId: string, dto: SendSceneTurnDto): Promise<SceneSessionResponseDto> {
+    const aiPolicy = await this._aiFeaturesSettingsFacade.getAiFeaturesPolicy();
+    if (!aiPolicy.scenePartnerEnabled) {
+      throw new DomainException(ErrorCode.FORBIDDEN, SCENE_PARTNER_ERROR_MESSAGES.SCENE_PARTNER_DISABLED);
+    }
+
     const session = await this._sessionRepository.findById(sessionId);
     if (!session) {
       throw new DomainException(ErrorCode.USER_NOT_FOUND, SCENE_PARTNER_ERROR_MESSAGES.SESSION_NOT_FOUND);
@@ -77,11 +85,12 @@ export class SendSceneTurnUseCase implements ISendSceneTurnUseCase {
     );
 
     // Execute AI Turn (Concurrent Dual-Agent if coaching enabled, persona-only if disabled)
+    const effectiveCoachingEnabled = session.isCoachingEnabled && aiPolicy.coachingModeEnabled;
     const { personaReply, coachNote } = await this._aiService.generateTurn(
       simulationContext,
       dto.content,
       priorTranscript,
-      session.isCoachingEnabled,
+      effectiveCoachingEnabled,
     );
 
     // Reconstitute CoachNote VO if intervention occurred

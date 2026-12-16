@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { UserModule } from '../users/users.module';
 import { ConnectionsModule } from '../connections/connections.module';
 import { BillingModule } from '../billing/billing.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { DiscoveryController } from './presentation/controllers/discovery.controller';
 import { DISCOVERY_REPOSITORY } from './domain/interfaces/discovery-repository.interface';
 import { DiscoveryRepository } from './infrastructure/persistence/mongo-discovery.repository';
@@ -28,6 +29,7 @@ import { DiscoveryPassSchema, DiscoveryPassSchemaClass } from './infrastructure/
     UserModule,
     ConnectionsModule,
     BillingModule,
+    SystemSettingsModule,
   ],
   controllers: [DiscoveryController],
   providers: [

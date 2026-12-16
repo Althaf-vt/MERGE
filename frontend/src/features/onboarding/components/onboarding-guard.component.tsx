@@ -1,15 +1,15 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../../app/store';
+import { useAppSelector } from '../../../app/hooks';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { isUserFullyOnboarded } from '../../auth/utils/auth-navigation.util';
 
 export const OnboardingGuard = () => {
-    const { user } = useSelector((state: RootState) => state.auth);
+    const { user } = useAppSelector((state) => state.auth);
 
-    // Check the final lock flag, or fallback to the final step number
-    const isFullyOnboarded = user?.onboardingCompleted || user?.onboardingStep === 14;
-
-    if (isFullyOnboarded) {
-        return <Navigate to="/profile-live" replace />;
+    // Preserve step-based onboarding when required, while still allowing voluntary onboarding
+    // until the user reaches full completion
+    if (isUserFullyOnboarded(user)) {
+        return <Navigate to={APP_ROUTES.APP.PROFILE_LIVE} replace />;
     }
 
     return <Outlet />;

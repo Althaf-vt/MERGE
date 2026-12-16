@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ManageSubscriptionCardProps } from '../../types/billing.types';
 import { ENTITLEMENT_DETAILS, SUBSCRIPTION_STATUS_CONFIG } from '../../constants/billing.constants';
+import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
 import styles from './manage-subscription-card.module.css';
 
 export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
@@ -16,6 +17,12 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     onCancelSubscription,
     onUpgrade,
 }) => {
+    const { publicSettings } = usePublicSettings();
+    const platformName = publicSettings?.platformName?.trim() || 'MERGE';
+    const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
+    const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
+    const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
+
     if (isLoading) {
         return (
             <div className={styles.container}>
@@ -92,7 +99,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                         <div>
                             <h4 className={styles.planName}>{isActive ? planName : 'Free Membership'}</h4>
                             <p className={styles.planSubtext}>
-                                {isActive ? `MERGE Premium • ${billingPeriodLabel}` : 'Basic Membership Tier'}
+                                {isActive ? `${platformName} Premium • ${billingPeriodLabel}` : 'Basic Membership Tier'}
                             </p>
                         </div>
                     </div>
@@ -152,8 +159,12 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                             {isActive
                                 ? autoRenew
                                     ? `Your subscription will automatically renew on ${formattedDate}.`
-                                    : `Auto-renewal is paused. Your access remains active until ${formattedDate}.`
-                                : 'Subscribe to a premium plan to enable recurring membership benefits.'}
+                                    : canPurchaseSubscriptions
+                                      ? `Auto-renewal is paused. Your access remains active until ${formattedDate}.`
+                                      : `Auto-renewal is paused. Your access remains active until ${formattedDate}. Re-enabling auto-renewal is currently unavailable.`
+                                : canPurchaseSubscriptions
+                                  ? 'Subscribe to a premium plan to enable recurring membership benefits.'
+                                  : 'New subscription purchases are currently unavailable.'}
                         </span>
                     </div>
 
@@ -162,8 +173,11 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                             type="checkbox"
                             className={styles.switchInput}
                             checked={autoRenew}
-                            onChange={(e) => onToggleAutoRenew(e.target.checked)}
-                            disabled={isUpdatingAutoRenew || !isActive}
+                            onChange={(e) => {
+                                if (e.target.checked && !canPurchaseSubscriptions) return;
+                                onToggleAutoRenew(e.target.checked);
+                            }}
+                            disabled={isUpdatingAutoRenew || !isActive || (!autoRenew && !canPurchaseSubscriptions)}
                             aria-label="Toggle auto-renewal"
                         />
                         <span className={styles.slider} />
@@ -177,7 +191,9 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                 <p className={styles.actionsSubtext}>
                     {isActive
                         ? 'If you cancel, your Premium benefits will remain available until the end of your current billing period.'
-                        : 'Upgrade anytime to activate Scene Partner rehearsal sessions and premium discovery benefits.'}
+                        : canPurchaseSubscriptions
+                          ? 'Upgrade anytime to activate Scene Partner rehearsal sessions and premium discovery benefits.'
+                          : 'New subscription purchases are currently unavailable.'}
                 </p>
 
                 <div className={styles.actionsRow}>
@@ -185,7 +201,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                         View Billing History
                     </button>
 
-                    {isActive && canUpgrade && onUpgrade && (
+                    {isActive && canPurchaseSubscriptions && canUpgrade && onUpgrade && (
                         <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
                             Upgrade Plan
                         </button>
@@ -197,19 +213,24 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                                 Cancel Subscription
                             </button>
                         ) : (
-                            <button
-                                type="button"
-                                className={styles.upgradeButton}
-                                onClick={() => onToggleAutoRenew(true)}
-                                disabled={isUpdatingAutoRenew}
-                            >
-                                Reactivate Auto-Renewal
-                            </button>
+                            canPurchaseSubscriptions && (
+                                <button
+                                    type="button"
+                                    className={styles.upgradeButton}
+                                    onClick={() => onToggleAutoRenew(true)}
+                                    disabled={isUpdatingAutoRenew}
+                                >
+                                    Reactivate Auto-Renewal
+                                </button>
+                            )
                         )
                     ) : (
-                        <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
-                            Upgrade to Premium
-                        </button>
+                        canPurchaseSubscriptions &&
+                        onUpgrade && (
+                            <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
+                                Upgrade to Premium
+                            </button>
+                        )
                     )}
                 </div>
             </div>

@@ -24,6 +24,7 @@ describe('ChatSocketAuthService', () => {
     };
     const sessionService: jest.Mocked<IUserSessionService> = {
       createSession: jest.fn(),
+      renewSession: jest.fn(),
       getSessions: jest.fn(),
       validateSession: validateSessionMock,
       revokeSession: jest.fn(),

@@ -67,6 +67,15 @@
     font-weight: 700;
 }
 
+.attributionPill {
+    color: var(--admin-text-subtle);
+}
+
+.attributionValue {
+    color: var(--admin-text-primary);
+    font-weight: 600;
+}
+
 .refreshBtn {
     background-color: var(--admin-surface);
     border: 1px solid var(--admin-border);

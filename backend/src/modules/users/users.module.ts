@@ -8,6 +8,8 @@ import { USER_REPOSITORY } from './domain/interfaces/user-repository.interface';
 import { UserRepository } from './infrastructure/persistence/mongo-user.repository';
 import { OTP_SERVICE } from './domain/interfaces/otp-service.interface';
 import { RedisOtpService } from './infrastructure/services/redis-otp.service';
+import { LOGIN_ATTEMPTS_SERVICE } from './domain/interfaces/login-attempts.interface';
+import { RedisLoginAttemptsService } from './infrastructure/services/redis-login-attempts.service';
 import { LoginUserUseCase } from './application/use-cases/login-user.use-case';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
 import { LogoutUseCase } from './application/use-cases/logout.use-case';
@@ -196,6 +198,7 @@ import {
   SetUserLumenEnabledUseCase,
   UpdateUserLumenScheduleUseCase,
 } from './application/use-cases/user-lumen-scheduling.use-cases';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 @Module({
   imports: [
@@ -204,6 +207,7 @@ import {
       { name: BlockedRelationshipSchemaClass.name, schema: BlockedRelationshipSchema },
     ]),
     HttpModule,
+    SystemSettingsModule,
   ],
   controllers: [
     AuthController,
@@ -246,6 +250,7 @@ import {
     },
     { provide: USER_REPOSITORY, useClass: UserRepository },
     { provide: OTP_SERVICE, useClass: RedisOtpService },
+    { provide: LOGIN_ATTEMPTS_SERVICE, useClass: RedisLoginAttemptsService },
     { provide: USER_SESSION_SERVICE, useClass: UserRedisSessionService },
     { provide: GENERATE_HANDOFF_SESSION_USE_CASE, useClass: GenerateHandoffSessionUseCase },
     { provide: COMPLETE_HANDOFF_SESSION_USE_CASE, useClass: CompleteHandoffSessionUseCase },
