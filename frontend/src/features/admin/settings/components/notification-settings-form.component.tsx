@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useUpdateNotificationSettingsMutation } from '../api/admin-settings.api';
-import {
-    ADMIN_SETTINGS_BOUNDS,
-    NOTIFICATION_TEMPLATE_META,
-    NOTIFICATION_TEMPLATE_ORDER,
-} from '../constants/admin-settings.constants';
-import type { NotificationSettingsDto } from '../types/admin-settings.types';
+import { ADMIN_SETTINGS_BOUNDS, NOTIFICATION_TEMPLATE_BADGE_LABELS } from '../constants/admin-settings.constants';
+import type { NotificationSettingsDto, NotificationTemplateEditableDto } from '../types/admin-settings.types';
 import { getSettingsErrorMessage, isSettingsConflictError } from '../utils/admin-settings-format.util';
 import { notificationSettingsSchema } from '../utils/admin-settings.schemas';
 import styles from './settings-shared.module.css';
@@ -31,6 +27,7 @@ export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> =
     const [serverError, setServerError] = useState<string | null>(null);
 
     const {
+        control,
         register,
         handleSubmit,
         reset,
@@ -40,14 +37,36 @@ export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> =
         defaultValues: initialValues,
     });
 
+    const { fields: templateFields } = useFieldArray({
+        control,
+        name: 'templates',
+        keyName: 'fieldKey',
+    });
+
     const isReadOnly = !canEdit || isLoading;
 
     const onSubmit = async (values: NotificationSettingsDto) => {
         if (!canEdit) return;
         setServerError(null);
         try {
+            const templatesPayload: NotificationTemplateEditableDto[] = values.templates.map((template) => ({
+                ...(template.id ? { id: template.id } : {}),
+                key: template.key,
+                name: template.name,
+                description: template.description,
+                subject: template.subject,
+                body: template.body,
+                isEnabled: template.isEnabled,
+                isCore: template.isCore,
+            }));
+
             const response = await updateNotifications({
-                ...values,
+                pushNotificationsEnabled: values.pushNotificationsEnabled,
+                emailNotificationsEnabled: values.emailNotificationsEnabled,
+                recommendationRemindersEnabled: values.recommendationRemindersEnabled,
+                subscriptionExpiryWarningsEnabled: values.subscriptionExpiryWarningsEnabled,
+                inactiveUserPromptDays: values.inactiveUserPromptDays,
+                templates: templatesPayload,
                 expectedRevision,
             }).unwrap();
             if (response.data) {
@@ -157,27 +176,47 @@ export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> =
 
             <div className={styles.dividerGroup}>
                 <h3 className={styles.groupTitle}>Message Templates</h3>
-                {NOTIFICATION_TEMPLATE_ORDER.map((templateKey) => {
-                    const meta = NOTIFICATION_TEMPLATE_META[templateKey];
-                    const templateErrors = errors.templates?.[templateKey];
+                {templateFields.map((template, index) => {
+                    const templateErrors = errors.templates?.[index];
+                    const rowKey = template.id || template.fieldKey;
 
                     return (
-                        <div key={templateKey} className={styles.templateCard}>
-                            <div className={styles.toggleMeta}>
-                                <span className={styles.toggleTitle}>{meta.label}</span>
-                                <span className={styles.helperText}>{meta.description}</span>
+                        <div key={rowKey} className={styles.templateCard}>
+                            <div className={styles.templateHeader}>
+                                <div className={styles.toggleMeta}>
+                                    <div className={styles.templateTitleRow}>
+                                        <span className={styles.toggleTitle}>{template.name}</span>
+                                        <code className={styles.templateKeyCode}>{template.key}</code>
+                                    </div>
+                                    {template.description && (
+                                        <span className={styles.helperText}>{template.description}</span>
+                                    )}
+                                </div>
+
+                                <div className={styles.templateBadgeGroup}>
+                                    <span className={template.isCore ? styles.badgeCore : styles.badgeCustom}>
+                                        {template.isCore
+                                            ? NOTIFICATION_TEMPLATE_BADGE_LABELS.CORE
+                                            : NOTIFICATION_TEMPLATE_BADGE_LABELS.CUSTOM}
+                                    </span>
+                                    <span className={template.isEnabled ? styles.badgeEnabled : styles.badgeDisabled}>
+                                        {template.isEnabled
+                                            ? NOTIFICATION_TEMPLATE_BADGE_LABELS.ENABLED
+                                            : NOTIFICATION_TEMPLATE_BADGE_LABELS.DISABLED}
+                                    </span>
+                                </div>
                             </div>
 
                             <div className={styles.fieldGroup}>
-                                <label htmlFor={`template-${templateKey}-subject`} className={styles.label}>
+                                <label htmlFor={`template-${rowKey}-subject`} className={styles.label}>
                                     Subject <span className={styles.required}>*</span>
                                 </label>
                                 <input
-                                    id={`template-${templateKey}-subject`}
+                                    id={`template-${rowKey}-subject`}
                                     maxLength={ADMIN_SETTINGS_BOUNDS.TEMPLATE_SUBJECT_MAX_LENGTH}
                                     className={styles.input}
                                     disabled={isReadOnly}
-                                    {...register(`templates.${templateKey}.subject`)}
+                                    {...register(`templates.${index}.subject`)}
                                 />
                                 {templateErrors?.subject && (
                                     <span className={styles.fieldError}>{templateErrors.subject.message}</span>
@@ -185,15 +224,15 @@ export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> =
                             </div>
 
                             <div className={styles.fieldGroup}>
-                                <label htmlFor={`template-${templateKey}-body`} className={styles.label}>
+                                <label htmlFor={`template-${rowKey}-body`} className={styles.label}>
                                     Body <span className={styles.required}>*</span>
                                 </label>
                                 <textarea
-                                    id={`template-${templateKey}-body`}
+                                    id={`template-${rowKey}-body`}
                                     maxLength={ADMIN_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH}
                                     className={styles.textarea}
                                     disabled={isReadOnly}
-                                    {...register(`templates.${templateKey}.body`)}
+                                    {...register(`templates.${index}.body`)}
                                 />
                                 {templateErrors?.body && (
                                     <span className={styles.fieldError}>{templateErrors.body.message}</span>
