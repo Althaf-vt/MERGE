@@ -11,9 +11,9 @@ import {
 } from '../interfaces/system-settings.types';
 import { NotificationTemplateVO } from './notification-template.vo';
 
-/** Domain service/VO reconciling submitted notification template catalog edits against the prior catalog. */
+// Domain service/VO reconciling submitted notification template catalog edits against the prior catalog. */
 export class NotificationTemplateCatalogVO {
-  /** Reconciles submitted catalog entries by stable ID, enforcing core protection, uniqueness, and version bump rules. */
+  // Reconciles submitted catalog entries by stable ID, enforcing core protection, uniqueness, and version bump rules. */
   public static reconcile(
     priorRecords: readonly NotificationTemplateRecord[],
     submitted: readonly NotificationTemplateCatalogEntryInput[],
@@ -121,7 +121,7 @@ export class NotificationTemplateCatalogVO {
       updatedAt: edited ? timestampIso : prior.updatedAt,
     };
 
-    return NotificationTemplateVO.fromRecord(candidate).toRecord() as NotificationTemplateRecord;
+    return NotificationTemplateVO.fromRecord(candidate).toRecord();
   }
 
   private static _createCustom(
@@ -147,7 +147,7 @@ export class NotificationTemplateCatalogVO {
       updatedAt: timestampIso,
     };
 
-    return NotificationTemplateVO.fromRecord(candidate).toRecord() as NotificationTemplateRecord;
+    return NotificationTemplateVO.fromRecord(candidate).toRecord();
   }
 
   private static _claimUniqueKey(key: string, seenKeysLower: Set<string>): void {

@@ -1,4 +1,5 @@
 import {
+  CORE_NOTIFICATION_TEMPLATE_KEYS,
   CORE_NOTIFICATION_TEMPLATE_METADATA,
   DEFAULT_NOTIFICATION_TEMPLATE_COPY,
   DEFAULT_SYSTEM_SETTINGS,
@@ -17,7 +18,7 @@ export class SystemSettingsPersistenceMapper {
     return SYSTEM_SETTINGS_SECTION_FIELDS[section];
   }
 
-  // Derives a safe positive integer revision from a legacy numeric version field. */
+  /** Derives a safe positive integer revision from a legacy numeric version field. */
   public static deriveLegacyRevision(rawVersion: unknown): number {
     return typeof rawVersion === 'number' &&
       Number.isSafeInteger(rawVersion) &&
@@ -228,11 +229,11 @@ export class SystemSettingsPersistenceMapper {
 
   private static _getDefaultCoreCopy(key: string): NotificationTemplateCopy {
     switch (key) {
-      case 'lumenMatchAlert':
+      case CORE_NOTIFICATION_TEMPLATE_KEYS[0]:
         return DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert;
-      case 'subscriptionExpiry':
+      case CORE_NOTIFICATION_TEMPLATE_KEYS[1]:
         return DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry;
-      case 'inactivityReminder':
+      case CORE_NOTIFICATION_TEMPLATE_KEYS[2]:
         return DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder;
       default:
         return DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice;
