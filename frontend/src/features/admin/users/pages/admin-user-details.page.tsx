@@ -5,6 +5,7 @@ import styles from './admin-user-details.module.css';
 import { useGetUserDetailsQuery } from '../api/admin-users.api';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { UserActionModal } from '../components/user-action-modal.component';
+import { UserActivityCard } from '../components/user-activity-card.component';
 import type { AdminUserStatus } from '../types/admin-users.types';
 
 export const AdminUserDetailsPage: React.FC = () => {
@@ -201,37 +202,8 @@ export const AdminUserDetailsPage: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Moderation/Restriction Card */}
-                <div className={styles.card}>
-                    <h2 className={styles.cardTitle}>Sentinel Status</h2>
-                    {user.accountStatus === 'SUSPENDED' || user.accountStatus === 'BANNED' ? (
-                        <>
-                            <div className={styles.dataRow}>
-                                <span className={styles.label}>Restriction Expiry</span>
-                                <div className={styles.value}>
-                                    {user.accountStatus === 'BANNED'
-                                        ? 'PERMANENT'
-                                        : user.suspendedUntil
-                                          ? new Date(user.suspendedUntil).toLocaleString()
-                                          : 'UNKNOWN'}
-                                </div>
-                            </div>
-                            {user.statusReason && (
-                                <div className={styles.restrictionBlock}>
-                                    <span className={styles.restrictionLabel}>Audit Log Reason</span>
-                                    <p className={styles.restrictionReason}>{user.statusReason}</p>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <div className={styles.dataRow}>
-                            <span className={styles.label}>System Flag</span>
-                            <div className={styles.value} style={{ color: 'var(--admin-text-secondary)' }}>
-                                NO ACTIVE RESTRICTIONS DETECTED.
-                            </div>
-                        </div>
-                    )}
-                </div>
+                {/* User Activity & Audit Log Card */}
+                <UserActivityCard userId={user.id} />
             </div>
 
             <AnimatePresence>
