@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import LogoFull from '../../../assets/logos/merge-logo-full.svg';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useLogoutUserMutation } from '../../../features/auth/api/auth.api';
+import { AUTH_SESSION_RECOVERY_COPY } from '../../../features/auth/constants/auth-session.constant';
 import { logout } from '../../../features/auth/slices/auth.slice';
 import { resetAllApiCaches } from '../../api/base-api';
 import type { PublicSettingsDto } from '../../types/public-settings.types';
@@ -11,6 +12,7 @@ import styles from './maintenance-page.module.css';
 export interface MaintenancePageProps {
     publicSettings: PublicSettingsDto | null;
     maintenanceMessage: string;
+    isRecoveringSession?: boolean;
     isCheckingStatus?: boolean;
     onRetryStatus: () => void;
 }
@@ -18,11 +20,12 @@ export interface MaintenancePageProps {
 export const MaintenancePage: React.FC<MaintenancePageProps> = ({
     publicSettings,
     maintenanceMessage,
+    isRecoveringSession = false,
     isCheckingStatus = false,
     onRetryStatus,
 }) => {
     const dispatch = useAppDispatch();
-    const { isAuthenticated, user } = useAppSelector((state) => state.auth);
+    const { isAuthenticated, isInitializing, user } = useAppSelector((state) => state.auth);
     const [logoutUser, { isLoading: isLoggingOut }] = useLogoutUserMutation();
     const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
@@ -61,13 +64,19 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                     />
                 </div>
 
-                <div className={styles.statusBadge}>Scheduled Maintenance</div>
+                <div className={styles.statusBadge}>
+                    {isRecoveringSession ? AUTH_SESSION_RECOVERY_COPY.STATUS : 'Scheduled Maintenance'}
+                </div>
 
                 <h1 id="maintenance-title" className={styles.title}>
-                    {platformName} is temporarily under maintenance
+                    {isRecoveringSession
+                        ? AUTH_SESSION_RECOVERY_COPY.TITLE
+                        : `${platformName} is temporarily under maintenance`}
                 </h1>
 
-                <p className={styles.message}>{maintenanceMessage}</p>
+                <p className={styles.message}>
+                    {isRecoveringSession ? AUTH_SESSION_RECOVERY_COPY.MESSAGE : maintenanceMessage}
+                </p>
 
                 {isAuthenticated && user?.email && (
                     <div className={styles.sessionNotice}>
@@ -92,7 +101,7 @@ export const MaintenancePage: React.FC<MaintenancePageProps> = ({
                         </a>
                     )}
 
-                    {isAuthenticated && (
+                    {(isAuthenticated || isInitializing) && (
                         <button
                             type="button"
                             className={styles.secondaryBtn}
