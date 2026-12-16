@@ -1,6 +1,8 @@
 import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 import { IDomainEventPublisher } from '../../../../../shared/domain/events/domain-event-publisher.interface';
 import { LUMEN_PREREQ_EVENTS } from '../../../../../shared/domain/events/lumen-prereq-events.contract';
+import type { IMonetizationSettingsFacade } from '../../../../system-settings/application/interfaces/monetization-settings-facade.interface';
+import type { MonetizationSettingsProps } from '../../../../system-settings/domain/interfaces/system-settings.types';
 import { BILLING_ERROR_MESSAGES } from '../../../domain/constants/billing-error-messages.constants';
 import { PAYMENT_MESSAGES } from '../../../domain/constants/billing.constants';
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
@@ -48,6 +50,18 @@ describe('Prorated Upgrade Application Use Cases', () => {
   let creditPackRepo: jest.Mocked<ICreditPackRepository>;
   let creditAccountRepo: jest.Mocked<ICreditAccountRepository>;
   let paymentGateway: jest.Mocked<IPaymentGateway>;
+  let monetizationFacade: jest.Mocked<IMonetizationSettingsFacade>;
+
+  const createMonetizationPolicy = (
+    overrides: Partial<MonetizationSettingsProps> = {},
+  ): MonetizationSettingsProps => ({
+    subscriptionsEnabled: true,
+    priorityCreditsEnabled: true,
+    priorityIntroCreditCost: 1,
+    allowSubscriptionPurchases: true,
+    allowCreditPurchases: true,
+    ...overrides,
+  });
 
   beforeEach(() => {
     userSubRepo = {
@@ -102,6 +116,9 @@ describe('Prorated Upgrade Application Use Cases', () => {
       environment: PaymentEnvironment.TEST,
       createOrder: jest.fn(),
       verifyPaymentSignature: jest.fn(),
+    };
+    monetizationFacade = {
+      getMonetizationPolicy: jest.fn().mockResolvedValue(createMonetizationPolicy()),
     };
   });
 
@@ -169,7 +186,14 @@ describe('Prorated Upgrade Application Use Cases', () => {
       }),
     );
 
-    const useCase = new CreatePaymentOrderUseCase(paymentGateway, planRepo, creditPackRepo, userSubRepo, txRepo);
+    const useCase = new CreatePaymentOrderUseCase(
+      paymentGateway,
+      planRepo,
+      creditPackRepo,
+      userSubRepo,
+      txRepo,
+      monetizationFacade,
+    );
     const order = await useCase.execute('user-1', { itemId: yearlyPlan.id, itemType: BillingItemType.PLAN });
 
     expect(order.isUpgrade).toBe(true);
@@ -238,6 +262,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
       creditAccountRepo,
       txRepo,
       eventPublisher,
+      monetizationFacade,
     );
     const result = await useCase.execute('user-1', {
       orderId: 'order_123',
@@ -296,6 +321,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
       creditAccountRepo,
       txRepo,
       eventPublisher,
+      monetizationFacade,
     );
 
     const dupResult = await useCase.execute('user-1', {
@@ -354,5 +380,123 @@ describe('Prorated Upgrade Application Use Cases', () => {
         itemType: BillingItemType.PLAN,
       }),
     ).rejects.toThrow(BILLING_ERROR_MESSAGES.SUBSCRIPTION_ALREADY_UPGRADED);
+  });
+
+  it('blocks CreatePaymentOrderUseCase for each disabled feature or purchase switch by item type', async () => {
+    const createOrderUseCase = new CreatePaymentOrderUseCase(
+      paymentGateway,
+      planRepo,
+      creditPackRepo,
+      userSubRepo,
+      txRepo,
+      monetizationFacade,
+    );
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ subscriptionsEnabled: false }),
+    );
+    await expect(
+      createOrderUseCase.execute('user-1', { itemId: monthlyPlan.id, itemType: BillingItemType.PLAN }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.KILL_SWITCH_SUBSCRIPTIONS_DISABLED);
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ allowSubscriptionPurchases: false }),
+    );
+    await expect(
+      createOrderUseCase.execute('user-1', { itemId: monthlyPlan.id, itemType: BillingItemType.PLAN }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.SUBSCRIPTION_PURCHASES_DISABLED);
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ priorityCreditsEnabled: false }),
+    );
+    await expect(
+      createOrderUseCase.execute('user-1', { itemId: 'pack-1', itemType: BillingItemType.CREDIT_PACK }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.PRIORITY_CREDITS_DISABLED);
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ allowCreditPurchases: false }),
+    );
+    await expect(
+      createOrderUseCase.execute('user-1', { itemId: 'pack-1', itemType: BillingItemType.CREDIT_PACK }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.KILL_SWITCH_CREDIT_PURCHASES_DISABLED);
+
+    expect(paymentGateway.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('blocks first-time VerifyPaymentUseCase fulfillment when policy turns off after order creation while preserving idempotency', async () => {
+    const eventPublisher: jest.Mocked<IDomainEventPublisher> = { publish: jest.fn() };
+    const verifyUseCase = new VerifyPaymentUseCase(
+      paymentGateway,
+      planRepo,
+      creditPackRepo,
+      userSubRepo,
+      creditAccountRepo,
+      txRepo,
+      eventPublisher,
+      monetizationFacade,
+    );
+
+    txRepo.findByGatewayPaymentId.mockResolvedValue(null);
+    paymentGateway.verifyPaymentSignature.mockReturnValue(true);
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ allowSubscriptionPurchases: false }),
+    );
+    await expect(
+      verifyUseCase.execute('user-1', {
+        orderId: 'order_precreated_plan',
+        paymentId: 'pay_precreated_plan',
+        signature: 'sig_valid',
+        itemId: yearlyPlan.id,
+        itemType: BillingItemType.PLAN,
+      }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.SUBSCRIPTION_PURCHASES_DISABLED);
+    expect(userSubRepo.create).not.toHaveBeenCalled();
+    expect(userSubRepo.markAsUpgradedAtomically).not.toHaveBeenCalled();
+
+    monetizationFacade.getMonetizationPolicy.mockResolvedValueOnce(
+      createMonetizationPolicy({ priorityCreditsEnabled: false }),
+    );
+    await expect(
+      verifyUseCase.execute('user-1', {
+        orderId: 'order_precreated_pack',
+        paymentId: 'pay_precreated_pack',
+        signature: 'sig_valid',
+        itemId: 'pack-1',
+        itemType: BillingItemType.CREDIT_PACK,
+      }),
+    ).rejects.toThrow(BILLING_ERROR_MESSAGES.PRIORITY_CREDITS_DISABLED);
+    expect(creditAccountRepo.update).not.toHaveBeenCalled();
+
+    // Idempotent repeat verification continues to succeed even when switches are disabled
+    const existingTx = BillingTransaction.create({
+      id: 'tx-already-verified',
+      userId: 'user-1',
+      type: BillingTransactionType.SUBSCRIPTION_PURCHASE,
+      status: TransactionStatus.COMPLETED,
+      amount: { amount: 499, currency: Currency.INR },
+      creditsDelta: 0,
+      description: 'Completed order',
+      referenceId: 'sub-existing',
+      gatewayPaymentId: 'pay_repeat',
+    });
+    txRepo.findByGatewayPaymentId.mockResolvedValueOnce(existingTx);
+    monetizationFacade.getMonetizationPolicy.mockResolvedValue(
+      createMonetizationPolicy({ subscriptionsEnabled: false, allowSubscriptionPurchases: false }),
+    );
+
+    const repeatResult = await verifyUseCase.execute('user-1', {
+      orderId: 'order_repeat',
+      paymentId: 'pay_repeat',
+      signature: 'sig_valid',
+      itemId: monthlyPlan.id,
+      itemType: BillingItemType.PLAN,
+    });
+    expect(repeatResult).toMatchObject({
+      success: true,
+      referenceId: 'sub-existing',
+      transactionId: 'tx-already-verified',
+      message: PAYMENT_MESSAGES.PAYMENT_ALREADY_VERIFIED,
+    });
   });
 });
