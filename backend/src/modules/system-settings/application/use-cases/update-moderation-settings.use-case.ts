@@ -4,7 +4,6 @@ import {
   ISystemSettingsRepository,
   SYSTEM_SETTINGS_REPOSITORY,
 } from '../../domain/interfaces/system-settings-repository.interface';
-import { BaseVersionedSettingsDto } from '../dtos/system-settings-base.dto';
 import { AdminSystemSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateModerationSettingsDto } from '../dtos/update-ai-moderation-settings.dto';
 import {
@@ -28,7 +27,7 @@ export class UpdateModerationSettingsUseCase
   }
 
   execute(dto: UpdateModerationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(BaseVersionedSettingsDto.resolveExpectedRevision(dto), adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateModeration(SystemSettingsDtoMapper.toModerationProps(dto), adminId);
       return {
         section: SettingsSection.MODERATION,

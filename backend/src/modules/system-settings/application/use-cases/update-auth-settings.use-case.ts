@@ -4,7 +4,6 @@ import {
   ISystemSettingsRepository,
   SYSTEM_SETTINGS_REPOSITORY,
 } from '../../domain/interfaces/system-settings-repository.interface';
-import { BaseVersionedSettingsDto } from '../dtos/system-settings-base.dto';
 import { AdminSystemSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateAuthSettingsDto } from '../dtos/update-auth-monetization-settings.dto';
 import {
@@ -25,7 +24,7 @@ export class UpdateAuthSettingsUseCase extends BaseUpdateSettingsSectionUseCase 
   }
 
   execute(dto: UpdateAuthSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(BaseVersionedSettingsDto.resolveExpectedRevision(dto), adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateAuthentication(SystemSettingsDtoMapper.toAuthProps(dto), adminId);
       return {
         section: SettingsSection.AUTHENTICATION,

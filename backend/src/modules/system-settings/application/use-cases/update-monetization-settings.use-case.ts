@@ -4,7 +4,6 @@ import {
   ISystemSettingsRepository,
   SYSTEM_SETTINGS_REPOSITORY,
 } from '../../domain/interfaces/system-settings-repository.interface';
-import { BaseVersionedSettingsDto } from '../dtos/system-settings-base.dto';
 import { AdminSystemSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateMonetizationSettingsDto } from '../dtos/update-auth-monetization-settings.dto';
 import {
@@ -28,7 +27,7 @@ export class UpdateMonetizationSettingsUseCase
   }
 
   execute(dto: UpdateMonetizationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(BaseVersionedSettingsDto.resolveExpectedRevision(dto), adminId, (aggregate) => {
+    return this._executeSectionUpdate(dto.expectedRevision, adminId, (aggregate) => {
       aggregate.updateMonetization(SystemSettingsDtoMapper.toMonetizationProps(dto), adminId);
       return {
         section: SettingsSection.MONETIZATION,
