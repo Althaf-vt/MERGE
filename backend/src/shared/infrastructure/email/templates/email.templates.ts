@@ -1,5 +1,7 @@
 import { EnvConfig } from '../../config/env.config';
 import { FRONTEND_ROUTES } from '../../constants/frontend-routes.constant';
+import { ADMIN_AUTH_EMAIL } from '../constants/admin-auth-email.constant';
+import { MODERATION_SANCTION_EMAIL } from '../constants/moderation-sanction-email.constant';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from '../constants/support-supervisor-alert-email.constant';
 import { SUPPORT_TICKET_EMAIL } from '../constants/support-ticket-email.constant';
 import { USER_OTP_EMAIL } from '../constants/user-otp-email.constant';
@@ -144,7 +146,7 @@ export const EmailTemplates = {
     const supportFooter = renderHtmlSupportFooter(escapedSupportEmail);
     return {
       fromName: platformName,
-      subject: `Your ${platformName} Verification Code`,
+      subject: USER_OTP_EMAIL.SUBJECT(platformName),
       html: `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="font-weight: 600; font-size: 24px; margin-bottom: 24px;">Verify your email</h2>
@@ -168,7 +170,7 @@ export const EmailTemplates = {
     const supportFooter = renderHtmlSupportFooter(escapedSupportEmail);
     return {
       fromName: `${platformName} Security`,
-      subject: `${platformName} Admin Portal - Password Reset Code`,
+      subject: ADMIN_AUTH_EMAIL.RESET_OTP_SUBJECT(platformName),
       html: `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
     <div style="background-color: #0a0a0a; padding: 20px; text-align: center;">
@@ -177,7 +179,7 @@ export const EmailTemplates = {
     <div style="padding: 32px;">
         <h2 style="font-weight: 600; font-size: 20px; margin-top: 0; margin-bottom: 24px;">Administrative Access Request</h2>
         <p style="font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #3f3f46;">
-            A password reset was requested for your administrative account. Use the secure authorization code below to proceed. This code expires in 10 minutes.
+            A password reset was requested for your administrative account. Use the secure authorization code below to proceed. This code expires in ${ADMIN_AUTH_EMAIL.RESET_OTP_EXPIRY_MINUTES} minutes.
         </p>
         <div style="background-color: #f4f4f5; border-radius: 6px; padding: 20px; text-align: center; margin-bottom: 24px;">
             <span style="font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #000;">${escapeHtml(otp)}</span>
@@ -200,7 +202,7 @@ export const EmailTemplates = {
     const supportFooter = renderHtmlSupportFooter(escapedSupportEmail);
     return {
       fromName: `${platformName} Trust & Safety`,
-      subject: `Important Notice Regarding Your ${platformName} Account`,
+      subject: MODERATION_SANCTION_EMAIL.BAN_SUBJECT(platformName),
       html: `
 <div style="font-family: sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="color: #dc2626; font-size: 24px; margin-bottom: 24px;">Account Banned</h2>
@@ -233,7 +235,7 @@ export const EmailTemplates = {
     const supportFooter = renderHtmlSupportFooter(escapedSupportEmail);
     return {
       fromName: `${platformName} Trust & Safety`,
-      subject: 'Notice of Temporary Account Suspension',
+      subject: MODERATION_SANCTION_EMAIL.SUSPENSION_SUBJECT,
       html: `
 <div style="font-family: sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a;">
     <h2 style="color: #ea580c; font-size: 24px; margin-bottom: 24px;">Account Temporarily Suspended</h2>
@@ -259,7 +261,7 @@ export const EmailTemplates = {
     const supportFooter = renderHtmlSupportFooter(escapedSupportEmail);
     return {
       fromName: `${platformName} Security`,
-      subject: `${platformName} Admin Portal - Secure Invitation`,
+      subject: ADMIN_AUTH_EMAIL.INVITE_SUBJECT(platformName),
       html: `
 <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 40px auto; color: #1a1a1a; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
     <div style="background-color: #0a0a0a; padding: 20px; text-align: center;">
@@ -275,7 +277,7 @@ export const EmailTemplates = {
             <a href="${escapeHtml(inviteUrl)}" style="display: inline-block; background-color: #6D28D9; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">Accept Invitation</a>
         </div>
         <p style="font-size: 13px; color: #71717a; line-height: 1.5; margin: 0;">
-            <strong>Security Note:</strong> This link is strictly confidential and will automatically expire in 24 hours.
+            <strong>Security Note:</strong> This link is strictly confidential and will automatically expire in ${ADMIN_AUTH_EMAIL.INVITE_EXPIRY_HOURS} hours.
         </p>
         ${supportFooter}
     </div>
