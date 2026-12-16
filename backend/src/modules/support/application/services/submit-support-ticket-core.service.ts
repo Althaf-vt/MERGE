@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  IDomainEventPublisher,
+} from '../../../../shared/domain/events/domain-event-publisher.interface';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import {
@@ -12,7 +16,11 @@ import {
   ISupportNotificationEmailSender,
 } from '../../../../shared/domain/interfaces/email-service.interface';
 import { SUPPORT_ERROR_MESSAGES } from '../../domain/constants/support-error-messages.constant';
-import { SUPPORT_POLICY, SUPPORT_TICKET_ACTIVITY_SUMMARIES } from '../../domain/constants/support.constants';
+import {
+  SUPPORT_POLICY,
+  SUPPORT_POST_COMMIT_OPERATIONS,
+  SUPPORT_TICKET_ACTIVITY_SUMMARIES,
+} from '../../domain/constants/support.constants';
 import { SupportMessage } from '../../domain/entities/support-message.entity';
 import { SupportTicketActivity } from '../../domain/entities/support-ticket-activity.entity';
 import { SupportTicket } from '../../domain/entities/support-ticket.entity';
@@ -73,6 +81,7 @@ import {
   SupportTicketIntakeResult,
   SupportTicketAttachmentInput,
 } from '../interfaces/support-ticket-intake.interface';
+import { SupportTicketActivityEventMapper } from '../mappers/support-ticket-activity-event.mapper';
 import { createSupportAppealTicketLink } from '../utils/support-appeal-ticket-link.util';
 
 @Injectable()
@@ -97,6 +106,7 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
     @Inject(SUPPORT_APPEAL_TOKEN_SERVICE) private readonly _appealTokens: ISupportAppealTokenService,
     @Inject(ENQUEUE_SUPPORT_ATTACHMENT_SCAN_JOB)
     private readonly _attachmentScans: IEnqueueSupportAttachmentScanJob,
+    @Inject(DOMAIN_EVENT_PUBLISHER) private readonly _domainEvents: IDomainEventPublisher,
   ) {}
 
   public async submit(request: SubmitPublicSupportTicketRequest): Promise<PublicSupportTicketIntakeResult>;
@@ -174,6 +184,7 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
     const uploadedAttachments = await this._uploadAttachments(ticketId, attachments);
     let savedTicket: SupportTicket;
     let savedMessageId: string | undefined;
+    let savedActivity: SupportTicketActivity;
     try {
       const persisted = await this._transactions.runInTransaction(async (session) => {
         const createdTicket = await this._tickets.create(ticket, session);
@@ -190,7 +201,7 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
           }),
           session,
         );
-        await this._activities.append(
+        const createdActivity = await this._activities.append(
           SupportTicketActivity.create({
             ticketId: savedTicketId,
             activityType: SupportActivityType.TICKET_CREATED,
@@ -208,14 +219,21 @@ export class SubmitSupportTicketCoreService implements ISubmitSupportTicketCoreS
           }),
           session,
         );
-        return { ticket: createdTicket, messageId: createdMessage.id };
+        return { ticket: createdTicket, messageId: createdMessage.id, activity: createdActivity };
       });
       savedTicket = persisted.ticket;
       savedMessageId = persisted.messageId;
+      savedActivity = persisted.activity;
     } catch (error: unknown) {
       await this._deleteUploadedAttachments(uploadedAttachments, ticketId);
       throw error;
     }
+
+    await this._enqueuePostCommit(SUPPORT_POST_COMMIT_OPERATIONS.TICKET_INTAKE_AUDIT_EVENT, savedTicket, () =>
+      this._domainEvents.publish(
+        SupportTicketActivityEventMapper.toTicketIntakeCommitted(savedActivity, savedTicket.submissionChannel),
+      ),
+    );
 
     if (uploadedAttachments.length > 0 && savedMessageId) {
       const scanMessageId = savedMessageId;
