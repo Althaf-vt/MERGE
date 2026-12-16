@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { getPlatformName } from '../../../shared/utils/public-settings.util';
 import { isUserFullyOnboarded, resolveAuthenticatedDestination } from '../../auth/utils/auth-navigation.util';
 import Topography from '../../../shared/components/ui/topography/topography.component';
 import styles from './landing-page.module.css';
@@ -11,6 +12,8 @@ export const LandingComponent: React.FC = () => {
     const navigate = useNavigate();
     const { user, isAuthenticated } = useAppSelector((state) => state.auth);
     const { publicSettings } = usePublicSettings();
+    const platformName = getPlatformName(publicSettings);
+    const platformDescription = publicSettings?.platformDescription?.trim();
     const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
@@ -151,8 +154,8 @@ export const LandingComponent: React.FC = () => {
                         Where Hearts Meet and <span className={styles.highlight}>Merge.</span>
                     </h1>
                     <p className={styles.heroSubtitle}>
-                        Bound by Gravity, United for Eternity. A secure, inclusive space designed for everyone to find
-                        their lifelong partner.
+                        {platformDescription ||
+                            'Bound by Gravity, United for Eternity. A secure, inclusive space designed for everyone to find their lifelong partner.'}
                     </p>
                     {!isAuthenticated && (
                         <button
@@ -167,7 +170,7 @@ export const LandingComponent: React.FC = () => {
                 </section>
 
                 <section className={styles.journeySection}>
-                    <h2 className={styles.sectionTitle}>The MERGE Journey</h2>
+                    <h2 className={styles.sectionTitle}>The {platformName} Journey</h2>
                     <p className={styles.sectionSubtitle}>Two Souls, One Journey.</p>
                     <div className={styles.journeySteps}>
                         {[
