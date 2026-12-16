@@ -81,7 +81,6 @@ import { ClassifyTicketResult } from '../../domain/interfaces/support-classifica
 import { SupportUploadedFilesAdapter } from '../adapters/support-uploaded-files.adapter';
 import {
   AuditSupportAssignmentAuditReplay,
-  AuditSupportTicketAssignment,
   AuditSupportTicketRelease,
   AuditSupportTicketReply,
   AuditSupportTicketResolution,
@@ -249,7 +248,6 @@ export class AdminSupportController {
   @Post(API_ENDPOINTS.ADMIN.SUPPORT.TICKET_ASSIGN)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SUPPORT_ASSIGN)
-  @AuditSupportTicketAssignment()
   async assignTicket(
     @Req() req: AuthenticatedRequest,
     @Param('id') ticketId: string,
