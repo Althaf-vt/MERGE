@@ -1,11 +1,14 @@
 import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
-import type { IMonetizationSettingsFacade } from '../../../../system-settings/application/interfaces/monetization-settings-facade.interface';
-import type { MonetizationSettingsProps } from '../../../../system-settings/domain/interfaces/system-settings.types';
+import type {
+  IMonetizationSettingsFacade,
+  MonetizationPolicyDto,
+} from '../../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { SubscriptionPlan } from '../../../domain/entities/subscription-plan.entity';
 import { BillingPeriod, Currency, SubscriptionStatus } from '../../../domain/enums/billing.enums';
 import type { ISubscriptionPlanRepository } from '../../../domain/interfaces/subscription-plan-repository.interface';
 import type { UserSubscriptionResponseDto } from '../../dtos/user-subscription-response.dto';
 import type { IGetUserSubscriptionUseCase } from '../../interfaces/subscription-lifecycle.use-cases.interface';
+import { GetActiveUserEntitlementsUseCase } from '../../use-cases/get-active-user-entitlements.use-case';
 import { GetSubscriptionPlansUseCase } from '../../use-cases/get-subscription-plans.use-case';
 import { BillingSubscriptionFacade } from '../billing-subscription.facade';
 
@@ -14,8 +17,8 @@ const SORT_ORDER_FIRST = 1;
 const PRIORITY_CREDIT_COST = 1;
 
 const createMonetizationPolicy = (
-  overrides: Partial<MonetizationSettingsProps> = {},
-): MonetizationSettingsProps => ({
+  overrides: Partial<MonetizationPolicyDto> = {},
+): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
   priorityIntroCreditCost: PRIORITY_CREDIT_COST,
@@ -60,7 +63,7 @@ const createActiveSubscriptionFixture = (): UserSubscriptionResponseDto => ({
 });
 
 describe('Batch 11: Subscription catalog and entitlements', () => {
-  const createDeps = (policyOverrides: Partial<MonetizationSettingsProps> = {}) => {
+  const createDeps = (policyOverrides: Partial<MonetizationPolicyDto> = {}) => {
     const monetizationFacade: jest.Mocked<IMonetizationSettingsFacade> = {
       getMonetizationPolicy: jest.fn().mockResolvedValue(createMonetizationPolicy(policyOverrides)),
     };
@@ -72,12 +75,17 @@ describe('Batch 11: Subscription catalog and entitlements', () => {
       execute: jest.fn().mockResolvedValue(createActiveSubscriptionFixture()),
     };
 
+    const getActiveEntitlementsUseCase = new GetActiveUserEntitlementsUseCase(
+      getUserSubscriptionUseCase,
+      monetizationFacade,
+    );
+
     return {
       monetizationFacade,
       planRepository,
       getUserSubscriptionUseCase,
       getSubscriptionPlans: new GetSubscriptionPlansUseCase(planRepository, monetizationFacade),
-      subscriptionFacade: new BillingSubscriptionFacade(getUserSubscriptionUseCase, monetizationFacade),
+      subscriptionFacade: new BillingSubscriptionFacade(getUserSubscriptionUseCase, getActiveEntitlementsUseCase),
     };
   };
 
