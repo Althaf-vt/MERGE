@@ -16,6 +16,7 @@ import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.
 import { AuthProvider } from '../../domain/enums/user.enums';
 import { AUTH_SETTINGS_FACADE } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
 import type { IAuthSettingsFacade } from '../../../system-settings/application/interfaces/auth-settings-facade.interface';
+import { resolveSessionTtlSeconds } from '../helpers/session-ttl.helper';
 
 @Injectable()
 export class LoginUserUseCase implements ILoginUserUseCase {
@@ -55,7 +56,7 @@ export class LoginUserUseCase implements ILoginUserUseCase {
     user.recordLogin();
     await this._userRepository.update(user);
 
-    const ttlSeconds = this._config.sessionTtlSeconds;
+    const ttlSeconds = resolveSessionTtlSeconds(authPolicy.sessionTimeoutDays, this._config.sessionTtlSeconds);
     const sessionId = await this._sessionService.createSession(user.id!, deviceInfo, ipAddress, ttlSeconds);
 
     const payload = {
@@ -67,7 +68,8 @@ export class LoginUserUseCase implements ILoginUserUseCase {
 
     return {
       accessToken: this._tokenService.generateAccessToken(payload),
-      refreshToken: this._tokenService.generateRefreshToken(payload),
+      refreshToken: this._tokenService.generateRefreshToken(payload, ttlSeconds),
+      sessionTtlSeconds: ttlSeconds,
       user: UserResponseMapper.toResponse(user),
     };
   }
