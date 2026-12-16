@@ -1,8 +1,18 @@
 import React from 'react';
 import styles from './credit-balance-card.module.css';
 import type { CreditBalanceCardProps } from '../../types/billing.types';
+import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
 
 export const CreditBalanceCard: React.FC<CreditBalanceCardProps> = ({ balance, isLoading = false, onBuyCredits }) => {
+    const { publicSettings } = usePublicSettings();
+    const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
+    const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
+    const canPurchaseCredits = priorityCreditsEnabled && allowCreditPurchases;
+
+    if (!priorityCreditsEnabled) {
+        return null;
+    }
+
     if (isLoading) {
         return (
             <div className={styles.card}>
@@ -42,9 +52,11 @@ export const CreditBalanceCard: React.FC<CreditBalanceCardProps> = ({ balance, i
             <span className={styles.label}>Available Credits</span>
             <div className={styles.balanceValue}>{balance}</div>
 
-            <button type="button" className={styles.buyButton} onClick={onBuyCredits}>
-                Buy Credits
-            </button>
+            {canPurchaseCredits && onBuyCredits && (
+                <button type="button" className={styles.buyButton} onClick={onBuyCredits}>
+                    Buy Credits
+                </button>
+            )}
         </div>
     );
 };
