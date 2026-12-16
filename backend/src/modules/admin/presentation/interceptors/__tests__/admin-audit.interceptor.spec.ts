@@ -1,14 +1,14 @@
 import { CallHandler, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { of } from 'rxjs';
-import { IRecordAdminAuditLogUseCase } from '../../../application/interfaces/admin-audit.use-cases.interface';
+import { IAdminAuditFacade } from '../../../application/interfaces/admin-audit-facade.interface';
 import { AdminAuditAction, AdminAuditResourceType } from '../../../domain/enums/admin-audit.enums';
 import { AdminAuditInterceptor } from '../admin-audit.interceptor';
 
 describe('AdminAuditInterceptor', () => {
   it('prefers Express server-resolved IP over client-controlled x-forwarded-for on new writes', async () => {
     const executeMock = jest.fn().mockResolvedValue(undefined);
-    const recordUseCase: IRecordAdminAuditLogUseCase = { execute: executeMock };
+    const adminAuditFacade: IAdminAuditFacade = { recordAuditLog: executeMock };
     const reflector = {
       get: jest.fn().mockReturnValue({
         action: AdminAuditAction.SETTINGS_UPDATED,
@@ -17,7 +17,7 @@ describe('AdminAuditInterceptor', () => {
       }),
     } as unknown as Reflector;
 
-    const interceptor = new AdminAuditInterceptor(reflector, recordUseCase);
+    const interceptor = new AdminAuditInterceptor(reflector, adminAuditFacade);
     const context = {
       getHandler: () => jest.fn(),
       switchToHttp: () => ({

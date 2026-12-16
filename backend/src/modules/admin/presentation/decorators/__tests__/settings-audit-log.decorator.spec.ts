@@ -4,7 +4,8 @@ import { of, throwError } from 'rxjs';
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { ApiResponse } from '../../../../../shared/presentation/interfaces/api-response.interface';
 import { AdminSystemSettingsResponseDto } from '../../../../system-settings/application/dtos/system-settings-response.dto';
-import { IRecordAdminAuditLogUseCase } from '../../../application/interfaces/admin-audit.use-cases.interface';
+import { IAdminAuditFacade } from '../../../application/interfaces/admin-audit-facade.interface';
+import { ADMIN_SETTINGS_AUDIT_SECTION } from '../../../domain/constants/admin-audit.constants';
 import { AdminAuditAction, AdminAuditResourceType } from '../../../domain/enums/admin-audit.enums';
 import { AdminSettingsController } from '../../controllers/admin-settings.controller';
 import { AdminAuditInterceptor } from '../../interceptors/admin-audit.interceptor';
@@ -27,15 +28,45 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
   }
 
   it.each([
-    { method: 'updateGeneral' as const, section: 'GENERAL', field: 'platformName', value: 'MERGE' },
-    { method: 'updateAuthentication' as const, section: 'AUTHENTICATION', field: 'jwtSecretHint', value: 'secret-val' },
-    { method: 'updateMonetization' as const, section: 'MONETIZATION', field: 'subscriptionsEnabled', value: true },
-    { method: 'updateAiFeatures' as const, section: 'AI_FEATURES', field: 'lumenEnabled', value: true },
-    { method: 'updateModeration' as const, section: 'MODERATION', field: 'autoFlagThreshold', value: 3 },
-    { method: 'updateSupport' as const, section: 'SUPPORT', field: 'supportEmail', value: 'help@merge.test' },
+    {
+      method: 'updateGeneral' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.GENERAL,
+      field: 'platformName',
+      value: 'MERGE',
+    },
+    {
+      method: 'updateAuthentication' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.AUTHENTICATION,
+      field: 'jwtSecretHint',
+      value: 'secret-val',
+    },
+    {
+      method: 'updateMonetization' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.MONETIZATION,
+      field: 'subscriptionsEnabled',
+      value: true,
+    },
+    {
+      method: 'updateAiFeatures' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.AI_FEATURES,
+      field: 'lumenEnabled',
+      value: true,
+    },
+    {
+      method: 'updateModeration' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.MODERATION,
+      field: 'autoFlagThreshold',
+      value: 3,
+    },
+    {
+      method: 'updateSupport' as const,
+      section: ADMIN_SETTINGS_AUDIT_SECTION.SUPPORT,
+      field: 'supportEmail',
+      value: 'help@merge.test',
+    },
     {
       method: 'updateNotifications' as const,
-      section: 'NOTIFICATIONS',
+      section: ADMIN_SETTINGS_AUDIT_SECTION.NOTIFICATIONS,
       field: 'emailTemplateBody',
       value: 'Sensitive template body',
     },
@@ -100,8 +131,8 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
 
   it('does not record audit logs on stale version conflict or unauthenticated mutation', async () => {
     const executeMock = jest.fn().mockResolvedValue(undefined);
-    const recordUseCase: IRecordAdminAuditLogUseCase = { execute: executeMock };
-    const interceptor = new AdminAuditInterceptor(reflector, recordUseCase);
+    const adminAuditFacade: IAdminAuditFacade = { recordAuditLog: executeMock };
+    const interceptor = new AdminAuditInterceptor(reflector, adminAuditFacade);
     const handler = Object.getOwnPropertyDescriptor(AdminSettingsController.prototype, 'updateGeneral')
       ?.value as object;
 

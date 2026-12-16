@@ -1,4 +1,4 @@
-import 'reflect-metadata';
+import { Reflector } from '@nestjs/core';
 import { GUARDS_METADATA, INTERCEPTORS_METADATA } from '@nestjs/common/constants';
 import { SUPPORT_ASSIGNMENT_COMMITTED } from '../../../../../shared/domain/events/support-assignment-events.contract';
 import { AdminPermissionsGuard } from '../../../../../shared/infrastructure/security/guards/admin-permissions.guard';
@@ -39,25 +39,27 @@ class AdminSupportHttpFixture {
   replay(): void {}
 }
 
-function getHandler(name: keyof AdminSupportHttpFixture): object {
+function getHandler(name: keyof AdminSupportHttpFixture): (...args: never[]) => unknown {
   const handler: unknown = Object.getOwnPropertyDescriptor(AdminSupportHttpFixture.prototype, name)?.value;
   if (typeof handler !== 'function') throw new Error(`Missing handler: ${String(name)}`);
-  return handler;
+  return handler as (...args: never[]) => unknown;
 }
 
 describe('Admin Support HTTP contract', () => {
+  const reflector = new Reflector();
+
   it('applies the Admin authentication, session, permission, and audit pipeline', () => {
-    expect(Reflect.getMetadata(GUARDS_METADATA, AdminSupportHttpFixture)).toEqual([
+    expect(reflector.get(GUARDS_METADATA, AdminSupportHttpFixture)).toEqual([
       JwtAuthGuard,
       AdminSessionGuard,
       AdminPermissionsGuard,
     ]);
-    expect(Reflect.getMetadata(INTERCEPTORS_METADATA, AdminSupportHttpFixture)).toEqual([AdminAuditInterceptor]);
+    expect(reflector.get(INTERCEPTORS_METADATA, AdminSupportHttpFixture)).toEqual([AdminAuditInterceptor]);
   });
 
   it('maps Support route decorators to Admin-owned audit actions and resources', () => {
     const auditFor = (name: keyof AdminSupportHttpFixture): AuditLogMetadataOptions =>
-      Reflect.getMetadata(AUDIT_LOG_METADATA_KEY, getHandler(name)) as AuditLogMetadataOptions;
+      reflector.get<AuditLogMetadataOptions>(AUDIT_LOG_METADATA_KEY, getHandler(name));
 
     expect(auditFor('triage')).toMatchObject({
       action: AdminAuditAction.SUPPORT_TICKET_TRIAGED,

@@ -2,7 +2,7 @@ import { BadRequestException, CallHandler, ExecutionContext } from '@nestjs/comm
 import { Reflector } from '@nestjs/core';
 import { from, throwError } from 'rxjs';
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
-import { IRecordAdminAuditLogUseCase } from '../../../application/interfaces/admin-audit.use-cases.interface';
+import { IAdminAuditFacade } from '../../../application/interfaces/admin-audit-facade.interface';
 import { IGetAdminUserDetailsUseCase } from '../../../application/interfaces/get-admin-user-details.use-case.interface';
 import { IGetAdminUsersUseCase } from '../../../application/interfaces/get-admin-users.use-case.interface';
 import { IManageUserStatusUseCase } from '../../../application/interfaces/manage-user-status.use-case.interface';
@@ -36,8 +36,8 @@ describe('AdminUsersController direct moderation audit logging', () => {
 
     controller = new AdminUsersController(manageUserStatusMock, getUsersMock, getUserDetailsMock);
     recordAuditLogMock = jest.fn().mockResolvedValue(undefined);
-    const recordUseCase: IRecordAdminAuditLogUseCase = { execute: recordAuditLogMock };
-    interceptor = new AdminAuditInterceptor(reflector, recordUseCase);
+    const adminAuditFacade: IAdminAuditFacade = { recordAuditLog: recordAuditLogMock };
+    interceptor = new AdminAuditInterceptor(reflector, adminAuditFacade);
   });
 
   function getHandler(methodName: keyof AdminUsersController): object {
