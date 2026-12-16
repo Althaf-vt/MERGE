@@ -8,6 +8,7 @@ import type {
     GoogleLoginDto,
     LoginUserDto,
     RegisterUserDto,
+    RegisterUserResponseData,
     ResendOtpDto,
     ResetPasswordDto,
     VerifyOtpDto,
@@ -15,7 +16,7 @@ import type {
 
 export const authApi = rootApi.injectEndpoints({
     endpoints: (builder) => ({
-        registerUser: builder.mutation<ApiResponse<undefined>, RegisterUserDto>({
+        registerUser: builder.mutation<ApiResponse<RegisterUserResponseData>, RegisterUserDto>({
             query: (credentials) => ({
                 url: API_ENDPOINTS.AUTH.REGISTER,
                 method: 'POST',
