@@ -12,7 +12,7 @@ export interface ITokenPayload {
 // Defines the operation required for generating and verifying authenticationt tokens.
 export interface ITokenservice {
   generateAccessToken(payload: ITokenPayload): string;
-  generateRefreshToken(payload: ITokenPayload): string;
+  generateRefreshToken(payload: ITokenPayload, expiresInSeconds?: number): string;
   verifyAccessToken(token: string): ITokenPayload | null;
   verifyRefreshToken(token: string): ITokenPayload | null;
 }
