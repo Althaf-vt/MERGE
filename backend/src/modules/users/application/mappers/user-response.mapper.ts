@@ -85,6 +85,25 @@ export class UserResponseMapper {
     };
   }
 
+  public static toAuthenticatedSessionResult(
+    entity: UserAggregate,
+    accessToken: string,
+    refreshToken: string,
+    sessionTtlSeconds: number,
+  ): {
+    accessToken: string;
+    refreshToken: string;
+    sessionTtlSeconds: number;
+    user: UserResponseDto;
+  } {
+    return {
+      accessToken,
+      refreshToken,
+      sessionTtlSeconds,
+      user: UserResponseMapper.toResponse(entity),
+    };
+  }
+
   public static toRegisterAuthenticatedResult(
     user: UserResponseDto,
     accessToken: string,
