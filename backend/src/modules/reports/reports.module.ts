@@ -30,8 +30,12 @@ import { AdminReportsController } from './presentation/controllers/admin-reports
 import { UserReportsController } from './presentation/controllers/user-reports.controller';
 import { GET_REPORTS_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-reports-dashboard-metrics.use-case.interface';
 import { GetReportsDashboardMetricsUseCase } from './application/use-cases/get-reports-dashboard-metrics.use-case';
+import { GET_USER_REPORT_ACTIVITY_USE_CASE } from './application/interfaces/get-user-report-activity.use-case.interface';
 import { REPORTS_METRICS_FACADE } from './application/interfaces/reports-metrics-facade.interface';
+import { REPORTS_USER_ACTIVITY_FACADE } from './application/interfaces/reports-user-activity-facade.interface';
 import { ReportsMetricsFacade } from './application/services/reports-metrics.facade';
+import { ReportsUserActivityFacade } from './application/services/reports-user-activity.facade';
+import { GetUserReportActivityUseCase } from './application/use-cases/get-user-report-activity.use-case';
 
 @Module({
   imports: [
@@ -90,7 +94,15 @@ import { ReportsMetricsFacade } from './application/services/reports-metrics.fac
       provide: REPORTS_METRICS_FACADE,
       useClass: ReportsMetricsFacade,
     },
+    {
+      provide: GET_USER_REPORT_ACTIVITY_USE_CASE,
+      useClass: GetUserReportActivityUseCase,
+    },
+    {
+      provide: REPORTS_USER_ACTIVITY_FACADE,
+      useClass: ReportsUserActivityFacade,
+    },
   ],
-  exports: [REPORTS_METRICS_FACADE],
+  exports: [REPORTS_METRICS_FACADE, REPORTS_USER_ACTIVITY_FACADE],
 })
 export class ReportsModule {}
