@@ -66,3 +66,9 @@ export const formatSettingsAdminAttribution = (adminId: string | null | undefine
     const trimmed = adminId?.trim();
     return trimmed || 'Not recorded';
 };
+
+export const formatSettingsSemVer = (version: string | null | undefined): string => {
+    const trimmed = version?.trim();
+    if (!trimmed) return 'v1.0.0';
+    return trimmed.startsWith('v') || trimmed.startsWith('V') ? `v${trimmed.slice(1)}` : `v${trimmed}`;
+};

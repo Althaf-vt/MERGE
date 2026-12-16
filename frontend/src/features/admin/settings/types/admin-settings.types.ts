@@ -103,7 +103,8 @@ export interface NotificationSettingsDto {
 
 export interface AdminSystemSettingsResponseDto {
     id: string;
-    version: number;
+    revision: number;
+    version: string;
     general: GeneralSettingsDto;
     authentication: AuthSettingsDto;
     monetization: MonetizationSettingsDto;
