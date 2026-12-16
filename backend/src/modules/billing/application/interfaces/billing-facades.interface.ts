@@ -3,7 +3,6 @@ import {
   AdminBillingHistoryQueryDto,
   PaginatedBillingHistoryResponseDto,
 } from '../dtos/billing-transaction-response.dto';
-import { BillingUserActivityDto } from '../dtos/billing-user-activity.dto';
 import { CreditPackResponseDto } from '../dtos/credit-pack-response.dto';
 import { CreateCreditPackDto, UpdateCreditPackDto } from '../dtos/manage-credit-pack.dto';
 import { CreateSubscriptionPlanDto, UpdateSubscriptionPlanDto } from '../dtos/manage-plan.dto';
@@ -30,7 +29,6 @@ export interface IBillingPriorityCreditFacade {
 
 export interface IBillingAdminFacade {
   getAdminBillingHistory(query?: AdminBillingHistoryQueryDto): Promise<PaginatedBillingHistoryResponseDto>;
-  getUserBillingActivity(userId: string, limit?: number): Promise<BillingUserActivityDto>;
   getAllSubscriptionPlans(includeInactive?: boolean): Promise<SubscriptionPlanResponseDto[]>;
   createSubscriptionPlan(dto: CreateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
   updateSubscriptionPlan(id: string, dto: UpdateSubscriptionPlanDto): Promise<SubscriptionPlanResponseDto>;
