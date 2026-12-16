@@ -105,7 +105,8 @@ export interface SystemSettingsSectionsProps {
 export interface SystemSettingsAggregateProps extends SystemSettingsSectionsProps {
   id?: string;
   settingsKey: string;
-  version: number;
+  revision: number;
+  version: string;
   lastUpdatedByAdminId?: string | null;
   lastUpdatedSection?: string | null;
   createdAt?: Date;
@@ -115,7 +116,8 @@ export interface SystemSettingsAggregateProps extends SystemSettingsSectionsProp
 export interface SystemSettingsSnapshot extends SystemSettingsSectionsProps {
   id?: string;
   settingsKey: string;
-  version: number;
+  revision: number;
+  version: string;
   lastUpdatedByAdminId?: string | null;
   lastUpdatedSection?: string | null;
   createdAt?: Date;
