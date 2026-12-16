@@ -145,8 +145,12 @@ describe('PublicProfileFacade', () => {
     await expect(facade.isProfileEligible('inactive-complete')).resolves.toBe(false);
     await expect(facade.isProfileEligible('hidden-complete')).resolves.toBe(false);
 
-    await expect(facade.getPublicProfile('active-incomplete', { enforceProfileCompletionPolicy: true })).resolves.toBeNull();
-    await expect(facade.getPublicProfile('active-complete', { enforceProfileCompletionPolicy: true })).resolves.toMatchObject({
+    await expect(
+      facade.getPublicProfile('active-incomplete', { enforceProfileCompletionPolicy: true }),
+    ).resolves.toBeNull();
+    await expect(
+      facade.getPublicProfile('active-complete', { enforceProfileCompletionPolicy: true }),
+    ).resolves.toMatchObject({
       id: 'active-complete',
     });
 
@@ -170,7 +174,9 @@ describe('PublicProfileFacade', () => {
     await expect(
       facade.getPublicProfile('active-incomplete', { enforceProfileCompletionPolicy: true }),
     ).resolves.toMatchObject({ id: 'active-incomplete' });
-    await expect(facade.getPublicProfile('hidden-complete', { enforceProfileCompletionPolicy: true })).resolves.toBeNull();
+    await expect(
+      facade.getPublicProfile('hidden-complete', { enforceProfileCompletionPolicy: true }),
+    ).resolves.toBeNull();
 
     const scopedMap = await facade.getPublicProfiles(ids, { enforceProfileCompletionPolicy: true });
     expect(Array.from(scopedMap.keys())).toEqual(['active-complete', 'active-incomplete']);

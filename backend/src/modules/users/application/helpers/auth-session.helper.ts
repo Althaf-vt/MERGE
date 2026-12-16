@@ -25,8 +25,8 @@ export interface IssuedUserAuthSession {
   sessionTtlSeconds: number;
   user: UserResponseDto;
 }
-  // Creates a Redis user session and signs matching access and refresh tokens
-  // using the resolved session timeout policy.
+// Creates a Redis user session and signs matching access and refresh tokens
+// using the resolved session timeout policy.
 export async function issueUserAuthSession(params: IssueUserAuthSessionParams): Promise<IssuedUserAuthSession> {
   if (!params.user.id) {
     throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.USER_IDENTIFICATION_FAILED);

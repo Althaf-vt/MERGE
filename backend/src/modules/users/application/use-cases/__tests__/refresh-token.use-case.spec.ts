@@ -79,13 +79,7 @@ describe('RefreshTokenUseCase', () => {
       sessionService,
       config,
       authSettingsFacade,
-      useCase: new RefreshTokenUseCase(
-        userRepository,
-        tokenService,
-        sessionService,
-        config,
-        authSettingsFacade,
-      ),
+      useCase: new RefreshTokenUseCase(userRepository, tokenService, sessionService, config, authSettingsFacade),
     };
   };
 

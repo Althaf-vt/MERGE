@@ -78,12 +78,7 @@ describe('Registration OTP duration policy', () => {
         config,
         authSettingsFacade,
       ),
-      resendOtp: new ResendOtpUseCase(
-        userRepository,
-        otpService,
-        emailService,
-        authSettingsFacade,
-      ),
+      resendOtp: new ResendOtpUseCase(userRepository, otpService, emailService, authSettingsFacade),
     };
   };
 
