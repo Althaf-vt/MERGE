@@ -7,6 +7,12 @@ export interface UsePublicSettingsOptions {
     syncMetadata?: boolean;
 }
 
+const INITIAL_DOCUMENT_TITLE = typeof document !== 'undefined' ? document.title : PUBLIC_SETTINGS_DEFAULTS.PLATFORM_NAME;
+const INITIAL_FAVICON_HREF =
+    (typeof document !== 'undefined'
+        ? document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.getAttribute('href')
+        : null) || '/favicon.svg';
+
 export const usePublicSettings = (options?: UsePublicSettingsOptions) => {
     const syncMetadata = options?.syncMetadata ?? false;
     const { maintenanceDetected, maintenanceMessageOverride } = useAppSelector((state) => state.publicSettings);
@@ -17,21 +23,19 @@ export const usePublicSettings = (options?: UsePublicSettingsOptions) => {
     });
 
     useEffect(() => {
-        if (!syncMetadata) return;
+        if (!syncMetadata || !data) return;
 
-        const nextTitle = data?.platformName?.trim();
-        if (nextTitle) {
+        const nextTitle = data.platformName?.trim() || INITIAL_DOCUMENT_TITLE;
+        if (document.title !== nextTitle) {
             document.title = nextTitle;
         }
 
-        const nextFavicon = data?.faviconUrl?.trim();
-        if (nextFavicon) {
-            const existingLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-            if (existingLink) {
-                existingLink.href = nextFavicon;
-            }
+        const nextFavicon = data.faviconUrl?.trim() || INITIAL_FAVICON_HREF;
+        const existingLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+        if (existingLink && existingLink.getAttribute('href') !== nextFavicon) {
+            existingLink.href = nextFavicon;
         }
-    }, [syncMetadata, data?.platformName, data?.faviconUrl]);
+    }, [syncMetadata, data]);
 
     const isMaintenanceActive = Boolean(data?.maintenanceMode || maintenanceDetected);
     const maintenanceMessage =
