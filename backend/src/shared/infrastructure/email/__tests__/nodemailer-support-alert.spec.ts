@@ -6,7 +6,14 @@ import {
   GENERAL_SETTINGS_FACADE,
   IGeneralSettingsFacade,
 } from '../../../../modules/system-settings/application/interfaces/general-settings-facade.interface';
-import type { GeneralSettingsProps } from '../../../../modules/system-settings/domain/interfaces/system-settings.types';
+import {
+  INotificationSettingsFacade,
+  NOTIFICATION_SETTINGS_FACADE,
+} from '../../../../modules/system-settings/application/interfaces/notification-settings-facade.interface';
+import type {
+  GeneralSettingsProps,
+  NotificationSettingsProps,
+} from '../../../../modules/system-settings/domain/interfaces/system-settings.types';
 import { SystemSettingsModule } from '../../../../modules/system-settings/system-settings.module';
 import { DOMAIN_EVENT_PUBLISHER } from '../../../domain/events/domain-event-publisher.interface';
 import { EMAIL_SERVICE, IEmailService } from '../../../domain/interfaces/email-service.interface';
@@ -32,6 +39,23 @@ const createGeneralPolicyFixture = (overrides: Partial<GeneralSettingsProps> = {
   termsOfServiceUrl: '',
   contactPhone: '',
   contactAddress: '',
+  ...overrides,
+});
+
+const createNotificationPolicyFixture = (
+  overrides: Partial<NotificationSettingsProps> = {},
+): NotificationSettingsProps => ({
+  pushNotificationsEnabled: true,
+  emailNotificationsEnabled: true,
+  recommendationRemindersEnabled: true,
+  subscriptionExpiryWarningsEnabled: true,
+  inactiveUserPromptDays: 7,
+  templates: {
+    lumenMatchAlert: { subject: 's', body: 'b' },
+    subscriptionExpiry: { subject: 's', body: 'b' },
+    inactivityReminder: { subject: 's', body: 'b' },
+    maintenanceNotice: { subject: 's', body: 'b' },
+  },
   ...overrides,
 });
 
@@ -147,9 +171,16 @@ describe('Support supervisor alert email', () => {
       ),
     };
 
+    const liveNotificationFacade: INotificationSettingsFacade = {
+      getNotificationPolicy: jest.fn().mockResolvedValue(createNotificationPolicyFixture()),
+    };
+
     @Module({
-      providers: [{ provide: GENERAL_SETTINGS_FACADE, useValue: liveFacade }],
-      exports: [GENERAL_SETTINGS_FACADE],
+      providers: [
+        { provide: GENERAL_SETTINGS_FACADE, useValue: liveFacade },
+        { provide: NOTIFICATION_SETTINGS_FACADE, useValue: liveNotificationFacade },
+      ],
+      exports: [GENERAL_SETTINGS_FACADE, NOTIFICATION_SETTINGS_FACADE],
     })
     class StubSystemSettingsModule {}
 
@@ -171,5 +202,48 @@ describe('Support supervisor alert email', () => {
     expect(mockSendMail.mock.calls[0][0].from).toBe('"Live Nest Brand" <noreply@example.com>');
     expect(mockSendMail.mock.calls[0][0].html).toContain('mailto:nest-support@example.com');
     await moduleRef.close();
+  });
+
+  it('skips support status and supervisor alerts when emailNotificationsEnabled is false while keeping critical emails active', async () => {
+    const generalFacade: IGeneralSettingsFacade = {
+      getGeneralPolicy: jest.fn().mockResolvedValue(createGeneralPolicyFixture()),
+    };
+    const notificationFacade = {
+      getNotificationPolicy: jest.fn().mockResolvedValue(
+        createNotificationPolicyFixture({ emailNotificationsEnabled: false }),
+      ),
+    } as unknown as jest.Mocked<INotificationSettingsFacade>;
+    mockSendMail.mockResolvedValue(undefined);
+    const service = new NodeMailerEmailService(generalFacade, notificationFacade);
+
+    await expect(
+      service.sendSupportTicketCreatedEmail('user@example.com', 'TKT-1', 'https://merge.example.com/t/1'),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.sendSupportTicketReplyEmail('user@example.com', 'TKT-1', 'https://merge.example.com/t/1'),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.sendSupportTicketResolvedEmail('user@example.com', 'TKT-1', 'https://merge.example.com/t/1'),
+    ).resolves.toBeUndefined();
+    await expect(service.sendSupportSupervisorAlertEmail(to, ticketReference)).resolves.toBeUndefined();
+    expect(mockSendMail).not.toHaveBeenCalled();
+
+    await service.sendOtpEmail('user@example.com', '123456');
+    await service.sendAdminResetOtpEmail('admin@example.com', '654321');
+    await service.sendSupportOtpEmail('user@example.com', '111222', 300);
+    await service.sendAdminInviteEmail('newadmin@example.com', 'invite-token', 'Super Admin');
+    await service.sendBanNotificationEmail('user@example.com', 'Policy violation');
+    await service.sendSuspensionNotificationEmail('user@example.com', 'Temporary hold', new Date());
+    expect(mockSendMail).toHaveBeenCalledTimes(6);
+
+    notificationFacade.getNotificationPolicy.mockResolvedValueOnce(
+      createNotificationPolicyFixture({ emailNotificationsEnabled: true }),
+    );
+    await service.sendSupportTicketCreatedEmail('user@example.com', 'TKT-2', 'https://merge.example.com/t/2');
+    expect(mockSendMail).toHaveBeenCalledTimes(7);
+
+    notificationFacade.getNotificationPolicy.mockRejectedValueOnce(new Error('Settings outage'));
+    await service.sendSupportSupervisorAlertEmail(to, ticketReference);
+    expect(mockSendMail).toHaveBeenCalledTimes(8);
   });
 });
