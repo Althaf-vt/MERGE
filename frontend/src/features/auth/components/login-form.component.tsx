@@ -6,7 +6,7 @@ import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
 import styles from './login-form.module.css';
-import { setCredentials } from '../slices/auth.slice';
+import { setCredentials, setRegisteredEmail, setRegistrationStep } from '../slices/auth.slice';
 import { GoogleAuthButton } from './google-auth.component';
 import { ErrorCode } from '../../../shared/enums/ErrorCode';
 import { getErrorCode, getErrorMessage } from '../../../shared/utils/error.util';
@@ -21,6 +21,7 @@ export const LoginForm = () => {
     const { publicSettings } = usePublicSettings();
     const isEmailLoginEnabled = publicSettings?.enableEmailLogin ?? true;
     const isGoogleLoginEnabled = publicSettings?.enableGoogleLogin ?? true;
+    const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
 
     // Form State
@@ -65,7 +66,9 @@ export const LoginForm = () => {
 
             // Route unverified accounts directly to OTP verification
             if (errorCode === ErrorCode.EMAIL_NOT_VERIFIED) {
-                navigate('/verify-otp', { state: { email } });
+                dispatch(setRegisteredEmail(email));
+                dispatch(setRegistrationStep('OTP'));
+                navigate(APP_ROUTES.PUBLIC.REGISTER);
                 return;
             }
 
@@ -141,12 +144,14 @@ export const LoginForm = () => {
 
             {isGoogleLoginEnabled && <GoogleAuthButton />}
 
-            <p className={styles.footerText}>
-                Don't have an account?{' '}
-                <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.footerLink}>
-                    Register.
-                </Link>
-            </p>
+            {allowRegistrations && (
+                <p className={styles.footerText}>
+                    Don't have an account?{' '}
+                    <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.footerLink}>
+                        Register.
+                    </Link>
+                </p>
+            )}
             <p className={styles.footerText}>
                 Account suspended or need help signing in?{' '}
                 <Link to={APP_ROUTES.SUPPORT.APPEAL} className={styles.footerLink}>
