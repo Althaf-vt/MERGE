@@ -1,8 +1,10 @@
 import { SubscriptionEntitlement } from '../../../../../shared/domain/enums/subscription-entitlement.enum';
 import { IDomainEventPublisher } from '../../../../../shared/domain/events/domain-event-publisher.interface';
 import { LUMEN_PREREQ_EVENTS } from '../../../../../shared/domain/events/lumen-prereq-events.contract';
-import type { IMonetizationSettingsFacade } from '../../../../system-settings/application/interfaces/monetization-settings-facade.interface';
-import type { MonetizationSettingsProps } from '../../../../system-settings/domain/interfaces/system-settings.types';
+import type {
+  IMonetizationSettingsFacade,
+  MonetizationPolicyDto,
+} from '../../../../system-settings/application/interfaces/monetization-settings-facade.interface';
 import { BILLING_ERROR_MESSAGES } from '../../../domain/constants/billing-error-messages.constants';
 import { PAYMENT_MESSAGES } from '../../../domain/constants/billing.constants';
 import { BillingTransaction } from '../../../domain/entities/billing-transaction.entity';
@@ -53,8 +55,8 @@ describe('Prorated Upgrade Application Use Cases', () => {
   let monetizationFacade: jest.Mocked<IMonetizationSettingsFacade>;
 
   const createMonetizationPolicy = (
-    overrides: Partial<MonetizationSettingsProps> = {},
-  ): MonetizationSettingsProps => ({
+    overrides: Partial<MonetizationPolicyDto> = {},
+  ): MonetizationPolicyDto => ({
     subscriptionsEnabled: true,
     priorityCreditsEnabled: true,
     priorityIntroCreditCost: 1,
