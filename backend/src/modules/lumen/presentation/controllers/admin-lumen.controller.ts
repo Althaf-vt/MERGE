@@ -25,7 +25,10 @@ import {
   ITriggerAdminLumenForUserUseCase,
   TRIGGER_ADMIN_LUMEN_FOR_USER_USE_CASE,
 } from '../../application/interfaces/lumen-admin.use-cases.interface';
-import { AuditLumenManualTrigger, UseAdminLumenAudit } from '../contracts/admin-lumen-audit.contract';
+import {
+  AuditLumenManualTrigger,
+  UseAdminLumenAudit,
+} from '../../../admin/presentation/contracts/admin-lumen-http.contract';
 
 @Controller(API_ENDPOINTS.ADMIN.LUMEN.BASE)
 @UseGuards(JwtAuthGuard, AdminPermissionsGuard)

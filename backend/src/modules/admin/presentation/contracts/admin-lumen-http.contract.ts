@@ -1,10 +1,15 @@
 import { UseInterceptors } from '@nestjs/common';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
-import { AdminAuditAction, AdminAuditResourceType } from '../../../admin/domain/enums/admin-audit.enums';
-import { AuditLog } from '../../../admin/presentation/decorators/audit-log.decorator';
-import { AdminAuditInterceptor } from '../../../admin/presentation/interceptors/admin-audit.interceptor';
-import { AdminTriggerLumenResponseDto } from '../../application/dtos/lumen-admin.dto';
+import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
+import { AuditLog } from '../decorators/audit-log.decorator';
+import { AdminAuditInterceptor } from '../interceptors/admin-audit.interceptor';
+
+interface LumenTriggerAuditResponse {
+  readonly triggered: boolean;
+  readonly reason: string;
+  readonly recommendationId: string | null;
+}
 
 const getRouteParam = (value: string | string[] | undefined): string | undefined => {
   if (typeof value !== 'string') {
@@ -19,11 +24,11 @@ export function UseAdminLumenAudit(): ClassDecorator {
 }
 
 export function AuditLumenManualTrigger(): MethodDecorator {
-  return AuditLog<AdminTriggerLumenResponseDto>({
+  return AuditLog<LumenTriggerAuditResponse>({
     action: AdminAuditAction.LUMEN_MANUAL_TRIGGERED,
     resourceType: AdminAuditResourceType.LUMEN,
     extractResourceId: (request: AuthenticatedRequest) => getRouteParam(request.params?.userId),
-    extractDetails: (_request, response: ApiResponse<AdminTriggerLumenResponseDto>) => {
+    extractDetails: (_request, response: ApiResponse<LumenTriggerAuditResponse>) => {
       const data = response.data;
       if (!data) {
         return undefined;
