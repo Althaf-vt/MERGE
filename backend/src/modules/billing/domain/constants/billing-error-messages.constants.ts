@@ -69,4 +69,6 @@ export const BILLING_ERROR_MESSAGES = {
   KILL_SWITCH_CREDIT_CONSUMPTION_DISABLED: 'Credit consumption is currently disabled by system policy.',
   SUBSCRIPTION_ACTIVATED_EVENT_PUBLISH_FAILED: (userId: string) =>
     `Failed to publish subscription activated event for user ${userId}.`,
+  PAYMENT_FULFILLMENT_POLICY_DENIED: (orderId: string, paymentId: string, userId: string, itemType: string) =>
+    `Denied first-time payment fulfillment for order ${orderId} (payment ${paymentId}, user ${userId}, itemType ${itemType}); manual gateway reconciliation may be required.`,
 } as const;
