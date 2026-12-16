@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UserModule } from '../users/users.module';
 import { BillingModule } from '../billing/billing.module';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 import { BILLING_PRIORITY_CREDIT_FACADE } from '../billing/application/interfaces/billing-facades.interface';
 import { CONNECTION_REPOSITORY } from './domain/interfaces/connection-repository.interface';
 import { PRIVATE_LIST_REPOSITORY } from './domain/interfaces/private-list-repository.interface';
@@ -69,6 +70,7 @@ import { GetConnectionsDashboardMetricsUseCase } from './application/use-cases/g
     ]),
     UserModule,
     BillingModule,
+    SystemSettingsModule,
   ],
   controllers: [ConnectionsController, PrivateListsController, PriorityIntrosController],
   providers: [
