@@ -10,6 +10,7 @@ import { IUserRepository } from '../../../domain/interfaces/user-repository.inte
 import { IGoogleAuthService } from '../../../domain/interfaces/google-auth-service.interface';
 import { UserAggregate } from '../../../domain/entities/user.entity';
 import { USER_ERROR_MESSAGES } from '../../../domain/constants/user-error-messages.constant';
+import { USER_POLICY } from '../../../domain/constants/user.constants';
 import { LoginUserUseCase } from '../login-user.use-case';
 import { GoogleLoginUseCase } from '../google-login.use-case';
 import { IUserAppConfig } from '../../interfaces/user-app-config.interface';
@@ -73,7 +74,10 @@ describe('Authentication login policy', () => {
     const systemSettingsFacade = {
       getAuthPolicy: jest.fn().mockResolvedValue(authPolicy),
     } as unknown as jest.Mocked<IAuthSettingsFacade>;
-    const config: IUserAppConfig = { sessionTtlSeconds: 3600 };
+    const config: IUserAppConfig = {
+      frontendUrl: 'http://localhost:3000',
+      sessionTtlSeconds: 3600,
+    };
 
     return {
       repository,
@@ -168,5 +172,45 @@ describe('Authentication login policy', () => {
       refreshToken: 'refresh-token',
     });
     expect(dependencies.repository.create).not.toHaveBeenCalled();
+  });
+
+  it('applies sessionTimeoutDays to Redis session creation, refresh token signing, and TTL metadata for email login', async () => {
+    const dependencies = createDependencies(createAuthPolicy({ sessionTimeoutDays: 14 }));
+    dependencies.repository.findByEmail.mockResolvedValue(createUser(true));
+    const expectedTtlSeconds = 14 * USER_POLICY.SECONDS_PER_DAY;
+
+    const result = await dependencies.login.execute(loginDto, 'device', '127.0.0.1');
+
+    expect(dependencies.sessionService.createSession).toHaveBeenCalledWith(
+      'user-id',
+      'device',
+      '127.0.0.1',
+      expectedTtlSeconds,
+    );
+    expect(dependencies.tokenService.generateRefreshToken).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'user-id', sessionId: 'session-id' }),
+      expectedTtlSeconds,
+    );
+    expect(result.sessionTtlSeconds).toBe(expectedTtlSeconds);
+  });
+
+  it('applies sessionTimeoutDays to Redis session creation, refresh token signing, and TTL metadata for Google login', async () => {
+    const dependencies = createDependencies(createAuthPolicy({ sessionTimeoutDays: 3 }));
+    dependencies.repository.findByEmail.mockResolvedValue(createUser(true, AuthProvider.GOOGLE));
+    const expectedTtlSeconds = 3 * USER_POLICY.SECONDS_PER_DAY;
+
+    const result = await dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1');
+
+    expect(dependencies.sessionService.createSession).toHaveBeenCalledWith(
+      'user-id',
+      'device',
+      '127.0.0.1',
+      expectedTtlSeconds,
+    );
+    expect(dependencies.tokenService.generateRefreshToken).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'user-id', sessionId: 'session-id' }),
+      expectedTtlSeconds,
+    );
+    expect(result.sessionTtlSeconds).toBe(expectedTtlSeconds);
   });
 });
