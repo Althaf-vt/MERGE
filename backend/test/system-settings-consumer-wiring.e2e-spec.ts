@@ -1,6 +1,8 @@
 import { HttpStatus, type INestApplication } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import cookieParser from 'cookie-parser';
 import type { Server } from 'node:http';
 import request from 'supertest';
@@ -12,6 +14,7 @@ import {
   UPDATE_GENERAL_SETTINGS_USE_CASE,
   UPDATE_MONETIZATION_SETTINGS_USE_CASE,
 } from '../src/modules/system-settings/application/interfaces/system-settings.use-cases.interface';
+import { BaseVersionedSettingsDto } from '../src/modules/system-settings/application/dtos/system-settings-base.dto';
 import { SystemSettingsFacade } from '../src/modules/system-settings/application/services/system-settings.facade';
 import { GetPublicSettingsUseCase } from '../src/modules/system-settings/application/use-cases/get-public-settings.use-case';
 import { GetSystemSettingsSnapshotUseCase } from '../src/modules/system-settings/application/use-cases/get-system-settings-snapshot.use-case';
@@ -236,5 +239,28 @@ describe('SystemSettings consumer wiring (e2e)', () => {
         'admin-e2e-2',
       ),
     ).rejects.toThrow(DomainException);
+  });
+
+  it('validates expectedRevision and legacy expectedVersion tokens at DTO boundary', async () => {
+    const missing = plainToInstance(BaseVersionedSettingsDto, {});
+    expect((await validate(missing)).length).toBeGreaterThan(0);
+
+    const invalidRevision = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 0 });
+    expect((await validate(invalidRevision)).length).toBeGreaterThan(0);
+
+    const invalidLegacy = plainToInstance(BaseVersionedSettingsDto, { expectedVersion: 1.5 });
+    expect((await validate(invalidLegacy)).length).toBeGreaterThan(0);
+
+    const mismatch = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 2, expectedVersion: 1 });
+    expect((await validate(mismatch)).length).toBeGreaterThan(0);
+    expect(() => BaseVersionedSettingsDto.resolveExpectedRevision(mismatch)).toThrow(DomainException);
+
+    const matching = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 2, expectedVersion: 2 });
+    expect(await validate(matching)).toHaveLength(0);
+    expect(BaseVersionedSettingsDto.resolveExpectedRevision(matching)).toBe(2);
+
+    const revisionOnly = plainToInstance(BaseVersionedSettingsDto, { expectedRevision: 3 });
+    expect(await validate(revisionOnly)).toHaveLength(0);
+    expect(BaseVersionedSettingsDto.resolveExpectedRevision(revisionOnly)).toBe(3);
   });
 });

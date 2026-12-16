@@ -71,7 +71,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
       value: 'Sensitive template body',
     },
   ])(
-    'binds $section metadata and excludes expectedVersion and sensitive values on $method',
+    'binds $section metadata and excludes expectedRevision, expectedVersion, and sensitive values on $method',
     ({ method, section, field, value }) => {
       const metadata = getHandlerMetadata(method);
       expect(metadata.action).toBe(AdminAuditAction.SETTINGS_UPDATED);
@@ -79,6 +79,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
 
       const req = {
         body: {
+          expectedRevision: 5,
           expectedVersion: 5,
           [field]: value,
           omittedField: undefined,
@@ -104,6 +105,7 @@ describe('AuditSettingsUpdate & AdminSettingsController audit wiring', () => {
         changedFields: [field],
       });
       expect(JSON.stringify(details)).not.toContain(String(value));
+      expect(JSON.stringify(details)).not.toContain('expectedRevision');
       expect(JSON.stringify(details)).not.toContain('expectedVersion');
     },
   );
