@@ -1,19 +1,22 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import {
   ADMIN_AUDIT_DATE_VALIDATION,
   ADMIN_AUDIT_ERROR_MESSAGES,
   ADMIN_AUDIT_QUERY_LIMITS,
+  ADMIN_AUDIT_SYSTEM_ACTOR,
 } from '../../domain/constants/admin-audit.constants';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import {
   ADMIN_AUDIT_LOG_REPOSITORY,
   IAdminAuditLogRepository,
 } from '../../domain/interfaces/admin-audit-log-repository.interface';
+import { ADMIN_REPOSITORY, IAdminRepository } from '../../domain/interfaces/admin-repository.interface';
 import { GetAdminAuditLogsQueryDto, PaginatedAdminAuditLogsResponseDto } from '../dtos/admin-audit-log.dto';
 import { IGetAdminAuditLogsUseCase } from '../interfaces/admin-audit.use-cases.interface';
 import { AdminAuditDtoMapper } from '../mappers/admin-audit-dto.mapper';
+import { AdminDtoMapper } from '../mappers/admin-dto.mapper';
 
 function parseStrictIsoDate(rawValue: string | undefined, errorMessage: string): Date | undefined {
   if (rawValue === undefined) {
@@ -79,7 +82,12 @@ function parseStrictIsoDate(rawValue: string | undefined, errorMessage: string):
 
 @Injectable()
 export class GetAdminAuditLogsUseCase implements IGetAdminAuditLogsUseCase {
-  constructor(@Inject(ADMIN_AUDIT_LOG_REPOSITORY) private readonly _auditLogRepository: IAdminAuditLogRepository) {}
+  constructor(
+    @Inject(ADMIN_AUDIT_LOG_REPOSITORY) private readonly _auditLogRepository: IAdminAuditLogRepository,
+    @Optional()
+    @Inject(ADMIN_REPOSITORY)
+    private readonly _adminRepository?: Pick<IAdminRepository, 'findByIds'>,
+  ) {}
 
   async execute(query: GetAdminAuditLogsQueryDto): Promise<PaginatedAdminAuditLogsResponseDto> {
     if (
@@ -133,6 +141,24 @@ export class GetAdminAuditLogsUseCase implements IGetAdminAuditLogsUseCase {
       endDate,
     });
 
-    return AdminAuditDtoMapper.toPaginatedResponseDto(result);
+    const response = AdminAuditDtoMapper.toPaginatedResponseDto(result);
+    if (!this._adminRepository || response.data.length === 0) {
+      return response;
+    }
+
+    const adminIdsToEnrich = Array.from(
+      new Set(
+        response.data
+          .filter((row) => row.adminId !== ADMIN_AUDIT_SYSTEM_ACTOR.ADMIN_ID && (!row.adminName || !row.adminEmail))
+          .map((row) => row.adminId),
+      ),
+    );
+    if (adminIdsToEnrich.length === 0) {
+      return response;
+    }
+
+    const admins = await this._adminRepository.findByIds(adminIdsToEnrich);
+    const actorById = AdminDtoMapper.toActorSummaryMap(admins);
+    return AdminAuditDtoMapper.enrichPaginatedResponseDto(response, actorById);
   }
 }
