@@ -90,19 +90,45 @@ export class GetRecommendationsUseCase implements IGetRecommendationsUseCase {
       new Set([userId, ...interactedIds, ...passedUserIds, ...blockedUserIds, ...(query.excludeIds ?? [])]),
     );
 
+    const hasViewerCoordinates = Boolean(
+      userContext.location?.coordinates && userContext.location.coordinates.length === 2,
+    );
+    const poolLimit = hasViewerCoordinates
+      ? Math.min(
+          Math.max((skip + limit) * DISCOVERY_CONSTANTS.RANKING_POOL_MULTIPLIER, limit + 1),
+          DISCOVERY_CONSTANTS.MAX_RANKING_POOL_LIMIT,
+        )
+      : limit + 1;
+
     const rawCandidates = await this._repository.findVectorMatches({
       userContext,
       isGlobal: criteria.isGlobal,
       excludedIds,
-      limit: limit + 1,
-      skip,
+      limit: poolLimit,
+      skip: hasViewerCoordinates ? 0 : skip,
       filters: criteria,
       requireCompletedProfile: authPolicy.requireProfileCompletion,
-      fetchExtraForHasMore: true,
+      fetchExtraForHasMore: !hasViewerCoordinates,
     });
 
-    const hasMore = rawCandidates.length > limit;
-    const candidates = hasMore ? rawCandidates.slice(0, limit) : rawCandidates;
+    let orderedCandidates = rawCandidates;
+    let sliceStart = 0;
+
+    if (hasViewerCoordinates) {
+      const distanceScaleKm = criteria.isGlobal
+        ? DISCOVERY_CONSTANTS.GLOBAL_RANKING_MAX_DISTANCE_KM
+        : (criteria.radiusKm ?? DISCOVERY_CONSTANTS.LOCAL_SEARCH_RADIUS_KM);
+      orderedCandidates = DiscoveryPreferencePolicy.rankCandidatesByProximityAndSimilarity(
+        rawCandidates,
+        userContext.location,
+        distanceScaleKm,
+      );
+      sliceStart = skip;
+    }
+
+    const pagedSlice = orderedCandidates.slice(sliceStart, sliceStart + limit + 1);
+    const hasMore = pagedSlice.length > limit;
+    const candidates = hasMore ? pagedSlice.slice(0, limit) : pagedSlice;
 
     return DiscoveryRecommendationMapper.toPaginatedResponseDto(
       candidates,

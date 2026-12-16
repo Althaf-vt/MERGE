@@ -97,7 +97,7 @@ export interface DiscoveryCandidate {
   kycVerification?: DiscoveryCandidateKyc;
   privacySettings?: DiscoveryCandidatePrivacy;
   photos?: DiscoveryCandidatePhoto[];
-  location: DiscoveryGeoLocation;
+  location?: DiscoveryGeoLocation;
   matchScore: number; // Derived from Atlas $meta: 'vectorSearchScore'
 }
 

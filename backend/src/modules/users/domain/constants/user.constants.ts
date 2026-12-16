@@ -26,6 +26,11 @@ export const USER_POLICY = {
   },
   PHOTO_MAX_FILE_SIZE_BYTES: 5 * 1024 * 1024,
   PHOTO_ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png'] as const,
+  GEO_POINT_TYPE: 'Point',
+  MIN_LONGITUDE: -180,
+  MAX_LONGITUDE: 180,
+  MIN_LATITUDE: -90,
+  MAX_LATITUDE: 90,
 } as const;
 
 export const USER_VALIDATION_PATTERNS = {

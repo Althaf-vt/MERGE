@@ -13,6 +13,11 @@ import { UserMedicalSnapshot } from './user-medical.types';
 import { UserPrivacySnapshot } from './user-privacy.types';
 import { UserPhotoSnapshot } from './user-photo.types';
 
+export interface UserGeoLocation {
+  type: 'Point';
+  coordinates: [number, number];
+}
+
 export interface UserAggregateProps {
   id?: string;
   email: EmailVO;
@@ -39,6 +44,7 @@ export interface UserAggregateProps {
   lastLumenReset: Date;
   timezone?: string;
   lastLumenResetLocalDate?: string | null;
+  location?: UserGeoLocation;
   lastLogin?: Date;
   createdAt?: Date;
   updatedAt?: Date;
@@ -74,6 +80,7 @@ export interface UserSnapshot {
   lastLumenReset: Date;
   timezone: string;
   lastLumenResetLocalDate: string | null;
+  location?: UserGeoLocation;
   lastLogin?: Date;
   createdAt?: Date;
   updatedAt?: Date;

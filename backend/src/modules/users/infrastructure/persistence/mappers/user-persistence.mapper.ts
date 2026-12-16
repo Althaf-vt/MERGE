@@ -10,6 +10,7 @@ import { UserMedical } from '../../../domain/entities/user-medical.entity';
 import { InfectiousVisibility, PhotoVerificationStatus, ProfileVisibility } from '../../../domain/enums/profile.enums';
 import { UserPhoto } from '../../../domain/entities/user-photo.entity';
 import { USER_POLICY } from '../../../domain/constants/user.constants';
+import { UserGeoLocation } from '../../../domain/interfaces/user.types';
 
 export class UserPersistenceMapper {
   public static toDomain(raw: UserDocument): UserAggregate {
@@ -144,6 +145,20 @@ export class UserPersistenceMapper {
       });
     }
 
+    let locationValue: UserGeoLocation | undefined;
+    if (
+      raw.location?.type === USER_POLICY.GEO_POINT_TYPE &&
+      Array.isArray(raw.location.coordinates) &&
+      raw.location.coordinates.length === 2 &&
+      Number.isFinite(raw.location.coordinates[0]) &&
+      Number.isFinite(raw.location.coordinates[1])
+    ) {
+      locationValue = {
+        type: USER_POLICY.GEO_POINT_TYPE,
+        coordinates: [raw.location.coordinates[0], raw.location.coordinates[1]],
+      };
+    }
+
     return new UserAggregate({
       id: raw._id.toString(),
       email: new EmailVO(raw.email),
@@ -163,6 +178,7 @@ export class UserPersistenceMapper {
       lastLumenReset: raw.lastLumenReset ?? new Date(),
       timezone: raw.timezone?.trim() || USER_POLICY.DEFAULT_TIMEZONE,
       lastLumenResetLocalDate: raw.lastLumenResetLocalDate ?? null,
+      location: locationValue,
       lastLogin: raw.lastLogin,
       profile: profileEntity,
       preferences: preferenceEntity,
@@ -195,6 +211,12 @@ export class UserPersistenceMapper {
       lastLumenReset: data.lastLumenReset,
       timezone: data.timezone,
       lastLumenResetLocalDate: data.lastLumenResetLocalDate,
+      location: data.location
+        ? {
+            type: data.location.type,
+            coordinates: [data.location.coordinates[0], data.location.coordinates[1]],
+          }
+        : null,
       lastLogin: data.lastLogin,
 
       profile: data.profile

@@ -9,6 +9,7 @@ import { LocationVO } from '../../domain/value-objects/location.vo';
 import { UserProfileDtoMapper } from '../mappers/user-profile-dto.mapper';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import { USER_POLICY } from '../../domain/constants/user.constants';
+import { resolveStaticCoordinates } from '../../domain/constants/location-coordinates.constant';
 
 @Injectable()
 export class UpdatePersonaUseCase implements IUpdatePersonaUseCase {
@@ -44,6 +45,10 @@ export class UpdatePersonaUseCase implements IUpdatePersonaUseCase {
     });
 
     user.attachProfile(profile);
+    const coordinates = resolveStaticCoordinates(locationVO.state, locationVO.city);
+    if (coordinates) {
+      user.assignGeoLocation(coordinates[0], coordinates[1]);
+    }
     user.advanceOnboardingStep(USER_POLICY.ONBOARDING_STEPS.PERSONA_COMPLETED);
 
     await this._userRepository.update(user);

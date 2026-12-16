@@ -19,7 +19,7 @@ import { UserUnblockedDomainEvent } from '../events/user-unblocked.domain-event'
 import { UserPhotoFlaggedDomainEvent } from '../events/user-photo-flagged.domain-event';
 import { UserKycEscalatedDomainEvent } from '../events/user-kyc-escalated.domain-event';
 import { UserKycAutoApprovedDomainEvent } from '../events/user-kyc-auto-approved.domain-event';
-import { UserAggregateProps, UserSnapshot } from '../interfaces/user.types';
+import { UserAggregateProps, UserGeoLocation, UserSnapshot } from '../interfaces/user.types';
 import { USER_ERROR_MESSAGES } from '../constants/user-error-messages.constant';
 import { USER_POLICY, USER_VALIDATION_PATTERNS } from '../constants/user.constants';
 import { DateUtil } from '../../../../shared/domain/utils/date.util';
@@ -145,6 +145,15 @@ export class UserAggregate extends AggregateRoot {
   }
   get kycVerification(): UserKyc | undefined {
     return this._props.kycVerification;
+  }
+  get location(): UserGeoLocation | undefined {
+    if (!this._props.location) {
+      return undefined;
+    }
+    return {
+      type: this._props.location.type,
+      coordinates: [this._props.location.coordinates[0], this._props.location.coordinates[1]],
+    };
   }
 
   recordLogin(): void {
@@ -291,6 +300,24 @@ export class UserAggregate extends AggregateRoot {
 
   attachProfile(profile: UserProfile): void {
     this._props.profile = profile;
+    this.markUpdatedAt();
+  }
+
+  // Assigns validated GeoJSON [longitude, latitude] coordinates to the user aggregate.
+  assignGeoLocation(longitude: number, latitude: number): void {
+    const isValidLongitude =
+      Number.isFinite(longitude) && longitude >= USER_POLICY.MIN_LONGITUDE && longitude <= USER_POLICY.MAX_LONGITUDE;
+    const isValidLatitude =
+      Number.isFinite(latitude) && latitude >= USER_POLICY.MIN_LATITUDE && latitude <= USER_POLICY.MAX_LATITUDE;
+
+    if (!isValidLongitude || !isValidLatitude) {
+      throw new DomainException(ErrorCode.VALIDATION_FAILED, USER_ERROR_MESSAGES.INVALID_GEO_COORDINATES);
+    }
+
+    this._props.location = {
+      type: USER_POLICY.GEO_POINT_TYPE,
+      coordinates: [longitude, latitude],
+    };
     this.markUpdatedAt();
   }
 
@@ -603,6 +630,7 @@ export class UserAggregate extends AggregateRoot {
       ...this._props,
       timezone: this.timezone,
       lastLumenResetLocalDate: this.lastLumenResetLocalDate,
+      location: this.location,
       email: this._props.email.getValue(), // EmailVO needs to be unwrapped.
       profile: this._props.profile?.toJSON(),
       preference: this._props.preferences?.toJSON(),

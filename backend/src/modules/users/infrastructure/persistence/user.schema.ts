@@ -341,6 +341,15 @@ export class UserPhotoSchema {
   uploadedAt: Date;
 }
 
+@Schema({ _id: false })
+export class UserLocationSchema {
+  @Prop({ type: String, enum: [USER_POLICY.GEO_POINT_TYPE], default: USER_POLICY.GEO_POINT_TYPE })
+  type: string;
+
+  @Prop({ type: [Number], required: true })
+  coordinates: number[];
+}
+
 @Schema({ timestamps: true, collection: 'users' })
 export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
@@ -427,8 +436,13 @@ export class User {
   @Prop({ type: [UserPhotoSchema], default: [] })
   photos: UserPhotoSchema[];
 
+  @Prop({ type: UserLocationSchema, default: null })
+  location?: UserLocationSchema | null;
+
   createdAt: Date;
   updatedAt: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.index({ location: '2dsphere' }, { sparse: true });
