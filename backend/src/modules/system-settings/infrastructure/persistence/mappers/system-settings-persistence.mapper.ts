@@ -1,6 +1,10 @@
-import { DEFAULT_SYSTEM_SETTINGS } from '../../../domain/constants/system-settings.constants';
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  SYSTEM_SETTINGS_DEFAULT_REVISION,
+} from '../../../domain/constants/system-settings.constants';
 import { SystemSettingsAggregate } from '../../../domain/entities/system-settings.entity';
 import { SettingsSection } from '../../../domain/enums/system-settings.enums';
+import { SystemSettingsVersionVO } from '../../../domain/value-objects/system-settings-version.vo';
 import { SYSTEM_SETTINGS_SECTION_FIELDS } from '../../constants/system-settings-persistence.constant';
 import { SystemSettingsDocument } from '../system-settings.schema';
 
@@ -15,10 +19,20 @@ export class SystemSettingsPersistenceMapper {
     const rawNotifications = raw.notifications ?? DEFAULT_SYSTEM_SETTINGS.notifications;
     const rawTemplates = rawNotifications.templates ?? DEFAULT_SYSTEM_SETTINGS.notifications.templates;
 
+    const rawVersion = raw.version;
+    const revision =
+      typeof rawVersion === 'number' &&
+      Number.isSafeInteger(rawVersion) &&
+      rawVersion >= SYSTEM_SETTINGS_DEFAULT_REVISION
+        ? rawVersion
+        : SYSTEM_SETTINGS_DEFAULT_REVISION;
+    const version = SystemSettingsVersionVO.fromLegacyNumeric(revision).getValue();
+
     return SystemSettingsAggregate.restore({
       id: String(raw._id),
       settingsKey: raw.settingsKey,
-      version: raw.version,
+      revision,
+      version,
       general: {
         ...DEFAULT_SYSTEM_SETTINGS.general,
         ...(raw.general ?? {}),
@@ -94,7 +108,7 @@ export class SystemSettingsPersistenceMapper {
     const snapshot = entity.toSnapshot();
     return {
       settingsKey: snapshot.settingsKey,
-      version: snapshot.version,
+      version: snapshot.revision,
       general: snapshot.general,
       authentication: snapshot.authentication,
       monetization: snapshot.monetization,
