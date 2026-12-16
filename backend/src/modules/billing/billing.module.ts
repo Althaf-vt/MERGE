@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { SystemSettingsModule } from '../system-settings/system-settings.module';
 
 import {
   BillingTransactionSchema,
@@ -107,6 +108,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
 @Module({
   imports: [
+    SystemSettingsModule,
     MongooseModule.forFeature([
       { name: SubscriptionPlanSchemaClass.name, schema: SubscriptionPlanSchema },
       { name: CreditPackSchemaClass.name, schema: CreditPackSchema },
