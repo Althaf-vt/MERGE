@@ -39,6 +39,9 @@ export class RefreshTokenUseCase implements IRefreshTokenUseCase {
     if (!user || user.accountStatus !== UserStatus.ACTIVE) {
       throw new DomainException(ErrorCode.INVALID_CREDENTIALS, USER_ERROR_MESSAGES.ACCOUNT_INACTIVE_OR_DELETED);
     }
+    if (!user.id) {
+      throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.USER_IDENTIFICATION_FAILED);
+    }
 
     const authPolicy = await this._authSettingsFacade.getAuthPolicy();
     const ttlSeconds = resolveSessionTtlSeconds(authPolicy.sessionTimeoutDays, this._config.sessionTtlSeconds);
@@ -50,17 +53,17 @@ export class RefreshTokenUseCase implements IRefreshTokenUseCase {
     }
 
     const newPayload = {
-      userId: user.id!,
+      userId: user.id,
       email: user.email.getValue(),
       role: UserRole.USER,
       sessionId: payload.sessionId,
     };
 
-    return {
-      accessToken: this._tokenService.generateAccessToken(newPayload),
-      refreshToken: this._tokenService.generateRefreshToken(newPayload, ttlSeconds),
-      sessionTtlSeconds: ttlSeconds,
-      user: UserResponseMapper.toResponse(user),
-    };
+    return UserResponseMapper.toAuthenticatedSessionResult(
+      user,
+      this._tokenService.generateAccessToken(newPayload),
+      this._tokenService.generateRefreshToken(newPayload, ttlSeconds),
+      ttlSeconds,
+    );
   }
 }
