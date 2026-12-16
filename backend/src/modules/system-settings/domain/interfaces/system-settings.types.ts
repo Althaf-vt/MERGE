@@ -109,6 +109,15 @@ export interface NotificationTemplateCatalogReconcileResult {
   bumpType: 'patch' | 'minor';
 }
 
+export interface UpdateNotificationsInput {
+  pushNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  recommendationRemindersEnabled: boolean;
+  subscriptionExpiryWarningsEnabled: boolean;
+  inactiveUserPromptDays: number;
+  templates: readonly NotificationTemplateCatalogEntryInput[];
+}
+
 export interface NotificationTemplatesMap {
   lumenMatchAlert: NotificationTemplateCopy;
   subscriptionExpiry: NotificationTemplateCopy;
@@ -122,7 +131,7 @@ export interface NotificationSettingsProps {
   recommendationRemindersEnabled: boolean;
   subscriptionExpiryWarningsEnabled: boolean;
   inactiveUserPromptDays: number;
-  templates: NotificationTemplatesMap;
+  templates: NotificationTemplateRecord[];
 }
 
 export interface SystemSettingsSectionsProps {

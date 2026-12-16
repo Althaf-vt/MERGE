@@ -1,4 +1,8 @@
-import { CoreNotificationTemplateMetadata, SystemSettingsSectionsProps } from '../interfaces/system-settings.types';
+import {
+  CoreNotificationTemplateMetadata,
+  NotificationTemplatesMap,
+  SystemSettingsSectionsProps,
+} from '../interfaces/system-settings.types';
 
 export const SYSTEM_SETTINGS_KEY = 'PLATFORM_DEFAULT';
 
@@ -94,6 +98,25 @@ export const CORE_NOTIFICATION_TEMPLATE_METADATA: readonly CoreNotificationTempl
   },
 ] as const;
 
+export const DEFAULT_NOTIFICATION_TEMPLATE_COPY: NotificationTemplatesMap = {
+  lumenMatchAlert: {
+    subject: 'You have a new Lumen match recommendation',
+    body: 'Lumen found a thoughtful new match for you on MERGE. Open your inbox to review the introduction draft.',
+  },
+  subscriptionExpiry: {
+    subject: 'Your MERGE Premium subscription is expiring soon',
+    body: 'Renew your subscription to keep unlimited Lumen recommendations and Scene Partner access active.',
+  },
+  inactivityReminder: {
+    subject: 'New people are waiting to connect on MERGE',
+    body: 'Log back in to explore updated recommendations and active conversations.',
+  },
+  maintenanceNotice: {
+    subject: 'Scheduled MERGE platform maintenance',
+    body: 'MERGE will be briefly unavailable for scheduled maintenance. Thank you for your patience.',
+  },
+};
+
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
   general: {
     platformName: 'MERGE',
@@ -161,23 +184,39 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsSectionsProps = {
     recommendationRemindersEnabled: true,
     subscriptionExpiryWarningsEnabled: true,
     inactiveUserPromptDays: 7,
-    templates: {
-      lumenMatchAlert: {
-        subject: 'You have a new Lumen match recommendation',
-        body: 'Lumen found a thoughtful new match for you on MERGE. Open your inbox to review the introduction draft.',
+    templates: [
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[0],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      subscriptionExpiry: {
-        subject: 'Your MERGE Premium subscription is expiring soon',
-        body: 'Renew your subscription to keep unlimited Lumen recommendations and Scene Partner access active.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[1],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      inactivityReminder: {
-        subject: 'New people are waiting to connect on MERGE',
-        body: 'Log back in to explore updated recommendations and active conversations.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[2],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-      maintenanceNotice: {
-        subject: 'Scheduled MERGE platform maintenance',
-        body: 'MERGE will be briefly unavailable for scheduled maintenance. Thank you for your patience.',
+      {
+        ...CORE_NOTIFICATION_TEMPLATE_METADATA[3],
+        ...DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice,
+        isCore: true,
+        isEnabled: true,
+        createdAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
+        updatedAt: NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
       },
-    },
+    ],
   },
 };

@@ -19,9 +19,10 @@ import {
   SupportSettingsProps,
   SystemSettingsAggregateProps,
   SystemSettingsSnapshot,
+  UpdateNotificationsInput,
 } from '../interfaces/system-settings.types';
 import { HttpUrlVO } from '../value-objects/http-url.vo';
-import { NotificationTemplateVO } from '../value-objects/notification-template.vo';
+import { NotificationTemplateCatalogVO } from '../value-objects/notification-template-catalog.vo';
 import { SlaPriorityWindowVO } from '../value-objects/sla-priority-window.vo';
 import { SystemSettingsVersionVO } from '../value-objects/system-settings-version.vo';
 
@@ -297,7 +298,7 @@ export class SystemSettingsAggregate {
     this._touch(SettingsSection.SUPPORT, adminId);
   }
 
-  updateNotifications(next: NotificationSettingsProps, adminId: string): void {
+  updateNotifications(next: UpdateNotificationsInput, adminId: string): 'patch' | 'minor' {
     this._assertRange(
       next.inactiveUserPromptDays,
       SYSTEM_SETTINGS_BOUNDS.INACTIVE_PROMPT_DAYS_MIN,
@@ -305,22 +306,18 @@ export class SystemSettingsAggregate {
       'inactiveUserPromptDays',
     );
 
+    const reconciled = NotificationTemplateCatalogVO.reconcile(this._props.notifications.templates, next.templates);
+
     this._props.notifications = {
-      ...next,
-      templates: {
-        lumenMatchAlert: new NotificationTemplateVO(next.templates.lumenMatchAlert, 'lumenMatchAlert').toJSON(),
-        subscriptionExpiry: new NotificationTemplateVO(
-          next.templates.subscriptionExpiry,
-          'subscriptionExpiry',
-        ).toJSON(),
-        inactivityReminder: new NotificationTemplateVO(
-          next.templates.inactivityReminder,
-          'inactivityReminder',
-        ).toJSON(),
-        maintenanceNotice: new NotificationTemplateVO(next.templates.maintenanceNotice, 'maintenanceNotice').toJSON(),
-      },
+      pushNotificationsEnabled: next.pushNotificationsEnabled,
+      emailNotificationsEnabled: next.emailNotificationsEnabled,
+      recommendationRemindersEnabled: next.recommendationRemindersEnabled,
+      subscriptionExpiryWarningsEnabled: next.subscriptionExpiryWarningsEnabled,
+      inactiveUserPromptDays: next.inactiveUserPromptDays,
+      templates: reconciled.templates,
     };
     this._touch(SettingsSection.NOTIFICATIONS, adminId);
+    return reconciled.bumpType;
   }
 
   toSnapshot(): SystemSettingsSnapshot {
@@ -358,12 +355,7 @@ export class SystemSettingsAggregate {
   private static _cloneNotifications(notifications: NotificationSettingsProps): NotificationSettingsProps {
     return {
       ...notifications,
-      templates: {
-        lumenMatchAlert: { ...notifications.templates.lumenMatchAlert },
-        subscriptionExpiry: { ...notifications.templates.subscriptionExpiry },
-        inactivityReminder: { ...notifications.templates.inactivityReminder },
-        maintenanceNotice: { ...notifications.templates.maintenanceNotice },
-      },
+      templates: notifications.templates.map((template) => ({ ...template })),
     };
   }
 
