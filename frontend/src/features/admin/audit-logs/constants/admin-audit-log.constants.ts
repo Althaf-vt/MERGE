@@ -1,0 +1,167 @@
+import {
+    ADMIN_AUDIT_ACTION,
+    ADMIN_AUDIT_RESOURCE_TYPE,
+    type AdminAuditAction,
+    type AdminAuditFilterOption,
+    type AdminAuditResourceType,
+} from '../types/admin-audit-log.types';
+
+export const ADMIN_AUDIT_LOG_CACHE_SECONDS = 30;
+export const ADMIN_AUDIT_LOG_DEFAULT_PAGE = 1;
+export const ADMIN_AUDIT_LOG_DEFAULT_LIMIT = 20;
+
+export const ADMIN_AUDIT_RESOURCE_LABELS: Record<AdminAuditResourceType, string> = {
+    [ADMIN_AUDIT_RESOURCE_TYPE.SCENARIO]: 'Scenario',
+    [ADMIN_AUDIT_RESOURCE_TYPE.USER]: 'User',
+    [ADMIN_AUDIT_RESOURCE_TYPE.PHOTO]: 'Photo',
+    [ADMIN_AUDIT_RESOURCE_TYPE.ADMIN]: 'Admin',
+    [ADMIN_AUDIT_RESOURCE_TYPE.SYSTEM]: 'System',
+    [ADMIN_AUDIT_RESOURCE_TYPE.SUPPORT_TICKET]: 'Support Ticket',
+    [ADMIN_AUDIT_RESOURCE_TYPE.SUPPORT_TICKET_ACTIVITY]: 'Support Activity',
+    [ADMIN_AUDIT_RESOURCE_TYPE.REPORT]: 'Report',
+    [ADMIN_AUDIT_RESOURCE_TYPE.MODERATION]: 'Moderation',
+    [ADMIN_AUDIT_RESOURCE_TYPE.SETTINGS]: 'Settings',
+    [ADMIN_AUDIT_RESOURCE_TYPE.LUMEN]: 'Lumen',
+};
+
+export const ADMIN_AUDIT_ACTION_LABELS: Record<AdminAuditAction, string> = {
+    [ADMIN_AUDIT_ACTION.SCENARIO_CREATED]: 'Scenario Created',
+    [ADMIN_AUDIT_ACTION.SCENARIO_UPDATED]: 'Scenario Updated',
+    [ADMIN_AUDIT_ACTION.STATUS_ACTIVATED]: 'Scenario Activated',
+    [ADMIN_AUDIT_ACTION.STATUS_DEACTIVATED]: 'Scenario Deactivated',
+
+    [ADMIN_AUDIT_ACTION.USER_SUSPENDED]: 'User Suspended',
+    [ADMIN_AUDIT_ACTION.USER_UNSUSPENDED]: 'User Unsuspended',
+    [ADMIN_AUDIT_ACTION.USER_BANNED]: 'User Banned',
+    [ADMIN_AUDIT_ACTION.USER_UNBANNED]: 'User Unbanned',
+
+    [ADMIN_AUDIT_ACTION.PHOTO_APPROVED]: 'Photo Approved',
+    [ADMIN_AUDIT_ACTION.PHOTO_REJECTED]: 'Photo Rejected',
+
+    [ADMIN_AUDIT_ACTION.ADMIN_ROLE_UPDATED]: 'Admin Role Updated',
+    [ADMIN_AUDIT_ACTION.ADMIN_CREATED]: 'Admin Created',
+    [ADMIN_AUDIT_ACTION.ADMIN_PROFILE_UPDATED]: 'Admin Profile Updated',
+    [ADMIN_AUDIT_ACTION.ADMIN_PASSWORD_CHANGED]: 'Admin Password Changed',
+    [ADMIN_AUDIT_ACTION.ADMIN_SESSION_REVOKED]: 'Admin Session Revoked',
+    [ADMIN_AUDIT_ACTION.ADMIN_SUPPORT_AVAILABILITY_UPDATED]: 'Support Availability Updated',
+    [ADMIN_AUDIT_ACTION.SETTINGS_UPDATED]: 'Settings Updated',
+
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_CREATED]: 'Support Ticket Created',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_ASSIGNED]: 'Support Ticket Assigned',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_REASSIGNED]: 'Support Ticket Reassigned',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_RELEASED]: 'Support Ticket Released',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_TRIAGED]: 'Support Ticket Triaged',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_STATUS_UPDATED]: 'Support Ticket Status Updated',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_RESOLVED]: 'Support Ticket Resolved',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_MESSAGE_POSTED]: 'Support Message Posted',
+    [ADMIN_AUDIT_ACTION.SUPPORT_CAPACITY_OVERRIDDEN]: 'Support Capacity Overridden',
+    [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_AUDIT_REPLAYED]: 'Support Audit Replayed',
+
+    [ADMIN_AUDIT_ACTION.REPORT_CLAIMED]: 'Report Claimed',
+    [ADMIN_AUDIT_ACTION.REPORT_RELEASED]: 'Report Released',
+    [ADMIN_AUDIT_ACTION.REPORT_TAKEN_OVER]: 'Report Taken Over',
+    [ADMIN_AUDIT_ACTION.REPORT_DISMISSED]: 'Report Dismissed',
+    [ADMIN_AUDIT_ACTION.REPORT_SANCTIONED]: 'Report Sanctioned',
+    [ADMIN_AUDIT_ACTION.REPORT_SANCTION_FAILED]: 'Report Sanction Failed',
+
+    [ADMIN_AUDIT_ACTION.LUMEN_MANUAL_TRIGGERED]: 'Lumen Manual Triggered',
+
+    [ADMIN_AUDIT_ACTION.MODERATION_RELEASED]: 'Moderation Released',
+    [ADMIN_AUDIT_ACTION.MODERATION_ACTION_TAKEN]: 'Moderation Action Taken',
+};
+
+export const ADMIN_AUDIT_ACTIONS_BY_RESOURCE: Record<AdminAuditResourceType, readonly AdminAuditAction[]> = {
+    [ADMIN_AUDIT_RESOURCE_TYPE.SCENARIO]: [
+        ADMIN_AUDIT_ACTION.SCENARIO_CREATED,
+        ADMIN_AUDIT_ACTION.SCENARIO_UPDATED,
+        ADMIN_AUDIT_ACTION.STATUS_ACTIVATED,
+        ADMIN_AUDIT_ACTION.STATUS_DEACTIVATED,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.USER]: [
+        ADMIN_AUDIT_ACTION.USER_SUSPENDED,
+        ADMIN_AUDIT_ACTION.USER_UNSUSPENDED,
+        ADMIN_AUDIT_ACTION.USER_BANNED,
+        ADMIN_AUDIT_ACTION.USER_UNBANNED,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.PHOTO]: [ADMIN_AUDIT_ACTION.PHOTO_APPROVED, ADMIN_AUDIT_ACTION.PHOTO_REJECTED],
+    [ADMIN_AUDIT_RESOURCE_TYPE.ADMIN]: [
+        ADMIN_AUDIT_ACTION.ADMIN_CREATED,
+        ADMIN_AUDIT_ACTION.ADMIN_ROLE_UPDATED,
+        ADMIN_AUDIT_ACTION.ADMIN_PROFILE_UPDATED,
+        ADMIN_AUDIT_ACTION.ADMIN_PASSWORD_CHANGED,
+        ADMIN_AUDIT_ACTION.ADMIN_SESSION_REVOKED,
+        ADMIN_AUDIT_ACTION.ADMIN_SUPPORT_AVAILABILITY_UPDATED,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.SYSTEM]: [ADMIN_AUDIT_ACTION.SETTINGS_UPDATED],
+    [ADMIN_AUDIT_RESOURCE_TYPE.SETTINGS]: [ADMIN_AUDIT_ACTION.SETTINGS_UPDATED],
+    [ADMIN_AUDIT_RESOURCE_TYPE.MODERATION]: [
+        ADMIN_AUDIT_ACTION.USER_SUSPENDED,
+        ADMIN_AUDIT_ACTION.USER_UNSUSPENDED,
+        ADMIN_AUDIT_ACTION.USER_BANNED,
+        ADMIN_AUDIT_ACTION.USER_UNBANNED,
+        ADMIN_AUDIT_ACTION.MODERATION_RELEASED,
+        ADMIN_AUDIT_ACTION.MODERATION_ACTION_TAKEN,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.REPORT]: [
+        ADMIN_AUDIT_ACTION.REPORT_CLAIMED,
+        ADMIN_AUDIT_ACTION.REPORT_RELEASED,
+        ADMIN_AUDIT_ACTION.REPORT_TAKEN_OVER,
+        ADMIN_AUDIT_ACTION.REPORT_DISMISSED,
+        ADMIN_AUDIT_ACTION.REPORT_SANCTIONED,
+        ADMIN_AUDIT_ACTION.REPORT_SANCTION_FAILED,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.LUMEN]: [ADMIN_AUDIT_ACTION.LUMEN_MANUAL_TRIGGERED],
+    [ADMIN_AUDIT_RESOURCE_TYPE.SUPPORT_TICKET]: [
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_CREATED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_ASSIGNED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_REASSIGNED,
+        ADMIN_AUDIT_ACTION.SUPPORT_CAPACITY_OVERRIDDEN,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_TRIAGED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_MESSAGE_POSTED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_STATUS_UPDATED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_RESOLVED,
+        ADMIN_AUDIT_ACTION.SUPPORT_TICKET_RELEASED,
+    ],
+    [ADMIN_AUDIT_RESOURCE_TYPE.SUPPORT_TICKET_ACTIVITY]: [ADMIN_AUDIT_ACTION.SUPPORT_TICKET_AUDIT_REPLAYED],
+};
+
+export const ADMIN_AUDIT_RESOURCE_OPTIONS: readonly AdminAuditFilterOption<AdminAuditResourceType>[] = (
+    Object.values(ADMIN_AUDIT_RESOURCE_TYPE) as AdminAuditResourceType[]
+).map((value) => ({
+    value,
+    label: ADMIN_AUDIT_RESOURCE_LABELS[value],
+}));
+
+export const ADMIN_AUDIT_ACTION_OPTIONS: readonly AdminAuditFilterOption<AdminAuditAction>[] = (
+    Object.values(ADMIN_AUDIT_ACTION) as AdminAuditAction[]
+).map((value) => ({
+    value,
+    label: ADMIN_AUDIT_ACTION_LABELS[value],
+}));
+
+function formatUnknownEnumLabel(rawValue: string): string {
+    const trimmed = rawValue.trim();
+    if (!trimmed) {
+        return 'Unknown';
+    }
+    return trimmed
+        .toLowerCase()
+        .split('_')
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
+}
+
+export function getAdminAuditResourceLabel(resourceType: string): string {
+    if (Object.prototype.hasOwnProperty.call(ADMIN_AUDIT_RESOURCE_LABELS, resourceType)) {
+        return ADMIN_AUDIT_RESOURCE_LABELS[resourceType as AdminAuditResourceType];
+    }
+    return formatUnknownEnumLabel(resourceType);
+}
+
+export function getAdminAuditActionLabel(action: string): string {
+    if (Object.prototype.hasOwnProperty.call(ADMIN_AUDIT_ACTION_LABELS, action)) {
+        return ADMIN_AUDIT_ACTION_LABELS[action as AdminAuditAction];
+    }
+    return formatUnknownEnumLabel(action);
+}

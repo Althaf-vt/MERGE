@@ -5,13 +5,9 @@ import { RESPONSE_MESSAGES } from '../../../../../shared/presentation/constants/
 import { ResolveReportDto } from '../../../application/dtos/admin-report.dto';
 import { CreateReportDto } from '../../../application/dtos/create-report.dto';
 import {
-  IClaimReportUseCase,
   ICreateReportUseCase,
   IGetAdminReportDetailUseCase,
   IGetAdminReportsUseCase,
-  IReleaseReportClaimUseCase,
-  IResolveReportUseCase,
-  ITakeoverReportClaimUseCase,
 } from '../../../application/interfaces/report-use-cases.interface';
 import { ReportResolutionDecision, ReportSanctionAction } from '../../../domain/enums/report.enums';
 import { AdminReportsController } from '../admin-reports.controller';
@@ -42,27 +38,25 @@ describe('Report Controllers', () => {
     });
   });
 
-  it('delegates admin claim and resolve endpoints with Super Admin role flag', async () => {
+  it('delegates admin claim, release, takeover, and resolve endpoints with expected response messages', async () => {
     const getQueueMock: jest.Mocked<IGetAdminReportsUseCase> = { execute: jest.fn() };
     const getDetailMock: jest.Mocked<IGetAdminReportDetailUseCase> = { execute: jest.fn() };
     const claimExecuteMock = jest.fn().mockResolvedValue({ id: 'rpt-1' });
-    const claimMock: jest.Mocked<IClaimReportUseCase> = { execute: claimExecuteMock };
-    const releaseMock: jest.Mocked<IReleaseReportClaimUseCase> = { execute: jest.fn() };
-    const takeoverMock: jest.Mocked<ITakeoverReportClaimUseCase> = { execute: jest.fn() };
+    const releaseExecuteMock = jest.fn().mockResolvedValue({ id: 'rpt-1' });
+    const takeoverExecuteMock = jest.fn().mockResolvedValue({ id: 'rpt-1' });
     const resolveExecuteMock = jest.fn().mockResolvedValue({
       report: { id: 'rpt-1' },
       bulkClosedReportIds: [],
       appliedSanction: ReportSanctionAction.WARN,
     });
-    const resolveMock: jest.Mocked<IResolveReportUseCase> = { execute: resolveExecuteMock };
 
     const controller = new AdminReportsController(
       getQueueMock,
       getDetailMock,
-      claimMock,
-      releaseMock,
-      takeoverMock,
-      resolveMock,
+      { execute: claimExecuteMock },
+      { execute: releaseExecuteMock },
+      { execute: takeoverExecuteMock },
+      { execute: resolveExecuteMock },
     );
 
     const req = {
@@ -72,6 +66,22 @@ describe('Report Controllers', () => {
     const claimResponse = await controller.claimReport('rpt-1', req);
     expect(claimResponse.message).toBe(RESPONSE_MESSAGES.ADMIN.REPORTS.CLAIMED);
     expect(claimExecuteMock).toHaveBeenCalledWith({
+      reportId: 'rpt-1',
+      adminId: 'super-1',
+      isSuperAdmin: true,
+    });
+
+    const releaseResponse = await controller.releaseClaim('rpt-1', req);
+    expect(releaseResponse.message).toBe(RESPONSE_MESSAGES.ADMIN.REPORTS.RELEASED);
+    expect(releaseExecuteMock).toHaveBeenCalledWith({
+      reportId: 'rpt-1',
+      adminId: 'super-1',
+      isSuperAdmin: true,
+    });
+
+    const takeoverResponse = await controller.takeoverClaim('rpt-1', req);
+    expect(takeoverResponse.message).toBe(RESPONSE_MESSAGES.ADMIN.REPORTS.TAKEN_OVER);
+    expect(takeoverExecuteMock).toHaveBeenCalledWith({
       reportId: 'rpt-1',
       adminId: 'super-1',
       isSuperAdmin: true,

@@ -25,6 +25,7 @@ import { AdminLoginPage } from './features/admin/auth/pages/admin-login.page';
 import { AdminProtectedRoute } from './features/admin/auth/components/admin-protected-route.component';
 import { AdminLayout } from './features/admin/dashboard/components/admin.layout';
 import { AdminDashboardPage } from './features/admin/dashboard/pages/admin-dashboard.page';
+import { AdminAuditLogsPage } from './features/admin/audit-logs/pages/admin-audit-logs.page';
 import { AdminPersistLogin } from './features/admin/auth/components/admin-persist-login.component';
 import { AdminPublicRoute } from './features/admin/auth/components/admin-public-route.component';
 import { AdminUsersPage } from './features/admin/users/pages/admin-users.page';
@@ -111,6 +112,7 @@ export const App = () => {
                             <Route path={APP_ROUTES.ADMIN.REPORT_DETAIL(':id')} element={<AdminReportDetailPage />} />
                             <Route path={APP_ROUTES.ADMIN.SETTINGS} element={<SystemSettingsPage />} />
                             <Route path={APP_ROUTES.ADMIN.ACCOUNT} element={<AdminAccountPage />} />
+                            <Route path={APP_ROUTES.ADMIN.AUDIT_LOGS} element={<AdminAuditLogsPage />} />
                         </Route>
                     </Route>
                 </Route>

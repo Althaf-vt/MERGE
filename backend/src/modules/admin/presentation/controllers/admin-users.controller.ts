@@ -10,6 +10,7 @@ import {
   Query,
   Req,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards/jwt-auth.guard';
 import {
@@ -41,9 +42,13 @@ import { ApiResponse } from '../../../../shared/presentation/interfaces/api-resp
 import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/response-messages.constant';
 import { FacadeUserDto } from '../../../users/application/interfaces/user-management-facade.interface';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
+import { AdminAuditAction } from '../../domain/enums/admin-audit.enums';
+import { AuditUserModeration } from '../decorators/user-moderation-audit-log.decorator';
+import { AdminAuditInterceptor } from '../interceptors/admin-audit.interceptor';
 
 @Controller(API_ENDPOINTS.ADMIN.USERS.BASE)
 @UseGuards(JwtAuthGuard, AdminSessionGuard, AdminPermissionsGuard)
+@UseInterceptors(AdminAuditInterceptor)
 export class AdminUsersController {
   constructor(
     @Inject(MANAGE_USER_STATUS_USE_CASE) private readonly _manageUserStatusUseCase: IManageUserStatusUseCase,
@@ -75,6 +80,7 @@ export class AdminUsersController {
   @Post(API_ENDPOINTS.ADMIN.USERS.SUSPEND)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.USERS_SUSPEND)
+  @AuditUserModeration(AdminAuditAction.USER_SUSPENDED)
   async suspendUser(
     @Param('id') targetUserId: string,
     @Body() dto: SuspendUserDto,
@@ -88,6 +94,7 @@ export class AdminUsersController {
   @Post(API_ENDPOINTS.ADMIN.USERS.UNSUSPEND)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.USERS_SUSPEND)
+  @AuditUserModeration(AdminAuditAction.USER_UNSUSPENDED)
   async unsuspendUser(
     @Param('id') targetUserId: string,
     @Body() dto: UnSuspendUserDto,
@@ -101,6 +108,7 @@ export class AdminUsersController {
   @Post(API_ENDPOINTS.ADMIN.USERS.BAN)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.USERS_BAN)
+  @AuditUserModeration(AdminAuditAction.USER_BANNED)
   async banUser(
     @Param('id') targetUserId: string,
     @Body() dto: BanUserDto,
@@ -114,6 +122,7 @@ export class AdminUsersController {
   @Post(API_ENDPOINTS.ADMIN.USERS.UNBAN)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.USERS_BAN)
+  @AuditUserModeration(AdminAuditAction.USER_UNBANNED)
   async unbanUser(
     @Param('id') targetUserId: string,
     @Body() dto: UnbanUserDto,

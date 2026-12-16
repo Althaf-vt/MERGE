@@ -5,10 +5,7 @@ import { tap } from 'rxjs/operators';
 import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { ApiResponse } from '../../../../shared/presentation/interfaces/api-response.interface';
-import {
-  IRecordAdminAuditLogUseCase,
-  RECORD_ADMIN_AUDIT_LOG_USE_CASE,
-} from '../../application/interfaces/admin-audit.use-cases.interface';
+import { ADMIN_AUDIT_FACADE, IAdminAuditFacade } from '../../application/interfaces/admin-audit-facade.interface';
 import { AUDIT_LOG_METADATA_KEY, AuditLogMetadataOptions } from '../decorators/audit-log.decorator';
 
 @Injectable()
@@ -17,7 +14,7 @@ export class AdminAuditInterceptor implements NestInterceptor {
 
   constructor(
     private readonly _reflector: Reflector,
-    @Inject(RECORD_ADMIN_AUDIT_LOG_USE_CASE) private readonly _recordAdminAuditLogUseCase: IRecordAdminAuditLogUseCase,
+    @Inject(ADMIN_AUDIT_FACADE) private readonly _adminAuditFacade: IAdminAuditFacade,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -54,15 +51,13 @@ export class AdminAuditInterceptor implements NestInterceptor {
 
               const details = metadata.extractDetails ? metadata.extractDetails(request, typedResponse) : undefined;
 
-              const ipAddress =
-                (request.headers['x-forwarded-for'] as string) ||
-                request.socket?.remoteAddress ||
-                request.ip ||
-                undefined;
+              const ipAddress = request.ip || request.socket?.remoteAddress || undefined;
 
-              const userAgent = (request.headers['user-agent'] as string) || undefined;
+              const rawUserAgent = request.headers['user-agent'];
+              const userAgent =
+                typeof rawUserAgent === 'string' && rawUserAgent.trim().length > 0 ? rawUserAgent.trim() : undefined;
 
-              await this._recordAdminAuditLogUseCase.execute({
+              await this._adminAuditFacade.recordAuditLog({
                 adminId,
                 adminEmail: request.user.email,
                 adminName: undefined,

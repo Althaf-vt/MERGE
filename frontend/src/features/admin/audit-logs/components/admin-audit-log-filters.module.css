@@ -1,0 +1,104 @@
+.form {
+    margin-bottom: 24px;
+    color-scheme: dark;
+    container-type: inline-size;
+}
+
+:global(.admin-portal-root[data-theme='light']) .form {
+    color-scheme: light;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+@container (min-width: 420px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 640px) {
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 1050px) {
+    .grid {
+        grid-template-columns: 1fr 1fr 1.35fr 1.35fr 0.85fr 0.85fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-secondary);
+}
+
+.field > input,
+.field > select {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+}
+
+.field > select {
+    cursor: pointer;
+}
+
+.field > input::placeholder {
+    color: var(--admin-text-subtle);
+}
+
+.footer {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.timezoneNote {
+    font-size: 11px;
+    color: var(--admin-text-subtle);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.form .applyButton {
+    color: var(--admin-accent-text);
+    background-color: var(--admin-accent-bg);
+    border-color: var(--admin-accent-text);
+}
+
+.form .applyButton:hover {
+    opacity: 0.9;
+}
+
+.errorBanner {
+    margin-top: 12px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--admin-danger-text);
+    background-color: var(--admin-danger-bg);
+    border: 1px solid var(--admin-danger-border);
+    border-radius: 4px;
+}

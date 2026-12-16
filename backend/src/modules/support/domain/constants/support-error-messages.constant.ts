@@ -58,6 +58,7 @@ export const SUPPORT_ERROR_MESSAGES = {
   ACTIVITY_SUMMARY_REQUIRED: 'Support ticket activity summary is required.',
   ASSIGNMENT_ACTIVITY_NOT_FOUND: 'Support assignment activity not found.',
   ACTIVITY_NOT_AUDITABLE: 'The activity cannot be replayed as a supervisor assignment.',
+  INTAKE_ACTIVITY_NOT_AUDITABLE: 'The ticket intake activity is missing required audit fields.',
   ASSIGNMENT_AUDIT_PUBLISH_FAILED: (activityId: string) =>
     `Failed to publish the audit event for Support activity ${activityId}.`,
   CLASSIFIER_CONFIG_ERROR: 'Support AI classifier API key is missing or invalid in server configuration.',

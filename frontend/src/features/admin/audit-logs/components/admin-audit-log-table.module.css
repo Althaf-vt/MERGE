@@ -1,0 +1,139 @@
+.table {
+    min-width: 760px;
+}
+
+.cellStack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.primaryText {
+    color: var(--admin-text-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.secondaryText,
+.timestamp {
+    color: var(--admin-text-secondary);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.timestamp,
+.viewButton {
+    white-space: nowrap;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badgeSystem {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.badgeSkipped {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+}
+
+.badgeGenerated {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+}
+
+.detailsModal {
+    max-height: calc(100dvh - 32px);
+}
+
+.detailsBody {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.detailsBody > .badge {
+    align-self: flex-start;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+}
+
+.detailItem {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.detailLabel,
+.sectionTitle {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-subtle);
+    overflow-wrap: anywhere;
+}
+
+.detailValueRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.detailValue {
+    font-size: 12px;
+    color: var(--admin-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.resourceLink {
+    color: var(--admin-accent-text);
+    text-underline-offset: 2px;
+}
+
+.resourceLink:focus-visible {
+    outline: 2px solid var(--admin-ring);
+    outline-offset: 2px;
+}
+
+.copyButton {
+    flex-shrink: 0;
+}
+
+.sectionTitle {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.emptyDetails {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+}

@@ -591,10 +591,36 @@ describe('Support ticket APIs (HTTP + AppModule + MongoDB replica set + Redis)',
       strict: false,
     });
     await waitUntil(async () => {
-      const count = await auditModel.countDocuments({ supportActivityId: assignmentActivity.id });
-      return count === 1;
+      const [assignmentCount, userIntakeCount, appealIntakeCount] = await Promise.all([
+        auditModel.countDocuments({ supportActivityId: assignmentActivity.id }),
+        auditModel.countDocuments({
+          resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+          resourceId: firstTicket.id,
+          action: AdminAuditAction.SUPPORT_TICKET_CREATED,
+        }),
+        auditModel.countDocuments({
+          resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+          resourceId: appealTicket.ticket.id,
+          action: AdminAuditAction.SUPPORT_TICKET_CREATED,
+        }),
+      ]);
+      return assignmentCount === 1 && userIntakeCount === 1 && appealIntakeCount === 1;
     });
     expect(await auditModel.countDocuments({ supportActivityId: assignmentActivity.id })).toBe(1);
+    expect(
+      await auditModel.countDocuments({
+        resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+        resourceId: firstTicket.id,
+        action: AdminAuditAction.SUPPORT_TICKET_CREATED,
+      }),
+    ).toBe(1);
+    expect(
+      await auditModel.countDocuments({
+        resourceType: AdminAuditResourceType.SUPPORT_TICKET,
+        resourceId: appealTicket.ticket.id,
+        action: AdminAuditAction.SUPPORT_TICKET_CREATED,
+      }),
+    ).toBe(1);
     expect(
       await auditModel.countDocuments({
         resourceType: AdminAuditResourceType.SUPPORT_TICKET_ACTIVITY,

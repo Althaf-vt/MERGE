@@ -68,6 +68,8 @@ import {
 import { RecordAdminAuditLogUseCase } from './application/use-cases/record-admin-audit-log.use-case';
 import { GetAdminAuditLogsUseCase } from './application/use-cases/get-admin-audit-logs.use-case';
 import { GetScenarioActivityHistoryUseCase } from './application/use-cases/get-scenario-activity-history.use-case';
+import { ADMIN_AUDIT_FACADE } from './application/interfaces/admin-audit-facade.interface';
+import { AdminAuditFacade } from './application/services/admin-audit.facade';
 import { AdminAuditInterceptor } from './presentation/interceptors/admin-audit.interceptor';
 import { MANAGE_USER_STATUS_USE_CASE } from './application/interfaces/manage-user-status.use-case.interface';
 import { ManageUserStatusUseCase } from './application/use-cases/manage-user-status.use-case';
@@ -133,6 +135,8 @@ import {
 } from './application/use-cases/manage-photo-verification.use-case';
 import { UserPhotoFlaggedListener } from './application/listeners/user-photo-flagged.listener';
 import { SupportAssignmentAuditListener } from './application/listeners/support-assignment-audit.listener';
+import { ReportSanctionAuditListener } from './application/listeners/report-sanction-audit.listener';
+import { SupportTicketIntakeAuditListener } from './application/listeners/support-ticket-intake-audit.listener';
 import { PhotoVerificationController } from './presentation/controllers/photo-verification.controller';
 import {
   PhotoVerificationTaskSchema,
@@ -479,9 +483,12 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: ADMIN_SUPPORT_FACADE, useClass: AdminSupportFacade },
     { provide: AUTHORIZE_ADMIN_SESSION_USE_CASE, useClass: AuthorizeAdminSessionUseCase },
     { provide: ADMIN_SESSION_AUTHORIZATION_FACADE, useClass: AdminSessionAuthorizationFacade },
+    { provide: ADMIN_AUDIT_FACADE, useClass: AdminAuditFacade },
     AdminAuditInterceptor,
     // Register Event Listener
     SupportAssignmentAuditListener,
+    ReportSanctionAuditListener,
+    SupportTicketIntakeAuditListener,
     UserPhotoFlaggedListener,
     UserKycEscalatedListener,
     UserKycAutoApprovedListener,
@@ -492,7 +499,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     ADMIN_SUPPORT_FACADE,
     AdminAuditInterceptor,
     ADMIN_SESSION_AUTHORIZATION_FACADE,
-    RECORD_ADMIN_AUDIT_LOG_USE_CASE,
+    ADMIN_AUDIT_FACADE,
   ],
 })
 export class AdminModule {}

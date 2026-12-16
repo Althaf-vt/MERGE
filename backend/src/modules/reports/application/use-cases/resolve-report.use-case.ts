@@ -1,6 +1,16 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  IDomainEventPublisher,
+} from '../../../../shared/domain/events/domain-event-publisher.interface';
+import {
+  REPORT_SANCTION_ENFORCEMENT_FAILED,
+  REPORT_SANCTION_ENFORCEMENT_OUTCOME_FAILED,
+  ReportSanctionEnforcementFailedEvent,
+} from '../../../../shared/domain/events/report-sanction-audit-events.contract';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { normalizeError } from '../../../../shared/domain/utils/error.util';
 import {
   IUserManagementFacade,
   USER_MANAGEMENT_FACADE,
@@ -15,11 +25,15 @@ import { ReportDtoMapper } from '../mappers/report-dto.mapper';
 
 @Injectable()
 export class ResolveReportUseCase implements IResolveReportUseCase {
+  private readonly logger = new Logger(ResolveReportUseCase.name);
+
   constructor(
     @Inject(REPORT_REPOSITORY)
     private readonly reportRepository: IReportRepository,
     @Inject(USER_MANAGEMENT_FACADE)
     private readonly userManagementFacade: IUserManagementFacade,
+    @Inject(DOMAIN_EVENT_PUBLISHER)
+    private readonly domainEventPublisher: IDomainEventPublisher,
   ) {}
 
   public async execute(command: ResolveReportCommand): Promise<ResolveReportResponseDto> {
@@ -61,12 +75,35 @@ export class ResolveReportUseCase implements IResolveReportUseCase {
     });
 
     if (appliedSanction) {
-      await this.applyUserSanction(
-        report.reportedUserId,
-        appliedSanction,
-        report.resolution?.moderationNote ?? '',
-        dto,
-      );
+      try {
+        await this.applyUserSanction(
+          report.reportedUserId,
+          appliedSanction,
+          report.resolution?.moderationNote ?? '',
+          dto,
+        );
+      } catch (error: unknown) {
+        const committedReportId = report.id ?? command.reportId.trim();
+        const failureEvent: ReportSanctionEnforcementFailedEvent = {
+          eventName: REPORT_SANCTION_ENFORCEMENT_FAILED,
+          occuredOn: new Date(),
+          reportId: committedReportId,
+          adminId,
+          sanction: appliedSanction,
+          enforcementOutcome: REPORT_SANCTION_ENFORCEMENT_OUTCOME_FAILED,
+          bulkClosedReportIds: persistenceResult.bulkClosedReportIds,
+        };
+        try {
+          await this.domainEventPublisher.publish(failureEvent);
+        } catch (publishError: unknown) {
+          const { message, stack } = normalizeError(publishError);
+          this.logger.error(
+            `Failed to publish ${REPORT_SANCTION_ENFORCEMENT_FAILED} for report ${committedReportId}: ${message}`,
+            stack,
+          );
+        }
+        throw error;
+      }
     }
 
     return ReportDtoMapper.toResolveResponseDto(report, persistenceResult.bulkClosedReportIds, appliedSanction);

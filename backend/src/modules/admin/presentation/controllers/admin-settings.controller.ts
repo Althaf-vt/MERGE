@@ -38,6 +38,7 @@ import {
   SYSTEM_SETTINGS_ADMIN_FACADE,
 } from '../../../system-settings/application/interfaces/system-settings-admin-facade.interface';
 import { AdminSessionGuard } from '../../infrastructure/security/guards/admin-session.guard';
+import { ADMIN_SETTINGS_AUDIT_SECTION } from '../../domain/constants/admin-audit.constants';
 import { AuditSettingsUpdate } from '../decorators/settings-audit-log.decorator';
 import { AdminAuditInterceptor } from '../interceptors/admin-audit.interceptor';
 
@@ -61,7 +62,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.GENERAL)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.GENERAL)
   async updateGeneral(
     @Body() dto: UpdateGeneralSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -73,7 +74,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.AUTHENTICATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.AUTHENTICATION)
   async updateAuthentication(
     @Body() dto: UpdateAuthSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -85,7 +86,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.MONETIZATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.MONETIZATION)
   async updateMonetization(
     @Body() dto: UpdateMonetizationSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -97,7 +98,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.AI_FEATURES)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.AI_FEATURES)
   async updateAiFeatures(
     @Body() dto: UpdateAiFeaturesSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -109,7 +110,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.MODERATION)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.MODERATION)
   async updateModeration(
     @Body() dto: UpdateModerationSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -121,7 +122,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.SUPPORT)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.SUPPORT)
   async updateSupport(
     @Body() dto: UpdateSupportSettingsDto,
     @Req() req: AuthenticatedRequest,
@@ -133,7 +134,7 @@ export class AdminSettingsController {
   @Patch(API_ENDPOINTS.ADMIN.SETTINGS.NOTIFICATIONS)
   @HttpCode(HttpStatus.OK)
   @RequirePermissions(AdminPermission.SETTINGS_EDIT)
-  @AuditSettingsUpdate()
+  @AuditSettingsUpdate(ADMIN_SETTINGS_AUDIT_SECTION.NOTIFICATIONS)
   async updateNotifications(
     @Body() dto: UpdateNotificationSettingsDto,
     @Req() req: AuthenticatedRequest,

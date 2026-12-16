@@ -10,10 +10,13 @@ const ACTIVITY_ID = 'assignment-activity';
 
 describe('ReplaySupportAssignmentAuditUseCase', () => {
   function createReplay(metadata: SupportActivityMetadata, capacityOverridden: boolean) {
+    const activityType = metadata.previousAssigneeId
+      ? SupportActivityType.TICKET_REASSIGNED
+      : SupportActivityType.TICKET_ASSIGNED;
     const activity = SupportTicketActivity.restore({
       id: ACTIVITY_ID,
       ticketId: 'ticket',
-      activityType: SupportActivityType.TICKET_ASSIGNED,
+      activityType,
       actorType: SupportSenderType.ADMIN,
       actorId: 'supervisor',
       summary: 'Ticket assigned',
@@ -28,14 +31,26 @@ describe('ReplaySupportAssignmentAuditUseCase', () => {
   }
 
   it.each([
-    [{ reason: '  Cover the queue  ' }, true, 'Cover the queue'],
-    [{}, false, null],
-  ])('replays a saved activity with metadata %p', async (metadata, capacityOverridden, reason) => {
+    [{ reason: '  Cover the queue  ' }, true, 'Cover the queue', null],
+    [{}, false, null, null],
+    [{ previousAssigneeId: 'agent-prev', reason: 'Reassign override' }, true, 'Reassign override', 'agent-prev'],
+  ])('replays a saved activity with metadata %p', async (metadata, capacityOverridden, reason, previousAssigneeId) => {
     const { publish, replay } = createReplay(metadata, capacityOverridden);
 
     await replay.execute(ACTIVITY_ID);
 
-    expect(publish).toHaveBeenCalledWith(expect.objectContaining({ reason, capacityOverridden }));
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        activityId: ACTIVITY_ID,
+        ticketId: 'ticket',
+        actorId: 'supervisor',
+        assigneeId: 'agent',
+        previousAssigneeId,
+        reason,
+        capacityOverridden,
+        occuredOn: new Date('2026-12-01T00:00:00Z'),
+      }),
+    );
   });
 
   it.each<SupportActivityMetadata>([{}, { reason: '  ' }, { reason: 42 }])(

@@ -1,25 +1,26 @@
 import { AdminSystemSettingsResponseDto } from '../../../system-settings/application/dtos/system-settings-response.dto';
+import { ADMIN_SETTINGS_AUDIT_FIELDS, AdminSettingsAuditSection } from '../../domain/constants/admin-audit.constants';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import { AuditLog } from './audit-log.decorator';
-
-const OPTIMISTIC_LOCK_FIELD = 'expectedVersion';
 
 const extractChangedFieldKeys = (body: unknown): string[] => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return [];
   }
 
-  return Object.keys(body).filter((key) => key !== OPTIMISTIC_LOCK_FIELD);
+  return Object.entries(body)
+    .filter(([key, value]) => key !== ADMIN_SETTINGS_AUDIT_FIELDS.OPTIMISTIC_LOCK_FIELD && value !== undefined)
+    .map(([key]) => key);
 };
 
-export const AuditSettingsUpdate = () =>
+export const AuditSettingsUpdate = (section?: AdminSettingsAuditSection) =>
   AuditLog<AdminSystemSettingsResponseDto>({
     action: AdminAuditAction.SETTINGS_UPDATED,
     resourceType: AdminAuditResourceType.SETTINGS,
     extractResourceId: (_req, res) => res.data?.id,
     extractDetails: (req, res) => ({
-      section: res.data?.lastUpdatedSection ?? null,
-      version: res.data?.version,
+      section: section ?? res.data?.lastUpdatedSection ?? null,
+      version: typeof res.data?.version === 'number' ? res.data.version : null,
       changedFields: extractChangedFieldKeys(req.body),
     }),
   });

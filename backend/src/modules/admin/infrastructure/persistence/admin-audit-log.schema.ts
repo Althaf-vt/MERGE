@@ -41,6 +41,8 @@ export class AdminAuditLogSchemaClass {
 
 export const AdminAuditLogSchema = SchemaFactory.createForClass(AdminAuditLogSchemaClass);
 
-AdminAuditLogSchema.index({ resourceType: 1, resourceId: 1, createdAt: -1 });
-AdminAuditLogSchema.index({ adminId: 1, createdAt: -1 });
-AdminAuditLogSchema.index({ createdAt: -1 });
+AdminAuditLogSchema.index({ resourceType: 1, resourceId: 1, createdAt: -1, _id: -1 });
+AdminAuditLogSchema.index({ resourceType: 1, action: 1, createdAt: -1, _id: -1 });
+AdminAuditLogSchema.index({ action: 1, createdAt: -1, _id: -1 });
+AdminAuditLogSchema.index({ adminId: 1, createdAt: -1, _id: -1 });
+AdminAuditLogSchema.index({ createdAt: -1, _id: -1 });

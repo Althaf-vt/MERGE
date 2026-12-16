@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { ADMIN_AUDIT_QUERY_LIMITS } from '../../domain/constants/admin-audit.constants';
 import { AdminAuditLog } from '../../domain/entities/admin-audit-log.entity';
 import { AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import {
@@ -43,8 +44,11 @@ export class AdminAuditLogRepository implements IAdminAuditLogRepository {
   }
 
   async findAllPaginated(filters: GetAdminAuditLogsFilters): Promise<PaginatedAdminAuditLogsResult> {
-    const page = Math.max(1, filters.page || 1);
-    const limit = Math.max(1, Math.min(100, filters.limit || 20));
+    const page = Math.max(ADMIN_AUDIT_QUERY_LIMITS.MIN_PAGE, filters.page || ADMIN_AUDIT_QUERY_LIMITS.MIN_PAGE);
+    const limit = Math.max(
+      ADMIN_AUDIT_QUERY_LIMITS.MIN_LIMIT,
+      Math.min(ADMIN_AUDIT_QUERY_LIMITS.MAX_LIMIT, filters.limit || ADMIN_AUDIT_QUERY_LIMITS.DEFAULT_LIMIT),
+    );
     const skip = (page - 1) * limit;
 
     const query: Record<string, unknown> = {};
@@ -77,7 +81,7 @@ export class AdminAuditLogRepository implements IAdminAuditLogRepository {
     }
 
     const [documents, total] = await Promise.all([
-      this._model.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
+      this._model.find(query).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).exec(),
       this._model.countDocuments(query).exec(),
     ]);
 
@@ -92,8 +96,8 @@ export class AdminAuditLogRepository implements IAdminAuditLogRepository {
   async findByResource(
     resourceType: AdminAuditResourceType,
     resourceId: string,
-    page = 1,
-    limit = 20,
+    page = ADMIN_AUDIT_QUERY_LIMITS.MIN_PAGE,
+    limit = ADMIN_AUDIT_QUERY_LIMITS.DEFAULT_LIMIT,
   ): Promise<PaginatedAdminAuditLogsResult> {
     return this.findAllPaginated({
       resourceType,

@@ -6,6 +6,7 @@ export function AdminTable<T>({
     columns,
     data,
     keyExtractor,
+    ariaLabel,
     isLoading = false,
     isFetching = false,
     loadingMessage = 'INITIALIZING DATA STREAM...',
@@ -16,11 +17,16 @@ export function AdminTable<T>({
 }: AdminTableProps<T>): React.ReactElement {
     return (
         <div className={`${styles.tableWrapper} ${wrapperClassName}`.trim()}>
-            <table className={`${styles.table} ${tableClassName}`.trim()}>
+            <table className={`${styles.table} ${tableClassName}`.trim()} aria-label={ariaLabel}>
                 <thead>
                     <tr>
                         {columns.map((column, index) => (
-                            <th key={column.id || index} className={column.className} style={column.headerStyle}>
+                            <th
+                                key={column.id || index}
+                                className={column.className}
+                                style={column.headerStyle}
+                                scope="col"
+                            >
                                 {column.header}
                             </th>
                         ))}

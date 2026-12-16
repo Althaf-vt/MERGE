@@ -19,6 +19,7 @@ import {
     REPORT_SEVERITY_LABELS,
     REPORT_STATUS_LABELS,
 } from '../constants/admin-reports.constants';
+import listStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import styles from './admin-reports-queue.module.css';
 
 export const AdminReportsQueuePage: React.FC = () => {
@@ -80,11 +81,11 @@ export const AdminReportsQueuePage: React.FC = () => {
     };
 
     return (
-        <AdminPageTransition className={styles.container}>
-            <header className={styles.header}>
+        <AdminPageTransition className={listStyles.container}>
+            <header className={listStyles.header}>
                 <div>
-                    <h1 className={styles.title}>USER REPORT QUEUE</h1>
-                    <p className={styles.subtitle}>
+                    <h1 className={listStyles.title}>USER REPORT QUEUE</h1>
+                    <p className={listStyles.subtitle}>
                         PRIORITY-RANKED SAFETY REPORTS · ATOMIC CLAIM-BASED INVESTIGATION &amp; ENFORCEMENT.
                     </p>
                 </div>
@@ -92,7 +93,7 @@ export const AdminReportsQueuePage: React.FC = () => {
                 <div className={styles.controls}>
                     <select
                         aria-label="Filter by status"
-                        className={styles.select}
+                        className={listStyles.control}
                         value={statusFilter}
                         onChange={(e) => {
                             setStatusFilter(e.target.value as ReportStatus | 'ALL');
@@ -109,7 +110,7 @@ export const AdminReportsQueuePage: React.FC = () => {
 
                     <select
                         aria-label="Filter by claim status"
-                        className={styles.select}
+                        className={listStyles.control}
                         value={claimFilter}
                         onChange={(e) => {
                             setClaimFilter(e.target.value as ReportClaimStatus | 'ALL');
@@ -126,7 +127,7 @@ export const AdminReportsQueuePage: React.FC = () => {
 
                     <select
                         aria-label="Filter by severity"
-                        className={styles.select}
+                        className={listStyles.control}
                         value={String(severityFilter)}
                         onChange={(e) => {
                             const val = e.target.value;
@@ -144,7 +145,7 @@ export const AdminReportsQueuePage: React.FC = () => {
 
                     <select
                         aria-label="Filter by source"
-                        className={styles.select}
+                        className={listStyles.control}
                         value={sourceFilter}
                         onChange={(e) => {
                             setSourceFilter(e.target.value as ReportSource | 'ALL');
@@ -169,14 +170,14 @@ export const AdminReportsQueuePage: React.FC = () => {
                     </button>
 
                     {hasActiveFilters && (
-                        <button type="button" className={styles.actionBtn} onClick={handleResetFilters}>
+                        <button type="button" className={listStyles.actionButton} onClick={handleResetFilters}>
                             RESET
                         </button>
                     )}
 
                     <button
                         type="button"
-                        className={styles.actionBtn}
+                        className={listStyles.actionButton}
                         onClick={() => void refetch()}
                         disabled={isFetching}
                     >

@@ -25,10 +25,15 @@ import {
   ITriggerAdminLumenForUserUseCase,
   TRIGGER_ADMIN_LUMEN_FOR_USER_USE_CASE,
 } from '../../application/interfaces/lumen-admin.use-cases.interface';
+import {
+  AuditLumenManualTrigger,
+  UseAdminLumenAudit,
+} from '../../../admin/presentation/contracts/admin-lumen-http.contract';
 
 @Controller(API_ENDPOINTS.ADMIN.LUMEN.BASE)
 @UseGuards(JwtAuthGuard, AdminPermissionsGuard)
 @RequirePermissions(AdminPermission.LUMEN_MANAGE)
+@UseAdminLumenAudit()
 export class AdminLumenController {
   constructor(
     @Inject(GET_ADMIN_LUMEN_RECOMMENDATIONS_USE_CASE)
@@ -65,6 +70,7 @@ export class AdminLumenController {
 
   @Post(API_ENDPOINTS.ADMIN.LUMEN.TRIGGER_USER)
   @HttpCode(HttpStatus.OK)
+  @AuditLumenManualTrigger()
   public async triggerForUser(@Param('userId') userId: string): Promise<ApiResponse<AdminTriggerLumenResponseDto>> {
     const result = await this._triggerAdminLumenForUserUseCase.execute(userId);
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.LUMEN.TRIGGERED, result);
