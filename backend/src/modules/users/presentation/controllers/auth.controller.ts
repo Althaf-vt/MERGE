@@ -38,6 +38,7 @@ import { RESPONSE_MESSAGES } from '../../../../shared/presentation/constants/res
 import { UserResponseDto } from '../../application/dtos/user-response.dto';
 import { CookieUtil, COOKIE_NAMES } from '../../../../shared/presentation/utils/cookie.util';
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
+import { USER_POLICY } from '../../domain/constants/user.constants';
 
 @Controller(API_ENDPOINTS.AUTH.BASE)
 export class AuthController {
@@ -83,7 +84,9 @@ export class AuthController {
   ): Promise<ApiResponse<{ accessToken: string; user: UserResponseDto }>> {
     const result = await this._loginUserUseCase.execute(dto, client.deviceInfo, client.ipAddress);
 
-    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken);
+    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken, {
+      maxAge: result.sessionTtlSeconds * USER_POLICY.MILLISECONDS_PER_SECOND,
+    });
 
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.LOGIN_SUCCESS, {
       accessToken: result.accessToken,
@@ -114,7 +117,10 @@ export class AuthController {
   ): Promise<ApiResponse<{ accessToken: string; user: UserResponseDto }>> {
     const result = await this._googleLoginUseCase.execute(dto, client.deviceInfo, client.ipAddress);
 
-    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken, { sameSite: 'lax' });
+    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken, {
+      sameSite: 'lax',
+      maxAge: result.sessionTtlSeconds * USER_POLICY.MILLISECONDS_PER_SECOND,
+    });
 
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.LOGIN_SUCCESS, {
       accessToken: result.accessToken,
@@ -133,7 +139,9 @@ export class AuthController {
     if (!refreshToken) throw new UnauthorizedException('No refresh token found');
 
     const result = await this._refreshTokenUseCase.execute({ refreshToken });
-    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken);
+    CookieUtil.setAuthCookie(res, COOKIE_NAMES.USER_REFRESH_TOKEN, result.refreshToken, {
+      maxAge: result.sessionTtlSeconds * USER_POLICY.MILLISECONDS_PER_SECOND,
+    });
 
     return ApiResponseHelper.success(RESPONSE_MESSAGES.AUTH.TOKEN_REFRESHED, {
       accessToken: result.accessToken,
