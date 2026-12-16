@@ -14,6 +14,12 @@ export const SYSTEM_SETTINGS_ERROR_MESSAGES = {
   INVALID_SLA_RESOLUTION_WINDOW: (priority: string) =>
     `SLA resolutionMinutes must be greater than firstResponseMinutes for ${priority}.`,
   INVALID_TEMPLATE_LENGTH: (field: string, max: number) => `${field} cannot exceed ${max} characters.`,
+  INVALID_TEMPLATE_FIELD_LENGTH: (field: string, min: number, max: number) =>
+    `${field} must be between ${min} and ${max} characters.`,
+  INVALID_TEMPLATE_KEY: 'Template key must be 1 to 64 ASCII alphanumeric characters separated by single underscores.',
+  INVALID_TEMPLATE_FLAG: (field: string) => `${field} must be a boolean.`,
+  INVALID_TEMPLATE_ID: 'Template id must be a non-empty string.',
+  INVALID_TEMPLATE_TIMESTAMP: (field: string) => `${field} must be a valid ISO-8601 timestamp string.`,
   INVALID_SETTINGS_VERSION: 'System settings version must be a valid SemVer string (MAJOR.MINOR.PATCH).',
   INVALID_LEGACY_VERSION_REVISION: 'Legacy system settings version must be a positive safe integer.',
   CONFLICTING_REVISION_TOKENS: 'expectedRevision and expectedVersion must match when both are provided.',
