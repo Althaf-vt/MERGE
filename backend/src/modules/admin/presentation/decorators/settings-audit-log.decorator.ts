@@ -20,7 +20,8 @@ export const AuditSettingsUpdate = (section?: AdminSettingsAuditSection) =>
     extractResourceId: (_req, res) => res.data?.id,
     extractDetails: (req, res) => ({
       section: section ?? res.data?.lastUpdatedSection ?? null,
-      version: typeof res.data?.version === 'number' ? res.data.version : null,
+      revision: typeof res.data?.revision === 'number' ? res.data.revision : null,
+      version: typeof res.data?.version === 'string' ? res.data.version : null,
       changedFields: extractChangedFieldKeys(req.body),
     }),
   });
