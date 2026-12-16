@@ -76,6 +76,29 @@ export interface NotificationTemplateCopy {
   body: string;
 }
 
+export interface NotificationTemplateEditableInput {
+  key: string;
+  name: string;
+  description: string;
+  subject: string;
+  body: string;
+  isEnabled: boolean;
+}
+
+export interface NotificationTemplateRecord extends NotificationTemplateEditableInput {
+  id: string;
+  isCore: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CoreNotificationTemplateMetadata {
+  id: string;
+  key: string;
+  name: string;
+  description: string;
+}
+
 export interface NotificationTemplatesMap {
   lumenMatchAlert: NotificationTemplateCopy;
   subscriptionExpiry: NotificationTemplateCopy;
