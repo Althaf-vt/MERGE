@@ -11,6 +11,7 @@ import type {
     ModerationSettingsDto,
     MonetizationSettingsDto,
     NotificationSettingsDto,
+    NotificationTemplateEditableDto,
     SupportSettingsDto,
 } from '../types/admin-settings.types';
 
@@ -225,8 +226,7 @@ export const supportSettingsSchema: z.ZodType<SupportSettingsDto> = z.object({
     ),
 });
 
-const notificationTemplateRecordSchema = z.object({
-    id: z.string(),
+const notificationTemplateEditableShape = {
     key: z
         .string()
         .trim()
@@ -270,8 +270,17 @@ const notificationTemplateRecordSchema = z.object({
             ADMIN_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH,
             `Body cannot exceed ${ADMIN_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH} characters.`,
         ),
-    isCore: z.boolean(),
     isEnabled: z.boolean(),
+};
+
+export const notificationTemplateFormSchema: z.ZodType<NotificationTemplateEditableDto> = z.object(
+    notificationTemplateEditableShape,
+);
+
+const notificationTemplateRecordSchema = z.object({
+    id: z.string(),
+    ...notificationTemplateEditableShape,
+    isCore: z.boolean(),
     createdAt: z.string(),
     updatedAt: z.string(),
 });
