@@ -14,7 +14,7 @@ import styles from './settings-shared.module.css';
 
 export interface NotificationSettingsFormProps {
     initialValues: NotificationSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
     onSaveSuccess: (sectionLabel: string, version: number) => void;
@@ -22,7 +22,7 @@ export interface NotificationSettingsFormProps {
 
 export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -48,7 +48,7 @@ export const NotificationSettingsForm: React.FC<NotificationSettingsFormProps> =
         try {
             const response = await updateNotifications({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             if (response.data) {
                 reset(response.data.notifications);

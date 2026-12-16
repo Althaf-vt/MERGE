@@ -11,7 +11,7 @@ import styles from './settings-shared.module.css';
 
 export interface MonetizationSettingsFormProps {
     initialValues: MonetizationSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
     onSaveSuccess: (sectionLabel: string, version: number) => void;
@@ -33,7 +33,7 @@ const buildMonetizationImpactBullets = (
 
 export const MonetizationSettingsForm: React.FC<MonetizationSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -65,7 +65,7 @@ export const MonetizationSettingsForm: React.FC<MonetizationSettingsFormProps> =
         try {
             const response = await updateMonetization({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             setPendingConfirmValues(null);
             if (response.data) {

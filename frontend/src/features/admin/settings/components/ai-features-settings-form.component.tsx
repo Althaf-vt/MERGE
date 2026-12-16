@@ -11,7 +11,7 @@ import styles from './settings-shared.module.css';
 
 export interface AiFeaturesSettingsFormProps {
     initialValues: AiFeaturesSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
     onSaveSuccess: (sectionLabel: string, version: number) => void;
@@ -30,7 +30,7 @@ const buildAiImpactBullets = (initialValues: AiFeaturesSettingsDto, nextValues: 
 
 export const AiFeaturesSettingsForm: React.FC<AiFeaturesSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -61,7 +61,7 @@ export const AiFeaturesSettingsForm: React.FC<AiFeaturesSettingsFormProps> = ({
         try {
             const response = await updateAiFeatures({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             setPendingConfirmValues(null);
             if (response.data) {

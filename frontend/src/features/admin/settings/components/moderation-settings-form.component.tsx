@@ -11,7 +11,7 @@ import styles from './settings-shared.module.css';
 
 export interface ModerationSettingsFormProps {
     initialValues: ModerationSettingsDto;
-    expectedVersion: number;
+    expectedRevision: number;
     canEdit: boolean;
     onConflictDetected: () => void;
     onSaveSuccess: (sectionLabel: string, version: number) => void;
@@ -33,7 +33,7 @@ const getThresholdBadgeMeta = (value: number): { label: string; className: strin
 
 export const ModerationSettingsForm: React.FC<ModerationSettingsFormProps> = ({
     initialValues,
-    expectedVersion,
+    expectedRevision,
     canEdit,
     onConflictDetected,
     onSaveSuccess,
@@ -66,7 +66,7 @@ export const ModerationSettingsForm: React.FC<ModerationSettingsFormProps> = ({
         try {
             const response = await updateModeration({
                 ...values,
-                expectedVersion,
+                expectedRevision,
             }).unwrap();
             setPendingConfirmValues(null);
             if (response.data) {

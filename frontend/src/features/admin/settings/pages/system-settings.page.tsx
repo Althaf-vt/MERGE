@@ -84,7 +84,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <GeneralSettingsForm
                         key={formKey}
                         initialValues={data.general}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -95,7 +95,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <AuthSettingsForm
                         key={formKey}
                         initialValues={data.authentication}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -106,7 +106,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <MonetizationSettingsForm
                         key={formKey}
                         initialValues={data.monetization}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -117,7 +117,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <AiFeaturesSettingsForm
                         key={formKey}
                         initialValues={data.aiFeatures}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -128,7 +128,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <ModerationSettingsForm
                         key={formKey}
                         initialValues={data.moderation}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -139,7 +139,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <SupportSettingsForm
                         key={formKey}
                         initialValues={data.support}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
@@ -150,7 +150,7 @@ export const SystemSettingsPage: React.FC = () => {
                     <NotificationSettingsForm
                         key={formKey}
                         initialValues={data.notifications}
-                        expectedVersion={data.version}
+                        expectedRevision={data.version}
                         canEdit={canEdit}
                         onConflictDetected={handleConflictDetected}
                         onSaveSuccess={handleSaveSuccess}
