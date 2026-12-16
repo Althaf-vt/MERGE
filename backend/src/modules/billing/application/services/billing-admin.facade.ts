@@ -3,6 +3,11 @@ import {
   AdminBillingHistoryQueryDto,
   PaginatedBillingHistoryResponseDto,
 } from '../dtos/billing-transaction-response.dto';
+import { BillingUserActivityDto } from '../dtos/billing-user-activity.dto';
+import {
+  GET_USER_BILLING_ACTIVITY_USE_CASE,
+  IGetUserBillingActivityUseCase,
+} from '../interfaces/get-user-billing-activity.use-case.interface';
 import { CreditPackResponseDto } from '../dtos/credit-pack-response.dto';
 import { CreateCreditPackDto, UpdateCreditPackDto } from '../dtos/manage-credit-pack.dto';
 import { CreateSubscriptionPlanDto, UpdateSubscriptionPlanDto } from '../dtos/manage-plan.dto';
@@ -34,6 +39,8 @@ export class BillingAdminFacade implements IBillingAdminFacade {
   constructor(
     @Inject(GET_ADMIN_BILLING_HISTORY_USE_CASE)
     private readonly _getAdminBillingHistoryUseCase: IGetAdminBillingHistoryUseCase,
+    @Inject(GET_USER_BILLING_ACTIVITY_USE_CASE)
+    private readonly _getUserBillingActivityUseCase: IGetUserBillingActivityUseCase,
     @Inject(GET_SUBSCRIPTION_PLANS_USE_CASE)
     private readonly _getSubscriptionPlansUseCase: IGetSubscriptionPlansUseCase,
     @Inject(CREATE_SUBSCRIPTION_PLAN_USE_CASE)
@@ -47,6 +54,10 @@ export class BillingAdminFacade implements IBillingAdminFacade {
 
   async getAdminBillingHistory(query?: AdminBillingHistoryQueryDto): Promise<PaginatedBillingHistoryResponseDto> {
     return this._getAdminBillingHistoryUseCase.execute(query);
+  }
+
+  async getUserBillingActivity(userId: string, limit?: number): Promise<BillingUserActivityDto> {
+    return this._getUserBillingActivityUseCase.execute(userId, limit);
   }
 
   async getAllSubscriptionPlans(includeInactive: boolean = true): Promise<SubscriptionPlanResponseDto[]> {
