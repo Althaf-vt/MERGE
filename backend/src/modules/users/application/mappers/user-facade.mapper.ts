@@ -1,5 +1,11 @@
 import { UserAggregate } from '../../domain/entities/user.entity';
-import { FacadeUserDto, FacadeUserStatus, PaginatedUsersResult } from '../interfaces/user-management-facade.interface';
+import {
+  FacadeUserDetailDto,
+  FacadeUserDto,
+  FacadeUserStatus,
+  PaginatedUsersResult,
+} from '../interfaces/user-management-facade.interface';
+import { VerificationStatus } from '../../domain/enums/user.enums';
 import { PaginatedResult } from '../../domain/interfaces/user-repository.interface';
 
 export class UserFacadeMapper {
@@ -12,6 +18,29 @@ export class UserFacadeMapper {
       suspendedUntil: user.suspendedUntil ?? null,
       statusReason: user.statusReason ?? null,
       createdAt: user.createdAt as Date,
+    };
+  }
+
+  public static toDetailDto(user: UserAggregate): FacadeUserDetailDto {
+    return {
+      ...UserFacadeMapper.toDto(user),
+      displayName: user.profile?.displayName ?? null,
+      legalName: user.kycVerification?.legalName ?? null,
+      phoneNumber: user.profile?.phoneNumber ?? null,
+      isEmailVerified: user.isEmailVerified,
+      authProvider: user.authProvider,
+      lastLogin: user.lastLogin ?? null,
+      timezone: user.timezone,
+      kycVerificationStatus: user.kycVerification?.verificationStatus ?? VerificationStatus.NOT_STARTED,
+      onboardingCompleted: user.onboardingCompleted,
+      onboardingStep: user.onboardingStep,
+      profileCompleted: user.profileCompleted,
+      castingDirectorCompleted: user.castingDirectorCompleted,
+      lumenEnabled: user.lumenEnabled,
+      city: user.profile?.city ?? null,
+      state: user.profile?.state ?? null,
+      country: user.profile?.country ?? null,
+      occupation: user.profile?.occupation ?? null,
     };
   }
 
