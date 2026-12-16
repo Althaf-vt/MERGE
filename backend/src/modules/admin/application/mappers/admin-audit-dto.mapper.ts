@@ -14,6 +14,7 @@ import {
   RecordAdminAuditLogDto,
 } from '../dtos/admin-audit-log.dto';
 import { AdminAuditDetailsMapper } from './admin-audit-details.mapper';
+import { AdminActorSummary } from './admin-dto.mapper';
 
 export class AdminAuditDtoMapper {
   public static toCreateProps(dto: RecordAdminAuditLogDto): CreateAdminAuditLogProps {
@@ -118,6 +119,26 @@ export class AdminAuditDtoMapper {
       total: result.total,
       page: result.page,
       limit: result.limit,
+    };
+  }
+
+  public static enrichPaginatedResponseDto(
+    response: PaginatedAdminAuditLogsResponseDto,
+    actorById: ReadonlyMap<string, AdminActorSummary>,
+  ): PaginatedAdminAuditLogsResponseDto {
+    return {
+      ...response,
+      data: response.data.map((row) => {
+        const actor = actorById.get(row.adminId);
+        if (!actor) {
+          return row;
+        }
+        return {
+          ...row,
+          adminName: row.adminName ?? actor.fullName,
+          adminEmail: row.adminEmail ?? actor.email,
+        };
+      }),
     };
   }
 }
