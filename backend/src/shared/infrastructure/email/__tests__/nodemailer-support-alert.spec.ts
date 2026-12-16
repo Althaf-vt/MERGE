@@ -169,6 +169,7 @@ describe('Support supervisor alert email', () => {
 
     const liveNotificationFacade: INotificationSettingsFacade = {
       getNotificationPolicy: jest.fn().mockResolvedValue(createNotificationPolicyFixture()),
+      getTemplateByKey: jest.fn().mockResolvedValue(null),
     };
 
     @Module({

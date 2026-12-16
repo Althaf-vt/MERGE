@@ -62,4 +62,21 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
     expect(adminDto.notifications.templates[0]).toEqual(defaults.notifications.templates[0]);
     expect(adminDto.notifications.templates[0]).not.toBe(defaults.notifications.templates[0]);
   });
+
+  describe('toEnabledTemplateByKey', () => {
+    it('returns a cloned enabled template by case-insensitive key and null for disabled or missing keys', () => {
+      const templates = [
+        { ...DEFAULT_SYSTEM_SETTINGS.notifications.templates[0], isEnabled: true },
+        { ...DEFAULT_SYSTEM_SETTINGS.notifications.templates[1], isEnabled: false },
+      ];
+
+      const enabled = SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, '  LUMENMATCHALERT  ');
+      expect(enabled).toEqual(templates[0]);
+      expect(enabled).not.toBe(templates[0]);
+
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, 'subscriptionExpiry')).toBeNull();
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, 'nonexistent_key')).toBeNull();
+      expect(SystemSettingsDtoMapper.toEnabledTemplateByKey(templates, '   ')).toBeNull();
+    });
+  });
 });
