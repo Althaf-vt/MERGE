@@ -49,6 +49,7 @@ export const SCENE_PARTNER_ERROR_MESSAGES = {
   SUBSCRIPTION_REQUIRED:
     'Scene Partner is a premium capability. An active subscription is required to start a rehearsal session.',
   SCENE_PARTNER_DISABLED: 'Scene Partner is currently disabled by system policy.',
+  COACHING_MODE_DISABLED: 'Coaching mode is currently disabled by system policy.',
   GENERIC_SIMULATION_DISABLED: 'Generic simulations are currently disabled by system policy.',
   MATCH_BASED_SIMULATION_DISABLED: 'Match-based simulations are currently disabled by system policy.',
   USER_PROFILE_INELIGIBLE: 'Your profile must be active, visible, and eligible to start a Scene Partner session.',
