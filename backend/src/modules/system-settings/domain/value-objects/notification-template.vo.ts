@@ -6,36 +6,17 @@ import {
   NOTIFICATION_TEMPLATE_KEY_REGEX,
   SYSTEM_SETTINGS_BOUNDS,
 } from '../constants/system-settings.constants';
-import {
-  NotificationTemplateCopy,
-  NotificationTemplateEditableInput,
-  NotificationTemplateRecord,
-} from '../interfaces/system-settings.types';
+import { NotificationTemplateEditableInput, NotificationTemplateRecord } from '../interfaces/system-settings.types';
 
-/** Value object validating notification template copy and full template records. */
+// Value object validating notification template metadata, copy, and full template records. */
 export class NotificationTemplateVO {
-  private readonly _subject: string;
-  private readonly _body: string;
-  private readonly _record: NotificationTemplateRecord | null;
+  private readonly _record: NotificationTemplateRecord;
 
-  constructor(copy: NotificationTemplateCopy, name: string, record: NotificationTemplateRecord | null = null) {
-    const subject = NotificationTemplateVO._validateCopyText(
-      copy.subject,
-      `${name}.subject`,
-      SYSTEM_SETTINGS_BOUNDS.TEMPLATE_SUBJECT_MAX_LENGTH,
-    );
-    const body = NotificationTemplateVO._validateCopyText(
-      copy.body,
-      `${name}.body`,
-      SYSTEM_SETTINGS_BOUNDS.TEMPLATE_BODY_MAX_LENGTH,
-    );
-
-    this._subject = subject;
-    this._body = body;
-    this._record = record ? { ...record } : null;
+  private constructor(record: NotificationTemplateRecord) {
+    this._record = { ...record };
   }
 
-  /** Validates and normalizes a full notification template record. */
+  // Validates and normalizes a full notification template record. */
   public static fromRecord(record: NotificationTemplateRecord): NotificationTemplateVO {
     if (typeof record.id !== 'string' || record.id.trim().length === 0) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_TEMPLATE_ID);
@@ -59,14 +40,10 @@ export class NotificationTemplateVO {
       updatedAt,
     };
 
-    return new NotificationTemplateVO(
-      { subject: normalizedRecord.subject, body: normalizedRecord.body },
-      normalizedRecord.key,
-      normalizedRecord,
-    );
+    return new NotificationTemplateVO(normalizedRecord);
   }
 
-  /** Validates and normalizes editable template metadata and copy fields. */
+  // Validates and normalizes editable template metadata and copy fields. */
   public static validateEditableInput(
     input: NotificationTemplateEditableInput,
     isCore = false,
@@ -114,7 +91,7 @@ export class NotificationTemplateVO {
     };
   }
 
-  /** Validates template key syntax and bounds, preserving core casing and lowercasing custom keys. */
+  // Validates template key syntax and bounds, preserving core casing and lowercasing custom keys. */
   public static normalizeKey(rawKey: string, isCore = false): string {
     if (typeof rawKey !== 'string') {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_TEMPLATE_KEY);
@@ -141,49 +118,23 @@ export class NotificationTemplateVO {
     return trimmed.toLowerCase();
   }
 
-  public toJSON(): NotificationTemplateCopy {
-    return {
-      subject: this._subject,
-      body: this._body,
-    };
-  }
-
-  public toRecord(): NotificationTemplateRecord | null {
-    return this._record ? { ...this._record } : null;
+  public toRecord(): NotificationTemplateRecord {
+    return { ...this._record };
   }
 
   public equals(other: NotificationTemplateVO): boolean {
-    if (this._record && other._record) {
-      return (
-        this._record.id === other._record.id &&
-        this._record.key === other._record.key &&
-        this._record.name === other._record.name &&
-        this._record.description === other._record.description &&
-        this._record.subject === other._record.subject &&
-        this._record.body === other._record.body &&
-        this._record.isCore === other._record.isCore &&
-        this._record.isEnabled === other._record.isEnabled &&
-        this._record.createdAt === other._record.createdAt &&
-        this._record.updatedAt === other._record.updatedAt
-      );
-    }
-
-    if (this._record || other._record) {
-      return false;
-    }
-
-    return this._subject === other._subject && this._body === other._body;
-  }
-
-  private static _validateCopyText(raw: string, field: string, maxLength: number): string {
-    const trimmed = typeof raw === 'string' ? raw.trim() : '';
-    if (trimmed.length === 0 || trimmed.length > maxLength) {
-      throw new DomainException(
-        ErrorCode.VALIDATION_FAILED,
-        SYSTEM_SETTINGS_ERROR_MESSAGES.INVALID_TEMPLATE_LENGTH(field, maxLength),
-      );
-    }
-    return trimmed;
+    return (
+      this._record.id === other._record.id &&
+      this._record.key === other._record.key &&
+      this._record.name === other._record.name &&
+      this._record.description === other._record.description &&
+      this._record.subject === other._record.subject &&
+      this._record.body === other._record.body &&
+      this._record.isCore === other._record.isCore &&
+      this._record.isEnabled === other._record.isEnabled &&
+      this._record.createdAt === other._record.createdAt &&
+      this._record.updatedAt === other._record.updatedAt
+    );
   }
 
   private static _validateBoundedText(raw: string, field: string, minLength: number, maxLength: number): string {

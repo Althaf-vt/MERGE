@@ -17,17 +17,6 @@ describe('NotificationTemplateVO', () => {
     updatedAt: '2026-12-16T00:00:00.000Z',
   };
 
-  describe('legacy copy validation', () => {
-    it('trims subject and body and compares copy equality', () => {
-      const a = new NotificationTemplateVO({ subject: ' Hello ', body: ' World ' }, 'lumenMatchAlert');
-      const b = new NotificationTemplateVO({ subject: 'Hello', body: 'World' }, 'lumenMatchAlert');
-
-      expect(a.toJSON()).toEqual({ subject: 'Hello', body: 'World' });
-      expect(a.toRecord()).toBeNull();
-      expect(a.equals(b)).toBe(true);
-    });
-  });
-
   describe('normalizeKey', () => {
     it('lowercases custom keys and trims whitespace', () => {
       expect(NotificationTemplateVO.normalizeKey('  Welcome_Bonus_2026  ')).toBe('welcome_bonus_2026');
