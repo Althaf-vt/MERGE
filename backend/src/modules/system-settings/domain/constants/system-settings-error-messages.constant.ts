@@ -14,5 +14,7 @@ export const SYSTEM_SETTINGS_ERROR_MESSAGES = {
   INVALID_SLA_RESOLUTION_WINDOW: (priority: string) =>
     `SLA resolutionMinutes must be greater than firstResponseMinutes for ${priority}.`,
   INVALID_TEMPLATE_LENGTH: (field: string, max: number) => `${field} cannot exceed ${max} characters.`,
+  INVALID_SETTINGS_VERSION: 'System settings version must be a valid SemVer string (MAJOR.MINOR.PATCH).',
+  INVALID_LEGACY_VERSION_REVISION: 'Legacy system settings version must be a positive safe integer.',
   MAINTENANCE_ACTIVE: 'Platform is currently undergoing maintenance. Please try again later.',
 } as const;
