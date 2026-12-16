@@ -46,10 +46,10 @@ export class NodeMailerEmailService implements IEmailService {
     }
   }
 
-  async sendOtpEmail(to: string, otp: string): Promise<void> {
+  async sendOtpEmail(to: string, otp: string, expiresInSeconds?: number): Promise<void> {
     await this._sendEmail(
       to,
-      EmailTemplates.userOtp(otp),
+      EmailTemplates.userOtp(otp, expiresInSeconds),
       'Failed to dispatch verification email. Please try again later.',
     );
   }
