@@ -21,7 +21,8 @@ describe('GetDashboardPlatformStatusUseCase', () => {
         priorityCreditsEnabled: false,
       },
       settingsKey: SYSTEM_SETTINGS_KEY,
-      version: 1,
+      revision: 1,
+      version: '1.0.0',
       lastUpdatedByAdminId: null,
       updatedAt: new Date(),
     };

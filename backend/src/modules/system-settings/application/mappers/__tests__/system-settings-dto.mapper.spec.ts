@@ -17,12 +17,14 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
       monetization,
       aiFeatures,
       settingsKey: SYSTEM_SETTINGS_KEY,
-      version: 1,
+      revision: 4,
+      version: '1.0.3',
       lastUpdatedByAdminId: 'admin-fixture',
       lastUpdatedSection: 'general',
     };
 
-    expect(SystemSettingsDtoMapper.toPublicResponseDto(snapshot)).toStrictEqual({
+    const publicDto = SystemSettingsDtoMapper.toPublicResponseDto(snapshot);
+    expect(publicDto).toStrictEqual({
       platformName: general.platformName,
       platformDescription: general.platformDescription,
       supportEmail: general.supportEmail,
@@ -52,5 +54,8 @@ describe('SystemSettingsDtoMapper.toPublicResponseDto', () => {
       allowMatchBasedSimulation: aiFeatures.allowMatchBasedSimulation,
       maxSessionDurationMinutes: aiFeatures.maxSessionDurationMinutes,
     } satisfies PublicSettingsResponseDto);
+    expect(publicDto).not.toHaveProperty('revision');
+    expect(publicDto).not.toHaveProperty('version');
+    expect(SystemSettingsDtoMapper.toAdminResponseDto(snapshot).version).toBe(4);
   });
 });
