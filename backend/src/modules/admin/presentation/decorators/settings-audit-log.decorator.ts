@@ -1,11 +1,7 @@
 import { AdminSystemSettingsResponseDto } from '../../../system-settings/application/dtos/system-settings-response.dto';
+import { ADMIN_SETTINGS_AUDIT_FIELDS, AdminSettingsAuditSection } from '../../domain/constants/admin-audit.constants';
 import { AdminAuditAction, AdminAuditResourceType } from '../../domain/enums/admin-audit.enums';
 import { AuditLog } from './audit-log.decorator';
-
-const OPTIMISTIC_LOCK_FIELD = 'expectedVersion';
-
-export type AdminSettingsAuditSection =
-  'GENERAL' | 'AUTHENTICATION' | 'MONETIZATION' | 'AI_FEATURES' | 'MODERATION' | 'SUPPORT' | 'NOTIFICATIONS';
 
 const extractChangedFieldKeys = (body: unknown): string[] => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -13,7 +9,7 @@ const extractChangedFieldKeys = (body: unknown): string[] => {
   }
 
   return Object.entries(body)
-    .filter(([key, value]) => key !== OPTIMISTIC_LOCK_FIELD && value !== undefined)
+    .filter(([key, value]) => key !== ADMIN_SETTINGS_AUDIT_FIELDS.OPTIMISTIC_LOCK_FIELD && value !== undefined)
     .map(([key]) => key);
 };
 

@@ -25,6 +25,23 @@ export const ADMIN_AUDIT_DETAILS_LIMITS = {
   CR_CHAR_CODE: 13,
 } as const;
 
+export const ADMIN_SETTINGS_AUDIT_FIELDS = {
+  OPTIMISTIC_LOCK_FIELD: 'expectedVersion',
+} as const;
+
+export const ADMIN_SETTINGS_AUDIT_SECTION = {
+  GENERAL: 'GENERAL',
+  AUTHENTICATION: 'AUTHENTICATION',
+  MONETIZATION: 'MONETIZATION',
+  AI_FEATURES: 'AI_FEATURES',
+  MODERATION: 'MODERATION',
+  SUPPORT: 'SUPPORT',
+  NOTIFICATIONS: 'NOTIFICATIONS',
+} as const;
+
+export type AdminSettingsAuditSection =
+  (typeof ADMIN_SETTINGS_AUDIT_SECTION)[keyof typeof ADMIN_SETTINGS_AUDIT_SECTION];
+
 export const ADMIN_AUDIT_ERROR_MESSAGES = {
   ADMIN_ID_REQUIRED: 'Admin ID is required to create an audit log.',
   INVALID_ACTION: (action: string) => `Invalid audit action: ${action}`,
