@@ -26,7 +26,7 @@ export class HasEnoughPriorityCreditsUseCase implements IHasEnoughPriorityCredit
     }
 
     const requiredAmount = amount ?? resolvePriorityIntroCreditCost(monetizationPolicy);
-    const account = await this._creditAccountRepository.getOrCreate(userId.trim());
-    return account.hasSufficientBalance(requiredAmount);
+    const account = await this._creditAccountRepository.findByUserId(userId.trim());
+    return account ? account.hasSufficientBalance(requiredAmount) : false;
   }
 }
