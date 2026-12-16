@@ -162,7 +162,9 @@ describe('Batch 16: Discovery profile eligibility', () => {
     );
 
     deps.publicProfileFacade.isProfileEligible.mockResolvedValueOnce(false);
-    await expect(deps.getRecommendations.execute('viewer-1', { page: TEST_PAGE, limit: TEST_LIMIT })).rejects.toMatchObject({
+    await expect(
+      deps.getRecommendations.execute('viewer-1', { page: TEST_PAGE, limit: TEST_LIMIT }),
+    ).rejects.toMatchObject({
       code: ErrorCode.FORBIDDEN,
       message: DISCOVERY_ERROR_MESSAGES.VIEWER_PROFILE_INELIGIBLE,
     } satisfies Partial<DomainException>);
