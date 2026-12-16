@@ -30,6 +30,7 @@ export const TopNav = () => {
     const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
     const platformName = getPlatformName(publicSettings);
+    const platformDescription = publicSettings?.platformDescription?.trim() || platformName;
     const { customLogoUrl, isCustomLogo, logoSrc } = resolveBrandLogo(publicSettings, failedLogoUrl, LogoFull);
 
     const showCoachingLink = publicSettings ? publicSettings.scenePartnerEnabled : true;
@@ -115,7 +116,12 @@ export const TopNav = () => {
 
             {/* Center: Replaced Text with the SVG Logo */}
             <div className={styles.logoContainer}>
-                <Link to={APP_ROUTES.PUBLIC.LANDING} className={styles.logoLink}>
+                <Link
+                    to={APP_ROUTES.PUBLIC.LANDING}
+                    className={styles.logoLink}
+                    aria-label={platformName}
+                    title={platformDescription}
+                >
                     <img
                         src={logoSrc}
                         alt={platformName}
