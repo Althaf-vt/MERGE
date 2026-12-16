@@ -29,7 +29,7 @@ export interface SystemSettingsPersistenceRecord {
   aiFeatures?: Partial<AiFeaturesSettingsProps>;
   moderation?: Partial<ModerationSettingsProps>;
   support?: Partial<SupportSettingsProps>;
-  notifications?: Partial<NotificationSettingsProps>;
+  notifications?: Partial<Omit<NotificationSettingsProps, 'templates'>> & { templates?: unknown };
   lastUpdatedByAdminId?: string | null;
   lastUpdatedSection?: string | null;
   createdAt?: Date;
@@ -107,20 +107,7 @@ export class SystemSettingsSchemaClass {
     required: true,
     default: () => ({
       ...DEFAULT_SYSTEM_SETTINGS.notifications,
-      templates: {
-        lumenMatchAlert: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.lumenMatchAlert,
-        },
-        subscriptionExpiry: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry,
-        },
-        inactivityReminder: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.inactivityReminder,
-        },
-        maintenanceNotice: {
-          ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.maintenanceNotice,
-        },
-      },
+      templates: DEFAULT_SYSTEM_SETTINGS.notifications.templates.map((template) => ({ ...template })),
     }),
   })
   notifications: NotificationSettingsProps;

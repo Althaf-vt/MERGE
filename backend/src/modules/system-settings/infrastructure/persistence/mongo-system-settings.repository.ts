@@ -4,8 +4,9 @@ import { Model } from 'mongoose';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { SYSTEM_SETTINGS_ERROR_MESSAGES } from '../../domain/constants/system-settings-error-messages.constant';
-import { SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
+import { DEFAULT_SYSTEM_SETTINGS, SYSTEM_SETTINGS_KEY } from '../../domain/constants/system-settings.constants';
 import { SystemSettingsAggregate } from '../../domain/entities/system-settings.entity';
+import { SettingsSection } from '../../domain/enums/system-settings.enums';
 import {
   ISystemSettingsRepository,
   SystemSettingsSectionUpdatePayload,
@@ -74,8 +75,19 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
     updatedByAdminId: string,
   ): Promise<SystemSettingsAggregate> {
     const fieldName = SystemSettingsPersistenceMapper.getSectionField(payload.section);
+    const existingForMigration =
+      payload.section !== SettingsSection.NOTIFICATIONS
+        ? await this._model.findOne({ settingsKey: SYSTEM_SETTINGS_KEY }).lean<SystemSettingsPersistenceRecord>().exec()
+        : null;
 
-    const migrated = await this._updateMigratedRow(expectedRevision, nextVersion, fieldName, payload, updatedByAdminId);
+    const migrated = await this._updateMigratedRow(
+      expectedRevision,
+      nextVersion,
+      fieldName,
+      payload,
+      updatedByAdminId,
+      existingForMigration ?? undefined,
+    );
     if (migrated) {
       return SystemSettingsPersistenceMapper.toDomain(migrated);
     }
@@ -99,11 +111,8 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
         },
         {
           $set: {
-            [fieldName]: payload.data,
+            ...this._buildUpdateFields(fieldName, nextVersion, payload, updatedByAdminId, unmigrated),
             revision: expectedRevision + 1,
-            version: nextVersion,
-            lastUpdatedByAdminId: updatedByAdminId,
-            lastUpdatedSection: payload.section,
             updatedAt: new Date(),
           },
         },
@@ -120,6 +129,7 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
         fieldName,
         payload,
         updatedByAdminId,
+        existingForMigration ?? undefined,
       );
       if (retried) {
         return SystemSettingsPersistenceMapper.toDomain(retried);
@@ -135,6 +145,7 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
     fieldName: string,
     payload: SystemSettingsSectionUpdatePayload,
     updatedByAdminId: string,
+    existingRecord?: SystemSettingsPersistenceRecord,
   ): Promise<SystemSettingsPersistenceRecord | null> {
     return this._model
       .findOneAndUpdate(
@@ -143,17 +154,43 @@ export class MongoSystemSettingsRepository implements ISystemSettingsRepository 
           revision: expectedRevision,
         },
         {
-          $set: {
-            [fieldName]: payload.data,
-            version: nextVersion,
-            lastUpdatedByAdminId: updatedByAdminId,
-            lastUpdatedSection: payload.section,
-          },
+          $set: this._buildUpdateFields(fieldName, nextVersion, payload, updatedByAdminId, existingRecord),
           $inc: { revision: 1 },
         },
         { returnDocument: 'after' },
       )
       .lean<SystemSettingsPersistenceRecord>()
       .exec();
+  }
+
+  private _buildUpdateFields(
+    fieldName: string,
+    nextVersion: string,
+    payload: SystemSettingsSectionUpdatePayload,
+    updatedByAdminId: string,
+    existingRecord?: SystemSettingsPersistenceRecord,
+  ): Record<string, unknown> {
+    const fields: Record<string, unknown> = {
+      [fieldName]: payload.data,
+      version: nextVersion,
+      lastUpdatedByAdminId: updatedByAdminId,
+      lastUpdatedSection: payload.section,
+    };
+
+    if (payload.section !== SettingsSection.NOTIFICATIONS && existingRecord) {
+      const normalized = SystemSettingsPersistenceMapper.normalizeNotificationTemplates(
+        existingRecord.notifications?.templates,
+        existingRecord.updatedAt ?? existingRecord.createdAt,
+      );
+      if (normalized.needsMigration) {
+        fields.notifications = {
+          ...DEFAULT_SYSTEM_SETTINGS.notifications,
+          ...(existingRecord.notifications ?? {}),
+          templates: normalized.templates,
+        };
+      }
+    }
+
+    return fields;
   }
 }

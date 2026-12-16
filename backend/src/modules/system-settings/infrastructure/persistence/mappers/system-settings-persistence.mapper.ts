@@ -1,5 +1,6 @@
 import {
   CORE_NOTIFICATION_TEMPLATE_METADATA,
+  DEFAULT_NOTIFICATION_TEMPLATE_COPY,
   DEFAULT_SYSTEM_SETTINGS,
   NOTIFICATION_TEMPLATE_FALLBACK_TIMESTAMP,
   SYSTEM_SETTINGS_DEFAULT_REVISION,
@@ -29,7 +30,10 @@ export class SystemSettingsPersistenceMapper {
     const rawSupport = raw.support ?? DEFAULT_SYSTEM_SETTINGS.support;
     const rawSla = rawSupport.supportSlaDefaults ?? DEFAULT_SYSTEM_SETTINGS.support.supportSlaDefaults;
     const rawNotifications = raw.notifications ?? DEFAULT_SYSTEM_SETTINGS.notifications;
-    const rawTemplates = rawNotifications.templates ?? DEFAULT_SYSTEM_SETTINGS.notifications.templates;
+    const { templates } = SystemSettingsPersistenceMapper.normalizeNotificationTemplates(
+      rawNotifications.templates,
+      raw.updatedAt ?? raw.createdAt,
+    );
 
     const hasValidRevision =
       typeof raw.revision === 'number' &&
@@ -93,24 +97,7 @@ export class SystemSettingsPersistenceMapper {
       notifications: {
         ...DEFAULT_SYSTEM_SETTINGS.notifications,
         ...rawNotifications,
-        templates: {
-          lumenMatchAlert: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.lumenMatchAlert,
-            ...(rawTemplates.lumenMatchAlert ?? {}),
-          },
-          subscriptionExpiry: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry,
-            ...(rawTemplates.subscriptionExpiry ?? {}),
-          },
-          inactivityReminder: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.inactivityReminder,
-            ...(rawTemplates.inactivityReminder ?? {}),
-          },
-          maintenanceNotice: {
-            ...DEFAULT_SYSTEM_SETTINGS.notifications.templates.maintenanceNotice,
-            ...(rawTemplates.maintenanceNotice ?? {}),
-          },
-        },
+        templates,
       },
       lastUpdatedByAdminId: raw.lastUpdatedByAdminId ?? null,
       lastUpdatedSection: raw.lastUpdatedSection ?? null,
@@ -242,13 +229,13 @@ export class SystemSettingsPersistenceMapper {
   private static _getDefaultCoreCopy(key: string): NotificationTemplateCopy {
     switch (key) {
       case 'lumenMatchAlert':
-        return DEFAULT_SYSTEM_SETTINGS.notifications.templates.lumenMatchAlert;
+        return DEFAULT_NOTIFICATION_TEMPLATE_COPY.lumenMatchAlert;
       case 'subscriptionExpiry':
-        return DEFAULT_SYSTEM_SETTINGS.notifications.templates.subscriptionExpiry;
+        return DEFAULT_NOTIFICATION_TEMPLATE_COPY.subscriptionExpiry;
       case 'inactivityReminder':
-        return DEFAULT_SYSTEM_SETTINGS.notifications.templates.inactivityReminder;
+        return DEFAULT_NOTIFICATION_TEMPLATE_COPY.inactivityReminder;
       default:
-        return DEFAULT_SYSTEM_SETTINGS.notifications.templates.maintenanceNotice;
+        return DEFAULT_NOTIFICATION_TEMPLATE_COPY.maintenanceNotice;
     }
   }
 
