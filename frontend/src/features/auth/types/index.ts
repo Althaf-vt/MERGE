@@ -96,3 +96,5 @@ export interface AuthSessionData {
     accessToken: string;
     user: AuthUser;
 }
+
+export type AuthRefreshOutcome = 'refreshed' | 'invalid-session' | 'maintenance' | 'transient-error';

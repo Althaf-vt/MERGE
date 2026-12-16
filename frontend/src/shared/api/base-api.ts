@@ -4,14 +4,15 @@ import type { BaseQueryApi, BaseQueryFn, FetchArgs, FetchBaseQueryError } from '
 import { Mutex } from 'async-mutex';
 import { logout, setCredentials } from '../../features/auth/slices/auth.slice';
 import { setRuntimeMaintenanceActive } from '../slices/public-settings.slice';
-import type { AuthUser } from '../../features/auth/types';
+import type { AuthRefreshOutcome, AuthSessionData } from '../../features/auth/types';
 import type { RootState } from '../../app/store';
 import { ErrorCode } from '../enums/ErrorCode';
 import { API_ENDPOINTS } from '../constants/api-endpoints.constant';
+import { APP_ROUTES } from '../constants/app-routes.constant';
 import type { ApiResponse } from '../types/api-response.types';
 
 const mutex = new Mutex();
-let inFlightRefreshPromise: Promise<boolean> | null = null;
+let inFlightRefreshPromise: Promise<AuthRefreshOutcome> | null = null;
 
 const baseQuery = fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3110/api/v1',
@@ -40,7 +41,8 @@ const extractMaintenanceError = (
     if (!error) return { isMaintenance: false, message: null };
     const responseData = error.data as ApiResponse<unknown> | undefined;
     const backendError = responseData?.error;
-    const isMaintenance = error.status === 503 || backendError?.code === ErrorCode.SERVICE_UNAVAILABLE;
+    const status = error.status === 'PARSING_ERROR' ? error.originalStatus : error.status;
+    const isMaintenance = status === 503 || backendError?.code === ErrorCode.SERVICE_UNAVAILABLE;
     if (!isMaintenance) return { isMaintenance: false, message: null };
     return {
         isMaintenance: true,
@@ -56,7 +58,7 @@ export const refreshAuthSession = (
     dispatch: ThunkDispatch<unknown, unknown, UnknownAction>,
     getState: () => unknown,
     extraOptions: Record<string, unknown> = {},
-): Promise<boolean> => {
+): Promise<AuthRefreshOutcome> => {
     if (inFlightRefreshPromise) {
         return inFlightRefreshPromise;
     }
@@ -64,6 +66,7 @@ export const refreshAuthSession = (
     inFlightRefreshPromise = (async () => {
         const release = await mutex.acquire();
         try {
+            const { accessToken, isInitializing } = (getState() as RootState).auth;
             const controller = new AbortController();
             const apiContext: BaseQueryApi = {
                 signal: controller.signal,
@@ -81,16 +84,25 @@ export const refreshAuthSession = (
                 extraOptions,
             );
 
+            const currentAuth = (getState() as RootState).auth;
+            if (currentAuth.accessToken !== accessToken || currentAuth.isInitializing !== isInitializing) {
+                return 'transient-error';
+            }
             if (refreshResult.error) {
                 const maintenance = extractMaintenanceError(refreshResult.error);
                 if (maintenance.isMaintenance) {
                     dispatch(setRuntimeMaintenanceActive(maintenance.message));
+                    return 'maintenance';
                 }
-                return false;
+                const status =
+                    refreshResult.error.status === 'PARSING_ERROR'
+                        ? refreshResult.error.originalStatus
+                        : refreshResult.error.status;
+                return status === 401 ? 'invalid-session' : 'transient-error';
             }
 
             if (refreshResult.data) {
-                const response = refreshResult.data as ApiResponse<{ accessToken: string; user: AuthUser }>;
+                const response = refreshResult.data as ApiResponse<AuthSessionData>;
                 if (response.success && response.data?.accessToken) {
                     dispatch(
                         setCredentials({
@@ -98,12 +110,12 @@ export const refreshAuthSession = (
                             user: response.data.user,
                         }),
                     );
-                    return true;
+                    return 'refreshed';
                 }
             }
-            return false;
+            return 'transient-error';
         } catch {
-            return false;
+            return 'transient-error';
         } finally {
             release();
             inFlightRefreshPromise = null;
@@ -119,11 +131,13 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
     extraOptions,
 ) => {
     await mutex.waitForUnlock();
+    const { accessToken } = (api.getState() as RootState).auth;
     let result = await baseQuery(args, api, extraOptions);
 
     const maintenanceError = extractMaintenanceError(result.error);
     if (maintenanceError.isMaintenance) {
         api.dispatch(setRuntimeMaintenanceActive(maintenanceError.message));
+        return result;
     }
 
     // --- GLOBAL DDD ERROR HANDLING ---
@@ -134,14 +148,14 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
         if (backendError) {
             switch (backendError.code) {
                 case ErrorCode.HANDOFF_SESSION_EXPIRED:
-                    window.location.href = '/onboarding/kyc?session=expired';
+                    window.location.href = `${APP_ROUTES.ONBOARDING.KYC}?session=expired`;
                     break;
                 case ErrorCode.INTERNAL_SERVER_ERROR:
                     console.error('System error occurred. Please try again later.');
                     break;
                 case ErrorCode.USER_SUSPENDED:
                     api.dispatch(logout());
-                    window.location.href = '/login?status=suspended';
+                    window.location.href = `${APP_ROUTES.PUBLIC.LOGIN}?status=suspended`;
                     break;
                 default:
                     break;
@@ -157,6 +171,8 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
         requestUrl === API_ENDPOINTS.AUTH.GOOGLE ||
         requestUrl === API_ENDPOINTS.AUTH.REGISTER ||
         requestUrl === API_ENDPOINTS.AUTH.VERIFY_OTP ||
+        requestUrl === API_ENDPOINTS.AUTH.RESEND_OTP ||
+        requestUrl === API_ENDPOINTS.AUTH.LOGOUT ||
         requestUrl === API_ENDPOINTS.AUTH.FORGOT_PASSWORD ||
         requestUrl === API_ENDPOINTS.AUTH.RESET_PASSWORD;
 
@@ -167,30 +183,27 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
         result.error.status === 401 &&
         !isRefreshRequest &&
         !isAuthRequest &&
+        requestUrl !== API_ENDPOINTS.SETTINGS.PUBLIC &&
         !isPublicSupportAppealRequest
     ) {
-        if (!mutex.isLocked()) {
-            const refreshed = await refreshAuthSession(
-                api.dispatch,
-                api.getState,
-                (extraOptions || {}) as Record<string, unknown>,
-            );
-
-            if (refreshed) {
-                result = await baseQuery(args, api, extraOptions);
-            } else {
-                const isMaintenance = (api.getState() as RootState).publicSettings?.maintenanceDetected;
-                if (!isMaintenance) {
-                    api.dispatch(logout());
-                    resetAllApiCaches(api.dispatch);
-                    if (window.location.pathname !== '/login') {
-                        window.location.href = '/login';
-                    }
-                }
-            }
-        } else {
-            await mutex.waitForUnlock();
+        const currentToken = (api.getState() as RootState).auth.accessToken;
+        if (accessToken && !currentToken) return result;
+        const outcome =
+            currentToken && currentToken !== accessToken
+                ? 'refreshed'
+                : await refreshAuthSession(api.dispatch, api.getState);
+        if (outcome === 'refreshed') {
             result = await baseQuery(args, api, extraOptions);
+            const retriedMaintenance = extractMaintenanceError(result.error);
+            if (retriedMaintenance.isMaintenance) {
+                api.dispatch(setRuntimeMaintenanceActive(retriedMaintenance.message));
+            }
+        } else if (outcome === 'invalid-session' && (api.getState() as RootState).auth.accessToken === accessToken) {
+            api.dispatch(logout());
+            resetAllApiCaches(api.dispatch);
+            if (window.location.pathname !== APP_ROUTES.PUBLIC.LOGIN) {
+                window.location.href = APP_ROUTES.PUBLIC.LOGIN;
+            }
         }
     }
 
