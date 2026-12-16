@@ -1,4 +1,5 @@
 import { getErrorMessage } from '../../../../shared/utils/error.util';
+import { ADMIN_SETTINGS_TABS } from '../constants/admin-settings.constants';
 
 export const formatSlaDuration = (minutes: number): string => {
     if (!Number.isFinite(minutes) || minutes <= 0) return '—';
@@ -45,4 +46,23 @@ export const formatSettingsTimestamp = (iso: string | null): string => {
         hour: '2-digit',
         minute: '2-digit',
     });
+};
+
+export const formatSettingsSectionLabel = (section: string | null | undefined): string => {
+    const trimmed = section?.trim();
+    if (!trimmed) return 'Not recorded';
+
+    const normalized = trimmed.replace(/[_-]+/g, '').toLowerCase();
+    const matchedTab = ADMIN_SETTINGS_TABS.find((tab) => tab.id.toLowerCase() === normalized);
+    if (matchedTab) return matchedTab.label;
+
+    return trimmed
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+export const formatSettingsAdminAttribution = (adminId: string | null | undefined): string => {
+    const trimmed = adminId?.trim();
+    return trimmed || 'Not recorded';
 };
