@@ -1,0 +1,197 @@
+.card {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.tableContainer {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.th {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--admin-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-bg);
+    border-bottom: 1px solid var(--admin-border);
+    white-space: nowrap;
+}
+
+.tr {
+    transition: background-color 0.15s ease;
+}
+
+.tr:hover {
+    background-color: var(--admin-hover);
+}
+
+.td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--admin-text-primary);
+    border-bottom: 1px solid var(--admin-border);
+    vertical-align: top;
+}
+
+.primaryText {
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    word-break: break-word;
+}
+
+.secondaryText {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--admin-text-secondary);
+    word-break: break-all;
+}
+
+.monoId {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.775rem;
+    color: var(--admin-text-secondary);
+    word-break: break-all;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.725rem;
+    font-weight: 600;
+    background-color: var(--badge-del-bg);
+    color: var(--badge-del-text);
+}
+
+.badgeSystem {
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.badgeSkipped {
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
+    margin-top: 0.25rem;
+}
+
+.badgeGenerated {
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
+    margin-top: 0.25rem;
+}
+
+.actionButton {
+    padding: 0.35rem 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: var(--admin-accent-text);
+    background-color: var(--admin-accent-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.actionButton:hover {
+    border-color: var(--admin-border-hover);
+    background-color: var(--admin-hover);
+}
+
+.actionButton:focus-visible,
+.copyButton:focus-visible {
+    outline: 2px solid var(--admin-ring);
+    outline-offset: 2px;
+}
+
+.detailsBody {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+}
+
+.detailItem {
+    background-color: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+}
+
+.detailLabel {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-subtle);
+    margin-bottom: 0.25rem;
+}
+
+.detailValueRow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.detailValue {
+    font-size: 0.825rem;
+    color: var(--admin-text-primary);
+    word-break: break-word;
+}
+
+.copyButton {
+    padding: 0.15rem 0.45rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.copyButton:hover {
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+}
+
+.sectionTitle {
+    font-size: 0.775rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--admin-text-secondary);
+    margin: 0 0 0.5rem;
+}
+
+.emptyDetails {
+    font-size: 0.825rem;
+    color: var(--admin-text-subtle);
+    font-style: italic;
+    margin: 0;
+}
