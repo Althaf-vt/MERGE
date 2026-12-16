@@ -6,27 +6,39 @@ import { SystemSettingsAggregate } from '../../../domain/entities/system-setting
 import { SettingsSection } from '../../../domain/enums/system-settings.enums';
 import { SystemSettingsVersionVO } from '../../../domain/value-objects/system-settings-version.vo';
 import { SYSTEM_SETTINGS_SECTION_FIELDS } from '../../constants/system-settings-persistence.constant';
-import { SystemSettingsDocument } from '../system-settings.schema';
+import { SystemSettingsPersistenceRecord } from '../system-settings.schema';
 
 export class SystemSettingsPersistenceMapper {
   public static getSectionField(section: SettingsSection): string {
     return SYSTEM_SETTINGS_SECTION_FIELDS[section];
   }
 
-  public static toDomain(raw: SystemSettingsDocument): SystemSettingsAggregate {
+  // Derives a safe positive integer revision from a legacy numeric version field. */
+  public static deriveLegacyRevision(rawVersion: unknown): number {
+    return typeof rawVersion === 'number' &&
+      Number.isSafeInteger(rawVersion) &&
+      rawVersion >= SYSTEM_SETTINGS_DEFAULT_REVISION
+      ? rawVersion
+      : SYSTEM_SETTINGS_DEFAULT_REVISION;
+  }
+
+  public static toDomain(raw: SystemSettingsPersistenceRecord): SystemSettingsAggregate {
     const rawSupport = raw.support ?? DEFAULT_SYSTEM_SETTINGS.support;
     const rawSla = rawSupport.supportSlaDefaults ?? DEFAULT_SYSTEM_SETTINGS.support.supportSlaDefaults;
     const rawNotifications = raw.notifications ?? DEFAULT_SYSTEM_SETTINGS.notifications;
     const rawTemplates = rawNotifications.templates ?? DEFAULT_SYSTEM_SETTINGS.notifications.templates;
 
-    const rawVersion = raw.version;
-    const revision =
-      typeof rawVersion === 'number' &&
-      Number.isSafeInteger(rawVersion) &&
-      rawVersion >= SYSTEM_SETTINGS_DEFAULT_REVISION
-        ? rawVersion
-        : SYSTEM_SETTINGS_DEFAULT_REVISION;
-    const version = SystemSettingsVersionVO.fromLegacyNumeric(revision).getValue();
+    const hasValidRevision =
+      typeof raw.revision === 'number' &&
+      Number.isSafeInteger(raw.revision) &&
+      raw.revision >= SYSTEM_SETTINGS_DEFAULT_REVISION;
+    const revision = hasValidRevision
+      ? (raw.revision as number)
+      : SystemSettingsPersistenceMapper.deriveLegacyRevision(raw.version);
+    const version =
+      hasValidRevision && typeof raw.version === 'string'
+        ? SystemSettingsVersionVO.fromString(raw.version).getValue()
+        : SystemSettingsVersionVO.fromLegacyNumeric(revision).getValue();
 
     return SystemSettingsAggregate.restore({
       id: String(raw._id),
@@ -108,7 +120,8 @@ export class SystemSettingsPersistenceMapper {
     const snapshot = entity.toSnapshot();
     return {
       settingsKey: snapshot.settingsKey,
-      version: snapshot.revision,
+      revision: snapshot.revision,
+      version: snapshot.version,
       general: snapshot.general,
       authentication: snapshot.authentication,
       monetization: snapshot.monetization,
