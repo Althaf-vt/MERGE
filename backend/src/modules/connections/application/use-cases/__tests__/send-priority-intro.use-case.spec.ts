@@ -13,9 +13,7 @@ import { SendPriorityIntroUseCase } from '../send-priority-intro.use-case';
 
 const DYNAMIC_INTRO_COST = 3;
 
-const createMonetizationPolicy = (
-  overrides: Partial<MonetizationPolicyDto> = {},
-): MonetizationPolicyDto => ({
+const createMonetizationPolicy = (overrides: Partial<MonetizationPolicyDto> = {}): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
   priorityIntroCreditCost: 1,
@@ -63,12 +61,7 @@ describe('SendPriorityIntroUseCase', () => {
       isBlockedBetweenMock,
       deductPriorityCreditMock,
       monetizationFacade,
-      useCase: new SendPriorityIntroUseCase(
-        priorityIntroRepo,
-        publicProfileFacade,
-        billingFacade,
-        monetizationFacade,
-      ),
+      useCase: new SendPriorityIntroUseCase(priorityIntroRepo, publicProfileFacade, billingFacade, monetizationFacade),
     };
   };
 
