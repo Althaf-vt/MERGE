@@ -23,7 +23,7 @@ export class SystemSettingsDtoMapper {
   public static toAdminResponseDto(snapshot: SystemSettingsSnapshot): AdminSystemSettingsResponseDto {
     return {
       id: snapshot.id ?? '',
-      version: snapshot.version,
+      version: snapshot.revision,
       general: { ...snapshot.general },
       authentication: { ...snapshot.authentication },
       monetization: { ...snapshot.monetization },

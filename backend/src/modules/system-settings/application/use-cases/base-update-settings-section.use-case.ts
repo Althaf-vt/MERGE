@@ -22,7 +22,7 @@ export abstract class BaseUpdateSettingsSectionUseCase {
     applySectionUpdate: (aggregate: SystemSettingsAggregate) => SystemSettingsSectionUpdatePayload,
   ): Promise<AdminSystemSettingsResponseDto> {
     const aggregate = await this._repository.findOrCreateDefault();
-    if (aggregate.version !== expectedVersion) {
+    if (aggregate.revision !== expectedVersion) {
       throw new DomainException(ErrorCode.CONFLICT, SYSTEM_SETTINGS_ERROR_MESSAGES.VERSION_CONFLICT);
     }
 
