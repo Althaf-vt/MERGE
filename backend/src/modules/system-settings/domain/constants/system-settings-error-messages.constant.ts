@@ -16,5 +16,7 @@ export const SYSTEM_SETTINGS_ERROR_MESSAGES = {
   INVALID_TEMPLATE_LENGTH: (field: string, max: number) => `${field} cannot exceed ${max} characters.`,
   INVALID_SETTINGS_VERSION: 'System settings version must be a valid SemVer string (MAJOR.MINOR.PATCH).',
   INVALID_LEGACY_VERSION_REVISION: 'Legacy system settings version must be a positive safe integer.',
+  CONFLICTING_REVISION_TOKENS: 'expectedRevision and expectedVersion must match when both are provided.',
+  MISSING_REVISION_TOKEN: 'expectedRevision is required.',
   MAINTENANCE_ACTIVE: 'Platform is currently undergoing maintenance. Please try again later.',
 } as const;
