@@ -4,6 +4,7 @@ import {
   ISystemSettingsRepository,
   SYSTEM_SETTINGS_REPOSITORY,
 } from '../../domain/interfaces/system-settings-repository.interface';
+import { BaseVersionedSettingsDto } from '../dtos/system-settings-base.dto';
 import { AdminSystemSettingsResponseDto } from '../dtos/system-settings-response.dto';
 import { UpdateNotificationSettingsDto } from '../dtos/update-support-notifications-settings.dto';
 import {
@@ -27,7 +28,7 @@ export class UpdateNotificationSettingsUseCase
   }
 
   execute(dto: UpdateNotificationSettingsDto, adminId: string): Promise<AdminSystemSettingsResponseDto> {
-    return this._executeSectionUpdate(dto.expectedVersion, adminId, (aggregate) => {
+    return this._executeSectionUpdate(BaseVersionedSettingsDto.resolveExpectedRevision(dto), adminId, (aggregate) => {
       aggregate.updateNotifications(SystemSettingsDtoMapper.toNotificationProps(dto), adminId);
       return {
         section: SettingsSection.NOTIFICATIONS,
