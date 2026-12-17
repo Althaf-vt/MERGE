@@ -15,6 +15,7 @@ import {
 } from '../dtos/admin-audit-log.dto';
 import { AdminAuditDetailsMapper } from './admin-audit-details.mapper';
 import { AdminActorSummary } from './admin-dto.mapper';
+import { AdminUserActivityAuditDto } from '../interfaces/admin-user-activity-facade.interface';
 
 export class AdminAuditDtoMapper {
   public static toCreateProps(dto: RecordAdminAuditLogDto): CreateAdminAuditLogProps {
@@ -140,5 +141,20 @@ export class AdminAuditDtoMapper {
         };
       }),
     };
+  }
+
+  public static toUserActivityDto(log: AdminAuditLog): AdminUserActivityAuditDto {
+    return {
+      id: log.id ?? '',
+      adminId: log.adminId,
+      adminName: log.adminName ?? null,
+      action: log.action,
+      details: log.details ?? null,
+      createdAt: log.createdAt,
+    };
+  }
+
+  public static toUserActivityDtoList(logs: AdminAuditLog[]): AdminUserActivityAuditDto[] {
+    return logs.map((log) => AdminAuditDtoMapper.toUserActivityDto(log));
   }
 }

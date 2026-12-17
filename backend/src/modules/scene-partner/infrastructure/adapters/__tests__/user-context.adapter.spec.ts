@@ -95,7 +95,9 @@ describe('UserContextAdapter (scoped profile completion policy)', () => {
     } satisfies Partial<DomainException>);
 
     publicProfileFacade.isProfileEligible.mockResolvedValue(true);
-    publicProfileFacade.getPublicProfile.mockResolvedValueOnce(createProfileDto('viewer-1')).mockResolvedValueOnce(null);
+    publicProfileFacade.getPublicProfile
+      .mockResolvedValueOnce(createProfileDto('viewer-1'))
+      .mockResolvedValueOnce(null);
     await expect(
       adapter.buildSimulationContext('viewer-1', createScenarioFixture(), SimulationType.MATCH_BASED, 'target-1'),
     ).rejects.toMatchObject({

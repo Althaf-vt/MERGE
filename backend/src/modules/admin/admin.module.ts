@@ -69,7 +69,11 @@ import { RecordAdminAuditLogUseCase } from './application/use-cases/record-admin
 import { GetAdminAuditLogsUseCase } from './application/use-cases/get-admin-audit-logs.use-case';
 import { GetScenarioActivityHistoryUseCase } from './application/use-cases/get-scenario-activity-history.use-case';
 import { ADMIN_AUDIT_FACADE } from './application/interfaces/admin-audit-facade.interface';
+import { ADMIN_USER_ACTIVITY_FACADE } from './application/interfaces/admin-user-activity-facade.interface';
+import { GET_ADMIN_USER_ACTIVITY_USE_CASE } from './application/interfaces/get-admin-user-activity.use-case.interface';
 import { AdminAuditFacade } from './application/services/admin-audit.facade';
+import { AdminUserActivityFacade } from './application/services/admin-user-activity.facade';
+import { GetAdminUserActivityUseCase } from './application/use-cases/get-admin-user-activity.use-case';
 import { AdminAuditInterceptor } from './presentation/interceptors/admin-audit.interceptor';
 import { MANAGE_USER_STATUS_USE_CASE } from './application/interfaces/manage-user-status.use-case.interface';
 import { ManageUserStatusUseCase } from './application/use-cases/manage-user-status.use-case';
@@ -296,10 +300,9 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     { provide: MODERATION_LOG_REPOSITORY, useClass: ModerationLogRepository },
     { provide: MANAGE_USER_STATUS_USE_CASE, useClass: ManageUserStatusUseCase },
     { provide: GET_ADMIN_USERS_USE_CASE, useClass: GetAdminUsersUseCase },
-    {
-      provide: GET_ADMIN_USER_DETAILS_USE_CASE,
-      useClass: GetAdminUserDetailsUseCase,
-    },
+    { provide: GET_ADMIN_USER_DETAILS_USE_CASE, useClass: GetAdminUserDetailsUseCase },
+    { provide: GET_ADMIN_USER_ACTIVITY_USE_CASE, useClass: GetAdminUserActivityUseCase },
+    { provide: ADMIN_USER_ACTIVITY_FACADE, useClass: AdminUserActivityFacade },
     { provide: ADMIN_INVITE_SERVICE, useClass: AdminRedisInviteService },
     { provide: INVITE_ADMIN_USE_CASE, useClass: InviteAdminUseCase },
     {
@@ -500,6 +503,7 @@ import { AdminAccountController } from './presentation/controllers/admin-account
     AdminAuditInterceptor,
     ADMIN_SESSION_AUTHORIZATION_FACADE,
     ADMIN_AUDIT_FACADE,
+    ADMIN_USER_ACTIVITY_FACADE,
   ],
 })
 export class AdminModule {}

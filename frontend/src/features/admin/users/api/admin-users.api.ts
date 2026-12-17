@@ -3,10 +3,12 @@ import type { ApiResponse } from '../../../../shared/types/api-response.types';
 import { adminRootApi } from '../../auth/api/admin-base-api';
 import type {
     ActionReasonPayload,
-    AdminUserDto,
+    AdminUserDetailDto,
+    GetUserActivityParams,
     GetUsersParams,
     PaginatedUsersResponse,
     SuspendUserPayload,
+    UserActivityResponseDto,
 } from '../types/admin-users.types';
 
 export const adminUsersApi = adminRootApi.injectEndpoints({
@@ -26,12 +28,21 @@ export const adminUsersApi = adminRootApi.injectEndpoints({
                     : [{ type: 'AdminUsers', id: 'LIST' }],
         }),
 
-        getUserDetails: builder.query<ApiResponse<AdminUserDto>, string>({
+        getUserDetails: builder.query<ApiResponse<AdminUserDetailDto>, string>({
             query: (id) => ({
                 url: API_ENDPOINTS.ADMIN.USERS.BY_ID(id),
                 method: 'GET',
             }),
             providesTags: (_result, _error, id) => [{ type: 'AdminUserDetails', id }],
+        }),
+
+        getUserActivity: builder.query<ApiResponse<UserActivityResponseDto>, GetUserActivityParams>({
+            query: ({ userId, page, limit, category }) => ({
+                url: API_ENDPOINTS.ADMIN.USERS.ACTIVITY(userId),
+                method: 'GET',
+                params: { page, limit, category },
+            }),
+            providesTags: (_result, _error, { userId }) => [{ type: 'AdminUserDetails', id: userId }],
         }),
 
         suspendUser: builder.mutation<ApiResponse<undefined>, SuspendUserPayload>({
@@ -88,6 +99,7 @@ export const adminUsersApi = adminRootApi.injectEndpoints({
 export const {
     useGetUsersQuery,
     useGetUserDetailsQuery,
+    useGetUserActivityQuery,
     useSuspendUserMutation,
     useUnsuspendUserMutation,
     useBanUserMutation,

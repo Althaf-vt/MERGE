@@ -90,8 +90,10 @@ import {
   GET_USER_BILLING_HISTORY_USE_CASE,
 } from './application/interfaces/billing-history.use-cases.interface';
 import { GET_BILLING_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/billing-dashboard-metrics.use-case.interface';
+import { GET_USER_BILLING_ACTIVITY_USE_CASE } from './application/interfaces/get-user-billing-activity.use-case.interface';
 import { GetAdminBillingHistoryUseCase } from './application/use-cases/get-admin-billing-history.use-case';
 import { GetBillingDashboardMetricsUseCase } from './application/use-cases/get-billing-dashboard-metrics.use-case';
+import { GetUserBillingActivityUseCase } from './application/use-cases/get-user-billing-activity.use-case';
 import { GetUserBillingHistoryUseCase } from './application/use-cases/get-user-billing-history.use-case';
 
 import {
@@ -100,10 +102,12 @@ import {
   BILLING_SUBSCRIPTION_FACADE,
 } from './application/interfaces/billing-facades.interface';
 import { BILLING_METRICS_FACADE } from './application/interfaces/billing-metrics-facade.interface';
+import { BILLING_USER_ACTIVITY_FACADE } from './application/interfaces/billing-user-activity-facade.interface';
 import { BillingAdminFacade } from './application/services/billing-admin.facade';
 import { BillingMetricsFacade } from './application/services/billing-metrics.facade';
 import { BillingPriorityCreditFacade } from './application/services/billing-priority-credit.facade';
 import { BillingSubscriptionFacade } from './application/services/billing-subscription.facade';
+import { BillingUserActivityFacade } from './application/services/billing-user-activity.facade';
 
 import { AdminBillingController } from './presentation/controllers/admin-billing.controller';
 import { CreditController } from './presentation/controllers/credit.controller';
@@ -162,6 +166,7 @@ import { SubscriptionController } from './presentation/controllers/subscription.
 
     { provide: GET_USER_BILLING_HISTORY_USE_CASE, useClass: GetUserBillingHistoryUseCase },
     { provide: GET_ADMIN_BILLING_HISTORY_USE_CASE, useClass: GetAdminBillingHistoryUseCase },
+    { provide: GET_USER_BILLING_ACTIVITY_USE_CASE, useClass: GetUserBillingActivityUseCase },
     { provide: GET_BILLING_DASHBOARD_METRICS_USE_CASE, useClass: GetBillingDashboardMetricsUseCase },
 
     // Facades
@@ -169,11 +174,19 @@ import { SubscriptionController } from './presentation/controllers/subscription.
     BillingPriorityCreditFacade,
     BillingAdminFacade,
     BillingMetricsFacade,
+    BillingUserActivityFacade,
     { provide: BILLING_SUBSCRIPTION_FACADE, useExisting: BillingSubscriptionFacade },
     { provide: BILLING_PRIORITY_CREDIT_FACADE, useExisting: BillingPriorityCreditFacade },
     { provide: BILLING_ADMIN_FACADE, useExisting: BillingAdminFacade },
     { provide: BILLING_METRICS_FACADE, useExisting: BillingMetricsFacade },
+    { provide: BILLING_USER_ACTIVITY_FACADE, useExisting: BillingUserActivityFacade },
   ],
-  exports: [BILLING_SUBSCRIPTION_FACADE, BILLING_PRIORITY_CREDIT_FACADE, BILLING_ADMIN_FACADE, BILLING_METRICS_FACADE],
+  exports: [
+    BILLING_SUBSCRIPTION_FACADE,
+    BILLING_PRIORITY_CREDIT_FACADE,
+    BILLING_ADMIN_FACADE,
+    BILLING_METRICS_FACADE,
+    BILLING_USER_ACTIVITY_FACADE,
+  ],
 })
 export class BillingModule {}

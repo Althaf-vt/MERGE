@@ -55,6 +55,21 @@ export const AdminUsersPage: React.FC = () => {
 
     const columns: AdminTableColumn<AdminUserDto>[] = [
         {
+            header: 'NAME',
+            render: (user) => (
+                <>
+                    <div style={{ color: 'var(--admin-text-primary)', marginBottom: '4px' }}>
+                        {user.legalName || user.displayName || '—'}
+                    </div>
+                    {user.legalName && user.displayName && user.legalName !== user.displayName && (
+                        <div style={{ color: 'var(--admin-text-secondary)', fontSize: '10px' }}>
+                            {user.displayName}
+                        </div>
+                    )}
+                </>
+            ),
+        },
+        {
             header: 'UID / EMAIL',
             render: (user) => (
                 <>
@@ -140,15 +155,21 @@ export const AdminUsersPage: React.FC = () => {
                 <div className={styles.controls}>
                     <input
                         type="text"
-                        placeholder="Search by email..."
+                        placeholder="Search by name or email..."
                         className={styles.input}
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(1);
+                        }}
                     />
                     <select
                         className={styles.select}
                         value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value as AdminUserStatus | '')}
+                        onChange={(e) => {
+                            setStatusFilter(e.target.value as AdminUserStatus | '');
+                            setPage(1);
+                        }}
                     >
                         <option value="">ALL STATUSES</option>
                         <option value="ACTIVE">ACTIVE</option>

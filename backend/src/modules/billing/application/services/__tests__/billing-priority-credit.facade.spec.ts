@@ -27,9 +27,7 @@ const ZERO_USAGE = 0;
 const FIRST_CALL_INDEX = 0;
 const PRIORITY_INTRO_REASON = 'Priority intro';
 
-const createMonetizationPolicy = (
-  overrides: Partial<MonetizationPolicyDto> = {},
-): MonetizationPolicyDto => ({
+const createMonetizationPolicy = (overrides: Partial<MonetizationPolicyDto> = {}): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
   priorityIntroCreditCost: DEFAULT_INTRO_COST,

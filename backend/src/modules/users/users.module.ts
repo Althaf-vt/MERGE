@@ -170,6 +170,8 @@ import { GET_ADMIN_USERS_USE_CASE } from './application/interfaces/get-admin-use
 import { GetAdminUsersUseCase } from './application/use-cases/get-admin-users.use-case';
 import { GET_ADMIN_USER_BY_ID_USE_CASE } from './application/interfaces/get-admin-user-by-id.use-case.interface';
 import { GetAdminUserByIdUseCase } from './application/use-cases/get-admin-user-by-id.use-case';
+import { GET_ADMIN_USER_DETAIL_BY_ID_USE_CASE } from './application/interfaces/get-admin-user-detail-by-id.use-case.interface';
+import { GetAdminUserDetailByIdUseCase } from './application/use-cases/get-admin-user-detail-by-id.use-case';
 import { GET_CASTING_USER_CONTEXT_USE_CASE } from './application/interfaces/get-casting-user-context.use-case.interface';
 import { GetCastingUserContextUseCase } from './application/use-cases/get-casting-user-context.use-case';
 import { GET_PUBLIC_PROFILE_USE_CASE } from './application/interfaces/get-public-profile.use-case.interface';
@@ -308,6 +310,7 @@ import { SystemSettingsModule } from '../system-settings/system-settings.module'
     { provide: MARK_CASTING_COMPLETE_USE_CASE, useClass: MarkCastingCompleteUseCase },
     { provide: GET_ADMIN_USERS_USE_CASE, useClass: GetAdminUsersUseCase },
     { provide: GET_ADMIN_USER_BY_ID_USE_CASE, useClass: GetAdminUserByIdUseCase },
+    { provide: GET_ADMIN_USER_DETAIL_BY_ID_USE_CASE, useClass: GetAdminUserDetailByIdUseCase },
     { provide: GET_USER_DASHBOARD_METRICS_USE_CASE, useClass: GetUserDashboardMetricsUseCase },
     { provide: GET_CASTING_USER_CONTEXT_USE_CASE, useClass: GetCastingUserContextUseCase },
     { provide: USER_MANAGEMENT_FACADE, useClass: UserManagementFacade },

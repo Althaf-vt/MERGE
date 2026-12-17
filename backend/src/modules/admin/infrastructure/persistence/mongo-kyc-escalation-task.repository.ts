@@ -40,6 +40,15 @@ export class KycEscalationTaskRepository
     if (filters.status) query.taskStatus = filters.status;
     if (filters.claimStatus) query['claimDetails.status'] = filters.claimStatus;
     if (filters.claimedBy) query['claimDetails.claimedBy'] = filters.claimedBy;
+    if (filters.search) {
+      const escapedSearch = filters.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = { $regex: escapedSearch, $options: 'i' };
+      query.$or = [
+        { legalName: searchRegex },
+        { targetUserId: searchRegex },
+        { 'claimDetails.claimedBy': searchRegex },
+      ];
+    }
 
     const [documents, total] = await Promise.all([
       this._model.find(query).skip(skip).limit(filters.limit).exec(),
@@ -80,6 +89,11 @@ export class KycEscalationTaskRepository
 
     if (!document) return null;
     return this.toDomain(document);
+  }
+
+  async findByTargetUserId(targetUserId: string, limit: number): Promise<KycEscalationTask[]> {
+    const documents = await this._model.find({ targetUserId }).sort({ createdAt: -1 }).limit(limit).exec();
+    return KycTaskPersistenceMapper.toDomainList(documents);
   }
 
   async countPendingByDaySince(sinceDate: Date): Promise<Readonly<Record<string, number>>> {

@@ -149,9 +149,7 @@ describe('Authentication login policy', () => {
   it('rejects Google sign-in when Google login is disabled', async () => {
     const dependencies = createDependencies(createAuthPolicy({ enableGoogleLogin: false }));
 
-    await expect(
-      dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1'),
-    ).rejects.toMatchObject({
+    await expect(dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1')).rejects.toMatchObject({
       code: ErrorCode.FORBIDDEN,
       message: USER_ERROR_MESSAGES.GOOGLE_LOGIN_DISABLED,
     } satisfies Partial<DomainException>);
@@ -162,9 +160,7 @@ describe('Authentication login policy', () => {
     const dependencies = createDependencies(createAuthPolicy({ allowRegistrations: false }));
     dependencies.repository.findByEmail.mockResolvedValue(null);
 
-    await expect(
-      dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1'),
-    ).rejects.toMatchObject({
+    await expect(dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1')).rejects.toMatchObject({
       code: ErrorCode.FORBIDDEN,
       message: USER_ERROR_MESSAGES.REGISTRATION_CLOSED,
     } satisfies Partial<DomainException>);
@@ -176,9 +172,7 @@ describe('Authentication login policy', () => {
     const dependencies = createDependencies(createAuthPolicy({ allowRegistrations: false }));
     dependencies.repository.findByEmail.mockResolvedValue(createUser(true, AuthProvider.GOOGLE));
 
-    await expect(
-      dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1'),
-    ).resolves.toMatchObject({
+    await expect(dependencies.googleLogin.execute(googleLoginDto, 'device', '127.0.0.1')).resolves.toMatchObject({
       accessToken: 'access-token',
       refreshToken: 'refresh-token',
     });

@@ -26,11 +26,7 @@ export function assertSubscriptionPurchaseAllowed(policy: MonetizationPolicyDto)
   }
 }
 
-
-export function assertCheckoutAllowedForItemType(
-  itemType: BillingItemType,
-  policy: MonetizationPolicyDto,
-): void {
+export function assertCheckoutAllowedForItemType(itemType: BillingItemType, policy: MonetizationPolicyDto): void {
   if (itemType === BillingItemType.PLAN) {
     assertSubscriptionPurchaseAllowed(policy);
     return;

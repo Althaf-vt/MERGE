@@ -42,11 +42,7 @@ export class ResendOtpUseCase implements IResendOtpUseCase {
     const newOtp = Math.floor(USER_POLICY.OTP_MIN_VALUE + Math.random() * USER_POLICY.OTP_RANGE).toString();
     const otpTtlSeconds = resolveRegistrationOtpTtlSeconds(authPolicy.verificationLinkExpiryHours);
 
-    await this._otpService.refreshRegistrationDraft(
-      standardizedEmail,
-      newOtp,
-      otpTtlSeconds,
-    );
+    await this._otpService.refreshRegistrationDraft(standardizedEmail, newOtp, otpTtlSeconds);
 
     await this._emailService.sendOtpEmail(standardizedEmail, newOtp, otpTtlSeconds);
   }

@@ -58,24 +58,25 @@ describe('Registration with or without OTP', () => {
   const createDependencies = (authPolicy: AuthPolicy) => {
     const userRepository = {
       findByEmail: jest.fn().mockResolvedValue(null),
-      create: jest.fn().mockImplementation(async (entity: UserAggregate) =>
-        new UserAggregate({
-          id: 'created-user-id',
-          email: entity.email,
-          passwordHash: entity.passwordHash,
-          authProvider: entity.authProvider,
-          isEmailVerified: entity.isEmailVerified,
-          accountStatus: entity.accountStatus,
-          kycCompleted: entity.kycCompleted,
-          onboardingStep: entity.onboardingStep,
-          onboardingCompleted: entity.onboardingCompleted,
-          profileCompleted: entity.profileCompleted,
-          castingDirectorCompleted: entity.castingDirectorCompleted,
-          lumenEnabled: entity.lumenEnabled,
-          dailyMatchHours: entity.dailyMatchHours,
-          lumenRecommendationGeneratedToday: entity.lumenRecommendationsGeneratedToday,
-          lastLumenReset: entity.lastLumenReset ?? new Date(),
-        }),
+      create: jest.fn().mockImplementation(
+        async (entity: UserAggregate) =>
+          new UserAggregate({
+            id: 'created-user-id',
+            email: entity.email,
+            passwordHash: entity.passwordHash,
+            authProvider: entity.authProvider,
+            isEmailVerified: entity.isEmailVerified,
+            accountStatus: entity.accountStatus,
+            kycCompleted: entity.kycCompleted,
+            onboardingStep: entity.onboardingStep,
+            onboardingCompleted: entity.onboardingCompleted,
+            profileCompleted: entity.profileCompleted,
+            castingDirectorCompleted: entity.castingDirectorCompleted,
+            lumenEnabled: entity.lumenEnabled,
+            dailyMatchHours: entity.dailyMatchHours,
+            lumenRecommendationGeneratedToday: entity.lumenRecommendationsGeneratedToday,
+            lastLumenReset: entity.lastLumenReset ?? new Date(),
+          }),
       ),
     } as unknown as jest.Mocked<IUserRepository>;
     const otpService = {

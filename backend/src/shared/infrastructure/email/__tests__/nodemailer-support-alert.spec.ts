@@ -206,9 +206,9 @@ describe('Support supervisor alert email', () => {
       getGeneralPolicy: jest.fn().mockResolvedValue(createGeneralPolicyFixture()),
     };
     const notificationFacade = {
-      getNotificationPolicy: jest.fn().mockResolvedValue(
-        createNotificationPolicyFixture({ emailNotificationsEnabled: false }),
-      ),
+      getNotificationPolicy: jest
+        .fn()
+        .mockResolvedValue(createNotificationPolicyFixture({ emailNotificationsEnabled: false })),
     } as unknown as jest.Mocked<INotificationSettingsFacade>;
     mockSendMail.mockResolvedValue(undefined);
     const service = new NodeMailerEmailService(generalFacade, notificationFacade);

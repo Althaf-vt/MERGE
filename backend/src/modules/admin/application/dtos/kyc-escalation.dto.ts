@@ -39,6 +39,10 @@ export class GetKycTasksQueryDto {
   @IsOptional()
   @IsString()
   claimedBy?: string;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }
 
 export class RejectKycTaskDto {

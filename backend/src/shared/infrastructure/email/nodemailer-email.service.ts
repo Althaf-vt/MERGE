@@ -93,20 +93,12 @@ export class NodeMailerEmailService implements IEmailService {
 
   async sendOtpEmail(to: string, otp: string, expiresInSeconds?: number): Promise<void> {
     const branding = await this._resolveBranding();
-    await this._sendEmail(
-      to,
-      EmailTemplates.userOtp(otp, expiresInSeconds, branding),
-      USER_OTP_EMAIL.DELIVERY_FAILED,
-    );
+    await this._sendEmail(to, EmailTemplates.userOtp(otp, expiresInSeconds, branding), USER_OTP_EMAIL.DELIVERY_FAILED);
   }
 
   async sendAdminResetOtpEmail(to: string, otp: string): Promise<void> {
     const branding = await this._resolveBranding();
-    await this._sendEmail(
-      to,
-      EmailTemplates.adminResetOtp(otp, branding),
-      ADMIN_AUTH_EMAIL.RESET_OTP_DELIVERY_FAILED,
-    );
+    await this._sendEmail(to, EmailTemplates.adminResetOtp(otp, branding), ADMIN_AUTH_EMAIL.RESET_OTP_DELIVERY_FAILED);
   }
 
   async sendBanNotificationEmail(to: string, reason: string, appealUrl?: string): Promise<void> {
@@ -139,7 +131,9 @@ export class NodeMailerEmailService implements IEmailService {
 
   async sendSupportTicketCreatedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
     if (!(await this._isOperationalEmailEnabled())) {
-      this._logger.log(`Skipping support ticket created email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      this._logger.log(
+        `Skipping support ticket created email to ${to} (${ticketCode}) because email notifications are disabled.`,
+      );
       return;
     }
 
@@ -153,7 +147,9 @@ export class NodeMailerEmailService implements IEmailService {
 
   async sendSupportTicketReplyEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
     if (!(await this._isOperationalEmailEnabled())) {
-      this._logger.log(`Skipping support ticket reply email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      this._logger.log(
+        `Skipping support ticket reply email to ${to} (${ticketCode}) because email notifications are disabled.`,
+      );
       return;
     }
 
@@ -167,7 +163,9 @@ export class NodeMailerEmailService implements IEmailService {
 
   async sendSupportTicketResolvedEmail(to: string, ticketCode: string, trackingUrl: string): Promise<void> {
     if (!(await this._isOperationalEmailEnabled())) {
-      this._logger.log(`Skipping support ticket resolved email to ${to} (${ticketCode}) because email notifications are disabled.`);
+      this._logger.log(
+        `Skipping support ticket resolved email to ${to} (${ticketCode}) because email notifications are disabled.`,
+      );
       return;
     }
 
@@ -181,7 +179,9 @@ export class NodeMailerEmailService implements IEmailService {
 
   async sendSupportSupervisorAlertEmail(to: string, ticketReference: string): Promise<void> {
     if (!(await this._isOperationalEmailEnabled())) {
-      this._logger.log(`Skipping support supervisor alert email to ${to} (${ticketReference}) because email notifications are disabled.`);
+      this._logger.log(
+        `Skipping support supervisor alert email to ${to} (${ticketReference}) because email notifications are disabled.`,
+      );
       return;
     }
 

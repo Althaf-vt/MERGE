@@ -225,8 +225,12 @@ import { SupportAppealController } from './presentation/controllers/support-appe
 import { AdminSupportController } from './presentation/controllers/admin-support.controller';
 import { GET_SUPPORT_DASHBOARD_METRICS_USE_CASE } from './application/interfaces/get-support-dashboard-metrics.use-case.interface';
 import { GetSupportDashboardMetricsUseCase } from './application/use-cases/get-support-dashboard-metrics.use-case';
+import { GET_USER_SUPPORT_ACTIVITY_USE_CASE } from './application/interfaces/get-user-support-activity.use-case.interface';
 import { SUPPORT_METRICS_FACADE } from './application/interfaces/support-metrics-facade.interface';
+import { SUPPORT_USER_ACTIVITY_FACADE } from './application/interfaces/support-user-activity-facade.interface';
 import { SupportMetricsFacade } from './application/services/support-metrics.facade';
+import { SupportUserActivityFacade } from './application/services/support-user-activity.facade';
+import { GetUserSupportActivityUseCase } from './application/use-cases/get-user-support-activity.use-case';
 
 @Module({
   imports: [
@@ -370,8 +374,10 @@ import { SupportMetricsFacade } from './application/services/support-metrics.fac
     { provide: REQUEUE_INELIGIBLE_SUPPORT_ASSIGNMENTS_USE_CASE, useClass: RequeueIneligibleSupportAssignmentsUseCase },
     { provide: GET_SUPPORT_DASHBOARD_METRICS_USE_CASE, useClass: GetSupportDashboardMetricsUseCase },
     { provide: SUPPORT_METRICS_FACADE, useClass: SupportMetricsFacade },
+    { provide: GET_USER_SUPPORT_ACTIVITY_USE_CASE, useClass: GetUserSupportActivityUseCase },
+    { provide: SUPPORT_USER_ACTIVITY_FACADE, useClass: SupportUserActivityFacade },
   ],
-  exports: [SUPPORT_METRICS_FACADE],
+  exports: [SUPPORT_METRICS_FACADE, SUPPORT_USER_ACTIVITY_FACADE],
   controllers: [SupportController, SupportAppealController, AdminSupportController],
 })
 export class SupportModule {}

@@ -35,6 +35,7 @@ export class GetKycTasksUseCase implements IGetKycTasksUseCase {
       status: query.status,
       claimStatus: query.claimStatus,
       claimedBy: query.claimedBy,
+      search: query.search?.trim() || undefined,
     });
 
     return KycEscalationDtoMapper.toPaginatedResponseDto(result, this._mediaFacade);

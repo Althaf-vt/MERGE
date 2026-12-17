@@ -177,6 +177,7 @@ export const API_ENDPOINTS = {
         USERS: {
             BASE: '/admin/users',
             BY_ID: (id: string) => `/admin/users/${id}`,
+            ACTIVITY: (id: string) => `/admin/users/${id}/activity`,
             SUSPEND: (id: string) => `/admin/users/${id}/suspend`,
             UNSUSPEND: (id: string) => `/admin/users/${id}/unsuspend`,
             BAN: (id: string) => `/admin/users/${id}/ban`,

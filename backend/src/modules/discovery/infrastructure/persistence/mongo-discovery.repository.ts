@@ -81,12 +81,7 @@ export class DiscoveryRepository implements IDiscoveryRepository {
       },
     ];
 
-    const postVectorMatch = this._buildPostVectorMatchStage(
-      userContext,
-      isGlobal,
-      filters,
-      requireCompletedProfile,
-    );
+    const postVectorMatch = this._buildPostVectorMatchStage(userContext, isGlobal, filters, requireCompletedProfile);
     pipeline.push({ $match: postVectorMatch });
 
     pipeline.push(

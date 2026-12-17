@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   FacadeSuspensionUnit,
+  FacadeUserDetailDto,
   FacadeUserDto,
   GetUsersFilters,
   IUserManagementFacade,
@@ -15,6 +16,10 @@ import {
   GET_ADMIN_USER_BY_ID_USE_CASE,
   IGetAdminUserByIdUseCase,
 } from '../interfaces/get-admin-user-by-id.use-case.interface';
+import {
+  GET_ADMIN_USER_DETAIL_BY_ID_USE_CASE,
+  IGetAdminUserDetailByIdUseCase,
+} from '../interfaces/get-admin-user-detail-by-id.use-case.interface';
 
 @Injectable()
 export class UserManagementFacade implements IUserManagementFacade {
@@ -25,6 +30,8 @@ export class UserManagementFacade implements IUserManagementFacade {
     @Inject(UNBAN_USER_USE_CASE) private readonly _unbanUserUseCase: IUnbanUserUseCase,
     @Inject(GET_ADMIN_USERS_USE_CASE) private readonly _getAdminUsersUseCase: IGetAdminUsersUseCase,
     @Inject(GET_ADMIN_USER_BY_ID_USE_CASE) private readonly _getAdminUserByIdUseCase: IGetAdminUserByIdUseCase,
+    @Inject(GET_ADMIN_USER_DETAIL_BY_ID_USE_CASE)
+    private readonly _getAdminUserDetailByIdUseCase: IGetAdminUserDetailByIdUseCase,
   ) {}
 
   async suspendUser(userId: string, duration: number, unit: FacadeSuspensionUnit, reason: string): Promise<void> {
@@ -49,5 +56,9 @@ export class UserManagementFacade implements IUserManagementFacade {
 
   async getUserById(userId: string): Promise<FacadeUserDto | null> {
     return this._getAdminUserByIdUseCase.execute(userId);
+  }
+
+  async getUserDetailById(userId: string): Promise<FacadeUserDetailDto | null> {
+    return this._getAdminUserDetailByIdUseCase.execute(userId);
   }
 }

@@ -94,7 +94,13 @@ export class UserRepository extends BaseRepository<UserAggregate, UserDocument> 
     const query: Record<string, unknown> = {};
 
     if (filters.search) {
-      query['email'] = { $regex: filters.search, $options: 'i' };
+      const escapedSearch = filters.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = { $regex: escapedSearch, $options: 'i' };
+      query['$or'] = [
+        { email: searchRegex },
+        { 'kycVerification.legalName': searchRegex },
+        { 'profile.displayName': searchRegex },
+      ];
     }
     if (filters.status) {
       query['accountStatus'] = filters.status;

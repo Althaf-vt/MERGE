@@ -54,9 +54,7 @@ describe('Prorated Upgrade Application Use Cases', () => {
   let paymentGateway: jest.Mocked<IPaymentGateway>;
   let monetizationFacade: jest.Mocked<IMonetizationSettingsFacade>;
 
-  const createMonetizationPolicy = (
-    overrides: Partial<MonetizationPolicyDto> = {},
-  ): MonetizationPolicyDto => ({
+  const createMonetizationPolicy = (overrides: Partial<MonetizationPolicyDto> = {}): MonetizationPolicyDto => ({
     subscriptionsEnabled: true,
     priorityCreditsEnabled: true,
     priorityIntroCreditCost: 1,

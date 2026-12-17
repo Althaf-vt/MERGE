@@ -16,9 +16,7 @@ const PLAN_AMOUNT_PAISE = 99_900;
 const SORT_ORDER_FIRST = 1;
 const PRIORITY_CREDIT_COST = 1;
 
-const createMonetizationPolicy = (
-  overrides: Partial<MonetizationPolicyDto> = {},
-): MonetizationPolicyDto => ({
+const createMonetizationPolicy = (overrides: Partial<MonetizationPolicyDto> = {}): MonetizationPolicyDto => ({
   subscriptionsEnabled: true,
   priorityCreditsEnabled: true,
   priorityIntroCreditCost: PRIORITY_CREDIT_COST,
@@ -34,10 +32,7 @@ const createPlanFixture = (isActive = true): SubscriptionPlan =>
     code: isActive ? 'PRO_MONTHLY' : 'LEGACY_PLAN',
     billingPeriod: BillingPeriod.MONTHLY,
     price: { amount: PLAN_AMOUNT_PAISE, currency: Currency.INR },
-    entitlements: [
-      SubscriptionEntitlement.SCENE_PARTNER_ACCESS,
-      SubscriptionEntitlement.ADVANCED_DISCOVERY_FILTERS,
-    ],
+    entitlements: [SubscriptionEntitlement.SCENE_PARTNER_ACCESS, SubscriptionEntitlement.ADVANCED_DISCOVERY_FILTERS],
     sortOrder: SORT_ORDER_FIRST,
     isActive,
   });
@@ -53,10 +48,7 @@ const createActiveSubscriptionFixture = (): UserSubscriptionResponseDto => ({
   canceledAt: null,
   cancelReason: null,
   paymentMethodRef: null,
-  entitlements: [
-    SubscriptionEntitlement.SCENE_PARTNER_ACCESS,
-    SubscriptionEntitlement.ADVANCED_DISCOVERY_FILTERS,
-  ],
+  entitlements: [SubscriptionEntitlement.SCENE_PARTNER_ACCESS, SubscriptionEntitlement.ADVANCED_DISCOVERY_FILTERS],
   isActive: true,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),

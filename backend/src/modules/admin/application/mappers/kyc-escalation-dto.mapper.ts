@@ -3,6 +3,7 @@ import { KycEscalationTaskResponseDto } from '../dtos/kyc-escalation.dto';
 import { IMediaFacade } from '../../../users/application/interfaces/media-facade.interface';
 import { PaginatedKycTaskResult } from '../../domain/interfaces/kyc-escalation-task-repository.interface';
 import { PaginatedHydratedKycTasks } from '../interfaces/kyc-escalation.use-case.interface';
+import { AdminUserActivityKycTaskDto } from '../interfaces/admin-user-activity-facade.interface';
 
 export class KycEscalationDtoMapper {
   public static toResponseDto(
@@ -70,5 +71,23 @@ export class KycEscalationDtoMapper {
       page: result.page,
       limit: result.limit,
     };
+  }
+
+  public static toUserActivityDto(task: KycEscalationTask): AdminUserActivityKycTaskDto {
+    return {
+      id: task.id,
+      documentType: task.documentType,
+      issuingCountry: task.issuingCountry,
+      taskStatus: task.taskStatus,
+      reviewDecision: task.reviewDecision ?? null,
+      rejectionReason: task.rejectionReason ?? null,
+      resubmissionReasons: task.resubmissionReasons ?? [],
+      createdAt: task.createdAt,
+      resolvedAt: task.resolvedAt,
+    };
+  }
+
+  public static toUserActivityDtoList(tasks: KycEscalationTask[]): AdminUserActivityKycTaskDto[] {
+    return tasks.map((task) => KycEscalationDtoMapper.toUserActivityDto(task));
   }
 }
