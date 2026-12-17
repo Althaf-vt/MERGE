@@ -43,6 +43,7 @@ export interface GetKycTasksQuery {
     status?: KycTaskStatus;
     claimStatus?: ClaimStatus;
     claimedBy?: string;
+    search?: string;
 }
 
 export interface RejectKycTaskPayload {
