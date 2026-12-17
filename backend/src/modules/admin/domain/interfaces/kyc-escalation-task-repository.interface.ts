@@ -11,6 +11,7 @@ export interface GetKycTasksFilters {
   status?: KycTaskStatus;
   claimStatus?: ClaimStatus;
   claimedBy?: string;
+  search?: string;
 }
 
 export interface PaginatedKycTaskResult {
