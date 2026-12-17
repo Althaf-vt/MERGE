@@ -30,6 +30,7 @@ export const KycEscalationPage: React.FC = () => {
     const [statusFilter, setStatusFilter] = useState<KycTaskStatus | ''>(DEFAULT_KYC_STATUS_FILTER);
     const [claimStatusFilter, setClaimStatusFilter] = useState<ClaimStatus | ''>('');
     const [claimedByFilter, setClaimedByFilter] = useState('');
+    const [searchFilter, setSearchFilter] = useState('');
 
     const [selectedTask, setSelectedTask] = useState<KycEscalationTask | null>(null);
 
@@ -39,6 +40,7 @@ export const KycEscalationPage: React.FC = () => {
         status: statusFilter || undefined,
         claimStatus: claimStatusFilter || undefined,
         claimedBy: claimedByFilter || undefined,
+        search: searchFilter.trim() || undefined,
     });
 
     const tasks = data?.data || [];
@@ -192,10 +194,10 @@ export const KycEscalationPage: React.FC = () => {
                     <input
                         type="text"
                         className={styles.input}
-                        placeholder="ADMIN ID..."
-                        value={claimedByFilter}
+                        placeholder="NAME, USER ID, OR ADMIN ID..."
+                        value={searchFilter}
                         onChange={(e) => {
-                            setClaimedByFilter(e.target.value);
+                            setSearchFilter(e.target.value);
                             setPage(1);
                         }}
                     />
