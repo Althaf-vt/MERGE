@@ -1,5 +1,5 @@
 import { useVerifyOtpMutation, useResendOtpMutation } from '../api/auth.api';
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import styles from './otp-verification.module.css';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { ErrorCode } from '../../../shared/enums/ErrorCode';
 
 export const OtpVerification = () => {
     const navigate = useNavigate();
+    const codeId = useId();
     const email = useAppSelector((state) => state.auth.registeredEmail) || '';
 
     const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
@@ -72,17 +73,29 @@ export const OtpVerification = () => {
             </div>
 
             {resendMessage && (
-                <div className={resendMessage.type === 'error' ? styles.errorBanner : styles.successBanner}>
+                <div
+                    className={resendMessage.type === 'error' ? styles.errorBanner : styles.successBanner}
+                    role={resendMessage.type === 'error' ? 'alert' : 'status'}
+                >
                     {resendMessage.text}
                 </div>
             )}
 
             <form className={styles.form} onSubmit={handleSubmit}>
-                {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+                {clientError && (
+                    <div className={styles.errorBanner} role="alert">
+                        {clientError}
+                    </div>
+                )}
 
                 <div className={styles.inputGroup}>
+                    <label className={styles.label} htmlFor={codeId}>
+                        Verification code
+                    </label>
                     <input
+                        id={codeId}
                         type="text"
+                        inputMode="numeric"
                         className={styles.otpInput}
                         value={otp}
                         onChange={(e) => {
