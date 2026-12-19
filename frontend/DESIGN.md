@@ -53,6 +53,8 @@ Unlabelled guidance in this document and the portal specifications is an approve
 
 The corresponding `.impeccable/design.json` metadata supports design previews. Previews illustrate the approved target. The Markdown and its token frontmatter define the standard.
 
+The frontend implements the shared primitives in [foundations.css](src/shared/styles/foundations.css), member semantic roles in [member-theme.css](src/shared/styles/member-theme.css), and the admin themes in [admin-global.css](src/shared/admin/styles/admin-global.css).
+
 ## Colors
 
 Use the [full MERGE lockup](src/assets/logos/merge-logo-full.svg) when the member-facing brand has sufficient space. Use the [mark](src/assets/logos/merge-logo-icon.svg) with a clear MERGE Admin label in the workspace and admin entry. Preserve the geometry and colors of the supplied assets. The overlapping shapes can inform decorative illustrations on public pages. The favicon comes from the [shared asset](public/favicon.svg). Use page titles that identify the current portal and task.
@@ -125,4 +127,4 @@ Use the shared corner scale for related components. Smaller radii fit dense cont
 
 ### Existing implementation issues
 
-The shared reset hides document scrollbars, and the admin workspace also hides nested scrollbars. Review scroll affordances during shell work, especially for narrow screens and keyboard users. The base HTML title is shared across portals. Adopt distinct portal and task titles as entry points are revised. [Shared reset](src/index.css) · [HTML entry point](index.html) · [Admin shell styles](src/features/admin/dashboard/components/admin.layout.module.css)
+Feature-specific scroll regions and page titles still need review as their modules are revised. Shared foundations provide visible scroll affordances and distinct admin entry and workspace titles. [Shared foundation styles](src/shared/styles/foundations.css) · [Admin shell styles](src/features/admin/dashboard/components/admin.layout.module.css)

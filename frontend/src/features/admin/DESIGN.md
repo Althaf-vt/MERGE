@@ -215,9 +215,6 @@ Untouched queues may retain local badge styling and existing compact type and ra
 
 | Priority | Observed gap |
 | --- | --- |
-| High | The shared modal lacks naming and focus handling at the primitive level. Nested KYC dialogs also attach separate window-level Escape handlers. [Admin modal](../../shared/admin/components/admin-modal.component.tsx) · [KYC review](kyc-escalation/components/kyc-review-modal.component.tsx) |
-| High | The workspace sidebar has a fixed desktop width without a compact shell variant, leaving very limited content space at narrow widths or zoom. [Workspace shell](dashboard/components/admin.layout.module.css) |
-| High | The current dark subtle text and representative light status badge pairs miss normal-text contrast requirements. [Current admin theme](../../shared/admin/styles/admin-global.css) |
-| High | Admin login labels are visually present but unassociated with fields, the password toggle lacks a name, and recovery uses a clickable text element. [Admin login](auth/pages/admin-login.page.tsx) |
-| Medium | The shared table supports row click without requiring a named examination control. Refresh dims record rows, and generic states need task-specific alternatives. [Admin table](../../shared/admin/components/admin-table.component.tsx) |
-| Medium | Admin entry contains hard-coded network and build annotations. Preserve the intended visual character through the approved brand treatment as the auth shell is revised. [Admin auth shell](auth/components/admin-auth.layout.tsx) |
+| Medium | Custom module dialogs and drawers still need a review against the shared modal contract. [Shared admin modal](../../shared/admin/components/admin-modal.component.tsx) · [Support triage dialogs](support/components/support-triage-assign-panel.component.tsx) |
+| Medium | The shared table supports keyboard activation for clickable rows. Lists still need a module review for named record actions and task-specific empty and error states. [Admin table](../../shared/admin/components/admin-table.component.tsx) |
+| Medium | Module-specific controls and local badge styles still need contrast and responsive checks against both themes. The shared theme now provides approved semantic pairs. [Admin theme](../../shared/admin/styles/admin-global.css) |
