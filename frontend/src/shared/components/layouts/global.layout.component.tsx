@@ -1,3 +1,5 @@
+import '../../styles/member-theme.css';
+import styles from './global.layout.module.css';
 import { Outlet } from 'react-router-dom';
 import { usePublicSettings } from '../../hooks/use-public-settings.hook';
 import { TopNav } from '../../navigation/top-nav.component';
@@ -16,79 +18,46 @@ export const GlobalLayout = () => {
     const termsOfServiceUrl = publicSettings?.termsOfServiceUrl?.trim();
     const hasFooterLinks = Boolean(
         platformDescription ||
-            supportEmail ||
-            contactPhone ||
-            contactAddress ||
-            helpCenterUrl ||
-            privacyPolicyUrl ||
-            termsOfServiceUrl,
+        supportEmail ||
+        contactPhone ||
+        contactAddress ||
+        helpCenterUrl ||
+        privacyPolicyUrl ||
+        termsOfServiceUrl,
     );
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <div className={'member-portal-root ' + styles.shell}>
+            <a href="#member-content" className="portal-skip-link">
+                Skip to content
+            </a>
             <TopNav />
             {/* The Outlet renders whatever the current route matches */}
-            <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <main id="member-content" className={styles.main} tabIndex={-1}>
                 <Outlet />
             </main>
             {hasFooterLinks && (
-                <footer
-                    style={{
-                        padding: '0.85rem 1.5rem',
-                        borderTop: '1px solid #f3f4f6',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: '1.25rem',
-                        fontSize: '0.8125rem',
-                        color: '#6b7280',
-                        backgroundColor: '#ffffff',
-                    }}
-                >
+                <footer className={styles.footer}>
                     <span>{platformName}</span>
-                    {platformDescription && <span style={{ color: '#6b7280' }}>{platformDescription}</span>}
+                    {platformDescription && <span>{platformDescription}</span>}
                     {helpCenterUrl && (
-                        <a
-                            href={helpCenterUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#4b5563', textDecoration: 'none' }}
-                        >
+                        <a href={helpCenterUrl} target="_blank" rel="noopener noreferrer">
                             Help Center
                         </a>
                     )}
                     {privacyPolicyUrl && (
-                        <a
-                            href={privacyPolicyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#4b5563', textDecoration: 'none' }}
-                        >
+                        <a href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">
                             Privacy Policy
                         </a>
                     )}
                     {termsOfServiceUrl && (
-                        <a
-                            href={termsOfServiceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#4b5563', textDecoration: 'none' }}
-                        >
+                        <a href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer">
                             Terms of Service
                         </a>
                     )}
-                    {supportEmail && (
-                        <a href={`mailto:${supportEmail}`} style={{ color: '#6d28d9', textDecoration: 'none' }}>
-                            {supportEmail}
-                        </a>
-                    )}
-                    {contactPhone && (
-                        <a href={`tel:${contactPhone}`} style={{ color: '#4b5563', textDecoration: 'none' }}>
-                            {contactPhone}
-                        </a>
-                    )}
-                    {contactAddress && <span style={{ color: '#6b7280' }}>{contactAddress}</span>}
+                    {supportEmail && <a href={`mailto:${supportEmail}`}>{supportEmail}</a>}
+                    {contactPhone && <a href={`tel:${contactPhone}`}>{contactPhone}</a>}
+                    {contactAddress && <span>{contactAddress}</span>}
                 </footer>
             )}
         </div>
