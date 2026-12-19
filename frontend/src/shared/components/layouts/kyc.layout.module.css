@@ -1,58 +1,37 @@
-.layoutContainer {
-    min-height: 100vh;
-    background-color: #ffffff;
+﻿.layoutContainer {
     display: flex;
     flex-direction: column;
     width: 100%;
-}
-
-/* Progress bar wrapper pushed safely below the floating TopNav */
-.progressWrapper {
-    width: 100%;
-    padding-top: 6.5rem; /* Pushes the progress bar below the 100px-tall TopNav */
-    background-color: #ffffff;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+    min-height: 100dvh;
+    padding-top: var(--top-nav-clearance);
+    background: var(--member-surface);
 }
 
 .progressContainer {
     width: 100%;
     height: 4px;
-    background-color: #f3f4f6;
+    background: var(--member-surface-secondary);
 }
 
 .progressBar {
     height: 100%;
-    background-color: #6d28d9;
-    transition: width 0.4s ease;
+    background: var(--member-action);
+    transition: width var(--state-transition);
 }
 
-/* Add clear top clearance for the content */
 .mainContent {
-    flex: 1;
     display: flex;
+    flex: 1;
     justify-content: center;
     align-items: flex-start;
-    /* 2.5rem top padding ensures all onboarding headings are fully visible */
-    padding: 2.5rem 2rem 4rem 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
+    width: min(100%, 75rem);
+    margin-inline: auto;
+    padding: var(--space-section) var(--space-panel) var(--space-landing);
 }
 
-/* If the page doesn't use the progressWrapper (like Persona / Lifestyle / Preferences) */
-.layoutContainer:not(:has(.progressWrapper)) .mainContent {
-    padding-top: 7.5rem;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .progressWrapper {
-        padding-top: 5.5rem;
-    }
+@media (max-width: 48rem) {
     .mainContent {
-        padding: 1.5rem 1rem 3rem 1rem;
+        padding-inline: var(--space-group);
+        padding-bottom: var(--space-major);
     }
 }

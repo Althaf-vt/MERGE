@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useId, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
 import { useAppDispatch } from '../../../../app/hooks';
 import { useAdminLoginMutation } from '../api/admin-auth.api';
 import { setAdminCredentials } from '../slices/admin-auth.slice';
@@ -15,6 +16,7 @@ export const AdminLoginPage = () => {
 
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const fieldsId = useId();
     const [adminLogin, { isLoading }] = useAdminLoginMutation();
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -45,13 +47,17 @@ export const AdminLoginPage = () => {
                 <p>Sign in to continue to the MERGE administration console.</p>
             </div>
 
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            {error && (
+                <div className={styles.errorBanner} role="alert">
+                    {error}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className={styles.form}>
                 <div className={styles.inputGroup}>
-                    <label>EMAIL ADDRESS</label>
+                    <label htmlFor={fieldsId + '-email'}>Email address</label>
                     <div className={styles.inputWrapper}>
-                        <span className={styles.inputIcon}>
+                        <span className={styles.inputIcon} aria-hidden="true">
                             <svg
                                 width="18"
                                 height="18"
@@ -67,6 +73,8 @@ export const AdminLoginPage = () => {
                             </svg>
                         </span>
                         <input
+                            id={fieldsId + '-email'}
+                            autoComplete="username"
                             type="email"
                             placeholder="admin@merge.com"
                             value={email}
@@ -77,9 +85,9 @@ export const AdminLoginPage = () => {
                 </div>
 
                 <div className={styles.inputGroup}>
-                    <label>PASSWORD</label>
+                    <label htmlFor={fieldsId + '-password'}>Password</label>
                     <div className={styles.inputWrapper}>
-                        <span className={styles.inputIcon}>
+                        <span className={styles.inputIcon} aria-hidden="true">
                             <svg
                                 width="18"
                                 height="18"
@@ -94,13 +102,20 @@ export const AdminLoginPage = () => {
                             </svg>
                         </span>
                         <input
+                            id={fieldsId + '-password'}
+                            autoComplete="current-password"
                             type={showPassword ? 'text' : 'password'}
                             placeholder="••••••••"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
-                        <button type="button" className={styles.eyeBtn} onClick={() => setShowPassword(!showPassword)}>
+                        <button
+                            type="button"
+                            className={styles.eyeBtn}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
                             {showPassword ? (
                                 <svg
                                     width="18"
@@ -139,9 +154,9 @@ export const AdminLoginPage = () => {
                         <input type="checkbox" />
                         <span>Remember Me</span>
                     </label>
-                    <span className={styles.forgotLink} onClick={() => navigate('/admin/forgot-password')}>
+                    <Link className={styles.forgotLink} to={APP_ROUTES.ADMIN.FORGOT_PASSWORD}>
                         Forgot Password?
-                    </span>
+                    </Link>
                 </div>
 
                 <button type="submit" className={styles.submitBtn} disabled={isLoading}>

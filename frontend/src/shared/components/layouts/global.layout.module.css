@@ -1,0 +1,33 @@
+.shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--member-surface);
+}
+
+.main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-inline) var(--space-group);
+    padding: var(--space-group) var(--space-section);
+    border-top: 1px solid var(--member-border);
+    background: var(--member-surface-secondary);
+    color: var(--member-text-secondary);
+    font-size: var(--member-type-label);
+    line-height: var(--member-line-label);
+    overflow-wrap: anywhere;
+}
+
+.footer a {
+    color: var(--member-selected-text);
+    text-underline-offset: 0.15em;
+}

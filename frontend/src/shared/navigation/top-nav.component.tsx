@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useNavigationDisclosure } from './use-navigation-disclosure.hook';
 import { APP_ROUTES } from '../constants/app-routes.constant';
 import styles from './top-nav.module.css';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -16,6 +17,7 @@ import LogoFull from '../../assets/logos/merge-logo-full.svg';
 export const TopNav = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const menu = useNavigationDisclosure();
 
     // Pull authentication state directly from Redux
     const { isAuthenticated, isInitializing } = useAppSelector((state) => state.auth);
@@ -53,40 +55,71 @@ export const TopNav = () => {
     };
 
     return (
-        <nav className={styles.navContainer}>
-            {/* Left: Navigation Links */}
-            <div className={styles.navLeft}>
+        <nav className={styles.navContainer} aria-label="Main navigation" onKeyDown={menu.close}>
+            <div className={styles.logoContainer}>
+                <Link
+                    to={APP_ROUTES.PUBLIC.LANDING}
+                    className={styles.logoLink}
+                    aria-label={platformName}
+                    title={platformDescription}
+                >
+                    <img
+                        src={logoSrc}
+                        alt={platformName}
+                        className={styles.logoImage}
+                        data-custom={isCustomLogo}
+                        onError={() => {
+                            if (isCustomLogo && customLogoUrl) {
+                                setFailedLogoUrl(customLogoUrl);
+                            }
+                        }}
+                    />
+                </Link>
+            </div>
+            <button
+                type="button"
+                className={styles.menuButton}
+                id={menu.triggerId}
+                aria-expanded={menu.isOpen}
+                aria-controls={menu.panelId}
+                aria-label={unreadCount > 0 ? `Menu, ${unreadCount} unread messages` : undefined}
+                onClick={menu.toggle}
+            >
+                Menu
+                {unreadCount > 0 && <span className={styles.unreadDot} aria-hidden="true" />}
+            </button>
+            <div id={menu.panelId} className={styles.navLeft} data-expanded={menu.isOpen} onClick={menu.close}>
                 {isAuthenticated && (
                     <>
-                        <Link to={APP_ROUTES.APP.DISCOVERY} className={styles.logoLink}>
-                            <span className={styles.navLink}>Discover</span>
-                        </Link>
-                        <Link to={APP_ROUTES.APP.CONNECTIONS} className={styles.logoLink}>
-                            <span className={styles.navLink}>Connections</span>
-                        </Link>
-                        <Link to={APP_ROUTES.APP.MESSAGES} className={styles.logoLink}>
+                        <NavLink to={APP_ROUTES.APP.DISCOVERY} className={styles.navLink}>
+                            Discover
+                        </NavLink>
+                        <NavLink to={APP_ROUTES.APP.CONNECTIONS} className={styles.navLink}>
+                            Connections
+                        </NavLink>
+                        <NavLink to={APP_ROUTES.APP.MESSAGES} className={styles.navLink}>
                             <span className={styles.navLinkWithBadge}>
-                                <span className={styles.navLink}>Messages</span>
+                                Messages
                                 {unreadCount > 0 && (
                                     <span className={styles.unreadBadge} aria-label={`${unreadCount} unread messages`}>
                                         {unreadCount > 99 ? '99+' : unreadCount}
                                     </span>
                                 )}
                             </span>
-                        </Link>
+                        </NavLink>
                         {showCoachingLink && (
-                            <Link to={APP_ROUTES.APP.SCENE_PARTNER} className={styles.logoLink}>
-                                <span className={styles.navLink}>Coaching</span>
-                            </Link>
+                            <NavLink to={APP_ROUTES.APP.SCENE_PARTNER} className={styles.navLink}>
+                                Coaching
+                            </NavLink>
                         )}
                         {showLumenLink && (
-                            <Link to={APP_ROUTES.APP.LUMEN} className={styles.logoLink}>
-                                <span className={styles.navLink}>Lumen</span>
-                            </Link>
+                            <NavLink to={APP_ROUTES.APP.LUMEN} className={styles.navLink}>
+                                Lumen
+                            </NavLink>
                         )}
-                        <Link to={APP_ROUTES.PROFILE.EDIT} className={styles.logoLink}>
-                            <span className={styles.navLink}>Account</span>
-                        </Link>
+                        <NavLink to={APP_ROUTES.PROFILE.EDIT} className={styles.navLink}>
+                            Account
+                        </NavLink>
                     </>
                 )}
                 {safetyHref ? (
@@ -97,9 +130,9 @@ export const TopNav = () => {
                     <span className={styles.navLink}>Safety</span>
                 )}
                 {isAuthenticated ? (
-                    <Link to={APP_ROUTES.SUPPORT.CENTER} className={styles.logoLink}>
-                        <span className={styles.navLink}>Support</span>
-                    </Link>
+                    <NavLink to={APP_ROUTES.SUPPORT.CENTER} className={styles.navLink}>
+                        Support
+                    </NavLink>
                 ) : supportHref ? (
                     <a
                         href={supportHref}
@@ -113,35 +146,11 @@ export const TopNav = () => {
                     <span className={styles.navLink}>Support</span>
                 )}
             </div>
-
-            {/* Center: Replaced Text with the SVG Logo */}
-            <div className={styles.logoContainer}>
-                <Link
-                    to={APP_ROUTES.PUBLIC.LANDING}
-                    className={styles.logoLink}
-                    aria-label={platformName}
-                    title={platformDescription}
-                >
-                    <img
-                        src={logoSrc}
-                        alt={platformName}
-                        className={styles.logoImage}
-                        style={isCustomLogo ? { transform: 'none', maxHeight: '36px' } : undefined}
-                        onError={() => {
-                            if (isCustomLogo && customLogoUrl) {
-                                setFailedLogoUrl(customLogoUrl);
-                            }
-                        }}
-                    />
-                </Link>
-            </div>
-
-            {/* Right: Authentication Actions */}
             <div className={styles.authAction}>
                 {isInitializing ? (
                     <div style={{ minWidth: '80px', height: '36px' }} />
                 ) : isAuthenticated ? (
-                    <button onClick={handleLogout} className={styles.logoutBtn} disabled={isLoading}>
+                    <button type="button" onClick={handleLogout} className={styles.logoutBtn} disabled={isLoading}>
                         {isLoading ? 'Logging out...' : 'Logout'}
                     </button>
                 ) : (

@@ -1,0 +1,65 @@
+:root {
+    --font-member: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-system: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-technical: 'JetBrains Mono', ui-monospace, monospace;
+
+    --brand-lavender: #8f8bec;
+    --brand-magenta: #b93e8d;
+    --brand-coral: #f98080;
+    --wordmark-ink: #111827;
+    --brand-violet: #6d28d9;
+    --brand-violet-dark-surface: #d8b4fe;
+    --space-tight: 0.25rem;
+    --space-inline: 0.5rem;
+    --space-control: 0.75rem;
+    --space-group: 1rem;
+    --space-section: 1.5rem;
+    --space-panel: 2rem;
+    --space-major: 3rem;
+    --space-landing: 4rem;
+    --radius-compact: 4px;
+    --radius-small: 8px;
+    --radius-control: 12px;
+    --radius-card: 16px;
+    --radius-large: 24px;
+    --radius-pill: 9999px;
+    --touch-target: 2.75rem;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --state-transition: 160ms ease;
+    --shadow-panel: 0 4px 16px rgb(17 24 39 / 8%);
+    --shadow-overlay: 0 16px 40px rgb(0 0 0 / 22%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --state-transition: 0ms;
+    }
+}
+
+:where(.member-portal-root, .admin-portal-root) :focus-visible {
+    outline: var(--focus-width) solid var(--portal-focus);
+    outline-offset: var(--focus-offset);
+}
+
+:where(.member-portal-root, .admin-portal-root) ::selection {
+    color: var(--portal-selection-text);
+    background-color: var(--portal-selection-bg);
+}
+
+.portal-skip-link {
+    position: fixed;
+    z-index: 110;
+    inset-block-start: var(--space-inline);
+    inset-inline-start: var(--space-inline);
+    transform: translateY(calc(-100% - var(--space-inline)));
+    padding: var(--space-control) var(--space-group);
+    border-radius: var(--radius-small);
+    color: var(--portal-selection-text);
+    background: var(--portal-selection-bg);
+    font-weight: 600;
+}
+
+.portal-skip-link:focus {
+    transform: none;
+}

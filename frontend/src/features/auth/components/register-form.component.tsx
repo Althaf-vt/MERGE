@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterUserMutation } from '../api/auth.api';
 import { setCredentials, setRegisteredEmail, setRegistrationStep } from '../slices/auth.slice';
@@ -14,6 +14,7 @@ import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
 export const RegisterForm = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const fieldsId = useId();
     const { publicSettings } = usePublicSettings();
     const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const isGoogleLoginEnabled = publicSettings?.enableGoogleLogin ?? true;
@@ -122,26 +123,38 @@ export const RegisterForm = () => {
             </div>
 
             <form className={styles.form} onSubmit={handleSubmit}>
-                {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+                {clientError && (
+                    <div className={styles.errorBanner} role="alert">
+                        {clientError}
+                    </div>
+                )}
 
                 <div className={styles.inputGroup}>
+                    <label className={styles.label} htmlFor={fieldsId + '-email'}>
+                        Email address
+                    </label>
                     <input
+                        id={fieldsId + '-email'}
+                        autoComplete="email"
                         type="email"
                         className={styles.input}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Email Address"
                         required
                     />
                 </div>
 
                 <div className={styles.inputGroup}>
+                    <label className={styles.label} htmlFor={fieldsId + '-password'}>
+                        Password
+                    </label>
                     <input
+                        id={fieldsId + '-password'}
+                        autoComplete="new-password"
                         type={showPassword ? 'text' : 'password'}
                         className={styles.input}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
                         required
                     />
                     <button

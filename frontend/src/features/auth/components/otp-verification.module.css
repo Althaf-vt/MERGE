@@ -1,32 +1,6 @@
-/* Glassmorphism Card Wrapper */
 .wrapper {
-    width: 100%;
-    max-width: 440px;
-    background: rgba(255, 255, 255, 0.75);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 24px;
-    padding: 3rem 2.5rem;
-    box-shadow:
-        0 10px 40px -10px rgba(109, 40, 217, 0.12),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    composes: formPanel from '../../../shared/styles/member-controls.module.css';
     text-align: center;
-    animation: formFadeIn 0.4s ease-out forwards;
-}
-
-@keyframes formFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 .branding {
@@ -35,7 +9,7 @@
 }
 
 .title {
-    color: #111827;
+    color: var(--member-text-primary);
     font-size: 2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -43,7 +17,7 @@
 }
 
 .subtitle {
-    color: #6b7280;
+    color: var(--member-text-muted);
     font-size: 0.95rem;
     margin: 0;
     line-height: 1.5;
@@ -51,7 +25,7 @@
 
 .emailHighlight {
     font-weight: 600;
-    color: #111827;
+    color: var(--member-text-primary);
 }
 
 .form {
@@ -65,131 +39,42 @@
     width: 100%;
 }
 
+.label {
+    composes: label from '../../../shared/styles/member-controls.module.css';
+    margin-bottom: var(--space-inline);
+}
+
 .otpInput {
-    width: 100%;
-    padding: 1.15rem 1rem;
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    font-size: 1.6rem;
-    font-weight: 700;
-    letter-spacing: 0.65rem;
+    composes: input from '../../../shared/styles/member-controls.module.css';
+    font-size: var(--member-type-section);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: 0.35em;
     text-align: center;
-    color: #111827;
-    outline: none;
-    box-sizing: border-box;
-    transition: all 0.2s ease;
-}
-
-.otpInput::placeholder {
-    color: #d1d5db;
-    font-weight: 400;
-}
-
-.otpInput:focus {
-    border-color: #6d28d9;
-    background-color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
 }
 
 .errorBanner {
-    background-color: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fca5a5;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    text-align: center;
-    font-weight: 500;
-    width: 100%;
-    box-sizing: border-box;
+    composes: feedbackError from '../../../shared/styles/member-controls.module.css';
 }
 
 .successBanner {
-    background-color: #ecfdf5;
-    color: #059669;
-    border: 1px solid #a7f3d0;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    text-align: center;
-    font-weight: 500;
-    width: 100%;
-    box-sizing: border-box;
+    composes: feedbackSuccess from '../../../shared/styles/member-controls.module.css';
 }
 
 /* Skew-Fill Primary Action Button */
 .primaryBtn {
-    outline: none;
-    cursor: pointer;
-    border: none;
+    composes: primary from '../../../shared/styles/member-controls.module.css';
     width: 100%;
-    padding: 1rem 2rem;
-    margin-top: 0.5rem;
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    position: relative;
-    display: inline-block;
-    border-radius: 9999px;
-    overflow: hidden;
-    background: #6d28d9;
-    color: #ffffff;
-    box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.12);
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.primaryBtn span {
-    position: relative;
-    z-index: 10;
-    display: inline-block;
-    color: #ffffff;
-    transition: color 0.4s ease;
-}
-
-.primaryBtn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -10%;
-    width: 120%;
-    height: 100%;
-    z-index: 1;
-    background: #111827;
-    transform: skew(30deg);
-    transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
-}
-
-.primaryBtn:hover:not(:disabled)::before {
-    transform: translate3d(100%, 0, 0);
-}
-
-.primaryBtn:hover:not(:disabled) span {
-    color: #ffffff;
-}
-
-.primaryBtn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px 0 rgba(109, 40, 217, 0.35);
-}
-
-.primaryBtn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
 }
 
 .resendText {
     margin-top: 2rem;
     font-size: 0.9rem;
-    color: #6b7280;
+    color: var(--member-text-muted);
 }
 
 .resendLink {
-    color: #6d28d9;
+    color: var(--member-action);
     text-decoration: none;
     font-weight: 600;
     background: none;
@@ -201,6 +86,6 @@
 }
 
 .resendLink:hover:not(:disabled) {
-    color: #5b21b6;
+    color: var(--member-action-hover);
     text-decoration: underline;
 }

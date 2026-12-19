@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForgotPasswordMutation, useResetPasswordMutation } from '../api/auth.api';
 import styles from './login-form.module.css';
@@ -7,6 +7,7 @@ import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
 
 export const ForgotPassword = () => {
     const navigate = useNavigate();
+    const fieldsId = useId();
     const [step, setStep] = useState<1 | 2>(1);
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
@@ -158,46 +159,68 @@ export const ForgotPassword = () => {
             </div>
 
             <form className={styles.form} onSubmit={step === 1 ? handleSendCode : handleReset}>
-                {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
-                {error && <div className={styles.errorBanner}>{error}</div>}
+                {successMessage && (
+                    <div className={styles.successBanner} role="status">
+                        {successMessage}
+                    </div>
+                )}
+                {error && (
+                    <div className={styles.errorBanner} role="alert">
+                        {error}
+                    </div>
+                )}
 
                 {step === 1 ? (
                     <div className={styles.inputGroup}>
+                        <label className={styles.label} htmlFor={fieldsId + '-email'}>
+                            Email address
+                        </label>
                         <input
+                            id={fieldsId + '-email'}
+                            autoComplete="email"
                             className={styles.input}
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Email Address"
                             required
                         />
                     </div>
                 ) : (
                     <>
                         <div className={styles.inputGroup}>
+                            <label className={styles.label} htmlFor={fieldsId + '-code'}>
+                                6-digit code
+                            </label>
                             <input
+                                id={fieldsId + '-code'}
+                                autoComplete="one-time-code"
+                                inputMode="numeric"
                                 className={styles.input}
                                 type="text"
                                 value={otp}
                                 onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
-                                placeholder="6-digit Code"
                                 maxLength={6}
                                 required
                             />
                         </div>
 
                         <div className={styles.inputGroup}>
+                            <label className={styles.label} htmlFor={fieldsId + '-new-password'}>
+                                New password
+                            </label>
                             <input
+                                id={fieldsId + '-new-password'}
+                                autoComplete="new-password"
                                 className={styles.input}
                                 type={showNewPassword ? 'text' : 'password'}
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
-                                placeholder="New Password"
                                 required
                             />
                             <button
                                 type="button"
                                 className={styles.iconBtn}
+                                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                                 onClick={() => setShowNewPassword(!showNewPassword)}
                             >
                                 {showNewPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -289,17 +312,22 @@ export const ForgotPassword = () => {
                         )}
 
                         <div className={styles.inputGroup}>
+                            <label className={styles.label} htmlFor={fieldsId + '-confirm-password'}>
+                                Confirm new password
+                            </label>
                             <input
+                                id={fieldsId + '-confirm-password'}
+                                autoComplete="new-password"
                                 className={styles.input}
                                 type={showConfirmPassword ? 'text' : 'password'}
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Confirm New Password"
                                 required
                             />
                             <button
                                 type="button"
                                 className={styles.iconBtn}
+                                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             >
                                 {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}

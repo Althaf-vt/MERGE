@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useId, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     useAdminForgotPasswordMutation,
@@ -35,6 +35,7 @@ const BackToLoginButton: React.FC<BackToLoginButtonProps> = ({ onClick }) => (
 
 export const AdminForgotPasswordPage = () => {
     const navigate = useNavigate();
+    const fieldsId = useId();
     const [step, setStep] = useState<AdminForgotPasswordStep>('EMAIL');
     const [error, setError] = useState<string | null>(null);
 
@@ -188,7 +189,11 @@ export const AdminForgotPasswordPage = () => {
 
     return (
         <AdminAuthLayout>
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            {error && (
+                <div className={styles.errorBanner} role="alert">
+                    {error}
+                </div>
+            )}
 
             {/* --- STEP 1: EMAIL --- */}
             {step === 'EMAIL' && (
@@ -199,9 +204,9 @@ export const AdminForgotPasswordPage = () => {
                     </div>
                     <form onSubmit={handleRequestCode} className={styles.form}>
                         <div className={styles.inputGroup}>
-                            <label>EMAIL ADDRESS</label>
+                            <label htmlFor={fieldsId + '-email'}>Email address</label>
                             <div className={styles.inputWrapper}>
-                                <span className={styles.inputIcon}>
+                                <span className={styles.inputIcon} aria-hidden="true">
                                     <svg
                                         width="18"
                                         height="18"
@@ -217,6 +222,8 @@ export const AdminForgotPasswordPage = () => {
                                     </svg>
                                 </span>
                                 <input
+                                    id={fieldsId + '-email'}
+                                    autoComplete="username"
                                     type="email"
                                     placeholder="admin@merge.app"
                                     value={email}
@@ -292,7 +299,7 @@ export const AdminForgotPasswordPage = () => {
                         </div>
                     </div>
                     <form onSubmit={handleVerifyOtp} className={styles.form}>
-                        <div className={styles.otpContainer}>
+                        <div className={styles.otpContainer} role="group" aria-label="Verification code">
                             {otp.map((digit, index) => (
                                 <input
                                     key={index}
@@ -301,6 +308,7 @@ export const AdminForgotPasswordPage = () => {
                                     }}
                                     type="text"
                                     inputMode="numeric"
+                                    aria-label={`Verification code digit ${index + 1}`}
                                     maxLength={1}
                                     value={digit}
                                     onChange={(e) => handleOtpChange(index, e.target.value)}
@@ -385,9 +393,11 @@ export const AdminForgotPasswordPage = () => {
                     </div>
                     <form onSubmit={handleResetPassword} className={styles.form}>
                         <div className={styles.inputGroup}>
-                            <label>NEW PASSWORD</label>
+                            <label htmlFor={fieldsId + '-password'}>New password</label>
                             <div className={styles.inputWrapper}>
                                 <input
+                                    id={fieldsId + '-password'}
+                                    autoComplete="new-password"
                                     type={showPassword ? 'text' : 'password'}
                                     placeholder="Enter new password"
                                     value={newPassword}
@@ -398,6 +408,7 @@ export const AdminForgotPasswordPage = () => {
                                 <button
                                     type="button"
                                     className={styles.eyeBtn}
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? (
@@ -430,9 +441,11 @@ export const AdminForgotPasswordPage = () => {
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label>CONFIRM PASSWORD</label>
+                            <label htmlFor={fieldsId + '-confirm'}>Confirm password</label>
                             <div className={styles.inputWrapper}>
                                 <input
+                                    id={fieldsId + '-confirm'}
+                                    autoComplete="new-password"
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     placeholder="Re-enter new password"
                                     value={confirmPassword}
@@ -443,6 +456,7 @@ export const AdminForgotPasswordPage = () => {
                                 <button
                                     type="button"
                                     className={styles.eyeBtn}
+                                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
                                     {showConfirmPassword ? (

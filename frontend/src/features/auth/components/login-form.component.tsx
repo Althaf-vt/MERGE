@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useAppDispatch } from '../../../app/hooks';
 import { useLoginUserMutation } from '../api/auth.api';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -15,6 +15,7 @@ import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
 export const LoginForm = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const fieldsId = useId();
     const location = useLocation();
 
     const [login, { isLoading }] = useLoginUserMutation();
@@ -86,26 +87,42 @@ export const LoginForm = () => {
 
             {isEmailLoginEnabled ? (
                 <form className={styles.form} onSubmit={handleSubmit}>
-                    {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
-                    {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+                    {successMessage && (
+                        <div className={styles.successBanner} role="status">
+                            {successMessage}
+                        </div>
+                    )}
+                    {clientError && (
+                        <div className={styles.errorBanner} role="alert">
+                            {clientError}
+                        </div>
+                    )}
 
                     <div className={styles.inputGroup}>
+                        <label className={styles.label} htmlFor={fieldsId + '-email'}>
+                            Email address
+                        </label>
                         <input
+                            id={fieldsId + '-email'}
+                            autoComplete="email"
                             className={styles.input}
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Email Address"
                             required
                         />
                     </div>
                     <div className={styles.inputGroup}>
+                        <label className={styles.label} htmlFor={fieldsId + '-password'}>
+                            Password
+                        </label>
                         <input
+                            id={fieldsId + '-password'}
+                            autoComplete="current-password"
                             className={styles.input}
                             type={showPassword ? 'text' : 'password'}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Password"
                             required
                         />
                         <button

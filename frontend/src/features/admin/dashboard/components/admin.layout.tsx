@@ -8,11 +8,15 @@ import LogoIcon from '../../../../assets/logos/merge-logo-icon.svg';
 import '../../../../shared/admin/styles/admin-global.css';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
+import { useNavigationDisclosure } from '../../../../shared/navigation/use-navigation-disclosure.hook';
+import { useDocumentTitle } from '../../../../shared/hooks/use-document-title.hook';
 import type { AdminTheme as Theme } from '../types/admin-dashboard.types';
 
 export const AdminLayout: React.FC = () => {
+    useDocumentTitle('Workspace | MERGE Admin');
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const menu = useNavigationDisclosure();
     const { admin } = useAppSelector((state) => state.adminAuth);
     const [logoutApi] = useAdminLogoutMutation();
 
@@ -57,14 +61,26 @@ export const AdminLayout: React.FC = () => {
 
     return (
         <div className={`${styles.layoutContainer} admin-portal-root`} data-theme={theme}>
-            {/* Sidebar Navigation */}
-            <aside className={styles.sidebar}>
+            <a href="#admin-content" className="portal-skip-link">
+                Skip to content
+            </a>
+            <aside className={styles.sidebar} data-expanded={menu.isOpen} onKeyDown={menu.close}>
                 <div className={styles.brand}>
-                    <img src={LogoIcon} alt="MERGE" className={styles.logoSquare} />
+                    <img src={LogoIcon} alt="" className={styles.logoSquare} />
                     <span className={styles.brandTitle}>MERGE ADMIN</span>
                 </div>
 
-                <nav className={styles.navMenu}>
+                <button
+                    type="button"
+                    className={styles.menuButton}
+                    id={menu.triggerId}
+                    aria-expanded={menu.isOpen}
+                    aria-controls={menu.panelId + ' ' + menu.panelId + '-actions'}
+                    onClick={menu.toggle}
+                >
+                    Workspace menu
+                </button>
+                <nav id={menu.panelId} className={styles.navMenu} aria-label="Admin navigation" onClick={menu.close}>
                     {/* Dashboard is universally accessible */}
                     <NavLink
                         to="/admin/dashboard"
@@ -343,8 +359,8 @@ export const AdminLayout: React.FC = () => {
                     )}
                 </nav>
 
-                <div className={styles.sidebarFooter}>
-                    <button className={styles.logoutBtn} onClick={handleLogout}>
+                <div id={menu.panelId + '-actions'} className={styles.sidebarFooter}>
+                    <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
                         <svg
                             width="16"
                             height="16"
@@ -368,10 +384,15 @@ export const AdminLayout: React.FC = () => {
             <main className={styles.mainContent}>
                 <header className={styles.topHeader}>
                     <div className={styles.headerLeft}>
-                        <span className={styles.workspaceText}>Workspace Control</span>
+                        <span className={styles.workspaceText}>Workspace</span>
                     </div>
                     <div className={styles.headerRight}>
-                        <button className={styles.themeToggle} onClick={toggleTheme} aria-label="Toggle theme">
+                        <button
+                            type="button"
+                            className={styles.themeToggle}
+                            onClick={toggleTheme}
+                            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                        >
                             {theme === 'dark' ? (
                                 <svg
                                     width="18"
@@ -443,7 +464,7 @@ export const AdminLayout: React.FC = () => {
                     </div>
                 </header>
 
-                <div className={styles.contentScroll}>
+                <div id="admin-content" className={styles.contentScroll} tabIndex={-1}>
                     <Outlet />
                 </div>
             </main>

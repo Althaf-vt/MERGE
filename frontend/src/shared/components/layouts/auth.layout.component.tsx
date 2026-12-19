@@ -10,9 +10,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
 
     return (
         <div className={styles.layoutContainer}>
-            <main className={styles.mainContent} aria-label={`${platformName} authentication`}>
+            <section className={styles.mainContent} aria-label={`${platformName} authentication`}>
                 {children}
-            </main>
+            </section>
         </div>
     );
 };
