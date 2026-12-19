@@ -1,100 +1,89 @@
-.container {
-    padding: var(--admin-list-page-padding, 24px);
-    background-color: var(--admin-bg);
+﻿.container {
     width: 100%;
+    min-width: 0;
+    padding: var(--admin-list-page-padding, var(--space-section));
+    background: var(--admin-bg);
     color: var(--admin-text-primary);
-    font-family: 'JetBrains Mono', monospace;
-    box-sizing: border-box;
-    transition:
-        background-color 0.2s,
-        color 0.2s;
+    font-family: var(--font-system);
 }
 
 .header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 24px;
+    gap: var(--space-group);
+    margin-bottom: var(--space-section);
+    padding-bottom: var(--space-group);
     border-bottom: 1px solid var(--admin-border);
-    padding-bottom: 16px;
-    gap: 16px;
-    flex-wrap: wrap;
 }
 
 .title {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--admin-text-primary);
     margin: 0;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
+    color: var(--admin-text-primary);
+    font-size: var(--admin-type-page);
+    font-weight: 700;
+    line-height: 1.33;
 }
 
 .subtitle {
-    color: var(--admin-text-subtle);
-    font-size: 11px;
-    margin: 6px 0 0;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    margin: var(--space-tight) 0 0;
+    color: var(--admin-text-muted);
+    font-size: var(--admin-type-label);
+    line-height: 1.43;
+}
+
+.control,
+.actionButton {
+    min-height: var(--admin-control-height);
+    padding: var(--space-inline) var(--space-control);
+    border: 1px solid var(--admin-border-control);
+    border-radius: var(--admin-radius-control);
+    background: var(--admin-surface);
+    color: var(--admin-text-primary);
+    font: inherit;
+    font-size: var(--admin-type-label);
+    line-height: 1.43;
+    transition:
+        background-color var(--state-transition),
+        border-color var(--state-transition);
 }
 
 .control {
-    background-color: var(--admin-surface);
-    border: 1px solid var(--admin-border);
-    color: var(--admin-text-secondary);
-    padding: 8px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    border-radius: 4px;
-    outline: none;
-    transition:
-        border-color 0.2s,
-        color 0.2s;
+    max-width: 100%;
+}
+
+.control::placeholder {
+    color: var(--admin-text-muted);
 }
 
 .control:focus {
-    border-color: var(--admin-border-focus);
-    color: var(--admin-text-primary);
+    border-color: var(--admin-focus);
 }
 
 .actionButton {
-    background: transparent;
-    border: 1px solid var(--admin-border);
-    color: var(--admin-text-secondary);
-    padding: 7px 14px;
-    font-size: 11px;
-    font-family: 'JetBrains Mono', monospace;
-    cursor: pointer;
-    border-radius: 4px;
     font-weight: 600;
-    text-transform: uppercase;
-    transition:
-        background-color 0.2s,
-        border-color 0.2s,
-        color 0.2s,
-        opacity 0.15s ease;
+    cursor: pointer;
 }
 
 .actionButton:hover:not(:disabled) {
-    background-color: var(--admin-border);
-    color: var(--admin-text-primary);
+    background: var(--admin-hover);
 }
 
 .actionButton:disabled {
-    opacity: 0.5;
+    opacity: 0.65;
     cursor: not-allowed;
 }
 
-.control:focus-visible,
-.actionButton:focus-visible {
-    outline: 2px solid var(--admin-ring);
-    outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .container,
+@media (pointer: coarse) {
     .control,
     .actionButton {
-        transition: none;
+        min-height: var(--touch-target);
+    }
+}
+
+@media (max-width: 40rem) {
+    .container {
+        padding: var(--admin-list-page-padding, 0);
     }
 }
