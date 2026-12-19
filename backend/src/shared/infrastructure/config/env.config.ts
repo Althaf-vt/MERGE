@@ -3,6 +3,7 @@ import { AI_CONFIG_DEFAULTS } from '../constants/ai-config.constant';
 import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
+import { KNOWLEDGE_CHAT_CONFIG_DEFAULTS } from '../constants/knowledge-chat-config.constant';
 
 function readPositiveInteger(value: string | undefined, fallback: number, minimum = 1): number {
   const parsed = Number(value);
@@ -430,6 +431,94 @@ export const EnvConfig = {
       const configuredPath =
         process.env.AADHAAR_ROOT_CERT_PATH || 'assets/kyc-docs-public-keys/uidai_offline_publickey.cer';
       return path.isAbsolute(configuredPath) ? configuredPath : path.resolve(process.cwd(), configuredPath);
+    },
+  },
+
+  // Knowledge Chat (RAG)
+  knowledgeChat: {
+    get awsRegion(): string {
+      return readOptionalTrimmedString(process.env.AWS_REGION) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.AWS_REGION;
+    },
+    get s3Bucket(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_S3_BUCKET) ??
+        readOptionalTrimmedString(process.env.AWS_S3_BUCKET) ??
+        ''
+      );
+    },
+    get catalogS3Key(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_CATALOG_S3_KEY) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.CATALOG_S3_KEY
+      );
+    },
+    get memberKnowledgeBaseId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_MEMBER_KB_ID) ?? '';
+    },
+    get memberDataSourceId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_MEMBER_DATA_SOURCE_ID) ?? '';
+    },
+    get adminKnowledgeBaseId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_ADMIN_KB_ID) ?? '';
+    },
+    get adminDataSourceId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_ADMIN_DATA_SOURCE_ID) ?? '';
+    },
+    get generationModelId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_GENERATION_MODEL_ID) ?? '';
+    },
+    get guardrailId(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_GUARDRAIL_ID) ?? '';
+    },
+    get guardrailVersion(): string {
+      return readOptionalTrimmedString(process.env.BEDROCK_GUARDRAIL_VERSION) ?? '';
+    },
+    get memberChatFlag(): boolean {
+      return readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_CHAT_ENABLED)?.toLowerCase() === 'true';
+    },
+    get adminChatFlag(): boolean {
+      return readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_CHAT_ENABLED)?.toLowerCase() === 'true';
+    },
+    get maxQuestionChars(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_QUESTION_CHARS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_QUESTION_CHARS,
+      );
+    },
+    get maxChunksPerKb(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_CHUNKS_PER_KB,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CHUNKS_PER_KB,
+      );
+    },
+    get maxContextTokens(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_CONTEXT_TOKENS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CONTEXT_TOKENS,
+      );
+    },
+    get maxOutputTokens(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_OUTPUT_TOKENS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_OUTPUT_TOKENS,
+      );
+    },
+    get maxConcurrentPerSession(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_CONCURRENT_PER_SESSION,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CONCURRENT_PER_SESSION,
+      );
+    },
+    get requestDeadlineMs(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_REQUEST_DEADLINE_MS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.REQUEST_DEADLINE_MS,
+      );
+    },
+    get maxUploadBytes(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_UPLOAD_BYTES,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_UPLOAD_BYTES,
+      );
     },
   },
 } as const;
