@@ -1,0 +1,866 @@
+{
+    "schemaVersion":  2,
+    "generatedAt":  "2026-12-19T15:48:35.084Z",
+    "title":  "MERGE Admin Portal Design System",
+    "extensions":  {
+                       "colorMeta":  {
+                                         "canvas-light":  {
+                                                              "role":  "neutral",
+                                                              "displayName":  "Canvas Light",
+                                                              "canonical":  "#f7f7fa",
+                                                              "tonalRamp":  [
+                                                                                "#0f0f10",
+                                                                                "#29292a",
+                                                                                "#454547",
+                                                                                "#636365",
+                                                                                "#868688",
+                                                                                "#aaaaad",
+                                                                                "#cdcdcf",
+                                                                                "#f2f2f2"
+                                                                            ]
+                                                          },
+                                         "surface-light":  {
+                                                               "role":  "neutral",
+                                                               "displayName":  "Surface Light",
+                                                               "canonical":  "#ffffff",
+                                                               "tonalRamp":  [
+                                                                                 "#0f0f0f",
+                                                                                 "#292929",
+                                                                                 "#454545",
+                                                                                 "#636363",
+                                                                                 "#868686",
+                                                                                 "#ababab",
+                                                                                 "#cecece",
+                                                                                 "#f2f2f2"
+                                                                             ]
+                                                           },
+                                         "surface-secondary-light":  {
+                                                                         "role":  "neutral",
+                                                                         "displayName":  "Surface Secondary Light",
+                                                                         "canonical":  "#f3f3f7",
+                                                                         "tonalRamp":  [
+                                                                                           "#0f0f10",
+                                                                                           "#29292a",
+                                                                                           "#454547",
+                                                                                           "#636366",
+                                                                                           "#868689",
+                                                                                           "#aaaaad",
+                                                                                           "#cdcdd0",
+                                                                                           "#f2f2f3"
+                                                                                       ]
+                                                                     },
+                                         "elevated-light":  {
+                                                                "role":  "neutral",
+                                                                "displayName":  "Elevated Light",
+                                                                "canonical":  "#ffffff",
+                                                                "tonalRamp":  [
+                                                                                  "#0f0f0f",
+                                                                                  "#292929",
+                                                                                  "#454545",
+                                                                                  "#636363",
+                                                                                  "#868686",
+                                                                                  "#ababab",
+                                                                                  "#cecece",
+                                                                                  "#f2f2f2"
+                                                                              ]
+                                                            },
+                                         "border-light":  {
+                                                              "role":  "neutral",
+                                                              "displayName":  "Border Light",
+                                                              "canonical":  "#dedee7",
+                                                              "tonalRamp":  [
+                                                                                "#0f0f11",
+                                                                                "#28282c",
+                                                                                "#44444a",
+                                                                                "#62626a",
+                                                                                "#85858d",
+                                                                                "#aaaab1",
+                                                                                "#cdcdd2",
+                                                                                "#f1f1f4"
+                                                                            ]
+                                                          },
+                                         "border-control-light":  {
+                                                                      "role":  "neutral",
+                                                                      "displayName":  "Border Control Light",
+                                                                      "canonical":  "#7c8594",
+                                                                      "tonalRamp":  [
+                                                                                        "#0e0f13",
+                                                                                        "#25292f",
+                                                                                        "#3f454f",
+                                                                                        "#5c6471",
+                                                                                        "#7e8796",
+                                                                                        "#a4abb8",
+                                                                                        "#c8ced8",
+                                                                                        "#eff2f7"
+                                                                                    ]
+                                                                  },
+                                         "text-primary-light":  {
+                                                                    "role":  "neutral",
+                                                                    "displayName":  "Text Primary Light",
+                                                                    "canonical":  "#17171c",
+                                                                    "tonalRamp":  [
+                                                                                      "#0f0f11",
+                                                                                      "#28292b",
+                                                                                      "#444449",
+                                                                                      "#626368",
+                                                                                      "#85858c",
+                                                                                      "#aaaab0",
+                                                                                      "#cdcdd1",
+                                                                                      "#f1f1f4"
+                                                                                  ]
+                                                                },
+                                         "text-secondary-light":  {
+                                                                      "role":  "neutral",
+                                                                      "displayName":  "Text Secondary Light",
+                                                                      "canonical":  "#52525b",
+                                                                      "tonalRamp":  [
+                                                                                        "#0f0f11",
+                                                                                        "#28282d",
+                                                                                        "#44444b",
+                                                                                        "#62626b",
+                                                                                        "#85858f",
+                                                                                        "#aaaab2",
+                                                                                        "#cdcdd3",
+                                                                                        "#f1f1f4"
+                                                                                    ]
+                                                                  },
+                                         "text-muted-light":  {
+                                                                  "role":  "neutral",
+                                                                  "displayName":  "Text Muted Light",
+                                                                  "canonical":  "#61616b",
+                                                                  "tonalRamp":  [
+                                                                                    "#0f0f11",
+                                                                                    "#28282d",
+                                                                                    "#44444b",
+                                                                                    "#62626b",
+                                                                                    "#858590",
+                                                                                    "#aaaab3",
+                                                                                    "#cdcdd4",
+                                                                                    "#f1f1f5"
+                                                                                ]
+                                                              },
+                                         "hover-light":  {
+                                                             "role":  "neutral",
+                                                             "displayName":  "Hover Light",
+                                                             "canonical":  "#eeeef4",
+                                                             "tonalRamp":  [
+                                                                               "#0f0f10",
+                                                                               "#29292b",
+                                                                               "#454548",
+                                                                               "#636367",
+                                                                               "#85858b",
+                                                                               "#aaaaaf",
+                                                                               "#cdcdd1",
+                                                                               "#f1f1f3"
+                                                                           ]
+                                                         },
+                                         "canvas-dark":  {
+                                                             "role":  "neutral",
+                                                             "displayName":  "Canvas Dark",
+                                                             "canonical":  "#0c0c10",
+                                                             "tonalRamp":  [
+                                                                               "#0f0f10",
+                                                                               "#29292b",
+                                                                               "#444548",
+                                                                               "#636368",
+                                                                               "#85858b",
+                                                                               "#aaaaaf",
+                                                                               "#cdcdd1",
+                                                                               "#f1f1f3"
+                                                                           ]
+                                                         },
+                                         "surface-dark":  {
+                                                              "role":  "neutral",
+                                                              "displayName":  "Surface Dark",
+                                                              "canonical":  "#15151b",
+                                                              "tonalRamp":  [
+                                                                                "#0f0f11",
+                                                                                "#28282c",
+                                                                                "#44444a",
+                                                                                "#626269",
+                                                                                "#85858d",
+                                                                                "#aaaab1",
+                                                                                "#cdcdd2",
+                                                                                "#f1f1f4"
+                                                                            ]
+                                                          },
+                                         "surface-secondary-dark":  {
+                                                                        "role":  "neutral",
+                                                                        "displayName":  "Surface Secondary Dark",
+                                                                        "canonical":  "#1d1d25",
+                                                                        "tonalRamp":  [
+                                                                                          "#0f0f11",
+                                                                                          "#28282d",
+                                                                                          "#44444b",
+                                                                                          "#62626b",
+                                                                                          "#85858f",
+                                                                                          "#aaaab3",
+                                                                                          "#cdcdd3",
+                                                                                          "#f1f1f5"
+                                                                                      ]
+                                                                    },
+                                         "elevated-dark":  {
+                                                               "role":  "neutral",
+                                                               "displayName":  "Elevated Dark",
+                                                               "canonical":  "#23232d",
+                                                               "tonalRamp":  [
+                                                                                 "#0f0f12",
+                                                                                 "#28282e",
+                                                                                 "#44444c",
+                                                                                 "#62626d",
+                                                                                 "#858591",
+                                                                                 "#a9aab4",
+                                                                                 "#cdcdd5",
+                                                                                 "#f1f1f5"
+                                                                             ]
+                                                           },
+                                         "border-dark":  {
+                                                             "role":  "neutral",
+                                                             "displayName":  "Border Dark",
+                                                             "canonical":  "#3f3f4a",
+                                                             "tonalRamp":  [
+                                                                               "#0f0f12",
+                                                                               "#28282e",
+                                                                               "#44444c",
+                                                                               "#62626d",
+                                                                               "#858591",
+                                                                               "#a9aab4",
+                                                                               "#cdcdd5",
+                                                                               "#f1f1f5"
+                                                                           ]
+                                                         },
+                                         "border-control-dark":  {
+                                                                     "role":  "neutral",
+                                                                     "displayName":  "Border Control Dark",
+                                                                     "canonical":  "#9292a3",
+                                                                     "tonalRamp":  [
+                                                                                       "#0f0f13",
+                                                                                       "#28282f",
+                                                                                       "#44444f",
+                                                                                       "#626270",
+                                                                                       "#848495",
+                                                                                       "#a9a9b8",
+                                                                                       "#cccdd7",
+                                                                                       "#f1f1f6"
+                                                                                   ]
+                                                                 },
+                                         "text-primary-dark":  {
+                                                                   "role":  "neutral",
+                                                                   "displayName":  "Text Primary Dark",
+                                                                   "canonical":  "#f4f4f5",
+                                                                   "tonalRamp":  [
+                                                                                     "#0f0f10",
+                                                                                     "#292929",
+                                                                                     "#454545",
+                                                                                     "#636364",
+                                                                                     "#868687",
+                                                                                     "#ababab",
+                                                                                     "#cdcdce",
+                                                                                     "#f2f2f2"
+                                                                                 ]
+                                                               },
+                                         "text-secondary-dark":  {
+                                                                     "role":  "neutral",
+                                                                     "displayName":  "Text Secondary Dark",
+                                                                     "canonical":  "#c0c0ca",
+                                                                     "tonalRamp":  [
+                                                                                       "#0f0f11",
+                                                                                       "#28282c",
+                                                                                       "#44444b",
+                                                                                       "#62626a",
+                                                                                       "#85858e",
+                                                                                       "#aaaab2",
+                                                                                       "#cdcdd3",
+                                                                                       "#f1f1f4"
+                                                                                   ]
+                                                                 },
+                                         "text-muted-dark":  {
+                                                                 "role":  "neutral",
+                                                                 "displayName":  "Text Muted Dark",
+                                                                 "canonical":  "#a0a0af",
+                                                                 "tonalRamp":  [
+                                                                                   "#0f0f12",
+                                                                                   "#28282e",
+                                                                                   "#44444e",
+                                                                                   "#62626e",
+                                                                                   "#858593",
+                                                                                   "#a9a9b6",
+                                                                                   "#cdcdd6",
+                                                                                   "#f1f1f6"
+                                                                               ]
+                                                             },
+                                         "hover-dark":  {
+                                                            "role":  "neutral",
+                                                            "displayName":  "Hover Dark",
+                                                            "canonical":  "#2a2a35",
+                                                            "tonalRamp":  [
+                                                                              "#0f0f12",
+                                                                              "#28282e",
+                                                                              "#44444d",
+                                                                              "#62626e",
+                                                                              "#858592",
+                                                                              "#a9aab5",
+                                                                              "#cdcdd5",
+                                                                              "#f1f1f5"
+                                                                          ]
+                                                        },
+                                         "action-light":  {
+                                                              "role":  "primary",
+                                                              "displayName":  "Action Light",
+                                                              "canonical":  "#6d28d9",
+                                                              "tonalRamp":  [
+                                                                                "#12062b",
+                                                                                "#2e135f",
+                                                                                "#4d219a",
+                                                                                "#6e36d3",
+                                                                                "#8f5fff",
+                                                                                "#ae98ff",
+                                                                                "#cfc5ff",
+                                                                                "#f2f0ff"
+                                                                            ]
+                                                          },
+                                         "on-action-light":  {
+                                                                 "role":  "primary",
+                                                                 "displayName":  "On Action Light",
+                                                                 "canonical":  "#ffffff",
+                                                                 "tonalRamp":  [
+                                                                                   "#0f0f0f",
+                                                                                   "#292929",
+                                                                                   "#454545",
+                                                                                   "#636363",
+                                                                                   "#868686",
+                                                                                   "#ababab",
+                                                                                   "#cecece",
+                                                                                   "#f2f2f2"
+                                                                               ]
+                                                             },
+                                         "action-hover-light":  {
+                                                                    "role":  "primary",
+                                                                    "displayName":  "Action Hover Light",
+                                                                    "canonical":  "#5b21b6",
+                                                                    "tonalRamp":  [
+                                                                                      "#110728",
+                                                                                      "#2d1859",
+                                                                                      "#4c2a90",
+                                                                                      "#6b41c5",
+                                                                                      "#8f63f7",
+                                                                                      "#af97ff",
+                                                                                      "#cfc4ff",
+                                                                                      "#f2f0ff"
+                                                                                  ]
+                                                                },
+                                         "action-dark":  {
+                                                             "role":  "primary",
+                                                             "displayName":  "Action Dark",
+                                                             "canonical":  "#d8b4fe",
+                                                             "tonalRamp":  [
+                                                                               "#130b1a",
+                                                                               "#30213f",
+                                                                               "#503867",
+                                                                               "#725390",
+                                                                               "#9774b9",
+                                                                               "#b99cd7",
+                                                                               "#d8c4ef",
+                                                                               "#f6eeff"
+                                                                           ]
+                                                         },
+                                         "on-action-dark":  {
+                                                                "role":  "primary",
+                                                                "displayName":  "On Action Dark",
+                                                                "canonical":  "#261538",
+                                                                "tonalRamp":  [
+                                                                                  "#110d17",
+                                                                                  "#2d2537",
+                                                                                  "#4b3e5b",
+                                                                                  "#6b5b80",
+                                                                                  "#8f7ca7",
+                                                                                  "#b2a3c7",
+                                                                                  "#d3c8e3",
+                                                                                  "#f4effc"
+                                                                              ]
+                                                            },
+                                         "action-hover-dark":  {
+                                                                   "role":  "primary",
+                                                                   "displayName":  "Action Hover Dark",
+                                                                   "canonical":  "#e9d5ff",
+                                                                   "tonalRamp":  [
+                                                                                     "#110d16",
+                                                                                     "#2d2535",
+                                                                                     "#4b3f58",
+                                                                                     "#6b5b7c",
+                                                                                     "#8f7da3",
+                                                                                     "#b3a3c4",
+                                                                                     "#d3c8e0",
+                                                                                     "#f5effb"
+                                                                                 ]
+                                                               },
+                                         "selected-surface-light":  {
+                                                                        "role":  "primary",
+                                                                        "displayName":  "Selected Surface Light",
+                                                                        "canonical":  "#f5f3ff",
+                                                                        "tonalRamp":  [
+                                                                                          "#0f0f11",
+                                                                                          "#29282d",
+                                                                                          "#45444b",
+                                                                                          "#63626b",
+                                                                                          "#86848f",
+                                                                                          "#aba9b3",
+                                                                                          "#cecdd3",
+                                                                                          "#f2f1f5"
+                                                                                      ]
+                                                                    },
+                                         "selected-text-light":  {
+                                                                     "role":  "primary",
+                                                                     "displayName":  "Selected Text Light",
+                                                                     "canonical":  "#5b21b6",
+                                                                     "tonalRamp":  [
+                                                                                       "#110728",
+                                                                                       "#2d1859",
+                                                                                       "#4c2a90",
+                                                                                       "#6b41c5",
+                                                                                       "#8f63f7",
+                                                                                       "#af97ff",
+                                                                                       "#cfc4ff",
+                                                                                       "#f2f0ff"
+                                                                                   ]
+                                                                 },
+                                         "selected-surface-dark":  {
+                                                                       "role":  "primary",
+                                                                       "displayName":  "Selected Surface Dark",
+                                                                       "canonical":  "#301f45",
+                                                                       "tonalRamp":  [
+                                                                                         "#110d17",
+                                                                                         "#2c2438",
+                                                                                         "#4b3e5c",
+                                                                                         "#6a5a82",
+                                                                                         "#8e7ca9",
+                                                                                         "#b2a3c9",
+                                                                                         "#d3c8e4",
+                                                                                         "#f4effd"
+                                                                                     ]
+                                                                   },
+                                         "selected-text-dark":  {
+                                                                    "role":  "primary",
+                                                                    "displayName":  "Selected Text Dark",
+                                                                    "canonical":  "#e9d5ff",
+                                                                    "tonalRamp":  [
+                                                                                      "#110d16",
+                                                                                      "#2d2535",
+                                                                                      "#4b3f58",
+                                                                                      "#6b5b7c",
+                                                                                      "#8f7da3",
+                                                                                      "#b3a3c4",
+                                                                                      "#d3c8e0",
+                                                                                      "#f5effb"
+                                                                                  ]
+                                                                },
+                                         "focus-light":  {
+                                                             "role":  "primary",
+                                                             "displayName":  "Focus Light",
+                                                             "canonical":  "#6d28d9",
+                                                             "tonalRamp":  [
+                                                                               "#12062b",
+                                                                               "#2e135f",
+                                                                               "#4d219a",
+                                                                               "#6e36d3",
+                                                                               "#8f5fff",
+                                                                               "#ae98ff",
+                                                                               "#cfc5ff",
+                                                                               "#f2f0ff"
+                                                                           ]
+                                                         },
+                                         "focus-dark":  {
+                                                            "role":  "primary",
+                                                            "displayName":  "Focus Dark",
+                                                            "canonical":  "#d8b4fe",
+                                                            "tonalRamp":  [
+                                                                              "#130b1a",
+                                                                              "#30213f",
+                                                                              "#503867",
+                                                                              "#725390",
+                                                                              "#9774b9",
+                                                                              "#b99cd7",
+                                                                              "#d8c4ef",
+                                                                              "#f6eeff"
+                                                                          ]
+                                                        },
+                                         "info-surface-light":  {
+                                                                    "role":  "secondary",
+                                                                    "displayName":  "Info Surface Light",
+                                                                    "canonical":  "#eff6ff",
+                                                                    "tonalRamp":  [
+                                                                                      "#0e1011",
+                                                                                      "#26292d",
+                                                                                      "#41454b",
+                                                                                      "#5e646b",
+                                                                                      "#80878f",
+                                                                                      "#a6abb2",
+                                                                                      "#caced3",
+                                                                                      "#f0f2f4"
+                                                                                  ]
+                                                                },
+                                         "info-text-light":  {
+                                                                 "role":  "secondary",
+                                                                 "displayName":  "Info Text Light",
+                                                                 "canonical":  "#1d4ed8",
+                                                                 "tonalRamp":  [
+                                                                                   "#030c2b",
+                                                                                   "#0b225f",
+                                                                                   "#163a9a",
+                                                                                   "#2655d3",
+                                                                                   "#457bff",
+                                                                                   "#80a9ff",
+                                                                                   "#b6ceff",
+                                                                                   "#ebf2ff"
+                                                                               ]
+                                                             },
+                                         "info-surface-dark":  {
+                                                                   "role":  "secondary",
+                                                                   "displayName":  "Info Surface Dark",
+                                                                   "canonical":  "#1b273d",
+                                                                   "tonalRamp":  [
+                                                                                     "#0c0f15",
+                                                                                     "#232934",
+                                                                                     "#3b4557",
+                                                                                     "#57647b",
+                                                                                     "#7887a2",
+                                                                                     "#9eabc2",
+                                                                                     "#c5cedf",
+                                                                                     "#edf2fa"
+                                                                                 ]
+                                                               },
+                                         "info-text-dark":  {
+                                                                "role":  "secondary",
+                                                                "displayName":  "Info Text Dark",
+                                                                "canonical":  "#bfdbfe",
+                                                                "tonalRamp":  [
+                                                                                  "#0a1017",
+                                                                                  "#1f2a37",
+                                                                                  "#35465c",
+                                                                                  "#4f6581",
+                                                                                  "#6f88a8",
+                                                                                  "#97adc8",
+                                                                                  "#bfcfe4",
+                                                                                  "#ebf3fd"
+                                                                              ]
+                                                            },
+                                         "success-surface-light":  {
+                                                                       "role":  "secondary",
+                                                                       "displayName":  "Success Surface Light",
+                                                                       "canonical":  "#ecfdf5",
+                                                                       "tonalRamp":  [
+                                                                                         "#0d100f",
+                                                                                         "#242b28",
+                                                                                         "#3e4843",
+                                                                                         "#596761",
+                                                                                         "#7b8a83",
+                                                                                         "#a1aea8",
+                                                                                         "#c7d0cc",
+                                                                                         "#eef3f1"
+                                                                                     ]
+                                                                   },
+                                         "success-text-light":  {
+                                                                    "role":  "secondary",
+                                                                    "displayName":  "Success Text Light",
+                                                                    "canonical":  "#067647",
+                                                                    "tonalRamp":  [
+                                                                                      "#021409",
+                                                                                      "#06321c",
+                                                                                      "#0a5331",
+                                                                                      "#1c754a",
+                                                                                      "#3d9b69",
+                                                                                      "#75bd93",
+                                                                                      "#aadcbc",
+                                                                                      "#e1f9e9"
+                                                                                  ]
+                                                                },
+                                         "success-surface-dark":  {
+                                                                      "role":  "secondary",
+                                                                      "displayName":  "Success Surface Dark",
+                                                                      "canonical":  "#153022",
+                                                                      "tonalRamp":  [
+                                                                                        "#0b110d",
+                                                                                        "#202c25",
+                                                                                        "#364a3f",
+                                                                                        "#506a5b",
+                                                                                        "#718e7d",
+                                                                                        "#99b2a3",
+                                                                                        "#c1d3c8",
+                                                                                        "#ebf4ef"
+                                                                                    ]
+                                                                  },
+                                         "success-text-dark":  {
+                                                                   "role":  "secondary",
+                                                                   "displayName":  "Success Text Dark",
+                                                                   "canonical":  "#86efac",
+                                                                   "tonalRamp":  [
+                                                                                     "#011407",
+                                                                                     "#003218",
+                                                                                     "#00542c",
+                                                                                     "#007741",
+                                                                                     "#2e9d60",
+                                                                                     "#6ec08b",
+                                                                                     "#a5deb7",
+                                                                                     "#dffae7"
+                                                                                 ]
+                                                               },
+                                         "warning-surface-light":  {
+                                                                       "role":  "secondary",
+                                                                       "displayName":  "Warning Surface Light",
+                                                                       "canonical":  "#fffbeb",
+                                                                       "tonalRamp":  [
+                                                                                         "#100f0c",
+                                                                                         "#2a2923",
+                                                                                         "#48453b",
+                                                                                         "#676357",
+                                                                                         "#8a8678",
+                                                                                         "#aeab9f",
+                                                                                         "#d0cec5",
+                                                                                         "#f3f2ed"
+                                                                                     ]
+                                                                   },
+                                         "warning-text-light":  {
+                                                                    "role":  "secondary",
+                                                                    "displayName":  "Warning Text Light",
+                                                                    "canonical":  "#92400e",
+                                                                    "tonalRamp":  [
+                                                                                      "#1c0903",
+                                                                                      "#421d09",
+                                                                                      "#6c3212",
+                                                                                      "#974b23",
+                                                                                      "#c26c40",
+                                                                                      "#e19673",
+                                                                                      "#f7c0a6",
+                                                                                      "#ffeee6"
+                                                                                  ]
+                                                                },
+                                         "warning-surface-dark":  {
+                                                                      "role":  "secondary",
+                                                                      "displayName":  "Warning Surface Dark",
+                                                                      "canonical":  "#362818",
+                                                                      "tonalRamp":  [
+                                                                                        "#120f0b",
+                                                                                        "#2f2720",
+                                                                                        "#4e4336",
+                                                                                        "#6f6050",
+                                                                                        "#948370",
+                                                                                        "#b7a898",
+                                                                                        "#d6ccc0",
+                                                                                        "#f6f1eb"
+                                                                                    ]
+                                                                  },
+                                         "warning-text-dark":  {
+                                                                   "role":  "secondary",
+                                                                   "displayName":  "Warning Text Dark",
+                                                                   "canonical":  "#fcd34d",
+                                                                   "tonalRamp":  [
+                                                                                     "#150f00",
+                                                                                     "#332700",
+                                                                                     "#554300",
+                                                                                     "#796000",
+                                                                                     "#a28200",
+                                                                                     "#c8a840",
+                                                                                     "#e3cc8a",
+                                                                                     "#fcf2d2"
+                                                                                 ]
+                                                               },
+                                         "danger-surface-light":  {
+                                                                      "role":  "secondary",
+                                                                      "displayName":  "Danger Surface Light",
+                                                                      "canonical":  "#fef2f2",
+                                                                      "tonalRamp":  [
+                                                                                        "#110f0f",
+                                                                                        "#2c2828",
+                                                                                        "#4a4343",
+                                                                                        "#6a6161",
+                                                                                        "#8e8383",
+                                                                                        "#b1a8a8",
+                                                                                        "#d3cccc",
+                                                                                        "#f4f1f1"
+                                                                                    ]
+                                                                  },
+                                         "danger-text-light":  {
+                                                                   "role":  "secondary",
+                                                                   "displayName":  "Danger Text Light",
+                                                                   "canonical":  "#991b1b",
+                                                                   "tonalRamp":  [
+                                                                                     "#200604",
+                                                                                     "#4a1310",
+                                                                                     "#79221e",
+                                                                                     "#a73731",
+                                                                                     "#d6574e",
+                                                                                     "#f3887d",
+                                                                                     "#ffbab1",
+                                                                                     "#ffedeb"
+                                                                                 ]
+                                                               },
+                                         "danger-surface-dark":  {
+                                                                     "role":  "secondary",
+                                                                     "displayName":  "Danger Surface Dark",
+                                                                     "canonical":  "#341c25",
+                                                                     "tonalRamp":  [
+                                                                                       "#140d10",
+                                                                                       "#322529",
+                                                                                       "#533e45",
+                                                                                       "#755b64",
+                                                                                       "#9b7c87",
+                                                                                       "#bda3ab",
+                                                                                       "#dbc8ce",
+                                                                                       "#f9eff2"
+                                                                                   ]
+                                                                 },
+                                         "danger-text-dark":  {
+                                                                  "role":  "secondary",
+                                                                  "displayName":  "Danger Text Dark",
+                                                                  "canonical":  "#fda4af",
+                                                                  "tonalRamp":  [
+                                                                                    "#1b090c",
+                                                                                    "#401c22",
+                                                                                    "#69313a",
+                                                                                    "#924a55",
+                                                                                    "#bd6a75",
+                                                                                    "#dc949d",
+                                                                                    "#f3bec3",
+                                                                                    "#ffedee"
+                                                                                ]
+                                                              }
+                                     },
+                       "typographyMeta":  {
+                                              "page-title":  {
+                                                                 "displayName":  "Page Title",
+                                                                 "purpose":  "Primary page or task heading."
+                                                             },
+                                              "section-title":  {
+                                                                    "displayName":  "Section Title",
+                                                                    "purpose":  "Heading for a decision, form section, or work group."
+                                                                },
+                                              "body":  {
+                                                           "displayName":  "Body",
+                                                           "purpose":  "Reading text, instructions, and material consequences."
+                                                       },
+                                              "table-body":  {
+                                                                 "displayName":  "Table Body",
+                                                                 "purpose":  "Readable and scannable operational records."
+                                                             },
+                                              "control-label":  {
+                                                                    "displayName":  "Control Label",
+                                                                    "purpose":  "Sentence-case admin labels and actions."
+                                                                },
+                                              "technical":  {
+                                                                "displayName":  "Technical",
+                                                                "purpose":  "Identifiers, technical values, and aligned data when helpful."
+                                                            }
+                                          },
+                       "motion":  [
+                                      {
+                                          "name":  "standard-state-transition",
+                                          "value":  "160ms ease",
+                                          "purpose":  "Hover, selection, and brief state transitions. Respect reduced-motion preferences."
+                                      }
+                                  ]
+                   },
+    "components":  [
+                       {
+                           "name":  "Primary admin action (light)",
+                           "kind":  "button",
+                           "refersTo":  "button-primary",
+                           "description":  "Solid violet for a meaningful primary action in the light workspace.",
+                           "html":  "\u003cbutton type=\"button\" class=\"ds-admin-primary\"\u003eOpen evidence\u003c/button\u003e",
+                           "css":  ".ds-admin-primary{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#6d28d9;color:#ffffff;border:1px solid #6d28d9;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-primary:hover:not(:disabled){background:#5b21b6;}\n.ds-admin-primary:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n.ds-admin-primary:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-primary:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-primary{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-primary{transition:none;}.ds-admin-primary:active:not(:disabled){transform:none;}}"
+                       },
+                       {
+                           "name":  "Primary admin action (dark)",
+                           "kind":  "button",
+                           "refersTo":  "button-primary",
+                           "description":  "Same action anatomy with the violet roles resolved in the dark workspace.",
+                           "html":  "\u003cdiv class=\"ds-dark-preview\"\u003e\u003cbutton type=\"button\" class=\"ds-admin-primary\"\u003eOpen evidence\u003c/button\u003e\u003c/div\u003e",
+                           "css":  ".ds-dark-preview{padding:1rem;background:#0c0c10;border-radius:12px;}\n.ds-admin-primary{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#d8b4fe;color:#261538;border:1px solid #d8b4fe;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-primary:hover:not(:disabled){background:#e9d5ff;}\n.ds-admin-primary:focus-visible{outline:2px solid #d8b4fe;outline-offset:2px;}\n.ds-admin-primary:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-primary:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-primary{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-primary{transition:none;}.ds-admin-primary:active:not(:disabled){transform:none;}}"
+                       },
+                       {
+                           "name":  "Secondary admin action",
+                           "kind":  "button",
+                           "refersTo":  "button-secondary",
+                           "description":  "Neutral control for a routine or supporting action.",
+                           "html":  "\u003cbutton type=\"button\" class=\"ds-admin-secondary\"\u003eClear filters\u003c/button\u003e",
+                           "css":  ".ds-admin-secondary{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#ffffff;color:#17171c;border:1px solid #7c8594;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-secondary:hover:not(:disabled){background:#eeeef4;}\n.ds-admin-secondary:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n.ds-admin-secondary:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-secondary:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-secondary{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-secondary{transition:none;}.ds-admin-secondary:active:not(:disabled){transform:none;}}"
+                       },
+                       {
+                           "name":  "Destructive admin action",
+                           "kind":  "button",
+                           "refersTo":  "button-destructive",
+                           "description":  "Clearly named destructive action using the semantic danger pair.",
+                           "html":  "\u003cbutton type=\"button\" class=\"ds-admin-destructive\"\u003eRemove photo\u003c/button\u003e",
+                           "css":  ".ds-admin-destructive{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#fef2f2;color:#991b1b;border:1px solid #991b1b;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-destructive:hover:not(:disabled){background:#fef2f2;box-shadow:inset 0 0 0 1px #991b1b;}\n.ds-admin-destructive:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n.ds-admin-destructive:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-destructive:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-destructive{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-destructive{transition:none;}.ds-admin-destructive:active:not(:disabled){transform:none;}}"
+                       },
+                       {
+                           "name":  "Labelled queue filter",
+                           "kind":  "input",
+                           "refersTo":  "list-control",
+                           "description":  "A visible filter label and independently visible keyboard focus.",
+                           "html":  "\u003cdiv class=\"ds-filter-field\"\u003e\u003clabel class=\"ds-filter-label\" for=\"ds-queue-search\"\u003eSearch queue\u003c/label\u003e\u003cinput class=\"ds-filter\" id=\"ds-queue-search\" type=\"search\" placeholder=\"Search records\"\u003e\u003c/div\u003e",
+                           "css":  ".ds-filter-field{display:grid;gap:0.5rem;}\n.ds-filter-label{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;color:#17171c;}\n.ds-filter{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;width:100%;box-sizing:border-box;background:#ffffff;color:#17171c;border:1px solid #7c8594;}\n.ds-filter:hover{border-color:#52525b;}\n.ds-filter:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n@media(pointer:coarse){.ds-filter{min-height:2.75rem;}}"
+                       },
+                       {
+                           "name":  "Current workspace destination",
+                           "kind":  "nav",
+                           "refersTo":  "navigation-item",
+                           "description":  "Uses a label, icon, and current-page state for workspace navigation.",
+                           "html":  "\u003cnav aria-label=\"Workspace\"\u003e\u003ca class=\"ds-nav-item\" href=\"#ds-reviews-preview\" aria-current=\"page\" id=\"ds-reviews-preview\"\u003e\u003csvg width=\"17\" height=\"17\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"\u003e\u003cpath d=\"M5 3.5h7l3 3v10H5v-13Zm3 6h4m-4 3h4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/\u003e\u003c/svg\u003eReviews\u003c/a\u003e\u003c/nav\u003e",
+                           "css":  ".ds-nav-item{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;padding:0.5rem 0.75rem;box-sizing:border-box;display:flex;align-items:center;gap:0.5rem;color:#5b21b6;background:#f5f3ff;border:1px solid transparent;text-decoration:none;}\n.ds-nav-item:hover,.ds-nav-item:active{border-color:#5b21b6;}\n.ds-nav-item:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n@media(pointer:coarse){.ds-nav-item{min-height:2.75rem;}}"
+                       },
+                       {
+                           "name":  "Admin queue table",
+                           "kind":  "custom",
+                           "refersTo":  "table",
+                           "description":  "Uses named record links and separate fields for status, priority, and ownership.",
+                           "html":  "\u003cdiv class=\"ds-table-wrap\"\u003e\u003ctable class=\"ds-table\" aria-label=\"Photo verification queue\"\u003e\u003cthead\u003e\u003ctr\u003e\u003cth scope=\"col\"\u003eRecord\u003c/th\u003e\u003cth scope=\"col\"\u003eStatus\u003c/th\u003e\u003cth scope=\"col\"\u003ePriority\u003c/th\u003e\u003cth scope=\"col\"\u003eOwner\u003c/th\u003e\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u003ctr\u003e\u003ctd\u003e\u003ca class=\"ds-record-link\" href=\"#ds-review-preview\" id=\"ds-review-preview\"\u003eReview #1042\u003c/a\u003e\u003c/td\u003e\u003ctd\u003eAwaiting review\u003c/td\u003e\u003ctd\u003e\u003cspan class=\"ds-priority\"\u003eHigh priority\u003c/span\u003e\u003c/td\u003e\u003ctd\u003eUnassigned\u003c/td\u003e\u003c/tr\u003e\u003c/tbody\u003e\u003c/table\u003e\u003c/div\u003e",
+                           "css":  ".ds-table-wrap{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:400;line-height:1.43;border-radius:8px;background:#ffffff;color:#17171c;border:1px solid #dedee7;overflow:auto;}\n.ds-table{width:100%;border-collapse:collapse;}\n.ds-table th,.ds-table td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid #dedee7;min-height:2.5rem;height:2.5rem;box-sizing:border-box;}\n.ds-table th{background:#f3f3f7;font-weight:600;}\n.ds-table tbody tr:last-child td{border-bottom:0;}\n.ds-table tbody tr:hover{background:#eeeef4;}\n.ds-record-link{color:#5b21b6;text-underline-offset:.15em;white-space:nowrap;}\n.ds-record-link:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n.ds-priority{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:9999px;padding:0.125rem 0.5rem;display:inline-block;background:#fffbeb;color:#92400e;}"
+                       },
+                       {
+                           "name":  "Operational status badge",
+                           "kind":  "chip",
+                           "refersTo":  "status-badge",
+                           "description":  "A concise named status with a verified semantic pair.",
+                           "html":  "\u003cspan class=\"ds-status\"\u003eVerified\u003c/span\u003e",
+                           "css":  ".ds-status{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:9999px;padding:0.125rem 0.5rem;display:inline-block;background:#ecfdf5;color:#067647;}"
+                       },
+                       {
+                           "name":  "Evidence and decision panel (light)",
+                           "kind":  "card",
+                           "refersTo":  "evidence-panel",
+                           "description":  "Illustrates case identity, evidence, ownership, and a named next action in the same working context.",
+                           "html":  "\u003csection class=\"ds-evidence\" aria-labelledby=\"ds-evidence-title\"\u003e\u003cdiv class=\"ds-record\"\u003eReview #1042\u003c/div\u003e\u003ch2 id=\"ds-evidence-title\" class=\"ds-evidence-title\"\u003ePhoto verification\u003c/h2\u003e\u003cdl class=\"ds-facts\"\u003e\u003cdiv\u003e\u003cdt\u003eStatus\u003c/dt\u003e\u003cdd\u003eAwaiting review\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eOwner\u003c/dt\u003e\u003cdd\u003eUnassigned\u003c/dd\u003e\u003c/div\u003e\u003c/dl\u003e\u003cp class=\"ds-summary\"\u003eReview the submitted photo alongside the verification evidence.\u003c/p\u003e\u003cdiv class=\"ds-review-actions\"\u003e\u003cbutton type=\"button\" class=\"ds-admin-primary\"\u003eOpen evidence\u003c/button\u003e\u003c/div\u003e\u003c/section\u003e",
+                           "css":  ".ds-evidence{border-radius:12px;padding:1.5rem;box-sizing:border-box;background:#ffffff;color:#17171c;border:1px solid #dedee7;font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:1rem;font-weight:400;line-height:1.5;}\n.ds-record{font-family:\u0027JetBrains Mono\u0027, ui-monospace, monospace;font-size:0.8125rem;font-weight:500;line-height:1.4;color:#61616b;}\n.ds-evidence-title{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:1.125rem;font-weight:600;line-height:1.33;margin:.25rem 0 1rem;}\n.ds-facts{display:flex;flex-wrap:wrap;gap:1rem;margin:0;padding:0.75rem;border-radius:8px;background:#f3f3f7;}\n.ds-facts dt{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;}\n.ds-facts dd{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:400;line-height:1.43;margin:0;color:#52525b;}\n.ds-summary{margin:1rem 0;color:#52525b;}\n.ds-review-actions{display:flex;justify-content:flex-end;}\n.ds-admin-primary{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#6d28d9;color:#ffffff;border:1px solid #6d28d9;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-primary:hover:not(:disabled){background:#5b21b6;}\n.ds-admin-primary:focus-visible{outline:2px solid #6d28d9;outline-offset:2px;}\n.ds-admin-primary:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-primary:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-primary{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-primary{transition:none;}.ds-admin-primary:active:not(:disabled){transform:none;}}"
+                       },
+                       {
+                           "name":  "Evidence and decision panel (dark)",
+                           "kind":  "card",
+                           "refersTo":  "evidence-panel",
+                           "description":  "Illustrates case identity, evidence, ownership, and a named next action in the same working context.",
+                           "html":  "\u003csection class=\"ds-evidence\" aria-labelledby=\"ds-evidence-title\"\u003e\u003cdiv class=\"ds-record\"\u003eReview #1042\u003c/div\u003e\u003ch2 id=\"ds-evidence-title\" class=\"ds-evidence-title\"\u003ePhoto verification\u003c/h2\u003e\u003cdl class=\"ds-facts\"\u003e\u003cdiv\u003e\u003cdt\u003eStatus\u003c/dt\u003e\u003cdd\u003eAwaiting review\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eOwner\u003c/dt\u003e\u003cdd\u003eUnassigned\u003c/dd\u003e\u003c/div\u003e\u003c/dl\u003e\u003cp class=\"ds-summary\"\u003eReview the submitted photo alongside the verification evidence.\u003c/p\u003e\u003cdiv class=\"ds-review-actions\"\u003e\u003cbutton type=\"button\" class=\"ds-admin-primary\"\u003eOpen evidence\u003c/button\u003e\u003c/div\u003e\u003c/section\u003e",
+                           "css":  ".ds-evidence{border-radius:12px;padding:1.5rem;box-sizing:border-box;background:#15151b;color:#f4f4f5;border:1px solid #3f3f4a;font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:1rem;font-weight:400;line-height:1.5;}\n.ds-record{font-family:\u0027JetBrains Mono\u0027, ui-monospace, monospace;font-size:0.8125rem;font-weight:500;line-height:1.4;color:#a0a0af;}\n.ds-evidence-title{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:1.125rem;font-weight:600;line-height:1.33;margin:.25rem 0 1rem;}\n.ds-facts{display:flex;flex-wrap:wrap;gap:1rem;margin:0;padding:0.75rem;border-radius:8px;background:#1d1d25;}\n.ds-facts dt{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;}\n.ds-facts dd{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:400;line-height:1.43;margin:0;color:#c0c0ca;}\n.ds-summary{margin:1rem 0;color:#c0c0ca;}\n.ds-review-actions{display:flex;justify-content:flex-end;}\n.ds-admin-primary{font-family:system-ui, -apple-system, BlinkMacSystemFont, \u0027Segoe UI\u0027, Roboto, sans-serif;font-size:0.875rem;font-weight:600;line-height:1.43;border-radius:8px;min-height:2.25rem;padding:0.5rem 0.75rem;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:#d8b4fe;color:#261538;border:1px solid #d8b4fe;cursor:pointer;transition:background-color 160ms ease;}\n.ds-admin-primary:hover:not(:disabled){background:#e9d5ff;}\n.ds-admin-primary:focus-visible{outline:2px solid #d8b4fe;outline-offset:2px;}\n.ds-admin-primary:active:not(:disabled){transform:translateY(1px);}\n.ds-admin-primary:disabled{opacity:.65;cursor:not-allowed;}\n@media(pointer:coarse){.ds-admin-primary{min-height:2.75rem;}}\n@media(prefers-reduced-motion:reduce){.ds-admin-primary{transition:none;}.ds-admin-primary:active:not(:disabled){transform:none;}}"
+                       }
+                   ],
+    "narrative":  {
+                      "overview":  "The admin portal is a professional workspace for moderation, trust and safety, and operations. Aim for quiet, precise layouts with tonal surfaces, clear type, restrained violet accents, and selective use of monospaced data. The MERGE icon, a restrained grid motif on the sign-in surface, and the precise presentation of identifiers and evidence give the portal its own visual personality.",
+                      "keyCharacteristics":  [
+                                                 "**Lead with the work.** Make the current queue, case, or task immediately recognizable. Place the evidence and controls required for a decision within the same working context.",
+                                                 "**Separate status, priority, and ownership.** Each answers a different operational question. Give them stable labels and visual hierarchy so reviewers can scan and act consistently.",
+                                                 "**Show who can act and what will happen.** Reflect the viewer\u0027s permissions and the available actions. Give material decisions clear targets and consequences. Use a plain, direct tone, including in failures and recovery.",
+                                                 "**Keep the member and the evidence in view.** Use neutral language, respect data visibility, and distinguish an observed record, a generated signal, and a staff decision when those are available."
+                                             ],
+                      "rules":  [
+
+                                ],
+                      "dos":  [
+                                  "Do use semantic theme roles and validate both light and dark presentations.",
+                                  "Do keep evidence, ownership, and action outcomes traceable through the review flow.",
+                                  "Do preserve the workspace\u0027s distinctive mark, muted violet details, and purposeful mono treatment."
+                              ],
+                      "donts":  [
+                                    "Don\u0027t make a row click, badge color, or hover treatment the sole affordance for a decision.",
+                                    "Don\u0027t present decorative telemetry as a verified state or use terminal jargon for ordinary feedback.",
+                                    "Don\u0027t bury an important decision or status in low-contrast metadata."
+                                ]
+                  }
+}
