@@ -169,6 +169,10 @@ export const API_ENDPOINTS = {
     APPROVE: 'recommendations/:id/approve',
     DISCARD: 'recommendations/:id/discard',
   },
+  KNOWLEDGE_CHAT: {
+    BASE: 'knowledge-chat',
+    ASK: 'ask',
+  },
   ADMIN: {
     BASE: 'admin',
     AUTH: {
@@ -300,6 +304,16 @@ export const API_ENDPOINTS = {
       BASE: 'admin/dashboard',
       OVERVIEW: 'overview',
       REVENUE: 'revenue',
+    },
+    KNOWLEDGE_DOCUMENTS: {
+      BASE: 'admin/knowledge-documents',
+      BY_ID: ':id',
+      REPLACE_FILE: ':id/file',
+      RE_EMBED: ':id/re-embed',
+    },
+    KNOWLEDGE_CHAT: {
+      BASE: 'admin/knowledge-chat',
+      ASK: 'ask',
     },
   },
 } as const;
