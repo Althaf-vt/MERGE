@@ -144,6 +144,10 @@ export const RESPONSE_MESSAGES = {
     MUTUAL_MATCH: "It's a match! You are now connected via Lumen.",
     DISCARDED: 'Lumen recommendation discarded.',
   },
+  KNOWLEDGE_CHAT: {
+    ANSWER_GENERATED: 'Knowledge answer generated successfully.',
+    SERVICE_UNAVAILABLE: 'Knowledge assistant is temporarily unavailable. Please try again shortly.',
+  },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
     CLAIM_RELEASED: 'Claim released successfully.',
@@ -257,6 +261,16 @@ export const RESPONSE_MESSAGES = {
     DASHBOARD: {
       OVERVIEW_FETCHED: 'Admin dashboard overview metrics retrieved successfully.',
       REVENUE_FETCHED: 'Admin revenue metrics retrieved successfully.',
+    },
+    KNOWLEDGE_DOCUMENTS: {
+      LIST_FETCHED: 'Knowledge documents retrieved successfully.',
+      UPLOAD_ACCEPTED: 'Knowledge document upload accepted for indexing.',
+      REPLACE_ACCEPTED: 'Knowledge document replacement accepted for indexing.',
+      DELETE_ACCEPTED: 'Knowledge document withdrawn and queued for cleanup.',
+      RE_EMBED_ACCEPTED: 'Knowledge document re-embedding accepted.',
+    },
+    KNOWLEDGE_CHAT: {
+      ANSWER_GENERATED: 'Admin knowledge answer generated successfully.',
     },
   },
 } as const;
