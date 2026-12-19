@@ -9,15 +9,27 @@ export function AdminTable<T>({
     ariaLabel,
     isLoading = false,
     isFetching = false,
-    loadingMessage = 'INITIALIZING DATA STREAM...',
-    emptyMessage = 'NO RECORDS FOUND.',
+    loadingMessage = 'Loading records…',
+    emptyMessage = 'No records found.',
     wrapperClassName = '',
     tableClassName = '',
     onRowClick,
 }: AdminTableProps<T>): React.ReactElement {
     return (
-        <div className={`${styles.tableWrapper} ${wrapperClassName}`.trim()}>
-            <table className={`${styles.table} ${tableClassName}`.trim()} aria-label={ariaLabel}>
+        <div
+            className={`${styles.tableWrapper} ${wrapperClassName}`.trim()}
+            role="region"
+            aria-label={ariaLabel ? `${ariaLabel} results` : 'Table results'}
+            tabIndex={0}
+        >
+            <div role="status" className={styles.tableStatus}>
+                {isLoading ? loadingMessage : isFetching ? 'Updating records…' : data.length === 0 ? emptyMessage : ''}
+            </div>
+            <table
+                className={`${styles.table} ${tableClassName}`.trim()}
+                aria-label={ariaLabel}
+                aria-busy={isLoading || isFetching}
+            >
                 <thead>
                     <tr>
                         {columns.map((column, index) => (
@@ -50,8 +62,18 @@ export function AdminTable<T>({
                             <tr
                                 key={keyExtractor(item, index)}
                                 className={`${styles.row} ${onRowClick ? styles.clickableRow : ''}`}
-                                style={{ opacity: isFetching ? 0.5 : 1 }}
+                                tabIndex={onRowClick ? 0 : undefined}
+                                aria-keyshortcuts={onRowClick ? 'Enter Space' : undefined}
                                 onClick={() => onRowClick?.(item)}
+                                onKeyDown={
+                                    onRowClick &&
+                                    ((event) => {
+                                        if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key))
+                                            return;
+                                        event.preventDefault();
+                                        onRowClick(item);
+                                    })
+                                }
                             >
                                 {columns.map((column, colIndex) => (
                                     <td key={column.id || colIndex} className={column.className} style={column.style}>

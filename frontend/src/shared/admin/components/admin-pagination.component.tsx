@@ -20,8 +20,8 @@ export const AdminPagination: React.FC<AdminPaginationProps> = ({
 
     return (
         <nav className={`${styles.pagination} ${className}`.trim()} aria-label="Admin pagination navigation">
-            <span className={styles.info}>
-                DISPLAYING {startItem} - {endItem} OF {total}
+            <span className={styles.info} aria-live="polite">
+                Showing {startItem}–{endItem} of {total}
             </span>
             <div className={styles.pageControls}>
                 <button
@@ -31,7 +31,7 @@ export const AdminPagination: React.FC<AdminPaginationProps> = ({
                     onClick={() => onPageChange(page - 1)}
                     aria-label="Previous page"
                 >
-                    PREV
+                    Previous
                 </button>
                 <button
                     type="button"
@@ -40,7 +40,7 @@ export const AdminPagination: React.FC<AdminPaginationProps> = ({
                     onClick={() => onPageChange(page + 1)}
                     aria-label="Next page"
                 >
-                    NEXT
+                    Next
                 </button>
             </div>
         </nav>
