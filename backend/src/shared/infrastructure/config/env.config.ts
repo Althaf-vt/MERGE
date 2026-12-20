@@ -434,7 +434,7 @@ export const EnvConfig = {
     },
   },
 
-  // Knowledge Chat (RAG)
+  // Knowledge Chat (RAG - LangChain.js + Gemini Embeddings + Atlas Vector Search + OpenRouter)
   knowledgeChat: {
     get awsRegion(): string {
       return readOptionalTrimmedString(process.env.AWS_REGION) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.AWS_REGION;
@@ -451,26 +451,29 @@ export const EnvConfig = {
         readOptionalTrimmedString(process.env.KNOWLEDGE_CATALOG_S3_KEY) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.CATALOG_S3_KEY
       );
     },
-    get memberKnowledgeBaseId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_MEMBER_KB_ID) ?? '';
+    get memberChunksCollection(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_CHUNKS_COLLECTION) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MEMBER_CHUNKS_COLLECTION
+      );
     },
-    get memberDataSourceId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_MEMBER_DATA_SOURCE_ID) ?? '';
+    get adminChunksCollection(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_CHUNKS_COLLECTION) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.ADMIN_CHUNKS_COLLECTION
+      );
     },
-    get adminKnowledgeBaseId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_ADMIN_KB_ID) ?? '';
+    get memberVectorIndexName(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_VECTOR_INDEX) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MEMBER_VECTOR_INDEX_NAME
+      );
     },
-    get adminDataSourceId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_ADMIN_DATA_SOURCE_ID) ?? '';
-    },
-    get generationModelId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_GENERATION_MODEL_ID) ?? '';
-    },
-    get guardrailId(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_GUARDRAIL_ID) ?? '';
-    },
-    get guardrailVersion(): string {
-      return readOptionalTrimmedString(process.env.BEDROCK_GUARDRAIL_VERSION) ?? '';
+    get adminVectorIndexName(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_VECTOR_INDEX) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.ADMIN_VECTOR_INDEX_NAME
+      );
     },
     get memberChatFlag(): boolean {
       return readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_CHAT_ENABLED)?.toLowerCase() === 'true';
@@ -484,10 +487,10 @@ export const EnvConfig = {
         KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_QUESTION_CHARS,
       );
     },
-    get maxChunksPerKb(): number {
+    get maxRetrievedChunks(): number {
       return readPositiveInteger(
-        process.env.KNOWLEDGE_MAX_CHUNKS_PER_KB,
-        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CHUNKS_PER_KB,
+        process.env.KNOWLEDGE_MAX_RETRIEVED_CHUNKS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_RETRIEVED_CHUNKS,
       );
     },
     get maxContextTokens(): number {
@@ -519,6 +522,126 @@ export const EnvConfig = {
         process.env.KNOWLEDGE_MAX_UPLOAD_BYTES,
         KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_UPLOAD_BYTES,
       );
+    },
+    embedding: {
+      get integrationMode(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_MODE) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_INTEGRATION_MODE
+        );
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_ENDPOINT
+        );
+      },
+      get model(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_MODEL) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_MODEL
+        );
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_CREDENTIAL_REF
+        );
+      },
+      get dimension(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_DIMENSION,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_DIMENSION,
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_TIMEOUT_MS,
+        );
+      },
+      get freeRpm(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_FREE_RPM,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_FREE_RPM,
+        );
+      },
+      get freeRpd(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_FREE_RPD,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_FREE_RPD,
+        );
+      },
+      get dataHandlingPermitted(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_DATA_PERMITTED)?.toLowerCase() !== 'false';
+      },
+      get paidFallbackEnabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_PAID_FALLBACK)?.toLowerCase() === 'true';
+      },
+    },
+    generation: {
+      get integrationMode(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_MODE) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_INTEGRATION_MODE
+        );
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_ENDPOINT
+        );
+      },
+      get model(): string {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_MODEL) ?? '';
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_CREDENTIAL_REF
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_TIMEOUT_MS,
+        );
+      },
+      get freeRpm(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_FREE_RPM,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_RPM,
+        );
+      },
+      get freeRpd(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_FREE_RPD,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_RPD,
+        );
+      },
+      get dataHandlingPermitted(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_DATA_PERMITTED)?.toLowerCase() !== 'false';
+      },
+      get paidFallbackEnabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_PAID_FALLBACK)?.toLowerCase() === 'true';
+      },
+    },
+    resolveCredential(credentialRef: string): string {
+      const normalized = readOptionalTrimmedString(credentialRef);
+      if (!normalized) return '';
+      return readOptionalTrimmedString(process.env[normalized]) ?? '';
     },
   },
 } as const;
