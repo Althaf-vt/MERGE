@@ -1,4 +1,5 @@
-﻿import React, { useId, useLayoutEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
 import styles from './admin-modal.module.css';
 import type { AdminModalProps } from '../types/admin-ui.types';
 
@@ -15,81 +16,60 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     contentClassName = '',
     children,
 }) => {
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const panelRef = useRef<HTMLDivElement>(null);
-    const titleId = useId();
-    const subtitleId = useId();
-
-    useLayoutEffect(() => {
-        const dialog = dialogRef.current;
-        if (!isOpen || !dialog) return;
-
-        const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        dialog.showModal();
-        (dialog.querySelector<HTMLElement>('[data-dialog-title]') ?? panelRef.current)?.focus({ preventScroll: true });
-
-        return () => {
-            dialog.close();
-            if (
-                trigger?.isConnected &&
-                (document.activeElement === document.body || dialog.contains(document.activeElement))
-            ) {
-                trigger.focus({ preventScroll: true });
+    // Keyboard Escape dismiss
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose();
             }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, onClose]);
+
+    // Body scroll lock
+    useEffect(() => {
+        if (!isOpen) return;
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = originalOverflow;
         };
     }, [isOpen]);
 
     if (!isOpen) return null;
 
-    const sizeClass = { sm: styles.sizeSm, md: styles.sizeMd, lg: styles.sizeLg, xl: styles.sizeXl }[size];
+    const sizeClass =
+        size === 'sm' ? styles.sizeSm : size === 'lg' ? styles.sizeLg : size === 'xl' ? styles.sizeXl : styles.sizeMd;
+
     const hasHeader = Boolean(title || subtitle || headerContent || showCloseButton);
 
     return (
-        <dialog
-            ref={dialogRef}
+        <motion.div
             className={`${styles.overlay} ${className}`.trim()}
-            aria-labelledby={title ? titleId : undefined}
-            aria-label={title ? undefined : 'Administrator dialog'}
-            aria-describedby={subtitle ? subtitleId : undefined}
-            onKeyDown={(event) => {
-                if (event.key !== 'Escape' || event.defaultPrevented) return;
-                event.preventDefault();
-                event.stopPropagation();
-                onClose();
-            }}
-            onCancel={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                onClose();
-            }}
-            onClick={(event) => {
-                event.stopPropagation();
-                if (event.target === event.currentTarget) onClose();
-            }}
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
         >
-            <div
-                ref={panelRef}
+            <motion.div
                 className={`${styles.modal} ${sizeClass} ${contentClassName}`.trim()}
                 style={maxWidth ? { maxWidth } : undefined}
-                tabIndex={-1}
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 18, scale: 0.97 }}
+                transition={{ type: 'spring', visualDuration: 0.6, bounce: 0.12 }}
+                role="dialog"
+                aria-modal="true"
             >
                 {hasHeader && (
                     <header className={styles.header}>
                         <div className={styles.titleWrapper}>
-                            {typeof title === 'string' ? (
-                                <h2 className={styles.title} id={titleId} data-dialog-title tabIndex={-1}>
-                                    {title}
-                                </h2>
-                            ) : title ? (
-                                <div className={styles.title} id={titleId} data-dialog-title tabIndex={-1}>
-                                    {title}
-                                </div>
-                            ) : null}
-                            {subtitle && (
-                                <div className={styles.subtitle} id={subtitleId}>
-                                    {subtitle}
-                                </div>
-                            )}
+                            {typeof title === 'string' ? <h2 className={styles.title}>{title}</h2> : title}
+                            {subtitle && <div className={styles.subtitle}>{subtitle}</div>}
                             {headerContent}
                         </div>
                         {showCloseButton && (
@@ -97,22 +77,15 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 type="button"
                                 onClick={onClose}
                                 className={styles.closeBtn}
-                                aria-label="Close dialog"
+                                aria-label="Close modal"
                             >
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <path
-                                        d="m6 6 12 12M18 6 6 18"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
+                                &times;
                             </button>
                         )}
                     </header>
                 )}
                 {children}
-            </div>
-        </dialog>
+            </motion.div>
+        </motion.div>
     );
 };

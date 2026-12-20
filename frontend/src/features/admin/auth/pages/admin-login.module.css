@@ -1,76 +1,183 @@
 .header {
-    composes: formHeader from '../components/admin-auth.layout.module.css';
+    margin-bottom: 2rem;
+}
+
+.header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+    color: #fafafa;
+}
+
+.header p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #a1a1aa;
+    line-height: 1.5;
 }
 
 .errorBanner {
-    composes: formError from '../components/admin-auth.layout.module.css';
+    background-color: rgba(225, 29, 72, 0.1);
+    color: #fb7185;
+    border: 1px solid rgba(225, 29, 72, 0.3);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.errorBanner::before {
+    content: 'ERR:';
+    font-weight: 700;
 }
 
 .form {
-    composes: form from '../components/admin-auth.layout.module.css';
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
 }
 
 .inputGroup {
-    composes: field from '../components/admin-auth.layout.module.css';
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.inputGroup label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #71717a;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 .inputWrapper {
-    composes: inputWrapper from '../components/admin-auth.layout.module.css';
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
 .inputIcon {
-    composes: inputIcon from '../components/admin-auth.layout.module.css';
+    position: absolute;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #52525b;
+}
+
+.inputWrapper input {
+    width: 100%;
+    background-color: #0a0a0b;
+    border: 1px solid #27272a;
+    border-radius: 6px;
+    padding: 0.875rem 1rem 0.875rem 2.5rem;
+    color: #fafafa;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.inputWrapper input:focus {
+    border-color: #d8b4fe;
+    box-shadow: 0 0 0 2px rgba(216, 180, 254, 0.15);
+}
+
+.inputWrapper input::placeholder {
+    color: #52525b;
 }
 
 .eyeBtn {
-    composes: eyeBtn from '../components/admin-auth.layout.module.css';
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    color: #71717a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+    padding: 4px;
 }
 
-.submitBtn {
-    composes: submit from '../components/admin-auth.layout.module.css';
+.eyeBtn:hover {
+    color: #d8b4fe;
 }
 
 .formActions {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-inline);
-    font-size: var(--admin-type-label);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
     margin-top: -0.25rem;
 }
 
 .rememberMe {
-    min-height: var(--touch-target);
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--admin-text-secondary);
+    color: #a1a1aa;
     cursor: pointer;
     user-select: none;
 }
 
 .rememberMe input {
-    accent-color: var(--admin-action);
+    accent-color: #d8b4fe;
     width: 14px;
     height: 14px;
-    background-color: var(--admin-bg);
-    border: 1px solid var(--admin-border);
+    background-color: #0a0a0b;
+    border: 1px solid #27272a;
     border-radius: 3px;
     cursor: pointer;
 }
 
 .forgotLink {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    text-underline-offset: 0.15em;
-    color: var(--admin-text-secondary);
+    color: #a1a1aa;
     cursor: pointer;
     transition: color 0.2s ease;
 }
 
 .forgotLink:hover {
-    color: var(--admin-action);
+    color: #d8b4fe;
     text-decoration: underline;
+}
+
+.submitBtn {
+    width: 100%;
+    background-color: #fafafa;
+    color: #0a0a0b;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 0.5rem;
+}
+
+.submitBtn:hover:not(:disabled) {
+    background-color: #d8b4fe;
+}
+
+.submitBtn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.submitBtn:disabled {
+    background-color: #27272a;
+    color: #71717a;
+    cursor: not-allowed;
 }

@@ -1,24 +1,50 @@
+/* Glassmorphism Card Wrapper */
 .glassCard {
-    composes: formPanel from '../../../shared/styles/member-controls.module.css';
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    box-shadow:
+        0 10px 40px -10px rgba(109, 40, 217, 0.12),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: formFadeIn 0.4s ease-out forwards;
 }
 
+@keyframes formFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Branding */
 .branding {
     text-align: center;
     margin-bottom: 2rem;
 }
 
 .title {
-    color: var(--member-text-primary);
-    font-size: var(--member-type-page);
-    line-height: 1.25;
+    color: #111827;
+    font-size: 2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     margin: 0 0 0.5rem 0;
 }
 
 .subtitle {
-    color: var(--member-text-muted);
-    font-size: var(--member-type-body);
+    color: #6b7280;
+    font-size: 0.95rem;
     margin: 0;
     line-height: 1.5;
 }
@@ -32,29 +58,62 @@
 }
 
 .errorBanner {
-    composes: feedbackError from '../../../shared/styles/member-controls.module.css';
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    text-align: center;
+    font-weight: 500;
 }
 
 .inputGroup {
     position: relative;
-    display: grid;
-    gap: var(--space-inline);
-}
-
-.inputGroup:has(.iconBtn) .input {
-    padding-inline-end: var(--touch-target);
+    width: 100%;
 }
 
 .input {
-    composes: input from '../../../shared/styles/member-controls.module.css';
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    color: #111827;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
 }
 
-.label {
-    composes: label from '../../../shared/styles/member-controls.module.css';
+.input::placeholder {
+    color: #9ca3af;
+}
+
+.input:focus {
+    border-color: #6d28d9;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
 }
 
 .iconBtn {
-    composes: visibilityToggle from '../../../shared/styles/member-controls.module.css';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 4px;
+    color: #9ca3af;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.iconBtn:hover {
+    color: #4b5563;
 }
 
 /* Modern Password Meter */
@@ -76,7 +135,7 @@
 .meterTitle {
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--member-text-secondary);
+    color: #4b5563;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -95,7 +154,7 @@
 .meterSegment {
     height: 4px;
     flex: 1;
-    background-color: var(--member-border);
+    background-color: #e5e7eb;
     border-radius: 999px;
     transition: background-color 0.3s ease;
 }
@@ -110,8 +169,8 @@
     background-color: #f59e0b;
 }
 .meterGood {
-    color: var(--member-action);
-    background-color: var(--member-action);
+    color: #6d28d9;
+    background-color: #6d28d9;
 }
 .meterStrong {
     color: #10b981;
@@ -129,7 +188,7 @@
 }
 
 .rulePending {
-    color: var(--member-text-muted);
+    color: #9ca3af;
 }
 
 .rulePassed {
@@ -153,8 +212,66 @@
 
 /* Primary Action Button: Skew Fill Animation */
 .primaryBtn {
-    composes: primary from '../../../shared/styles/member-controls.module.css';
+    outline: none;
+    cursor: pointer;
+    border: none;
     width: 100%;
+    padding: 1rem 2rem;
+    margin-top: 0.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    position: relative;
+    display: inline-block;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: #6d28d9;
+    color: #ffffff;
+    box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.12);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.primaryBtn span {
+    position: relative;
+    z-index: 10;
+    display: inline-block;
+    color: #ffffff;
+    transition: color 0.4s ease;
+}
+
+.primaryBtn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    z-index: 1;
+    background: #111827;
+    transform: skew(30deg);
+    transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+}
+
+.primaryBtn:hover:not(:disabled)::before {
+    transform: translate3d(100%, 0, 0);
+}
+
+.primaryBtn:hover:not(:disabled) span {
+    color: #ffffff;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px 0 rgba(109, 40, 217, 0.35);
+}
+
+.primaryBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 /* Divider */
@@ -169,12 +286,12 @@
 .divider::after {
     content: '';
     flex: 1;
-    border-bottom: 1px solid var(--member-border);
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .divider span {
     padding: 0 1rem;
-    color: var(--member-text-muted);
+    color: #9ca3af;
     font-size: 0.85rem;
     text-transform: lowercase;
 }
@@ -183,17 +300,17 @@
 .footerText {
     margin-top: 1rem;
     font-size: 0.9rem;
-    color: var(--member-text-muted);
+    color: #6b7280;
 }
 
 .footerLink {
-    color: var(--member-action);
+    color: #6d28d9;
     text-decoration: none;
     font-weight: 600;
     transition: color 0.2s ease;
 }
 
 .footerLink:hover {
-    color: var(--member-action-hover);
+    color: #5b21b6;
     text-decoration: underline;
 }

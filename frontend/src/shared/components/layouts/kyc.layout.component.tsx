@@ -27,20 +27,14 @@ export const KycLayout: React.FC<KycLayoutProps> = ({ children }) => {
         }
     };
 
-    const progress = getProgress();
-
     return (
         <div className={styles.layoutContainer}>
-            <div
-                className={styles.progressContainer}
-                role="progressbar"
-                aria-label="Identity verification progress"
-                aria-valuenow={Number.parseInt(progress, 10)}
-            >
-                <div className={styles.progressBar} style={{ width: progress }} />
+            {/* Dynamic Progress Indicator */}
+            <div className={styles.progressContainer}>
+                <div className={styles.progressBar} style={{ width: getProgress() }}></div>
             </div>
 
-            <div className={styles.mainContent}>{children}</div>
+            <main className={styles.mainContent}>{children}</main>
         </div>
     );
 };

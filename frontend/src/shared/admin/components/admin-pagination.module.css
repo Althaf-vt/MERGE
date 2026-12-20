@@ -1,50 +1,45 @@
-﻿.pagination {
+.pagination {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--space-inline);
-    margin-top: var(--space-group);
-    color: var(--admin-text-muted);
-    font-family: var(--font-system);
-    font-size: var(--admin-type-label);
-    font-variant-numeric: tabular-nums;
+    margin-top: 16px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--admin-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .info {
-    color: var(--admin-text-secondary);
+    color: var(--admin-text-subtle);
 }
 
 .pageControls {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-inline);
+    gap: 8px;
 }
 
 .actionBtn {
-    min-height: var(--admin-control-height);
-    padding: var(--space-inline) var(--space-control);
-    border: 1px solid var(--admin-border-control);
-    border-radius: var(--admin-radius-control);
-    background: var(--admin-surface);
-    color: var(--admin-text-primary);
-    font: inherit;
-    font-weight: 600;
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color var(--state-transition);
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
 }
 
 .actionBtn:hover:not(:disabled) {
-    background: var(--admin-hover);
+    background: var(--admin-border);
+    color: var(--admin-text-primary);
 }
 
 .actionBtn:disabled {
-    opacity: 0.65;
+    opacity: 0.4;
     cursor: not-allowed;
-}
-
-@media (pointer: coarse) {
-    .actionBtn {
-        min-height: var(--touch-target);
-    }
+    border-color: var(--admin-border);
 }

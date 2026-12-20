@@ -1,7 +1,8 @@
 .card {
-    background-color: var(--member-surface);
-    border: 1px solid var(--member-border);
-    border-radius: var(--radius-control);
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     overflow: hidden;
 }
 
@@ -13,26 +14,27 @@
 .table {
     width: 100%;
     border-collapse: collapse;
-    text-align: start;
-    font-variant-numeric: tabular-nums;
+    text-align: left;
 }
 
 .th {
     padding: 0.65rem 1rem;
     font-size: 0.725rem;
     font-weight: 700;
-    color: var(--member-text-muted);
-    background-color: var(--member-surface-secondary);
-    border-bottom: 1px solid var(--member-border);
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
     white-space: nowrap;
 }
 
 .tr {
-    transition: background-color var(--state-transition);
+    transition: background-color 0.15s ease;
 }
 
 .tr:hover {
-    background-color: var(--member-canvas);
+    background-color: #fafafa;
 }
 
 .clickableRow {
@@ -40,25 +42,20 @@
 }
 
 .clickableRow:hover {
-    background-color: var(--member-selected-surface);
+    background-color: #f5f3ff;
 }
 
 .td {
     padding: 0.75rem 1rem;
     font-size: 0.825rem;
-    color: var(--member-text-secondary);
-    border-bottom: 1px solid var(--member-surface-secondary);
+    color: #374151;
+    border-bottom: 1px solid #f3f4f6;
     vertical-align: middle;
 }
 
 .skeletonRow {
     height: 40px;
-    background: linear-gradient(
-        90deg,
-        var(--member-surface-secondary) 25%,
-        var(--member-surface-secondary) 50%,
-        var(--member-surface-secondary) 75%
-    );
+    background: linear-gradient(90deg, #f9fafb 25%, #f3f4f6 50%, #f9fafb 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
 }
@@ -84,9 +81,9 @@
 .emptyIcon {
     width: 38px;
     height: 38px;
-    border-radius: var(--radius-small);
-    background-color: var(--member-selected-surface);
-    color: var(--member-action);
+    border-radius: 8px;
+    background-color: #f5f3ff;
+    color: #6d28d9;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -96,13 +93,13 @@
 .emptyTitle {
     font-size: 0.95rem;
     font-weight: 700;
-    color: var(--member-text-primary);
+    color: #111827;
     margin: 0 0 0.25rem 0;
 }
 
 .emptyDescription {
     font-size: 0.8rem;
-    color: var(--member-text-muted);
+    color: #6b7280;
     max-width: 340px;
     margin: 0;
     line-height: 1.45;
@@ -113,15 +110,15 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1rem;
-    background-color: var(--member-canvas);
-    border-top: 1px solid var(--member-surface-secondary);
+    background-color: #fafafa;
+    border-top: 1px solid #f3f4f6;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
 .paginationInfo {
     font-size: 0.8rem;
-    color: var(--member-text-muted);
+    color: #6b7280;
 }
 
 .paginationControls {
@@ -137,20 +134,18 @@
     padding: 0.3rem 0.65rem;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--member-text-secondary);
-    background-color: var(--member-surface);
-    border: 1px solid var(--member-border-control);
-    border-radius: var(--radius-small);
+    color: #374151;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
     cursor: pointer;
-    transition:
-        background-color var(--state-transition),
-        border-color var(--state-transition);
+    transition: all 0.15s ease;
 }
 
 .pageButton:hover:not(:disabled) {
-    background-color: var(--member-surface-secondary);
-    border-color: var(--member-border-control);
-    color: var(--member-text-primary);
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+    color: #111827;
 }
 
 .pageButton:disabled {
@@ -161,18 +156,6 @@
 .pageIndicator {
     font-size: 0.775rem;
     font-weight: 600;
-    color: var(--member-text-muted);
+    color: #6b7280;
     padding: 0 0.35rem;
-}
-
-@media (pointer: coarse) {
-    .pageButton {
-        min-height: var(--touch-target);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .skeletonRow {
-        animation: none;
-    }
 }

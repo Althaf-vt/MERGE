@@ -1,21 +1,22 @@
 .layoutContainer {
     display: flex;
-    min-height: 100dvh;
-    padding-top: var(--top-nav-clearance);
-    background-color: var(--member-canvas);
+    min-height: 100vh;
+    background-color: #fafafa;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding-top: 0;
 }
 
 .sidebar {
-    width: 17.5rem;
-    background-color: var(--member-surface);
-    border-right: 1px solid var(--member-surface-secondary);
+    width: 280px;
+    background-color: #ffffff;
+    border-right: 1px solid #f3f4f6;
     display: flex;
     flex-direction: column;
-    padding: var(--space-group);
+    padding: 2rem 1.5rem;
     flex-shrink: 0;
-    max-height: calc(100dvh - var(--top-nav-clearance));
+    height: 130vh;
     position: sticky;
-    top: var(--top-nav-clearance);
+    top: 0;
     box-sizing: border-box;
 }
 
@@ -23,7 +24,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: var(--space-section);
+    margin-bottom: 2.5rem;
     text-align: center;
 }
 
@@ -31,12 +32,12 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background-color: var(--member-surface-secondary);
+    background-color: #f3f4f6;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 1rem;
-    border: 2px solid var(--member-border);
+    border: 2px solid #e5e7eb;
     overflow: hidden;
     position: relative;
 }
@@ -51,7 +52,7 @@
 .avatarInitial {
     font-size: 2rem;
     font-weight: 600;
-    color: var(--member-selected-text);
+    color: #6d28d9;
     user-select: none;
 }
 
@@ -59,13 +60,13 @@
     margin: 0 0 0.25rem 0;
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--member-text-primary);
+    color: #111827;
 }
 
 .userLocation {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--member-text-muted);
+    color: #6b7280;
 }
 
 .navigation {
@@ -74,6 +75,15 @@
     flex-direction: column;
     gap: 1.5rem;
     overflow-y: auto;
+}
+
+/* Hide scrollbar for cleaner look */
+.navigation::-webkit-scrollbar {
+    display: none;
+}
+.navigation {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
 }
 
 .navGroup {
@@ -92,7 +102,7 @@
 .groupLabel {
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--member-text-muted);
+    color: #9ca3af;
     letter-spacing: 0.05em;
     padding-left: 0.75rem;
     margin-bottom: 0.25rem;
@@ -104,41 +114,36 @@
     align-items: center;
     gap: 0.75rem;
     text-decoration: none;
-    color: var(--member-text-secondary);
-    min-height: var(--touch-target);
-    padding: var(--space-inline) var(--space-control);
-    border-radius: var(--radius-small);
+    color: #4b5563;
+    padding: 0.75rem;
+    border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 500;
-    transition:
-        background-color var(--state-transition),
-        color var(--state-transition);
+    transition: all 0.2s ease;
 }
 
 .navItem svg {
-    color: var(--member-text-muted);
-    transition: color var(--state-transition);
+    color: #6b7280;
+    transition: color 0.2s ease;
 }
 
 .navItem:hover {
-    background-color: var(--member-surface-secondary);
-    color: var(--member-text-primary);
+    background-color: #f9fafb;
+    color: #111827;
 }
 
 .navItem:hover svg {
-    color: var(--member-text-secondary);
+    color: #4b5563;
 }
 
 .navItem.active {
-    background-color: var(--member-selected-surface);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    color: var(--member-selected-text);
+    background-color: rgba(109, 40, 217, 0.08);
+    color: #6d28d9;
     font-weight: 600;
 }
 
 .navItem.active svg {
-    color: var(--member-selected-text);
+    color: #6d28d9;
 }
 
 /* Disabled "Coming Soon" Links */
@@ -149,19 +154,19 @@
     padding: 0.75rem;
     font-size: 0.95rem;
     font-weight: 500;
-    color: var(--member-text-muted);
+    color: #d1d5db;
     cursor: not-allowed;
     user-select: none;
 }
 
 .disabledLink svg {
-    color: var(--member-border);
+    color: #e5e7eb;
 }
 
 .logoutWrapper {
     margin-top: 1.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--member-surface-secondary);
+    border-top: 1px solid #f3f4f6;
 }
 
 .logoutBtn {
@@ -169,27 +174,26 @@
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    min-height: var(--touch-target);
-    padding: var(--space-inline) var(--space-control);
+    padding: 0.75rem;
     background: transparent;
     border: none;
-    color: var(--member-danger-text);
+    color: #ef4444;
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
     border-radius: 8px;
-    transition: background-color var(--state-transition);
+    transition: background-color 0.2s;
 }
 
 .logoutBtn:hover {
-    background-color: var(--member-danger-surface);
+    background-color: #fef2f2;
 }
 
 .contentArea {
     flex: 1;
-    min-width: 0;
-    padding: var(--space-section) var(--space-panel) var(--space-landing);
-    background-color: var(--member-canvas);
+    padding: 8.5rem 4rem 4rem 4rem;
+    background-color: #fafafa;
+    overflow-y: auto;
     box-sizing: border-box;
 }
 
@@ -197,57 +201,4 @@
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-}
-
-.menuButton {
-    composes: secondary from '../../../shared/styles/member-controls.module.css';
-    display: none;
-}
-
-@media (max-width: 58rem) {
-    .layoutContainer {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        position: static;
-        width: 100%;
-        max-height: none;
-        padding: var(--space-inline) var(--space-group);
-        border-inline-end: 0;
-        border-bottom: 1px solid var(--member-border);
-    }
-
-    .userInfo {
-        display: none;
-    }
-
-    .menuButton {
-        display: inline-flex;
-        align-self: flex-start;
-    }
-
-    .navigation,
-    .logoutWrapper {
-        display: none;
-    }
-
-    .sidebar[data-expanded='true'] .navigation,
-    .sidebar[data-expanded='true'] .logoutWrapper {
-        display: flex;
-    }
-
-    .navigation {
-        max-height: min(48dvh, 22rem);
-        padding: var(--space-tight);
-    }
-
-    .logoutWrapper {
-        margin-top: var(--space-inline);
-        padding-top: var(--space-inline);
-    }
-
-    .contentArea {
-        padding: var(--space-section) var(--space-group) var(--space-major);
-    }
 }

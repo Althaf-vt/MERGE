@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
-import { useNavigationDisclosure } from '../../../shared/navigation/use-navigation-disclosure.hook';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { logout } from '../../auth/slices/auth.slice';
 import { authApi, useLogoutUserMutation } from '../../auth/api/auth.api';
@@ -11,7 +10,6 @@ import styles from './profile.layout.module.css';
 export const ProfileLayout: React.FC = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const menu = useNavigationDisclosure();
     const { user } = useAppSelector((state) => state.auth);
     const [logoutUser] = useLogoutUserMutation();
 
@@ -54,7 +52,7 @@ export const ProfileLayout: React.FC = () => {
 
     return (
         <div className={styles.layoutContainer}>
-            <aside className={styles.sidebar} data-expanded={menu.isOpen} onKeyDown={menu.close}>
+            <aside className={styles.sidebar}>
                 <div className={styles.userInfo}>
                     <div className={styles.avatar}>
                         {primaryPhoto?.url && !imageError ? (
@@ -72,22 +70,7 @@ export const ProfileLayout: React.FC = () => {
                     <p className={styles.userLocation}>{locationDisplay}</p>
                 </div>
 
-                <button
-                    type="button"
-                    className={styles.menuButton}
-                    id={menu.triggerId}
-                    aria-expanded={menu.isOpen}
-                    aria-controls={menu.panelId + ' ' + menu.panelId + '-actions'}
-                    onClick={menu.toggle}
-                >
-                    Account navigation
-                </button>
-                <nav
-                    id={menu.panelId}
-                    className={styles.navigation}
-                    aria-label="Account navigation"
-                    onClick={menu.close}
-                >
+                <nav className={styles.navigation}>
                     {/* PROFILE GROUP */}
                     <div className={styles.navGroup}>
                         <span className={styles.groupLabel}>PROFILE</span>
@@ -378,8 +361,8 @@ export const ProfileLayout: React.FC = () => {
                     </div>
                 </nav>
 
-                <div id={menu.panelId + '-actions'} className={styles.logoutWrapper}>
-                    <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+                <div className={styles.logoutWrapper}>
+                    <button className={styles.logoutBtn} onClick={handleLogout}>
                         <svg
                             width="18"
                             height="18"
@@ -399,11 +382,11 @@ export const ProfileLayout: React.FC = () => {
                 </div>
             </aside>
 
-            <div className={styles.contentArea}>
+            <main className={styles.contentArea}>
                 <div className={styles.contentWrapper}>
                     <Outlet />
                 </div>
-            </div>
+            </main>
         </div>
     );
 };

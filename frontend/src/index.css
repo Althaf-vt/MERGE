@@ -1,5 +1,5 @@
+/* 1. Import the 'Inter' font with necessary weights */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-@import './shared/styles/foundations.css';
 
 :root {
     --top-nav-clearance: 6.5rem;
@@ -17,10 +17,31 @@ body {
     padding: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: transparent;
-    font-family: var(--font-member);
+    /* Transparent base allows layout-specific backgrounds to show through */
+    background-color: #00000000;
+
+    /* 2. Apply it globally as the primary font */
+    font-family:
+        'Inter',
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+
+    /* Hide scrollbars while maintaining full scrollability */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+    width: 0;
+    height: 0;
 }
 
 #root {

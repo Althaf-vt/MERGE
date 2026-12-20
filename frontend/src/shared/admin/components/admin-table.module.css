@@ -1,45 +1,32 @@
-﻿.tableWrapper {
-    min-width: 0;
-    overflow-x: auto;
+.tableWrapper {
     border: 1px solid var(--admin-border);
-    border-radius: var(--admin-radius-control);
-    background: var(--admin-surface);
-}
-
-.tableStatus {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    border-radius: 6px;
+    overflow-x: auto;
+    background-color: var(--admin-surface);
 }
 
 .table {
     width: 100%;
     border-collapse: collapse;
-    color: var(--admin-text-primary);
-    font-family: var(--font-system);
-    font-size: var(--admin-type-table);
-    line-height: 1.43;
-    font-variant-numeric: tabular-nums;
-}
-
-.table th,
-.table td {
-    padding: var(--space-inline) var(--space-group);
-    border-bottom: 1px solid var(--admin-border);
-    text-align: start;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 .table th {
-    background: var(--admin-surface-secondary);
-    color: var(--admin-text-secondary);
-    font-weight: 600;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-subtle);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--admin-bg);
 }
 
 .table td {
-    height: 2.5rem;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--admin-text-primary);
     vertical-align: middle;
 }
 
@@ -47,22 +34,19 @@
     border-bottom: none;
 }
 
-.row:hover,
-.row:focus-within {
-    background: var(--admin-hover);
-}
-
-.clickableRow {
-    cursor: pointer;
-}
-
-.clickableRow:focus-visible {
-    outline-offset: calc(-1 * var(--focus-width));
+.table tr.row:hover {
+    background-color: var(--admin-hover);
 }
 
 .loadingCell,
 .emptyCell {
-    padding: var(--space-panel) var(--space-group) !important;
-    color: var(--admin-text-muted);
-    text-align: center !important;
+    text-align: center;
+    padding: 32px 16px !important;
+    color: var(--admin-text-subtle);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+}
+
+.clickableRow {
+    cursor: pointer;
 }
