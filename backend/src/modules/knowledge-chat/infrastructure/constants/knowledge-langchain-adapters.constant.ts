@@ -1,0 +1,33 @@
+export const KNOWLEDGE_LANGCHAIN_CONSTANTS = {
+  CHUNK_SIZE_CHARS: 1200,
+  CHUNK_OVERLAP_CHARS: 180,
+  MAX_CHUNKS_PER_DOCUMENT: 500,
+  TEXT_ENCODING: 'utf-8' as BufferEncoding,
+  PDF_BUFFER_ENCODING: 'latin1' as BufferEncoding,
+  SUPPORTED_MIME_TYPES: ['text/plain', 'text/markdown', 'application/pdf'] as readonly string[],
+  MIME_PDF: 'application/pdf',
+  MARKDOWN_HEADING_PREFIX: '#',
+  PDF_HEADER_MARKER: '%PDF-',
+  EMBEDDING_PREPROCESSING_VERSION: 'markdown-recursive-v1',
+  MAX_PROVIDER_ATTEMPTS: 2,
+  RETRY_BASE_DELAY_MS: 250,
+  VECTOR_SEARCH_STAGE: '$vectorSearch',
+  PROJECT_STAGE: '$project',
+  VECTOR_SEARCH_SCORE_META: 'vectorSearchScore',
+  MONGO_OP_IN: '$in',
+  NUM_CANDIDATES_MULTIPLIER: 10,
+  GENERATION_TEMPERATURE: 0,
+} as const;
+
+export const KNOWLEDGE_LANGCHAIN_ERRORS = {
+  EMPTY_OR_UNREADABLE_DOCUMENT: 'Knowledge source document is empty or contains no readable text.',
+  UNSUPPORTED_FILE_FORMAT: 'Unsupported knowledge document format. Allowed: plain text, Markdown, or text PDF.',
+  DOCUMENT_EXCEEDS_CHUNK_LIMIT: 'Knowledge document exceeds the maximum allowed chunk count.',
+  INVALID_EMBEDDING_CONFIG: 'Knowledge embedding provider is not configured or failed free-tier validation.',
+  INVALID_GENERATION_CONFIG: 'Knowledge generation provider is not configured or failed free-tier validation.',
+  EMBEDDING_DIMENSION_MISMATCH: 'Embedding provider returned a vector with an unexpected dimension.',
+  EMBEDDING_PROVIDER_FAILED: 'Knowledge embedding provider failed:',
+  GENERATION_PROVIDER_FAILED: 'Knowledge generation provider failed:',
+  VECTOR_SEARCH_FAILED: 'Knowledge vector store operation failed:',
+  REQUEST_ABORTED: 'Knowledge provider request was aborted.',
+} as const;
