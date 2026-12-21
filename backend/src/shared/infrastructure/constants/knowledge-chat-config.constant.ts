@@ -64,4 +64,9 @@ export const KNOWLEDGE_CHAT_APPROVED_PROVIDERS = {
 
 export const KNOWLEDGE_CHAT_INFRA_ERRORS = {
   UNSUPPORTED_EMBEDDING_DIMENSION: 'Unsupported embedding dimension for Atlas vector index:',
+  STORAGE_UNAVAILABLE: 'Knowledge S3 storage is not configured.',
+  CATALOG_CONFLICT: 'Knowledge catalog was modified concurrently; retry with latest version.',
+  SOURCE_NOT_FOUND: 'Knowledge source document not found in S3.',
+  STORAGE_OPERATION_FAILED: 'Knowledge S3 storage operation failed:',
+  EMPTY_CATALOG_BODY: 'Knowledge catalog object in S3 has an empty body.',
 } as const;
