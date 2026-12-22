@@ -26,7 +26,7 @@ import {
   KnowledgeVectorChunkRecord,
 } from '../../application/interfaces/knowledge-vector-store.interface';
 import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
-import { KnowledgeCatalogEntry } from '../../domain/interfaces/knowledge-catalog.types';
+import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import {
   KNOWLEDGE_INGESTION_DEFAULTS,
@@ -65,9 +65,11 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
   }
 
   private async _handleProcessDocument(payload: KnowledgeIngestionJobPayload): Promise<void> {
-    const { catalog } = await this._storage.readCatalog();
-    const entry = catalog.entries.find((item) => item.documentId === payload.documentId);
-    if (!entry || entry.status === 'removing' || entry.status === 'withdrawn') return;
+    const { documents } = await this._storage.readCatalog();
+    const doc = documents.find((item) => item.documentId === payload.documentId);
+    if (!doc) return;
+    const entry = doc.toSnapshot();
+    if (entry.status === 'removing' || entry.status === 'withdrawn') return;
     if (entry.pendingOperation?.operationId !== payload.operationId) return;
 
     try {
@@ -121,17 +123,16 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
       await this._vectorStore.upsertChunks(entry.audience, records);
       await this._verifyBuildVisibility(entry.audience, entry.documentId, payload.targetBuildId, records.length);
 
-      const activated = await this._updateCatalogEntryWithRetry(payload.documentId, (current) => {
-        if (current.status === 'removing' || current.status === 'withdrawn') return null;
-        if (current.pendingOperation?.operationId !== payload.operationId) return null;
-        return KnowledgeDocument.reconstitute(current)
-          .completeBuild({
-            operationId: payload.operationId,
-            buildId: payload.targetBuildId,
-            profileId: profile.profileId,
-            nowIso: new Date().toISOString(),
-          })
-          .toSnapshot();
+      const activated = await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
+        const snap = current.toSnapshot();
+        if (snap.status === 'removing' || snap.status === 'withdrawn') return null;
+        if (snap.pendingOperation?.operationId !== payload.operationId) return null;
+        return current.completeBuild({
+          operationId: payload.operationId,
+          buildId: payload.targetBuildId,
+          profileId: profile.profileId,
+          nowIso: new Date().toISOString(),
+        });
       });
 
       if (activated) {
@@ -139,11 +140,9 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
       }
     } catch (error: unknown) {
       this._logger.error(`Ingestion failed for documentId=${payload.documentId} op=${payload.operationId}`);
-      await this._updateCatalogEntryWithRetry(payload.documentId, (current) => {
-        if (current.pendingOperation?.operationId !== payload.operationId) return null;
-        return KnowledgeDocument.reconstitute(current)
-          .markOperationFailed(payload.operationId, new Date().toISOString())
-          .toSnapshot();
+      await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
+        if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
+        return current.markOperationFailed(payload.operationId, new Date().toISOString());
       });
       throw error;
     }
@@ -158,16 +157,14 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
       await this._storage.deleteSourceDocument(payload.supersededSourceKey);
     }
 
-    await this._updateCatalogEntryWithRetry(payload.documentId, (current) => {
-      if (current.pendingOperation?.operationId !== payload.operationId) return null;
-      return KnowledgeDocument.reconstitute(current)
-        .completeDeletionCleanup(payload.operationId, new Date().toISOString())
-        .toSnapshot();
+    await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
+      if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
+      return current.completeDeletionCleanup(payload.operationId, new Date().toISOString());
     });
   }
 
   private async _verifyBuildVisibility(
-    audience: KnowledgeCatalogEntry['audience'],
+    audience: KnowledgeAudience,
     documentId: string,
     buildId: string,
     expectedCount: number,
@@ -183,7 +180,7 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
   }
 
   private async _cleanupSupersededArtifacts(
-    audience: KnowledgeCatalogEntry['audience'],
+    audience: KnowledgeAudience,
     documentId: string,
     payload: KnowledgeIngestionJobPayload,
   ): Promise<void> {
@@ -195,23 +192,20 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
     }
   }
 
-  private async _updateCatalogEntryWithRetry(
+  private async _updateCatalogDocumentWithRetry(
     documentId: string,
-    transform: (entry: KnowledgeCatalogEntry) => KnowledgeCatalogEntry | null,
+    transform: (document: KnowledgeDocument) => KnowledgeDocument | null,
   ): Promise<boolean> {
     for (let attempt = 1; attempt <= KNOWLEDGE_INGESTION_DEFAULTS.CATALOG_CAS_ATTEMPTS; attempt += 1) {
-      const { catalog, etag } = await this._storage.readCatalog();
-      const target = catalog.entries.find((item) => item.documentId === documentId);
+      const { version, documents, etag } = await this._storage.readCatalog();
+      const target = documents.find((item) => item.documentId === documentId);
       if (!target) return false;
       const updated = transform(target);
       if (!updated) return false;
 
-      const nextEntries = catalog.entries.map((item) => (item.documentId === documentId ? updated : item));
+      const nextDocuments = documents.map((item) => (item.documentId === documentId ? updated : item));
       try {
-        await this._storage.writeCatalog(
-          { version: catalog.version + 1, updatedAt: new Date().toISOString(), entries: nextEntries },
-          etag,
-        );
+        await this._storage.writeCatalog(version + 1, nextDocuments, etag);
         return true;
       } catch (error: unknown) {
         if (error instanceof DomainException && error.code === ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT) {

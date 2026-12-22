@@ -1,4 +1,4 @@
-import { KnowledgeCatalogDocument } from '../../domain/interfaces/knowledge-catalog.types';
+import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
 
 export const KNOWLEDGE_STORAGE_PORT = 'KNOWLEDGE_STORAGE_PORT';
 
@@ -9,7 +9,9 @@ export interface KnowledgeSourceUploadInput {
 }
 
 export interface KnowledgeCatalogSnapshot {
-  readonly catalog: KnowledgeCatalogDocument;
+  readonly version: number;
+  readonly updatedAt: string;
+  readonly documents: readonly KnowledgeDocument[];
   readonly etag: string | null;
 }
 
@@ -19,5 +21,5 @@ export interface IKnowledgeStoragePort {
   readSourceDocument(key: string): Promise<Buffer>;
   deleteSourceDocument(key: string): Promise<void>;
   readCatalog(): Promise<KnowledgeCatalogSnapshot>;
-  writeCatalog(catalog: KnowledgeCatalogDocument, expectedEtag: string | null): Promise<string>;
+  writeCatalog(version: number, documents: readonly KnowledgeDocument[], expectedEtag: string | null): Promise<string>;
 }

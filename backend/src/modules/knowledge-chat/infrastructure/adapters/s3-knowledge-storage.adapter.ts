@@ -17,9 +17,11 @@ import {
   KnowledgeCatalogSnapshot,
   KnowledgeSourceUploadInput,
 } from '../../application/interfaces/knowledge-storage.interface';
+import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
 import { KnowledgeCatalogDocument } from '../../domain/interfaces/knowledge-catalog.types';
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import { KNOWLEDGE_S3_STORAGE_CONSTANTS } from '../constants/knowledge-s3-storage.constant';
+import { KnowledgeCatalogPersistenceMapper } from '../persistence/mappers/knowledge-catalog-persistence.mapper';
 import { isAwsErrorWithStatusOrName } from './aws-s3-error.helper';
 
 @Injectable()
@@ -138,7 +140,12 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
         throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_CHAT_INFRA_ERRORS.EMPTY_CATALOG_BODY);
       }
       const catalog = JSON.parse(raw) as KnowledgeCatalogDocument;
-      return { catalog, etag: response.ETag ?? null };
+      return {
+        version: catalog.version,
+        updatedAt: catalog.updatedAt,
+        documents: KnowledgeCatalogPersistenceMapper.toDomainList(catalog.entries),
+        etag: response.ETag ?? null,
+      };
     } catch (error: unknown) {
       if (error instanceof DomainException) throw error;
       if (
@@ -149,11 +156,9 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
         )
       ) {
         return {
-          catalog: {
-            version: KNOWLEDGE_S3_STORAGE_CONSTANTS.INITIAL_CATALOG_VERSION,
-            updatedAt: new Date(0).toISOString(),
-            entries: [],
-          },
+          version: KNOWLEDGE_S3_STORAGE_CONSTANTS.INITIAL_CATALOG_VERSION,
+          updatedAt: new Date(0).toISOString(),
+          documents: [],
           etag: null,
         };
       }
@@ -164,8 +169,13 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
     }
   }
 
-  async writeCatalog(catalog: KnowledgeCatalogDocument, expectedEtag: string | null): Promise<string> {
+  async writeCatalog(
+    version: number,
+    documents: readonly KnowledgeDocument[],
+    expectedEtag: string | null,
+  ): Promise<string> {
     const { client, bucket, catalogKey } = this._getConfiguredClient();
+    const catalog = KnowledgeCatalogPersistenceMapper.toCatalogDocument(version, new Date().toISOString(), documents);
     try {
       const response = await client.send(
         new PutObjectCommand({
