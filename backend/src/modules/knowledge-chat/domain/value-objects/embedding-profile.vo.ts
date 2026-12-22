@@ -1,19 +1,19 @@
 import { EmbeddingProfile } from '../interfaces/embedding-profile.types';
 
 export class EmbeddingProfileVo {
-  private constructor(private readonly props: EmbeddingProfile) {}
+  private constructor(private readonly _props: EmbeddingProfile) {}
 
   static create(props: EmbeddingProfile): EmbeddingProfileVo {
     return new EmbeddingProfileVo(props);
   }
 
   get value(): EmbeddingProfile {
-    return this.props;
+    return this._props;
   }
 
   isCompatibleWith(other: EmbeddingProfileVo): boolean {
-    const a = this.props;
-    const b = other.props;
+    const a = this._props;
+    const b = other._props;
     return (
       a.profileId === b.profileId &&
       a.provider === b.provider &&

@@ -12,7 +12,7 @@ import {
 } from '../interfaces/knowledge-document.types';
 
 export class KnowledgeDocument {
-  private constructor(private readonly state: KnowledgeDocumentProps) {}
+  private constructor(private readonly _state: KnowledgeDocumentProps) {}
 
   static uploadNew(input: UploadKnowledgeDocumentProps): KnowledgeDocument {
     const title = input.title.trim();
@@ -55,30 +55,32 @@ export class KnowledgeDocument {
   }
 
   get documentId(): string {
-    return this.state.documentId;
+    return this._state.documentId;
   }
 
   get isActiveForRetrieval(): boolean {
-    return this.state.activeBuildId !== null && this.state.status !== 'removing' && this.state.status !== 'withdrawn';
+    return (
+      this._state.activeBuildId !== null && this._state.status !== 'removing' && this._state.status !== 'withdrawn'
+    );
   }
 
   requestReplacement(input: ReplaceKnowledgeDocumentProps): KnowledgeDocument {
-    if (this.state.status === 'removing' || this.state.status === 'withdrawn') {
+    if (this._state.status === 'removing' || this._state.status === 'withdrawn') {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CANNOT_REPLACE_WITHDRAWN,
       );
     }
-    if (this.state.pendingOperation !== null) {
+    if (this._state.pendingOperation !== null) {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CONFLICTING_OPERATION,
       );
     }
 
-    const nextRevision = this.state.contentRevision + 1;
+    const nextRevision = this._state.contentRevision + 1;
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       privateSourceKey: input.privateSourceKey,
       contentRevision: nextRevision,
       pendingOperation: {
@@ -95,19 +97,19 @@ export class KnowledgeDocument {
   }
 
   requestReEmbed(input: ReEmbedKnowledgeDocumentProps): KnowledgeDocument {
-    if (this.state.status === 'removing' || this.state.status === 'withdrawn') {
+    if (this._state.status === 'removing' || this._state.status === 'withdrawn') {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CANNOT_REEMBED_WITHDRAWN,
       );
     }
-    if (this.state.activeBuildId === null) {
+    if (this._state.activeBuildId === null) {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CANNOT_REEMBED_WITHOUT_ACTIVE,
       );
     }
-    if (this.state.pendingOperation !== null) {
+    if (this._state.pendingOperation !== null) {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CONFLICTING_OPERATION,
@@ -115,12 +117,12 @@ export class KnowledgeDocument {
     }
 
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       privateSourceKey: input.privateSourceKey,
       pendingOperation: {
         operationId: input.operationId,
         type: 're-embed',
-        targetRevision: this.state.contentRevision,
+        targetRevision: this._state.contentRevision,
         targetBuildId: input.targetBuildId,
         startedAt: input.nowIso,
       },
@@ -132,13 +134,13 @@ export class KnowledgeDocument {
 
   withdrawForDeletion(input: DeleteKnowledgeDocumentProps): KnowledgeDocument {
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       activeBuildId: null,
       activeProfileId: null,
       pendingOperation: {
         operationId: input.operationId,
         type: 'delete',
-        targetRevision: this.state.contentRevision,
+        targetRevision: this._state.contentRevision,
         targetBuildId: input.targetBuildId,
         startedAt: input.nowIso,
       },
@@ -149,10 +151,10 @@ export class KnowledgeDocument {
   }
 
   completeBuild(input: CompleteKnowledgeBuildProps): KnowledgeDocument {
-    if (this.state.status === 'removing' || this.state.status === 'withdrawn') {
+    if (this._state.status === 'removing' || this._state.status === 'withdrawn') {
       return this;
     }
-    if (this.state.pendingOperation?.operationId !== input.operationId) {
+    if (this._state.pendingOperation?.operationId !== input.operationId) {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.STALE_OPERATION_COMPLETION,
@@ -160,7 +162,7 @@ export class KnowledgeDocument {
     }
 
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       activeBuildId: input.buildId,
       activeProfileId: input.profileId,
       pendingOperation: null,
@@ -170,12 +172,12 @@ export class KnowledgeDocument {
   }
 
   markOperationFailed(operationId: string, nowIso: string): KnowledgeDocument {
-    if (this.state.pendingOperation?.operationId !== operationId) {
+    if (this._state.pendingOperation?.operationId !== operationId) {
       return this;
     }
-    const nextStatus = this.state.status === 'removing' ? 'removing' : 'failed';
+    const nextStatus = this._state.status === 'removing' ? 'removing' : 'failed';
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       pendingOperation: null,
       status: nextStatus,
       updatedAt: nowIso,
@@ -183,11 +185,11 @@ export class KnowledgeDocument {
   }
 
   completeDeletionCleanup(operationId: string, nowIso: string): KnowledgeDocument {
-    if (this.state.pendingOperation?.operationId !== operationId) {
+    if (this._state.pendingOperation?.operationId !== operationId) {
       return this;
     }
     return new KnowledgeDocument({
-      ...this.state,
+      ...this._state,
       activeBuildId: null,
       activeProfileId: null,
       pendingOperation: null,
@@ -198,8 +200,8 @@ export class KnowledgeDocument {
 
   toSnapshot(): KnowledgeDocumentSnapshot {
     return {
-      ...this.state,
-      pendingOperation: this.state.pendingOperation ? { ...this.state.pendingOperation } : null,
+      ...this._state,
+      pendingOperation: this._state.pendingOperation ? { ...this._state.pendingOperation } : null,
     };
   }
 }
