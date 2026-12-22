@@ -1,0 +1,148 @@
+.panel {
+    border: 1px solid var(--border-subtle, var(--admin-border, #2a2f3a));
+    background: var(--bg-surface, var(--admin-surface, #141820));
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.adminVariant {
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.clearBtn {
+    background: transparent;
+    border: 1px solid currentColor;
+    opacity: 0.7;
+    color: inherit;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.thread {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.adminVariant .thread {
+    flex: 1;
+    max-height: none;
+}
+
+.emptyNote {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 4px 0;
+}
+
+.bubble {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.userBubble {
+    align-self: flex-end;
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    max-width: 85%;
+}
+
+.assistantBubble {
+    align-self: flex-start;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    max-width: 92%;
+}
+
+.errorBubble {
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #ef4444;
+}
+
+.navRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.navBtn {
+    background: transparent;
+    border: 1px solid rgba(99, 102, 241, 0.5);
+    color: inherit;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+}
+
+.submitBtn,
+.cancelBtn,
+.retryBtn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(99, 102, 241, 0.2);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submitBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
