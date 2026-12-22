@@ -14,10 +14,7 @@ import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-cha
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../constants/knowledge-chunk-persistence.constant';
 import { toDeterministicPointUuid } from '../persistence/knowledge-chunk-id.helper';
-import {
-  KNOWLEDGE_LANGCHAIN_CONSTANTS,
-  KNOWLEDGE_LANGCHAIN_ERRORS,
-} from '../constants/knowledge-langchain-adapters.constant';
+import { KNOWLEDGE_ADAPTER_CONSTANTS, KNOWLEDGE_ADAPTER_ERRORS } from '../constants/knowledge-adapters.constant';
 import { buildSparseTextVector } from './qdrant-sparse-vector.helper';
 
 @Injectable()
@@ -59,7 +56,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
 
     return {
       prefetch,
-      query: { fusion: KNOWLEDGE_LANGCHAIN_CONSTANTS.QDRANT_FUSION_RRF },
+      query: { fusion: KNOWLEDGE_ADAPTER_CONSTANTS.QDRANT_FUSION_RRF },
       with_payload: true,
       limit: candidateLimit,
     };
@@ -98,7 +95,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     } catch (error: unknown) {
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
-        `${KNOWLEDGE_LANGCHAIN_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
+        `${KNOWLEDGE_ADAPTER_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
       );
     }
   }
@@ -109,7 +106,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     signal?: AbortSignal,
   ): Promise<readonly RetrievedKnowledgePassage[]> {
     if (signal?.aborted) {
-      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.REQUEST_ABORTED);
+      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_ADAPTER_ERRORS.REQUEST_ABORTED);
     }
     if (filter.allowedAccessGroups.length === 0 || filter.activeBuildIds.length === 0 || filter.limit <= 0) {
       return [];
@@ -147,7 +144,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     } catch (error: unknown) {
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
-        `${KNOWLEDGE_LANGCHAIN_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
+        `${KNOWLEDGE_ADAPTER_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
       );
     }
   }
@@ -168,7 +165,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     } catch (error: unknown) {
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
-        `${KNOWLEDGE_LANGCHAIN_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
+        `${KNOWLEDGE_ADAPTER_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
       );
     }
   }
@@ -190,7 +187,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     } catch (error: unknown) {
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
-        `${KNOWLEDGE_LANGCHAIN_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
+        `${KNOWLEDGE_ADAPTER_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
       );
     }
   }
@@ -198,7 +195,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
   private _getClient(): QdrantClient {
     const config = loadKnowledgeChatConfig();
     if (!config.qdrantUrl) {
-      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.QDRANT_NOT_CONFIGURED);
+      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_ADAPTER_ERRORS.QDRANT_NOT_CONFIGURED);
     }
     if (!this._client) {
       this._client = new QdrantClient({
