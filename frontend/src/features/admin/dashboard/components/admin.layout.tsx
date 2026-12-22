@@ -8,6 +8,7 @@ import LogoIcon from '../../../../assets/logos/merge-logo-icon.svg';
 import '../../../../shared/admin/styles/admin-global.css';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
 import { APP_ROUTES } from '../../../../shared/constants/app-routes.constant';
+import { AdminKnowledgeChatDrawer } from '../../knowledge-documents/components/AdminKnowledgeChatDrawer';
 import type { AdminTheme as Theme } from '../types/admin-dashboard.types';
 
 export const AdminLayout: React.FC = () => {
@@ -17,6 +18,7 @@ export const AdminLayout: React.FC = () => {
     const [logoutApi] = useAdminLogoutMutation();
 
     const [avatarImageError, setAvatarImageError] = useState(false);
+    const [knowledgeDrawerOpen, setKnowledgeDrawerOpen] = useState(false);
     const [prevAvatarUrl, setPrevAvatarUrl] = useState(admin?.profilePhotoUrl);
     if (admin?.profilePhotoUrl !== prevAvatarUrl) {
         setPrevAvatarUrl(admin?.profilePhotoUrl);
@@ -392,6 +394,28 @@ export const AdminLayout: React.FC = () => {
                         <span className={styles.workspaceText}>Workspace Control</span>
                     </div>
                     <div className={styles.headerRight}>
+                        <button
+                            type="button"
+                            className={styles.themeToggle}
+                            onClick={() => setKnowledgeDrawerOpen(true)}
+                            aria-label="Open admin knowledge assistant"
+                            title="Ask Knowledge Assistant"
+                        >
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </button>
                         <button className={styles.themeToggle} onClick={toggleTheme} aria-label="Toggle theme">
                             {theme === 'dark' ? (
                                 <svg
@@ -468,6 +492,7 @@ export const AdminLayout: React.FC = () => {
                     <Outlet />
                 </div>
             </main>
+            <AdminKnowledgeChatDrawer isOpen={knowledgeDrawerOpen} onClose={() => setKnowledgeDrawerOpen(false)} />
         </div>
     );
 };
