@@ -27,6 +27,7 @@ export interface KnowledgeVectorSearchFilter {
   readonly activeBuildIds: readonly string[];
   readonly profileId: string;
   readonly limit: number;
+  readonly queryText?: string;
 }
 
 export interface IKnowledgeVectorStorePort {
