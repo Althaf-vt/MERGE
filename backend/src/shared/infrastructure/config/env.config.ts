@@ -463,16 +463,13 @@ export const EnvConfig = {
         KNOWLEDGE_CHAT_CONFIG_DEFAULTS.ADMIN_CHUNKS_COLLECTION
       );
     },
-    get memberVectorIndexName(): string {
-      return (
-        readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_VECTOR_INDEX) ??
-        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MEMBER_VECTOR_INDEX_NAME
-      );
+    get qdrantUrl(): string {
+      return readOptionalTrimmedString(process.env.QDRANT_URL) ?? '';
     },
-    get adminVectorIndexName(): string {
+    get qdrantCredentialRef(): string {
       return (
-        readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_VECTOR_INDEX) ??
-        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.ADMIN_VECTOR_INDEX_NAME
+        readOptionalTrimmedString(process.env.KNOWLEDGE_QDRANT_CREDENTIAL_REF) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.QDRANT_CREDENTIAL_REF
       );
     },
     get memberChatFlag(): boolean {
@@ -492,6 +489,15 @@ export const EnvConfig = {
         process.env.KNOWLEDGE_MAX_RETRIEVED_CHUNKS,
         KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_RETRIEVED_CHUNKS,
       );
+    },
+    get retrievalCandidateLimit(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_RETRIEVAL_CANDIDATE_LIMIT,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RETRIEVAL_CANDIDATE_LIMIT,
+      );
+    },
+    get rrfK(): number {
+      return readPositiveInteger(process.env.KNOWLEDGE_RRF_K, KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RRF_K);
     },
     get maxContextTokens(): number {
       return readPositiveInteger(
@@ -636,6 +642,41 @@ export const EnvConfig = {
       },
       get paidFallbackEnabled(): boolean {
         return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_PAID_FALLBACK)?.toLowerCase() === 'true';
+      },
+    },
+    reranker: {
+      get enabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_ENABLED)?.toLowerCase() === 'true';
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_ENDPOINT
+        );
+      },
+      get model(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_MODEL) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_MODEL
+        );
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_CREDENTIAL_REF
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_RERANKER_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_TIMEOUT_MS,
+        );
       },
     },
     resolveCredential(credentialRef: string): string {
