@@ -12,14 +12,11 @@ import {
 } from '../../application/interfaces/knowledge-generation.interface';
 import { KnowledgeGenerationConfig } from '../config/interfaces/knowledge-chat-config.interface';
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
-import {
-  KNOWLEDGE_LANGCHAIN_CONSTANTS,
-  KNOWLEDGE_LANGCHAIN_ERRORS,
-} from '../constants/knowledge-langchain-adapters.constant';
+import { KNOWLEDGE_ADAPTER_CONSTANTS, KNOWLEDGE_ADAPTER_ERRORS } from '../constants/knowledge-adapters.constant';
 import { runWithBoundedRetry } from './knowledge-provider-retry.helper';
 
 @Injectable()
-export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
+export class KnowledgeGenerationAdapter implements IKnowledgeGenerationPort {
   async generateAnswer(input: KnowledgeGenerationPromptInput): Promise<KnowledgeGenerationResult> {
     const generation = this._requireValidConfig();
     const client = this._createChatClient(generation, input.maxOutputTokens);
@@ -28,7 +25,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
       (signal) =>
         client.invoke([new SystemMessage(input.systemPrompt), new HumanMessage(input.userPrompt)], { signal }),
       generation.timeoutMs,
-      KNOWLEDGE_LANGCHAIN_ERRORS.GENERATION_PROVIDER_FAILED,
+      KNOWLEDGE_ADAPTER_ERRORS.GENERATION_PROVIDER_FAILED,
       input.signal,
     );
 
@@ -46,7 +43,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
   private _requireValidConfig(): KnowledgeGenerationConfig {
     const { generation } = loadKnowledgeChatConfig();
     if (!generation.isValid) {
-      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.INVALID_GENERATION_CONFIG);
+      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_ADAPTER_ERRORS.INVALID_GENERATION_CONFIG);
     }
     return generation;
   }
@@ -56,7 +53,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
       return new ChatGoogleGenerativeAI({
         apiKey: config.apiKey,
         model: config.model,
-        temperature: KNOWLEDGE_LANGCHAIN_CONSTANTS.GENERATION_TEMPERATURE,
+        temperature: KNOWLEDGE_ADAPTER_CONSTANTS.GENERATION_TEMPERATURE,
         maxOutputTokens: maxTokens,
       });
     }
@@ -64,7 +61,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
     return new ChatOpenAI({
       apiKey: config.apiKey,
       model: config.model,
-      temperature: KNOWLEDGE_LANGCHAIN_CONSTANTS.GENERATION_TEMPERATURE,
+      temperature: KNOWLEDGE_ADAPTER_CONSTANTS.GENERATION_TEMPERATURE,
       maxTokens,
       configuration: { baseURL: config.endpoint },
     });

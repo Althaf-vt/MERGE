@@ -9,14 +9,11 @@ import { IKnowledgeEmbeddingPort } from '../../application/interfaces/knowledge-
 import { EmbeddingProfile } from '../../domain/interfaces/embedding-profile.types';
 import { KnowledgeEmbeddingConfig } from '../config/interfaces/knowledge-chat-config.interface';
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
-import {
-  KNOWLEDGE_LANGCHAIN_CONSTANTS,
-  KNOWLEDGE_LANGCHAIN_ERRORS,
-} from '../constants/knowledge-langchain-adapters.constant';
+import { KNOWLEDGE_ADAPTER_CONSTANTS, KNOWLEDGE_ADAPTER_ERRORS } from '../constants/knowledge-adapters.constant';
 import { runWithBoundedRetry } from './knowledge-provider-retry.helper';
 
 @Injectable()
-export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
+export class KnowledgeEmbeddingAdapter implements IKnowledgeEmbeddingPort {
   getActiveProfile(): EmbeddingProfile {
     const { embedding } = loadKnowledgeChatConfig();
     return {
@@ -26,7 +23,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
       dimension: embedding.dimension,
       documentTaskType: embedding.documentTaskType,
       queryTaskType: embedding.queryTaskType,
-      preprocessing: KNOWLEDGE_LANGCHAIN_CONSTANTS.EMBEDDING_PREPROCESSING_VERSION,
+      preprocessing: KNOWLEDGE_ADAPTER_CONSTANTS.EMBEDDING_PREPROCESSING_VERSION,
       normalizeVector: embedding.normalizeVector,
     };
   }
@@ -38,7 +35,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
     const vectors = await runWithBoundedRetry(
       () => this._createEmbeddingsClient(embedding, TaskType.RETRIEVAL_DOCUMENT).embedDocuments([...texts]),
       embedding.timeoutMs,
-      KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_PROVIDER_FAILED,
+      KNOWLEDGE_ADAPTER_ERRORS.EMBEDDING_PROVIDER_FAILED,
       signal,
     );
 
@@ -54,7 +51,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
     const vector = await runWithBoundedRetry(
       () => this._createEmbeddingsClient(embedding, TaskType.RETRIEVAL_QUERY).embedQuery(text),
       embedding.timeoutMs,
-      KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_PROVIDER_FAILED,
+      KNOWLEDGE_ADAPTER_ERRORS.EMBEDDING_PROVIDER_FAILED,
       signal,
     );
 
@@ -65,7 +62,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
   private _requireValidConfig(): KnowledgeEmbeddingConfig {
     const { embedding } = loadKnowledgeChatConfig();
     if (!embedding.isValid) {
-      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.INVALID_EMBEDDING_CONFIG);
+      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_ADAPTER_ERRORS.INVALID_EMBEDDING_CONFIG);
     }
     return embedding;
   }
@@ -92,7 +89,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
 
   private _assertDimension(vector: readonly number[], expectedDimension: number): void {
     if (vector.length !== expectedDimension) {
-      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_DIMENSION_MISMATCH);
+      throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_ADAPTER_ERRORS.EMBEDDING_DIMENSION_MISMATCH);
     }
   }
 }
