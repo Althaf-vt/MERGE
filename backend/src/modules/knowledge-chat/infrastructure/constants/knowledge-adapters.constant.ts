@@ -1,4 +1,4 @@
-export const KNOWLEDGE_LANGCHAIN_CONSTANTS = {
+export const KNOWLEDGE_ADAPTER_CONSTANTS = {
   CHUNK_SIZE_CHARS: 1200,
   CHUNK_OVERLAP_CHARS: 180,
   MAX_CHUNKS_PER_DOCUMENT: 500,
@@ -37,7 +37,7 @@ export const KNOWLEDGE_LANGCHAIN_CONSTANTS = {
   RERANKER_HTTP_METHOD: 'POST',
 } as const;
 
-export const KNOWLEDGE_LANGCHAIN_ERRORS = {
+export const KNOWLEDGE_ADAPTER_ERRORS = {
   EMPTY_OR_UNREADABLE_DOCUMENT: 'Knowledge source document is empty or contains no readable text.',
   UNSUPPORTED_FILE_FORMAT: 'Unsupported knowledge document format. Allowed: plain text, Markdown, DOCX, or text PDF.',
   DOCUMENT_EXCEEDS_CHUNK_LIMIT: 'Knowledge document exceeds the maximum allowed chunk count.',
