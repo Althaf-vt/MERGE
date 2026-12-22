@@ -21,14 +21,14 @@ import { AtlasProjectedChunkRow } from '../persistence/interfaces/atlas-projecte
 
 @Injectable()
 export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePort {
-  constructor(@InjectConnection() private readonly connection: Connection) {}
+  constructor(@InjectConnection() private readonly _connection: Connection) {}
 
   buildVectorSearchPipeline(
     queryVector: readonly number[],
     filter: KnowledgeVectorSearchFilter,
   ): Record<string, unknown>[] {
     const config = loadKnowledgeChatConfig();
-    const indexName = filter.audience === 'admin' ? config.adminVectorIndexName : config.memberVectorIndexName;
+    const indexName = filter.audience === 'admin' ? config.adminChunksCollection : config.memberChunksCollection;
 
     return [
       {
@@ -74,7 +74,7 @@ export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePo
 
   async upsertChunks(audience: KnowledgeAudience, chunks: readonly KnowledgeVectorChunkRecord[]): Promise<void> {
     if (chunks.length === 0) return;
-    const collection = this.getCollection(audience);
+    const collection = this._getCollection(audience);
 
     try {
       const operations = chunks.map((chunk) => ({
@@ -123,7 +123,7 @@ export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePo
       return [];
     }
 
-    const collection = this.getCollection(filter.audience);
+    const collection = this._getCollection(filter.audience);
     const pipeline = this.buildVectorSearchPipeline(queryVector, filter);
 
     try {
@@ -153,7 +153,7 @@ export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePo
   }
 
   async deleteChunksByBuild(audience: KnowledgeAudience, documentId: string, buildId: string): Promise<void> {
-    const collection = this.getCollection(audience);
+    const collection = this._getCollection(audience);
     try {
       await collection.deleteMany({
         [KNOWLEDGE_CHUNK_BSON_FIELDS.DOCUMENT_ID]: documentId,
@@ -168,7 +168,7 @@ export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePo
   }
 
   async countChunksByBuild(audience: KnowledgeAudience, documentId: string, buildId: string): Promise<number> {
-    const collection = this.getCollection(audience);
+    const collection = this._getCollection(audience);
     try {
       return await collection.countDocuments({
         [KNOWLEDGE_CHUNK_BSON_FIELDS.DOCUMENT_ID]: documentId,
@@ -182,9 +182,9 @@ export class AtlasKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePo
     }
   }
 
-  private getCollection(audience: KnowledgeAudience) {
+  private _getCollection(audience: KnowledgeAudience) {
     const config = loadKnowledgeChatConfig();
     const collectionName = audience === 'admin' ? config.adminChunksCollection : config.memberChunksCollection;
-    return this.connection.collection(collectionName);
+    return this._connection.collection(collectionName);
   }
 }

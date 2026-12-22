@@ -24,28 +24,28 @@ import { isAwsErrorWithStatusOrName } from './aws-s3-error.helper';
 
 @Injectable()
 export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
-  private client: S3Client | null = null;
+  private _client: S3Client | null = null;
 
-  private getConfiguredClient(): { client: S3Client; bucket: string; catalogKey: string } {
+  private _getConfiguredClient(): { client: S3Client; bucket: string; catalogKey: string } {
     const config = loadKnowledgeChatConfig();
     if (!config.s3Bucket) {
       throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_CHAT_INFRA_ERRORS.STORAGE_UNAVAILABLE);
     }
 
-    if (!this.client) {
+    if (!this._client) {
       const { accessKeyId, secretAccessKey } = EnvConfig.aws;
-      this.client = new S3Client({
+      this._client = new S3Client({
         region: config.awsRegion,
         maxAttempts: PRIVATE_S3_CONFIG.S3_MAX_ATTEMPTS,
         ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
       });
     }
 
-    return { client: this.client, bucket: config.s3Bucket, catalogKey: config.catalogS3Key };
+    return { client: this._client, bucket: config.s3Bucket, catalogKey: config.catalogS3Key };
   }
 
   async uploadSourceDocument(input: KnowledgeSourceUploadInput): Promise<void> {
-    const { client, bucket } = this.getConfiguredClient();
+    const { client, bucket } = this._getConfiguredClient();
     try {
       await client.send(
         new PutObjectCommand({
@@ -64,7 +64,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
   }
 
   async copySourceDocument(sourceKey: string, targetKey: string): Promise<void> {
-    const { client, bucket } = this.getConfiguredClient();
+    const { client, bucket } = this._getConfiguredClient();
     try {
       await client.send(
         new CopyObjectCommand({
@@ -91,7 +91,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
   }
 
   async readSourceDocument(key: string): Promise<Buffer> {
-    const { client, bucket } = this.getConfiguredClient();
+    const { client, bucket } = this._getConfiguredClient();
     try {
       const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
       const bytes = await response.Body?.transformToByteArray();
@@ -118,7 +118,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
   }
 
   async deleteSourceDocument(key: string): Promise<void> {
-    const { client, bucket } = this.getConfiguredClient();
+    const { client, bucket } = this._getConfiguredClient();
     try {
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
     } catch (error: unknown) {
@@ -130,7 +130,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
   }
 
   async readCatalog(): Promise<KnowledgeCatalogSnapshot> {
-    const { client, bucket, catalogKey } = this.getConfiguredClient();
+    const { client, bucket, catalogKey } = this._getConfiguredClient();
     try {
       const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: catalogKey }));
       const raw = await response.Body?.transformToString(KNOWLEDGE_S3_STORAGE_CONSTANTS.UTF8_ENCODING);
@@ -165,7 +165,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
   }
 
   async writeCatalog(catalog: KnowledgeCatalogDocument, expectedEtag: string | null): Promise<string> {
-    const { client, bucket, catalogKey } = this.getConfiguredClient();
+    const { client, bucket, catalogKey } = this._getConfiguredClient();
     try {
       const response = await client.send(
         new PutObjectCommand({

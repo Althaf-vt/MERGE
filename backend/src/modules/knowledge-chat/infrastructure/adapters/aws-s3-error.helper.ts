@@ -1,7 +1,4 @@
-export interface AwsErrorShape {
-  readonly name?: string;
-  readonly $metadata?: { readonly httpStatusCode?: number };
-}
+import { AwsErrorShape } from './interfaces/aws-s3-error.interface';
 
 export function isAwsErrorWithStatusOrName(error: unknown, name: string, statusCode: number): boolean {
   if (typeof error !== 'object' || error === null) return false;

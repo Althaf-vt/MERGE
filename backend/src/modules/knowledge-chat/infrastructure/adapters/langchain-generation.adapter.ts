@@ -10,7 +10,8 @@ import {
   KnowledgeGenerationPromptInput,
   KnowledgeGenerationResult,
 } from '../../application/interfaces/knowledge-generation.interface';
-import { KnowledgeGenerationConfig, loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
+import { KnowledgeGenerationConfig } from '../config/interfaces/knowledge-chat-config.interface';
+import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import {
   KNOWLEDGE_LANGCHAIN_CONSTANTS,
   KNOWLEDGE_LANGCHAIN_ERRORS,
@@ -20,8 +21,8 @@ import { runWithBoundedRetry } from './knowledge-provider-retry.helper';
 @Injectable()
 export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
   async generateAnswer(input: KnowledgeGenerationPromptInput): Promise<KnowledgeGenerationResult> {
-    const generation = this.requireValidConfig();
-    const client = this.createChatClient(generation, input.maxOutputTokens);
+    const generation = this._requireValidConfig();
+    const client = this._createChatClient(generation, input.maxOutputTokens);
 
     const response = await runWithBoundedRetry(
       (signal) =>
@@ -42,7 +43,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
     };
   }
 
-  private requireValidConfig(): KnowledgeGenerationConfig {
+  private _requireValidConfig(): KnowledgeGenerationConfig {
     const { generation } = loadKnowledgeChatConfig();
     if (!generation.isValid) {
       throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.INVALID_GENERATION_CONFIG);
@@ -50,7 +51,7 @@ export class LangchainGenerationAdapter implements IKnowledgeGenerationPort {
     return generation;
   }
 
-  private createChatClient(config: KnowledgeGenerationConfig, maxTokens: number): ChatOpenAI | ChatGoogleGenerativeAI {
+  private _createChatClient(config: KnowledgeGenerationConfig, maxTokens: number): ChatOpenAI | ChatGoogleGenerativeAI {
     if (config.integrationMode === KNOWLEDGE_CHAT_INTEGRATION_MODES.NATIVE) {
       return new ChatGoogleGenerativeAI({
         apiKey: config.apiKey,

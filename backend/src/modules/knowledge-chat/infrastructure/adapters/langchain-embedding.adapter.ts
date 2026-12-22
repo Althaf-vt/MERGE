@@ -7,7 +7,8 @@ import { DomainException } from '../../../../shared/domain/exceptions/domain.exc
 import { KNOWLEDGE_CHAT_INTEGRATION_MODES } from '../../../../shared/infrastructure/constants/knowledge-chat-config.constant';
 import { IKnowledgeEmbeddingPort } from '../../application/interfaces/knowledge-embedding.interface';
 import { EmbeddingProfile } from '../../domain/interfaces/embedding-profile.types';
-import { KnowledgeEmbeddingConfig, loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
+import { KnowledgeEmbeddingConfig } from '../config/interfaces/knowledge-chat-config.interface';
+import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import {
   KNOWLEDGE_LANGCHAIN_CONSTANTS,
   KNOWLEDGE_LANGCHAIN_ERRORS,
@@ -32,36 +33,36 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
 
   async embedDocuments(texts: readonly string[], signal?: AbortSignal): Promise<readonly number[][]> {
     if (texts.length === 0) return [];
-    const embedding = this.requireValidConfig();
+    const embedding = this._requireValidConfig();
 
     const vectors = await runWithBoundedRetry(
-      () => this.createEmbeddingsClient(embedding, TaskType.RETRIEVAL_DOCUMENT).embedDocuments([...texts]),
+      () => this._createEmbeddingsClient(embedding, TaskType.RETRIEVAL_DOCUMENT).embedDocuments([...texts]),
       embedding.timeoutMs,
       KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_PROVIDER_FAILED,
       signal,
     );
 
     for (const vector of vectors) {
-      this.assertDimension(vector, embedding.dimension);
+      this._assertDimension(vector, embedding.dimension);
     }
     return vectors;
   }
 
   async embedQuery(text: string, signal?: AbortSignal): Promise<number[]> {
-    const embedding = this.requireValidConfig();
+    const embedding = this._requireValidConfig();
 
     const vector = await runWithBoundedRetry(
-      () => this.createEmbeddingsClient(embedding, TaskType.RETRIEVAL_QUERY).embedQuery(text),
+      () => this._createEmbeddingsClient(embedding, TaskType.RETRIEVAL_QUERY).embedQuery(text),
       embedding.timeoutMs,
       KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_PROVIDER_FAILED,
       signal,
     );
 
-    this.assertDimension(vector, embedding.dimension);
+    this._assertDimension(vector, embedding.dimension);
     return vector;
   }
 
-  private requireValidConfig(): KnowledgeEmbeddingConfig {
+  private _requireValidConfig(): KnowledgeEmbeddingConfig {
     const { embedding } = loadKnowledgeChatConfig();
     if (!embedding.isValid) {
       throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.INVALID_EMBEDDING_CONFIG);
@@ -69,7 +70,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
     return embedding;
   }
 
-  private createEmbeddingsClient(
+  private _createEmbeddingsClient(
     config: KnowledgeEmbeddingConfig,
     taskType: TaskType,
   ): GoogleGenerativeAIEmbeddings | OpenAIEmbeddings {
@@ -89,7 +90,7 @@ export class LangchainEmbeddingAdapter implements IKnowledgeEmbeddingPort {
     });
   }
 
-  private assertDimension(vector: readonly number[], expectedDimension: number): void {
+  private _assertDimension(vector: readonly number[], expectedDimension: number): void {
     if (vector.length !== expectedDimension) {
       throw new DomainException(ErrorCode.SERVICE_UNAVAILABLE, KNOWLEDGE_LANGCHAIN_ERRORS.EMBEDDING_DIMENSION_MISMATCH);
     }
