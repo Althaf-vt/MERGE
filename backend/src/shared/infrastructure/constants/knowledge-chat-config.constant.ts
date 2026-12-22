@@ -2,6 +2,8 @@ export const KNOWLEDGE_CHAT_CONFIG_DEFAULTS = {
   AWS_REGION: 'us-east-1',
   MAX_QUESTION_CHARS: 2000,
   MAX_RETRIEVED_CHUNKS: 5,
+  RETRIEVAL_CANDIDATE_LIMIT: 15,
+  RRF_K: 60,
   MAX_CONTEXT_TOKENS: 4000,
   MAX_OUTPUT_TOKENS: 800,
   MAX_CONCURRENT_PER_SESSION: 1,
@@ -9,11 +11,15 @@ export const KNOWLEDGE_CHAT_CONFIG_DEFAULTS = {
   MAX_UPLOAD_BYTES: 10 * 1024 * 1024,
   CATALOG_S3_KEY: 'knowledge-catalog/catalog.json',
 
-  // Atlas Vector Search Collections & Indexes
+  // Qdrant Collections & Vector Names
   MEMBER_CHUNKS_COLLECTION: 'kb_member_chunks',
   ADMIN_CHUNKS_COLLECTION: 'kb_admin_chunks',
-  MEMBER_VECTOR_INDEX_NAME: 'kb_member_vector_index',
-  ADMIN_VECTOR_INDEX_NAME: 'kb_admin_vector_index',
+  QDRANT_CREDENTIAL_REF: 'QDRANT_API_KEY',
+  QDRANT_DENSE_VECTOR_NAME: 'dense',
+  QDRANT_SPARSE_VECTOR_NAME: 'bm25',
+  QDRANT_DISTANCE: 'Cosine',
+  QDRANT_SPARSE_MODIFIER: 'idf',
+  QDRANT_PAYLOAD_TYPE_KEYWORD: 'keyword',
 
   // Embedding Defaults (Native Gemini)
   EMBEDDING_INTEGRATION_MODE: 'native',
@@ -37,6 +43,13 @@ export const KNOWLEDGE_CHAT_CONFIG_DEFAULTS = {
   GENERATION_TIMEOUT_MS: 20000,
   GENERATION_FREE_RPM: 20,
   GENERATION_FREE_RPD: 200,
+
+  // Cross-Encoder Reranker Defaults
+  RERANKER_PROVIDER: 'jina',
+  RERANKER_ENDPOINT: 'https://api.jina.ai/v1/rerank',
+  RERANKER_MODEL: 'jina-reranker-v2-base-multilingual',
+  RERANKER_CREDENTIAL_REF: 'JINA_API_KEY',
+  RERANKER_TIMEOUT_MS: 8000,
 } as const;
 
 export const KNOWLEDGE_CHAT_INTEGRATION_MODES = {
@@ -60,10 +73,15 @@ export const KNOWLEDGE_CHAT_APPROVED_PROVIDERS = {
       endpoints: ['https://openrouter.ai/api/v1'] as readonly string[],
     },
   },
+  RERANKER: {
+    jina: {
+      endpoints: ['https://api.jina.ai/v1/rerank'] as readonly string[],
+    },
+  },
 } as const;
 
 export const KNOWLEDGE_CHAT_INFRA_ERRORS = {
-  UNSUPPORTED_EMBEDDING_DIMENSION: 'Unsupported embedding dimension for Atlas vector index:',
+  UNSUPPORTED_EMBEDDING_DIMENSION: 'Unsupported embedding dimension for Qdrant collection:',
   STORAGE_UNAVAILABLE: 'Knowledge S3 storage is not configured.',
   CATALOG_CONFLICT: 'Knowledge catalog was modified concurrently; retry with latest version.',
   SOURCE_NOT_FOUND: 'Knowledge source document not found in S3.',
