@@ -3,14 +3,15 @@ import { EmbeddingProfileVo } from '../../../domain/value-objects/embedding-prof
 import { loadKnowledgeChatConfig } from '../../config/knowledge-chat.config';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../../constants/knowledge-chunk-persistence.constant';
 import { buildDeterministicChunkId } from '../knowledge-chunk-id.helper';
-import { buildKnowledgeVectorIndexDefinitions } from '../knowledge-vector-index.definition';
+import { buildQdrantCollectionDefinitions } from '../qdrant-collection.definition';
 
-describe('KnowledgeVectorIndex & EmbeddingProfile', () => {
+describe('QdrantCollectionDefinition & EmbeddingProfile', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.KNOWLEDGE_S3_BUCKET = 'merge-knowledge-private';
+    process.env.QDRANT_URL = 'https://qdrant.example.com:6333';
     process.env.GEMINI_API_KEY = 'gemini-test-key';
     process.env.OPENROUTER_API_KEY = 'openrouter-test-key';
     process.env.KNOWLEDGE_GENERATION_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
@@ -20,25 +21,15 @@ describe('KnowledgeVectorIndex & EmbeddingProfile', () => {
     process.env = originalEnv;
   });
 
-  it('builds separate member and admin Atlas vector indexes with required prefilter BSON paths', () => {
+  it('builds separate member and admin Qdrant collections with dense, sparse BM25, and payload indexes', () => {
     const config = loadKnowledgeChatConfig();
-    const indexes = buildKnowledgeVectorIndexDefinitions(config);
+    const collections = buildQdrantCollectionDefinitions(config);
 
-    expect(indexes.member.collectionName).toBe('kb_member_chunks');
-    expect(indexes.member.indexName).toBe('kb_member_vector_index');
-    expect(indexes.admin.collectionName).toBe('kb_admin_chunks');
-    expect(indexes.admin.indexName).toBe('kb_admin_vector_index');
-
-    const adminFields = indexes.admin.definition.fields;
-    expect(adminFields[0]).toEqual({
-      type: 'vector',
-      path: KNOWLEDGE_CHUNK_BSON_FIELDS.VECTOR,
-      numDimensions: 768,
-      similarity: 'cosine',
-    });
-
-    const filterPaths = adminFields.filter((f) => f.type === 'filter').map((f) => f.path);
-    expect(filterPaths).toEqual([
+    expect(collections.member.collectionName).toBe('kb_member_chunks');
+    expect(collections.admin.collectionName).toBe('kb_admin_chunks');
+    expect(collections.admin.vectors.dense).toEqual({ size: 768, distance: 'Cosine' });
+    expect(collections.admin.sparseVectors.bm25).toEqual({ modifier: 'idf' });
+    expect(collections.admin.payloadIndexes.map((idx) => idx.fieldName)).toEqual([
       KNOWLEDGE_CHUNK_BSON_FIELDS.AUDIENCE,
       KNOWLEDGE_CHUNK_BSON_FIELDS.ACCESS_GROUP,
       KNOWLEDGE_CHUNK_BSON_FIELDS.BUILD_ID,
@@ -46,10 +37,10 @@ describe('KnowledgeVectorIndex & EmbeddingProfile', () => {
     ]);
   });
 
-  it('throws when building Atlas vector indexes with an unsupported dimension', () => {
+  it('throws when building Qdrant collections with an unsupported dimension', () => {
     process.env.KNOWLEDGE_EMBEDDING_DIMENSION = '999';
     const config = loadKnowledgeChatConfig();
-    expect(() => buildKnowledgeVectorIndexDefinitions(config)).toThrow('999');
+    expect(() => buildQdrantCollectionDefinitions(config)).toThrow('999');
   });
 
   it('treats same-dimension profiles with different model/preprocessing/task pairing as incompatible', () => {

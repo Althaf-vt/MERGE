@@ -1,6 +1,8 @@
 import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { ChatOpenAI } from '@langchain/openai';
+import AdmZip from 'adm-zip';
 import { Connection } from 'mongoose';
+import { PDFParse } from 'pdf-parse';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../../constants/knowledge-chunk-persistence.constant';
 import { AtlasKnowledgeVectorStoreAdapter } from '../atlas-knowledge-vector-store.adapter';
@@ -47,6 +49,44 @@ describe('Batch 5 LangChain & Atlas Adapters', () => {
     ).rejects.toBeInstanceOf(DomainException);
   });
 
+  it('extracts DOCX paragraphs using AdmZip and PDF pages using PDFParse', async () => {
+    const processor = new LangchainDocumentProcessorAdapter();
+    const zip = new AdmZip();
+    zip.addFile(
+      'word/document.xml',
+      Buffer.from(
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Appeal instructions for members.</w:t></w:r></w:p></w:body></w:document>',
+        'utf-8',
+      ),
+    );
+
+    const docxChunks = await processor.splitDocument({
+      documentId: 'appeal-docx',
+      title: 'Appeal Guide',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: zip.toBuffer(),
+    });
+    expect(docxChunks[0]?.text).toBe('Appeal instructions for members.');
+    expect(docxChunks[0]?.page).toBeNull();
+
+    jest.spyOn(PDFParse.prototype, 'getText').mockResolvedValueOnce({
+      pages: [{ num: 2, text: 'Billing refund policy on page two.' }],
+      text: 'Billing refund policy on page two.',
+      total: 2,
+      getPageText: jest.fn(),
+    });
+    jest.spyOn(PDFParse.prototype, 'destroy').mockResolvedValueOnce();
+
+    const pdfChunks = await processor.splitDocument({
+      documentId: 'billing-pdf',
+      title: 'Billing Guide',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n%%EOF', 'ascii'),
+    });
+    expect(pdfChunks[0]?.text).toBe('Billing refund policy on page two.');
+    expect(pdfChunks[0]?.page).toBe(2);
+  });
+
   it('embeds queries via native Gemini client and fails closed on dimension mismatch', async () => {
     const adapter = new LangchainEmbeddingAdapter();
     const validVector = Array.from({ length: 768 }, (_, i) => i * 0.001);
@@ -79,7 +119,7 @@ describe('Batch 5 LangChain & Atlas Adapters', () => {
       index: string;
       filter: Record<string, unknown>;
     };
-    expect(vectorSearchStage.index).toBe('kb_admin_vector_index');
+    expect(vectorSearchStage.index).toBe('kb_admin_chunks');
     expect(vectorSearchStage.filter).toEqual({
       [KNOWLEDGE_CHUNK_BSON_FIELDS.AUDIENCE]: 'admin',
       [KNOWLEDGE_CHUNK_BSON_FIELDS.ACCESS_GROUP]: { $in: ['report-operators'] },
