@@ -11,36 +11,12 @@ import {
   KNOWLEDGE_LANGCHAIN_CONSTANTS,
   KNOWLEDGE_LANGCHAIN_ERRORS,
 } from '../constants/knowledge-langchain-adapters.constant';
-
-function extractTextFromPdfBuffer(buffer: Buffer): string {
-  const raw = buffer.toString(KNOWLEDGE_LANGCHAIN_CONSTANTS.PDF_BUFFER_ENCODING);
-  if (!raw.startsWith(KNOWLEDGE_LANGCHAIN_CONSTANTS.PDF_HEADER_MARKER)) {
-    throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.EMPTY_OR_UNREADABLE_DOCUMENT);
-  }
-  const matches = raw.match(/\(([^()\\]|\\.)+\)/g) ?? [];
-  const extracted = matches
-    .map((token) => token.slice(1, -1).replace(/\\([()\\])/g, '$1'))
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return extracted;
-}
-
-function detectNearestHeading(text: string): string | null {
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith(KNOWLEDGE_LANGCHAIN_CONSTANTS.MARKDOWN_HEADING_PREFIX)) {
-      const heading = trimmed.replace(/^#+\s*/, '').trim();
-      if (heading) return heading;
-    }
-  }
-  return null;
-}
+import { ExtractedTextSegment } from './interfaces/extracted-text-segment.interface';
+import { detectNearestHeading, extractDocxText, extractPdfSegments } from './langchain-document-extractor.helper';
 
 @Injectable()
 export class LangchainDocumentProcessorAdapter implements IKnowledgeDocumentProcessorPort {
-  private readonly splitter = new RecursiveCharacterTextSplitter({
+  private readonly _splitter = new RecursiveCharacterTextSplitter({
     chunkSize: KNOWLEDGE_LANGCHAIN_CONSTANTS.CHUNK_SIZE_CHARS,
     chunkOverlap: KNOWLEDGE_LANGCHAIN_CONSTANTS.CHUNK_OVERLAP_CHARS,
   });
@@ -49,41 +25,33 @@ export class LangchainDocumentProcessorAdapter implements IKnowledgeDocumentProc
     if (!KNOWLEDGE_LANGCHAIN_CONSTANTS.SUPPORTED_MIME_TYPES.includes(input.mimeType)) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.UNSUPPORTED_FILE_FORMAT);
     }
-
     if (!Buffer.isBuffer(input.buffer) || input.buffer.length === 0) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.EMPTY_OR_UNREADABLE_DOCUMENT);
     }
 
-    const rawText =
-      input.mimeType === KNOWLEDGE_LANGCHAIN_CONSTANTS.MIME_PDF
-        ? extractTextFromPdfBuffer(input.buffer)
-        : input.buffer.toString(KNOWLEDGE_LANGCHAIN_CONSTANTS.TEXT_ENCODING).trim();
-
-    if (!rawText) {
+    const segments = await this._extractSegments(input.mimeType, input.buffer);
+    if (segments.length === 0) {
       throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.EMPTY_OR_UNREADABLE_DOCUMENT);
-    }
-
-    const splitDocs = await this.splitter.createDocuments([rawText]);
-    if (splitDocs.length === 0) {
-      throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.EMPTY_OR_UNREADABLE_DOCUMENT);
-    }
-    if (splitDocs.length > KNOWLEDGE_LANGCHAIN_CONSTANTS.MAX_CHUNKS_PER_DOCUMENT) {
-      throw new DomainException(ErrorCode.VALIDATION_FAILED, KNOWLEDGE_LANGCHAIN_ERRORS.DOCUMENT_EXCEEDS_CHUNK_LIMIT);
     }
 
     let lastHeading: string | null = null;
     const chunks: KnowledgeTextChunk[] = [];
-    for (let index = 0; index < splitDocs.length; index += 1) {
-      const content = splitDocs[index].pageContent.trim();
-      if (!content) continue;
-      const heading = detectNearestHeading(content);
-      if (heading) lastHeading = heading;
-      chunks.push({
-        ordinal: chunks.length,
-        text: content,
-        section: lastHeading,
-        page: null,
-      });
+
+    for (const segment of segments) {
+      const splitDocs = await this._splitter.createDocuments([segment.text]);
+      for (const splitDoc of splitDocs) {
+        const content = splitDoc.pageContent.trim();
+        if (!content) continue;
+        const heading = detectNearestHeading(content);
+        if (heading) lastHeading = heading;
+        chunks.push({ ordinal: chunks.length, text: content, section: lastHeading, page: segment.page });
+        if (chunks.length > KNOWLEDGE_LANGCHAIN_CONSTANTS.MAX_CHUNKS_PER_DOCUMENT) {
+          throw new DomainException(
+            ErrorCode.VALIDATION_FAILED,
+            KNOWLEDGE_LANGCHAIN_ERRORS.DOCUMENT_EXCEEDS_CHUNK_LIMIT,
+          );
+        }
+      }
     }
 
     if (chunks.length === 0) {
@@ -91,5 +59,17 @@ export class LangchainDocumentProcessorAdapter implements IKnowledgeDocumentProc
     }
 
     return chunks;
+  }
+
+  private async _extractSegments(mimeType: string, buffer: Buffer): Promise<readonly ExtractedTextSegment[]> {
+    if (mimeType === KNOWLEDGE_LANGCHAIN_CONSTANTS.MIME_PDF) {
+      return extractPdfSegments(buffer);
+    }
+    const text =
+      mimeType === KNOWLEDGE_LANGCHAIN_CONSTANTS.MIME_DOCX
+        ? extractDocxText(buffer)
+        : buffer.toString(KNOWLEDGE_LANGCHAIN_CONSTANTS.TEXT_ENCODING).trim();
+
+    return text ? [{ text, page: null }] : [];
   }
 }
