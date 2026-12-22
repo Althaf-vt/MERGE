@@ -164,6 +164,10 @@ export const API_ENDPOINTS = {
         APPROVE: (id: string) => `/lumen/recommendations/${id}/approve`,
         DISCARD: (id: string) => `/lumen/recommendations/${id}/discard`,
     },
+    KNOWLEDGE_CHAT: {
+        BASE: '/knowledge-chat',
+        ASK: '/knowledge-chat/ask',
+    },
     ADMIN: {
         AUTH: {
             BASE: '/admin/auth',
@@ -292,6 +296,16 @@ export const API_ENDPOINTS = {
             BASE: '/admin/dashboard',
             OVERVIEW: '/admin/dashboard/overview',
             REVENUE: '/admin/dashboard/revenue',
+        },
+        KNOWLEDGE_DOCUMENTS: {
+            BASE: '/admin/knowledge-documents',
+            BY_ID: (id: string) => `/admin/knowledge-documents/${id}`,
+            REPLACE_FILE: (id: string) => `/admin/knowledge-documents/${id}/file`,
+            RE_EMBED: (id: string) => `/admin/knowledge-documents/${id}/re-embed`,
+        },
+        KNOWLEDGE_CHAT: {
+            BASE: '/admin/knowledge-chat',
+            ASK: '/admin/knowledge-chat/ask',
         },
         AUDIT_LOGS: {
             BASE: '/admin/audit-logs',

@@ -70,6 +70,7 @@ export const APP_ROUTES = {
         SETTINGS: '/admin/settings',
         ACCOUNT: '/admin/account',
         LUMEN: '/admin/lumen',
+        KNOWLEDGE_DOCUMENTS: '/admin/knowledge-documents',
         AUDIT_LOGS: '/admin/audit-logs',
     },
 } as const;
