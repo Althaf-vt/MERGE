@@ -5,67 +5,7 @@ import {
   KNOWLEDGE_CHAT_CONFIG_DEFAULTS,
   KNOWLEDGE_CHAT_INTEGRATION_MODES,
 } from '../../../../shared/infrastructure/constants/knowledge-chat-config.constant';
-
-export type ProviderIntegrationMode = 'native' | 'openai-compatible';
-
-export interface ProviderFreeQuota {
-  readonly requestsPerMinute: number;
-  readonly requestsPerDay: number;
-}
-
-export interface KnowledgeEmbeddingConfig {
-  readonly integrationMode: ProviderIntegrationMode;
-  readonly provider: string;
-  readonly endpoint: string;
-  readonly model: string;
-  readonly credentialRef: string;
-  readonly apiKey: string;
-  readonly dimension: number;
-  readonly documentTaskType: string;
-  readonly queryTaskType: string;
-  readonly normalizeVector: boolean;
-  readonly timeoutMs: number;
-  readonly freeQuota: ProviderFreeQuota;
-  readonly dataHandlingPermitted: boolean;
-  readonly paidFallbackEnabled: boolean;
-  readonly isValid: boolean;
-}
-
-export interface KnowledgeGenerationConfig {
-  readonly integrationMode: ProviderIntegrationMode;
-  readonly provider: string;
-  readonly endpoint: string;
-  readonly model: string;
-  readonly credentialRef: string;
-  readonly apiKey: string;
-  readonly timeoutMs: number;
-  readonly freeQuota: ProviderFreeQuota;
-  readonly dataHandlingPermitted: boolean;
-  readonly paidFallbackEnabled: boolean;
-  readonly isValid: boolean;
-}
-
-export interface KnowledgeChatConfig {
-  readonly awsRegion: string;
-  readonly s3Bucket: string;
-  readonly catalogS3Key: string;
-  readonly memberChunksCollection: string;
-  readonly adminChunksCollection: string;
-  readonly memberVectorIndexName: string;
-  readonly adminVectorIndexName: string;
-  readonly embedding: KnowledgeEmbeddingConfig;
-  readonly generation: KnowledgeGenerationConfig;
-  readonly ingestionEnabled: boolean;
-  readonly memberChatEnabled: boolean;
-  readonly adminChatEnabled: boolean;
-  readonly maxQuestionChars: number;
-  readonly maxRetrievedChunks: number;
-  readonly maxContextTokens: number;
-  readonly maxOutputTokens: number;
-  readonly maxConcurrentPerSession: number;
-  readonly requestDeadlineMs: number;
-  readonly maxUploadBytes: number;
-}
+import { KnowledgeChatConfig } from './interfaces/knowledge-chat-config.interface';
 
 function isApprovedEmbeddingConfig(
   mode: string,
@@ -100,13 +40,28 @@ function isApprovedGenerationConfig(
   return spec.modes.includes(mode) && spec.endpoints.includes(endpoint) && isFreeRoute;
 }
 
+function isApprovedRerankerConfig(
+  enabled: boolean,
+  provider: string,
+  endpoint: string,
+  model: string,
+  apiKey: string,
+): boolean {
+  if (!enabled) return false;
+  if (!apiKey || !model || provider !== KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_PROVIDER) return false;
+  return KNOWLEDGE_CHAT_APPROVED_PROVIDERS.RERANKER.jina.endpoints.includes(endpoint);
+}
+
 export function loadKnowledgeChatConfig(): KnowledgeChatConfig {
   const cfg = EnvConfig.knowledgeChat;
   const emb = cfg.embedding;
   const gen = cfg.generation;
+  const rnk = cfg.reranker;
 
   const embeddingApiKey = cfg.resolveCredential(emb.credentialRef);
   const generationApiKey = cfg.resolveCredential(gen.credentialRef);
+  const rerankerApiKey = cfg.resolveCredential(rnk.credentialRef);
+  const qdrantApiKey = cfg.resolveCredential(cfg.qdrantCredentialRef);
 
   const embeddingValid = isApprovedEmbeddingConfig(
     emb.integrationMode,
@@ -129,17 +84,19 @@ export function loadKnowledgeChatConfig(): KnowledgeChatConfig {
     gen.paidFallbackEnabled,
   );
 
-  const storageReady = Boolean(cfg.s3Bucket && cfg.catalogS3Key);
+  const rerankerValid = isApprovedRerankerConfig(rnk.enabled, rnk.provider, rnk.endpoint, rnk.model, rerankerApiKey);
+
+  const storageReady = Boolean(cfg.s3Bucket && cfg.catalogS3Key && cfg.qdrantUrl);
   const aiReady = storageReady && embeddingValid && generationValid;
 
   return {
     awsRegion: cfg.awsRegion,
     s3Bucket: cfg.s3Bucket,
     catalogS3Key: cfg.catalogS3Key,
+    qdrantUrl: cfg.qdrantUrl,
+    qdrantApiKey,
     memberChunksCollection: cfg.memberChunksCollection,
     adminChunksCollection: cfg.adminChunksCollection,
-    memberVectorIndexName: cfg.memberVectorIndexName,
-    adminVectorIndexName: cfg.adminVectorIndexName,
     embedding: {
       integrationMode:
         emb.integrationMode === KNOWLEDGE_CHAT_INTEGRATION_MODES.OPENAI_COMPATIBLE
@@ -176,11 +133,23 @@ export function loadKnowledgeChatConfig(): KnowledgeChatConfig {
       paidFallbackEnabled: gen.paidFallbackEnabled,
       isValid: generationValid,
     },
+    reranker: {
+      enabled: rnk.enabled,
+      provider: rnk.provider,
+      endpoint: rnk.endpoint,
+      model: rnk.model,
+      credentialRef: rnk.credentialRef,
+      apiKey: rerankerApiKey,
+      timeoutMs: rnk.timeoutMs,
+      isValid: rerankerValid,
+    },
     ingestionEnabled: storageReady && embeddingValid,
     memberChatEnabled: cfg.memberChatFlag && aiReady,
     adminChatEnabled: cfg.adminChatFlag && aiReady,
     maxQuestionChars: cfg.maxQuestionChars,
     maxRetrievedChunks: cfg.maxRetrievedChunks,
+    retrievalCandidateLimit: cfg.retrievalCandidateLimit,
+    rrfK: cfg.rrfK,
     maxContextTokens: cfg.maxContextTokens,
     maxOutputTokens: cfg.maxOutputTokens,
     maxConcurrentPerSession: cfg.maxConcurrentPerSession,
