@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { KnowledgeChatPanel } from '../../knowledge-chat/components/KnowledgeChatPanel';
 import { useGetUserSupportTicketsQuery } from '../api/support.api';
 import { SupportTicketForm } from '../components/support-ticket-form.component';
 import { SupportTicketList } from '../components/support-ticket-list.component';
@@ -101,6 +102,8 @@ export const SupportCenterPage = () => {
                         </Link>
                     </div>
                 )}
+
+                <KnowledgeChatPanel />
 
                 <SupportTicketList
                     tickets={tickets}
