@@ -1,0 +1,82 @@
+.tableWrapper {
+    border: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.table th,
+.table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--admin-text-subtle);
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    border: 1px solid var(--admin-border);
+}
+
+.ready {
+    color: #22c55e;
+    border-color: rgba(34, 197, 94, 0.4);
+}
+
+.processing,
+.removing {
+    color: #eab308;
+    border-color: rgba(234, 179, 8, 0.4);
+}
+
+.failed,
+.withdrawn {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.actionBtn {
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.actionBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.dangerBtn {
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #ef4444;
+}
+
+.emptyState {
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--admin-text-subtle);
+    font-size: 12px;
+}
