@@ -26,6 +26,7 @@ import { AdminProtectedRoute } from './features/admin/auth/components/admin-prot
 import { AdminLayout } from './features/admin/dashboard/components/admin.layout';
 import { AdminDashboardPage } from './features/admin/dashboard/pages/admin-dashboard.page';
 import { AdminAuditLogsPage } from './features/admin/audit-logs/pages/admin-audit-logs.page';
+import { AdminKnowledgeDocumentsPage } from './features/admin/knowledge-documents/pages/AdminKnowledgeDocumentsPage';
 import { AdminPersistLogin } from './features/admin/auth/components/admin-persist-login.component';
 import { AdminPublicRoute } from './features/admin/auth/components/admin-public-route.component';
 import { AdminUsersPage } from './features/admin/users/pages/admin-users.page';
@@ -102,6 +103,10 @@ export const App = () => {
                             <Route path="/admin/scene-partner" element={<ScenePartnerManagementPage />} />
                             <Route path="/admin/scene-partner/scenarios/:id" element={<ScenarioDetailPage />} />
                             <Route path={APP_ROUTES.ADMIN.LUMEN} element={<AdminLumenManagementPage />} />
+                            <Route
+                                path={APP_ROUTES.ADMIN.KNOWLEDGE_DOCUMENTS}
+                                element={<AdminKnowledgeDocumentsPage />}
+                            />
                             <Route path="/admin/billing" element={<AdminBillingManagementPage />} />
                             <Route path={APP_ROUTES.ADMIN.SUPPORT} element={<AdminSupportPortalPage />} />
                             <Route
