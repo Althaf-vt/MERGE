@@ -1,5 +1,4 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
 import { KNOWLEDGE_AUDIENCE_VALUES } from '../../domain/constants/knowledge-chat.constant';
 import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../constants/knowledge-chunk-persistence.constant';
@@ -57,7 +56,5 @@ export class KnowledgeChunkSchemaClass {
   @Prop({ type: Number, default: null, name: KNOWLEDGE_CHUNK_BSON_FIELDS.CITATION_PAGE })
   citationPage: number | null;
 }
-
-export type KnowledgeChunkDocument = HydratedDocument<KnowledgeChunkSchemaClass>;
 
 export const KnowledgeChunkSchema = SchemaFactory.createForClass(KnowledgeChunkSchemaClass);
