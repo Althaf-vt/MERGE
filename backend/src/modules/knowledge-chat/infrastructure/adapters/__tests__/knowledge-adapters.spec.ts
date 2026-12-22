@@ -6,13 +6,13 @@ import { PDFParse } from 'pdf-parse';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
 import { RetrievedKnowledgePassage } from '../../../domain/interfaces/knowledge-chat.types';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../../constants/knowledge-chunk-persistence.constant';
+import { KnowledgeDocumentProcessorAdapter } from '../knowledge-document-processor.adapter';
+import { KnowledgeEmbeddingAdapter } from '../knowledge-embedding.adapter';
+import { KnowledgeGenerationAdapter } from '../knowledge-generation.adapter';
 import { KnowledgeRerankerAdapter } from '../knowledge-reranker.adapter';
-import { LangchainDocumentProcessorAdapter } from '../langchain-document-processor.adapter';
-import { LangchainEmbeddingAdapter } from '../langchain-embedding.adapter';
-import { LangchainGenerationAdapter } from '../langchain-generation.adapter';
 import { QdrantKnowledgeVectorStoreAdapter } from '../qdrant-knowledge-vector-store.adapter';
 
-describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
+describe('Knowledge Chat Infrastructure Adapters', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
@@ -33,7 +33,7 @@ describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
   });
 
   it('splits Markdown documents with nearest heading section metadata and rejects unsupported MIME types', async () => {
-    const processor = new LangchainDocumentProcessorAdapter();
+    const processor = new KnowledgeDocumentProcessorAdapter();
     const chunks = await processor.splitDocument({
       documentId: 'matching-guide',
       title: 'Matching Guide',
@@ -55,7 +55,7 @@ describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
   });
 
   it('extracts DOCX paragraphs using AdmZip and PDF pages using PDFParse', async () => {
-    const processor = new LangchainDocumentProcessorAdapter();
+    const processor = new KnowledgeDocumentProcessorAdapter();
     const zip = new AdmZip();
     zip.addFile(
       'word/document.xml',
@@ -93,7 +93,7 @@ describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
   });
 
   it('embeds queries via native Gemini client and fails closed on dimension mismatch', async () => {
-    const adapter = new LangchainEmbeddingAdapter();
+    const adapter = new KnowledgeEmbeddingAdapter();
     const validVector = Array.from({ length: 768 }, (_, i) => i * 0.001);
     const spy = jest.spyOn(GoogleGenerativeAIEmbeddings.prototype, 'embedQuery').mockResolvedValueOnce(validVector);
 
@@ -200,7 +200,7 @@ describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
   it('fails closed on retired or non-free generation model without calling provider', async () => {
     process.env.KNOWLEDGE_GENERATION_MODEL = 'openai/gpt-4o';
     const invokeSpy = jest.spyOn(ChatOpenAI.prototype, 'invoke');
-    const adapter = new LangchainGenerationAdapter();
+    const adapter = new KnowledgeGenerationAdapter();
 
     await expect(
       adapter.generateAnswer({
