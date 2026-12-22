@@ -5,7 +5,7 @@ import {
   KnowledgeDocumentStatus,
   KnowledgePendingOperationType,
 } from '../../domain/interfaces/knowledge-catalog.types';
-import { KNOWLEDGE_UPLOAD_LIMITS } from '../constants/knowledge-document-management.constant';
+import { KNOWLEDGE_UPLOAD_LIMITS } from '../../domain/constants/knowledge-document-management.constant';
 
 export class UploadKnowledgeDocumentDto {
   @IsString()

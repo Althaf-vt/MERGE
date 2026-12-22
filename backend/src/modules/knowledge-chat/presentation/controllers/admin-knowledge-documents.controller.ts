@@ -29,7 +29,7 @@ import {
   AuditKnowledgeDocumentUpload,
   UseAdminKnowledgeAudit,
 } from '../../../admin/presentation/contracts/admin-knowledge-http.contract';
-import { KNOWLEDGE_UPLOAD_LIMITS } from '../../application/constants/knowledge-document-management.constant';
+import { KNOWLEDGE_UPLOAD_LIMITS } from '../../domain/constants/knowledge-document-management.constant';
 import {
   DeleteKnowledgeDocumentDto,
   KnowledgeDocumentItemDto,

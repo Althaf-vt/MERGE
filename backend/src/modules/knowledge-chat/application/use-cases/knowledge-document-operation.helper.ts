@@ -11,7 +11,7 @@ import {
   KNOWLEDGE_MIME_TO_EXTENSION,
   KNOWLEDGE_UPLOAD_LIMITS,
   KNOWLEDGE_UPLOAD_MIME_TYPES,
-} from '../constants/knowledge-document-management.constant';
+} from '../../domain/constants/knowledge-document-management.constant';
 import { IKnowledgeDocumentProcessorPort } from '../interfaces/knowledge-document-processor.interface';
 import { IKnowledgeStoragePort } from '../interfaces/knowledge-storage.interface';
 

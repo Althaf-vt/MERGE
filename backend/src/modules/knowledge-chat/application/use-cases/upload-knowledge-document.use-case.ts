@@ -6,7 +6,7 @@ import { KnowledgeDocument } from '../../domain/entities/knowledge-document.enti
 import {
   KNOWLEDGE_DOCUMENT_MANAGEMENT_ERRORS,
   KNOWLEDGE_UPLOAD_LIMITS,
-} from '../constants/knowledge-document-management.constant';
+} from '../../domain/constants/knowledge-document-management.constant';
 import { KnowledgeDocumentOperationAcceptedDto } from '../dtos/admin-knowledge-document.dto';
 import {
   IKnowledgeDocumentProcessorPort,
