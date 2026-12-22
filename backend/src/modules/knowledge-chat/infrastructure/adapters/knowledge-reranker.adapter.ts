@@ -2,11 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { IKnowledgeRerankerPort } from '../../application/interfaces/knowledge-reranker.interface';
 import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-chat.types';
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
-import {
-  KNOWLEDGE_LANGCHAIN_CONSTANTS,
-  KNOWLEDGE_LANGCHAIN_ERRORS,
-} from '../constants/knowledge-langchain-adapters.constant';
-import { JinaRerankResponse } from './interfaces/jina-rerank-response.interface';
+import { KNOWLEDGE_ADAPTER_CONSTANTS, KNOWLEDGE_ADAPTER_ERRORS } from '../constants/knowledge-adapters.constant';
+import { RerankApiResponse } from './interfaces/rerank-api-response.interface';
 import { runWithBoundedRetry } from './knowledge-provider-retry.helper';
 
 @Injectable()
@@ -26,10 +23,10 @@ export class KnowledgeRerankerAdapter implements IKnowledgeRerankerPort {
     const payload = await runWithBoundedRetry(
       async (attemptSignal) => {
         const response = await fetch(reranker.endpoint, {
-          method: KNOWLEDGE_LANGCHAIN_CONSTANTS.RERANKER_HTTP_METHOD,
+          method: KNOWLEDGE_ADAPTER_CONSTANTS.RERANKER_HTTP_METHOD,
           headers: {
-            Authorization: `${KNOWLEDGE_LANGCHAIN_CONSTANTS.RERANKER_AUTH_PREFIX}${reranker.apiKey}`,
-            'Content-Type': KNOWLEDGE_LANGCHAIN_CONSTANTS.RERANKER_CONTENT_TYPE,
+            Authorization: `${KNOWLEDGE_ADAPTER_CONSTANTS.RERANKER_AUTH_PREFIX}${reranker.apiKey}`,
+            'Content-Type': KNOWLEDGE_ADAPTER_CONSTANTS.RERANKER_CONTENT_TYPE,
           },
           body: JSON.stringify({
             model: reranker.model,
@@ -42,10 +39,10 @@ export class KnowledgeRerankerAdapter implements IKnowledgeRerankerPort {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        return (await response.json()) as JinaRerankResponse;
+        return (await response.json()) as RerankApiResponse;
       },
       reranker.timeoutMs,
-      KNOWLEDGE_LANGCHAIN_ERRORS.RERANKER_PROVIDER_FAILED,
+      KNOWLEDGE_ADAPTER_ERRORS.RERANKER_PROVIDER_FAILED,
       signal,
     );
 
