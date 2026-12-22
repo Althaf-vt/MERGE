@@ -1,7 +1,6 @@
 import { S3Client } from '@aws-sdk/client-s3';
 import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
-import { KnowledgeCatalogDocument } from '../../../domain/interfaces/knowledge-catalog.types';
 import { S3KnowledgeStorageAdapter } from '../s3-knowledge-storage.adapter';
 
 describe('S3KnowledgeStorageAdapter', () => {
@@ -28,20 +27,19 @@ describe('S3KnowledgeStorageAdapter', () => {
     const snapshot = await adapter.readCatalog();
 
     expect(snapshot.etag).toBeNull();
-    expect(snapshot.catalog.version).toBe(0);
-    expect(snapshot.catalog.entries).toEqual([]);
+    expect(snapshot.version).toBe(0);
+    expect(snapshot.documents).toEqual([]);
   });
 
   it('uses IfNoneMatch=* on initial catalog write and IfMatch on subsequent writes', async () => {
-    const catalog: KnowledgeCatalogDocument = { version: 1, updatedAt: '2026-12-22T00:00:00.000Z', entries: [] };
     const sentInputs: Array<{ IfNoneMatch?: string; IfMatch?: string }> = [];
     sendSpy.mockImplementation((cmd: { input: { IfNoneMatch?: string; IfMatch?: string } }) => {
       sentInputs.push(cmd.input);
       return Promise.resolve({ ETag: `"etag-${sentInputs.length}"` });
     });
 
-    const firstEtag = await adapter.writeCatalog(catalog, null);
-    const secondEtag = await adapter.writeCatalog(catalog, firstEtag);
+    const firstEtag = await adapter.writeCatalog(1, [], null);
+    const secondEtag = await adapter.writeCatalog(2, [], firstEtag);
 
     expect(firstEtag).toBe('"etag-1"');
     expect(secondEtag).toBe('"etag-2"');
@@ -50,10 +48,9 @@ describe('S3KnowledgeStorageAdapter', () => {
   });
 
   it('throws KNOWLEDGE_DOCUMENT_CONFLICT when S3 returns PreconditionFailed (412)', async () => {
-    const catalog: KnowledgeCatalogDocument = { version: 2, updatedAt: '2026-12-22T00:00:00.000Z', entries: [] };
     sendSpy.mockRejectedValueOnce({ name: 'PreconditionFailed', $metadata: { httpStatusCode: 412 } });
 
-    await expect(adapter.writeCatalog(catalog, '"stale-etag"')).rejects.toMatchObject({
+    await expect(adapter.writeCatalog(2, [], '"stale-etag"')).rejects.toMatchObject({
       code: ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
     });
   });

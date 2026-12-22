@@ -10,6 +10,7 @@ import { KnowledgeIngestionJobPayload } from '../../../application/interfaces/kn
 import { IKnowledgeRateLimitPort } from '../../../application/interfaces/knowledge-rate-limit.interface';
 import { IKnowledgeStoragePort } from '../../../application/interfaces/knowledge-storage.interface';
 import { IKnowledgeVectorStorePort } from '../../../application/interfaces/knowledge-vector-store.interface';
+import { KnowledgeDocument } from '../../../domain/entities/knowledge-document.entity';
 import { KnowledgeCatalogEntry } from '../../../domain/interfaces/knowledge-catalog.types';
 import { KNOWLEDGE_INGESTION_JOB_NAMES } from '../../constants/knowledge-ingestion-queue.constant';
 import { KnowledgeIngestionProcessor } from '../knowledge-ingestion.processor';
@@ -42,7 +43,9 @@ describe('KnowledgeIngestionProcessor', () => {
     const writeCatalog = jest.fn().mockResolvedValue('"etag-2"');
     const deleteSourceDocument = jest.fn().mockResolvedValue(undefined);
     const readCatalog = jest.fn().mockResolvedValue({
-      catalog: { version: 1, updatedAt: '2026-12-22T00:00:00.000Z', entries: [baseEntry] },
+      version: 1,
+      updatedAt: '2026-12-22T00:00:00.000Z',
+      documents: [KnowledgeDocument.reconstitute(baseEntry)],
       etag: '"etag-1"',
     });
     const storage: jest.Mocked<IKnowledgeStoragePort> = {
@@ -138,11 +141,15 @@ describe('KnowledgeIngestionProcessor', () => {
     };
     readCatalog
       .mockResolvedValueOnce({
-        catalog: { version: 1, updatedAt: '2026-12-22T00:00:00.000Z', entries: [baseEntry] },
+        version: 1,
+        updatedAt: '2026-12-22T00:00:00.000Z',
+        documents: [KnowledgeDocument.reconstitute(baseEntry)],
         etag: '"etag-1"',
       })
       .mockResolvedValueOnce({
-        catalog: { version: 2, updatedAt: '2026-12-22T00:01:00.000Z', entries: [removingEntry] },
+        version: 2,
+        updatedAt: '2026-12-22T00:01:00.000Z',
+        documents: [KnowledgeDocument.reconstitute(removingEntry)],
         etag: '"etag-2"',
       });
 
