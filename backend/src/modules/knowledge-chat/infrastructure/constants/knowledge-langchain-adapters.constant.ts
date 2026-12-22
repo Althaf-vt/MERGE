@@ -28,6 +28,13 @@ export const KNOWLEDGE_LANGCHAIN_CONSTANTS = {
   MONGO_OP_IN: '$in',
   NUM_CANDIDATES_MULTIPLIER: 10,
   GENERATION_TEMPERATURE: 0,
+  QDRANT_FUSION_RRF: 'rrf',
+  SPARSE_MIN_TOKEN_LEN: 2,
+  SPARSE_HASH_PRIME: 31,
+  SPARSE_HASH_MOD: 2147483647,
+  RERANKER_AUTH_PREFIX: 'Bearer ',
+  RERANKER_CONTENT_TYPE: 'application/json',
+  RERANKER_HTTP_METHOD: 'POST',
 } as const;
 
 export const KNOWLEDGE_LANGCHAIN_ERRORS = {
@@ -40,5 +47,7 @@ export const KNOWLEDGE_LANGCHAIN_ERRORS = {
   EMBEDDING_PROVIDER_FAILED: 'Knowledge embedding provider failed:',
   GENERATION_PROVIDER_FAILED: 'Knowledge generation provider failed:',
   VECTOR_SEARCH_FAILED: 'Knowledge vector store operation failed:',
+  QDRANT_NOT_CONFIGURED: 'Qdrant vector store URL is not configured.',
+  RERANKER_PROVIDER_FAILED: 'Knowledge reranker provider failed:',
   REQUEST_ABORTED: 'Knowledge provider request was aborted.',
 } as const;
