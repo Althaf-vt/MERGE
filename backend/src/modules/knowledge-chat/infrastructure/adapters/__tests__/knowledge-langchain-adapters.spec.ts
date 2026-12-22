@@ -1,25 +1,30 @@
 import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { ChatOpenAI } from '@langchain/openai';
+import { QdrantClient } from '@qdrant/js-client-rest';
 import AdmZip from 'adm-zip';
-import { Connection } from 'mongoose';
 import { PDFParse } from 'pdf-parse';
 import { DomainException } from '../../../../../shared/domain/exceptions/domain.exception';
+import { RetrievedKnowledgePassage } from '../../../domain/interfaces/knowledge-chat.types';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../../constants/knowledge-chunk-persistence.constant';
-import { AtlasKnowledgeVectorStoreAdapter } from '../atlas-knowledge-vector-store.adapter';
+import { KnowledgeRerankerAdapter } from '../knowledge-reranker.adapter';
 import { LangchainDocumentProcessorAdapter } from '../langchain-document-processor.adapter';
 import { LangchainEmbeddingAdapter } from '../langchain-embedding.adapter';
 import { LangchainGenerationAdapter } from '../langchain-generation.adapter';
+import { QdrantKnowledgeVectorStoreAdapter } from '../qdrant-knowledge-vector-store.adapter';
 
-describe('Batch 5 LangChain & Atlas Adapters', () => {
+describe('Batch 5 LangChain, Qdrant & Reranker Adapters', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.KNOWLEDGE_S3_BUCKET = 'merge-knowledge-private';
+    process.env.QDRANT_URL = 'https://qdrant.example.com:6333';
     process.env.GEMINI_API_KEY = 'gemini-test-key';
     process.env.OPENROUTER_API_KEY = 'openrouter-test-key';
     process.env.KNOWLEDGE_GENERATION_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
     process.env.KNOWLEDGE_EMBEDDING_DIMENSION = '768';
+    delete process.env.KNOWLEDGE_RERANKER_ENABLED;
+    delete process.env.JINA_API_KEY;
   });
 
   afterEach(() => {
@@ -100,32 +105,32 @@ describe('Batch 5 LangChain & Atlas Adapters', () => {
     await expect(adapter.embedQuery('mismatch')).rejects.toBeInstanceOf(DomainException);
   });
 
-  it('builds Atlas $vectorSearch prefilters for audience, access_group, build_id, and profile_id', async () => {
-    const toArrayMock = jest.fn().mockResolvedValue([]);
-    const aggregateMock = jest.fn().mockReturnValue({ toArray: toArrayMock });
-    const collectionMock = jest.fn().mockReturnValue({ aggregate: aggregateMock });
-    const fakeConnection = { collection: collectionMock } as unknown as Connection;
+  it('builds Qdrant hybrid dense+sparse RRF query with identical payload prefilters and short-circuits empty groups', async () => {
+    const querySpy = jest.spyOn(QdrantClient.prototype, 'query');
+    const adapter = new QdrantKnowledgeVectorStoreAdapter();
 
-    const adapter = new AtlasKnowledgeVectorStoreAdapter(fakeConnection);
-    const pipeline = adapter.buildVectorSearchPipeline([0.1, 0.2], {
+    const request = adapter.buildHybridQueryRequest([0.1, 0.2], {
       audience: 'admin',
       allowedAccessGroups: ['report-operators'],
       activeBuildIds: ['build-2'],
       profileId: 'gemini-gemini-embedding-001-d768',
       limit: 5,
+      queryText: 'How do I escalate a Lumen report?',
     });
 
-    const vectorSearchStage = pipeline[0]?.['$vectorSearch'] as {
-      index: string;
-      filter: Record<string, unknown>;
-    };
-    expect(vectorSearchStage.index).toBe('kb_admin_chunks');
-    expect(vectorSearchStage.filter).toEqual({
-      [KNOWLEDGE_CHUNK_BSON_FIELDS.AUDIENCE]: 'admin',
-      [KNOWLEDGE_CHUNK_BSON_FIELDS.ACCESS_GROUP]: { $in: ['report-operators'] },
-      [KNOWLEDGE_CHUNK_BSON_FIELDS.BUILD_ID]: { $in: ['build-2'] },
-      [KNOWLEDGE_CHUNK_BSON_FIELDS.PROFILE_ID]: 'gemini-gemini-embedding-001-d768',
+    expect(request.query).toEqual({ fusion: 'rrf' });
+    expect(request.prefetch).toHaveLength(2);
+    expect(request.prefetch[0]?.using).toBe('dense');
+    expect(request.prefetch[1]?.using).toBe('bm25');
+    expect(request.prefetch[0]?.filter).toEqual({
+      must: [
+        { key: KNOWLEDGE_CHUNK_BSON_FIELDS.AUDIENCE, match: { value: 'admin' } },
+        { key: KNOWLEDGE_CHUNK_BSON_FIELDS.ACCESS_GROUP, match: { any: ['report-operators'] } },
+        { key: KNOWLEDGE_CHUNK_BSON_FIELDS.BUILD_ID, match: { any: ['build-2'] } },
+        { key: KNOWLEDGE_CHUNK_BSON_FIELDS.PROFILE_ID, match: { value: 'gemini-gemini-embedding-001-d768' } },
+      ],
     });
+    expect(request.prefetch[1]?.filter).toEqual(request.prefetch[0]?.filter);
 
     const emptyResult = await adapter.searchChunks([0.1, 0.2], {
       audience: 'admin',
@@ -133,9 +138,63 @@ describe('Batch 5 LangChain & Atlas Adapters', () => {
       activeBuildIds: ['build-2'],
       profileId: 'gemini-gemini-embedding-001-d768',
       limit: 5,
+      queryText: 'Lumen',
     });
     expect(emptyResult).toEqual([]);
-    expect(collectionMock).not.toHaveBeenCalled();
+    expect(querySpy).not.toHaveBeenCalled();
+  });
+
+  it('reranks passages when enabled and falls back gracefully when disabled', async () => {
+    const passages: RetrievedKnowledgePassage[] = [
+      {
+        chunkId: 'c1',
+        documentId: 'd1',
+        revision: 1,
+        buildId: 'b1',
+        profileId: 'p1',
+        audience: 'member',
+        accessGroup: 'member-general',
+        text: 'General info',
+        score: 0.7,
+        title: 'Guide',
+        section: null,
+        page: null,
+        effectiveFrom: null,
+        effectiveUntil: null,
+      },
+      {
+        chunkId: 'c2',
+        documentId: 'd1',
+        revision: 1,
+        buildId: 'b1',
+        profileId: 'p1',
+        audience: 'member',
+        accessGroup: 'member-general',
+        text: 'Exact Lumen daily schedule',
+        score: 0.6,
+        title: 'Guide',
+        section: null,
+        page: null,
+        effectiveFrom: null,
+        effectiveUntil: null,
+      },
+    ];
+
+    const reranker = new KnowledgeRerankerAdapter();
+    const fallback = await reranker.rerank('Lumen schedule', passages, 1);
+    expect(fallback).toHaveLength(1);
+    expect(fallback[0]?.chunkId).toBe('c1');
+
+    process.env.KNOWLEDGE_RERANKER_ENABLED = 'true';
+    process.env.JINA_API_KEY = 'jina-test-key';
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ results: [{ index: 1, relevance_score: 0.98 }] }),
+    } as Response);
+
+    const reranked = await reranker.rerank('Lumen schedule', passages, 1);
+    expect(reranked[0]?.chunkId).toBe('c2');
+    expect(reranked[0]?.score).toBe(0.98);
   });
 
   it('fails closed on retired or non-free generation model without calling provider', async () => {
