@@ -1,5 +1,5 @@
 import { AdminPermission } from '../../../../shared/domain/enums/admin-rbac.enums';
-import { KNOWLEDGE_NAVIGATION_TARGETS } from '../../domain/constants/knowledge-chat.constant';
+import { KNOWLEDGE_NAVIGATION_TARGETS } from './knowledge-chat.constant';
 
 export const KNOWLEDGE_CHAT_PIPELINE_LIMITS = {
   MAX_QUESTION_CHARS: 2000,

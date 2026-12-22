@@ -7,7 +7,7 @@ import {
 import {
   KNOWLEDGE_ALLOWED_TOPICS,
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
-} from '../constants/knowledge-chat-pipeline.constant';
+} from '../../domain/constants/knowledge-chat-pipeline.constant';
 
 export class AskKnowledgeQuestionDto {
   @IsString()

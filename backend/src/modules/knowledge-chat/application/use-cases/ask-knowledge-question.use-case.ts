@@ -13,7 +13,7 @@ import {
   KNOWLEDGE_MIXED_QUESTION_INDICATORS,
   KNOWLEDGE_NAVIGATION_RULES,
   KNOWLEDGE_SAFETY_PATTERNS,
-} from '../constants/knowledge-chat-pipeline.constant';
+} from '../../domain/constants/knowledge-chat-pipeline.constant';
 import { KnowledgeAskResponseDto } from '../dtos/knowledge-ask.dto';
 import {
   AskKnowledgeQuestionCommand,

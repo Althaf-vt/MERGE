@@ -5,7 +5,7 @@ import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-cha
 import {
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
   KNOWLEDGE_SAFETY_PATTERNS,
-} from '../constants/knowledge-chat-pipeline.constant';
+} from '../../domain/constants/knowledge-chat-pipeline.constant';
 import {
   IKnowledgeEvidenceVerifierService,
   NumberedKnowledgeExcerpt,
