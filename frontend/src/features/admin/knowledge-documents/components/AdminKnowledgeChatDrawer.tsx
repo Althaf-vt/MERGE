@@ -14,18 +14,21 @@ import {
 
 interface AdminKnowledgeChatDrawerProps {
     readonly isOpen: boolean;
+    readonly onOpen?: () => void;
     readonly onClose: () => void;
 }
 
 interface AdminKnowledgeChatDrawerBodyProps {
     readonly authSessionKey: string | null;
     readonly isOpen: boolean;
+    readonly onOpen?: () => void;
     readonly onClose: () => void;
 }
 
 const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> = ({
     authSessionKey,
     isOpen,
+    onOpen,
     onClose,
 }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -82,10 +85,11 @@ const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> 
     return (
         <KnowledgeChatFloatingShell
             title="Admin Assistant"
-            showLauncher={false}
+            showLauncher={Boolean(onOpen)}
             variant="admin"
             isOpen={isOpen}
             isSidebarOpen={isSidebarOpen}
+            onOpen={onOpen}
             onClose={() => {
                 setIsSidebarOpen(false);
                 onClose();
@@ -125,7 +129,7 @@ const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> 
     );
 };
 
-export const AdminKnowledgeChatDrawer: React.FC<AdminKnowledgeChatDrawerProps> = ({ isOpen, onClose }) => {
+export const AdminKnowledgeChatDrawer: React.FC<AdminKnowledgeChatDrawerProps> = ({ isOpen, onOpen, onClose }) => {
     const admin = useAppSelector((state) => state.adminAuth.admin);
     const permissionKey = admin?.permissions?.join(',') ?? '';
     const authSessionKey = admin?.id ? `${admin.id}:${admin.role}:${permissionKey}` : null;
@@ -135,6 +139,7 @@ export const AdminKnowledgeChatDrawer: React.FC<AdminKnowledgeChatDrawerProps> =
             key={authSessionKey ?? 'none'}
             authSessionKey={authSessionKey}
             isOpen={isOpen}
+            onOpen={onOpen}
             onClose={onClose}
         />
     );
