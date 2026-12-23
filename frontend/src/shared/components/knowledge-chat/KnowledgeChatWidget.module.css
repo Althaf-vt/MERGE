@@ -207,7 +207,7 @@
 
 .adminVariant .composerCard {
     border-color: var(--admin-border, #2a2f3a);
-    background: rgba(15, 23, 42, 0.65);
+    background: var(--admin-bg, transparent);
     box-shadow: none;
 }
 
