@@ -23,6 +23,21 @@
     box-shadow: none;
 }
 
+.fillHeight {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    margin-bottom: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.fillHeight .thread {
+    flex: 1;
+    max-height: none;
+}
+
 .header {
     display: flex;
     justify-content: space-between;

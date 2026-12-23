@@ -6,6 +6,7 @@ import type {
     AskKnowledgeQuestionPayload,
     KnowledgeAskResponseDto,
     KnowledgeChatHistoryTurn,
+    KnowledgeChatThreadMessageDto,
     KnowledgeNavigationLinkDto,
     KnowledgeNavigationTarget,
 } from '../../types/knowledge-chat.types';
@@ -30,6 +31,11 @@ interface KnowledgeChatWidgetProps {
     readonly placeholder: string;
     readonly authSessionKey: string | null;
     readonly variant: 'member' | 'admin';
+    readonly fillHeight?: boolean;
+    readonly activeThreadId?: string | null;
+    readonly initialMessages?: readonly KnowledgeChatThreadMessageDto[];
+    readonly isThreadLoading?: boolean;
+    readonly onThreadIdChange?: (threadId: string) => void;
     readonly onAsk: (payload: AskKnowledgeQuestionPayload) => AbortableAskHandle;
 }
 
@@ -47,27 +53,29 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
     title,
     subtitle,
     placeholder,
-    authSessionKey,
     variant,
+    fillHeight = false,
+    activeThreadId = null,
+    initialMessages,
+    isThreadLoading = false,
+    onThreadIdChange,
     onAsk,
 }) => {
     const navigate = useNavigate();
-    const [messages, setMessages] = useState<readonly ChatMessageItem[]>([]);
+    const [messages, setMessages] = useState<readonly ChatMessageItem[]>(() =>
+        (initialMessages ?? []).map((msg) => ({
+            id: msg.messageId,
+            role: msg.role,
+            text: msg.content,
+            navigation: msg.navigation,
+        })),
+    );
     const [question, setQuestion] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
     const inFlightRef = useRef<AbortableAskHandle | null>(null);
     const threadRef = useRef<HTMLDivElement | null>(null);
     const messageSeqRef = useRef(0);
-
-    useEffect(() => {
-        inFlightRef.current?.abort();
-        inFlightRef.current = null;
-        setMessages([]);
-        setQuestion('');
-        setIsSending(false);
-        setLastFailedQuestion(null);
-    }, [authSessionKey]);
 
     useEffect(() => {
         return () => {
@@ -91,7 +99,9 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         const trimmed = rawText.trim();
         if (!trimmed || isSending) return;
 
-        const baseMessages = isRetry ? messages.filter((msg, idx) => !(idx === messages.length - 1 && msg.isError)) : messages;
+        const baseMessages = isRetry
+            ? messages.filter((msg, idx) => !(idx === messages.length - 1 && msg.isError))
+            : messages;
         const historySource = isRetry ? baseMessages.slice(0, -1) : baseMessages;
 
         const history: readonly KnowledgeChatHistoryTurn[] = historySource
@@ -107,12 +117,20 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         setMessages(isRetry ? baseMessages : [...baseMessages, { id: nextId(), role: 'user', text: trimmed }]);
         setIsSending(true);
 
-        const handle = onAsk(history.length > 0 ? { question: trimmed, history } : { question: trimmed });
+        const payloadBody: AskKnowledgeQuestionPayload = {
+            question: trimmed,
+            ...(activeThreadId ? { threadId: activeThreadId } : {}),
+            ...(history.length > 0 ? { history } : {}),
+        };
+        const handle = onAsk(payloadBody);
         inFlightRef.current = handle;
 
         try {
             const response = await handle.unwrap();
             const payload = response.data;
+            if (payload?.threadId && payload.threadId !== activeThreadId) {
+                onThreadIdChange?.(payload.threadId);
+            }
             const answerText =
                 payload?.answer || "I couldn't find an answer to that in our published MERGE guides yet.";
             setMessages((prev) => [
@@ -126,7 +144,10 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
             ]);
         } catch (error: unknown) {
             const aborted =
-                typeof error === 'object' && error !== null && 'name' in error && (error as { name?: string }).name === 'AbortError';
+                typeof error === 'object' &&
+                error !== null &&
+                'name' in error &&
+                (error as { name?: string }).name === 'AbortError';
             if (aborted) {
                 setMessages((prev) => [...prev, { id: nextId(), role: 'assistant', text: 'Request cancelled.' }]);
             } else {
@@ -158,7 +179,13 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
 
     return (
         <section
-            className={`${styles.panel} ${variant === 'admin' ? styles.adminVariant : ''}`}
+            className={[
+                styles.panel,
+                variant === 'admin' ? styles.adminVariant : '',
+                fillHeight ? styles.fillHeight : '',
+            ]
+                .filter(Boolean)
+                .join(' ')}
             aria-label={title}
         >
             <div className={styles.header}>
@@ -182,7 +209,8 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
             </div>
 
             <div ref={threadRef} className={styles.thread} aria-live="polite">
-                {messages.length === 0 && !isSending && (
+                {isThreadLoading && <p className={styles.emptyNote}>Loading conversation&hellip;</p>}
+                {!isThreadLoading && messages.length === 0 && !isSending && (
                     <p className={styles.emptyNote}>Ask a general question about MERGE guides.</p>
                 )}
                 {messages.map((msg) => (
