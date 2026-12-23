@@ -29,12 +29,13 @@ interface KnowledgeChatWidgetProps {
     readonly title: string;
     readonly subtitle: string;
     readonly placeholder: string;
-    readonly authSessionKey: string | null;
     readonly variant: 'member' | 'admin';
     readonly fillHeight?: boolean;
+    readonly hideHeader?: boolean;
     readonly activeThreadId?: string | null;
     readonly initialMessages?: readonly KnowledgeChatThreadMessageDto[];
     readonly isThreadLoading?: boolean;
+    readonly threadLoadError?: string | null;
     readonly onThreadIdChange?: (threadId: string) => void;
     readonly onAsk: (payload: AskKnowledgeQuestionPayload) => AbortableAskHandle;
 }
@@ -55,9 +56,11 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
     placeholder,
     variant,
     fillHeight = false,
+    hideHeader = false,
     activeThreadId = null,
     initialMessages,
     isThreadLoading = false,
+    threadLoadError = null,
     onThreadIdChange,
     onAsk,
 }) => {
@@ -75,6 +78,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
     const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
     const inFlightRef = useRef<AbortableAskHandle | null>(null);
     const threadRef = useRef<HTMLDivElement | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const messageSeqRef = useRef(0);
 
     useEffect(() => {
@@ -114,6 +118,9 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
 
         setLastFailedQuestion(null);
         setQuestion('');
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+        }
         setMessages(isRetry ? baseMessages : [...baseMessages, { id: nextId(), role: 'user', text: trimmed }]);
         setIsSending(true);
 
@@ -173,9 +180,25 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         await submitQuestion(question);
     };
 
+    const handleTextareaChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setQuestion(event.target.value);
+        const el = event.target;
+        el.style.height = 'auto';
+        el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+    };
+
+    const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            void submitQuestion(question);
+        }
+    };
+
     const handleAbort = () => {
         inFlightRef.current?.abort();
     };
+
+    const isEmpty = !isThreadLoading && !threadLoadError && messages.length === 0 && !isSending;
 
     return (
         <section
@@ -188,37 +211,55 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                 .join(' ')}
             aria-label={title}
         >
-            <div className={styles.header}>
-                <div>
-                    <h2 className={styles.title}>{title}</h2>
-                    <p className={styles.subtitle}>{subtitle}</p>
+            {!hideHeader && (
+                <div className={styles.header}>
+                    <div>
+                        <h2 className={styles.title}>{title}</h2>
+                        <p className={styles.subtitle}>{subtitle}</p>
+                    </div>
+                    {messages.length > 0 && (
+                        <button
+                            type="button"
+                            className={styles.clearBtn}
+                            onClick={() => {
+                                inFlightRef.current?.abort();
+                                setMessages([]);
+                                setLastFailedQuestion(null);
+                            }}
+                        >
+                            Clear
+                        </button>
+                    )}
                 </div>
-                {messages.length > 0 && (
-                    <button
-                        type="button"
-                        className={styles.clearBtn}
-                        onClick={() => {
-                            inFlightRef.current?.abort();
-                            setMessages([]);
-                            setLastFailedQuestion(null);
-                        }}
-                    >
-                        Clear
-                    </button>
-                )}
-            </div>
+            )}
 
-            <div ref={threadRef} className={styles.thread} aria-live="polite">
-                {isThreadLoading && <p className={styles.emptyNote}>Loading conversation&hellip;</p>}
-                {!isThreadLoading && messages.length === 0 && !isSending && (
-                    <p className={styles.emptyNote}>Ask a general question about MERGE guides.</p>
+            <div
+                ref={threadRef}
+                className={[styles.thread, isEmpty ? styles.emptyThread : ''].filter(Boolean).join(' ')}
+                aria-live="polite"
+            >
+                {isThreadLoading && <p className={styles.loadingNote}>Loading conversation&hellip;</p>}
+                {!isThreadLoading && threadLoadError && (
+                    <p className={[styles.loadingNote, styles.errorBubble].join(' ')} role="alert">
+                        {threadLoadError}
+                    </p>
+                )}
+                {isEmpty && (
+                    <div className={styles.emptyState}>
+                        <h3 className={styles.emptyTitle}>How can I help today?</h3>
+                        <p className={styles.emptySubtitle}>{subtitle}</p>
+                    </div>
                 )}
                 {messages.map((msg) => (
                     <div
                         key={msg.id}
-                        className={`${styles.bubble} ${
-                            msg.role === 'user' ? styles.userBubble : styles.assistantBubble
-                        } ${msg.isError ? styles.errorBubble : ''}`}
+                        className={[
+                            styles.bubble,
+                            msg.role === 'user' ? styles.userBubble : styles.assistantBubble,
+                            msg.isError ? styles.errorBubble : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' ')}
                     >
                         <span>{msg.text}</span>
                         {msg.navigation && msg.navigation.length > 0 && (
@@ -242,8 +283,8 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                     </div>
                 ))}
                 {isSending && (
-                    <div className={`${styles.bubble} ${styles.assistantBubble} ${styles.thinkingBubble}`}>
-                        <span>Thinking...</span>
+                    <div className={[styles.bubble, styles.assistantBubble, styles.thinkingBubble].join(' ')}>
+                        <span>Thinking&hellip;</span>
                     </div>
                 )}
                 {lastFailedQuestion && !isSending && (
@@ -251,7 +292,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                         <button
                             type="button"
                             className={styles.retryBtn}
-                            onClick={() => submitQuestion(lastFailedQuestion, true)}
+                            onClick={() => void submitQuestion(lastFailedQuestion, true)}
                         >
                             Retry Last Question
                         </button>
@@ -259,26 +300,56 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                 )}
             </div>
 
-            <form className={styles.form} onSubmit={handleFormSubmit}>
-                <input
-                    className={styles.input}
-                    type="text"
+            <form className={styles.composerCard} onSubmit={(e) => void handleFormSubmit(e)}>
+                <textarea
+                    ref={textareaRef}
+                    className={styles.textarea}
+                    rows={1}
                     value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
+                    onChange={handleTextareaChange}
+                    onKeyDown={handleTextareaKeyDown}
                     placeholder={placeholder}
                     maxLength={2000}
                     aria-label={placeholder}
                     disabled={isSending}
                 />
-                {isSending ? (
-                    <button type="button" className={styles.cancelBtn} onClick={handleAbort}>
-                        Cancel
-                    </button>
-                ) : (
-                    <button type="submit" className={styles.submitBtn} disabled={!question.trim()}>
-                        Ask
-                    </button>
-                )}
+                <div className={styles.composerFooter}>
+                    <span className={styles.composerHint}>Enter to send</span>
+                    {isSending ? (
+                        <button
+                            type="button"
+                            className={styles.stopBtn}
+                            onClick={handleAbort}
+                            aria-label="Stop generating"
+                            title="Stop"
+                        >
+                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="5" y="5" width="14" height="14" rx="2" />
+                            </svg>
+                        </button>
+                    ) : (
+                        <button
+                            type="submit"
+                            className={styles.sendBtn}
+                            disabled={!question.trim()}
+                            aria-label="Send question"
+                            title="Send"
+                        >
+                            <svg
+                                aria-hidden="true"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                            >
+                                <line x1="12" y1="19" x2="12" y2="5" />
+                                <polyline points="5 12 12 5 19 12" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
             </form>
         </section>
     );
