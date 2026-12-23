@@ -2,11 +2,7 @@ import {
   KNOWLEDGE_CHAT_PRINCIPAL_TYPES,
   KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES,
 } from '../constants/knowledge-chat-thread.constant';
-import {
-  KnowledgeChatOutcome,
-  KnowledgeCitation,
-  KnowledgeNavigationLink,
-} from './knowledge-chat.types';
+import { KnowledgeChatOutcome, KnowledgeCitation, KnowledgeNavigationLink } from './knowledge-chat.types';
 
 export type KnowledgeChatPrincipalType =
   (typeof KNOWLEDGE_CHAT_PRINCIPAL_TYPES)[keyof typeof KNOWLEDGE_CHAT_PRINCIPAL_TYPES];
