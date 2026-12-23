@@ -11,18 +11,20 @@ import {
   GetKnowledgeChatThreadCommand,
   IGetKnowledgeChatThreadUseCase,
 } from '../interfaces/get-knowledge-chat-thread.use-case.interface';
+import { IKnowledgeScopeHasherPort, KNOWLEDGE_SCOPE_HASHER_PORT } from '../interfaces/knowledge-scope-hasher.interface';
 import { KnowledgeChatThreadMapper } from '../mappers/knowledge-chat-thread.mapper';
-import { computeKnowledgeScopeHash } from './knowledge-chat-scope.helper';
 
 @Injectable()
 export class GetKnowledgeChatThreadUseCase implements IGetKnowledgeChatThreadUseCase {
   constructor(
     @Inject(KNOWLEDGE_CHAT_THREAD_REPOSITORY)
     private readonly _threadRepository: IKnowledgeChatThreadRepository,
+    @Inject(KNOWLEDGE_SCOPE_HASHER_PORT)
+    private readonly _scopeHasher: IKnowledgeScopeHasherPort,
   ) {}
 
   async execute(command: GetKnowledgeChatThreadCommand): Promise<KnowledgeChatThreadDetailDto> {
-    const scopeHash = computeKnowledgeScopeHash(command);
+    const scopeHash = this._scopeHasher.hashScope(command);
     const thread = await this._threadRepository.findByIdForPrincipal(
       command.threadId,
       command.principalType,
