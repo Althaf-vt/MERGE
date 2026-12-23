@@ -14,6 +14,7 @@ import {
   KnowledgeCitation,
   KnowledgeNavigationTarget,
 } from '../../domain/interfaces/knowledge-chat.types';
+import { KnowledgeChatThreadMessageRole } from '../../domain/interfaces/knowledge-chat-thread.types';
 import {
   KNOWLEDGE_ALLOWED_TOPICS,
   KNOWLEDGE_CHAT_HISTORY_ROLES,
@@ -22,7 +23,7 @@ import {
 
 export class KnowledgeChatHistoryTurnDto {
   @IsIn(KNOWLEDGE_CHAT_HISTORY_ROLES)
-  role: 'user' | 'assistant';
+  role: KnowledgeChatThreadMessageRole;
 
   @IsString()
   @IsNotEmpty()

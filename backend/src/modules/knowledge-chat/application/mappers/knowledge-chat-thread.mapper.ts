@@ -8,6 +8,7 @@ import {
   KnowledgeChatThreadMessageDto,
   KnowledgeChatThreadSummaryDto,
 } from '../dtos/knowledge-chat-thread.dto';
+import { KnowledgeAskMapper } from './knowledge-ask.mapper';
 
 export class KnowledgeChatThreadMapper {
   public static toSummaryDto(summary: KnowledgeChatThreadSummary): KnowledgeChatThreadSummaryDto {
@@ -48,7 +49,7 @@ export class KnowledgeChatThreadMapper {
       content: message.content,
       ...(message.outcome ? { outcome: message.outcome } : {}),
       ...(message.citations ? { citations: message.citations } : {}),
-      ...(message.navigation ? { navigation: message.navigation } : {}),
+      ...(message.navigation ? { navigation: KnowledgeAskMapper.toNavigationDtoList(message.navigation) } : {}),
       createdAt: message.createdAt.toISOString(),
     };
   }

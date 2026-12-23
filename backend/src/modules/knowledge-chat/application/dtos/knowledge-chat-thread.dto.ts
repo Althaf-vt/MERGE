@@ -1,11 +1,8 @@
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { KNOWLEDGE_CHAT_THREAD_TITLE_MAX_LENGTH } from '../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeChatThreadMessageRole } from '../../domain/interfaces/knowledge-chat-thread.types';
-import {
-  KnowledgeChatOutcome,
-  KnowledgeCitation,
-  KnowledgeNavigationLink,
-} from '../../domain/interfaces/knowledge-chat.types';
+import { KnowledgeChatOutcome, KnowledgeCitation } from '../../domain/interfaces/knowledge-chat.types';
+import { KnowledgeNavigationLinkDto } from './knowledge-ask.dto';
 
 export class RenameKnowledgeChatThreadDto {
   @IsString()
@@ -31,7 +28,7 @@ export class KnowledgeChatThreadMessageDto {
   content!: string;
   outcome?: KnowledgeChatOutcome;
   citations?: readonly KnowledgeCitation[];
-  navigation?: readonly KnowledgeNavigationLink[];
+  navigation?: readonly KnowledgeNavigationLinkDto[];
   createdAt!: string;
 }
 
