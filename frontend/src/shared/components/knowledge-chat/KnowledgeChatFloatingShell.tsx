@@ -12,7 +12,6 @@ interface KnowledgeChatFloatingShellProps {
     readonly onClose: () => void;
     readonly onToggleSidebar: () => void;
     readonly onCloseSidebar: () => void;
-    readonly onNewChat: () => void;
     readonly sidebar: React.ReactNode;
     readonly children: React.ReactNode;
 }
@@ -68,7 +67,6 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
     onClose,
     onToggleSidebar,
     onCloseSidebar,
-    onNewChat,
     sidebar,
     children,
 }) => {
@@ -276,26 +274,6 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
                             <line x1="9" y1="4" x2="9" y2="20" />
                         </svg>
                     </button>
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        onClick={onNewChat}
-                        aria-label="New chat"
-                        title="New chat"
-                    >
-                        <svg
-                            aria-hidden="true"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                    </button>
                     <span className={styles.titleText}>{title}</span>
                 </div>
                 <button
@@ -321,14 +299,15 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
             </div>
 
             <div className={styles.body}>
-                {isSidebarOpen && (
-                    <>
-                        <div className={styles.sidebarBackdrop} onClick={onCloseSidebar} aria-hidden="true" />
-                        <div className={styles.sidebarOverlay}>{sidebar}</div>
-                    </>
-                )}
                 <div className={styles.main}>{children}</div>
             </div>
+
+            {isSidebarOpen && (
+                <>
+                    <div className={styles.sidebarBackdrop} onClick={onCloseSidebar} aria-hidden="true" />
+                    <div className={styles.sidebarOverlay}>{sidebar}</div>
+                </>
+            )}
 
             {!isMobile && (
                 <div
