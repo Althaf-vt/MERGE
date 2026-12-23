@@ -5,10 +5,12 @@ import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-cha
 import {
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
   KNOWLEDGE_DRAFT_PARSING,
+  KNOWLEDGE_RESPONSE_MODES,
   KNOWLEDGE_SAFETY_PATTERNS,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
 import {
   IKnowledgeEvidenceVerifierService,
+  KnowledgeResponseMode,
   NumberedKnowledgeExcerpt,
   StructuredClaimItem,
   StructuredGenerationDraft,
@@ -55,7 +57,7 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
 
   toNumberedExcerpts(passages: readonly RetrievedKnowledgePassage[]): readonly NumberedKnowledgeExcerpt[] {
     return passages.map((passage, index) => ({
-      sourceId: `S${index + 1}`,
+      sourceId: `${KNOWLEDGE_DRAFT_PARSING.SOURCE_ID_PREFIX}${index + 1}`,
       passage: {
         ...passage,
         text: passage.text.slice(0, KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_PROMPT_EXCERPT_CHARS),
@@ -65,7 +67,16 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
 
   verifyAndFormatDraft(rawText: string, excerpts: readonly NumberedKnowledgeExcerpt[]): VerifiedDraftResult | null {
     const draft = this._parseDraft(rawText);
-    if (!draft || draft.claims.length === 0) return null;
+    if (!draft) return null;
+
+    if (draft.mode === KNOWLEDGE_RESPONSE_MODES.CONVERSATIONAL || draft.mode === KNOWLEDGE_RESPONSE_MODES.UNANSWERED) {
+      if (typeof draft.reply !== 'string') return null;
+      const cleanedReply = this._sanitizeClaimText(draft.reply);
+      if (!cleanedReply) return null;
+      return { answer: cleanedReply, usedDocumentIds: [] };
+    }
+
+    if (!draft.claims || draft.claims.length === 0) return null;
 
     const excerptById = new Map<string, RetrievedKnowledgePassage>();
     for (const item of excerpts) {
@@ -114,8 +125,8 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
   private _parseDraft(rawText: string): StructuredGenerationDraft | null {
     const withoutThink = rawText.replace(KNOWLEDGE_DRAFT_PARSING.THINK_TAG_MARKER, '').trim();
     const fenceStripped = withoutThink
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```$/i, '')
+      .replace(KNOWLEDGE_DRAFT_PARSING.CODE_FENCE_OPEN_MARKER, '')
+      .replace(KNOWLEDGE_DRAFT_PARSING.CODE_FENCE_CLOSE_MARKER, '')
       .trim();
     const startIdx = fenceStripped.indexOf(KNOWLEDGE_DRAFT_PARSING.OPEN_BRACE);
     const endIdx = fenceStripped.lastIndexOf(KNOWLEDGE_DRAFT_PARSING.CLOSE_BRACE);
@@ -123,24 +134,41 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
 
     try {
       const parsed: unknown = JSON.parse(jsonText);
-      if (!parsed || typeof parsed !== 'object' || !('claims' in parsed)) return null;
-      const rawClaims = parsed.claims;
-      if (!Array.isArray(rawClaims)) return null;
+      if (!parsed || typeof parsed !== 'object') return null;
+
+      const obj = parsed as Record<string, unknown>;
+      const mode = this._parseMode(obj.mode);
+      const reply = typeof obj.reply === 'string' ? obj.reply : undefined;
 
       const claims: StructuredClaimItem[] = [];
-      for (const entry of rawClaims) {
-        if (!entry || typeof entry !== 'object') continue;
-        const record = entry as Record<string, unknown>;
-        if (typeof record.claim !== 'string' || !Array.isArray(record.sourceIds)) continue;
-        const sourceIds = record.sourceIds
-          .filter((id): id is string | number => typeof id === 'string' || typeof id === 'number')
-          .map((id) => String(id));
-        claims.push({ claim: record.claim, sourceIds });
+      if (Array.isArray(obj.claims)) {
+        for (const entry of obj.claims) {
+          if (!entry || typeof entry !== 'object') continue;
+          const record = entry as Record<string, unknown>;
+          if (typeof record.claim !== 'string' || !Array.isArray(record.sourceIds)) continue;
+          const sourceIds = record.sourceIds
+            .filter((id): id is string | number => typeof id === 'string' || typeof id === 'number')
+            .map((id) => String(id));
+          claims.push({ claim: record.claim, sourceIds });
+        }
       }
-      return { claims };
+
+      if (!mode && claims.length === 0) return null;
+      return { mode, reply, claims };
     } catch {
       return null;
     }
+  }
+
+  private _parseMode(rawMode: unknown): KnowledgeResponseMode | undefined {
+    if (
+      rawMode === KNOWLEDGE_RESPONSE_MODES.CONVERSATIONAL ||
+      rawMode === KNOWLEDGE_RESPONSE_MODES.GROUNDED ||
+      rawMode === KNOWLEDGE_RESPONSE_MODES.UNANSWERED
+    ) {
+      return rawMode;
+    }
+    return undefined;
   }
 
   private _normalizeSourceId(rawId: string): string {
