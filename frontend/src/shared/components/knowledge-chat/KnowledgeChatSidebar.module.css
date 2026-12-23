@@ -4,54 +4,129 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    background: #fafafa;
     border-right: 1px solid #e5e7eb;
-    background: #f9fafb;
-    padding: 12px 10px;
+    color: #111827;
+    padding: 10px 8px;
     min-height: 0;
     box-sizing: border-box;
 }
 
 .adminVariant {
-    background: var(--admin-surface, #0f172a);
-    border-right-color: var(--admin-border, #2a2f3a);
-    color: var(--admin-text-primary, #f8fafc);
+    background: var(--admin-sidebar, var(--admin-surface, #0f172a));
+    border-right-color: var(--admin-border, #27272a);
+    color: var(--admin-text-primary, #fafafa);
     font-family: 'JetBrains Mono', monospace;
+}
+
+.sidebarHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px 8px;
+}
+
+.sidebarTitle {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.adminVariant .sidebarTitle {
+    font-size: 12.5px;
+}
+
+.collapseIconBtn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #4b5563;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background-color 0.14s ease,
+        color 0.14s ease;
+}
+
+.collapseIconBtn:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.collapseIconBtn:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 1px;
+}
+
+.adminVariant .collapseIconBtn {
+    color: var(--admin-text-secondary, #a1a1aa);
+    border-radius: 6px;
+}
+
+.adminVariant .collapseIconBtn:hover {
+    background: var(--admin-hover, rgba(255, 255, 255, 0.06));
+    color: var(--admin-text-primary, #fafafa);
+}
+
+.adminVariant .collapseIconBtn:focus-visible {
+    outline-color: var(--admin-ring, #6366f1);
 }
 
 .topActions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    padding: 0 2px;
 }
 
 .newChatBtn {
-    flex: 1;
-    display: inline-flex;
+    width: 100%;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: #7c3aed;
-    color: #ffffff;
+    gap: 10px;
+    background: transparent;
+    color: #111827;
     border: none;
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
     cursor: pointer;
+    transition: background-color 0.14s ease;
 }
 
 .newChatBtn:hover {
-    background: #6d28d9;
+    background: #f3f4f6;
 }
 
 .adminVariant .newChatBtn {
-    background: #6366f1;
-    border-radius: 4px;
+    color: var(--admin-text-primary, #fafafa);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
 }
 
 .adminVariant .newChatBtn:hover {
-    background: #4f46e5;
+    background: var(--admin-hover, rgba(255, 255, 255, 0.06));
+}
+
+.divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 8px 4px;
+}
+
+.adminVariant .divider {
+    background: var(--admin-border, #27272a);
 }
 
 .newChatBtn:focus-visible,
@@ -72,7 +147,7 @@
 .adminVariant .confirmBtn:focus-visible,
 .adminVariant .dangerConfirmBtn:focus-visible,
 .adminVariant .cancelBtn:focus-visible {
-    outline-color: #6366f1;
+    outline-color: var(--admin-ring, #6366f1);
 }
 
 .errorBanner {
@@ -82,25 +157,25 @@
     border: 1px solid rgba(220, 38, 38, 0.25);
     border-radius: 6px;
     padding: 6px 8px;
+    margin: 0 4px 6px;
 }
 
 .adminVariant .errorBanner {
-    color: #f87171;
-    background: rgba(248, 113, 113, 0.12);
-    border-color: rgba(248, 113, 113, 0.3);
+    color: var(--admin-danger-text, #f87171);
+    background: var(--admin-danger-bg, rgba(248, 113, 113, 0.12));
+    border-color: var(--admin-danger-border, rgba(248, 113, 113, 0.3));
 }
 
 .sectionHeader {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 12px;
+    font-weight: 600;
     color: #6b7280;
-    padding: 4px 4px 0;
+    padding: 4px 10px 6px;
 }
 
 .adminVariant .sectionHeader {
-    color: var(--admin-text-subtle, #94a3b8);
+    color: var(--admin-text-subtle, #71717a);
+    font-size: 11px;
 }
 
 .list {
@@ -109,43 +184,62 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(107, 114, 128, 0.3) transparent;
 }
 
 .emptyState {
     font-size: 12px;
     color: #6b7280;
-    padding: 8px 4px;
-    line-height: 1.4;
+    padding: 10px;
+    line-height: 1.45;
 }
 
 .adminVariant .emptyState {
-    color: var(--admin-text-subtle, #94a3b8);
+    color: var(--admin-text-subtle, #71717a);
 }
 
 .item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     border-radius: 8px;
-    padding: 2px 4px;
+    padding: 1px 4px;
+    transition: background-color 0.12s ease;
 }
 
 .item:hover,
-.activeItem,
 .menuOpenItem {
-    background: #ede9fe;
+    background: #f3f4f6;
+}
+
+.activeItem {
+    background: #f3e8ff;
+}
+
+.activeItem .threadBtn {
+    color: #5b21b6;
+    font-weight: 500;
 }
 
 .adminVariant .item {
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 .adminVariant .item:hover,
-.adminVariant .activeItem,
 .adminVariant .menuOpenItem {
-    background: rgba(99, 102, 241, 0.16);
+    background: var(--admin-hover, rgba(255, 255, 255, 0.06));
+}
+
+.adminVariant .activeItem {
+    background: var(--admin-accent-bg, rgba(99, 102, 241, 0.16));
+}
+
+.adminVariant .activeItem .threadBtn {
+    color: var(--admin-accent-text, #d8b4fe);
 }
 
 .threadBtn {
@@ -153,12 +247,22 @@
     min-width: 0;
     background: transparent;
     border: none;
-    color: inherit;
+    color: #1f2937;
     text-align: left;
-    padding: 7px 6px;
-    font-size: 12px;
+    padding: 8px 6px;
+    font-size: 13px;
     cursor: pointer;
     border-radius: 6px;
+}
+
+.adminVariant .threadBtn {
+    color: var(--admin-text-secondary, #a1a1aa);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.adminVariant .item:hover .threadBtn {
+    color: var(--admin-text-primary, #fafafa);
 }
 
 .threadTitle {
@@ -169,25 +273,37 @@
 }
 
 .moreBtn {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: transparent;
     border: none;
-    color: #4b5563;
+    color: #6b7280;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
     opacity: 0;
-    transition: opacity 0.12s ease;
+    transition:
+        opacity 0.12s ease,
+        background-color 0.12s ease;
+}
+
+.moreBtn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #111827;
 }
 
 .adminVariant .moreBtn {
-    color: var(--admin-text-secondary, #cbd5e1);
+    color: var(--admin-text-subtle, #71717a);
+}
+
+.adminVariant .moreBtn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--admin-text-primary, #fafafa);
 }
 
 .item:hover .moreBtn,
@@ -207,12 +323,12 @@
     position: absolute;
     top: calc(100% + 2px);
     right: 4px;
-    z-index: 20;
-    min-width: 112px;
+    z-index: 25;
+    min-width: 132px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
     padding: 4px;
     display: flex;
     flex-direction: column;
@@ -220,19 +336,25 @@
 }
 
 .adminVariant .menu {
-    background: var(--admin-surface, #0f172a);
-    border-color: var(--admin-border, #2a2f3a);
+    background: var(--admin-surface, #000000);
+    border-color: var(--admin-border, #27272a);
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 .menuItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background: transparent;
     border: none;
     color: #111827;
     text-align: left;
     padding: 7px 10px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 12.5px;
     cursor: pointer;
+    transition: background-color 0.12s ease;
 }
 
 .menuItem:hover {
@@ -240,11 +362,14 @@
 }
 
 .adminVariant .menuItem {
-    color: var(--admin-text-primary, #f8fafc);
+    color: var(--admin-text-primary, #fafafa);
+    font-family: inherit;
+    font-size: 11.5px;
+    border-radius: 4px;
 }
 
 .adminVariant .menuItem:hover {
-    background: rgba(148, 163, 184, 0.14);
+    background: var(--admin-hover, #18181b);
 }
 
 .dangerMenuItem {
@@ -252,7 +377,7 @@
 }
 
 .adminVariant .dangerMenuItem {
-    color: #f87171;
+    color: var(--admin-danger-text, #f87171);
 }
 
 .renameForm,
@@ -269,17 +394,20 @@
     box-sizing: border-box;
     border: 1px solid #7c3aed;
     border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 12px;
+    padding: 6px 8px;
+    font-size: 12.5px;
     background: #ffffff;
     color: #111827;
+    outline: none;
 }
 
 .adminVariant .renameInput {
-    border-color: #6366f1;
-    background: var(--admin-surface, #0f172a);
-    color: var(--admin-text-primary, #f8fafc);
+    border-color: var(--admin-accent-text, #6366f1);
+    background: var(--admin-bg, #09090b);
+    color: var(--admin-text-primary, #fafafa);
     font-family: inherit;
+    font-size: 12px;
+    border-radius: 4px;
 }
 
 .deletePrompt {
@@ -289,7 +417,7 @@
 }
 
 .adminVariant .deletePrompt {
-    color: #f87171;
+    color: var(--admin-danger-text, #f87171);
 }
 
 .inlineActionRow {
@@ -302,20 +430,22 @@
 .cancelBtn {
     flex: 1;
     border-radius: 6px;
-    padding: 4px 8px;
+    padding: 5px 8px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .confirmBtn {
-    background: #7c3aed;
+    background: #6d28d9;
     color: #ffffff;
     border: none;
 }
 
 .adminVariant .confirmBtn {
-    background: #6366f1;
+    background: var(--admin-text-primary, #fafafa);
+    color: var(--admin-bg, #09090b);
+    border-radius: 4px;
 }
 
 .dangerConfirmBtn {
@@ -331,8 +461,9 @@
 }
 
 .adminVariant .cancelBtn {
-    border-color: var(--admin-border, #2a2f3a);
-    color: var(--admin-text-secondary, #cbd5e1);
+    border-color: var(--admin-border, #27272a);
+    color: var(--admin-text-secondary, #a1a1aa);
+    border-radius: 4px;
 }
 
 .confirmBtn:disabled,
@@ -340,4 +471,18 @@
 .cancelBtn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+.footer {
+    margin-top: 6px;
+    padding: 8px 10px 2px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.adminVariant .footer {
+    border-top-color: var(--admin-border, #27272a);
+    color: var(--admin-text-subtle, #71717a);
+    font-size: 10px;
 }
