@@ -243,20 +243,30 @@ describe('AskKnowledgeQuestionUseCase', () => {
     expect(callFilter.allowedAccessGroups).not.toContain('report-operators');
   });
 
-  it('replies warmly to greetings without calling embedding or generation providers', async () => {
-    const { useCase, embedQuery, generateAnswer } = createHarness();
+  it('handles conversational messages dynamically via LLM even when no chunks match', async () => {
+    const { useCase, searchChunks, rerank, generateAnswer } = createHarness();
+    searchChunks.mockResolvedValueOnce([]);
+    rerank.mockResolvedValueOnce([]);
+    generateAnswer.mockResolvedValueOnce({
+      rawText: JSON.stringify({
+        mode: 'conversational',
+        reply: 'Hey! Great to meet you — what can I help you explore on MERGE today?',
+      }),
+      model: 'openrouter/free',
+      finishReason: 'stop',
+    });
 
     const result = await useCase.execute({
       requestId: 'req-7',
       principalType: 'member',
       principalId: 'user-1',
-      question: 'Hello!',
+      question: 'Hello there!',
     });
 
     expect(result.outcome).toBe('answered');
-    expect(result.answer).toContain('MERGE Knowledge Assistant');
-    expect(embedQuery).not.toHaveBeenCalled();
-    expect(generateAnswer).not.toHaveBeenCalled();
+    expect(result.answer).toBe('Hey! Great to meet you — what can I help you explore on MERGE today?');
+    const firstCall = (generateAnswer.mock.calls as unknown[][])[0]?.[0] as { userPrompt?: string } | undefined;
+    expect(firstCall?.userPrompt).toContain('Excerpts:\n(none)');
   });
 
   it('forwards sanitized multi-turn history to generation prompt for follow-up context', async () => {

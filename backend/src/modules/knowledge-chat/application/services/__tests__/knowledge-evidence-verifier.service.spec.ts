@@ -137,4 +137,30 @@ describe('KnowledgeEvidenceVerifierService', () => {
     expect(verified?.answer).toBe('Credits expire monthly.');
     expect(verified?.usedDocumentIds).toEqual(['doc-1']);
   });
+
+  it('supports conversational and unanswered modes while sanitizing HTML and secrets', () => {
+    const conversational = service.verifyAndFormatDraft(
+      JSON.stringify({ mode: 'conversational', reply: 'Hi there! Happy to help with MERGE.' }),
+      [],
+    );
+    expect(conversational).toEqual({
+      answer: 'Hi there! Happy to help with MERGE.',
+      usedDocumentIds: [],
+    });
+
+    const unanswered = service.verifyAndFormatDraft(
+      JSON.stringify({ mode: 'unanswered', reply: 'I could not find that policy yet, please contact Support.' }),
+      [],
+    );
+    expect(unanswered).toEqual({
+      answer: 'I could not find that policy yet, please contact Support.',
+      usedDocumentIds: [],
+    });
+
+    const unsafeReply = service.verifyAndFormatDraft(
+      JSON.stringify({ mode: 'conversational', reply: '<script>alert(1)</script>' }),
+      [],
+    );
+    expect(unsafeReply).toBeNull();
+  });
 });
