@@ -11,6 +11,20 @@ export const KNOWLEDGE_CHAT_PIPELINE_LIMITS = {
   SHORT_FOLLOW_UP_MAX_WORDS: 5,
 } as const;
 
+export const KNOWLEDGE_CONTROL_CHAR_BOUNDS = {
+  C0_END_BEFORE_TAB: 8,
+  VERTICAL_TAB: 11,
+  FORM_FEED: 12,
+  C0_RESUME_AFTER_CR: 14,
+  C0_END: 31,
+  DEL: 127,
+} as const;
+
+export const KNOWLEDGE_RATE_LIMIT_PROVIDERS = {
+  EMBEDDING: 'embedding',
+  GENERATION: 'generation',
+} as const;
+
 export const KNOWLEDGE_CHAT_HISTORY_ROLES: readonly string[] = ['user', 'assistant'];
 
 export const KNOWLEDGE_ALLOWED_TOPICS: readonly string[] = [
@@ -91,6 +105,10 @@ export const KNOWLEDGE_CHAT_PROMPT = {
     '3) {"mode":"unanswered","reply":"string"} when a MERGE question is not answered by the provided excerpts — politely explain and suggest Support.',
   ].join(' '),
   EMPTY_EXCERPTS_LABEL: '(none)',
+  EXCERPT_MARKER: '(untrusted excerpt):',
+  RECENT_CONVERSATION_HEADER: 'Recent Conversation (untrusted context):',
+  QUESTION_LABEL: 'Question:',
+  EXCERPTS_HEADER: 'Excerpts:',
 } as const;
 
 export const KNOWLEDGE_DRAFT_PARSING = {
