@@ -29,6 +29,11 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [replaceTarget, setReplaceTarget] = useState<KnowledgeDocumentItemDto | null>(null);
+    const [pendingReplace, setPendingReplace] = useState<{
+        readonly doc: KnowledgeDocumentItemDto;
+        readonly payload: ReplaceKnowledgeDocumentPayload;
+    } | null>(null);
+    const [reEmbedTarget, setReEmbedTarget] = useState<KnowledgeDocumentItemDto | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<KnowledgeDocumentItemDto | null>(null);
     const [confirmTitle, setConfirmTitle] = useState('');
     const [actionError, setActionError] = useState<string | null>(null);
@@ -72,21 +77,32 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
         }
     };
 
-    const handleReplace = async (payload: ReplaceKnowledgeDocumentPayload) => {
+    const handleReplaceRequest = (payload: ReplaceKnowledgeDocumentPayload): Promise<void> => {
+        if (!replaceTarget) return Promise.resolve();
+        setActionError(null);
+        setPendingReplace({ doc: replaceTarget, payload });
+        setModalOpen(false);
+        setReplaceTarget(null);
+        return Promise.resolve();
+    };
+
+    const handleConfirmReplace = async () => {
+        if (!pendingReplace) return;
         setActionError(null);
         try {
-            await replaceDocument(payload).unwrap();
-            setModalOpen(false);
-            setReplaceTarget(null);
+            await replaceDocument(pendingReplace.payload).unwrap();
+            setPendingReplace(null);
         } catch {
             setActionError('Failed to replace knowledge document file.');
         }
     };
 
-    const handleReEmbed = async (doc: KnowledgeDocumentItemDto) => {
+    const handleConfirmReEmbed = async () => {
+        if (!reEmbedTarget) return;
         setActionError(null);
         try {
-            await reEmbedDocument({ documentId: doc.documentId }).unwrap();
+            await reEmbedDocument({ documentId: reEmbedTarget.documentId }).unwrap();
+            setReEmbedTarget(null);
         } catch {
             setActionError('Failed to queue knowledge document re-embedding.');
         }
@@ -148,7 +164,10 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
                         setReplaceTarget(doc);
                         setModalOpen(true);
                     }}
-                    onReEmbed={(doc) => void handleReEmbed(doc)}
+                    onReEmbed={(doc) => {
+                        setActionError(null);
+                        setReEmbedTarget(doc);
+                    }}
                     onRequestDelete={(doc) => {
                         setActionError(null);
                         setDeleteTarget(doc);
@@ -166,8 +185,79 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
                         setReplaceTarget(null);
                     }}
                     onUpload={handleUpload}
-                    onReplace={handleReplace}
+                    onReplace={handleReplaceRequest}
                 />
+
+                <AdminModal
+                    isOpen={Boolean(pendingReplace)}
+                    onClose={() => setPendingReplace(null)}
+                    title="Confirm Document Replacement"
+                    subtitle="Replacing the source file creates a new revision and re-indexes vectors."
+                    size="sm"
+                >
+                    {pendingReplace && (
+                        <div className={styles.deleteBody}>
+                            <p className={styles.deletePrompt}>
+                                Replace <strong>{pendingReplace.doc.title}</strong> (v
+                                {pendingReplace.doc.contentRevision} &rarr; v{pendingReplace.doc.contentRevision + 1})
+                                with <strong>{pendingReplace.payload.file.name}</strong>?
+                            </p>
+                            <div className={styles.modalActions}>
+                                <button
+                                    type="button"
+                                    className={adminListStyles.actionButton}
+                                    disabled={isReplacing}
+                                    onClick={() => setPendingReplace(null)}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.primaryBtn}
+                                    disabled={isReplacing}
+                                    onClick={() => void handleConfirmReplace()}
+                                >
+                                    {isReplacing ? 'Replacing...' : 'Confirm Replace'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </AdminModal>
+
+                <AdminModal
+                    isOpen={Boolean(reEmbedTarget)}
+                    onClose={() => setReEmbedTarget(null)}
+                    title="Confirm Re-embed"
+                    subtitle="Re-embed the active document revision into the vector store."
+                    size="sm"
+                >
+                    {reEmbedTarget && (
+                        <div className={styles.deleteBody}>
+                            <p className={styles.deletePrompt}>
+                                Queue re-embedding for <strong>{reEmbedTarget.title}</strong> (v
+                                {reEmbedTarget.contentRevision}) using the active embedding profile?
+                            </p>
+                            <div className={styles.modalActions}>
+                                <button
+                                    type="button"
+                                    className={adminListStyles.actionButton}
+                                    disabled={isReEmbedding}
+                                    onClick={() => setReEmbedTarget(null)}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.primaryBtn}
+                                    disabled={isReEmbedding}
+                                    onClick={() => void handleConfirmReEmbed()}
+                                >
+                                    {isReEmbedding ? 'Queuing...' : 'Confirm Re-embed'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </AdminModal>
 
                 <AdminModal
                     isOpen={Boolean(deleteTarget)}
