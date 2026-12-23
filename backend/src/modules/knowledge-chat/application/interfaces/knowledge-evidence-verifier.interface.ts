@@ -14,8 +14,12 @@ export interface StructuredClaimItem {
   readonly sourceIds: readonly string[];
 }
 
+export type KnowledgeResponseMode = 'conversational' | 'grounded' | 'unanswered';
+
 export interface StructuredGenerationDraft {
-  readonly claims: readonly StructuredClaimItem[];
+  readonly mode?: KnowledgeResponseMode;
+  readonly reply?: string;
+  readonly claims?: readonly StructuredClaimItem[];
 }
 
 export interface VerifiedDraftResult {
