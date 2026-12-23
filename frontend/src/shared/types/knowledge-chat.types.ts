@@ -15,9 +15,15 @@ export interface KnowledgeCitation {
     readonly page: number | null;
 }
 
+export interface KnowledgeChatHistoryTurn {
+    readonly role: 'user' | 'assistant';
+    readonly text: string;
+}
+
 export interface AskKnowledgeQuestionPayload {
     readonly question: string;
     readonly topic?: string;
+    readonly history?: readonly KnowledgeChatHistoryTurn[];
 }
 
 export interface KnowledgeAskResponseDto {
