@@ -80,7 +80,12 @@ describe('KnowledgeChat Controllers & Guarded Pipeline', () => {
     expect(memberGuards).toEqual(expect.arrayContaining([JwtAuthGuard, UserSessionGuard]));
 
     const adminChatGuards = Reflect.getMetadata(GUARDS_METADATA, AdminKnowledgeChatController) as unknown[];
-    expect(adminChatGuards).toEqual(expect.arrayContaining([AdminPermissionsGuard]));
+    expect(adminChatGuards.indexOf(JwtAuthGuard)).toBeGreaterThanOrEqual(0);
+    expect(adminChatGuards.indexOf(AdminPermissionsGuard)).toBeGreaterThan(adminChatGuards.indexOf(JwtAuthGuard));
+
+    const adminDocsGuards = Reflect.getMetadata(GUARDS_METADATA, AdminKnowledgeDocumentsController) as unknown[];
+    expect(adminDocsGuards.indexOf(JwtAuthGuard)).toBeGreaterThanOrEqual(0);
+    expect(adminDocsGuards.indexOf(AdminPermissionsGuard)).toBeGreaterThan(adminDocsGuards.indexOf(JwtAuthGuard));
 
     const adminDocsPermissions = Reflect.getMetadata(
       PERMISSION_KEY,
