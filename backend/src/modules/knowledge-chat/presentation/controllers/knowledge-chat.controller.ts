@@ -1,5 +1,18 @@
 import { randomUUID } from 'crypto';
-import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../../../../shared/infrastructure/security/guards/jwt-auth.guard';
 import { UserSessionGuard } from '../../../../shared/infrastructure/security/guards/user-session.guard';
 import { AuthenticatedRequest } from '../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
@@ -9,9 +22,31 @@ import { ApiResponse } from '../../../../shared/presentation/interfaces/api-resp
 import { ApiResponseHelper } from '../../../../shared/presentation/utils/api-response.helper';
 import { AskKnowledgeQuestionDto, KnowledgeAskResponseDto } from '../../application/dtos/knowledge-ask.dto';
 import {
+  KnowledgeChatThreadDetailDto,
+  KnowledgeChatThreadSummaryDto,
+  RenameKnowledgeChatThreadDto,
+} from '../../application/dtos/knowledge-chat-thread.dto';
+import {
   ASK_KNOWLEDGE_QUESTION_USE_CASE,
   IAskKnowledgeQuestionUseCase,
 } from '../../application/interfaces/ask-knowledge-question.use-case.interface';
+import {
+  DELETE_KNOWLEDGE_CHAT_THREAD_USE_CASE,
+  IDeleteKnowledgeChatThreadUseCase,
+} from '../../application/interfaces/delete-knowledge-chat-thread.use-case.interface';
+import {
+  GET_KNOWLEDGE_CHAT_THREAD_USE_CASE,
+  IGetKnowledgeChatThreadUseCase,
+} from '../../application/interfaces/get-knowledge-chat-thread.use-case.interface';
+import {
+  IListKnowledgeChatThreadsUseCase,
+  LIST_KNOWLEDGE_CHAT_THREADS_USE_CASE,
+} from '../../application/interfaces/list-knowledge-chat-threads.use-case.interface';
+import {
+  IRenameKnowledgeChatThreadUseCase,
+  RENAME_KNOWLEDGE_CHAT_THREAD_USE_CASE,
+} from '../../application/interfaces/rename-knowledge-chat-thread.use-case.interface';
+import { KNOWLEDGE_CHAT_PRINCIPAL_TYPES } from '../../domain/constants/knowledge-chat-thread.constant';
 
 @Controller(API_ENDPOINTS.KNOWLEDGE_CHAT.BASE)
 @UseGuards(JwtAuthGuard, UserSessionGuard)
@@ -19,6 +54,14 @@ export class KnowledgeChatController {
   constructor(
     @Inject(ASK_KNOWLEDGE_QUESTION_USE_CASE)
     private readonly _askUseCase: IAskKnowledgeQuestionUseCase,
+    @Inject(LIST_KNOWLEDGE_CHAT_THREADS_USE_CASE)
+    private readonly _listThreadsUseCase: IListKnowledgeChatThreadsUseCase,
+    @Inject(GET_KNOWLEDGE_CHAT_THREAD_USE_CASE)
+    private readonly _getThreadUseCase: IGetKnowledgeChatThreadUseCase,
+    @Inject(RENAME_KNOWLEDGE_CHAT_THREAD_USE_CASE)
+    private readonly _renameThreadUseCase: IRenameKnowledgeChatThreadUseCase,
+    @Inject(DELETE_KNOWLEDGE_CHAT_THREAD_USE_CASE)
+    private readonly _deleteThreadUseCase: IDeleteKnowledgeChatThreadUseCase,
   ) {}
 
   @Post(API_ENDPOINTS.KNOWLEDGE_CHAT.ASK)
@@ -32,13 +75,66 @@ export class KnowledgeChatController {
 
     const result = await this._askUseCase.execute({
       requestId: randomUUID(),
-      principalType: 'member',
+      principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
       principalId: req.user.userId,
+      threadId: dto.threadId,
       question: dto.question,
       topic: dto.topic,
       history: dto.history,
       signal: abortController.signal,
     });
     return ApiResponseHelper.success(RESPONSE_MESSAGES.KNOWLEDGE_CHAT.ANSWER_GENERATED, result);
+  }
+
+  @Get(API_ENDPOINTS.KNOWLEDGE_CHAT.THREADS)
+  public async listThreads(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ApiResponse<readonly KnowledgeChatThreadSummaryDto[]>> {
+    const threads = await this._listThreadsUseCase.execute({
+      principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
+      principalId: req.user.userId,
+    });
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.KNOWLEDGE_CHAT.THREADS_FETCHED, threads);
+  }
+
+  @Get(API_ENDPOINTS.KNOWLEDGE_CHAT.THREAD_BY_ID)
+  public async getThread(
+    @Req() req: AuthenticatedRequest,
+    @Param('threadId') threadId: string,
+  ): Promise<ApiResponse<KnowledgeChatThreadDetailDto>> {
+    const thread = await this._getThreadUseCase.execute({
+      threadId,
+      principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
+      principalId: req.user.userId,
+    });
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.KNOWLEDGE_CHAT.THREAD_FETCHED, thread);
+  }
+
+  @Patch(API_ENDPOINTS.KNOWLEDGE_CHAT.THREAD_BY_ID)
+  public async renameThread(
+    @Req() req: AuthenticatedRequest,
+    @Param('threadId') threadId: string,
+    @Body() dto: RenameKnowledgeChatThreadDto,
+  ): Promise<ApiResponse<KnowledgeChatThreadSummaryDto>> {
+    const thread = await this._renameThreadUseCase.execute({
+      threadId,
+      principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
+      principalId: req.user.userId,
+      title: dto.title,
+    });
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.KNOWLEDGE_CHAT.THREAD_RENAMED, thread);
+  }
+
+  @Delete(API_ENDPOINTS.KNOWLEDGE_CHAT.THREAD_BY_ID)
+  public async deleteThread(
+    @Req() req: AuthenticatedRequest,
+    @Param('threadId') threadId: string,
+  ): Promise<ApiResponse<null>> {
+    await this._deleteThreadUseCase.execute({
+      threadId,
+      principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
+      principalId: req.user.userId,
+    });
+    return ApiResponseHelper.success(RESPONSE_MESSAGES.KNOWLEDGE_CHAT.THREAD_DELETED, null);
   }
 }
