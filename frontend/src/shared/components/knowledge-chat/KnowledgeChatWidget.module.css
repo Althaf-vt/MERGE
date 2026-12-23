@@ -150,11 +150,83 @@
 }
 
 .assistantBubble {
+    position: relative;
     align-self: flex-start;
-    max-width: 100%;
-    padding: 2px;
-    background: transparent;
+    max-width: 92%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: #f8fafc;
     color: inherit;
+    margin-bottom: 4px;
+}
+
+.adminVariant .assistantBubble {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+:global([data-theme='light']) .adminVariant .assistantBubble {
+    background: rgba(15, 23, 42, 0.035);
+}
+
+.assistantFooter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+}
+
+.assistantBubble:hover .assistantFooter,
+.assistantBubble:focus-within .assistantFooter {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .assistantFooter {
+        opacity: 1;
+    }
+}
+
+.copyBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    padding: 3px 6px;
+    margin-left: -6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition:
+        background-color 0.14s ease,
+        color 0.14s ease;
+}
+
+.copyBtn:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.copyBtn:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 1px;
+}
+
+.adminVariant .copyBtn {
+    color: var(--admin-text-subtle, #71717a);
+}
+
+.adminVariant .copyBtn:hover {
+    background: var(--admin-hover, rgba(255, 255, 255, 0.06));
+    color: var(--admin-text-primary, #fafafa);
+}
+
+.adminVariant .copyBtn:focus-visible {
+    outline-color: var(--admin-ring, #6366f1);
 }
 
 .thinkingBubble {

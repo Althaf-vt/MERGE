@@ -77,14 +77,19 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
     const [question, setQuestion] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
+    const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
     const inFlightRef = useRef<AbortableAskHandle | null>(null);
     const threadRef = useRef<HTMLDivElement | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const messageSeqRef = useRef(0);
+    const copyTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
         return () => {
             inFlightRef.current?.abort();
+            if (copyTimerRef.current !== null) {
+                window.clearTimeout(copyTimerRef.current);
+            }
         };
     }, []);
 
@@ -199,6 +204,21 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         inFlightRef.current?.abort();
     };
 
+    const handleCopyMessage = async (messageId: string, text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopiedMessageId(messageId);
+            if (copyTimerRef.current !== null) {
+                window.clearTimeout(copyTimerRef.current);
+            }
+            copyTimerRef.current = window.setTimeout(() => {
+                setCopiedMessageId(null);
+            }, 1500);
+        } catch {
+            // Clipboard API unavailable
+        }
+    };
+
     const isEmpty = !isThreadLoading && !threadLoadError && messages.length === 0 && !isSending;
 
     return (
@@ -279,6 +299,47 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                                         </button>
                                     );
                                 })}
+                            </div>
+                        )}
+                        {msg.role === 'assistant' && !msg.isError && (
+                            <div className={styles.assistantFooter}>
+                                <button
+                                    type="button"
+                                    className={styles.copyBtn}
+                                    onClick={() => void handleCopyMessage(msg.id, msg.text)}
+                                    aria-label={copiedMessageId === msg.id ? 'Copied response' : 'Copy response'}
+                                    title={copiedMessageId === msg.id ? 'Copied' : 'Copy'}
+                                >
+                                    {copiedMessageId === msg.id ? (
+                                        <>
+                                            <svg
+                                                aria-hidden="true"
+                                                width="13"
+                                                height="13"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                            <span>Copied</span>
+                                        </>
+                                    ) : (
+                                        <svg
+                                            aria-hidden="true"
+                                            width="13"
+                                            height="13"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                        >
+                                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                        </svg>
+                                    )}
+                                </button>
                             </div>
                         )}
                     </div>
