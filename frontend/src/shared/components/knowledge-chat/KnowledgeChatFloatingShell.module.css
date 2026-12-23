@@ -154,24 +154,6 @@
     z-index: 15;
     display: flex;
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.16);
-    animation: sidebarSlideIn 0.16s ease-out;
-}
-
-@keyframes sidebarSlideIn {
-    from {
-        opacity: 0;
-        transform: translateX(-12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sidebarOverlay {
-        animation: none;
-    }
 }
 
 .main {

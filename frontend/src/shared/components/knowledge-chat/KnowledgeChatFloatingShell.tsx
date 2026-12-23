@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FrostCloudMascot } from './FrostCloudMascot';
 import styles from './KnowledgeChatFloatingShell.module.css';
 
@@ -70,6 +71,7 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
     sidebar,
     children,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const [bounds, setBounds] = useState<WindowBounds>(() => getInitialBounds());
     const [isMobile, setIsMobile] = useState<boolean>(() =>
         typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
@@ -200,24 +202,6 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
         }));
     };
 
-    if (!isOpen) {
-        if (!showLauncher || !onOpen) return null;
-        return (
-            <button
-                ref={launcherRef}
-                type="button"
-                className={[styles.launcherBtn, variant === 'admin' ? styles.adminLauncher : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                onClick={onOpen}
-                aria-label={title}
-                title={title}
-            >
-                <FrostCloudMascot variant={variant} label={title} />
-            </button>
-        );
-    }
-
     const desktopStyle: React.CSSProperties | undefined = isMobile
         ? undefined
         : {
@@ -235,90 +219,163 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
         .filter(Boolean)
         .join(' ');
 
+    const shellTransition = shouldReduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
+    const sidebarTransition = shouldReduceMotion
+        ? { duration: 0 }
+        : { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const };
+
     return (
-        <div
-            ref={shellRef}
-            tabIndex={-1}
-            className={shellClass}
-            style={desktopStyle}
-            role="dialog"
-            aria-modal={isMobile}
-            aria-label={title}
-        >
-            <div
-                className={styles.titleBar}
-                onPointerDown={(e) => {
-                    if ((e.target as HTMLElement).closest('button')) return;
-                    startInteraction('drag', e);
-                }}
-            >
-                <div className={styles.leftActions}>
-                    <button
+        <>
+            <AnimatePresence>
+                {!isOpen && showLauncher && onOpen && (
+                    <motion.button
+                        key="kb-launcher"
+                        ref={launcherRef}
                         type="button"
-                        className={styles.iconBtn}
-                        onClick={onToggleSidebar}
-                        aria-label="Toggle recent chats"
-                        aria-expanded={isSidebarOpen}
-                        title="Recents"
+                        className={[styles.launcherBtn, variant === 'admin' ? styles.adminLauncher : '']
+                            .filter(Boolean)
+                            .join(' ')}
+                        onClick={onOpen}
+                        aria-label={title}
+                        title={title}
+                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.82 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
+                        transition={shellTransition}
                     >
-                        <svg
-                            aria-hidden="true"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
+                        <FrostCloudMascot variant={variant} label={title} />
+                    </motion.button>
+                )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        key="kb-shell"
+                        ref={shellRef}
+                        tabIndex={-1}
+                        className={shellClass}
+                        style={{
+                            ...desktopStyle,
+                            transformOrigin: isMobile ? 'bottom center' : 'bottom right',
+                        }}
+                        role="dialog"
+                        aria-modal={isMobile}
+                        aria-label={title}
+                        initial={
+                            shouldReduceMotion
+                                ? false
+                                : isMobile
+                                  ? { opacity: 0, y: 24 }
+                                  : { opacity: 0, scale: 0.92, y: 16 }
+                        }
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={
+                            shouldReduceMotion
+                                ? { opacity: 0 }
+                                : isMobile
+                                  ? { opacity: 0, y: 24 }
+                                  : { opacity: 0, scale: 0.92, y: 16 }
+                        }
+                        transition={shellTransition}
+                    >
+                        <div
+                            className={styles.titleBar}
+                            onPointerDown={(e) => {
+                                if ((e.target as HTMLElement).closest('button')) return;
+                                startInteraction('drag', e);
+                            }}
                         >
-                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                            <line x1="9" y1="4" x2="9" y2="20" />
-                        </svg>
-                    </button>
-                    <span className={styles.titleText}>{title}</span>
-                </div>
-                <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={onClose}
-                    aria-label="Close knowledge assistant"
-                    title="Close"
-                >
-                    <svg
-                        aria-hidden="true"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                    >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
-            </div>
+                            <div className={styles.leftActions}>
+                                <button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    onClick={onToggleSidebar}
+                                    aria-label="Toggle recent chats"
+                                    aria-expanded={isSidebarOpen}
+                                    title="Recents"
+                                >
+                                    <svg
+                                        aria-hidden="true"
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                    >
+                                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                                        <line x1="9" y1="4" x2="9" y2="20" />
+                                    </svg>
+                                </button>
+                                <span className={styles.titleText}>{title}</span>
+                            </div>
+                            <button
+                                type="button"
+                                className={styles.iconBtn}
+                                onClick={onClose}
+                                aria-label="Close knowledge assistant"
+                                title="Close"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                >
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
 
-            <div className={styles.body}>
-                <div className={styles.main}>{children}</div>
-            </div>
+                        <div className={styles.body}>
+                            <div className={styles.main}>{children}</div>
+                        </div>
 
-            {isSidebarOpen && (
-                <>
-                    <div className={styles.sidebarBackdrop} onClick={onCloseSidebar} aria-hidden="true" />
-                    <div className={styles.sidebarOverlay}>{sidebar}</div>
-                </>
-            )}
+                        <AnimatePresence>
+                            {isSidebarOpen && (
+                                <>
+                                    <motion.div
+                                        key="kb-sidebar-backdrop"
+                                        className={styles.sidebarBackdrop}
+                                        onClick={onCloseSidebar}
+                                        aria-hidden="true"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={sidebarTransition}
+                                    />
+                                    <motion.div
+                                        key="kb-sidebar-drawer"
+                                        className={styles.sidebarOverlay}
+                                        initial={shouldReduceMotion ? false : { x: '-100%' }}
+                                        animate={{ x: 0 }}
+                                        exit={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
+                                        transition={sidebarTransition}
+                                    >
+                                        {sidebar}
+                                    </motion.div>
+                                </>
+                            )}
+                        </AnimatePresence>
 
-            {!isMobile && (
-                <div
-                    className={styles.resizeHandle}
-                    role="separator"
-                    tabIndex={0}
-                    aria-label="Resize assistant window"
-                    onKeyDown={handleResizeKeyDown}
-                    onPointerDown={(e) => startInteraction('resize', e)}
-                />
-            )}
-        </div>
+                        {!isMobile && (
+                            <div
+                                className={styles.resizeHandle}
+                                role="separator"
+                                tabIndex={0}
+                                aria-label="Resize assistant window"
+                                onKeyDown={handleResizeKeyDown}
+                                onPointerDown={(e) => startInteraction('resize', e)}
+                            />
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </>
     );
 };
