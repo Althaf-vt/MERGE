@@ -67,6 +67,7 @@ describe('KnowledgeChat Thread Management Use Cases', () => {
       appendTurn: jest.fn(),
       renameThread,
       deleteThread,
+      pruneExcessThreads: jest.fn().mockResolvedValue(undefined),
     };
     return { repo, listByPrincipal, findByIdForPrincipal, renameThread, deleteThread };
   }

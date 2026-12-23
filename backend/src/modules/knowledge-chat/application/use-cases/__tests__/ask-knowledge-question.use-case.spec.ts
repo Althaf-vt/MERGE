@@ -1,5 +1,6 @@
 import { AdminPermission, AdminRole } from '../../../../../shared/domain/enums/admin-rbac.enums';
 import { KNOWLEDGE_MEMBER_ACCESS_GROUP } from '../../../domain/constants/knowledge-access-groups.constant';
+import { KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL } from '../../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeDocument } from '../../../domain/entities/knowledge-document.entity';
 import { KnowledgeCatalogEntry } from '../../../domain/interfaces/knowledge-catalog.types';
 import {
@@ -145,6 +146,7 @@ describe('AskKnowledgeQuestionUseCase', () => {
         updatedAt: input.lastActivityAt,
       }),
     );
+    const pruneExcessThreads = jest.fn().mockResolvedValue(undefined);
     const threadRepository: jest.Mocked<IKnowledgeChatThreadRepository> = {
       listByPrincipal: jest.fn().mockResolvedValue([]),
       findByIdForPrincipal: jest.fn().mockResolvedValue(null),
@@ -152,6 +154,7 @@ describe('AskKnowledgeQuestionUseCase', () => {
       appendTurn,
       renameThread: jest.fn().mockResolvedValue(null),
       deleteThread: jest.fn().mockResolvedValue(true),
+      pruneExcessThreads,
     };
     const scopeHasher: jest.Mocked<IKnowledgeScopeHasherPort> = {
       hashScope: jest.fn().mockReturnValue('scope-hash-1'),
@@ -184,6 +187,7 @@ describe('AskKnowledgeQuestionUseCase', () => {
       threadRepository,
       createThread,
       appendTurn,
+      pruneExcessThreads,
     };
   }
 
@@ -343,7 +347,7 @@ describe('AskKnowledgeQuestionUseCase', () => {
   });
 
   it('auto-creates a titled thread on answered turns and appends when threadId is provided', async () => {
-    const { useCase, createThread, appendTurn } = createHarness();
+    const { useCase, createThread, appendTurn, pruneExcessThreads } = createHarness();
 
     const first = await useCase.execute({
       requestId: 'req-9',
@@ -359,6 +363,12 @@ describe('AskKnowledgeQuestionUseCase', () => {
         title: 'How do I update my discovery preferences?',
         scopeHash: 'scope-hash-1',
       }),
+    );
+    expect(pruneExcessThreads).toHaveBeenCalledWith(
+      'member',
+      'user-1',
+      'scope-hash-1',
+      KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL,
     );
 
     const second = await useCase.execute({

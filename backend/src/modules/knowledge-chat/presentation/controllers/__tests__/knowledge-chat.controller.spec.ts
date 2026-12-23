@@ -83,6 +83,7 @@ function makeThreadRepository(): jest.Mocked<IKnowledgeChatThreadRepository> {
     appendTurn: jest.fn().mockResolvedValue(null),
     renameThread: jest.fn().mockResolvedValue(null),
     deleteThread: jest.fn().mockResolvedValue(true),
+    pruneExcessThreads: jest.fn().mockResolvedValue(undefined),
   };
 }
 

@@ -6,7 +6,6 @@ import {
   CreateKnowledgeChatThreadInput,
   IKnowledgeChatThreadRepository,
 } from '../../../domain/interfaces/knowledge-chat-thread-repository.interface';
-import { KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL } from '../../../domain/constants/knowledge-chat-thread.constant';
 import {
   KnowledgeChatPrincipalType,
   KnowledgeChatThread,
@@ -69,7 +68,6 @@ export class MongoKnowledgeChatThreadRepository implements IKnowledgeChatThreadR
   async createThread(input: CreateKnowledgeChatThreadInput): Promise<KnowledgeChatThread> {
     const created = new this._model(KnowledgeChatThreadPersistenceMapper.toPersistence(input));
     const saved = await created.save();
-    await this._enforceThreadCap(input.principalType, input.principalId, input.scopeHash);
     return KnowledgeChatThreadPersistenceMapper.toDomain(saved);
   }
 
@@ -153,15 +151,16 @@ export class MongoKnowledgeChatThreadRepository implements IKnowledgeChatThreadR
     return (result.deletedCount ?? 0) > 0;
   }
 
-  private async _enforceThreadCap(
+  async pruneExcessThreads(
     principalType: KnowledgeChatPrincipalType,
     principalId: string,
     scopeHash: string,
+    maxThreads: number,
   ): Promise<void> {
     const excessDocs = await this._model
       .find({ principalType, principalId, scopeHash })
       .sort({ lastActivityAt: -1 })
-      .skip(KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL)
+      .skip(maxThreads)
       .select({ _id: 1 })
       .exec();
 

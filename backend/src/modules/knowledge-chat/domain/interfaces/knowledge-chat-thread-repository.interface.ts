@@ -62,4 +62,11 @@ export interface IKnowledgeChatThreadRepository {
     principalId: string,
     scopeHash: string,
   ): Promise<boolean>;
+
+  pruneExcessThreads(
+    principalType: KnowledgeChatPrincipalType,
+    principalId: string,
+    scopeHash: string,
+    maxThreads: number,
+  ): Promise<void>;
 }
