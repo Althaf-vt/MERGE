@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../constants/app-routes.constant';
 import type { ApiResponse } from '../../types/api-response.types';
+import { KnowledgeChatThinkingIndicator } from './KnowledgeChatThinkingIndicator';
 import type {
     AskKnowledgeQuestionPayload,
     KnowledgeAskResponseDto,
@@ -282,11 +283,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                         )}
                     </div>
                 ))}
-                {isSending && (
-                    <div className={[styles.bubble, styles.assistantBubble, styles.thinkingBubble].join(' ')}>
-                        <span>Thinking&hellip;</span>
-                    </div>
-                )}
+                {isSending && <KnowledgeChatThinkingIndicator variant={variant} />}
                 {lastFailedQuestion && !isSending && (
                     <div>
                         <button
