@@ -24,7 +24,7 @@ describe('Knowledge Chat Infrastructure Adapters', () => {
     process.env.KNOWLEDGE_GENERATION_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
     process.env.KNOWLEDGE_EMBEDDING_DIMENSION = '768';
     delete process.env.KNOWLEDGE_RERANKER_ENABLED;
-    delete process.env.JINA_API_KEY;
+    delete process.env.VOYAGE_API_KEY;
   });
 
   afterEach(() => {
@@ -186,10 +186,10 @@ describe('Knowledge Chat Infrastructure Adapters', () => {
     expect(fallback[0]?.chunkId).toBe('c1');
 
     process.env.KNOWLEDGE_RERANKER_ENABLED = 'true';
-    process.env.JINA_API_KEY = 'jina-test-key';
+    process.env.VOYAGE_API_KEY = 'voyage-test-key';
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: () => Promise.resolve({ results: [{ index: 1, relevance_score: 0.98 }] }),
+      json: () => Promise.resolve({ data: [{ index: 1, relevance_score: 0.98 }] }),
     } as Response);
 
     const reranked = await reranker.rerank('Lumen schedule', passages, 1);

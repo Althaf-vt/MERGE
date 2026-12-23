@@ -23,7 +23,7 @@ describe('loadKnowledgeChatConfig', () => {
     delete process.env.KNOWLEDGE_GENERATION_PAID_FALLBACK;
     delete process.env.KNOWLEDGE_GENERATION_PROVIDER;
     delete process.env.KNOWLEDGE_RERANKER_ENABLED;
-    delete process.env.JINA_API_KEY;
+    delete process.env.VOYAGE_API_KEY;
     process.env.KNOWLEDGE_S3_BUCKET = 'merge-knowledge-private';
     process.env.QDRANT_URL = 'https://qdrant.example.com:6333';
     process.env.GEMINI_API_KEY = 'gemini-test-key';
@@ -107,7 +107,7 @@ describe('loadKnowledgeChatConfig', () => {
     process.env.KNOWLEDGE_RERANKER_ENABLED = 'true';
     expect(loadKnowledgeChatConfig().reranker.isValid).toBe(false);
 
-    process.env.JINA_API_KEY = 'jina-test-key';
+    process.env.VOYAGE_API_KEY = 'voyage-test-key';
     expect(loadKnowledgeChatConfig().reranker.isValid).toBe(true);
   });
 });
