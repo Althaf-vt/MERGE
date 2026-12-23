@@ -2,8 +2,9 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { SchemaTypes } from 'mongoose';
 import { KNOWLEDGE_CHAT_PRINCIPAL_TYPES } from '../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeChatThreadMessage } from '../../domain/interfaces/knowledge-chat-thread.types';
+import { KNOWLEDGE_CHAT_THREAD_COLLECTION } from '../constants/knowledge-chat-thread-persistence.constant';
 
-@Schema({ timestamps: true, collection: 'knowledge_chat_sessions' })
+@Schema({ timestamps: true, collection: KNOWLEDGE_CHAT_THREAD_COLLECTION })
 export class KnowledgeChatThreadSchemaClass {
   @Prop({
     type: String,
