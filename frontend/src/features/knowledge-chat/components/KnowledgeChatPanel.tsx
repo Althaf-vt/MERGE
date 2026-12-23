@@ -82,13 +82,14 @@ const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelP
             }}
             onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
             onCloseSidebar={() => setIsSidebarOpen(false)}
-            onNewChat={handleNewChat}
             sidebar={
                 <KnowledgeChatSidebar
+                    title="MERGE Assistant"
                     threads={threads}
                     activeThreadId={activeThreadId}
                     isLoading={isThreadsFetching}
                     variant="member"
+                    onCloseSidebar={() => setIsSidebarOpen(false)}
                     onNewChat={handleNewChat}
                     onSelectThread={(threadId) => void handleSelectThread(threadId)}
                     onRenameThread={handleRenameThread}

@@ -96,13 +96,14 @@ const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> 
             }}
             onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
             onCloseSidebar={() => setIsSidebarOpen(false)}
-            onNewChat={handleNewChat}
             sidebar={
                 <KnowledgeChatSidebar
+                    title="Admin Assistant"
                     threads={threads}
                     activeThreadId={activeThreadId}
                     isLoading={isThreadsFetching}
                     variant="admin"
+                    onCloseSidebar={() => setIsSidebarOpen(false)}
                     onNewChat={handleNewChat}
                     onSelectThread={(threadId) => void handleSelectThread(threadId)}
                     onRenameThread={handleRenameThread}
