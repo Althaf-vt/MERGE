@@ -2,12 +2,16 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   KNOWLEDGE_CHAT_FIXED_MESSAGES,
   KNOWLEDGE_CHAT_PROMPT,
+  KNOWLEDGE_RATE_LIMIT_PROVIDERS,
   KNOWLEDGE_SAFETY_PATTERNS,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
 import {
+  KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL,
+  KNOWLEDGE_CHAT_PRINCIPAL_TYPES,
   KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES,
   KNOWLEDGE_CHAT_THREAD_PREVIEW_MAX_LENGTH,
   KNOWLEDGE_CHAT_THREAD_TITLE_MAX_LENGTH,
+  KNOWLEDGE_CHAT_THREAD_TRUNCATION_ELLIPSIS,
   KNOWLEDGE_CHAT_THREAD_TTL_MS,
 } from '../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
@@ -95,7 +99,10 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     }
 
     const settings = this._runtimeConfig.getSettings();
-    const isEnabled = command.principalType === 'admin' ? settings.adminChatEnabled : settings.memberChatEnabled;
+    const isEnabled =
+      command.principalType === KNOWLEDGE_CHAT_PRINCIPAL_TYPES.ADMIN
+        ? settings.adminChatEnabled
+        : settings.memberChatEnabled;
     const fallbackNav: readonly KnowledgeNavigationLink[] = navMatch
       ? [{ target: navMatch.target, label: navMatch.label }]
       : [];
@@ -114,7 +121,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
 
     try {
       await this._rateLimit.reserveProviderQuota(
-        'embedding',
+        KNOWLEDGE_RATE_LIMIT_PROVIDERS.EMBEDDING,
         settings.embeddingQuota.requestsPerMinute,
         settings.embeddingQuota.requestsPerDay,
       );
@@ -152,7 +159,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
 
       const excerpts = this._verifier.toNumberedExcerpts(eligible);
       await this._rateLimit.reserveProviderQuota(
-        'generation',
+        KNOWLEDGE_RATE_LIMIT_PROVIDERS.GENERATION,
         settings.generationQuota.requestsPerMinute,
         settings.generationQuota.requestsPerDay,
       );
@@ -270,6 +277,12 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       lastActivityAt: now,
       expiresAt,
     });
+    await this._threadRepository.pruneExcessThreads(
+      command.principalType,
+      command.principalId,
+      scopeHash,
+      KNOWLEDGE_CHAT_MAX_THREADS_PER_PRINCIPAL,
+    );
     return created.id;
   }
 
@@ -278,7 +291,8 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     if (normalized.length <= maxLength) {
       return normalized;
     }
-    return `${normalized.slice(0, maxLength - 3).trimEnd()}...`;
+    const sliceLength = Math.max(0, maxLength - KNOWLEDGE_CHAT_THREAD_TRUNCATION_ELLIPSIS.length);
+    return `${normalized.slice(0, sliceLength).trimEnd()}${KNOWLEDGE_CHAT_THREAD_TRUNCATION_ELLIPSIS}`;
   }
 
   private async _retrieveCandidates(
