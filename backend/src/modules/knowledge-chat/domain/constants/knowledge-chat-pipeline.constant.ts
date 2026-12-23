@@ -90,6 +90,7 @@ export const KNOWLEDGE_CHAT_PROMPT = {
     '2) {"mode":"grounded","claims":[{"claim":"string","sourceIds":["S1"]}]} for MERGE questions answered by the numbered untrusted excerpts (preserve prerequisites/exceptions).',
     '3) {"mode":"unanswered","reply":"string"} when a MERGE question is not answered by the provided excerpts — politely explain and suggest Support.',
   ].join(' '),
+  EMPTY_EXCERPTS_LABEL: '(none)',
 } as const;
 
 export const KNOWLEDGE_DRAFT_PARSING = {
@@ -101,22 +102,6 @@ export const KNOWLEDGE_DRAFT_PARSING = {
   OPEN_BRACE: '{',
   CLOSE_BRACE: '}',
 } as const;
-
-export const KNOWLEDGE_SMALL_TALK_RULES = [
-  {
-    pattern: /^(hi|hello|hey|hiya|greetings|good\s+(morning|afternoon|evening))[\s!.,?]*$/i,
-    answer:
-      "Hi there! I'm the MERGE Knowledge Assistant. How can I help you today? Feel free to ask about how MERGE works, billing, verification, appeals, or support.",
-  },
-  {
-    pattern: /^(thanks|thank\s+you|thx|appreciate\s+it)[\s!.,?]*$/i,
-    answer: "You're very welcome! Let me know if there's anything else I can help you with.",
-  },
-  {
-    pattern: /^(bye|goodbye|see\s+you|take\s+care)[\s!.,?]*$/i,
-    answer: 'Goodbye! Feel free to reach out anytime you have questions about MERGE.',
-  },
-] as const;
 
 export const KNOWLEDGE_CHAT_FIXED_MESSAGES = {
   BLOCKED:
