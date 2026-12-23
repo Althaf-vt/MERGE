@@ -1,3 +1,4 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -19,6 +20,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { LumenModule } from './modules/lumen/lumen.module';
 import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
 import { AdminUserInspectorModule } from './modules/admin-user-inspector/admin-user-inspector.module';
+import { KnowledgeChatModule } from './modules/knowledge-chat/knowledge-chat.module';
 import { MaintenanceModeGuard } from './modules/system-settings/presentation/guards/maintenance-mode.guard';
 
 @Module({
@@ -28,6 +30,16 @@ import { MaintenanceModeGuard } from './modules/system-settings/presentation/gua
 
     // Global MongoDB connection
     MongooseModule.forRoot(EnvConfig.database.mongoUri),
+
+    // Global BullMQ Redis connection
+    BullModule.forRoot({
+      connection: {
+        url: EnvConfig.redis.uri,
+        lazyConnect: true,
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
+      },
+    }),
 
     EventEmitterModule.forRoot(),
 
@@ -47,6 +59,7 @@ import { MaintenanceModeGuard } from './modules/system-settings/presentation/gua
     LumenModule,
     AdminDashboardModule,
     AdminUserInspectorModule,
+    KnowledgeChatModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: MaintenanceModeGuard }],
 })

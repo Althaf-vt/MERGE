@@ -1,0 +1,227 @@
+.panel {
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.adminVariant {
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    background: var(--admin-surface, transparent);
+    color: var(--admin-text-primary, #f8fafc);
+    box-shadow: none;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: inherit;
+}
+
+.subtitle {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.adminVariant .subtitle {
+    color: var(--admin-text-subtle, #94a3b8);
+    font-size: 11px;
+}
+
+.clearBtn {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #4b5563;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.adminVariant .clearBtn {
+    border-color: var(--admin-border, #2a2f3a);
+    color: var(--admin-text-secondary, #cbd5e1);
+}
+
+.thread {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.adminVariant .thread {
+    flex: 1;
+    max-height: none;
+}
+
+.emptyNote {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 2px 0;
+}
+
+.adminVariant .emptyNote {
+    color: var(--admin-text-subtle, #94a3b8);
+    font-size: 12px;
+}
+
+.bubble {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.userBubble {
+    align-self: flex-end;
+    background: #f3e8ff;
+    border: 1px solid #d8b4fe;
+    color: #111827;
+    max-width: 85%;
+}
+
+.adminVariant .userBubble {
+    background: rgba(99, 102, 241, 0.16);
+    border-color: rgba(99, 102, 241, 0.35);
+    color: inherit;
+}
+
+.assistantBubble {
+    align-self: flex-start;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: #111827;
+    max-width: 92%;
+}
+
+.thinkingBubble {
+    font-style: italic;
+    opacity: 0.75;
+}
+
+.adminVariant .assistantBubble {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: inherit;
+}
+
+.errorBubble {
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #ef4444;
+}
+
+.navRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.navBtn {
+    background: #ffffff;
+    border: 1px solid #7c3aed;
+    color: #6d28d9;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adminVariant .navBtn {
+    background: transparent;
+    border-color: rgba(99, 102, 241, 0.5);
+    color: inherit;
+}
+
+.form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    color: #111827;
+    font-size: 13px;
+}
+
+.input::placeholder {
+    color: #9ca3af;
+}
+
+.adminVariant .input {
+    border-color: var(--admin-border, #2a2f3a);
+    background: var(--admin-bg, transparent);
+    color: var(--admin-text-primary, inherit);
+}
+
+.submitBtn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #7c3aed;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adminVariant .submitBtn {
+    border: 1px solid var(--admin-border, #2a2f3a);
+    background: var(--admin-text-primary, #f8fafc);
+    color: var(--admin-bg, #0f172a);
+}
+
+.cancelBtn,
+.retryBtn {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adminVariant .cancelBtn,
+.adminVariant .retryBtn {
+    border-color: var(--admin-border, #2a2f3a);
+    background: transparent;
+    color: var(--admin-text-secondary, inherit);
+}
+
+.submitBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

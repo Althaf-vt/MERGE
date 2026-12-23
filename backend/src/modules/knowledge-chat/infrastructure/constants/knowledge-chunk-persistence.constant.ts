@@ -1,0 +1,17 @@
+export const KNOWLEDGE_CHUNK_BSON_FIELDS = {
+  CHUNK_ID: 'chunk_id',
+  DOCUMENT_ID: 'document_id',
+  REVISION: 'revision',
+  BUILD_ID: 'build_id',
+  ORDINAL: 'ordinal',
+  TEXT: 'text',
+  VECTOR: 'vector',
+  PROFILE_ID: 'profile_id',
+  AUDIENCE: 'audience',
+  ACCESS_GROUP: 'access_group',
+  EFFECTIVE_FROM: 'effective_from',
+  EFFECTIVE_UNTIL: 'effective_until',
+  CITATION_TITLE: 'citation_title',
+  CITATION_SECTION: 'citation_section',
+  CITATION_PAGE: 'citation_page',
+} as const;

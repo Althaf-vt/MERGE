@@ -134,8 +134,10 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
     const { accessToken } = (api.getState() as RootState).auth;
     let result = await baseQuery(args, api, extraOptions);
 
+    const requestUrl = typeof args === 'string' ? args : args.url;
+    const isKnowledgeChatRequest = requestUrl.startsWith(API_ENDPOINTS.KNOWLEDGE_CHAT.BASE);
     const maintenanceError = extractMaintenanceError(result.error);
-    if (maintenanceError.isMaintenance) {
+    if (maintenanceError.isMaintenance && !isKnowledgeChatRequest) {
         api.dispatch(setRuntimeMaintenanceActive(maintenanceError.message));
         return result;
     }
@@ -164,7 +166,6 @@ export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, Fetch
     }
     // --------------------------------------------------------------
 
-    const requestUrl = typeof args === 'string' ? args : args.url;
     const isRefreshRequest = requestUrl === API_ENDPOINTS.AUTH.REFRESH;
     const isAuthRequest =
         requestUrl === API_ENDPOINTS.AUTH.LOGIN ||

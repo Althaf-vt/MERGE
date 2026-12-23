@@ -3,6 +3,7 @@ import { AI_CONFIG_DEFAULTS } from '../constants/ai-config.constant';
 import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
+import { KNOWLEDGE_CHAT_CONFIG_DEFAULTS } from '../constants/knowledge-chat-config.constant';
 
 function readPositiveInteger(value: string | undefined, fallback: number, minimum = 1): number {
   const parsed = Number(value);
@@ -430,6 +431,258 @@ export const EnvConfig = {
       const configuredPath =
         process.env.AADHAAR_ROOT_CERT_PATH || 'assets/kyc-docs-public-keys/uidai_offline_publickey.cer';
       return path.isAbsolute(configuredPath) ? configuredPath : path.resolve(process.cwd(), configuredPath);
+    },
+  },
+
+  // Knowledge Chat (RAG - LangChain.js + Gemini Embeddings + Atlas Vector Search + OpenRouter)
+  knowledgeChat: {
+    get awsRegion(): string {
+      return readOptionalTrimmedString(process.env.AWS_REGION) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.AWS_REGION;
+    },
+    get s3Bucket(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_S3_BUCKET) ??
+        readOptionalTrimmedString(process.env.AWS_S3_BUCKET) ??
+        ''
+      );
+    },
+    get catalogS3Key(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_CATALOG_S3_KEY) ?? KNOWLEDGE_CHAT_CONFIG_DEFAULTS.CATALOG_S3_KEY
+      );
+    },
+    get memberChunksCollection(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_CHUNKS_COLLECTION) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MEMBER_CHUNKS_COLLECTION
+      );
+    },
+    get adminChunksCollection(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_CHUNKS_COLLECTION) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.ADMIN_CHUNKS_COLLECTION
+      );
+    },
+    get qdrantUrl(): string {
+      return readOptionalTrimmedString(process.env.QDRANT_URL) ?? '';
+    },
+    get qdrantCredentialRef(): string {
+      return (
+        readOptionalTrimmedString(process.env.KNOWLEDGE_QDRANT_CREDENTIAL_REF) ??
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.QDRANT_CREDENTIAL_REF
+      );
+    },
+    get memberChatFlag(): boolean {
+      return readOptionalTrimmedString(process.env.KNOWLEDGE_MEMBER_CHAT_ENABLED)?.toLowerCase() === 'true';
+    },
+    get adminChatFlag(): boolean {
+      return readOptionalTrimmedString(process.env.KNOWLEDGE_ADMIN_CHAT_ENABLED)?.toLowerCase() === 'true';
+    },
+    get maxQuestionChars(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_QUESTION_CHARS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_QUESTION_CHARS,
+      );
+    },
+    get maxRetrievedChunks(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_RETRIEVED_CHUNKS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_RETRIEVED_CHUNKS,
+      );
+    },
+    get retrievalCandidateLimit(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_RETRIEVAL_CANDIDATE_LIMIT,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RETRIEVAL_CANDIDATE_LIMIT,
+      );
+    },
+    get rrfK(): number {
+      return readPositiveInteger(process.env.KNOWLEDGE_RRF_K, KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RRF_K);
+    },
+    get maxContextTokens(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_CONTEXT_TOKENS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CONTEXT_TOKENS,
+      );
+    },
+    get maxOutputTokens(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_OUTPUT_TOKENS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_OUTPUT_TOKENS,
+      );
+    },
+    get maxConcurrentPerSession(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_CONCURRENT_PER_SESSION,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_CONCURRENT_PER_SESSION,
+      );
+    },
+    get requestDeadlineMs(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_REQUEST_DEADLINE_MS,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.REQUEST_DEADLINE_MS,
+      );
+    },
+    get maxUploadBytes(): number {
+      return readPositiveInteger(
+        process.env.KNOWLEDGE_MAX_UPLOAD_BYTES,
+        KNOWLEDGE_CHAT_CONFIG_DEFAULTS.MAX_UPLOAD_BYTES,
+      );
+    },
+    embedding: {
+      get integrationMode(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_MODE) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_INTEGRATION_MODE
+        );
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_ENDPOINT
+        );
+      },
+      get model(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_MODEL) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_MODEL
+        );
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_CREDENTIAL_REF
+        );
+      },
+      get dimension(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_DIMENSION,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_DIMENSION,
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_TIMEOUT_MS,
+        );
+      },
+      get freeRpm(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_FREE_RPM,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_FREE_RPM,
+        );
+      },
+      get freeRpd(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_EMBEDDING_FREE_RPD,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.EMBEDDING_FREE_RPD,
+        );
+      },
+      get dataHandlingPermitted(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_DATA_PERMITTED)?.toLowerCase() !== 'false';
+      },
+      get paidFallbackEnabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_EMBEDDING_PAID_FALLBACK)?.toLowerCase() === 'true';
+      },
+    },
+    generation: {
+      get integrationMode(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_MODE) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_INTEGRATION_MODE
+        );
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_ENDPOINT
+        );
+      },
+      get model(): string {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_MODEL) ?? '';
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_CREDENTIAL_REF
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_TIMEOUT_MS,
+        );
+      },
+      get freeRpm(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_FREE_RPM,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_RPM,
+        );
+      },
+      get freeRpd(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_GENERATION_FREE_RPD,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_RPD,
+        );
+      },
+      get dataHandlingPermitted(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_DATA_PERMITTED)?.toLowerCase() !== 'false';
+      },
+      get paidFallbackEnabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_GENERATION_PAID_FALLBACK)?.toLowerCase() === 'true';
+      },
+    },
+    reranker: {
+      get enabled(): boolean {
+        return readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_ENABLED)?.toLowerCase() === 'true';
+      },
+      get provider(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_PROVIDER) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_PROVIDER
+        );
+      },
+      get endpoint(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_ENDPOINT) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_ENDPOINT
+        );
+      },
+      get model(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_MODEL) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_MODEL
+        );
+      },
+      get credentialRef(): string {
+        return (
+          readOptionalTrimmedString(process.env.KNOWLEDGE_RERANKER_CREDENTIAL_REF) ??
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_CREDENTIAL_REF
+        );
+      },
+      get timeoutMs(): number {
+        return readPositiveInteger(
+          process.env.KNOWLEDGE_RERANKER_TIMEOUT_MS,
+          KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_TIMEOUT_MS,
+        );
+      },
+    },
+    resolveCredential(credentialRef: string): string {
+      const normalized = readOptionalTrimmedString(credentialRef);
+      if (!normalized) return '';
+      return readOptionalTrimmedString(process.env[normalized]) ?? '';
     },
   },
 } as const;
