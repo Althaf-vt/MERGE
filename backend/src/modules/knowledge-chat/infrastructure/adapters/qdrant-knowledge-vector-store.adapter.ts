@@ -14,12 +14,14 @@ import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-cha
 import { loadKnowledgeChatConfig } from '../config/knowledge-chat.config';
 import { KNOWLEDGE_CHUNK_BSON_FIELDS } from '../constants/knowledge-chunk-persistence.constant';
 import { toDeterministicPointUuid } from '../persistence/knowledge-chunk-id.helper';
+import { buildQdrantCollectionDefinitions } from '../persistence/qdrant-collection.definition';
 import { KNOWLEDGE_ADAPTER_CONSTANTS, KNOWLEDGE_ADAPTER_ERRORS } from '../constants/knowledge-adapters.constant';
 import { buildSparseTextVector } from './qdrant-sparse-vector.helper';
 
 @Injectable()
 export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStorePort {
   private _client: QdrantClient | null = null;
+  private readonly _ensuredCollections = new Set<KnowledgeAudience>();
 
   buildHybridQueryRequest(queryVector: readonly number[], filter: KnowledgeVectorSearchFilter) {
     const config = loadKnowledgeChatConfig();
@@ -64,6 +66,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
 
   async upsertChunks(audience: KnowledgeAudience, chunks: readonly KnowledgeVectorChunkRecord[]): Promise<void> {
     if (chunks.length === 0) return;
+    await this._ensureCollection(audience);
     const client = this._getClient();
     const collectionName = this._getCollectionName(audience);
 
@@ -112,6 +115,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
       return [];
     }
 
+    await this._ensureCollection(filter.audience);
     const client = this._getClient();
     const collectionName = this._getCollectionName(filter.audience);
     const request = this.buildHybridQueryRequest(queryVector, filter);
@@ -153,6 +157,8 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
     const client = this._getClient();
     const collectionName = this._getCollectionName(audience);
     try {
+      const { exists } = await client.collectionExists(collectionName);
+      if (!exists) return;
       await client.delete(collectionName, {
         wait: true,
         filter: {
@@ -171,6 +177,7 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
   }
 
   async countChunksByBuild(audience: KnowledgeAudience, documentId: string, buildId: string): Promise<number> {
+    await this._ensureCollection(audience);
     const client = this._getClient();
     const collectionName = this._getCollectionName(audience);
     try {
@@ -184,6 +191,38 @@ export class QdrantKnowledgeVectorStoreAdapter implements IKnowledgeVectorStoreP
         exact: true,
       });
       return response.count;
+    } catch (error: unknown) {
+      throw new DomainException(
+        ErrorCode.SERVICE_UNAVAILABLE,
+        `${KNOWLEDGE_ADAPTER_ERRORS.VECTOR_SEARCH_FAILED} ${getErrorMessage(error)}`,
+      );
+    }
+  }
+
+  private async _ensureCollection(audience: KnowledgeAudience): Promise<void> {
+    if (this._ensuredCollections.has(audience)) return;
+    const client = this._getClient();
+    const config = loadKnowledgeChatConfig();
+    const def = buildQdrantCollectionDefinitions(config)[audience];
+    try {
+      const { exists } = await client.collectionExists(def.collectionName);
+      if (!exists) {
+        await client.createCollection(def.collectionName, {
+          vectors: def.vectors,
+          sparse_vectors: def.sparseVectors,
+        });
+        for (const index of def.payloadIndexes) {
+          await client.createPayloadIndex(def.collectionName, {
+            field_name: index.fieldName,
+            field_schema: index.fieldSchema,
+          });
+        }
+        await client.createPayloadIndex(def.collectionName, {
+          field_name: KNOWLEDGE_CHUNK_BSON_FIELDS.DOCUMENT_ID,
+          field_schema: KNOWLEDGE_CHAT_CONFIG_DEFAULTS.QDRANT_PAYLOAD_TYPE_KEYWORD,
+        });
+      }
+      this._ensuredCollections.add(audience);
     } catch (error: unknown) {
       throw new DomainException(
         ErrorCode.SERVICE_UNAVAILABLE,
