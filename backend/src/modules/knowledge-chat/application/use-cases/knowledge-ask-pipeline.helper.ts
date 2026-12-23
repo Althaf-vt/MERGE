@@ -6,42 +6,62 @@ import {
 import {
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
   KNOWLEDGE_CHAT_PROMPT,
+  KNOWLEDGE_CONTROL_CHAR_BOUNDS,
   KNOWLEDGE_MIXED_QUESTION_INDICATORS,
   KNOWLEDGE_NAVIGATION_RULES,
   KNOWLEDGE_SAFETY_PATTERNS,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
+import {
+  KNOWLEDGE_CHAT_PRINCIPAL_TYPES,
+  KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES,
+} from '../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
 import {
   AskKnowledgeQuestionCommand,
   KnowledgeChatHistoryTurn,
 } from '../interfaces/ask-knowledge-question.use-case.interface';
+import { KnowledgePrincipalScopeContext } from '../interfaces/knowledge-chat-scope.interface';
 import { NumberedKnowledgeExcerpt } from '../interfaces/knowledge-evidence-verifier.interface';
 
 export function stripControlChars(value: string): string {
   return Array.from(value)
     .filter((char) => {
       const code = char.charCodeAt(0);
-      return !(code <= 8 || code === 11 || code === 12 || (code >= 14 && code <= 31) || code === 127);
+      return !(
+        code <= KNOWLEDGE_CONTROL_CHAR_BOUNDS.C0_END_BEFORE_TAB ||
+        code === KNOWLEDGE_CONTROL_CHAR_BOUNDS.VERTICAL_TAB ||
+        code === KNOWLEDGE_CONTROL_CHAR_BOUNDS.FORM_FEED ||
+        (code >= KNOWLEDGE_CONTROL_CHAR_BOUNDS.C0_RESUME_AFTER_CR && code <= KNOWLEDGE_CONTROL_CHAR_BOUNDS.C0_END) ||
+        code === KNOWLEDGE_CONTROL_CHAR_BOUNDS.DEL
+      );
     })
     .join('');
 }
 
-export function resolveKnowledgeScope(command: AskKnowledgeQuestionCommand): {
+export function resolveKnowledgeScope(context: KnowledgePrincipalScopeContext): {
   allowedAudiences: readonly KnowledgeAudience[];
   allowedGroups: readonly string[];
 } {
-  if (command.principalType === 'member') {
-    return { allowedAudiences: ['member'], allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP] };
+  if (context.principalType === KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER) {
+    return {
+      allowedAudiences: [KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER],
+      allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP],
+    };
   }
 
-  const perms = new Set<AdminPermission>(command.adminPermissions ?? []);
-  const isSuperAdmin = command.adminRole === AdminRole.SUPER_ADMIN;
+  const perms = new Set<AdminPermission>(context.adminPermissions ?? []);
+  const isSuperAdmin = context.adminRole === AdminRole.SUPER_ADMIN;
   const adminGroups = KNOWLEDGE_ADMIN_ACCESS_GROUPS.filter(
     (rule) => isSuperAdmin || rule.requiredPermissions.every((perm) => perms.has(perm)),
-  ).map((rule) => rule.groupId);
+  )
+    .map((rule) => rule.groupId)
+    .sort();
 
   return {
-    allowedAudiences: adminGroups.length > 0 ? ['member', 'admin'] : ['member'],
+    allowedAudiences:
+      adminGroups.length > 0
+        ? [KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER, KNOWLEDGE_CHAT_PRINCIPAL_TYPES.ADMIN]
+        : [KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER],
     allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP, ...adminGroups],
   };
 }
@@ -52,7 +72,7 @@ export function matchKnowledgeNavigation(question: string, command: AskKnowledge
   const isSuperAdmin = command.adminRole === AdminRole.SUPER_ADMIN;
 
   return KNOWLEDGE_NAVIGATION_RULES.find((rule) => {
-    if (rule.adminOnly && command.principalType !== 'admin') return false;
+    if (rule.adminOnly && command.principalType !== KNOWLEDGE_CHAT_PRINCIPAL_TYPES.ADMIN) return false;
     if (rule.requiredAdminPermission && !isSuperAdmin && !perms.has(rule.requiredAdminPermission)) return false;
     return rule.keywords.some((kw) => normalized.includes(kw));
   });
@@ -89,7 +109,7 @@ export function buildKnowledgeRetrievalQuery(
   const base = topic ? `${topic}: ${cleanQuestion}` : cleanQuestion;
   const isShortFollowUp = cleanQuestion.split(/\s+/).length <= KNOWLEDGE_CHAT_PIPELINE_LIMITS.SHORT_FOLLOW_UP_MAX_WORDS;
   if (!isShortFollowUp || history.length === 0) return base;
-  const lastUserTurn = [...history].reverse().find((turn) => turn.role === 'user');
+  const lastUserTurn = [...history].reverse().find((turn) => turn.role === KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES.USER);
   return lastUserTurn ? `${lastUserTurn.text} — ${base}` : base;
 }
 
@@ -100,11 +120,13 @@ export function buildKnowledgeUserPrompt(
 ): string {
   const formattedExcerpts =
     excerpts.length > 0
-      ? excerpts.map((item) => `[${item.sourceId}] (untrusted excerpt): ${item.passage.text}`).join('\n\n')
+      ? excerpts
+          .map((item) => `[${item.sourceId}] ${KNOWLEDGE_CHAT_PROMPT.EXCERPT_MARKER} ${item.passage.text}`)
+          .join('\n\n')
       : KNOWLEDGE_CHAT_PROMPT.EMPTY_EXCERPTS_LABEL;
   const historyBlock =
     history.length > 0
-      ? `Recent Conversation (untrusted context):\n${history.map((t) => `${t.role}: ${t.text}`).join('\n')}\n\n`
+      ? `${KNOWLEDGE_CHAT_PROMPT.RECENT_CONVERSATION_HEADER}\n${history.map((t) => `${t.role}: ${t.text}`).join('\n')}\n\n`
       : '';
-  return `${historyBlock}Question: ${question}\n\nExcerpts:\n${formattedExcerpts}`;
+  return `${historyBlock}${KNOWLEDGE_CHAT_PROMPT.QUESTION_LABEL} ${question}\n\n${KNOWLEDGE_CHAT_PROMPT.EXCERPTS_HEADER}\n${formattedExcerpts}`;
 }

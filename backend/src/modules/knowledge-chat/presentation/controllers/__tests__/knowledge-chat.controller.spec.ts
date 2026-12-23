@@ -7,18 +7,28 @@ import { JwtAuthGuard } from '../../../../../shared/infrastructure/security/guar
 import { UserSessionGuard } from '../../../../../shared/infrastructure/security/guards/user-session.guard';
 import { AuthenticatedRequest } from '../../../../../shared/infrastructure/security/interfaces/authenticated-request.interface';
 import { AskKnowledgeQuestionDto } from '../../../application/dtos/knowledge-ask.dto';
+import { IDeleteKnowledgeChatThreadUseCase } from '../../../application/interfaces/delete-knowledge-chat-thread.use-case.interface';
+import { IGetKnowledgeChatThreadUseCase } from '../../../application/interfaces/get-knowledge-chat-thread.use-case.interface';
 import { IKnowledgeChatRuntimeConfigPort } from '../../../application/interfaces/knowledge-chat-runtime-config.interface';
 import { IKnowledgeEmbeddingPort } from '../../../application/interfaces/knowledge-embedding.interface';
 import { IKnowledgeGenerationPort } from '../../../application/interfaces/knowledge-generation.interface';
+import { IKnowledgeIdGeneratorPort } from '../../../application/interfaces/knowledge-id-generator.interface';
 import { IKnowledgeRateLimitPort } from '../../../application/interfaces/knowledge-rate-limit.interface';
 import { IKnowledgeRerankerPort } from '../../../application/interfaces/knowledge-reranker.interface';
+import { IKnowledgeScopeHasherPort } from '../../../application/interfaces/knowledge-scope-hasher.interface';
 import { IKnowledgeStoragePort } from '../../../application/interfaces/knowledge-storage.interface';
 import { IKnowledgeVectorStorePort } from '../../../application/interfaces/knowledge-vector-store.interface';
+import { IListKnowledgeChatThreadsUseCase } from '../../../application/interfaces/list-knowledge-chat-threads.use-case.interface';
+import { IRenameKnowledgeChatThreadUseCase } from '../../../application/interfaces/rename-knowledge-chat-thread.use-case.interface';
 import { KnowledgeEvidenceVerifierService } from '../../../application/services/knowledge-evidence-verifier.service';
 import { AskKnowledgeQuestionUseCase } from '../../../application/use-cases/ask-knowledge-question.use-case';
 import { KNOWLEDGE_MEMBER_ACCESS_GROUP } from '../../../domain/constants/knowledge-access-groups.constant';
 import { KNOWLEDGE_NAVIGATION_TARGETS } from '../../../domain/constants/knowledge-chat.constant';
 import { KnowledgeDocument } from '../../../domain/entities/knowledge-document.entity';
+import {
+  CreateKnowledgeChatThreadInput,
+  IKnowledgeChatThreadRepository,
+} from '../../../domain/interfaces/knowledge-chat-thread-repository.interface';
 import { RetrievedKnowledgePassage } from '../../../domain/interfaces/knowledge-chat.types';
 import { AdminKnowledgeChatController } from '../admin-knowledge-chat.controller';
 import { AdminKnowledgeDocumentsController } from '../admin-knowledge-documents.controller';
@@ -54,6 +64,49 @@ function makeEmbeddingPort(): jest.Mocked<IKnowledgeEmbeddingPort> {
     }),
     embedDocuments: jest.fn(),
     embedQuery: jest.fn().mockResolvedValue([0.1, 0.2, 0.3]),
+  };
+}
+
+function makeThreadRepository(): jest.Mocked<IKnowledgeChatThreadRepository> {
+  return {
+    listByPrincipal: jest.fn().mockResolvedValue([]),
+    findByIdForPrincipal: jest.fn().mockResolvedValue(null),
+    createThread: jest.fn((input: CreateKnowledgeChatThreadInput) =>
+      Promise.resolve({
+        id: 'thread-1',
+        ...input,
+        messageCount: input.messages.length,
+        createdAt: input.lastActivityAt,
+        updatedAt: input.lastActivityAt,
+      }),
+    ),
+    appendTurn: jest.fn().mockResolvedValue(null),
+    renameThread: jest.fn().mockResolvedValue(null),
+    deleteThread: jest.fn().mockResolvedValue(true),
+    pruneExcessThreads: jest.fn().mockResolvedValue(undefined),
+  };
+}
+
+function makeScopeHasher(): jest.Mocked<IKnowledgeScopeHasherPort> {
+  return { hashScope: jest.fn().mockReturnValue('scope-hash-1') };
+}
+
+function makeIdGenerator(): jest.Mocked<IKnowledgeIdGeneratorPort> {
+  let seq = 0;
+  return { generateId: jest.fn().mockImplementation(() => `id-${++seq}`) };
+}
+
+function makeThreadUseCases(): {
+  listThreads: jest.Mocked<IListKnowledgeChatThreadsUseCase>;
+  getThread: jest.Mocked<IGetKnowledgeChatThreadUseCase>;
+  renameThread: jest.Mocked<IRenameKnowledgeChatThreadUseCase>;
+  deleteThread: jest.Mocked<IDeleteKnowledgeChatThreadUseCase>;
+} {
+  return {
+    listThreads: { execute: jest.fn().mockResolvedValue([]) },
+    getThread: { execute: jest.fn() },
+    renameThread: { execute: jest.fn() },
+    deleteThread: { execute: jest.fn().mockResolvedValue(undefined) },
   };
 }
 
@@ -173,10 +226,26 @@ describe('KnowledgeChat Controllers & Guarded Pipeline', () => {
       generation,
       rateLimit,
       new KnowledgeEvidenceVerifierService(),
+      makeThreadRepository(),
+      makeScopeHasher(),
+      makeIdGenerator(),
     );
 
-    const memberController = new KnowledgeChatController(useCase);
-    const adminController = new AdminKnowledgeChatController(useCase);
+    const threadUseCases = makeThreadUseCases();
+    const memberController = new KnowledgeChatController(
+      useCase,
+      threadUseCases.listThreads,
+      threadUseCases.getThread,
+      threadUseCases.renameThread,
+      threadUseCases.deleteThread,
+    );
+    const adminController = new AdminKnowledgeChatController(
+      useCase,
+      threadUseCases.listThreads,
+      threadUseCases.getThread,
+      threadUseCases.renameThread,
+      threadUseCases.deleteThread,
+    );
 
     const dto = new AskKnowledgeQuestionDto();
     dto.question = 'When do members receive monthly credits?';
@@ -279,9 +348,19 @@ describe('KnowledgeChat Controllers & Guarded Pipeline', () => {
       },
       { acquireSessionSlot: jest.fn().mockResolvedValue(jest.fn()), reserveProviderQuota: jest.fn() },
       new KnowledgeEvidenceVerifierService(),
+      makeThreadRepository(),
+      makeScopeHasher(),
+      makeIdGenerator(),
     );
 
-    const controller = new KnowledgeChatController(useCase);
+    const threadUseCases = makeThreadUseCases();
+    const controller = new KnowledgeChatController(
+      useCase,
+      threadUseCases.listThreads,
+      threadUseCases.getThread,
+      threadUseCases.renameThread,
+      threadUseCases.deleteThread,
+    );
     const dto = new AskKnowledgeQuestionDto();
     dto.question = 'What is in the guide?';
 

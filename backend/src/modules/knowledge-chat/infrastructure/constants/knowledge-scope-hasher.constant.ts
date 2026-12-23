@@ -1,0 +1,2 @@
+export const KNOWLEDGE_SCOPE_HASH_ALGORITHM = 'sha256';
+export const KNOWLEDGE_SCOPE_HASH_DIGEST_ENCODING = 'hex';
