@@ -127,4 +127,14 @@ describe('KnowledgeEvidenceVerifierService', () => {
     );
     expect(result).toBeNull();
   });
+
+  it('extracts JSON wrapped in <think> tags or prose and normalizes sourceIds', () => {
+    const excerpts = service.toNumberedExcerpts([makePassage({ chunkId: 'c-1', documentId: 'doc-1' })]);
+    const wrapped = `<think>Reasoning here</think>Sure! {"claims":[{"claim":"Credits expire monthly.","sourceIds":["1","[S1]"]}]} Hope that helps!`;
+
+    const verified = service.verifyAndFormatDraft(wrapped, excerpts);
+    expect(verified).not.toBeNull();
+    expect(verified?.answer).toBe('Credits expire monthly.');
+    expect(verified?.usedDocumentIds).toEqual(['doc-1']);
+  });
 });

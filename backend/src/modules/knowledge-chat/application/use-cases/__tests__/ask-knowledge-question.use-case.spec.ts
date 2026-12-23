@@ -242,4 +242,40 @@ describe('AskKnowledgeQuestionUseCase', () => {
     expect(callFilter.allowedAccessGroups).toContain('reports-view');
     expect(callFilter.allowedAccessGroups).not.toContain('report-operators');
   });
+
+  it('replies warmly to greetings without calling embedding or generation providers', async () => {
+    const { useCase, embedQuery, generateAnswer } = createHarness();
+
+    const result = await useCase.execute({
+      requestId: 'req-7',
+      principalType: 'member',
+      principalId: 'user-1',
+      question: 'Hello!',
+    });
+
+    expect(result.outcome).toBe('answered');
+    expect(result.answer).toContain('MERGE Knowledge Assistant');
+    expect(embedQuery).not.toHaveBeenCalled();
+    expect(generateAnswer).not.toHaveBeenCalled();
+  });
+
+  it('forwards sanitized multi-turn history to generation prompt for follow-up context', async () => {
+    const { useCase, generateAnswer } = createHarness();
+
+    await useCase.execute({
+      requestId: 'req-8',
+      principalType: 'member',
+      principalId: 'user-1',
+      question: 'Tell me more',
+      history: [
+        { role: 'user', text: 'How do discovery preferences work?' },
+        { role: 'assistant', text: 'You can update them in your profile.' },
+      ],
+    });
+
+    const firstCall = (generateAnswer.mock.calls as unknown[][])[0]?.[0] as { userPrompt?: string } | undefined;
+    const promptArg = firstCall?.userPrompt ?? '';
+    expect(promptArg).toContain('Recent Conversation (untrusted context):');
+    expect(promptArg).toContain('How do discovery preferences work?');
+  });
 });
