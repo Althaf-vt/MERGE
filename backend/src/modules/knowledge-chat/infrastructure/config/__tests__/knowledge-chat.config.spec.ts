@@ -88,6 +88,10 @@ describe('loadKnowledgeChatConfig', () => {
     expect(invalidDim.ingestionEnabled).toBe(false);
 
     setValidBaseEnv();
+    process.env.KNOWLEDGE_GENERATION_MODEL = 'openrouter/free';
+    expect(loadKnowledgeChatConfig().generation.isValid).toBe(true);
+
+    setValidBaseEnv();
     process.env.KNOWLEDGE_GENERATION_MODEL = 'google/gemma-3-27b-it:free';
     const updatedGen = loadKnowledgeChatConfig();
     expect(updatedGen.embedding.model).toBe('gemini-embedding-001');
