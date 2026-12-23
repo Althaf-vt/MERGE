@@ -4,6 +4,9 @@ import type { ApiResponse } from '../../../../shared/types/api-response.types';
 import type {
     AskKnowledgeQuestionPayload,
     KnowledgeAskResponseDto,
+    KnowledgeChatThreadDetailDto,
+    KnowledgeChatThreadSummaryDto,
+    RenameKnowledgeChatThreadPayload,
 } from '../../../../shared/types/knowledge-chat.types';
 import type {
     DeleteKnowledgeDocumentPayload,
@@ -99,15 +102,61 @@ export const adminKnowledgeDocumentsApi = adminRootApi.injectEndpoints({
             invalidatesTags: [{ type: 'AdminKnowledgeDocuments', id: 'LIST' }],
         }),
 
-        askAdminKnowledgeQuestion: builder.mutation<
-            ApiResponse<KnowledgeAskResponseDto>,
-            AskKnowledgeQuestionPayload
-        >({
+        askAdminKnowledgeQuestion: builder.mutation<ApiResponse<KnowledgeAskResponseDto>, AskKnowledgeQuestionPayload>({
             query: (body) => ({
                 url: API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.ASK,
                 method: 'POST',
                 body,
             }),
+            invalidatesTags: (result) =>
+                result?.data?.threadId
+                    ? [
+                          { type: 'AdminKnowledgeChatThreads', id: 'LIST' },
+                          { type: 'AdminKnowledgeChatThreads', id: result.data.threadId },
+                      ]
+                    : [],
+        }),
+
+        getAdminKnowledgeChatThreads: builder.query<ApiResponse<readonly KnowledgeChatThreadSummaryDto[]>, void>({
+            query: () => ({
+                url: API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.THREADS,
+                method: 'GET',
+            }),
+            providesTags: [{ type: 'AdminKnowledgeChatThreads', id: 'LIST' }],
+        }),
+
+        getAdminKnowledgeChatThreadById: builder.query<ApiResponse<KnowledgeChatThreadDetailDto>, string>({
+            query: (threadId) => ({
+                url: API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.THREAD_BY_ID(threadId),
+                method: 'GET',
+            }),
+            providesTags: (_result, _error, threadId) => [{ type: 'AdminKnowledgeChatThreads', id: threadId }],
+        }),
+
+        renameAdminKnowledgeChatThread: builder.mutation<
+            ApiResponse<KnowledgeChatThreadSummaryDto>,
+            RenameKnowledgeChatThreadPayload
+        >({
+            query: ({ threadId, title }) => ({
+                url: API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.THREAD_BY_ID(threadId),
+                method: 'PATCH',
+                body: { title },
+            }),
+            invalidatesTags: (_result, _error, { threadId }) => [
+                { type: 'AdminKnowledgeChatThreads', id: 'LIST' },
+                { type: 'AdminKnowledgeChatThreads', id: threadId },
+            ],
+        }),
+
+        deleteAdminKnowledgeChatThread: builder.mutation<ApiResponse<null>, string>({
+            query: (threadId) => ({
+                url: API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.THREAD_BY_ID(threadId),
+                method: 'DELETE',
+            }),
+            invalidatesTags: (_result, _error, threadId) => [
+                { type: 'AdminKnowledgeChatThreads', id: 'LIST' },
+                { type: 'AdminKnowledgeChatThreads', id: threadId },
+            ],
         }),
     }),
 });
@@ -119,4 +168,9 @@ export const {
     useDeleteKnowledgeDocumentMutation,
     useReEmbedKnowledgeDocumentMutation,
     useAskAdminKnowledgeQuestionMutation,
+    useGetAdminKnowledgeChatThreadsQuery,
+    useGetAdminKnowledgeChatThreadByIdQuery,
+    useLazyGetAdminKnowledgeChatThreadByIdQuery,
+    useRenameAdminKnowledgeChatThreadMutation,
+    useDeleteAdminKnowledgeChatThreadMutation,
 } = adminKnowledgeDocumentsApi;
