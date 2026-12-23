@@ -4,6 +4,7 @@ import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.typ
 import { RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-chat.types';
 import {
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
+  KNOWLEDGE_DRAFT_PARSING,
   KNOWLEDGE_SAFETY_PATTERNS,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
 import {
@@ -75,15 +76,16 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
     const usedDocIds = new Set<string>();
 
     for (const item of draft.claims) {
-      if (item.sourceIds.length === 0) continue;
-      const allValidSources = item.sourceIds.every((id) => excerptById.has(id));
+      const normalizedSourceIds = item.sourceIds.map((id) => this._normalizeSourceId(id));
+      if (normalizedSourceIds.length === 0) continue;
+      const allValidSources = normalizedSourceIds.every((id) => excerptById.has(id));
       if (!allValidSources) continue;
 
       const cleaned = this._sanitizeClaimText(item.claim);
       if (!cleaned) continue;
 
       verifiedSentences.push(cleaned);
-      for (const sourceId of item.sourceIds) {
+      for (const sourceId of normalizedSourceIds) {
         const passage = excerptById.get(sourceId);
         if (passage) usedDocIds.add(passage.documentId);
       }
@@ -110,11 +112,15 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
   }
 
   private _parseDraft(rawText: string): StructuredGenerationDraft | null {
-    const trimmed = rawText.trim();
-    const jsonText = trimmed
+    const withoutThink = rawText.replace(KNOWLEDGE_DRAFT_PARSING.THINK_TAG_MARKER, '').trim();
+    const fenceStripped = withoutThink
       .replace(/^```(?:json)?\s*/i, '')
       .replace(/```$/i, '')
       .trim();
+    const startIdx = fenceStripped.indexOf(KNOWLEDGE_DRAFT_PARSING.OPEN_BRACE);
+    const endIdx = fenceStripped.lastIndexOf(KNOWLEDGE_DRAFT_PARSING.CLOSE_BRACE);
+    const jsonText = startIdx >= 0 && endIdx > startIdx ? fenceStripped.slice(startIdx, endIdx + 1) : fenceStripped;
+
     try {
       const parsed: unknown = JSON.parse(jsonText);
       if (!parsed || typeof parsed !== 'object' || !('claims' in parsed)) return null;
@@ -126,13 +132,22 @@ export class KnowledgeEvidenceVerifierService implements IKnowledgeEvidenceVerif
         if (!entry || typeof entry !== 'object') continue;
         const record = entry as Record<string, unknown>;
         if (typeof record.claim !== 'string' || !Array.isArray(record.sourceIds)) continue;
-        const sourceIds = record.sourceIds.filter((id): id is string => typeof id === 'string');
+        const sourceIds = record.sourceIds
+          .filter((id): id is string | number => typeof id === 'string' || typeof id === 'number')
+          .map((id) => String(id));
         claims.push({ claim: record.claim, sourceIds });
       }
       return { claims };
     } catch {
       return null;
     }
+  }
+
+  private _normalizeSourceId(rawId: string): string {
+    const trimmed = rawId.trim();
+    const match = KNOWLEDGE_DRAFT_PARSING.SOURCE_ID_PATTERN.exec(trimmed);
+    if (!match) return trimmed;
+    return `${KNOWLEDGE_DRAFT_PARSING.SOURCE_ID_PREFIX}${match[1]}`;
   }
 
   private _sanitizeClaimText(rawClaim: string): string | null {
