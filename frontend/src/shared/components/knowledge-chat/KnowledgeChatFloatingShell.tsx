@@ -4,9 +4,15 @@ import styles from './KnowledgeChatFloatingShell.module.css';
 interface KnowledgeChatFloatingShellProps {
     readonly title: string;
     readonly launcherLabel?: string;
+    readonly showLauncher?: boolean;
+    readonly variant?: 'member' | 'admin';
     readonly isOpen: boolean;
-    readonly onOpen: () => void;
+    readonly isSidebarOpen: boolean;
+    readonly onOpen?: () => void;
     readonly onClose: () => void;
+    readonly onToggleSidebar: () => void;
+    readonly onCloseSidebar: () => void;
+    readonly onNewChat: () => void;
     readonly sidebar: React.ReactNode;
     readonly children: React.ReactNode;
 }
@@ -18,10 +24,10 @@ interface WindowBounds {
     readonly height: number;
 }
 
-const DEFAULT_WIDTH = 720;
-const DEFAULT_HEIGHT = 560;
-const MIN_WIDTH = 440;
-const MIN_HEIGHT = 400;
+const DEFAULT_WIDTH = 430;
+const DEFAULT_HEIGHT = 580;
+const MIN_WIDTH = 360;
+const MIN_HEIGHT = 420;
 const VIEWPORT_MARGIN = 16;
 const MOBILE_BREAKPOINT = 768;
 
@@ -55,9 +61,15 @@ const clampBoundsToViewport = (bounds: WindowBounds): WindowBounds => {
 export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProps> = ({
     title,
     launcherLabel = 'Ask MERGE',
+    showLauncher = true,
+    variant = 'member',
     isOpen,
+    isSidebarOpen,
     onOpen,
     onClose,
+    onToggleSidebar,
+    onCloseSidebar,
+    onNewChat,
     sidebar,
     children,
 }) => {
@@ -66,12 +78,24 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
         typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
     );
     const [isInteracting, setIsInteracting] = useState(false);
+    const shellRef = useRef<HTMLDivElement | null>(null);
+    const launcherRef = useRef<HTMLButtonElement | null>(null);
+    const wasOpenRef = useRef(false);
     const interactionRef = useRef<{
         mode: 'drag' | 'resize';
         startX: number;
         startY: number;
         origin: WindowBounds;
     } | null>(null);
+
+    useEffect(() => {
+        if (isOpen && !wasOpenRef.current) {
+            shellRef.current?.focus();
+        } else if (!isOpen && wasOpenRef.current) {
+            launcherRef.current?.focus();
+        }
+        wasOpenRef.current = isOpen;
+    }, [isOpen]);
 
     useEffect(() => {
         const handleResize = () => {
@@ -85,13 +109,18 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                onClose();
+            if (event.key !== 'Escape') return;
+            const activeInShell = shellRef.current?.contains(document.activeElement) ?? false;
+            if (!isMobile && !activeInShell) return;
+            if (isSidebarOpen) {
+                onCloseSidebar();
+                return;
             }
+            onClose();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
+    }, [isOpen, isMobile, isSidebarOpen, onClose, onCloseSidebar]);
 
     useEffect(() => {
         if (!isInteracting) return;
@@ -154,9 +183,30 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
         setIsInteracting(true);
     };
 
+    const handleResizeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const step = 20;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let dx = 0;
+        let dy = 0;
+        if (event.key === 'ArrowRight') dx = step;
+        else if (event.key === 'ArrowLeft') dx = -step;
+        else if (event.key === 'ArrowDown') dy = step;
+        else if (event.key === 'ArrowUp') dy = -step;
+        else return;
+
+        event.preventDefault();
+        setBounds((prev) => ({
+            ...prev,
+            width: clamp(prev.width + dx, MIN_WIDTH, Math.max(MIN_WIDTH, vw - prev.x - VIEWPORT_MARGIN)),
+            height: clamp(prev.height + dy, MIN_HEIGHT, Math.max(MIN_HEIGHT, vh - prev.y - VIEWPORT_MARGIN)),
+        }));
+    };
+
     if (!isOpen) {
+        if (!showLauncher || !onOpen) return null;
         return (
-            <button type="button" className={styles.launcherBtn} onClick={onOpen} aria-label={title}>
+            <button ref={launcherRef} type="button" className={styles.launcherBtn} onClick={onOpen} aria-label={title}>
                 <span className={styles.launcherDot} aria-hidden="true" />
                 <span>{launcherLabel}</span>
             </button>
@@ -172,9 +222,19 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
               height: `${bounds.height}px`,
           };
 
+    const shellClass = [
+        styles.shell,
+        variant === 'admin' ? styles.adminVariant : '',
+        isMobile ? styles.mobileShell : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
     return (
         <div
-            className={[styles.shell, isMobile ? styles.mobileShell : ''].filter(Boolean).join(' ')}
+            ref={shellRef}
+            tabIndex={-1}
+            className={shellClass}
             style={desktopStyle}
             role="dialog"
             aria-modal={isMobile}
@@ -187,19 +247,79 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
                     startInteraction('drag', e);
                 }}
             >
-                <span className={styles.titleText}>{title}</span>
+                <div className={styles.leftActions}>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={onToggleSidebar}
+                        aria-label="Toggle recent chats"
+                        aria-expanded={isSidebarOpen}
+                        title="Recents"
+                    >
+                        <svg
+                            aria-hidden="true"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <line x1="9" y1="4" x2="9" y2="20" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={onNewChat}
+                        aria-label="New chat"
+                        title="New chat"
+                    >
+                        <svg
+                            aria-hidden="true"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                    <span className={styles.titleText}>{title}</span>
+                </div>
                 <button
                     type="button"
-                    className={styles.closeBtn}
+                    className={styles.iconBtn}
                     onClick={onClose}
                     aria-label="Close knowledge assistant"
+                    title="Close"
                 >
-                    &times;
+                    <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                    >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                 </button>
             </div>
 
             <div className={styles.body}>
-                {sidebar}
+                {isSidebarOpen && (
+                    <>
+                        <div className={styles.sidebarBackdrop} onClick={onCloseSidebar} aria-hidden="true" />
+                        <div className={styles.sidebarOverlay}>{sidebar}</div>
+                    </>
+                )}
                 <div className={styles.main}>{children}</div>
             </div>
 
@@ -207,7 +327,9 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
                 <div
                     className={styles.resizeHandle}
                     role="separator"
+                    tabIndex={0}
                     aria-label="Resize assistant window"
+                    onKeyDown={handleResizeKeyDown}
                     onPointerDown={(e) => startInteraction('resize', e)}
                 />
             )}
