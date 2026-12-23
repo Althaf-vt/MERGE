@@ -10,7 +10,7 @@ export interface KnowledgeChatHistoryTurn {
 }
 
 export interface AskKnowledgeQuestionCommand {
-  readonly requestId: string;
+  readonly requestId?: string;
   readonly principalType: KnowledgeAudience;
   readonly principalId: string;
   readonly adminRole?: AdminRole;

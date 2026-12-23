@@ -73,24 +73,17 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
   ) {}
 
   async execute(command: AskKnowledgeQuestionCommand): Promise<KnowledgeAskResponseDto> {
+    const requestId = command.requestId ?? this._idGenerator.generateId();
     const cleanQuestion = stripControlChars(command.question).trim();
     if (!cleanQuestion) {
-      return KnowledgeAskMapper.toResponseDto(
-        command.requestId,
-        'clarify',
-        KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE,
-      );
+      return KnowledgeAskMapper.toResponseDto(requestId, 'clarify', KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE);
     }
 
     if (KNOWLEDGE_SAFETY_PATTERNS.PROMPT_INJECTION.some((pattern) => pattern.test(cleanQuestion))) {
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'blocked', KNOWLEDGE_CHAT_FIXED_MESSAGES.BLOCKED);
+      return KnowledgeAskMapper.toResponseDto(requestId, 'blocked', KNOWLEDGE_CHAT_FIXED_MESSAGES.BLOCKED);
     }
     if (KNOWLEDGE_SAFETY_PATTERNS.SENSITIVE_DATA.some((pattern) => pattern.test(cleanQuestion))) {
-      return KnowledgeAskMapper.toResponseDto(
-        command.requestId,
-        'clarify',
-        KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE,
-      );
+      return KnowledgeAskMapper.toResponseDto(requestId, 'clarify', KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE);
     }
 
     const { allowedAudiences, allowedGroups } = resolveKnowledgeScope(command);
@@ -98,7 +91,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     if (navMatch && !isMixedKnowledgeQuestion(cleanQuestion)) {
       const navigation: readonly KnowledgeNavigationLink[] = [{ target: navMatch.target, label: navMatch.label }];
       const threadId = await this._persistTurn(command, cleanQuestion, 'navigate', navMatch.answer, navigation);
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'navigate', navMatch.answer, navigation, threadId);
+      return KnowledgeAskMapper.toResponseDto(requestId, 'navigate', navMatch.answer, navigation, threadId);
     }
 
     const settings = this._runtimeConfig.getSettings();
@@ -109,7 +102,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
 
     if (!isEnabled) {
       return KnowledgeAskMapper.toResponseDto(
-        command.requestId,
+        requestId,
         navMatch ? 'navigate' : 'insufficient_evidence',
         navMatch ? navMatch.answer : KNOWLEDGE_CHAT_FIXED_MESSAGES.FEATURE_DISABLED,
         fallbackNav,
@@ -174,7 +167,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       const verified = this._verifier.verifyAndFormatDraft(generated.rawText, excerpts);
       if (!verified) {
         this._logger.warn(
-          `RAG draft failed verification (requestId=${command.requestId}, model=${generated.model}, eligible=${eligible.length})`,
+          `RAG draft failed verification (requestId=${requestId}, model=${generated.model}, eligible=${eligible.length})`,
         );
         const threadId = await this._persistTurn(
           command,
@@ -184,7 +177,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
           fallbackNav,
         );
         return KnowledgeAskMapper.toResponseDto(
-          command.requestId,
+          requestId,
           'insufficient_evidence',
           KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
           fallbackNav,
@@ -206,7 +199,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
           fallbackNav,
         );
         return KnowledgeAskMapper.toResponseDto(
-          command.requestId,
+          requestId,
           'insufficient_evidence',
           KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
           fallbackNav,
@@ -215,7 +208,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       }
 
       const threadId = await this._persistTurn(command, cleanQuestion, 'answered', verified.answer, fallbackNav);
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', verified.answer, fallbackNav, threadId);
+      return KnowledgeAskMapper.toResponseDto(requestId, 'answered', verified.answer, fallbackNav, threadId);
     } finally {
       await releaseSlot();
     }
