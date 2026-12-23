@@ -87,11 +87,14 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         return `kb-msg-${messageSeqRef.current}`;
     };
 
-    const submitQuestion = async (rawText: string) => {
+    const submitQuestion = async (rawText: string, isRetry = false) => {
         const trimmed = rawText.trim();
         if (!trimmed || isSending) return;
 
-        const history: readonly KnowledgeChatHistoryTurn[] = messages
+        const baseMessages = isRetry ? messages.filter((msg, idx) => !(idx === messages.length - 1 && msg.isError)) : messages;
+        const historySource = isRetry ? baseMessages.slice(0, -1) : baseMessages;
+
+        const history: readonly KnowledgeChatHistoryTurn[] = historySource
             .filter((msg) => !msg.isError)
             .slice(-MAX_HISTORY_TURNS)
             .map((msg) => ({
@@ -101,7 +104,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
 
         setLastFailedQuestion(null);
         setQuestion('');
-        setMessages((prev) => [...prev, { id: nextId(), role: 'user', text: trimmed }]);
+        setMessages(isRetry ? baseMessages : [...baseMessages, { id: nextId(), role: 'user', text: trimmed }]);
         setIsSending(true);
 
         const handle = onAsk(history.length > 0 ? { question: trimmed, history } : { question: trimmed });
@@ -220,7 +223,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                         <button
                             type="button"
                             className={styles.retryBtn}
-                            onClick={() => submitQuestion(lastFailedQuestion)}
+                            onClick={() => submitQuestion(lastFailedQuestion, true)}
                         >
                             Retry Last Question
                         </button>
