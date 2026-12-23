@@ -5,6 +5,7 @@ import type { ApiResponse } from '../../types/api-response.types';
 import type {
     AskKnowledgeQuestionPayload,
     KnowledgeAskResponseDto,
+    KnowledgeChatHistoryTurn,
     KnowledgeNavigationLinkDto,
     KnowledgeNavigationTarget,
 } from '../../types/knowledge-chat.types';
@@ -32,6 +33,9 @@ interface KnowledgeChatWidgetProps {
     readonly onAsk: (payload: AskKnowledgeQuestionPayload) => AbortableAskHandle;
 }
 
+const MAX_HISTORY_TURNS = 6;
+const MAX_HISTORY_TEXT_CHARS = 500;
+
 const ALLOWLISTED_ROUTES: Readonly<Record<KnowledgeNavigationTarget, string>> = {
     billing: APP_ROUTES.PROFILE.BILLING,
     support: APP_ROUTES.SUPPORT.CENTER,
@@ -53,6 +57,7 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
     const [isSending, setIsSending] = useState(false);
     const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
     const inFlightRef = useRef<AbortableAskHandle | null>(null);
+    const threadRef = useRef<HTMLDivElement | null>(null);
     const messageSeqRef = useRef(0);
 
     useEffect(() => {
@@ -70,6 +75,13 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         };
     }, []);
 
+    useEffect(() => {
+        const threadEl = threadRef.current;
+        if (threadEl) {
+            threadEl.scrollTop = threadEl.scrollHeight;
+        }
+    }, [messages, isSending]);
+
     const nextId = (): string => {
         messageSeqRef.current += 1;
         return `kb-msg-${messageSeqRef.current}`;
@@ -79,18 +91,27 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
         const trimmed = rawText.trim();
         if (!trimmed || isSending) return;
 
+        const history: readonly KnowledgeChatHistoryTurn[] = messages
+            .filter((msg) => !msg.isError)
+            .slice(-MAX_HISTORY_TURNS)
+            .map((msg) => ({
+                role: msg.role,
+                text: msg.text.slice(0, MAX_HISTORY_TEXT_CHARS),
+            }));
+
         setLastFailedQuestion(null);
         setQuestion('');
         setMessages((prev) => [...prev, { id: nextId(), role: 'user', text: trimmed }]);
         setIsSending(true);
 
-        const handle = onAsk({ question: trimmed });
+        const handle = onAsk(history.length > 0 ? { question: trimmed, history } : { question: trimmed });
         inFlightRef.current = handle;
 
         try {
             const response = await handle.unwrap();
             const payload = response.data;
-            const answerText = payload?.answer || 'The published guides do not establish an answer to that question.';
+            const answerText =
+                payload?.answer || "I couldn't find an answer to that in our published MERGE guides yet.";
             setMessages((prev) => [
                 ...prev,
                 {
@@ -157,8 +178,10 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                 )}
             </div>
 
-            <div className={styles.thread} aria-live="polite">
-                {messages.length === 0 && <p className={styles.emptyNote}>Ask a general question about MERGE guides.</p>}
+            <div ref={threadRef} className={styles.thread} aria-live="polite">
+                {messages.length === 0 && !isSending && (
+                    <p className={styles.emptyNote}>Ask a general question about MERGE guides.</p>
+                )}
                 {messages.map((msg) => (
                     <div
                         key={msg.id}
@@ -187,6 +210,11 @@ export const KnowledgeChatWidget: React.FC<KnowledgeChatWidgetProps> = ({
                         )}
                     </div>
                 ))}
+                {isSending && (
+                    <div className={`${styles.bubble} ${styles.assistantBubble} ${styles.thinkingBubble}`}>
+                        <span>Thinking...</span>
+                    </div>
+                )}
                 {lastFailedQuestion && !isSending && (
                     <div>
                         <button

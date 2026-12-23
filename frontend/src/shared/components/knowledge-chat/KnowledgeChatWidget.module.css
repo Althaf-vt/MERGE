@@ -119,6 +119,11 @@
     max-width: 92%;
 }
 
+.thinkingBubble {
+    font-style: italic;
+    opacity: 0.75;
+}
+
 .adminVariant .assistantBubble {
     background: rgba(148, 163, 184, 0.08);
     border-color: rgba(148, 163, 184, 0.25);
