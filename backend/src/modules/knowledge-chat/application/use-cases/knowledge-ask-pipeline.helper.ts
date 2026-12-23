@@ -5,10 +5,10 @@ import {
 } from '../../domain/constants/knowledge-access-groups.constant';
 import {
   KNOWLEDGE_CHAT_PIPELINE_LIMITS,
+  KNOWLEDGE_CHAT_PROMPT,
   KNOWLEDGE_MIXED_QUESTION_INDICATORS,
   KNOWLEDGE_NAVIGATION_RULES,
   KNOWLEDGE_SAFETY_PATTERNS,
-  KNOWLEDGE_SMALL_TALK_RULES,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
 import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
 import {
@@ -24,11 +24,6 @@ export function stripControlChars(value: string): string {
       return !(code <= 8 || code === 11 || code === 12 || (code >= 14 && code <= 31) || code === 127);
     })
     .join('');
-}
-
-export function matchKnowledgeSmallTalk(question: string): string | null {
-  const matched = KNOWLEDGE_SMALL_TALK_RULES.find((rule) => rule.pattern.test(question));
-  return matched ? matched.answer : null;
 }
 
 export function resolveKnowledgeScope(command: AskKnowledgeQuestionCommand): {
@@ -103,9 +98,10 @@ export function buildKnowledgeUserPrompt(
   excerpts: readonly NumberedKnowledgeExcerpt[],
   history: readonly KnowledgeChatHistoryTurn[],
 ): string {
-  const formattedExcerpts = excerpts
-    .map((item) => `[${item.sourceId}] (untrusted excerpt): ${item.passage.text}`)
-    .join('\n\n');
+  const formattedExcerpts =
+    excerpts.length > 0
+      ? excerpts.map((item) => `[${item.sourceId}] (untrusted excerpt): ${item.passage.text}`).join('\n\n')
+      : KNOWLEDGE_CHAT_PROMPT.EMPTY_EXCERPTS_LABEL;
   const historyBlock =
     history.length > 0
       ? `Recent Conversation (untrusted context):\n${history.map((t) => `${t.role}: ${t.text}`).join('\n')}\n\n`

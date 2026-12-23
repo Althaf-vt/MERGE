@@ -32,7 +32,6 @@ import {
   buildKnowledgeUserPrompt,
   isMixedKnowledgeQuestion,
   matchKnowledgeNavigation,
-  matchKnowledgeSmallTalk,
   resolveKnowledgeScope,
   sanitizeKnowledgeHistory,
   stripControlChars,
@@ -72,11 +71,6 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         'clarify',
         KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE,
       );
-    }
-
-    const smallTalkReply = matchKnowledgeSmallTalk(cleanQuestion);
-    if (smallTalkReply) {
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', smallTalkReply);
     }
 
     const { allowedAudiences, allowedGroups } = resolveKnowledgeScope(command);
@@ -142,18 +136,6 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         profile.profileId,
         new Date(),
       );
-
-      if (eligible.length === 0) {
-        this._logger.warn(
-          `No eligible RAG passages (requestId=${command.requestId}, candidates=${candidates.length}, reranked=${reranked.length}, audiences=${allowedAudiences.join(',')})`,
-        );
-        return KnowledgeAskMapper.toResponseDto(
-          command.requestId,
-          'insufficient_evidence',
-          KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
-          fallbackNav,
-        );
-      }
 
       const excerpts = this._verifier.toNumberedExcerpts(eligible);
       await this._rateLimit.reserveProviderQuota(
@@ -244,6 +226,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     allowedAudiences: readonly KnowledgeAudience[],
     allowedGroups: readonly string[],
   ): Promise<boolean> {
+    if (usedDocumentIds.length === 0) return true;
     const { documents } = await this._storage.readCatalog();
     return usedDocumentIds.every((docId) => {
       const doc = documents.find((item) => item.documentId === docId);
