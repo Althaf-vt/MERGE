@@ -1,0 +1,101 @@
+.cloud {
+    --fc-sky-top: #6d28d9;
+    --fc-sky-bottom: #a855f7;
+    --fc-sky-light: rgba(216, 180, 254, 0.55);
+    --fc-white: #ffffff;
+    --fc-frost: #f5f3ff;
+    --fc-tint: rgba(139, 92, 246, 0.22);
+    --fc-hole-1: #6d28d9;
+    --fc-hole-2: #9333ea;
+    --fc-eye-drop: rgba(109, 40, 217, 0.14);
+    --fc-eye-shade: rgba(76, 29, 149, 0.28);
+    --fc-halo: rgba(168, 85, 247, 0.22);
+    --fc-edge: rgba(124, 58, 237, 0.4);
+    --fc-shadow: rgba(76, 29, 149, 0.48);
+    --fc-ground: rgba(76, 29, 149, 0.4);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.adminVariant {
+    --fc-sky-top: #18181b;
+    --fc-sky-bottom: #312e81;
+    --fc-sky-light: rgba(165, 180, 252, 0.35);
+    --fc-white: #fafafa;
+    --fc-frost: #eef2ff;
+    --fc-tint: rgba(99, 102, 241, 0.24);
+    --fc-hole-1: #312e81;
+    --fc-hole-2: #6366f1;
+    --fc-eye-drop: rgba(49, 46, 129, 0.18);
+    --fc-eye-shade: rgba(30, 27, 75, 0.32);
+    --fc-halo: rgba(99, 102, 241, 0.25);
+    --fc-edge: rgba(129, 140, 248, 0.4);
+    --fc-shadow: rgba(15, 23, 42, 0.55);
+    --fc-ground: rgba(15, 23, 42, 0.45);
+}
+
+:global([data-theme='light']) .adminVariant {
+    --fc-sky-top: #4f46e5;
+    --fc-sky-bottom: #818cf8;
+    --fc-sky-light: rgba(224, 231, 255, 0.55);
+    --fc-white: #ffffff;
+    --fc-frost: #eef2ff;
+    --fc-tint: rgba(99, 102, 241, 0.2);
+    --fc-hole-1: #4338ca;
+    --fc-hole-2: #6366f1;
+    --fc-eye-drop: rgba(67, 56, 202, 0.14);
+    --fc-eye-shade: rgba(49, 46, 129, 0.26);
+    --fc-halo: rgba(99, 102, 241, 0.22);
+    --fc-edge: rgba(79, 70, 229, 0.38);
+    --fc-shadow: rgba(49, 46, 129, 0.42);
+    --fc-ground: rgba(49, 46, 129, 0.35);
+}
+
+.svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.halo {
+    fill: var(--fc-halo);
+}
+
+.edge {
+    fill: var(--fc-edge);
+}
+
+.shadow {
+    fill: var(--fc-shadow);
+}
+
+.tint {
+    fill: var(--fc-tint);
+}
+
+.eyeDrop {
+    fill: var(--fc-eye-drop);
+}
+
+.eyeShade {
+    stroke: var(--fc-eye-shade);
+}
+
+.withBg {
+    --fc-halo: rgba(255, 255, 255, 0.72);
+    --fc-edge: rgba(255, 255, 255, 0.5);
+    --fc-shadow: var(--fc-ground);
+    background:
+        radial-gradient(60% 55% at 62% 42%, var(--fc-sky-light), transparent 70%),
+        linear-gradient(180deg, var(--fc-sky-top), var(--fc-sky-bottom));
+}
