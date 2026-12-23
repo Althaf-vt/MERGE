@@ -107,6 +107,7 @@ export const adminRootApi = createApi({
         'AdminSupportMetrics',
         'AdminLumen',
         'AdminKnowledgeDocuments',
+        'AdminKnowledgeChatThreads',
         'AdminDashboard',
     ],
     endpoints: () => ({}),
