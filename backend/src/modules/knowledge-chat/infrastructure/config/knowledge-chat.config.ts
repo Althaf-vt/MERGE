@@ -49,7 +49,7 @@ function isApprovedRerankerConfig(
 ): boolean {
   if (!enabled) return false;
   if (!apiKey || !model || provider !== KNOWLEDGE_CHAT_CONFIG_DEFAULTS.RERANKER_PROVIDER) return false;
-  return KNOWLEDGE_CHAT_APPROVED_PROVIDERS.RERANKER.jina.endpoints.includes(endpoint);
+  return KNOWLEDGE_CHAT_APPROVED_PROVIDERS.RERANKER.voyage.endpoints.includes(endpoint);
 }
 
 export function loadKnowledgeChatConfig(): KnowledgeChatConfig {

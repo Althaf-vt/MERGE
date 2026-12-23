@@ -45,10 +45,10 @@ export const KNOWLEDGE_CHAT_CONFIG_DEFAULTS = {
   GENERATION_FREE_RPD: 200,
 
   // Cross-Encoder Reranker Defaults
-  RERANKER_PROVIDER: 'jina',
-  RERANKER_ENDPOINT: 'https://api.jina.ai/v1/rerank',
-  RERANKER_MODEL: 'jina-reranker-v2-base-multilingual',
-  RERANKER_CREDENTIAL_REF: 'JINA_API_KEY',
+  RERANKER_PROVIDER: 'voyage',
+  RERANKER_ENDPOINT: 'https://api.voyageai.com/v1/rerank',
+  RERANKER_MODEL: 'rerank-3-lite',
+  RERANKER_CREDENTIAL_REF: 'VOYAGE_API_KEY',
   RERANKER_TIMEOUT_MS: 8000,
 } as const;
 
@@ -74,8 +74,8 @@ export const KNOWLEDGE_CHAT_APPROVED_PROVIDERS = {
     },
   },
   RERANKER: {
-    jina: {
-      endpoints: ['https://api.jina.ai/v1/rerank'] as readonly string[],
+    voyage: {
+      endpoints: ['https://api.voyageai.com/v1/rerank'] as readonly string[],
     },
   },
 } as const;
