@@ -64,27 +64,41 @@
 }
 
 .titleBar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 8px 10px;
     background: transparent;
     border-bottom: 1px solid rgba(229, 231, 235, 0.7);
-    cursor: grab;
+    cursor: move;
     user-select: none;
     touch-action: none;
+    transition: background-color 0.15s ease;
+}
+
+.titleBar:hover {
+    background: rgba(15, 23, 42, 0.025);
 }
 
 .adminVariant .titleBar {
     border-bottom-color: var(--admin-border, #2a2f3a);
 }
 
-.titleBar:active {
-    cursor: grabbing;
+.adminVariant .titleBar:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+:global([data-theme='light']) .adminVariant .titleBar:hover {
+    background: rgba(15, 23, 42, 0.03);
 }
 
 .mobileShell .titleBar {
     cursor: default;
+}
+
+.mobileShell .titleBar:hover {
+    background: transparent;
 }
 
 .leftActions {
