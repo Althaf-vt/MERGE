@@ -1,0 +1,334 @@
+.sidebar {
+    width: 224px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-right: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 12px 10px;
+    min-height: 0;
+}
+
+.adminVariant {
+    background: var(--admin-surface-elevated, rgba(15, 23, 42, 0.72));
+    border-right-color: var(--admin-border, #2a2f3a);
+    color: var(--admin-text-primary, #f8fafc);
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.collapsed {
+    width: 48px;
+    align-items: center;
+    padding: 12px 6px;
+}
+
+.topActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.newChatBtn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #7c3aed;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.newChatBtn:hover {
+    background: #6d28d9;
+}
+
+.adminVariant .newChatBtn {
+    background: #6366f1;
+    border-radius: 4px;
+}
+
+.adminVariant .newChatBtn:hover {
+    background: #4f46e5;
+}
+
+.collapseBtn,
+.collapsedNewBtn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #4b5563;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.adminVariant .collapseBtn,
+.adminVariant .collapsedNewBtn {
+    border-color: var(--admin-border, #2a2f3a);
+    color: var(--admin-text-secondary, #cbd5e1);
+    border-radius: 4px;
+}
+
+.sectionHeader {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    padding: 4px 4px 0;
+}
+
+.adminVariant .sectionHeader {
+    color: var(--admin-text-subtle, #94a3b8);
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.emptyState {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 8px 4px;
+    line-height: 1.4;
+}
+
+.adminVariant .emptyState {
+    color: var(--admin-text-subtle, #94a3b8);
+}
+
+.item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 8px;
+    padding: 2px 4px;
+}
+
+.item:hover,
+.activeItem,
+.menuOpenItem {
+    background: #ede9fe;
+}
+
+.adminVariant .item {
+    border-radius: 4px;
+}
+
+.adminVariant .item:hover,
+.adminVariant .activeItem,
+.adminVariant .menuOpenItem {
+    background: rgba(99, 102, 241, 0.16);
+}
+
+.threadBtn {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    text-align: left;
+    padding: 7px 6px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.threadTitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.moreBtn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #4b5563;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.adminVariant .moreBtn {
+    color: var(--admin-text-secondary, #cbd5e1);
+}
+
+.item:hover .moreBtn,
+.item:focus-within .moreBtn,
+.activeItem .moreBtn,
+.menuOpenItem .moreBtn {
+    opacity: 1;
+}
+
+@media (hover: none), (max-width: 767px) {
+    .moreBtn {
+        opacity: 1;
+    }
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: 4px;
+    z-index: 20;
+    min-width: 112px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.adminVariant .menu {
+    background: var(--admin-surface, #0f172a);
+    border-color: var(--admin-border, #2a2f3a);
+}
+
+.menuItem {
+    background: transparent;
+    border: none;
+    color: #111827;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.menuItem:hover {
+    background: #f3f4f6;
+}
+
+.adminVariant .menuItem {
+    color: var(--admin-text-primary, #f8fafc);
+}
+
+.adminVariant .menuItem:hover {
+    background: rgba(148, 163, 184, 0.14);
+}
+
+.dangerMenuItem {
+    color: #dc2626;
+}
+
+.adminVariant .dangerMenuItem {
+    color: #f87171;
+}
+
+.renameForm,
+.deleteConfirmBox {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 4px;
+}
+
+.renameInput {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #7c3aed;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: #ffffff;
+    color: #111827;
+}
+
+.adminVariant .renameInput {
+    border-color: #6366f1;
+    background: var(--admin-surface, #0f172a);
+    color: var(--admin-text-primary, #f8fafc);
+    font-family: inherit;
+}
+
+.deletePrompt {
+    font-size: 12px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.adminVariant .deletePrompt {
+    color: #f87171;
+}
+
+.inlineActionRow {
+    display: flex;
+    gap: 6px;
+}
+
+.confirmBtn,
+.dangerConfirmBtn,
+.cancelBtn {
+    flex: 1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirmBtn {
+    background: #7c3aed;
+    color: #ffffff;
+    border: none;
+}
+
+.adminVariant .confirmBtn {
+    background: #6366f1;
+}
+
+.dangerConfirmBtn {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+}
+
+.cancelBtn {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #4b5563;
+}
+
+.adminVariant .cancelBtn {
+    border-color: var(--admin-border, #2a2f3a);
+    color: var(--admin-text-secondary, #cbd5e1);
+}
+
+.confirmBtn:disabled,
+.dangerConfirmBtn:disabled,
+.cancelBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
