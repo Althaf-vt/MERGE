@@ -15,6 +15,7 @@ import {
   AskKnowledgeQuestionCommand,
   KnowledgeChatHistoryTurn,
 } from '../interfaces/ask-knowledge-question.use-case.interface';
+import { KnowledgePrincipalScopeContext } from '../interfaces/knowledge-chat-scope.interface';
 import { NumberedKnowledgeExcerpt } from '../interfaces/knowledge-evidence-verifier.interface';
 
 export function stripControlChars(value: string): string {
@@ -26,19 +27,21 @@ export function stripControlChars(value: string): string {
     .join('');
 }
 
-export function resolveKnowledgeScope(command: AskKnowledgeQuestionCommand): {
+export function resolveKnowledgeScope(context: KnowledgePrincipalScopeContext): {
   allowedAudiences: readonly KnowledgeAudience[];
   allowedGroups: readonly string[];
 } {
-  if (command.principalType === 'member') {
+  if (context.principalType === 'member') {
     return { allowedAudiences: ['member'], allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP] };
   }
 
-  const perms = new Set<AdminPermission>(command.adminPermissions ?? []);
-  const isSuperAdmin = command.adminRole === AdminRole.SUPER_ADMIN;
+  const perms = new Set<AdminPermission>(context.adminPermissions ?? []);
+  const isSuperAdmin = context.adminRole === AdminRole.SUPER_ADMIN;
   const adminGroups = KNOWLEDGE_ADMIN_ACCESS_GROUPS.filter(
     (rule) => isSuperAdmin || rule.requiredPermissions.every((perm) => perms.has(perm)),
-  ).map((rule) => rule.groupId);
+  )
+    .map((rule) => rule.groupId)
+    .sort();
 
   return {
     allowedAudiences: adminGroups.length > 0 ? ['member', 'admin'] : ['member'],
