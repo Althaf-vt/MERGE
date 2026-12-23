@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import Redis from 'ioredis';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
@@ -14,10 +14,18 @@ import {
 
 @Injectable()
 export class KnowledgeRateLimitService implements IKnowledgeRateLimitPort, OnModuleDestroy {
+  private readonly _logger = new Logger(KnowledgeRateLimitService.name);
   private readonly _redis: Redis;
 
   constructor() {
-    this._redis = new Redis(EnvConfig.redis.uri, { lazyConnect: true });
+    this._redis = new Redis(EnvConfig.redis.uri, {
+      lazyConnect: true,
+      maxRetriesPerRequest: null,
+      enableReadyCheck: false,
+    });
+    this._redis.on('error', (error: Error) => {
+      this._logger.warn(`Knowledge rate-limit Redis error: ${error.message}`);
+    });
   }
 
   async onModuleDestroy(): Promise<void> {

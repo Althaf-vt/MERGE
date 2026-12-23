@@ -36,6 +36,8 @@ import { MaintenanceModeGuard } from './modules/system-settings/presentation/gua
       connection: {
         url: EnvConfig.redis.uri,
         lazyConnect: true,
+        maxRetriesPerRequest: null,
+        enableReadyCheck: false,
       },
     }),
 
