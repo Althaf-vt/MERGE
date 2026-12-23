@@ -147,6 +147,10 @@ export const RESPONSE_MESSAGES = {
   KNOWLEDGE_CHAT: {
     ANSWER_GENERATED: 'Knowledge answer generated successfully.',
     SERVICE_UNAVAILABLE: 'Knowledge assistant is temporarily unavailable. Please try again shortly.',
+    THREADS_FETCHED: 'Knowledge chat threads retrieved successfully.',
+    THREAD_FETCHED: 'Knowledge chat thread retrieved successfully.',
+    THREAD_RENAMED: 'Knowledge chat thread renamed successfully.',
+    THREAD_DELETED: 'Knowledge chat thread deleted successfully.',
   },
   ADMIN: {
     TASK_CLAIMED: 'Task claimed successfully.',
@@ -271,6 +275,10 @@ export const RESPONSE_MESSAGES = {
     },
     KNOWLEDGE_CHAT: {
       ANSWER_GENERATED: 'Admin knowledge answer generated successfully.',
+      THREADS_FETCHED: 'Admin knowledge chat threads retrieved successfully.',
+      THREAD_FETCHED: 'Admin knowledge chat thread retrieved successfully.',
+      THREAD_RENAMED: 'Admin knowledge chat thread renamed successfully.',
+      THREAD_DELETED: 'Admin knowledge chat thread deleted successfully.',
     },
   },
 } as const;
