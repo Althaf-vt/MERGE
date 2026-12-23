@@ -99,7 +99,11 @@ describe('Knowledge Chat Infrastructure Adapters', () => {
 
     const vector = await adapter.embedQuery('How does matching work?');
     expect(vector).toHaveLength(768);
+    const norm = Math.sqrt(vector.reduce((sum, val) => sum + val * val, 0));
+    expect(norm).toBeCloseTo(1, 5);
     expect(spy).toHaveBeenCalledWith('How does matching work?');
+    const clientInstance = spy.mock.instances[0] as unknown as { outputDimensionality?: number };
+    expect(clientInstance.outputDimensionality).toBe(768);
 
     jest.spyOn(GoogleGenerativeAIEmbeddings.prototype, 'embedQuery').mockResolvedValueOnce([0.1, 0.2]);
     await expect(adapter.embedQuery('mismatch')).rejects.toBeInstanceOf(DomainException);
