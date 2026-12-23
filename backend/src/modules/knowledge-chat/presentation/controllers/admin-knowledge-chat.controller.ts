@@ -40,6 +40,7 @@ export class AdminKnowledgeChatController {
       adminPermissions: (req.user.permissions ?? []) as AdminPermission[],
       question: dto.question,
       topic: dto.topic,
+      history: dto.history,
       signal: abortController.signal,
     });
     return ApiResponseHelper.success(RESPONSE_MESSAGES.ADMIN.KNOWLEDGE_CHAT.ANSWER_GENERATED, result);
