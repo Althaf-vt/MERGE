@@ -172,6 +172,8 @@ export const API_ENDPOINTS = {
   KNOWLEDGE_CHAT: {
     BASE: 'knowledge-chat',
     ASK: 'ask',
+    THREADS: 'threads',
+    THREAD_BY_ID: 'threads/:threadId',
   },
   ADMIN: {
     BASE: 'admin',
@@ -314,6 +316,8 @@ export const API_ENDPOINTS = {
     KNOWLEDGE_CHAT: {
       BASE: 'admin/knowledge-chat',
       ASK: 'ask',
+      THREADS: 'threads',
+      THREAD_BY_ID: 'threads/:threadId',
     },
   },
 } as const;
