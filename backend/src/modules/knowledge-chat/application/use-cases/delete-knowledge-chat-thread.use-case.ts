@@ -10,17 +10,19 @@ import {
   DeleteKnowledgeChatThreadCommand,
   IDeleteKnowledgeChatThreadUseCase,
 } from '../interfaces/delete-knowledge-chat-thread.use-case.interface';
-import { computeKnowledgeScopeHash } from './knowledge-chat-scope.helper';
+import { IKnowledgeScopeHasherPort, KNOWLEDGE_SCOPE_HASHER_PORT } from '../interfaces/knowledge-scope-hasher.interface';
 
 @Injectable()
 export class DeleteKnowledgeChatThreadUseCase implements IDeleteKnowledgeChatThreadUseCase {
   constructor(
     @Inject(KNOWLEDGE_CHAT_THREAD_REPOSITORY)
     private readonly _threadRepository: IKnowledgeChatThreadRepository,
+    @Inject(KNOWLEDGE_SCOPE_HASHER_PORT)
+    private readonly _scopeHasher: IKnowledgeScopeHasherPort,
   ) {}
 
   async execute(command: DeleteKnowledgeChatThreadCommand): Promise<void> {
-    const scopeHash = computeKnowledgeScopeHash(command);
+    const scopeHash = this._scopeHasher.hashScope(command);
     const deleted = await this._threadRepository.deleteThread(
       command.threadId,
       command.principalType,
