@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAppSelector } from '../../../../app/hooks';
+import { AdminModal } from '../../../../shared/admin/components/admin-modal.component';
 import { AdminPageTransition } from '../../../../shared/admin/components/admin-page-transition.component';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from '../../../../shared/admin/constants/admin-rbac.constants';
+import adminListStyles from '../../../../shared/admin/styles/admin-list-page.module.css';
 import {
     useDeleteKnowledgeDocumentMutation,
     useGetKnowledgeDocumentsQuery,
@@ -9,8 +11,8 @@ import {
     useReplaceKnowledgeDocumentFileMutation,
     useUploadKnowledgeDocumentMutation,
 } from '../api/knowledge-documents.api';
+import { KnowledgeDocumentFormModal } from '../components/KnowledgeDocumentFormModal';
 import { KnowledgeDocumentTable } from '../components/KnowledgeDocumentTable';
-import { KnowledgeDocumentUploadDrawer } from '../components/KnowledgeDocumentUploadDrawer';
 import { KNOWLEDGE_DOCUMENT_POLL_INTERVAL_MS } from '../constants/knowledge-documents.constants';
 import type {
     KnowledgeDocumentItemDto,
@@ -25,7 +27,7 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
         admin?.role === ADMIN_ROLES.SUPER_ADMIN ||
         Boolean(admin?.permissions?.includes(ADMIN_PERMISSIONS.KNOWLEDGE_MANAGE));
 
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
     const [replaceTarget, setReplaceTarget] = useState<KnowledgeDocumentItemDto | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<KnowledgeDocumentItemDto | null>(null);
     const [confirmTitle, setConfirmTitle] = useState('');
@@ -33,10 +35,7 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
 
     const initialQuery = useGetKnowledgeDocumentsQuery(undefined, { skip: !canManage });
     const hasPendingOperations = useMemo(
-        () =>
-            (initialQuery.data?.data ?? []).some(
-                (doc) => doc.status === 'processing' || doc.status === 'removing',
-            ),
+        () => (initialQuery.data?.data ?? []).some((doc) => doc.status === 'processing' || doc.status === 'removing'),
         [initialQuery.data],
     );
 
@@ -50,25 +49,13 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
     const [reEmbedDocument, { isLoading: isReEmbedding }] = useReEmbedKnowledgeDocumentMutation();
     const [deleteDocument, { isLoading: isDeleting }] = useDeleteKnowledgeDocumentMutation();
 
-    useEffect(() => {
-        if (!deleteTarget) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setDeleteTarget(null);
-                setConfirmTitle('');
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [deleteTarget]);
-
     const documents = data?.data ?? [];
     const isMutating = isUploading || isReplacing || isReEmbedding || isDeleting;
 
     if (!canManage) {
         return (
             <AdminPageTransition>
-                <div className={styles.container}>
+                <div className={adminListStyles.container}>
                     <div className={styles.errorBanner}>You do not have permission to manage knowledge documents.</div>
                 </div>
             </AdminPageTransition>
@@ -79,7 +66,7 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
         setActionError(null);
         try {
             await uploadDocument(payload).unwrap();
-            setDrawerOpen(false);
+            setModalOpen(false);
         } catch {
             setActionError('Failed to upload knowledge document. Please verify the file and metadata.');
         }
@@ -89,7 +76,7 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
         setActionError(null);
         try {
             await replaceDocument(payload).unwrap();
-            setDrawerOpen(false);
+            setModalOpen(false);
             setReplaceTarget(null);
         } catch {
             setActionError('Failed to replace knowledge document file.');
@@ -119,13 +106,13 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
 
     return (
         <AdminPageTransition>
-            <div className={styles.container}>
-                <div className={styles.header}>
+            <div className={`${adminListStyles.container} ${styles.page}`}>
+                <header className={adminListStyles.header}>
                     <div>
-                        <h1 className={styles.title}>Knowledge Documents</h1>
-                        <div className={styles.subtitle}>
+                        <h1 className={adminListStyles.title}>Knowledge Documents</h1>
+                        <p className={adminListStyles.subtitle}>
                             Manage member and admin RAG knowledge guides, builds, and re-embeddings
-                        </div>
+                        </p>
                     </div>
                     <button
                         type="button"
@@ -133,64 +120,69 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
                         onClick={() => {
                             setActionError(null);
                             setReplaceTarget(null);
-                            setDrawerOpen(true);
+                            setModalOpen(true);
                         }}
                     >
-                        Upload Document
+                        + Upload Document
                     </button>
-                </div>
+                </header>
 
                 {hasPendingOperations && (
-                    <div className={styles.statusBanner}>
+                    <div className={styles.statusBanner} role="status">
                         Indexing or cleanup is in progress. Status refreshes automatically.
                     </div>
                 )}
 
                 {(isError || actionError) && (
-                    <div className={styles.errorBanner}>
+                    <div className={styles.errorBanner} role="alert">
                         {actionError ?? 'Unable to load knowledge documents.'}
                     </div>
                 )}
 
-                {isLoading ? (
-                    <div className={styles.statusBanner}>Loading knowledge documents...</div>
-                ) : (
-                    <KnowledgeDocumentTable
-                        documents={documents}
-                        isBusy={isMutating}
-                        onReplace={(doc) => {
-                            setActionError(null);
-                            setReplaceTarget(doc);
-                            setDrawerOpen(true);
-                        }}
-                        onReEmbed={handleReEmbed}
-                        onRequestDelete={(doc) => {
-                            setActionError(null);
-                            setDeleteTarget(doc);
-                            setConfirmTitle('');
-                        }}
-                    />
-                )}
+                <KnowledgeDocumentTable
+                    documents={documents}
+                    isLoading={isLoading}
+                    isBusy={isMutating}
+                    onReplace={(doc) => {
+                        setActionError(null);
+                        setReplaceTarget(doc);
+                        setModalOpen(true);
+                    }}
+                    onReEmbed={(doc) => void handleReEmbed(doc)}
+                    onRequestDelete={(doc) => {
+                        setActionError(null);
+                        setDeleteTarget(doc);
+                        setConfirmTitle('');
+                    }}
+                />
 
-                <KnowledgeDocumentUploadDrawer
-                    isOpen={drawerOpen}
+                <KnowledgeDocumentFormModal
+                    isOpen={modalOpen}
                     replaceTarget={replaceTarget}
                     isSubmitting={isUploading || isReplacing}
                     errorMessage={actionError}
                     onClose={() => {
-                        setDrawerOpen(false);
+                        setModalOpen(false);
                         setReplaceTarget(null);
                     }}
                     onUpload={handleUpload}
                     onReplace={handleReplace}
                 />
 
-                {deleteTarget && (
-                    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="Confirm delete">
-                        <div className={styles.modal}>
-                            <h2 className={styles.modalTitle}>Delete Knowledge Document</h2>
-                            <p>
-                                Type <strong>{deleteTarget.title}</strong> to withdraw and queue cleanup.
+                <AdminModal
+                    isOpen={Boolean(deleteTarget)}
+                    onClose={() => {
+                        setDeleteTarget(null);
+                        setConfirmTitle('');
+                    }}
+                    title="Delete Knowledge Document"
+                    subtitle="This action withdraws the document and queues vector cleanup."
+                    size="sm"
+                >
+                    {deleteTarget && (
+                        <div className={styles.deleteBody}>
+                            <p className={styles.deletePrompt}>
+                                Type <strong>{deleteTarget.title}</strong> to confirm deletion.
                             </p>
                             <input
                                 className={styles.modalInput}
@@ -203,7 +195,7 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
                             <div className={styles.modalActions}>
                                 <button
                                     type="button"
-                                    className={styles.secondaryBtn}
+                                    className={adminListStyles.actionButton}
                                     onClick={() => {
                                         setDeleteTarget(null);
                                         setConfirmTitle('');
@@ -215,14 +207,14 @@ export const AdminKnowledgeDocumentsPage: React.FC = () => {
                                     type="button"
                                     className={styles.dangerConfirmBtn}
                                     disabled={isDeleting || confirmTitle.trim() !== deleteTarget.title}
-                                    onClick={handleConfirmDelete}
+                                    onClick={() => void handleConfirmDelete()}
                                 >
                                     {isDeleting ? 'Deleting...' : 'Confirm Delete'}
                                 </button>
                             </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </AdminModal>
             </div>
         </AdminPageTransition>
     );
