@@ -5,10 +5,8 @@ import styles from './KnowledgeChatSidebar.module.css';
 interface KnowledgeChatSidebarProps {
     readonly threads: readonly KnowledgeChatThreadSummaryDto[];
     readonly activeThreadId: string | null;
-    readonly isCollapsed: boolean;
     readonly isLoading?: boolean;
     readonly variant: 'member' | 'admin';
-    readonly onToggleCollapse: () => void;
     readonly onNewChat: () => void;
     readonly onSelectThread: (threadId: string) => void;
     readonly onRenameThread: (threadId: string, title: string) => Promise<void> | void;
@@ -20,10 +18,8 @@ const MAX_THREAD_TITLE_LENGTH = 80;
 export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
     threads,
     activeThreadId,
-    isCollapsed,
     isLoading = false,
     variant,
-    onToggleCollapse,
     onNewChat,
     onSelectThread,
     onRenameThread,
@@ -34,8 +30,10 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
     const [renameDraft, setRenameDraft] = useState('');
     const [confirmDeleteThreadId, setConfirmDeleteThreadId] = useState<string | null>(null);
     const [isMutating, setIsMutating] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
     const sidebarRef = useRef<HTMLElement | null>(null);
     const renameInputRef = useRef<HTMLInputElement | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         if (!openMenuThreadId) return;
@@ -64,7 +62,14 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
         }
     }, [renamingThreadId]);
 
+    useEffect(() => {
+        if (!openMenuThreadId) return;
+        const firstMenuItem = menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
+        firstMenuItem?.focus();
+    }, [openMenuThreadId]);
+
     const startRename = (thread: KnowledgeChatThreadSummaryDto) => {
+        setActionError(null);
         setOpenMenuThreadId(null);
         setConfirmDeleteThreadId(null);
         setRenamingThreadId(thread.id);
@@ -82,16 +87,20 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
             cancelRename();
             return;
         }
+        setActionError(null);
         setIsMutating(true);
         try {
             await onRenameThread(threadId, trimmed);
             cancelRename();
+        } catch {
+            setActionError('Unable to rename chat right now.');
         } finally {
             setIsMutating(false);
         }
     };
 
     const startDeleteConfirm = (threadId: string) => {
+        setActionError(null);
         setOpenMenuThreadId(null);
         setRenamingThreadId(null);
         setConfirmDeleteThreadId(threadId);
@@ -99,48 +108,30 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
 
     const submitDelete = async (threadId: string) => {
         if (isMutating) return;
+        setActionError(null);
         setIsMutating(true);
         try {
             await onDeleteThread(threadId);
             setConfirmDeleteThreadId(null);
+        } catch {
+            setActionError('Unable to delete chat right now.');
         } finally {
             setIsMutating(false);
         }
     };
 
-    const rootClass = [
-        styles.sidebar,
-        variant === 'admin' ? styles.adminVariant : '',
-        isCollapsed ? styles.collapsed : '',
-    ]
-        .filter(Boolean)
-        .join(' ');
+    const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+        if (items.length === 0) return;
+        event.preventDefault();
+        const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex = (currentIndex + delta + items.length) % items.length;
+        items[nextIndex]?.focus();
+    };
 
-    if (isCollapsed) {
-        return (
-            <aside ref={sidebarRef} className={rootClass} aria-label="Chat history sidebar">
-                <button
-                    type="button"
-                    className={styles.collapseBtn}
-                    onClick={onToggleCollapse}
-                    aria-label="Expand recents sidebar"
-                    aria-expanded={false}
-                    title="Expand recents"
-                >
-                    &raquo;
-                </button>
-                <button
-                    type="button"
-                    className={styles.collapsedNewBtn}
-                    onClick={onNewChat}
-                    aria-label="New chat"
-                    title="New chat"
-                >
-                    +
-                </button>
-            </aside>
-        );
-    }
+    const rootClass = [styles.sidebar, variant === 'admin' ? styles.adminVariant : ''].filter(Boolean).join(' ');
 
     return (
         <aside ref={sidebarRef} className={rootClass} aria-label="Chat history sidebar">
@@ -149,19 +140,15 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
                     <span aria-hidden="true">+</span>
                     <span>New chat</span>
                 </button>
-                <button
-                    type="button"
-                    className={styles.collapseBtn}
-                    onClick={onToggleCollapse}
-                    aria-label="Collapse recents sidebar"
-                    aria-expanded={true}
-                    title="Collapse recents"
-                >
-                    &laquo;
-                </button>
             </div>
 
             <div className={styles.sectionHeader}>Recents</div>
+
+            {actionError && (
+                <div className={styles.errorBanner} role="alert">
+                    {actionError}
+                </div>
+            )}
 
             <div className={styles.list} role="list">
                 {isLoading && threads.length === 0 ? (
@@ -274,7 +261,12 @@ export const KnowledgeChatSidebar: React.FC<KnowledgeChatSidebarProps> = ({
                                             &hellip;
                                         </button>
                                         {isMenuOpen && (
-                                            <div className={styles.menu} role="menu">
+                                            <div
+                                                ref={menuRef}
+                                                className={styles.menu}
+                                                role="menu"
+                                                onKeyDown={handleMenuKeyDown}
+                                            >
                                                 <button
                                                     type="button"
                                                     role="menuitem"
