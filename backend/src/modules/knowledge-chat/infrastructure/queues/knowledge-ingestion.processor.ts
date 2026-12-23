@@ -3,6 +3,7 @@ import { Inject, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
+import { getErrorMessage } from '../../../../shared/domain/utils/error.util';
 import {
   IKnowledgeDocumentProcessorPort,
   KNOWLEDGE_DOCUMENT_PROCESSOR_PORT,
@@ -139,7 +140,12 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
         await this._cleanupSupersededArtifacts(entry.audience, entry.documentId, payload);
       }
     } catch (error: unknown) {
-      this._logger.error(`Ingestion failed for documentId=${payload.documentId} op=${payload.operationId}`);
+      const message = getErrorMessage(error);
+      const stack = error instanceof Error ? error.stack : undefined;
+      this._logger.error(
+        `Ingestion failed for documentId=${payload.documentId} op=${payload.operationId}: ${message}`,
+        stack,
+      );
       await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
         if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
         return current.markOperationFailed(payload.operationId, new Date().toISOString());
@@ -149,18 +155,32 @@ export class KnowledgeIngestionProcessor extends WorkerHost implements OnApplica
   }
 
   private async _handleDeleteDocument(payload: KnowledgeIngestionJobPayload): Promise<void> {
-    await this._vectorStore.deleteChunksByBuild(payload.audience, payload.documentId, payload.targetBuildId);
-    if (payload.supersededBuildId) {
-      await this._vectorStore.deleteChunksByBuild(payload.audience, payload.documentId, payload.supersededBuildId);
-    }
-    if (payload.supersededSourceKey) {
-      await this._storage.deleteSourceDocument(payload.supersededSourceKey);
-    }
+    try {
+      await this._vectorStore.deleteChunksByBuild(payload.audience, payload.documentId, payload.targetBuildId);
+      if (payload.supersededBuildId) {
+        await this._vectorStore.deleteChunksByBuild(payload.audience, payload.documentId, payload.supersededBuildId);
+      }
+      if (payload.supersededSourceKey) {
+        await this._storage.deleteSourceDocument(payload.supersededSourceKey);
+      }
 
-    await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
-      if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
-      return current.completeDeletionCleanup(payload.operationId, new Date().toISOString());
-    });
+      await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
+        if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
+        return current.completeDeletionCleanup(payload.operationId, new Date().toISOString());
+      });
+    } catch (error: unknown) {
+      const message = getErrorMessage(error);
+      const stack = error instanceof Error ? error.stack : undefined;
+      this._logger.error(
+        `Deletion failed for documentId=${payload.documentId} op=${payload.operationId}: ${message}`,
+        stack,
+      );
+      await this._updateCatalogDocumentWithRetry(payload.documentId, (current) => {
+        if (current.toSnapshot().pendingOperation?.operationId !== payload.operationId) return null;
+        return current.markOperationFailed(payload.operationId, new Date().toISOString());
+      });
+      throw error;
+    }
   }
 
   private async _verifyBuildVisibility(
