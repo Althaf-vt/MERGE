@@ -36,7 +36,9 @@ function isApprovedGenerationConfig(
   if (paidFallbackEnabled || !dataHandlingPermitted || !apiKey || !model) return false;
   if (provider !== KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_PROVIDER) return false;
   const spec = KNOWLEDGE_CHAT_APPROVED_PROVIDERS.GENERATION.openrouter;
-  const isFreeRoute = model.endsWith(KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_MODEL_SUFFIX);
+  const isFreeRoute =
+    model.endsWith(KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_MODEL_SUFFIX) ||
+    model === KNOWLEDGE_CHAT_CONFIG_DEFAULTS.GENERATION_FREE_ROUTER_MODEL;
   return spec.modes.includes(mode) && spec.endpoints.includes(endpoint) && isFreeRoute;
 }
 
