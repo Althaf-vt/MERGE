@@ -10,6 +10,7 @@ export class ListKnowledgeDocumentsUseCase implements IListKnowledgeDocumentsUse
 
   async execute(): Promise<readonly KnowledgeDocumentItemDto[]> {
     const { documents } = await this._storage.readCatalog();
-    return KnowledgeDocumentMapper.toDtoList(documents);
+    const activeDocuments = documents.filter((doc) => doc.toSnapshot().status !== 'withdrawn');
+    return KnowledgeDocumentMapper.toDtoList(activeDocuments);
   }
 }
