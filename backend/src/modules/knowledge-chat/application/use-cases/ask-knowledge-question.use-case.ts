@@ -4,9 +4,24 @@ import {
   KNOWLEDGE_CHAT_PROMPT,
   KNOWLEDGE_SAFETY_PATTERNS,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
+import {
+  KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES,
+  KNOWLEDGE_CHAT_THREAD_PREVIEW_MAX_LENGTH,
+  KNOWLEDGE_CHAT_THREAD_TITLE_MAX_LENGTH,
+  KNOWLEDGE_CHAT_THREAD_TTL_MS,
+} from '../../domain/constants/knowledge-chat-thread.constant';
 import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
 import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
-import { KnowledgeNavigationLink, RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-chat.types';
+import {
+  IKnowledgeChatThreadRepository,
+  KNOWLEDGE_CHAT_THREAD_REPOSITORY,
+} from '../../domain/interfaces/knowledge-chat-thread-repository.interface';
+import { KnowledgeChatThreadMessage } from '../../domain/interfaces/knowledge-chat-thread.types';
+import {
+  KnowledgeChatOutcome,
+  KnowledgeNavigationLink,
+  RetrievedKnowledgePassage,
+} from '../../domain/interfaces/knowledge-chat.types';
 import { KnowledgeAskResponseDto } from '../dtos/knowledge-ask.dto';
 import {
   AskKnowledgeQuestionCommand,
@@ -22,8 +37,10 @@ import {
   KNOWLEDGE_EVIDENCE_VERIFIER_SERVICE,
 } from '../interfaces/knowledge-evidence-verifier.interface';
 import { IKnowledgeGenerationPort, KNOWLEDGE_GENERATION_PORT } from '../interfaces/knowledge-generation.interface';
+import { IKnowledgeIdGeneratorPort, KNOWLEDGE_ID_GENERATOR_PORT } from '../interfaces/knowledge-id-generator.interface';
 import { IKnowledgeRateLimitPort, KNOWLEDGE_RATE_LIMIT_PORT } from '../interfaces/knowledge-rate-limit.interface';
 import { IKnowledgeRerankerPort, KNOWLEDGE_RERANKER_PORT } from '../interfaces/knowledge-reranker.interface';
+import { IKnowledgeScopeHasherPort, KNOWLEDGE_SCOPE_HASHER_PORT } from '../interfaces/knowledge-scope-hasher.interface';
 import { IKnowledgeStoragePort, KNOWLEDGE_STORAGE_PORT } from '../interfaces/knowledge-storage.interface';
 import { IKnowledgeVectorStorePort, KNOWLEDGE_VECTOR_STORE_PORT } from '../interfaces/knowledge-vector-store.interface';
 import { KnowledgeAskMapper } from '../mappers/knowledge-ask.mapper';
@@ -50,6 +67,9 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     @Inject(KNOWLEDGE_GENERATION_PORT) private readonly _generation: IKnowledgeGenerationPort,
     @Inject(KNOWLEDGE_RATE_LIMIT_PORT) private readonly _rateLimit: IKnowledgeRateLimitPort,
     @Inject(KNOWLEDGE_EVIDENCE_VERIFIER_SERVICE) private readonly _verifier: IKnowledgeEvidenceVerifierService,
+    @Inject(KNOWLEDGE_CHAT_THREAD_REPOSITORY) private readonly _threadRepository: IKnowledgeChatThreadRepository,
+    @Inject(KNOWLEDGE_SCOPE_HASHER_PORT) private readonly _scopeHasher: IKnowledgeScopeHasherPort,
+    @Inject(KNOWLEDGE_ID_GENERATOR_PORT) private readonly _idGenerator: IKnowledgeIdGeneratorPort,
   ) {}
 
   async execute(command: AskKnowledgeQuestionCommand): Promise<KnowledgeAskResponseDto> {
@@ -76,9 +96,9 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     const { allowedAudiences, allowedGroups } = resolveKnowledgeScope(command);
     const navMatch = matchKnowledgeNavigation(cleanQuestion, command);
     if (navMatch && !isMixedKnowledgeQuestion(cleanQuestion)) {
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'navigate', navMatch.answer, [
-        { target: navMatch.target, label: navMatch.label },
-      ]);
+      const navigation: readonly KnowledgeNavigationLink[] = [{ target: navMatch.target, label: navMatch.label }];
+      const threadId = await this._persistTurn(command, cleanQuestion, 'navigate', navMatch.answer, navigation);
+      return KnowledgeAskMapper.toResponseDto(command.requestId, 'navigate', navMatch.answer, navigation, threadId);
     }
 
     const settings = this._runtimeConfig.getSettings();
@@ -156,11 +176,19 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         this._logger.warn(
           `RAG draft failed verification (requestId=${command.requestId}, model=${generated.model}, eligible=${eligible.length})`,
         );
+        const threadId = await this._persistTurn(
+          command,
+          cleanQuestion,
+          'insufficient_evidence',
+          KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
+          fallbackNav,
+        );
         return KnowledgeAskMapper.toResponseDto(
           command.requestId,
           'insufficient_evidence',
           KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
           fallbackNav,
+          threadId,
         );
       }
 
@@ -170,18 +198,94 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         allowedGroups,
       );
       if (!stillValid) {
+        const threadId = await this._persistTurn(
+          command,
+          cleanQuestion,
+          'insufficient_evidence',
+          KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
+          fallbackNav,
+        );
         return KnowledgeAskMapper.toResponseDto(
           command.requestId,
           'insufficient_evidence',
           KNOWLEDGE_CHAT_FIXED_MESSAGES.INSUFFICIENT_EVIDENCE,
           fallbackNav,
+          threadId,
         );
       }
 
-      return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', verified.answer, fallbackNav);
+      const threadId = await this._persistTurn(command, cleanQuestion, 'answered', verified.answer, fallbackNav);
+      return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', verified.answer, fallbackNav, threadId);
     } finally {
       await releaseSlot();
     }
+  }
+
+  private async _persistTurn(
+    command: AskKnowledgeQuestionCommand,
+    question: string,
+    outcome: KnowledgeChatOutcome,
+    answer: string,
+    navigation: readonly KnowledgeNavigationLink[],
+  ): Promise<string> {
+    const scopeHash = this._scopeHasher.hashScope(command);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + KNOWLEDGE_CHAT_THREAD_TTL_MS);
+    const messages: readonly KnowledgeChatThreadMessage[] = [
+      {
+        messageId: this._idGenerator.generateId(),
+        role: KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES.USER,
+        content: question,
+        createdAt: now,
+      },
+      {
+        messageId: this._idGenerator.generateId(),
+        role: KNOWLEDGE_CHAT_THREAD_MESSAGE_ROLES.ASSISTANT,
+        content: answer,
+        outcome,
+        citations: [],
+        navigation,
+        createdAt: now,
+      },
+    ];
+    const lastMessagePreview = this._truncateText(answer, KNOWLEDGE_CHAT_THREAD_PREVIEW_MAX_LENGTH);
+
+    if (command.threadId) {
+      const updated = await this._threadRepository.appendTurn({
+        threadId: command.threadId,
+        principalType: command.principalType,
+        principalId: command.principalId,
+        scopeHash,
+        lastMessagePreview,
+        messages,
+        lastActivityAt: now,
+        expiresAt,
+      });
+      if (updated) {
+        return updated.id;
+      }
+    }
+
+    const title = this._truncateText(question, KNOWLEDGE_CHAT_THREAD_TITLE_MAX_LENGTH);
+    const created = await this._threadRepository.createThread({
+      principalType: command.principalType,
+      principalId: command.principalId,
+      scopeHash,
+      title,
+      lastMessagePreview,
+      messages,
+      lastActivityAt: now,
+      expiresAt,
+    });
+    return created.id;
+  }
+
+  private _truncateText(value: string, maxLength: number): string {
+    const normalized = value.replace(/\s+/g, ' ').trim();
+    if (normalized.length <= maxLength) {
+      return normalized;
+    }
+    return `${normalized.slice(0, maxLength - 3).trimEnd()}...`;
   }
 
   private async _retrieveCandidates(
