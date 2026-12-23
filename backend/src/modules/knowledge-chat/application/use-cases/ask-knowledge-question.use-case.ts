@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import {
   KNOWLEDGE_ADMIN_ACCESS_GROUPS,
@@ -9,15 +9,18 @@ import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.typ
 import { KnowledgeNavigationLink, RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-chat.types';
 import {
   KNOWLEDGE_CHAT_FIXED_MESSAGES,
+  KNOWLEDGE_CHAT_PIPELINE_LIMITS,
   KNOWLEDGE_CHAT_PROMPT,
   KNOWLEDGE_MIXED_QUESTION_INDICATORS,
   KNOWLEDGE_NAVIGATION_RULES,
   KNOWLEDGE_SAFETY_PATTERNS,
+  KNOWLEDGE_SMALL_TALK_RULES,
 } from '../../domain/constants/knowledge-chat-pipeline.constant';
 import { KnowledgeAskResponseDto } from '../dtos/knowledge-ask.dto';
 import {
   AskKnowledgeQuestionCommand,
   IAskKnowledgeQuestionUseCase,
+  KnowledgeChatHistoryTurn,
 } from '../interfaces/ask-knowledge-question.use-case.interface';
 import {
   IKnowledgeChatRuntimeConfigPort,
@@ -38,6 +41,8 @@ import { KnowledgeAskMapper } from '../mappers/knowledge-ask.mapper';
 
 @Injectable()
 export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase {
+  private readonly _logger = new Logger(AskKnowledgeQuestionUseCase.name);
+
   constructor(
     @Inject(KNOWLEDGE_CHAT_RUNTIME_CONFIG_PORT) private readonly _runtimeConfig: IKnowledgeChatRuntimeConfigPort,
     @Inject(KNOWLEDGE_STORAGE_PORT) private readonly _storage: IKnowledgeStoragePort,
@@ -68,6 +73,11 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         'clarify',
         KNOWLEDGE_CHAT_FIXED_MESSAGES.CLARIFY_SENSITIVE,
       );
+    }
+
+    const smallTalkReply = this._matchSmallTalk(cleanQuestion);
+    if (smallTalkReply) {
+      return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', smallTalkReply);
     }
 
     const { allowedAudiences, allowedGroups } = this._resolveScope(command);
@@ -102,7 +112,8 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         settings.embeddingQuota.requestsPerMinute,
         settings.embeddingQuota.requestsPerDay,
       );
-      const queryText = command.topic ? `${command.topic}: ${cleanQuestion}` : cleanQuestion;
+      const history = this._sanitizeHistory(command.history);
+      const queryText = this._buildRetrievalQuery(cleanQuestion, command.topic, history);
       const queryVector = await this._embedding.embedQuery(queryText, command.signal);
       const profile = this._embedding.getActiveProfile();
 
@@ -134,6 +145,9 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       );
 
       if (eligible.length === 0) {
+        this._logger.warn(
+          `No eligible RAG passages (requestId=${command.requestId}, candidates=${candidates.length}, reranked=${reranked.length}, audiences=${allowedAudiences.join(',')})`,
+        );
         return KnowledgeAskMapper.toResponseDto(
           command.requestId,
           'insufficient_evidence',
@@ -151,13 +165,16 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
 
       const generated = await this._generation.generateAnswer({
         systemPrompt: KNOWLEDGE_CHAT_PROMPT.SYSTEM_INSTRUCTION,
-        userPrompt: this._buildUserPrompt(cleanQuestion, excerpts),
+        userPrompt: this._buildUserPrompt(cleanQuestion, excerpts, history),
         maxOutputTokens: settings.maxOutputTokens,
         signal: command.signal,
       });
 
       const verified = this._verifier.verifyAndFormatDraft(generated.rawText, excerpts);
       if (!verified) {
+        this._logger.warn(
+          `RAG draft failed verification (requestId=${command.requestId}, model=${generated.model}, eligible=${eligible.length})`,
+        );
         return KnowledgeAskMapper.toResponseDto(
           command.requestId,
           'insufficient_evidence',
@@ -260,11 +277,55 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     return results;
   }
 
-  private _buildUserPrompt(question: string, excerpts: readonly NumberedKnowledgeExcerpt[]): string {
+  private _matchSmallTalk(question: string): string | null {
+    const matched = KNOWLEDGE_SMALL_TALK_RULES.find((rule) => rule.pattern.test(question));
+    return matched ? matched.answer : null;
+  }
+
+  private _sanitizeHistory(history?: readonly KnowledgeChatHistoryTurn[]): readonly KnowledgeChatHistoryTurn[] {
+    if (!history || history.length === 0) return [];
+    return history
+      .slice(-KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_HISTORY_TURNS)
+      .map((turn) => ({
+        role: turn.role,
+        text: this._stripControlChars(turn.text)
+          .slice(0, KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_HISTORY_MESSAGE_CHARS)
+          .trim(),
+      }))
+      .filter(
+        (turn) =>
+          turn.text.length > 0 &&
+          !KNOWLEDGE_SAFETY_PATTERNS.PROMPT_INJECTION.some((pattern) => pattern.test(turn.text)) &&
+          !KNOWLEDGE_SAFETY_PATTERNS.SENSITIVE_DATA.some((pattern) => pattern.test(turn.text)),
+      );
+  }
+
+  private _buildRetrievalQuery(
+    cleanQuestion: string,
+    topic: string | undefined,
+    history: readonly KnowledgeChatHistoryTurn[],
+  ): string {
+    const base = topic ? `${topic}: ${cleanQuestion}` : cleanQuestion;
+    const isShortFollowUp =
+      cleanQuestion.split(/\s+/).length <= KNOWLEDGE_CHAT_PIPELINE_LIMITS.SHORT_FOLLOW_UP_MAX_WORDS;
+    if (!isShortFollowUp || history.length === 0) return base;
+    const lastUserTurn = [...history].reverse().find((turn) => turn.role === 'user');
+    return lastUserTurn ? `${lastUserTurn.text} — ${base}` : base;
+  }
+
+  private _buildUserPrompt(
+    question: string,
+    excerpts: readonly NumberedKnowledgeExcerpt[],
+    history: readonly KnowledgeChatHistoryTurn[],
+  ): string {
     const formattedExcerpts = excerpts
       .map((item) => `[${item.sourceId}] (untrusted excerpt): ${item.passage.text}`)
       .join('\n\n');
-    return `Question: ${question}\n\nExcerpts:\n${formattedExcerpts}`;
+    const historyBlock =
+      history.length > 0
+        ? `Recent Conversation (untrusted context):\n${history.map((t) => `${t.role}: ${t.text}`).join('\n')}\n\n`
+        : '';
+    return `${historyBlock}Question: ${question}\n\nExcerpts:\n${formattedExcerpts}`;
   }
 
   private _stripControlChars(value: string): string {

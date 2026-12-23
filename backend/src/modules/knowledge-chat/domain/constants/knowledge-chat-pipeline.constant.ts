@@ -8,6 +8,7 @@ export const KNOWLEDGE_CHAT_PIPELINE_LIMITS = {
   MIN_RELEVANCE_SCORE: 0.01,
   MAX_HISTORY_TURNS: 6,
   MAX_HISTORY_MESSAGE_CHARS: 500,
+  SHORT_FOLLOW_UP_MAX_WORDS: 5,
 } as const;
 
 export const KNOWLEDGE_CHAT_HISTORY_ROLES: readonly string[] = ['user', 'assistant'];
