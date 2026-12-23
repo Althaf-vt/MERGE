@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { FrostCloudMascot } from './FrostCloudMascot';
 import styles from './KnowledgeChatFloatingShell.module.css';
 
 interface KnowledgeChatFloatingShellProps {
     readonly title: string;
-    readonly launcherLabel?: string;
     readonly showLauncher?: boolean;
     readonly variant?: 'member' | 'admin';
     readonly isOpen: boolean;
@@ -60,7 +60,6 @@ const clampBoundsToViewport = (bounds: WindowBounds): WindowBounds => {
 
 export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProps> = ({
     title,
-    launcherLabel = 'Ask MERGE',
     showLauncher = true,
     variant = 'member',
     isOpen,
@@ -206,9 +205,17 @@ export const KnowledgeChatFloatingShell: React.FC<KnowledgeChatFloatingShellProp
     if (!isOpen) {
         if (!showLauncher || !onOpen) return null;
         return (
-            <button ref={launcherRef} type="button" className={styles.launcherBtn} onClick={onOpen} aria-label={title}>
-                <span className={styles.launcherDot} aria-hidden="true" />
-                <span>{launcherLabel}</span>
+            <button
+                ref={launcherRef}
+                type="button"
+                className={[styles.launcherBtn, variant === 'admin' ? styles.adminLauncher : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                onClick={onOpen}
+                aria-label={title}
+                title={title}
+            >
+                <FrostCloudMascot variant={variant} label={title} />
             </button>
         );
     }

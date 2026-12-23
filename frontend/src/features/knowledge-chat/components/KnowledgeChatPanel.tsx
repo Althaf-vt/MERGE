@@ -72,7 +72,6 @@ const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelP
     return (
         <KnowledgeChatFloatingShell
             title="MERGE Assistant"
-            launcherLabel="Ask MERGE"
             variant="member"
             isOpen={isOpen}
             isSidebarOpen={isSidebarOpen}
