@@ -12,22 +12,19 @@ import {
     useRenameKnowledgeChatThreadMutation,
 } from '../api/knowledge-chat.api';
 
-const MOBILE_BREAKPOINT = 768;
-
 interface AuthenticatedKnowledgeChatPanelProps {
     readonly authSessionKey: string;
 }
 
 const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelProps> = ({ authSessionKey }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
     const [widgetInstanceKey, setWidgetInstanceKey] = useState(0);
     const [loadedMessages, setLoadedMessages] = useState<readonly KnowledgeChatThreadMessageDto[] | undefined>(
         undefined,
     );
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() =>
-        typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
-    );
+    const [threadLoadError, setThreadLoadError] = useState<string | null>(null);
 
     const [askQuestion] = useAskKnowledgeQuestionMutation();
     const { data: threadsRes, isFetching: isThreadsFetching } = useGetKnowledgeChatThreadsQuery(undefined, {
@@ -42,16 +39,21 @@ const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelP
     const handleNewChat = () => {
         setActiveThreadId(null);
         setLoadedMessages(undefined);
+        setThreadLoadError(null);
         setWidgetInstanceKey((prev) => prev + 1);
+        setIsSidebarOpen(false);
     };
 
     const handleSelectThread = async (threadId: string) => {
         setActiveThreadId(threadId);
+        setThreadLoadError(null);
+        setIsSidebarOpen(false);
         try {
             const response = await fetchThreadDetail(threadId).unwrap();
             setLoadedMessages(response.data?.messages ?? []);
         } catch {
             setLoadedMessages([]);
+            setThreadLoadError('Unable to load this conversation right now.');
         }
         setWidgetInstanceKey((prev) => prev + 1);
     };
@@ -69,19 +71,25 @@ const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelP
 
     return (
         <KnowledgeChatFloatingShell
-            title="MERGE Knowledge Assistant"
+            title="MERGE Assistant"
             launcherLabel="Ask MERGE"
+            variant="member"
             isOpen={isOpen}
+            isSidebarOpen={isSidebarOpen}
             onOpen={() => setIsOpen(true)}
-            onClose={() => setIsOpen(false)}
+            onClose={() => {
+                setIsSidebarOpen(false);
+                setIsOpen(false);
+            }}
+            onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+            onCloseSidebar={() => setIsSidebarOpen(false)}
+            onNewChat={handleNewChat}
             sidebar={
                 <KnowledgeChatSidebar
                     threads={threads}
                     activeThreadId={activeThreadId}
-                    isCollapsed={isSidebarCollapsed}
                     isLoading={isThreadsFetching}
                     variant="member"
-                    onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
                     onNewChat={handleNewChat}
                     onSelectThread={(threadId) => void handleSelectThread(threadId)}
                     onRenameThread={handleRenameThread}
@@ -92,14 +100,15 @@ const AuthenticatedKnowledgeChatPanel: React.FC<AuthenticatedKnowledgeChatPanelP
             <KnowledgeChatWidget
                 key={`${authSessionKey}:${widgetInstanceKey}`}
                 title="MERGE Knowledge Assistant"
-                subtitle="Get instant answers from published MERGE member guides before opening a support ticket."
-                placeholder="Ask about billing, appeals, verification, or support..."
-                authSessionKey={authSessionKey}
+                subtitle="Ask about billing, appeals, verification, or published member guides."
+                placeholder="Ask anything..."
                 variant="member"
                 fillHeight
+                hideHeader
                 activeThreadId={activeThreadId}
                 initialMessages={loadedMessages}
                 isThreadLoading={isThreadLoading}
+                threadLoadError={threadLoadError}
                 onThreadIdChange={(threadId) => setActiveThreadId(threadId)}
                 onAsk={(payload) => askQuestion(payload)}
             />
