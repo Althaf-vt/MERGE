@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useAppSelector } from '../../../../app/hooks';
+import { KnowledgeChatFloatingShell } from '../../../../shared/components/knowledge-chat/KnowledgeChatFloatingShell';
 import { KnowledgeChatSidebar } from '../../../../shared/components/knowledge-chat/KnowledgeChatSidebar';
 import { KnowledgeChatWidget } from '../../../../shared/components/knowledge-chat/KnowledgeChatWidget';
 import type { KnowledgeChatThreadMessageDto } from '../../../../shared/types/knowledge-chat.types';
@@ -10,7 +11,6 @@ import {
     useLazyGetAdminKnowledgeChatThreadByIdQuery,
     useRenameAdminKnowledgeChatThreadMutation,
 } from '../api/knowledge-documents.api';
-import styles from './AdminKnowledgeChatDrawer.module.css';
 
 interface AdminKnowledgeChatDrawerProps {
     readonly isOpen: boolean;
@@ -23,21 +23,18 @@ interface AdminKnowledgeChatDrawerBodyProps {
     readonly onClose: () => void;
 }
 
-const MOBILE_BREAKPOINT = 768;
-
 const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> = ({
     authSessionKey,
     isOpen,
     onClose,
 }) => {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
     const [widgetInstanceKey, setWidgetInstanceKey] = useState(0);
     const [loadedMessages, setLoadedMessages] = useState<readonly KnowledgeChatThreadMessageDto[] | undefined>(
         undefined,
     );
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() =>
-        typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
-    );
+    const [threadLoadError, setThreadLoadError] = useState<string | null>(null);
 
     const [askAdminQuestion] = useAskAdminKnowledgeQuestionMutation();
     const { data: threadsRes, isFetching: isThreadsFetching } = useGetAdminKnowledgeChatThreadsQuery(undefined, {
@@ -47,32 +44,26 @@ const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> 
     const [renameThread] = useRenameAdminKnowledgeChatThreadMutation();
     const [deleteThread] = useDeleteAdminKnowledgeChatThreadMutation();
 
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [isOpen, onClose]);
-
-    if (!isOpen) return null;
-
     const threads = threadsRes?.data ?? [];
 
     const handleNewChat = () => {
         setActiveThreadId(null);
         setLoadedMessages(undefined);
+        setThreadLoadError(null);
         setWidgetInstanceKey((prev) => prev + 1);
+        setIsSidebarOpen(false);
     };
 
     const handleSelectThread = async (threadId: string) => {
         setActiveThreadId(threadId);
+        setThreadLoadError(null);
+        setIsSidebarOpen(false);
         try {
             const response = await fetchThreadDetail(threadId).unwrap();
             setLoadedMessages(response.data?.messages ?? []);
         } catch {
             setLoadedMessages([]);
+            setThreadLoadError('Unable to load this conversation right now.');
         }
         setWidgetInstanceKey((prev) => prev + 1);
     };
@@ -89,51 +80,48 @@ const AdminKnowledgeChatDrawerBody: React.FC<AdminKnowledgeChatDrawerBodyProps> 
     };
 
     return (
-        <div
-            className={styles.backdrop}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Admin knowledge assistant"
-            onClick={onClose}
+        <KnowledgeChatFloatingShell
+            title="Admin Assistant"
+            showLauncher={false}
+            variant="admin"
+            isOpen={isOpen}
+            isSidebarOpen={isSidebarOpen}
+            onClose={() => {
+                setIsSidebarOpen(false);
+                onClose();
+            }}
+            onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+            onCloseSidebar={() => setIsSidebarOpen(false)}
+            onNewChat={handleNewChat}
+            sidebar={
+                <KnowledgeChatSidebar
+                    threads={threads}
+                    activeThreadId={activeThreadId}
+                    isLoading={isThreadsFetching}
+                    variant="admin"
+                    onNewChat={handleNewChat}
+                    onSelectThread={(threadId) => void handleSelectThread(threadId)}
+                    onRenameThread={handleRenameThread}
+                    onDeleteThread={handleDeleteThread}
+                />
+            }
         >
-            <div className={styles.drawer} onClick={(e) => e.stopPropagation()}>
-                <div className={styles.topBar}>
-                    <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close assistant">
-                        Close
-                    </button>
-                </div>
-                <div className={styles.workspace}>
-                    <KnowledgeChatSidebar
-                        threads={threads}
-                        activeThreadId={activeThreadId}
-                        isCollapsed={isSidebarCollapsed}
-                        isLoading={isThreadsFetching}
-                        variant="admin"
-                        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
-                        onNewChat={handleNewChat}
-                        onSelectThread={(threadId) => void handleSelectThread(threadId)}
-                        onRenameThread={handleRenameThread}
-                        onDeleteThread={handleDeleteThread}
-                    />
-                    <div className={styles.chatArea}>
-                        <KnowledgeChatWidget
-                            key={`${authSessionKey ?? 'none'}:${widgetInstanceKey}`}
-                            title="Admin Knowledge Assistant"
-                            subtitle="Answers scoped to your active admin role and permissions."
-                            placeholder="Ask about moderation SOPs, reports, or internal guides..."
-                            authSessionKey={authSessionKey}
-                            variant="admin"
-                            fillHeight
-                            activeThreadId={activeThreadId}
-                            initialMessages={loadedMessages}
-                            isThreadLoading={isThreadLoading}
-                            onThreadIdChange={(threadId) => setActiveThreadId(threadId)}
-                            onAsk={(payload) => askAdminQuestion(payload)}
-                        />
-                    </div>
-                </div>
-            </div>
-        </div>
+            <KnowledgeChatWidget
+                key={`${authSessionKey ?? 'none'}:${widgetInstanceKey}`}
+                title="Admin Knowledge Assistant"
+                subtitle="Answers scoped to your active admin role and permissions."
+                placeholder="Ask about SOPs, reports, or internal guides..."
+                variant="admin"
+                fillHeight
+                hideHeader
+                activeThreadId={activeThreadId}
+                initialMessages={loadedMessages}
+                isThreadLoading={isThreadLoading}
+                threadLoadError={threadLoadError}
+                onThreadIdChange={(threadId) => setActiveThreadId(threadId)}
+                onAsk={(payload) => askAdminQuestion(payload)}
+            />
+        </KnowledgeChatFloatingShell>
     );
 };
 
