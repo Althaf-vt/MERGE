@@ -1,4 +1,3 @@
-import { randomUUID } from 'crypto';
 import {
   Body,
   Controller,
@@ -74,7 +73,6 @@ export class KnowledgeChatController {
     req.on('close', () => abortController.abort());
 
     const result = await this._askUseCase.execute({
-      requestId: randomUUID(),
       principalType: KNOWLEDGE_CHAT_PRINCIPAL_TYPES.MEMBER,
       principalId: req.user.userId,
       threadId: dto.threadId,
