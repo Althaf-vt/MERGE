@@ -103,7 +103,7 @@ export class KnowledgeDocument {
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CANNOT_REEMBED_WITHDRAWN,
       );
     }
-    if (this._state.activeBuildId === null) {
+    if (this._state.activeBuildId === null && this._state.status !== 'failed') {
       throw new DomainException(
         ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT,
         KNOWLEDGE_CHAT_DOMAIN_ERRORS.CANNOT_REEMBED_WITHOUT_ACTIVE,
