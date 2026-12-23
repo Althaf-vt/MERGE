@@ -4,5 +4,5 @@ export interface RerankResultItem {
 }
 
 export interface RerankApiResponse {
-  readonly results: readonly RerankResultItem[];
+  readonly data: readonly RerankResultItem[];
 }

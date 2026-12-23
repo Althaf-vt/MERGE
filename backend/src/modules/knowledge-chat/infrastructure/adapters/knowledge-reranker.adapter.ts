@@ -31,7 +31,7 @@ export class KnowledgeRerankerAdapter implements IKnowledgeRerankerPort {
           body: JSON.stringify({
             model: reranker.model,
             query,
-            top_n: Math.min(topK, passages.length),
+            top_k: Math.min(topK, passages.length),
             documents: passages.map((passage) => passage.text),
           }),
           signal: attemptSignal,
@@ -47,7 +47,7 @@ export class KnowledgeRerankerAdapter implements IKnowledgeRerankerPort {
     );
 
     const reranked: RetrievedKnowledgePassage[] = [];
-    for (const item of payload.results) {
+    for (const item of payload.data) {
       const passage = passages[item.index];
       if (passage) {
         reranked.push({ ...passage, score: item.relevance_score });
