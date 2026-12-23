@@ -15,6 +15,7 @@ export interface AskKnowledgeQuestionCommand {
   readonly principalId: string;
   readonly adminRole?: AdminRole;
   readonly adminPermissions?: readonly AdminPermission[];
+  readonly threadId?: string;
   readonly question: string;
   readonly topic?: string;
   readonly history?: readonly KnowledgeChatHistoryTurn[];

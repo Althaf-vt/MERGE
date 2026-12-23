@@ -38,6 +38,11 @@ export class AskKnowledgeQuestionDto {
 
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
+  threadId?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_TOPIC_LENGTH)
   @IsIn(KNOWLEDGE_ALLOWED_TOPICS)
   topic?: string;
@@ -57,6 +62,7 @@ export class KnowledgeNavigationLinkDto {
 
 export class KnowledgeAskResponseDto {
   requestId: string;
+  threadId?: string;
   outcome: KnowledgeChatOutcome;
   answer: string;
   citations: readonly KnowledgeCitation[];

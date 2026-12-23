@@ -11,9 +11,11 @@ export class KnowledgeAskMapper {
     outcome: KnowledgeChatOutcome,
     answer: string,
     navigation: readonly KnowledgeNavigationLink[] = [],
+    threadId?: string,
   ): KnowledgeAskResponseDto {
     return {
       requestId,
+      ...(threadId ? { threadId } : {}),
       outcome,
       answer,
       citations: [],
