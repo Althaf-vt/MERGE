@@ -1,56 +1,65 @@
-.tableWrapper {
-    border: 1px solid var(--admin-border);
-    background: var(--admin-surface);
-    overflow-x: auto;
+.titleCell {
+    font-weight: 600;
+    color: var(--admin-text-primary);
 }
 
-.table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-.table th,
-.table td {
-    padding: 12px 14px;
-    text-align: left;
-    border-bottom: 1px solid var(--admin-border);
-}
-
-.table th {
+.audienceBadge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
     font-size: 10px;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--admin-text-subtle);
+    letter-spacing: 0.04em;
+    background-color: var(--admin-accent-bg);
+    color: var(--admin-accent-text);
+}
+
+.codePill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    background-color: var(--admin-hover);
+    border: 1px solid var(--admin-border);
+    color: var(--admin-text-secondary);
+}
+
+.mutedText {
+    color: var(--admin-text-secondary);
+    font-size: 11px;
 }
 
 .badge {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 8px;
+    border-radius: 4px;
     font-size: 10px;
+    font-weight: 600;
     text-transform: uppercase;
-    border: 1px solid var(--admin-border);
+    letter-spacing: 0.05em;
 }
 
 .ready {
-    color: #22c55e;
-    border-color: rgba(34, 197, 94, 0.4);
+    background-color: var(--badge-active-bg);
+    color: var(--badge-active-text);
 }
 
 .processing,
 .removing {
-    color: #eab308;
-    border-color: rgba(234, 179, 8, 0.4);
+    background-color: var(--badge-suspend-bg);
+    color: var(--badge-suspend-text);
 }
 
 .failed,
 .withdrawn {
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.4);
+    background-color: var(--badge-ban-bg);
+    color: var(--badge-ban-text);
 }
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -58,10 +67,29 @@
     background: transparent;
     border: 1px solid var(--admin-border);
     color: var(--admin-text-secondary);
-    padding: 4px 8px;
+    padding: 5px 10px;
+    border-radius: 4px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
     cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        opacity 0.15s ease;
+}
+
+.actionBtn:hover:not(:disabled) {
+    background-color: var(--admin-hover);
+    border-color: var(--admin-border-hover);
+    color: var(--admin-text-primary);
+}
+
+.actionBtn:focus-visible {
+    outline: 2px solid var(--admin-ring);
+    outline-offset: 2px;
 }
 
 .actionBtn:disabled {
@@ -70,13 +98,18 @@
 }
 
 .dangerBtn {
-    border-color: rgba(239, 68, 68, 0.45);
-    color: #ef4444;
+    border-color: var(--admin-danger-border);
+    color: var(--admin-danger-text);
 }
 
-.emptyState {
-    padding: 36px 24px;
-    text-align: center;
-    color: var(--admin-text-subtle);
-    font-size: 12px;
+.dangerBtn:hover:not(:disabled) {
+    background-color: var(--admin-danger-bg);
+    border-color: var(--admin-danger-text);
+    color: var(--admin-danger-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .actionBtn {
+        transition: none;
+    }
 }

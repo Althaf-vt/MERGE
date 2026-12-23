@@ -167,6 +167,8 @@ export const API_ENDPOINTS = {
     KNOWLEDGE_CHAT: {
         BASE: '/knowledge-chat',
         ASK: '/knowledge-chat/ask',
+        THREADS: '/knowledge-chat/threads',
+        THREAD_BY_ID: (threadId: string) => `/knowledge-chat/threads/${threadId}`,
     },
     ADMIN: {
         AUTH: {
@@ -306,6 +308,8 @@ export const API_ENDPOINTS = {
         KNOWLEDGE_CHAT: {
             BASE: '/admin/knowledge-chat',
             ASK: '/admin/knowledge-chat/ask',
+            THREADS: '/admin/knowledge-chat/threads',
+            THREAD_BY_ID: (threadId: string) => `/admin/knowledge-chat/threads/${threadId}`,
         },
         AUDIT_LOGS: {
             BASE: '/admin/audit-logs',

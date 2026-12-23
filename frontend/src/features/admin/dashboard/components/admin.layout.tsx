@@ -492,7 +492,11 @@ export const AdminLayout: React.FC = () => {
                     <Outlet />
                 </div>
             </main>
-            <AdminKnowledgeChatDrawer isOpen={knowledgeDrawerOpen} onClose={() => setKnowledgeDrawerOpen(false)} />
+            <AdminKnowledgeChatDrawer
+                isOpen={knowledgeDrawerOpen}
+                onOpen={() => setKnowledgeDrawerOpen(true)}
+                onClose={() => setKnowledgeDrawerOpen(false)}
+            />
         </div>
     );
 };

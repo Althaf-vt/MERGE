@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { KnowledgeChatPanel } from '../../../features/knowledge-chat/components/KnowledgeChatPanel';
 import { usePublicSettings } from '../../hooks/use-public-settings.hook';
 import { TopNav } from '../../navigation/top-nav.component';
 import { getPlatformName } from '../../utils/public-settings.util';
@@ -16,12 +17,12 @@ export const GlobalLayout = () => {
     const termsOfServiceUrl = publicSettings?.termsOfServiceUrl?.trim();
     const hasFooterLinks = Boolean(
         platformDescription ||
-            supportEmail ||
-            contactPhone ||
-            contactAddress ||
-            helpCenterUrl ||
-            privacyPolicyUrl ||
-            termsOfServiceUrl,
+        supportEmail ||
+        contactPhone ||
+        contactAddress ||
+        helpCenterUrl ||
+        privacyPolicyUrl ||
+        termsOfServiceUrl,
     );
 
     return (
@@ -91,6 +92,7 @@ export const GlobalLayout = () => {
                     {contactAddress && <span style={{ color: '#6b7280' }}>{contactAddress}</span>}
                 </footer>
             )}
+            <KnowledgeChatPanel />
         </div>
     );
 };

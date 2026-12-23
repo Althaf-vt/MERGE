@@ -1,0 +1,82 @@
+.root {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px;
+    align-self: flex-start;
+}
+
+.dotsGrid {
+    display: grid;
+    flex-shrink: 0;
+    color: #6d28d9;
+}
+
+.adminVariant .dotsGrid {
+    color: var(--admin-accent-text, #6366f1);
+}
+
+.dot {
+    border-radius: 1px;
+    background-color: currentColor;
+    transition: opacity 220ms ease;
+}
+
+.label {
+    font-size: 13.5px;
+    font-weight: 500;
+    background: linear-gradient(90deg, #6b7280 0%, #111827 50%, #6b7280 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: thinkingShimmer 1.6s linear infinite;
+}
+
+.adminVariant .label {
+    font-size: 13px;
+    background: linear-gradient(
+        90deg,
+        var(--admin-text-subtle, #71717a) 0%,
+        var(--admin-text-primary, #fafafa) 50%,
+        var(--admin-text-subtle, #71717a) 100%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #9ca3af;
+}
+
+.adminVariant .timer {
+    color: var(--admin-text-subtle, #71717a);
+}
+
+@keyframes thinkingShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dot {
+        transition: none;
+    }
+    .label {
+        animation: none;
+        background: none;
+        color: #6b7280;
+    }
+    .adminVariant .label {
+        color: var(--admin-text-secondary, #a1a1aa);
+    }
+}
