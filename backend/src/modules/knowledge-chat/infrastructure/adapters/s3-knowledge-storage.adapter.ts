@@ -71,7 +71,7 @@ export class S3KnowledgeStorageAdapter implements IKnowledgeStoragePort {
       await client.send(
         new CopyObjectCommand({
           Bucket: bucket,
-          CopySource: `${bucket}/${encodeURIComponent(sourceKey)}`,
+          CopySource: `${bucket}/${sourceKey.split('/').map(encodeURIComponent).join('/')}`,
           Key: targetKey,
         }),
       );
