@@ -20,16 +20,7 @@ export const KNOWLEDGE_AUDIENCE_OPTIONS: readonly { readonly value: KnowledgeAud
 
 export const KNOWLEDGE_ACCESS_GROUPS_BY_AUDIENCE: Readonly<Record<KnowledgeAudience, readonly string[]>> = {
     member: ['member-general'],
-    admin: [
-        'admin-general',
-        'reports-view',
-        'report-operators',
-        'support-view',
-        'support-operators',
-        'users-view',
-        'settings-view',
-        'billing-view',
-    ],
+    admin: ['admin-general', 'reports-view', 'report-operators', 'support-triage', 'moderation-ops', 'kyc-escalation'],
 };
 
 export const KNOWLEDGE_DOCUMENT_STATUS_LABELS: Readonly<Record<KnowledgeDocumentStatus, string>> = {
