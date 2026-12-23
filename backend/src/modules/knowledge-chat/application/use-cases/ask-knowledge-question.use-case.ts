@@ -1,26 +1,16 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { AdminPermission, AdminRole } from '../../../../shared/domain/enums/admin-rbac.enums';
 import {
-  KNOWLEDGE_ADMIN_ACCESS_GROUPS,
-  KNOWLEDGE_MEMBER_ACCESS_GROUP,
-} from '../../domain/constants/knowledge-access-groups.constant';
+  KNOWLEDGE_CHAT_FIXED_MESSAGES,
+  KNOWLEDGE_CHAT_PROMPT,
+  KNOWLEDGE_SAFETY_PATTERNS,
+} from '../../domain/constants/knowledge-chat-pipeline.constant';
 import { KnowledgeDocument } from '../../domain/entities/knowledge-document.entity';
 import { KnowledgeAudience } from '../../domain/interfaces/knowledge-catalog.types';
 import { KnowledgeNavigationLink, RetrievedKnowledgePassage } from '../../domain/interfaces/knowledge-chat.types';
-import {
-  KNOWLEDGE_CHAT_FIXED_MESSAGES,
-  KNOWLEDGE_CHAT_PIPELINE_LIMITS,
-  KNOWLEDGE_CHAT_PROMPT,
-  KNOWLEDGE_MIXED_QUESTION_INDICATORS,
-  KNOWLEDGE_NAVIGATION_RULES,
-  KNOWLEDGE_SAFETY_PATTERNS,
-  KNOWLEDGE_SMALL_TALK_RULES,
-} from '../../domain/constants/knowledge-chat-pipeline.constant';
 import { KnowledgeAskResponseDto } from '../dtos/knowledge-ask.dto';
 import {
   AskKnowledgeQuestionCommand,
   IAskKnowledgeQuestionUseCase,
-  KnowledgeChatHistoryTurn,
 } from '../interfaces/ask-knowledge-question.use-case.interface';
 import {
   IKnowledgeChatRuntimeConfigPort,
@@ -30,7 +20,6 @@ import { IKnowledgeEmbeddingPort, KNOWLEDGE_EMBEDDING_PORT } from '../interfaces
 import {
   IKnowledgeEvidenceVerifierService,
   KNOWLEDGE_EVIDENCE_VERIFIER_SERVICE,
-  NumberedKnowledgeExcerpt,
 } from '../interfaces/knowledge-evidence-verifier.interface';
 import { IKnowledgeGenerationPort, KNOWLEDGE_GENERATION_PORT } from '../interfaces/knowledge-generation.interface';
 import { IKnowledgeRateLimitPort, KNOWLEDGE_RATE_LIMIT_PORT } from '../interfaces/knowledge-rate-limit.interface';
@@ -38,6 +27,16 @@ import { IKnowledgeRerankerPort, KNOWLEDGE_RERANKER_PORT } from '../interfaces/k
 import { IKnowledgeStoragePort, KNOWLEDGE_STORAGE_PORT } from '../interfaces/knowledge-storage.interface';
 import { IKnowledgeVectorStorePort, KNOWLEDGE_VECTOR_STORE_PORT } from '../interfaces/knowledge-vector-store.interface';
 import { KnowledgeAskMapper } from '../mappers/knowledge-ask.mapper';
+import {
+  buildKnowledgeRetrievalQuery,
+  buildKnowledgeUserPrompt,
+  isMixedKnowledgeQuestion,
+  matchKnowledgeNavigation,
+  matchKnowledgeSmallTalk,
+  resolveKnowledgeScope,
+  sanitizeKnowledgeHistory,
+  stripControlChars,
+} from './knowledge-ask-pipeline.helper';
 
 @Injectable()
 export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase {
@@ -55,7 +54,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
   ) {}
 
   async execute(command: AskKnowledgeQuestionCommand): Promise<KnowledgeAskResponseDto> {
-    const cleanQuestion = this._stripControlChars(command.question).trim();
+    const cleanQuestion = stripControlChars(command.question).trim();
     if (!cleanQuestion) {
       return KnowledgeAskMapper.toResponseDto(
         command.requestId,
@@ -75,14 +74,14 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       );
     }
 
-    const smallTalkReply = this._matchSmallTalk(cleanQuestion);
+    const smallTalkReply = matchKnowledgeSmallTalk(cleanQuestion);
     if (smallTalkReply) {
       return KnowledgeAskMapper.toResponseDto(command.requestId, 'answered', smallTalkReply);
     }
 
-    const { allowedAudiences, allowedGroups } = this._resolveScope(command);
-    const navMatch = this._matchNavigation(cleanQuestion, command);
-    if (navMatch && !this._isMixedKnowledgeQuestion(cleanQuestion)) {
+    const { allowedAudiences, allowedGroups } = resolveKnowledgeScope(command);
+    const navMatch = matchKnowledgeNavigation(cleanQuestion, command);
+    if (navMatch && !isMixedKnowledgeQuestion(cleanQuestion)) {
       return KnowledgeAskMapper.toResponseDto(command.requestId, 'navigate', navMatch.answer, [
         { target: navMatch.target, label: navMatch.label },
       ]);
@@ -112,8 +111,8 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
         settings.embeddingQuota.requestsPerMinute,
         settings.embeddingQuota.requestsPerDay,
       );
-      const history = this._sanitizeHistory(command.history);
-      const queryText = this._buildRetrievalQuery(cleanQuestion, command.topic, history);
+      const history = sanitizeKnowledgeHistory(command.history);
+      const queryText = buildKnowledgeRetrievalQuery(cleanQuestion, command.topic, history);
       const queryVector = await this._embedding.embedQuery(queryText, command.signal);
       const profile = this._embedding.getActiveProfile();
 
@@ -165,7 +164,7 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
 
       const generated = await this._generation.generateAnswer({
         systemPrompt: KNOWLEDGE_CHAT_PROMPT.SYSTEM_INSTRUCTION,
-        userPrompt: this._buildUserPrompt(cleanQuestion, excerpts, history),
+        userPrompt: buildKnowledgeUserPrompt(cleanQuestion, excerpts, history),
         maxOutputTokens: settings.maxOutputTokens,
         signal: command.signal,
       });
@@ -203,43 +202,6 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
     }
   }
 
-  private _resolveScope(command: AskKnowledgeQuestionCommand): {
-    allowedAudiences: readonly KnowledgeAudience[];
-    allowedGroups: readonly string[];
-  } {
-    if (command.principalType === 'member') {
-      return { allowedAudiences: ['member'], allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP] };
-    }
-
-    const perms = new Set<AdminPermission>(command.adminPermissions ?? []);
-    const isSuperAdmin = command.adminRole === AdminRole.SUPER_ADMIN;
-    const adminGroups = KNOWLEDGE_ADMIN_ACCESS_GROUPS.filter(
-      (rule) => isSuperAdmin || rule.requiredPermissions.every((perm) => perms.has(perm)),
-    ).map((rule) => rule.groupId);
-
-    return {
-      allowedAudiences: adminGroups.length > 0 ? ['member', 'admin'] : ['member'],
-      allowedGroups: [KNOWLEDGE_MEMBER_ACCESS_GROUP, ...adminGroups],
-    };
-  }
-
-  private _matchNavigation(question: string, command: AskKnowledgeQuestionCommand) {
-    const normalized = question.toLowerCase();
-    const perms = new Set<AdminPermission>(command.adminPermissions ?? []);
-    const isSuperAdmin = command.adminRole === AdminRole.SUPER_ADMIN;
-
-    return KNOWLEDGE_NAVIGATION_RULES.find((rule) => {
-      if (rule.adminOnly && command.principalType !== 'admin') return false;
-      if (rule.requiredAdminPermission && !isSuperAdmin && !perms.has(rule.requiredAdminPermission)) return false;
-      return rule.keywords.some((kw) => normalized.includes(kw));
-    });
-  }
-
-  private _isMixedKnowledgeQuestion(question: string): boolean {
-    const normalized = question.toLowerCase();
-    return KNOWLEDGE_MIXED_QUESTION_INDICATORS.some((indicator) => normalized.includes(indicator));
-  }
-
   private async _retrieveCandidates(
     queryVector: readonly number[],
     queryText: string,
@@ -275,66 +237,6 @@ export class AskKnowledgeQuestionUseCase implements IAskKnowledgeQuestionUseCase
       results.push(...hits);
     }
     return results;
-  }
-
-  private _matchSmallTalk(question: string): string | null {
-    const matched = KNOWLEDGE_SMALL_TALK_RULES.find((rule) => rule.pattern.test(question));
-    return matched ? matched.answer : null;
-  }
-
-  private _sanitizeHistory(history?: readonly KnowledgeChatHistoryTurn[]): readonly KnowledgeChatHistoryTurn[] {
-    if (!history || history.length === 0) return [];
-    return history
-      .slice(-KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_HISTORY_TURNS)
-      .map((turn) => ({
-        role: turn.role,
-        text: this._stripControlChars(turn.text)
-          .slice(0, KNOWLEDGE_CHAT_PIPELINE_LIMITS.MAX_HISTORY_MESSAGE_CHARS)
-          .trim(),
-      }))
-      .filter(
-        (turn) =>
-          turn.text.length > 0 &&
-          !KNOWLEDGE_SAFETY_PATTERNS.PROMPT_INJECTION.some((pattern) => pattern.test(turn.text)) &&
-          !KNOWLEDGE_SAFETY_PATTERNS.SENSITIVE_DATA.some((pattern) => pattern.test(turn.text)),
-      );
-  }
-
-  private _buildRetrievalQuery(
-    cleanQuestion: string,
-    topic: string | undefined,
-    history: readonly KnowledgeChatHistoryTurn[],
-  ): string {
-    const base = topic ? `${topic}: ${cleanQuestion}` : cleanQuestion;
-    const isShortFollowUp =
-      cleanQuestion.split(/\s+/).length <= KNOWLEDGE_CHAT_PIPELINE_LIMITS.SHORT_FOLLOW_UP_MAX_WORDS;
-    if (!isShortFollowUp || history.length === 0) return base;
-    const lastUserTurn = [...history].reverse().find((turn) => turn.role === 'user');
-    return lastUserTurn ? `${lastUserTurn.text} — ${base}` : base;
-  }
-
-  private _buildUserPrompt(
-    question: string,
-    excerpts: readonly NumberedKnowledgeExcerpt[],
-    history: readonly KnowledgeChatHistoryTurn[],
-  ): string {
-    const formattedExcerpts = excerpts
-      .map((item) => `[${item.sourceId}] (untrusted excerpt): ${item.passage.text}`)
-      .join('\n\n');
-    const historyBlock =
-      history.length > 0
-        ? `Recent Conversation (untrusted context):\n${history.map((t) => `${t.role}: ${t.text}`).join('\n')}\n\n`
-        : '';
-    return `${historyBlock}Question: ${question}\n\nExcerpts:\n${formattedExcerpts}`;
-  }
-
-  private _stripControlChars(value: string): string {
-    return Array.from(value)
-      .filter((char) => {
-        const code = char.charCodeAt(0);
-        return !(code <= 8 || code === 11 || code === 12 || (code >= 14 && code <= 31) || code === 127);
-      })
-      .join('');
   }
 
   private async _recheckUsedDocumentsActive(
