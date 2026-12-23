@@ -39,10 +39,12 @@ export class KnowledgeEmbeddingAdapter implements IKnowledgeEmbeddingPort {
       signal,
     );
 
+    const normalized: number[][] = [];
     for (const vector of vectors) {
       this._assertDimension(vector, embedding.dimension);
+      normalized.push(this._normalizeIfNeeded(vector, embedding.normalizeVector));
     }
-    return vectors;
+    return normalized;
   }
 
   async embedQuery(text: string, signal?: AbortSignal): Promise<number[]> {
@@ -56,7 +58,7 @@ export class KnowledgeEmbeddingAdapter implements IKnowledgeEmbeddingPort {
     );
 
     this._assertDimension(vector, embedding.dimension);
-    return vector;
+    return this._normalizeIfNeeded(vector, embedding.normalizeVector);
   }
 
   private _requireValidConfig(): KnowledgeEmbeddingConfig {
@@ -84,7 +86,19 @@ export class KnowledgeEmbeddingAdapter implements IKnowledgeEmbeddingPort {
       apiKey: config.apiKey,
       model: config.model,
       taskType,
+      outputDimensionality: config.dimension,
     });
+  }
+
+  private _normalizeIfNeeded(vector: readonly number[], shouldNormalize: boolean): number[] {
+    if (!shouldNormalize) return [...vector];
+    let sumSquares = 0;
+    for (const value of vector) {
+      sumSquares += value * value;
+    }
+    if (sumSquares === 0) return [...vector];
+    const norm = Math.sqrt(sumSquares);
+    return vector.map((value) => value / norm);
   }
 
   private _assertDimension(vector: readonly number[], expectedDimension: number): void {
