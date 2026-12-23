@@ -30,6 +30,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     switch (code) {
       case ErrorCode.USER_NOT_FOUND:
       case ErrorCode.RESOURCE_NOT_FOUND:
+      case ErrorCode.KNOWLEDGE_DOCUMENT_NOT_FOUND:
         return HttpStatus.NOT_FOUND; // 404
       case ErrorCode.INVALID_CREDENTIALS:
       case ErrorCode.TOKEN_EXPIRED:
@@ -44,6 +45,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
         return HttpStatus.FORBIDDEN; // 403
       case ErrorCode.USER_ALREADY_EXISTS:
       case ErrorCode.CONFLICT:
+      case ErrorCode.KNOWLEDGE_DOCUMENT_CONFLICT:
         return HttpStatus.CONFLICT; // 409
       case ErrorCode.RATE_LIMIT_EXCEEDED:
         return HttpStatus.TOO_MANY_REQUESTS; // 429
@@ -55,6 +57,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       case ErrorCode.VALIDATION_FAILED:
         return HttpStatus.BAD_REQUEST; // 400
       case ErrorCode.SERVICE_UNAVAILABLE:
+      case ErrorCode.KNOWLEDGE_CHAT_DISABLED:
         return HttpStatus.SERVICE_UNAVAILABLE; // 503
       case ErrorCode.INTERNAL_SERVER_ERROR:
       default:
