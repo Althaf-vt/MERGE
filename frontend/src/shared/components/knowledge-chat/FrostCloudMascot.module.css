@@ -1,7 +1,7 @@
 .cloud {
-    --fc-sky-top: #6d28d9;
-    --fc-sky-bottom: #a855f7;
-    --fc-sky-light: rgba(216, 180, 254, 0.55);
+    --fc-sky-top: rgba(109, 40, 217, 0.68);
+    --fc-sky-bottom: rgba(168, 85, 247, 0.54);
+    --fc-sky-light: rgba(216, 180, 254, 0.45);
     --fc-white: #ffffff;
     --fc-frost: #f5f3ff;
     --fc-tint: rgba(139, 92, 246, 0.22);
@@ -12,7 +12,7 @@
     --fc-halo: rgba(168, 85, 247, 0.22);
     --fc-edge: rgba(124, 58, 237, 0.4);
     --fc-shadow: rgba(76, 29, 149, 0.48);
-    --fc-ground: rgba(76, 29, 149, 0.4);
+    --fc-ground: rgba(76, 29, 149, 0.32);
 
     position: relative;
     display: grid;
@@ -27,9 +27,9 @@
 }
 
 .adminVariant {
-    --fc-sky-top: #18181b;
-    --fc-sky-bottom: #312e81;
-    --fc-sky-light: rgba(165, 180, 252, 0.35);
+    --fc-sky-top: rgba(24, 24, 27, 0.72);
+    --fc-sky-bottom: rgba(49, 46, 129, 0.62);
+    --fc-sky-light: rgba(165, 180, 252, 0.3);
     --fc-white: #fafafa;
     --fc-frost: #eef2ff;
     --fc-tint: rgba(99, 102, 241, 0.24);
@@ -40,13 +40,13 @@
     --fc-halo: rgba(99, 102, 241, 0.25);
     --fc-edge: rgba(129, 140, 248, 0.4);
     --fc-shadow: rgba(15, 23, 42, 0.55);
-    --fc-ground: rgba(15, 23, 42, 0.45);
+    --fc-ground: rgba(15, 23, 42, 0.38);
 }
 
 :global([data-theme='light']) .adminVariant {
-    --fc-sky-top: #4f46e5;
-    --fc-sky-bottom: #818cf8;
-    --fc-sky-light: rgba(224, 231, 255, 0.55);
+    --fc-sky-top: rgba(79, 70, 229, 0.62);
+    --fc-sky-bottom: rgba(129, 140, 248, 0.48);
+    --fc-sky-light: rgba(224, 231, 255, 0.48);
     --fc-white: #ffffff;
     --fc-frost: #eef2ff;
     --fc-tint: rgba(99, 102, 241, 0.2);
@@ -57,7 +57,7 @@
     --fc-halo: rgba(99, 102, 241, 0.22);
     --fc-edge: rgba(79, 70, 229, 0.38);
     --fc-shadow: rgba(49, 46, 129, 0.42);
-    --fc-ground: rgba(49, 46, 129, 0.35);
+    --fc-ground: rgba(49, 46, 129, 0.28);
 }
 
 .svg {
@@ -92,10 +92,20 @@
 }
 
 .withBg {
-    --fc-halo: rgba(255, 255, 255, 0.72);
-    --fc-edge: rgba(255, 255, 255, 0.5);
+    --fc-halo: rgba(255, 255, 255, 0.8);
+    --fc-edge: rgba(109, 40, 217, 0.25);
     --fc-shadow: var(--fc-ground);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     background:
         radial-gradient(60% 55% at 62% 42%, var(--fc-sky-light), transparent 70%),
         linear-gradient(180deg, var(--fc-sky-top), var(--fc-sky-bottom));
+}
+
+.adminVariant.withBg {
+    --fc-edge: rgba(129, 140, 248, 0.35);
+}
+
+:global([data-theme='light']) .adminVariant.withBg {
+    --fc-edge: rgba(79, 70, 229, 0.28);
 }
