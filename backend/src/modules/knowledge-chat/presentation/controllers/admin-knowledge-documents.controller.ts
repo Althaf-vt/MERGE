@@ -59,8 +59,8 @@ import {
 } from '../../application/interfaces/upload-knowledge-document.use-case.interface';
 
 @Controller(API_ENDPOINTS.ADMIN.KNOWLEDGE_DOCUMENTS.BASE)
-@UseAdminSessionAndRolesSecurity()
 @UseGuards(AdminPermissionsGuard)
+@UseAdminSessionAndRolesSecurity()
 @UseAdminKnowledgeAudit()
 @RequirePermissions(AdminPermission.KNOWLEDGE_MANAGE)
 export class AdminKnowledgeDocumentsController {

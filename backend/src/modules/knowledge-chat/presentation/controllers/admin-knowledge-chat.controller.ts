@@ -15,8 +15,8 @@ import {
 } from '../../application/interfaces/ask-knowledge-question.use-case.interface';
 
 @Controller(API_ENDPOINTS.ADMIN.KNOWLEDGE_CHAT.BASE)
-@UseAdminSessionAndRolesSecurity()
 @UseGuards(AdminPermissionsGuard)
+@UseAdminSessionAndRolesSecurity()
 export class AdminKnowledgeChatController {
   constructor(
     @Inject(ASK_KNOWLEDGE_QUESTION_USE_CASE)
