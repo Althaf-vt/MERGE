@@ -5,6 +5,11 @@ export const KNOWLEDGE_MEMBER_ACCESS_GROUP = 'member-general';
 
 export const KNOWLEDGE_ADMIN_ACCESS_GROUPS: readonly KnowledgeAccessGroupRule[] = [
   {
+    groupId: 'admin-general',
+    audience: 'admin',
+    requiredPermissions: [],
+  },
+  {
     groupId: 'reports-view',
     audience: 'admin',
     requiredPermissions: [AdminPermission.REPORTS_VIEW],
