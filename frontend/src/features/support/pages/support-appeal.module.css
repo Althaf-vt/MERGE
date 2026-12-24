@@ -1,9 +1,9 @@
 .pageContainer {
     width: 100%;
-    min-height: 100vh;
+    flex: 1;
     background-color: #fafafa;
-    padding-top: 6.5rem;
-    padding-bottom: 4rem;
+    padding-top: var(--top-nav-clearance);
+    padding-bottom: 1.5rem;
     color: #111827;
 }
 
