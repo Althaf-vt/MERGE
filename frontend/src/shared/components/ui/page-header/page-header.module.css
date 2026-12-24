@@ -61,4 +61,23 @@
         width: 100%;
         justify-content: flex-start;
     }
+
+    .inlineActions {
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .inlineActions .titleGroup {
+        flex: 1 1 auto;
+    }
+
+    .inlineActions .titleRow {
+        margin-bottom: 0;
+    }
+
+    .inlineActions .actions {
+        width: auto;
+        justify-content: flex-end;
+    }
 }

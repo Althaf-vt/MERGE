@@ -6,6 +6,7 @@ export interface PageHeaderProps {
     subtitle?: string;
     badge?: React.ReactNode;
     actions?: React.ReactNode;
+    inlineActions?: boolean;
     className?: string;
 }
 
@@ -13,8 +14,17 @@ export interface PageHeaderProps {
  * Standardized user-portal page header ensuring consistent top-nav clearance,
  * left-aligned title scale, and responsive right-side action placement.
  */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, badge, actions, className }) => {
-    const headerClass = [styles.pageHeader, className].filter(Boolean).join(' ');
+export const PageHeader: React.FC<PageHeaderProps> = ({
+    title,
+    subtitle,
+    badge,
+    actions,
+    inlineActions = false,
+    className,
+}) => {
+    const headerClass = [styles.pageHeader, inlineActions ? styles.inlineActions : '', className]
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <header className={headerClass}>
