@@ -288,3 +288,34 @@
     font-size: 0.75rem;
     font-weight: 600;
 }
+
+@media (max-width: 860px) {
+    .galleryWrapper {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .mainFrame {
+        aspect-ratio: 4 / 4.5;
+        max-height: 440px;
+        border-radius: 18px;
+    }
+
+    .thumbButton {
+        width: 54px;
+        height: 54px;
+        border-radius: 10px;
+    }
+
+    .blurNoticeBadge {
+        white-space: normal;
+        text-align: center;
+        max-width: calc(100% - 2rem);
+    }
+
+    .trustBadge {
+        font-size: 0.72rem;
+        padding: 0.28rem 0.65rem;
+    }
+}

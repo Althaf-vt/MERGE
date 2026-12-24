@@ -164,3 +164,38 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+@media (max-width: 480px) {
+    .headerIcon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .headerIcon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .title {
+        font-size: 1.025rem;
+    }
+
+    .description {
+        font-size: 0.8125rem;
+    }
+
+    .optionRow {
+        padding: 0.55rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .footer {
+        gap: 0.5rem;
+    }
+
+    .cancelBtn,
+    .confirmBtn {
+        height: 36px;
+        font-size: 0.8rem;
+    }
+}

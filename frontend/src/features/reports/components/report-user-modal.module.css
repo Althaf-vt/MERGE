@@ -440,3 +440,56 @@
 .doneButton:hover {
     background-color: #6d28d9;
 }
+
+@media (max-width: 640px) {
+    .textarea {
+        font-size: 1rem;
+    }
+
+    .modalHeader {
+        padding: 1rem 2.75rem 0.85rem 1rem;
+    }
+
+    .modalBody {
+        padding: 1rem;
+    }
+
+    .modalFooter {
+        padding: 0.85rem 1rem 1rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .headerIcon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .title {
+        font-size: 0.95rem;
+    }
+
+    .subtitle {
+        font-size: 0.75rem;
+    }
+
+    .reasonTitle {
+        font-size: 0.8125rem;
+    }
+
+    .reasonDescription {
+        font-size: 0.74rem;
+    }
+
+    .modalFooter {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .cancelButton,
+    .submitButton {
+        height: 36px;
+        font-size: 0.8rem;
+    }
+}

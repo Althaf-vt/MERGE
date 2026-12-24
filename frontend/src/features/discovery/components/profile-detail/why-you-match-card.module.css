@@ -101,6 +101,27 @@
     transform: scale(1.08);
 }
 
+@media (max-width: 640px) {
+    .card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .cardTitle {
+        font-size: 0.975rem;
+    }
+
+    .highlightsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .highlightTile {
+        padding: 0.75rem 0.5rem;
+        border-radius: 14px;
+    }
+}
+
 .iconCircleStrong {
     background: #7c3aed;
     color: #ffffff;

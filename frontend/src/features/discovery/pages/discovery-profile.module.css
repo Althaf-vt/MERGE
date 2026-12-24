@@ -254,7 +254,7 @@
 
 .displayName {
     margin: 0;
-    font-size: 2.25rem;
+    font-size: clamp(1.65rem, 3.6vw, 2.25rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.15;
@@ -477,4 +477,64 @@
     .detailsGrid {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 640px) {
+    .contentWrap {
+        padding: 0 1rem 1.5rem 1rem;
+        gap: 1.15rem;
+    }
+
+    .detailsGrid {
+        gap: 1rem;
+    }
+
+    .aboutCard {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .aboutTitle {
+        font-size: 0.975rem;
+    }
+
+    .bioBody {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .backBtn {
+        padding: 0.42rem 0.85rem;
+        font-size: 0.8rem;
+    }
+
+    .menuBtn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .locationRow {
+        font-size: 0.84rem;
+        flex-wrap: wrap;
+    }
+
+    .primaryChip,
+    .neutralChip {
+        font-size: 0.74rem;
+        padding: 0.25rem 0.7rem;
+    }
+
+    .quickMetaItem {
+        font-size: 0.8rem;
+    }
+}
+
+.backBtn:focus-visible,
+.menuBtn:focus-visible,
+.statusBackBtn:focus-visible,
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
 }

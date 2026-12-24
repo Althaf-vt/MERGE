@@ -138,3 +138,20 @@
     font-style: italic;
     color: #6b7280;
 }
+
+@media (max-width: 640px) {
+    .card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .cardTitle {
+        font-size: 0.975rem;
+    }
+
+    .pill,
+    .pillMuted {
+        font-size: 0.72rem;
+        padding: 0.22rem 0.62rem;
+    }
+}

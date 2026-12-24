@@ -167,16 +167,58 @@
 }
 
 @media (max-width: 640px) {
+    .stickyDock {
+        width: calc(100% - 1.5rem);
+        max-width: 460px;
+        bottom: 0.75rem;
+        margin: 0 auto 0.75rem auto;
+        border-radius: 22px;
+        padding: 0.65rem 0.85rem;
+    }
+
     .actionsInner {
-        gap: 0.75rem;
+        gap: 0.6rem;
     }
 
     .circleGroup {
-        gap: 1.05rem;
+        gap: 0.5rem;
         width: 100%;
+        justify-content: space-between;
+    }
+
+    .circleBtn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .connectBtn {
+        width: 46px;
+        height: 46px;
+    }
+
+    .label {
+        font-size: 0.68rem;
     }
 
     .priorityIntroBtn {
         width: 100%;
+        padding: 0.55rem 0.9rem;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .circleBtn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .connectBtn {
+        width: 42px;
+        height: 42px;
+    }
+
+    .label {
+        font-size: 0.64rem;
     }
 }

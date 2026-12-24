@@ -223,3 +223,62 @@
     padding: 0;
     white-space: nowrap;
 }
+
+@media (max-width: 640px) {
+    .textarea {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .modalHeader {
+        padding: 1rem 2.75rem 0.8rem 1rem;
+    }
+
+    .headerLeft {
+        gap: 0.65rem;
+    }
+
+    .avatar,
+    .avatarFallback {
+        width: 36px;
+        height: 36px;
+        font-size: 0.95rem;
+    }
+
+    .title {
+        font-size: 0.95rem;
+    }
+
+    .subtitle {
+        font-size: 0.74rem;
+    }
+
+    .modalBody {
+        padding: 0.9rem 1rem;
+    }
+
+    .modalFooter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem 1rem 1rem;
+    }
+
+    .creditBadge {
+        font-size: 0.72rem;
+        padding: 0.3rem 0.6rem;
+    }
+
+    .footerActions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .cancelButton,
+    .submitButton {
+        height: 36px;
+        padding: 0 0.85rem;
+        font-size: 0.8rem;
+    }
+}

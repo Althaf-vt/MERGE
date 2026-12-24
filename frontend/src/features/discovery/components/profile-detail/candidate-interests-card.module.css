@@ -98,3 +98,20 @@
     transform: translateY(-1px);
     border-color: rgba(109, 40, 217, 0.22);
 }
+
+@media (max-width: 640px) {
+    .card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .cardTitle {
+        font-size: 0.975rem;
+    }
+
+    .passionChip,
+    .traitChip {
+        font-size: 0.74rem;
+        padding: 0.28rem 0.7rem;
+    }
+}
