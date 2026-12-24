@@ -108,45 +108,36 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                         </>
                     ) : (
                         <div className={styles.sentActionsRow}>
-                            <div className={styles.cancelWrapper}>
-                                <motion.button
-                                    type="button"
-                                    className={styles.cancelButton}
-                                    onClick={() => onCancel(request.id)}
-                                    disabled={disabled || isCancelling}
-                                    aria-label={`Cancel request to ${request.partnerName}`}
-                                    whileHover={
-                                        disabled || isCancelling || shouldReduceMotion
-                                            ? undefined
-                                            : { scale: 1.07, y: -1 }
-                                    }
-                                    whileTap={
-                                        disabled || isCancelling || shouldReduceMotion ? undefined : { scale: 0.92 }
-                                    }
-                                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                                >
-                                    {isCancelling ? (
-                                        <span className={styles.spinnerDanger} />
-                                    ) : (
-                                        <svg
-                                            width="17"
-                                            height="17"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        >
-                                            <path d="M9 14 4 9l5-5" />
-                                            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
-                                        </svg>
-                                    )}
-                                </motion.button>
-                                <span className={styles.cancelTooltip} aria-hidden="true">
-                                    Cancel request
-                                </span>
-                            </div>
+                            <motion.button
+                                type="button"
+                                className={styles.cancelButton}
+                                onClick={() => onCancel(request.id)}
+                                disabled={disabled || isCancelling}
+                                aria-label={`Cancel request to ${request.partnerName}`}
+                                whileHover={
+                                    disabled || isCancelling || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }
+                                }
+                                whileTap={disabled || isCancelling || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                            >
+                                {isCancelling ? (
+                                    <span className={styles.spinnerDanger} />
+                                ) : (
+                                    <svg
+                                        width="17"
+                                        height="17"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M9 14 4 9l5-5" />
+                                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                                    </svg>
+                                )}
+                            </motion.button>
 
                             {onViewProfile && (
                                 <button

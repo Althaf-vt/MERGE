@@ -137,19 +137,9 @@
     gap: 0.45rem;
 }
 
-.connectWrapper {
-    position: relative;
+.connectButton {
     flex: 1;
     min-width: 0;
-}
-
-.iconActionWrapper {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.connectButton {
-    width: 100%;
     height: 40px;
     display: inline-flex;
     align-items: center;
@@ -218,6 +208,7 @@
 .priorityIntroButton {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,6 +250,7 @@
 .moveButton {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -304,6 +296,7 @@
 .removeButton {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -339,58 +332,6 @@
 .removeButton:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
-
-.tooltip {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    padding: 0.3rem 0.6rem;
-    border-radius: 8px;
-    background: #18181b;
-    color: #ffffff;
-    font-size: 0.72rem;
-    font-weight: 500;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, 4px) scale(0.96);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
-    z-index: 10;
-    transition:
-        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tooltipLeft {
-    left: 0;
-    transform: translate(0, 4px) scale(0.96);
-}
-
-.tooltipRight {
-    left: auto;
-    right: 0;
-    transform: translate(0, 4px) scale(0.96);
-}
-
-.connectWrapper:hover .tooltip,
-.connectButton:focus-visible + .tooltip {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-}
-
-.iconActionWrapper:hover .tooltip,
-.priorityIntroButton:focus-visible + .tooltip,
-.profileButton:focus-visible + .tooltip,
-.moveButton:focus-visible + .tooltip,
-.removeButton:focus-visible + .tooltip {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-}
-
-.iconActionWrapper:hover .tooltipLeft,
-.removeButton:focus-visible + .tooltipLeft {
-    transform: translate(0, 0) scale(1);
 }
 
 .spinner {

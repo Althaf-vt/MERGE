@@ -316,14 +316,10 @@
     height: 40px;
 }
 
-.cancelWrapper {
-    position: relative;
-    flex-shrink: 0;
-}
-
 .cancelButton {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -359,32 +355,6 @@
 .cancelButton:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-}
-
-.cancelTooltip {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 0;
-    padding: 0.3rem 0.6rem;
-    border-radius: 8px;
-    background: #18181b;
-    color: #ffffff;
-    font-size: 0.725rem;
-    font-weight: 500;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(4px) scale(0.96);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
-    transition:
-        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cancelWrapper:hover .cancelTooltip,
-.cancelButton:focus-visible + .cancelTooltip {
-    opacity: 1;
-    transform: translateY(0) scale(1);
 }
 
 .spinnerDanger {
