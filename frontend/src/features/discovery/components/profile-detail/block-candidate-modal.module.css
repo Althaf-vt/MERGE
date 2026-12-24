@@ -66,6 +66,7 @@
 }
 
 .optionRow {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.65rem;
@@ -78,23 +79,37 @@
     cursor: pointer;
     transition:
         border-color 0.16s ease,
-        background-color 0.16s ease;
+        color 0.16s ease;
 }
 
-.optionRow input {
+.optionRadio,
+.optionLabel {
+    position: relative;
+    z-index: 1;
+}
+
+.optionRadio {
     accent-color: #6d28d9;
 }
 
 .optionRow:hover {
     border-color: rgba(109, 40, 217, 0.25);
-    background: #faf9ff;
 }
 
 .optionRowActive {
-    border-color: #7c3aed;
-    background: #f5f3ff;
+    border-color: transparent;
     color: #4c1d95;
     font-weight: 600;
+}
+
+.activeHighlight {
+    position: absolute;
+    inset: -1px;
+    border-radius: 12px;
+    background: #f5f3ff;
+    border: 1.5px solid #7c3aed;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .footer {

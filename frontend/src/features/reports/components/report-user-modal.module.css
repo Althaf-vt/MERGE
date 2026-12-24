@@ -145,6 +145,7 @@
 }
 
 .reasonOption {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.625rem;
@@ -153,28 +154,38 @@
     border: 1px solid #e5e7eb;
     background-color: #ffffff;
     cursor: pointer;
-    transition:
-        border-color 0.15s ease,
-        background-color 0.15s ease;
+    transition: border-color 0.15s ease;
 }
 
 .reasonOption:hover {
-    border-color: #d1d5db;
-    background-color: #f9fafb;
+    border-color: rgba(109, 40, 217, 0.25);
 }
 
 .reasonOptionSelected {
-    border-color: #7c3aed;
+    border-color: transparent;
+}
+
+.activeReasonHighlight {
+    position: absolute;
+    inset: -1px;
+    border-radius: 12px;
     background-color: #f5f3ff;
+    border: 1.5px solid #7c3aed;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .reasonRadio {
+    position: relative;
+    z-index: 1;
     margin-top: 0.2rem;
     accent-color: #7c3aed;
     cursor: pointer;
 }
 
 .reasonContent {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 0.125rem;

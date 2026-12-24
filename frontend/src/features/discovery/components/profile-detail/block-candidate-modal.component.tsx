@@ -86,24 +86,38 @@ const BlockCandidateModalContent: React.FC<BlockCandidateModalContentProps> = ({
                 <fieldset className={styles.fieldset}>
                     <legend className={styles.legend}>Select a reason</legend>
                     <div className={styles.optionsList}>
-                        {BLOCK_CANDIDATE_REASONS.map((option) => (
-                            <label
-                                key={option.value}
-                                className={`${styles.optionRow} ${
-                                    selectedReason === option.value ? styles.optionRowActive : ''
-                                }`}
-                            >
-                                <input
-                                    type="radio"
-                                    name="blockReason"
-                                    value={option.value}
-                                    checked={selectedReason === option.value}
-                                    onChange={() => setSelectedReason(option.value)}
-                                    disabled={isSubmitting}
-                                />
-                                <span>{option.label}</span>
-                            </label>
-                        ))}
+                        {BLOCK_CANDIDATE_REASONS.map((option) => {
+                            const isSelected = selectedReason === option.value;
+                            return (
+                                <label
+                                    key={option.value}
+                                    className={`${styles.optionRow} ${isSelected ? styles.optionRowActive : ''}`}
+                                >
+                                    {isSelected && (
+                                        <motion.span
+                                            layoutId="block-reason-active-highlight"
+                                            className={styles.activeHighlight}
+                                            transition={
+                                                shouldReduceMotion
+                                                    ? { duration: 0 }
+                                                    : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    <input
+                                        type="radio"
+                                        name="blockReason"
+                                        value={option.value}
+                                        checked={isSelected}
+                                        onChange={() => setSelectedReason(option.value)}
+                                        disabled={isSubmitting}
+                                        className={styles.optionRadio}
+                                    />
+                                    <span className={styles.optionLabel}>{option.label}</span>
+                                </label>
+                            );
+                        })}
                     </div>
                 </fieldset>
 

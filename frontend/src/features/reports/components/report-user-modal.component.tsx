@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { useCreateReportMutation } from '../api/reports.api';
 import {
@@ -78,6 +79,7 @@ const ReportUserModalContent = ({
     isLoading,
 }: ReportUserModalContentProps) => {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     const [reason, setReason] = useState<ReportReason>('HARASSMENT_OR_HATE');
     const [description, setDescription] = useState('');
@@ -252,6 +254,23 @@ const ReportUserModalContent = ({
                                             key={option.value}
                                             className={`${styles.reasonOption} ${isSelected ? styles.reasonOptionSelected : ''}`}
                                         >
+                                            {isSelected && (
+                                                <motion.span
+                                                    layoutId="report-reason-active-highlight"
+                                                    className={styles.activeReasonHighlight}
+                                                    transition={
+                                                        shouldReduceMotion
+                                                            ? { duration: 0 }
+                                                            : {
+                                                                  type: 'spring',
+                                                                  stiffness: 320,
+                                                                  damping: 26,
+                                                                  mass: 0.9,
+                                                              }
+                                                    }
+                                                    aria-hidden="true"
+                                                />
+                                            )}
                                             <input
                                                 type="radio"
                                                 name="reportReason"
