@@ -271,14 +271,22 @@ const Topography: React.FC<TopographyProps> = ({
                     />
                 </g>
 
-                {/* Small, sparse connection nodes — solid SVG circles, not dotted lines. */}
+                {/* Small, sparse connection nodes — tiny filled hearts. */}
                 <g className={styles.connectionNodes}>
-                    <circle cx="210" cy="210" r="5" />
-                    <circle cx="1380" cy="330" r="5" />
-                    <circle cx="285" cy="690" r="4" />
-                    <circle cx="1320" cy="690" r="4" />
-                    <circle cx="530" cy="140" r="4" />
-                    <circle cx="1070" cy="150" r="4" />
+                    {[
+                        [210, 210],
+                        [1380, 330],
+                        [285, 690],
+                        [1320, 690],
+                        [530, 140],
+                        [1070, 150],
+                    ].map(([x, y]) => (
+                        <path
+                            key={`${x}-${y}`}
+                            transform={`translate(${x} ${y})`}
+                            d="M 0 5.5 C -2 3.8 -6 0.8 -6 -2.2 C -6 -4.5 -4 -6 -2 -6 C -0.8 -6 0 -5.2 0 -4.2 C 0 -5.2 0.8 -6 2 -6 C 4 -6 6 -4.5 6 -2.2 C 6 0.8 2 3.8 0 5.5 Z"
+                        />
+                    ))}
                 </g>
 
                 {/* Soft floating heart outlines. */}
@@ -297,11 +305,20 @@ const Topography: React.FC<TopographyProps> = ({
                     />
                 </g>
 
-                {/* A few "connection sparks" that travel along paths. */}
+                {/* Connection hearts that travel along paths. */}
                 <g className={styles.travelingPoints}>
-                    <circle className={styles.travelOne} r="4" />
-                    <circle className={styles.travelTwo} r="3.5" />
-                    <circle className={styles.travelThree} r="4" />
+                    <path
+                        className={styles.travelOne}
+                        d="M 0 5 C -1.8 3.5 -5.5 0.7 -5.5 -2 C -5.5 -4.1 -3.6 -5.5 -1.8 -5.5 C -0.7 -5.5 0 -4.8 0 -3.8 C 0 -4.8 0.7 -5.5 1.8 -5.5 C 3.6 -5.5 5.5 -4.1 5.5 -2 C 5.5 0.7 1.8 3.5 0 5 Z"
+                    />
+                    <path
+                        className={styles.travelTwo}
+                        d="M 0 4.5 C -1.6 3.1 -5 0.6 -5 -1.8 C -5 -3.7 -3.3 -5 -1.6 -5 C -0.6 -5 0 -4.3 0 -3.4 C 0 -4.3 0.6 -5 1.6 -5 C 3.3 -5 5 -3.7 5 -1.8 C 5 0.6 1.6 3.1 0 4.5 Z"
+                    />
+                    <path
+                        className={styles.travelThree}
+                        d="M 0 5 C -1.8 3.5 -5.5 0.7 -5.5 -2 C -5.5 -4.1 -3.6 -5.5 -1.8 -5.5 C -0.7 -5.5 0 -4.8 0 -3.8 C 0 -4.8 0.7 -5.5 1.8 -5.5 C 3.6 -5.5 5.5 -4.1 5.5 -2 C 5.5 0.7 1.8 3.5 0 5 Z"
+                    />
                 </g>
             </svg>
 
