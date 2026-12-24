@@ -11,19 +11,10 @@ import {
     MaskedTextReveal,
     ScrollReveal,
     ScrollScaleStage,
-    ScrollStagger,
-    ScrollStaggerItem,
 } from '../../../shared/components/motion';
 import { FeaturesCurtain } from './features-curtain.component';
+import { JourneyScroll } from './journey-scroll.component';
 import styles from './landing-page.module.css';
-
-const JOURNEY_STEPS = [
-    { letter: 'M', title: 'Meet', desc: 'Discover authentic connections.' },
-    { letter: 'E', title: 'Engage', desc: 'Commit to a shared future.' },
-    { letter: 'R', title: 'Romance', desc: 'Watch emotional bonds grow.' },
-    { letter: 'G', title: 'Gravity', desc: 'The natural pull of two hearts.' },
-    { letter: 'E', title: 'Eternity', desc: 'A bond that lasts forever.' },
-] as const;
 
 export const LandingComponent: React.FC = () => {
     const navigate = useNavigate();
@@ -260,28 +251,7 @@ export const LandingComponent: React.FC = () => {
                 </section>
 
                 {/* Journey Section */}
-                <section id="journey" className={styles.journeySection}>
-                    <div className={styles.sectionHeader}>
-                        <ScrollReveal direction="up" distance={26} duration={0.9} blur={4} amount={0.1}>
-                            <h2 className={styles.sectionTitle}>The MERGE Journey</h2>
-                        </ScrollReveal>
-                        <ScrollReveal direction="up" distance={20} duration={0.9} delay={0.1} amount={0.1}>
-                            <p className={styles.sectionSubtitle}>Two Souls, One Journey.</p>
-                        </ScrollReveal>
-                    </div>
-
-                    <ScrollStagger className={styles.journeySteps} staggerDelay={0.12}>
-                        {JOURNEY_STEPS.map((step) => (
-                            <ScrollStaggerItem key={step.title} className={styles.step} distance={42}>
-                                <div className={styles.stepIcon}>{step.letter}</div>
-                                <div className={styles.stepBody}>
-                                    <div className={styles.stepTitle}>{step.title}</div>
-                                    <div className={styles.stepDesc}>{step.desc}</div>
-                                </div>
-                            </ScrollStaggerItem>
-                        ))}
-                    </ScrollStagger>
-                </section>
+                <JourneyScroll />
 
                 {/* Features Curtain Section */}
                 <FeaturesCurtain />
