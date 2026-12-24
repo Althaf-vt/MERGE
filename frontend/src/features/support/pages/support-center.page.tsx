@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import { useGetUserSupportTicketsQuery } from '../api/support.api';
 import { SupportTicketForm } from '../components/support-ticket-form.component';
 import { SupportTicketList } from '../components/support-ticket-list.component';
@@ -78,17 +79,19 @@ export const SupportCenterPage = () => {
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
-                <header className={styles.headerSection}>
-                    <div className={styles.headerText}>
-                        <h1 className={styles.pageTitle}>Support Center</h1>
-                        <p className={styles.pageSubtitle}>
-                            Track replies on your existing tickets or open a new request with MERGE Support.
-                        </p>
-                    </div>
-                    <button type="button" className={styles.newRequestBtn} onClick={() => setIsCreateModalOpen(true)}>
-                        + New Support Request
-                    </button>
-                </header>
+                <PageHeader
+                    title="Support Center"
+                    subtitle="Track replies on your existing tickets or open a new request with MERGE Support."
+                    actions={
+                        <button
+                            type="button"
+                            className={styles.newRequestBtn}
+                            onClick={() => setIsCreateModalOpen(true)}
+                        >
+                            + New Support Request
+                        </button>
+                    }
+                />
 
                 {createdTicket && (
                     <div className={styles.successBanner} role="status">
