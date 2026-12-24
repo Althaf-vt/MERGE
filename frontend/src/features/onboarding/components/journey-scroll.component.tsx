@@ -49,21 +49,21 @@ const MILESTONES: JourneyMilestone[] = [
     },
 ];
 
-// Unpredictable, looping organic ribbon path weaving asymmetrically across the stage
+// Unpredictable, looping organic ribbon path weaving asymmetrically across a compact stage
 const UNPREDICTABLE_PATH =
-    'M 210 28 ' +
-    'C 390 -18, 520 75, 440 165 ' +
-    'C 360 255, 190 190, 260 110 ' +
-    'C 330 30, 690 40, 845 190 ' +
-    'C 990 330, 740 430, 650 325 ' +
-    'C 575 238, 760 165, 865 280 ' +
-    'C 975 400, 480 430, 250 545 ' +
-    'C 55 642, 130 795, 295 755 ' +
-    'C 425 724, 340 585, 215 645 ' +
-    'C 85 708, 430 845, 795 835 ' +
-    'C 995 830, 1020 965, 835 990 ' +
-    'C 665 1012, 705 875, 825 915 ' +
-    'C 965 960, 740 1125, 550 1140';
+    'M 210 18 ' +
+    'C 390 -12, 520 45, 440 100 ' +
+    'C 360 155, 190 115, 260 68 ' +
+    'C 330 20, 690 25, 845 115 ' +
+    'C 990 200, 740 260, 650 198 ' +
+    'C 575 145, 760 100, 865 170 ' +
+    'C 975 245, 480 262, 250 332 ' +
+    'C 55 392, 130 485, 295 460 ' +
+    'C 425 442, 340 356, 215 394 ' +
+    'C 85 432, 430 515, 795 510 ' +
+    'C 995 506, 1020 588, 835 604 ' +
+    'C 665 618, 705 534, 825 558 ' +
+    'C 965 586, 740 686, 550 696';
 
 const PATH_SPRING = { stiffness: 46, damping: 20, mass: 0.85 };
 
@@ -95,7 +95,7 @@ export const JourneyScroll: React.FC = () => {
                 {/* Unpredictable Scroll-Drawn SVG Stroke */}
                 <svg
                     className={styles.strokeSvg}
-                    viewBox="0 0 1100 1180"
+                    viewBox="0 0 1100 720"
                     fill="none"
                     preserveAspectRatio="xMidYMid meet"
                     aria-hidden="true"
