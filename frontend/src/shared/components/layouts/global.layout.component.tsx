@@ -1,11 +1,23 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { KnowledgeChatPanel } from '../../../features/knowledge-chat/components/KnowledgeChatPanel';
+import { APP_ROUTES } from '../../constants/app-routes.constant';
 import { usePublicSettings } from '../../hooks/use-public-settings.hook';
 import { TopNav } from '../../navigation/top-nav.component';
 import { getPlatformName } from '../../utils/public-settings.util';
 
 export const GlobalLayout = () => {
+    const { pathname } = useLocation();
     const { publicSettings } = usePublicSettings();
+
+    const isFixedViewportRoute = pathname === APP_ROUTES.APP.DISCOVERY || pathname.startsWith(APP_ROUTES.APP.MESSAGES);
+
+    const isPublicFooterRoute =
+        pathname === APP_ROUTES.PUBLIC.LANDING ||
+        pathname === APP_ROUTES.PUBLIC.LOGIN ||
+        pathname === APP_ROUTES.PUBLIC.REGISTER ||
+        pathname === APP_ROUTES.PUBLIC.FORGOT_PASSWORD ||
+        pathname === APP_ROUTES.PUBLIC.MOBILE_HANDOFF ||
+        pathname === APP_ROUTES.SUPPORT.APPEAL;
 
     const platformName = getPlatformName(publicSettings);
     const platformDescription = publicSettings?.platformDescription?.trim();
@@ -26,13 +38,27 @@ export const GlobalLayout = () => {
     );
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                ...(isFixedViewportRoute ? { height: '100dvh', overflow: 'hidden' } : { minHeight: '100dvh' }),
+            }}
+        >
             <TopNav />
             {/* The Outlet renders whatever the current route matches */}
-            <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <main
+                style={{
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    ...(isFixedViewportRoute ? { overflow: 'hidden' } : {}),
+                }}
+            >
                 <Outlet />
             </main>
-            {hasFooterLinks && (
+            {hasFooterLinks && isPublicFooterRoute && (
                 <footer
                     style={{
                         padding: '0.85rem 1.5rem',
