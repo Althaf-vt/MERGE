@@ -11,8 +11,6 @@
     --relationship-low: #5227ff;
     --relationship-mid: #ff4fd8;
     --relationship-high: #ffffff;
-    --pointer-x: 50%;
-    --pointer-y: 50%;
     --pointer-dx: 0;
     --pointer-dy: 0;
     --pointer-strength: 0.4;
@@ -21,13 +19,7 @@
     --scroll-angle: 0deg;
     --scroll-progress: 0;
 
-    background:
-        radial-gradient(
-            circle at var(--pointer-x) var(--pointer-y),
-            color-mix(in srgb, var(--relationship-mid) 9%, transparent),
-            transparent 28%
-        ),
-        #ffffff;
+    background: #ffffff;
 }
 
 /* Subtle architectural dot matrix masked radially for modern depth */
@@ -59,7 +51,7 @@
     pointer-events: none;
     background:
         radial-gradient(
-            circle at calc(50% + var(--pointer-dx) * 16%) calc(44% + var(--pointer-dy) * 16%),
+            circle at 50% 44%,
             color-mix(in srgb, var(--relationship-mid) 10%, transparent),
             transparent 28%
         ),
@@ -290,33 +282,8 @@
 }
 
 /* ---------------------------------------------------------
-   Cursor interaction
+   Edge fade
    --------------------------------------------------------- */
-
-.pointerGlow {
-    position: absolute;
-    z-index: -1;
-    left: var(--pointer-x);
-    top: var(--pointer-y);
-    width: 28rem;
-    height: 28rem;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-        circle,
-        color-mix(in srgb, var(--relationship-mid) 9%, transparent) 0%,
-        color-mix(in srgb, var(--relationship-low) 4%, transparent) 28%,
-        transparent 67%
-    );
-    filter: blur(18px);
-    transition: opacity 500ms ease;
-}
-
-.pointerActive .pointerGlow {
-    opacity: 1;
-}
 
 .edgeFade {
     position: absolute;
@@ -486,11 +453,6 @@
 
     .homeMotif {
         transform: translate(1220px, 185px) scale(0.78);
-    }
-
-    .pointerGlow {
-        width: 20rem;
-        height: 20rem;
     }
 }
 

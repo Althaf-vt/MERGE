@@ -48,11 +48,8 @@ const Topography: React.FC<TopographyProps> = ({
 
             cancelAnimationFrame(pointerFrame);
             pointerFrame = requestAnimationFrame(() => {
-                root.setProperty('--pointer-x', `${(x * 100).toFixed(2)}%`);
-                root.setProperty('--pointer-y', `${(y * 100).toFixed(2)}%`);
                 root.setProperty('--pointer-dx', `${(x - 0.5).toFixed(4)}`);
                 root.setProperty('--pointer-dy', `${(y - 0.5).toFixed(4)}`);
-                container.classList.add(styles.pointerActive);
             });
         };
 
@@ -60,11 +57,8 @@ const Topography: React.FC<TopographyProps> = ({
             if (!mouseInteraction) return;
             cancelAnimationFrame(pointerFrame);
             pointerFrame = requestAnimationFrame(() => {
-                root.setProperty('--pointer-x', '50%');
-                root.setProperty('--pointer-y', '50%');
                 root.setProperty('--pointer-dx', '0');
                 root.setProperty('--pointer-dy', '0');
-                container.classList.remove(styles.pointerActive);
             });
         };
 
@@ -306,7 +300,6 @@ const Topography: React.FC<TopographyProps> = ({
                 </g>
             </svg>
 
-            <div className={styles.pointerGlow} />
             <div className={styles.edgeFade} />
         </div>
     );
