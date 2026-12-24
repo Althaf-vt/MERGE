@@ -72,7 +72,6 @@ export const DiscoveryPage: React.FC = () => {
     const {
         activeProfile,
         nextProfile,
-        totalLoaded,
         skippedCount,
         filters,
         baselineFilters,
@@ -414,60 +413,7 @@ export const DiscoveryPage: React.FC = () => {
                             </>
                         )}
                     </div>
-
-                    {!isLoading && !isError && totalLoaded > 0 && (
-                        <nav className={styles.browseControls} aria-label="Scroll through profiles">
-                            <button
-                                type="button"
-                                className={styles.browseBtn}
-                                onClick={handleBrowsePrevious}
-                                disabled={!hasPrevious || isGestureBlocked}
-                                aria-label="Previous profile"
-                                title="Previous profile (Scroll Up)"
-                            >
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.4"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <polyline points="18 15 12 9 6 15" />
-                                </svg>
-                            </button>
-                            <button
-                                type="button"
-                                className={styles.browseBtn}
-                                onClick={handleBrowseNext}
-                                disabled={!hasMore || isGestureBlocked}
-                                aria-label="Skip to next profile without deciding"
-                                title="Next profile (Scroll Down)"
-                            >
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.4"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <polyline points="6 9 12 15 18 9" />
-                                </svg>
-                            </button>
-                        </nav>
-                    )}
                 </main>
-
-                {activeProfile && hasMore && !isLoading && !isError && (
-                    <p className={styles.swipeHint} aria-hidden="true">
-                        {SCROLL_CONFIG.BROWSE_HINT_TEXT}
-                    </p>
-                )}
             </div>
 
             {activeProfile && (
