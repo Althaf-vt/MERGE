@@ -107,9 +107,9 @@ const FEATURES: FeatureItem[] = [
         ),
     },
     {
-        id: 'lumen-companion',
-        title: 'Lumen Companion',
-        description: 'Thoughtful guidance and gentle check-ins whenever you need a hand.',
+        id: 'lumen',
+        title: 'Lumen AI',
+        description: 'Your personal AI matchmaker that finds compatible matches for you daily.',
         spotlight: true,
         icon: (
             <svg
