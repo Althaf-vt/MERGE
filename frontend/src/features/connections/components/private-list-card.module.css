@@ -247,7 +247,7 @@
 }
 
 .priorityIntroButton:hover:not(:disabled) svg {
-    transform: scale(1.12) rotate(12deg);
+    transform: scale(1.14);
 }
 
 .priorityIntroButton:disabled {
