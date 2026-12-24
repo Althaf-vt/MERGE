@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE, ScrollReveal } from '../../../shared/components/motion';
 import { useAppDispatch } from '../../../app/hooks';
 import {
     evictCandidateFromDiscoveryCache,
@@ -94,6 +96,7 @@ export const DiscoveryProfilePage: React.FC = () => {
     }
 
     const isSubmittingAction = isPassing || isConnecting || isUpdatingList || isSendingIntro || isBlocking;
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!priorityCreditsEnabled && isPriorityIntroOpen) {
@@ -401,104 +404,144 @@ export const DiscoveryProfilePage: React.FC = () => {
                             </svg>
                         </button>
 
-                        {isMenuOpen && (
-                            <>
-                                <div className={styles.menuBackdrop} onClick={() => setIsMenuOpen(false)} />
-                                <div className={styles.dropdownMenu} role="menu">
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        className={styles.menuItem}
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            setIsReportModalOpen(true);
-                                        }}
+                        <AnimatePresence>
+                            {isMenuOpen && (
+                                <>
+                                    <div className={styles.menuBackdrop} onClick={() => setIsMenuOpen(false)} />
+                                    <motion.div
+                                        className={styles.dropdownMenu}
+                                        role="menu"
+                                        initial={
+                                            shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: -4 }
+                                        }
+                                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+                                        transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: SILK_EASE }}
                                     >
-                                        <svg
-                                            width="15"
-                                            height="15"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.1"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            className={styles.menuItem}
+                                            onClick={() => {
+                                                setIsMenuOpen(false);
+                                                setIsReportModalOpen(true);
+                                            }}
                                         >
-                                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                                            <line x1="4" y1="22" x2="4" y2="15" />
-                                        </svg>
-                                        <span>Report User</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        className={styles.menuDangerItem}
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            setIsBlockModalOpen(true);
-                                        }}
-                                    >
-                                        <svg
-                                            width="15"
-                                            height="15"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.1"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
+                                            <svg
+                                                width="15"
+                                                height="15"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.1"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                                                <line x1="4" y1="22" x2="4" y2="15" />
+                                            </svg>
+                                            <span>Report User</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            className={styles.menuDangerItem}
+                                            onClick={() => {
+                                                setIsMenuOpen(false);
+                                                setIsBlockModalOpen(true);
+                                            }}
                                         >
-                                            <circle cx="12" cy="12" r="10" />
-                                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                                        </svg>
-                                        <span>Block User</span>
-                                    </button>
-                                </div>
-                            </>
-                        )}
+                                            <svg
+                                                width="15"
+                                                height="15"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.1"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <circle cx="12" cy="12" r="10" />
+                                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                            </svg>
+                                            <span>Block User</span>
+                                        </button>
+                                    </motion.div>
+                                </>
+                            )}
+                        </AnimatePresence>
                     </div>
                 </header>
 
-                {actionError && (
-                    <div className={styles.actionErrorBanner} role="alert">
-                        <span>{actionError}</span>
-                        <button
-                            type="button"
-                            className={styles.errorCloseBtn}
-                            onClick={() => setActionError(null)}
-                            aria-label="Dismiss error"
+                <AnimatePresence>
+                    {actionError && (
+                        <motion.div
+                            className={styles.actionErrorBanner}
+                            role="alert"
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SILK_EASE }}
                         >
-                            &times;
-                        </button>
-                    </div>
-                )}
+                            <span>{actionError}</span>
+                            <button
+                                type="button"
+                                className={styles.errorCloseBtn}
+                                onClick={() => setActionError(null)}
+                                aria-label="Dismiss error"
+                            >
+                                &times;
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
-                {activeStatusBanner && (
-                    <div className={styles.actionStatusBanner} role="status">
-                        <div className={styles.statusLeft}>
-                            <span className={styles.statusPill}>{activeStatusBanner.badge}</span>
-                            <span className={styles.statusText}>{activeStatusBanner.message}</span>
-                        </div>
-                        <button type="button" className={styles.statusBackBtn} onClick={handleBackToDiscovery}>
-                            Back to Discover
-                        </button>
-                    </div>
-                )}
+                <AnimatePresence>
+                    {activeStatusBanner && (
+                        <motion.div
+                            className={styles.actionStatusBanner}
+                            role="status"
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
+                        >
+                            <div className={styles.statusLeft}>
+                                <span className={styles.statusPill}>{activeStatusBanner.badge}</span>
+                                <span className={styles.statusText}>{activeStatusBanner.message}</span>
+                            </div>
+                            <button type="button" className={styles.statusBackBtn} onClick={handleBackToDiscovery}>
+                                Back to Discover
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Hero Section */}
                 <div className={styles.heroGrid}>
-                    <CandidatePhotoGallery
-                        displayName={profile.displayName}
-                        photos={profile.photos}
-                        blurPhotos={profile.blurPhotos}
-                        matchScore={effectiveMatchScore}
-                        outnessLevel={profile.outnessLevel}
-                        isKycVerified={profile.isKycVerified}
-                        isPhotoVerified={profile.isPhotoVerified}
-                    />
+                    <motion.div
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.42, ease: EXPO_EASE }}
+                    >
+                        <CandidatePhotoGallery
+                            displayName={profile.displayName}
+                            photos={profile.photos}
+                            blurPhotos={profile.blurPhotos}
+                            matchScore={effectiveMatchScore}
+                            outnessLevel={profile.outnessLevel}
+                            isKycVerified={profile.isKycVerified}
+                            isPhotoVerified={profile.isPhotoVerified}
+                        />
+                    </motion.div>
 
                     <div className={styles.heroRightCol}>
-                        <div className={styles.identityHeader}>
+                        <motion.div
+                            className={styles.identityHeader}
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: 0.05, ease: EXPO_EASE }}
+                        >
                             <h1 className={styles.displayName}>{profile.displayName}</h1>
                             <p className={styles.locationRow}>
                                 <svg
@@ -542,111 +585,132 @@ export const DiscoveryProfilePage: React.FC = () => {
                                     <span className={styles.quickMetaItem}>{profile.education[0]}</span>
                                 )}
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <WhyYouMatchCard
-                            matchScore={effectiveMatchScore}
-                            highlights={profile.compatibilityHighlights}
-                        />
+                        <motion.div
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: 0.1, ease: EXPO_EASE }}
+                        >
+                            <WhyYouMatchCard
+                                matchScore={effectiveMatchScore}
+                                highlights={profile.compatibilityHighlights}
+                            />
+                        </motion.div>
 
                         {profile.bio && (
-                            <section
+                            <motion.section
                                 className={styles.aboutCard}
                                 aria-label={DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.38, delay: 0.15, ease: EXPO_EASE }}
                             >
                                 <h2 className={styles.aboutTitle}>{DISCOVERY_PROFILE_SECTION_TITLES.ABOUT_ME}</h2>
                                 <p className={styles.bioBody}>{profile.bio}</p>
-                            </section>
+                            </motion.section>
                         )}
                     </div>
                 </div>
 
                 {/* Details Grid */}
                 <div className={styles.detailsGrid}>
-                    <ProfileSectionCard
-                        title={DISCOVERY_PROFILE_SECTION_TITLES.LIFESTYLE_BACKGROUND}
-                        rows={lifestyleRows}
-                        icon={
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                            </svg>
-                        }
-                    />
+                    <ScrollReveal delay={0}>
+                        <ProfileSectionCard
+                            title={DISCOVERY_PROFILE_SECTION_TITLES.LIFESTYLE_BACKGROUND}
+                            rows={lifestyleRows}
+                            icon={
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                                </svg>
+                            }
+                        />
+                    </ScrollReveal>
 
-                    <ProfileSectionCard
-                        title={DISCOVERY_PROFILE_SECTION_TITLES.IDENTITY_DETAILS}
-                        rows={identityRows}
-                        icon={
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                <circle cx="12" cy="7" r="4" />
-                            </svg>
-                        }
-                    />
+                    <ScrollReveal delay={0.05}>
+                        <ProfileSectionCard
+                            title={DISCOVERY_PROFILE_SECTION_TITLES.IDENTITY_DETAILS}
+                            rows={identityRows}
+                            icon={
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            }
+                        />
+                    </ScrollReveal>
 
-                    <ProfileSectionCard
-                        title={DISCOVERY_PROFILE_SECTION_TITLES.RELATIONSHIP_FAMILY}
-                        rows={relationshipRows}
-                        icon={
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            </svg>
-                        }
-                    />
+                    <ScrollReveal delay={0.05}>
+                        <ProfileSectionCard
+                            title={DISCOVERY_PROFILE_SECTION_TITLES.RELATIONSHIP_FAMILY}
+                            rows={relationshipRows}
+                            icon={
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                            }
+                        />
+                    </ScrollReveal>
 
-                    <ProfileSectionCard
-                        title={DISCOVERY_PROFILE_SECTION_TITLES.FUTURE_PLANS}
-                        rows={futurePlansRows}
-                        icon={
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <polygon points="12 2 19 21 12 17 5 21 12 2" />
-                            </svg>
-                        }
-                    />
+                    <ScrollReveal delay={0.1}>
+                        <ProfileSectionCard
+                            title={DISCOVERY_PROFILE_SECTION_TITLES.FUTURE_PLANS}
+                            rows={futurePlansRows}
+                            icon={
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <polygon points="12 2 19 21 12 17 5 21 12 2" />
+                                </svg>
+                            }
+                        />
+                    </ScrollReveal>
 
-                    <CandidateMedicalCard medicalRecord={profile.medicalRecord} />
+                    <ScrollReveal delay={0.05}>
+                        <CandidateMedicalCard medicalRecord={profile.medicalRecord} />
+                    </ScrollReveal>
 
-                    <CandidateInterestsCard interests={profile.interests} selectedTraits={profile.selectedTraits} />
+                    <ScrollReveal delay={0.1}>
+                        <CandidateInterestsCard interests={profile.interests} selectedTraits={profile.selectedTraits} />
+                    </ScrollReveal>
                 </div>
             </div>
 

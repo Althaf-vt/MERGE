@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../../shared/components/motion';
 import type { CandidatePhotoGalleryProps } from '../../types/discovery.types';
 import styles from './candidate-photo-gallery.module.css';
 
@@ -14,6 +16,7 @@ export const CandidatePhotoGallery: React.FC<CandidatePhotoGalleryProps> = ({
     const [activeIndex, setActiveIndex] = useState(0);
     const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
     const [prevPhotos, setPrevPhotos] = useState(photos);
+    const shouldReduceMotion = useReducedMotion();
 
     if (photos !== prevPhotos) {
         setPrevPhotos(photos);
@@ -45,12 +48,19 @@ export const CandidatePhotoGallery: React.FC<CandidatePhotoGalleryProps> = ({
         <section className={styles.galleryWrapper} aria-label={`${safeName} photo gallery`}>
             <div className={styles.mainFrame}>
                 {currentUrl && !isCurrentFailed ? (
-                    <img
-                        src={currentUrl}
-                        alt={`${safeName} photo ${activeIndex + 1}`}
-                        className={`${styles.mainPhoto} ${blurPhotos ? styles.blurredPhoto : ''}`}
-                        onError={() => handleMarkFailed(currentUrl)}
-                    />
+                    <AnimatePresence mode="wait">
+                        <motion.img
+                            key={currentUrl}
+                            src={currentUrl}
+                            alt={`${safeName} photo ${activeIndex + 1}`}
+                            className={`${styles.mainPhoto} ${blurPhotos ? styles.blurredPhoto : ''}`}
+                            onError={() => handleMarkFailed(currentUrl)}
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 1.02 }}
+                            animate={{ opacity: 1, scale: blurPhotos ? 1.08 : 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: SILK_EASE }}
+                        />
+                    </AnimatePresence>
                 ) : (
                     <div className={styles.photoFallback}>
                         <span className={styles.fallbackInitial}>{fallbackInitial}</span>

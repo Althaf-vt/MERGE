@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../../shared/components/motion';
 import { DISCOVERY_ACTION_LABELS, PRIORITY_INTRO_CONSTANTS } from '../../constants/discovery.constants';
 import type { CandidateDetailActionsProps } from '../../types/discovery.types';
 import styles from './candidate-detail-actions.module.css';
@@ -18,6 +20,7 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
     const isReviewLaterDone = completedAction === 'REVIEW_LATER';
     const isShortlistedDone = completedAction === 'SHORTLISTED';
     const isPriorityIntroDone = completedAction === 'PRIORITY_INTRO_SENT';
+    const shouldReduceMotion = useReducedMotion();
 
     const connectLabel =
         completedAction === 'MATCHED'
@@ -27,16 +30,26 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
               : 'Express Interest';
 
     return (
-        <div className={styles.stickyDock} role="region" aria-label="Candidate profile actions">
+        <motion.div
+            className={styles.stickyDock}
+            role="region"
+            aria-label="Candidate profile actions"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.36, delay: 0.15, ease: SILK_EASE }}
+        >
             <div className={styles.actionsInner}>
                 <div className={styles.circleGroup}>
                     {/* Pass */}
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.actionItem}
                         onClick={onPass}
                         disabled={disabled || isFinalized}
                         aria-label="Pass on this profile"
+                        whileHover={disabled || isFinalized || shouldReduceMotion ? undefined : { y: -2, scale: 1.05 }}
+                        whileTap={disabled || isFinalized || shouldReduceMotion ? undefined : { scale: 0.93 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <span className={`${styles.circleBtn} ${styles.passBtn}`}>
                             <svg
@@ -54,15 +67,26 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                             </svg>
                         </span>
                         <span className={styles.label}>{DISCOVERY_ACTION_LABELS.PASS}</span>
-                    </button>
+                    </motion.button>
 
                     {/* Review Later */}
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.actionItem}
                         onClick={onReviewLater}
                         disabled={disabled || isFinalized || isReviewLaterDone}
                         aria-label="Save profile to review later"
+                        whileHover={
+                            disabled || isFinalized || isReviewLaterDone || shouldReduceMotion
+                                ? undefined
+                                : { y: -2, scale: 1.05 }
+                        }
+                        whileTap={
+                            disabled || isFinalized || isReviewLaterDone || shouldReduceMotion
+                                ? undefined
+                                : { scale: 0.93 }
+                        }
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <span
                             className={`${styles.circleBtn} ${styles.neutralBtn} ${
@@ -85,15 +109,26 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                         <span className={styles.label}>
                             {isReviewLaterDone ? 'Saved' : DISCOVERY_ACTION_LABELS.REVIEW_LATER}
                         </span>
-                    </button>
+                    </motion.button>
 
                     {/* Shortlist */}
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.actionItem}
                         onClick={onShortlist}
                         disabled={disabled || isFinalized || isShortlistedDone}
                         aria-label="Shortlist profile"
+                        whileHover={
+                            disabled || isFinalized || isShortlistedDone || shouldReduceMotion
+                                ? undefined
+                                : { y: -2, scale: 1.05 }
+                        }
+                        whileTap={
+                            disabled || isFinalized || isShortlistedDone || shouldReduceMotion
+                                ? undefined
+                                : { scale: 0.93 }
+                        }
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <span
                             className={`${styles.circleBtn} ${styles.shortlistBtn} ${
@@ -116,15 +151,18 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                         <span className={styles.label}>
                             {isShortlistedDone ? 'Shortlisted' : DISCOVERY_ACTION_LABELS.SHORTLIST}
                         </span>
-                    </button>
+                    </motion.button>
 
                     {/* Express Interest / Connect */}
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.actionItem}
                         onClick={onConnect}
                         disabled={disabled || isFinalized}
                         aria-label="Express interest and send connection request"
+                        whileHover={disabled || isFinalized || shouldReduceMotion ? undefined : { y: -2, scale: 1.05 }}
+                        whileTap={disabled || isFinalized || shouldReduceMotion ? undefined : { scale: 0.93 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <span
                             className={`${styles.circleBtn} ${styles.connectBtn} ${
@@ -153,16 +191,27 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                             )}
                         </span>
                         <span className={`${styles.label} ${styles.connectLabel}`}>{connectLabel}</span>
-                    </button>
+                    </motion.button>
                 </div>
 
                 {/* Priority Intro (Verified Backend Feature) */}
                 {showPriorityIntro && (
-                    <button
+                    <motion.button
                         type="button"
                         className={`${styles.priorityIntroBtn} ${isPriorityIntroDone ? styles.priorityIntroBtnDone : ''}`}
                         onClick={onOpenPriorityIntro}
                         disabled={disabled || isFinalized || isPriorityIntroDone}
+                        whileHover={
+                            disabled || isFinalized || isPriorityIntroDone || shouldReduceMotion
+                                ? undefined
+                                : { y: -1, scale: 1.02 }
+                        }
+                        whileTap={
+                            disabled || isFinalized || isPriorityIntroDone || shouldReduceMotion
+                                ? undefined
+                                : { scale: 0.96 }
+                        }
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -173,9 +222,9 @@ export const CandidateDetailActions: React.FC<CandidateDetailActionsProps> = ({
                                 {priorityIntroCreditCost} {priorityIntroCreditCost === 1 ? 'Credit' : 'Credits'}
                             </span>
                         )}
-                    </button>
+                    </motion.button>
                 )}
             </div>
-        </div>
+        </motion.div>
     );
 };
