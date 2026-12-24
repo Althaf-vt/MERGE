@@ -40,6 +40,22 @@
     outline: none;
 }
 
+.circleButton:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .buttonRow {
+        gap: 0.65rem;
+    }
+
+    .circleButton {
+        width: 40px;
+        height: 40px;
+    }
+}
+
 .circleButton:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -86,6 +102,13 @@
     border: 1.5px solid rgba(255, 255, 255, 0.4);
     color: #ffffff;
     box-shadow: 0 4px 16px rgba(109, 40, 217, 0.5);
+}
+
+@media (max-width: 420px) {
+    .connectButton {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 .connectButton:hover:not(:disabled) {
