@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import { useUnblockUserMutation } from '../../profile/api/profile.api';
 import { ReportUserModal } from '../../reports/components/report-user-modal.component';
 import type { ReportSource } from '../../reports/types/report.types';
@@ -399,6 +400,7 @@ export const ChatInboxPage = () => {
 
     return (
         <div className={styles.pageWrapper}>
+            <PageHeader title="Messages" subtitle="Chat and connect in real time with your matches." />
             <div className={`${styles.shell} ${selectedConversation ? styles.hasSelection : ''}`}>
                 <div className={styles.sidebarPane}>
                     <ChatInboxList

@@ -96,10 +96,6 @@ export const ChatInboxList = ({
 
     return (
         <aside className={styles.sidebar} aria-label="Chat inbox">
-            <div className={styles.header}>
-                <h1 className={styles.title}>Messages</h1>
-            </div>
-
             <div className={styles.tabs} role="tablist" aria-label="Inbox categories">
                 {CHAT_INBOX_TABS.map((tab) => {
                     const isActive = tab.value === activeTab;
