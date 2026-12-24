@@ -10,9 +10,7 @@ import { ConnectionsTabsHeader } from '../components/connections-tabs-header.com
 import { ConnectionsEmptyState } from '../components/connections-empty-state.component';
 import { ConnectionsPagination } from '../components/connections-pagination.component';
 import { ConnectionCard } from '../components/connection-card.component';
-import { RevokeMatchModal } from '../components/revoke-match-modal.component';
-import { CancelRequestModal } from '../components/cancel-request-modal.component';
-import { RemoveSavedModal } from '../components/remove-saved-modal.component';
+import { ConfirmModal } from '../../../shared/components/ui/modal';
 import { PendingSubfilter } from '../components/pending-subfilter.component';
 import { PendingCard } from '../components/pending-card.component';
 import { PrivateListCard } from '../components/private-list-card.component';
@@ -133,6 +131,57 @@ export const ConnectionsPage: React.FC = () => {
     );
 };
 
+const REVOKE_MATCH_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <line x1="17" y1="8" x2="22" y2="13" />
+        <line x1="22" y1="8" x2="17" y2="13" />
+    </svg>
+);
+
+const CANCEL_REQUEST_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+    </svg>
+);
+
+const REMOVE_SAVED_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <line x1="22" y1="11" x2="16" y2="11" />
+    </svg>
+);
+
 // 1. Active Matches Tab Section
 const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
     const [selectedRevoke, setSelectedRevoke] = useState<{ id: string; name: string } | null>(null);
@@ -191,10 +240,22 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
                 hasPreviousPage={hook.hasPreviousPage}
             />
 
-            <RevokeMatchModal
+            <ConfirmModal
                 isOpen={Boolean(selectedRevoke)}
-                partnerName={selectedRevoke?.name || ''}
-                isRevoking={hook.isRevoking}
+                title={`Revoke match with ${selectedRevoke?.name || ''}?`}
+                description={
+                    <>
+                        This removes <strong>{selectedRevoke?.name || ''}</strong> from your active connections and
+                        closes your mutual conversation.
+                    </>
+                }
+                note="This action cannot be undone."
+                icon={REVOKE_MATCH_ICON}
+                tone="danger"
+                cancelLabel="Keep Match"
+                confirmLabel="Revoke Match"
+                loadingLabel="Revoking..."
+                isConfirming={hook.isRevoking}
                 onConfirm={handleConfirmRevoke}
                 onClose={() => setSelectedRevoke(null)}
             />
@@ -317,10 +378,21 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
                 </>
             )}
 
-            <CancelRequestModal
+            <ConfirmModal
                 isOpen={Boolean(selectedCancel)}
-                partnerName={selectedCancel?.name || ''}
-                isCancelling={Boolean(selectedCancel) && hook.actionLoading.isCancelling}
+                title={`Cancel request to ${selectedCancel?.name || ''}?`}
+                description={
+                    <>
+                        This withdraws your pending connection request to <strong>{selectedCancel?.name || ''}</strong>.
+                    </>
+                }
+                note="You can still connect again later from Discovery."
+                icon={CANCEL_REQUEST_ICON}
+                tone="danger"
+                cancelLabel="Keep Request"
+                confirmLabel="Cancel Request"
+                loadingLabel="Cancelling..."
+                isConfirming={Boolean(selectedCancel) && hook.actionLoading.isCancelling}
                 onConfirm={handleConfirmCancel}
                 onClose={() => setSelectedCancel(null)}
             />
@@ -481,11 +553,21 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
 
-            <RemoveSavedModal
+            <ConfirmModal
                 isOpen={Boolean(removeTarget)}
-                partnerName={removeTarget?.name || ''}
-                listType="SHORTLIST"
-                isRemoving={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                title={`Remove ${removeTarget?.name || ''} from Shortlist?`}
+                description={
+                    <>
+                        This removes <strong>{removeTarget?.name || ''}</strong> from your shortlist.
+                    </>
+                }
+                note="You can still find them again in Discovery."
+                icon={REMOVE_SAVED_ICON}
+                tone="danger"
+                cancelLabel="Keep Saved"
+                confirmLabel="Remove"
+                loadingLabel="Removing..."
+                isConfirming={Boolean(removeTarget) && hook.actionLoading.isRemoving}
                 onConfirm={handleConfirmRemove}
                 onClose={() => setRemoveTarget(null)}
             />
@@ -646,11 +728,21 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
 
-            <RemoveSavedModal
+            <ConfirmModal
                 isOpen={Boolean(removeTarget)}
-                partnerName={removeTarget?.name || ''}
-                listType="REVIEW_LATER"
-                isRemoving={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                title={`Remove ${removeTarget?.name || ''} from Review Later?`}
+                description={
+                    <>
+                        This removes <strong>{removeTarget?.name || ''}</strong> from your review later list.
+                    </>
+                }
+                note="You can still find them again in Discovery."
+                icon={REMOVE_SAVED_ICON}
+                tone="danger"
+                cancelLabel="Keep Saved"
+                confirmLabel="Remove"
+                loadingLabel="Removing..."
+                isConfirming={Boolean(removeTarget) && hook.actionLoading.isRemoving}
                 onConfirm={handleConfirmRemove}
                 onClose={() => setRemoveTarget(null)}
             />
