@@ -4,21 +4,10 @@
     left: 0;
     width: 100vw;
     height: 100dvh;
-    background-color: rgba(17, 24, 39, 0.45);
-    backdrop-filter: blur(4px);
+    background-color: rgba(17, 24, 39, 0.42);
     z-index: 9999;
     display: flex;
     justify-content: flex-end;
-    animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
 }
 
 .drawerPanel {
@@ -29,17 +18,7 @@
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
     display: flex;
     flex-direction: column;
-    animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     border-left: 1px solid #f3f4f6;
-}
-
-@keyframes slideInRight {
-    from {
-        transform: translateX(100%);
-    }
-    to {
-        transform: translateX(0);
-    }
 }
 
 /* Header */
@@ -221,7 +200,7 @@
     right: 0;
     bottom: 0;
     background-color: #e5e7eb;
-    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 9999px;
 }
 
@@ -233,7 +212,7 @@
     left: 3px;
     bottom: 3px;
     background-color: #ffffff;
-    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 50%;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
