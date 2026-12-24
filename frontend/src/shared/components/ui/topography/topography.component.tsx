@@ -23,82 +23,9 @@ const Topography: React.FC<TopographyProps> = ({
     speed = 0.35,
     opacity = 1,
     glow = 0.5,
-    mouseInteraction = true,
-    mouseRadius = 0.3,
-    mouseStrength = 0.4,
     className = '',
 }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
-
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const root = container.style;
-
-        let pointerFrame = 0;
-        let scrollFrame = 0;
-
-        const onMove = (event: PointerEvent) => {
-            if (!mouseInteraction || reducedMotion) return;
-            const rect = container.getBoundingClientRect();
-            const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)));
-            const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(rect.height, 1)));
-
-            cancelAnimationFrame(pointerFrame);
-            pointerFrame = requestAnimationFrame(() => {
-                root.setProperty('--pointer-dx', `${(x - 0.5).toFixed(4)}`);
-                root.setProperty('--pointer-dy', `${(y - 0.5).toFixed(4)}`);
-            });
-        };
-
-        const onLeave = () => {
-            if (!mouseInteraction) return;
-            cancelAnimationFrame(pointerFrame);
-            pointerFrame = requestAnimationFrame(() => {
-                root.setProperty('--pointer-dx', '0');
-                root.setProperty('--pointer-dy', '0');
-            });
-        };
-
-        const paintScroll = () => {
-            scrollFrame = 0;
-            if (reducedMotion) return;
-            const y = window.scrollY;
-            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            const progress = Math.max(0, Math.min(1, y / maxScroll));
-            const drift = Math.sin(y / 850) * 34;
-            const angle = Math.sin(y / 1400) * 4.5;
-
-            root.setProperty('--scroll-drift', `${drift.toFixed(2)}px`);
-            root.setProperty('--scroll-angle', `${angle.toFixed(2)}deg`);
-            root.setProperty('--scroll-progress', `${progress.toFixed(4)}`);
-        };
-
-        const onScroll = () => {
-            if (!scrollFrame) {
-                scrollFrame = requestAnimationFrame(paintScroll);
-            }
-        };
-
-        paintScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        if (mouseInteraction) {
-            window.addEventListener('pointermove', onMove, { passive: true });
-            document.documentElement.addEventListener('pointerleave', onLeave, { passive: true });
-        }
-
-        return () => {
-            cancelAnimationFrame(pointerFrame);
-            cancelAnimationFrame(scrollFrame);
-            window.removeEventListener('scroll', onScroll);
-            if (mouseInteraction) {
-                window.removeEventListener('pointermove', onMove);
-                document.documentElement.removeEventListener('pointerleave', onLeave);
-            }
-        };
-    }, [mouseInteraction]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -111,9 +38,7 @@ const Topography: React.FC<TopographyProps> = ({
         root.setProperty('--relationship-low', lowColor);
         root.setProperty('--relationship-mid', midColor);
         root.setProperty('--relationship-high', highColor);
-        root.setProperty('--pointer-strength', `${mouseStrength}`);
-        root.setProperty('--pointer-radius', `${Math.max(0.08, mouseRadius)}`);
-    }, [lowColor, midColor, highColor, speed, opacity, glow, mouseRadius, mouseStrength]);
+    }, [lowColor, midColor, highColor, speed, opacity, glow]);
 
     const sceneClass = [styles.topographyContainer, className].filter(Boolean).join(' ');
 

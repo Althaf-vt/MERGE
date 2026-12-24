@@ -11,13 +11,6 @@
     --relationship-low: #5227ff;
     --relationship-mid: #ff4fd8;
     --relationship-high: #ffffff;
-    --pointer-dx: 0;
-    --pointer-dy: 0;
-    --pointer-strength: 0.4;
-    --pointer-radius: 0.3;
-    --scroll-drift: 0px;
-    --scroll-angle: 0deg;
-    --scroll-progress: 0;
 
     background: #ffffff;
 }
@@ -35,12 +28,6 @@
     background-size: 26px 26px;
     mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
     -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
-    transform: translate3d(
-        calc(var(--pointer-dx) * -14px),
-        calc(var(--pointer-dy) * -14px + var(--scroll-drift) * 0.25),
-        0
-    );
-    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Keeps the background visually quiet behind the landing-page typography. */
@@ -56,17 +43,15 @@
             transparent 28%
         ),
         radial-gradient(
-            circle at 18% calc(25% + var(--scroll-progress) * 28%),
+            circle at 18% 25%,
             color-mix(in srgb, var(--relationship-low) 8%, transparent),
             transparent 26%
         ),
         radial-gradient(
-            circle at 84% calc(72% - var(--scroll-progress) * 24%),
+            circle at 84% 72%,
             color-mix(in srgb, var(--relationship-high) 8%, transparent),
             transparent 28%
         );
-    transform: translate3d(0, var(--scroll-drift), 0) rotate(var(--scroll-angle));
-    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     animation: ambientBreath 8s ease-in-out infinite alternate;
 }
 
@@ -79,12 +64,6 @@
     overflow: visible;
     pointer-events: none;
     opacity: var(--relationship-opacity);
-    transform: translate3d(
-        calc(var(--pointer-dx) * 18px),
-        calc(var(--pointer-dy) * 14px + var(--scroll-drift) * 0.4),
-        0
-    );
-    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------------------------------------------------------
