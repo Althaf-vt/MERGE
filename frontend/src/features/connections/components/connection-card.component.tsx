@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ConnectionCardProps } from '../types/connections.types';
 import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './connection-card.module.css';
@@ -12,6 +13,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
 }) => {
     const [imageError, setImageError] = useState(false);
     const [nowMs] = useState(() => Date.now());
+    const shouldReduceMotion = useReducedMotion();
 
     const initial = connection.partnerName?.trim()?.charAt(0)?.toUpperCase() || '?';
 
@@ -82,28 +84,37 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                         </button>
                     )}
 
-                    <button
-                        type="button"
-                        className={styles.revokeButton}
-                        onClick={() => onRevoke(connection.id, connection.partnerName)}
-                        disabled={disabled}
-                        aria-label={`Revoke match with ${connection.partnerName}`}
-                        title="Revoke Match"
-                    >
-                        <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.1"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                    <div className={styles.revokeWrapper}>
+                        <motion.button
+                            type="button"
+                            className={styles.revokeButton}
+                            onClick={() => onRevoke(connection.id, connection.partnerName)}
+                            disabled={disabled}
+                            aria-label={`Revoke match with ${connection.partnerName}`}
+                            whileHover={disabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                            whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                         >
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
-                    </button>
+                            <svg
+                                width="17"
+                                height="17"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <line x1="17" y1="8" x2="22" y2="13" />
+                                <line x1="22" y1="8" x2="17" y2="13" />
+                            </svg>
+                        </motion.button>
+                        <span className={styles.revokeTooltip} aria-hidden="true">
+                            Revoke match
+                        </span>
+                    </div>
                 </div>
             </div>
         </article>
