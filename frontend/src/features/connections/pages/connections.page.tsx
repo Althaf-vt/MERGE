@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { useNavigate } from 'react-router-dom';
 import { useTabNavigation } from '../hooks/use-tab-navigation.hook';
 import { useActiveConnections } from '../hooks/use-active-connections.hook';
@@ -73,6 +75,8 @@ export const ConnectionsPage: React.FC = () => {
         reviewLater: reviewLaterHook.total,
     };
 
+    const shouldReduceMotion = useReducedMotion();
+
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
@@ -84,33 +88,43 @@ export const ConnectionsPage: React.FC = () => {
                 <ConnectionsTabsHeader activeTab={activeTab} onSelectTab={setActiveTab} counts={counts} />
 
                 <main className={styles.tabContentStage} id={`tabpanel-${activeTab.toLowerCase()}`} role="tabpanel">
-                    {isActive && <ActiveTabSection hook={activeHook} />}
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={activeTab}
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            {isActive && <ActiveTabSection hook={activeHook} />}
 
-                    {isPending && <PendingTabSection hook={pendingHook} />}
+                            {isPending && <PendingTabSection hook={pendingHook} />}
 
-                    {isShortlisted && (
-                        <ShortlistTabSection
-                            hook={shortlistHook}
-                            availableCredits={availableCredits}
-                            isCreditLoading={isCreditLoading}
-                            priorityCreditsEnabled={priorityCreditsEnabled}
-                            canPurchaseCredits={canPurchaseCredits}
-                            priorityIntroCreditCost={priorityIntroCreditCost}
-                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
-                        />
-                    )}
+                            {isShortlisted && (
+                                <ShortlistTabSection
+                                    hook={shortlistHook}
+                                    availableCredits={availableCredits}
+                                    isCreditLoading={isCreditLoading}
+                                    priorityCreditsEnabled={priorityCreditsEnabled}
+                                    canPurchaseCredits={canPurchaseCredits}
+                                    priorityIntroCreditCost={priorityIntroCreditCost}
+                                    onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
+                                />
+                            )}
 
-                    {isReviewLater && (
-                        <ReviewLaterTabSection
-                            hook={reviewLaterHook}
-                            availableCredits={availableCredits}
-                            isCreditLoading={isCreditLoading}
-                            priorityCreditsEnabled={priorityCreditsEnabled}
-                            canPurchaseCredits={canPurchaseCredits}
-                            priorityIntroCreditCost={priorityIntroCreditCost}
-                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
-                        />
-                    )}
+                            {isReviewLater && (
+                                <ReviewLaterTabSection
+                                    hook={reviewLaterHook}
+                                    availableCredits={availableCredits}
+                                    isCreditLoading={isCreditLoading}
+                                    priorityCreditsEnabled={priorityCreditsEnabled}
+                                    canPurchaseCredits={canPurchaseCredits}
+                                    priorityIntroCreditCost={priorityIntroCreditCost}
+                                    onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
+                                />
+                            )}
+                        </motion.div>
+                    </AnimatePresence>
                 </main>
             </div>
         </div>
@@ -120,6 +134,7 @@ export const ConnectionsPage: React.FC = () => {
 // 1. Active Matches Tab Section
 const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
     const [selectedRevoke, setSelectedRevoke] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     const handleMessage = (partnerId: string, partnerName: string) => {
         console.log(`Initiating chat conversation with partner: ${partnerName} (${partnerId})`);
@@ -150,13 +165,19 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.connections.map((conn) => (
-                    <ConnectionCard
+                {hook.connections.map((conn, idx) => (
+                    <motion.div
                         key={conn.id}
-                        connection={conn}
-                        onMessage={handleMessage}
-                        onRevoke={handleOpenRevoke}
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <ConnectionCard connection={conn} onMessage={handleMessage} onRevoke={handleOpenRevoke} />
+                    </motion.div>
                 ))}
             </div>
 
@@ -182,6 +203,7 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
 // 2. Pending Requests Tab Section
 const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
     const [activeActionId, setActiveActionId] = useState<string | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     const handleAccept = async (connectionId: string) => {
         setActiveActionId(connectionId);
@@ -251,17 +273,27 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
             ) : (
                 <>
                     <div className={styles.cardsGrid}>
-                        {hook.requests.map((request) => (
-                            <PendingCard
+                        {hook.requests.map((request, idx) => (
+                            <motion.div
                                 key={request.id}
-                                request={request}
-                                onAccept={handleAccept}
-                                onDecline={handleDecline}
-                                onCancel={handleCancel}
-                                isAccepting={activeActionId === request.id && hook.actionLoading.isAccepting}
-                                isDeclining={activeActionId === request.id && hook.actionLoading.isDeclining}
-                                isCancelling={activeActionId === request.id && hook.actionLoading.isCancelling}
-                            />
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 0.34,
+                                    delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                                    ease: EXPO_EASE,
+                                }}
+                            >
+                                <PendingCard
+                                    request={request}
+                                    onAccept={handleAccept}
+                                    onDecline={handleDecline}
+                                    onCancel={handleCancel}
+                                    isAccepting={activeActionId === request.id && hook.actionLoading.isAccepting}
+                                    isDeclining={activeActionId === request.id && hook.actionLoading.isDeclining}
+                                    isCancelling={activeActionId === request.id && hook.actionLoading.isCancelling}
+                                />
+                            </motion.div>
                         ))}
                     </div>
 
@@ -290,6 +322,7 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!priorityCreditsEnabled && priorityTarget) {
@@ -362,32 +395,42 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.items.map((item) => (
-                    <PrivateListCard
+                {hook.items.map((item, idx) => (
+                    <motion.div
                         key={item.id}
-                        item={item}
-                        onConnect={handleConnect}
-                        onPriorityIntro={handleOpenPriorityIntro}
-                        onMove={handleMove}
-                        onRemove={handleRemove}
-                        showPriorityIntro={priorityCreditsEnabled}
-                        priorityIntroCreditCost={priorityIntroCreditCost}
-                        isConnecting={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'CONNECT' &&
-                            hook.actionLoading.isSendingRequest
-                        }
-                        isMoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'MOVE' &&
-                            hook.actionLoading.isAdding
-                        }
-                        isRemoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'REMOVE' &&
-                            hook.actionLoading.isRemoving
-                        }
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <PrivateListCard
+                            item={item}
+                            onConnect={handleConnect}
+                            onPriorityIntro={handleOpenPriorityIntro}
+                            onMove={handleMove}
+                            onRemove={handleRemove}
+                            showPriorityIntro={priorityCreditsEnabled}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            isConnecting={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'CONNECT' &&
+                                hook.actionLoading.isSendingRequest
+                            }
+                            isMoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'MOVE' &&
+                                hook.actionLoading.isAdding
+                            }
+                            isRemoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'REMOVE' &&
+                                hook.actionLoading.isRemoving
+                            }
+                        />
+                    </motion.div>
                 ))}
             </div>
 
@@ -427,6 +470,7 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!priorityCreditsEnabled && priorityTarget) {
@@ -499,32 +543,42 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.items.map((item) => (
-                    <PrivateListCard
+                {hook.items.map((item, idx) => (
+                    <motion.div
                         key={item.id}
-                        item={item}
-                        onConnect={handleConnect}
-                        onPriorityIntro={handleOpenPriorityIntro}
-                        onMove={handleMove}
-                        onRemove={handleRemove}
-                        showPriorityIntro={priorityCreditsEnabled}
-                        priorityIntroCreditCost={priorityIntroCreditCost}
-                        isConnecting={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'CONNECT' &&
-                            hook.actionLoading.isSendingRequest
-                        }
-                        isMoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'MOVE' &&
-                            hook.actionLoading.isAdding
-                        }
-                        isRemoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'REMOVE' &&
-                            hook.actionLoading.isRemoving
-                        }
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <PrivateListCard
+                            item={item}
+                            onConnect={handleConnect}
+                            onPriorityIntro={handleOpenPriorityIntro}
+                            onMove={handleMove}
+                            onRemove={handleRemove}
+                            showPriorityIntro={priorityCreditsEnabled}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            isConnecting={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'CONNECT' &&
+                                hook.actionLoading.isSendingRequest
+                            }
+                            isMoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'MOVE' &&
+                                hook.actionLoading.isAdding
+                            }
+                            isRemoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'REMOVE' &&
+                                hook.actionLoading.isRemoving
+                            }
+                        />
+                    </motion.div>
                 ))}
             </div>
 

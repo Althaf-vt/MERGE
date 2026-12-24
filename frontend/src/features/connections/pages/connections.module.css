@@ -38,17 +38,17 @@
 /* Skeleton Loading State */
 .skeletonCard {
     background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #f3f4f6;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .skeletonMedia {
     width: 100%;
-    aspect-ratio: 4 / 3.8;
+    aspect-ratio: 4 / 3.7;
     background: linear-gradient(90deg, #f3f4f6 0%, #ede9fe 50%, #f3f4f6 100%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
@@ -78,7 +78,7 @@
 .skeletonButton {
     width: 100%;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 9999px;
     background: #f3f4f6;
     margin-top: 0.25rem;
 }

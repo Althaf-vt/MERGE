@@ -1,5 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
 import type { ConnectionsEmptyStateProps } from '../types/connections.types';
 import styles from './connections-empty-state.module.css';
 
@@ -10,6 +12,7 @@ export const ConnectionsEmptyState: React.FC<ConnectionsEmptyStateProps> = ({
     onAction,
 }) => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
 
     const getEmptyContent = () => {
         if (customTitle && customDescription) {
@@ -151,7 +154,13 @@ export const ConnectionsEmptyState: React.FC<ConnectionsEmptyStateProps> = ({
     };
 
     return (
-        <div className={styles.emptyContainer} role="status">
+        <motion.div
+            className={styles.emptyContainer}
+            role="status"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: SILK_EASE }}
+        >
             <div className={styles.iconCircle}>
                 <div className={styles.pulseRing} />
                 <div className={styles.iconContent}>{renderIcon()}</div>
@@ -178,6 +187,6 @@ export const ConnectionsEmptyState: React.FC<ConnectionsEmptyStateProps> = ({
                 </svg>
                 <span>{content.actionText}</span>
             </button>
-        </div>
+        </motion.div>
     );
 };

@@ -34,7 +34,9 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                     />
                 ) : (
                     <div className={styles.fallbackAvatar}>
-                        <span className={styles.avatarInitial}>{initial}</span>
+                        <span className={styles.avatarInitialCircle}>
+                            <span className={styles.avatarInitial}>{initial}</span>
+                        </span>
                     </div>
                 )}
 

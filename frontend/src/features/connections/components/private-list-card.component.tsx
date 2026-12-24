@@ -50,7 +50,9 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                     />
                 ) : (
                     <div className={styles.fallbackAvatar}>
-                        <span className={styles.avatarInitial}>{initial}</span>
+                        <span className={styles.avatarInitialCircle}>
+                            <span className={styles.avatarInitial}>{initial}</span>
+                        </span>
                     </div>
                 )}
 
