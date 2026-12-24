@@ -3,7 +3,8 @@
     max-width: 1140px;
     margin: 0 auto;
     padding: var(--top-nav-clearance) 0 1.25rem;
-    height: 100dvh;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
     box-sizing: border-box;
     display: flex;
