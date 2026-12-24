@@ -255,6 +255,7 @@ export const FeaturesCurtain: React.FC = () => {
     const reduced = useReducedMotion();
 
     const [stage, setStage] = useState<StageDimensions>({ width: 1080, height: 580 });
+    const [isMobile, setIsMobile] = useState(false);
     const [isSpreadActive, setIsSpreadActive] = useState(false);
 
     // Pure scroll-linked curtain progress (parts on scroll down, closes on scroll up)
@@ -282,6 +283,7 @@ export const FeaturesCurtain: React.FC = () => {
         const updateDimensions = () => {
             const rect = el.getBoundingClientRect();
             setStage({ width: rect.width, height: rect.height });
+            setIsMobile(window.innerWidth < 640);
         };
 
         updateDimensions();
@@ -306,8 +308,8 @@ export const FeaturesCurtain: React.FC = () => {
     const textOpacity = useTransform(progress, [0.25, 0.8], [0, 1]);
     const lineScale = useTransform(progress, [0.3, 0.85], [0, 1]);
 
-    // Reduced-motion static accessible fallback
-    if (reduced) {
+    // Mobile (< 640px) 2-column animated grid & reduced-motion accessible fallback
+    if (isMobile || reduced) {
         return (
             <section id="features" className={styles.mobileSection}>
                 <ScrollReveal direction="up" distance={24} duration={0.85} amount={0.1}>
@@ -317,6 +319,7 @@ export const FeaturesCurtain: React.FC = () => {
                             <br />
                             Designed for <span className={styles.accentSecondary}>You</span>
                         </h2>
+                        <div className={styles.centerDivider} />
                         <p className={styles.centerSubtitle}>Trusted, inclusive, and built on privacy.</p>
                     </div>
                 </ScrollReveal>

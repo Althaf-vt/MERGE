@@ -146,38 +146,47 @@
 }
 
 /* =========================================================
-   Mobile / Reduced-Motion Fallback Grid
+   Mobile 2-Column Animated Grid & Reduced-Motion Fallback
    ========================================================= */
 .mobileSection {
-    padding: 4rem 1rem;
+    padding: 2.5rem 0.9rem 3rem;
     max-width: 760px;
     margin: 0 auto;
     width: 100%;
 }
 
 .mobileHeader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    margin-bottom: 2.25rem;
+    margin-bottom: 1.75rem;
 }
 
-.mobileHeader .centerTitle {
-    margin-bottom: 0.6rem;
+.mobileHeader .centerDivider {
+    margin: 0.75rem 0;
 }
 
 .mobileGrid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
 }
 
 .mobileCard {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid rgba(109, 40, 217, 0.14);
-    border-radius: 18px;
-    padding: 1.5rem 1.35rem;
-    box-shadow: 0 8px 24px -6px rgba(17, 24, 39, 0.06);
+    border-radius: 16px;
+    padding: 1rem 0.85rem;
+    box-shadow: 0 8px 22px -8px rgba(17, 24, 39, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 359px) {
+    .mobileGrid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 920px) {
