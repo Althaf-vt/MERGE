@@ -43,7 +43,7 @@ export const PendingSubfilter: React.FC<PendingSubfilterProps> = ({
                                     transition={
                                         shouldReduceMotion
                                             ? { duration: 0 }
-                                            : { type: 'spring', stiffness: 380, damping: 32 }
+                                            : { type: 'spring', stiffness: 360, damping: 32 }
                                     }
                                     aria-hidden="true"
                                 />
@@ -56,7 +56,7 @@ export const PendingSubfilter: React.FC<PendingSubfilterProps> = ({
                                     transition={
                                         shouldReduceMotion
                                             ? { duration: 0 }
-                                            : { type: 'spring', stiffness: 340, damping: 28 }
+                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
                                     }
                                     aria-hidden="true"
                                 />
