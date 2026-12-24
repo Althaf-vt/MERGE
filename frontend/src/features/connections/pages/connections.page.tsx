@@ -12,6 +12,7 @@ import { ConnectionsPagination } from '../components/connections-pagination.comp
 import { ConnectionCard } from '../components/connection-card.component';
 import { RevokeMatchModal } from '../components/revoke-match-modal.component';
 import { CancelRequestModal } from '../components/cancel-request-modal.component';
+import { RemoveSavedModal } from '../components/remove-saved-modal.component';
 import { PendingSubfilter } from '../components/pending-subfilter.component';
 import { PendingCard } from '../components/pending-card.component';
 import { PrivateListCard } from '../components/private-list-card.component';
@@ -339,6 +340,7 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string } | null>(null);
     const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
@@ -372,10 +374,17 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
         }
     };
 
-    const handleRemove = async (targetUserId: string) => {
-        setActionState({ id: targetUserId, type: 'REMOVE' });
+    const handleOpenRemove = (targetUserId: string) => {
+        const target = hook.items.find((item) => item.targetUserId === targetUserId);
+        setRemoveTarget({ id: targetUserId, name: target?.targetName || 'this profile' });
+    };
+
+    const handleConfirmRemove = async () => {
+        if (!removeTarget) return;
+        setActionState({ id: removeTarget.id, type: 'REMOVE' });
         try {
-            await hook.actions.remove(targetUserId);
+            await hook.actions.remove(removeTarget.id);
+            setRemoveTarget(null);
         } catch (err: unknown) {
             console.error(
                 'Failed to remove profile from shortlist:',
@@ -428,7 +437,7 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                             onConnect={handleConnect}
                             onPriorityIntro={handleOpenPriorityIntro}
                             onMove={handleMove}
-                            onRemove={handleRemove}
+                            onRemove={handleOpenRemove}
                             showPriorityIntro={priorityCreditsEnabled}
                             priorityIntroCreditCost={priorityIntroCreditCost}
                             isConnecting={
@@ -471,6 +480,15 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                 canBuyCredits={canPurchaseCredits}
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
+
+            <RemoveSavedModal
+                isOpen={Boolean(removeTarget)}
+                partnerName={removeTarget?.name || ''}
+                listType="SHORTLIST"
+                isRemoving={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                onConfirm={handleConfirmRemove}
+                onClose={() => setRemoveTarget(null)}
+            />
         </div>
     );
 };
@@ -487,6 +505,7 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string } | null>(null);
     const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
@@ -520,10 +539,17 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
         }
     };
 
-    const handleRemove = async (targetUserId: string) => {
-        setActionState({ id: targetUserId, type: 'REMOVE' });
+    const handleOpenRemove = (targetUserId: string) => {
+        const target = hook.items.find((item) => item.targetUserId === targetUserId);
+        setRemoveTarget({ id: targetUserId, name: target?.targetName || 'this profile' });
+    };
+
+    const handleConfirmRemove = async () => {
+        if (!removeTarget) return;
+        setActionState({ id: removeTarget.id, type: 'REMOVE' });
         try {
-            await hook.actions.remove(targetUserId);
+            await hook.actions.remove(removeTarget.id);
+            setRemoveTarget(null);
         } catch (err: unknown) {
             console.error(
                 'Failed to remove profile from review later:',
@@ -576,7 +602,7 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                             onConnect={handleConnect}
                             onPriorityIntro={handleOpenPriorityIntro}
                             onMove={handleMove}
-                            onRemove={handleRemove}
+                            onRemove={handleOpenRemove}
                             showPriorityIntro={priorityCreditsEnabled}
                             priorityIntroCreditCost={priorityIntroCreditCost}
                             isConnecting={
@@ -618,6 +644,15 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                 creditCost={priorityIntroCreditCost}
                 canBuyCredits={canPurchaseCredits}
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
+            />
+
+            <RemoveSavedModal
+                isOpen={Boolean(removeTarget)}
+                partnerName={removeTarget?.name || ''}
+                listType="REVIEW_LATER"
+                isRemoving={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                onConfirm={handleConfirmRemove}
+                onClose={() => setRemoveTarget(null)}
             />
         </div>
     );
