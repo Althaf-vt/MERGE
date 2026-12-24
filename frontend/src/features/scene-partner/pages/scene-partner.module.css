@@ -1,6 +1,6 @@
 .pageContainer {
     width: 100%;
-    min-height: 100vh;
+    flex: 1;
     background-color: #fafafa;
     padding-top: var(--top-nav-clearance);
     padding-bottom: 2.5rem;
@@ -17,10 +17,9 @@
 }
 
 .chatPageContainer {
-    height: 100vh;
-    max-height: 100vh;
-    min-height: 100vh;
-    padding-top: 5.5rem;
+    flex: 1;
+    min-height: 0;
+    padding-top: var(--top-nav-clearance);
     padding-bottom: 1rem;
     box-sizing: border-box;
     display: flex;
