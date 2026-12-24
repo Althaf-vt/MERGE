@@ -13,6 +13,7 @@ import { DiscoveryFilterDrawer } from '../components/discovery-filter-drawer.com
 import { useGetUserCreditBalanceQuery, useGetUserSubscriptionQuery } from '../../billing';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
+import { EXPO_EASE, SILK_EASE, ScrollReveal } from '../../../shared/components/motion';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import styles from './discovery.module.css';
 
@@ -262,42 +263,47 @@ export const DiscoveryPage: React.FC = () => {
     return (
         <div className={styles.pageContainer} onWheel={handleWheel}>
             <div className={styles.headerWrapper}>
-                <PageHeader
-                    title="Discover"
-                    subtitle="Browse compatible profiles curated for your preferences."
-                    inlineActions
-                    className={styles.discoverHeader}
-                    actions={
-                        <button
-                            type="button"
-                            aria-label="Filter recommendations"
-                            className={`${styles.filterButton} ${isFilterActive ? styles.filterButtonActive : ''}`}
-                            onClick={() => setIsFilterOpen(true)}
-                        >
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                <ScrollReveal direction="up" distance={16} duration={0.7} once={true}>
+                    <PageHeader
+                        title="Discover"
+                        subtitle="Browse compatible profiles curated for your preferences."
+                        inlineActions
+                        className={styles.discoverHeader}
+                        actions={
+                            <motion.button
+                                type="button"
+                                aria-label="Filter recommendations"
+                                className={`${styles.filterButton} ${isFilterActive ? styles.filterButtonActive : ''}`}
+                                onClick={() => setIsFilterOpen(true)}
+                                whileHover={{ scale: 1.06 }}
+                                whileTap={{ scale: 0.94 }}
+                                transition={{ duration: 0.2, ease: SILK_EASE }}
                             >
-                                <line x1="4" y1="21" x2="4" y2="14" />
-                                <line x1="4" y1="10" x2="4" y2="3" />
-                                <line x1="12" y1="21" x2="12" y2="12" />
-                                <line x1="12" y1="8" x2="12" y2="3" />
-                                <line x1="20" y1="21" x2="20" y2="16" />
-                                <line x1="20" y1="12" x2="20" y2="3" />
-                                <line x1="1" y1="14" x2="7" y2="14" />
-                                <line x1="9" y1="8" x2="15" y2="8" />
-                                <line x1="17" y1="16" x2="23" y2="16" />
-                            </svg>
-                            {isFilterActive && <span className={styles.activeDot} />}
-                        </button>
-                    }
-                />
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <line x1="4" y1="21" x2="4" y2="14" />
+                                    <line x1="4" y1="10" x2="4" y2="3" />
+                                    <line x1="12" y1="21" x2="12" y2="12" />
+                                    <line x1="12" y1="8" x2="12" y2="3" />
+                                    <line x1="20" y1="21" x2="20" y2="16" />
+                                    <line x1="20" y1="12" x2="20" y2="3" />
+                                    <line x1="1" y1="14" x2="7" y2="14" />
+                                    <line x1="9" y1="8" x2="15" y2="8" />
+                                    <line x1="17" y1="16" x2="23" y2="16" />
+                                </svg>
+                                {isFilterActive && <span className={styles.activeDot} />}
+                            </motion.button>
+                        }
+                    />
+                </ScrollReveal>
             </div>
 
             <div className={styles.deckWrapper}>
@@ -316,7 +322,12 @@ export const DiscoveryPage: React.FC = () => {
                 )}
 
                 <main className={styles.stage}>
-                    <div className={styles.cardFrame}>
+                    <motion.div
+                        className={styles.cardFrame}
+                        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.65, ease: EXPO_EASE }}
+                    >
                         {isLoading ? (
                             <div className={styles.skeletonCard} aria-busy="true">
                                 <div className={styles.loadingSpinner} />
@@ -414,7 +425,7 @@ export const DiscoveryPage: React.FC = () => {
                                 </AnimatePresence>
                             </>
                         )}
-                    </div>
+                    </motion.div>
                 </main>
             </div>
 
