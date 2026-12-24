@@ -9,13 +9,13 @@ import Topography from '../../../shared/components/ui/topography/topography.comp
 import {
     EXPO_EASE,
     MaskedTextReveal,
-    ScrollParallax,
     ScrollProgressBar,
     ScrollReveal,
     ScrollScaleStage,
     ScrollStagger,
     ScrollStaggerItem,
 } from '../../../shared/components/motion';
+import { FeaturesCurtain } from './features-curtain.component';
 import styles from './landing-page.module.css';
 
 const JOURNEY_STEPS = [
@@ -209,7 +209,7 @@ export const LandingComponent: React.FC = () => {
 
                         <h1 className={styles.heroTitle}>
                             <MaskedTextReveal mode="mount" delay={0.18} duration={1.05}>
-                                Where Hearts Meet
+                                Where <span className={styles.highlightHeart}>Hearts</span> Meet
                             </MaskedTextReveal>
                             <br />
                             <MaskedTextReveal mode="mount" delay={0.34} duration={1.08}>
@@ -286,115 +286,8 @@ export const LandingComponent: React.FC = () => {
                     </ScrollStagger>
                 </section>
 
-                {/* Features Bento Section */}
-                <section id="features" className={styles.featuresSection}>
-                    <div className={styles.sectionHeader}>
-                        <ScrollReveal direction="up" distance={26} duration={0.9} blur={4} amount={0.1}>
-                            <h2 className={styles.sectionTitle}>A Space Designed for You</h2>
-                        </ScrollReveal>
-                        <ScrollReveal direction="up" distance={20} duration={0.9} delay={0.1} amount={0.1}>
-                            <p className={styles.sectionSubtitle}>Trusted, inclusive, and built on privacy.</p>
-                        </ScrollReveal>
-                    </div>
-
-                    <ScrollStagger className={styles.featuresGrid} staggerDelay={0.12}>
-                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan5}`} distance={44}>
-                            <div className={styles.iconBox}>
-                                <svg
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                </svg>
-                            </div>
-                            <h3 className={styles.featureTitle}>Love for Everyone</h3>
-                            <p className={styles.featureDesc}>
-                                Comprehensive LGBTQIA+ inclusive matching algorithms that understand nuance.
-                            </p>
-                        </ScrollStaggerItem>
-
-                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan7}`} distance={44}>
-                            <div className={styles.iconBox}>
-                                <svg
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                    <path d="M9 12l2 2 4-4" />
-                                </svg>
-                            </div>
-                            <h3 className={styles.featureTitle}>The Catfish Loop</h3>
-                            <p className={styles.featureDesc}>
-                                Advanced AI liveness checks combined with Government ID verification for a secure
-                                community.
-                            </p>
-                        </ScrollStaggerItem>
-
-                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan7}`} distance={44}>
-                            <div className={styles.iconBox}>
-                                <svg
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                </svg>
-                            </div>
-                            <h3 className={styles.featureTitle}>Privacy First</h3>
-                            <p className={styles.featureDesc}>
-                                Blurred photo vaults and intuitive Outness Spectrum sliders put you in control of your
-                                visibility.
-                            </p>
-                        </ScrollStaggerItem>
-
-                        <ScrollStaggerItem
-                            className={`${styles.featureCard} ${styles.featureCardSpotlight} ${styles.bentoSpan5}`}
-                            distance={44}
-                        >
-                            <ScrollParallax offset={14}>
-                                <div className={styles.iconBox}>
-                                    <svg
-                                        width="24"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="#6D28D9"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                    </svg>
-                                </div>
-                            </ScrollParallax>
-                            <div>
-                                <h3 className={styles.featureTitle}>Scene Partner</h3>
-                                <p className={styles.featureDesc}>
-                                    Your personal AI dating coach. Optimize your profile, practice conversations, and
-                                    build confidence before your first meet.
-                                </p>
-                            </div>
-                        </ScrollStaggerItem>
-                    </ScrollStagger>
-                </section>
+                {/* Features Curtain Section */}
+                <FeaturesCurtain />
 
                 {/* Closing CTA Section */}
                 <section className={styles.ctaSection}>

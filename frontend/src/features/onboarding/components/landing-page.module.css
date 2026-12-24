@@ -81,6 +81,10 @@
     color: #6d28d9;
 }
 
+.highlightHeart {
+    color: #db2777;
+}
+
 .heroSubtitle {
     font-size: clamp(1rem, 1.4vw, 1.1875rem);
     color: #4b5563;
