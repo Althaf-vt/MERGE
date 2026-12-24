@@ -22,6 +22,8 @@
     width: 100%;
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     background: #ffffff;
     border-radius: 24px;
     border: 1px solid rgba(15, 23, 42, 0.07);
@@ -31,6 +33,10 @@
     padding: 2rem 1.75rem 1.65rem 1.75rem;
     box-sizing: border-box;
     z-index: 10;
+}
+
+.modalCard::-webkit-scrollbar {
+    display: none;
 }
 
 .sizeSm {

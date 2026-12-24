@@ -1,34 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Modal } from '../../../../shared/components/ui/modal/modal.component';
 import { BLOCK_CANDIDATE_REASONS } from '../../constants/discovery.constants';
 import type { BlockCandidateModalProps, BlockCandidateReason } from '../../types/discovery.types';
 import styles from './block-candidate-modal.module.css';
 
-export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = (props) => {
-    if (!props.isOpen) return null;
-    return <BlockCandidateModalContent key={props.candidateName} {...props} />;
-};
-
-const BlockCandidateModalContent: React.FC<BlockCandidateModalProps> = ({
+export const BlockCandidateModal: React.FC<BlockCandidateModalProps> = ({
     isOpen,
     candidateName,
     isSubmitting = false,
     onClose,
     onConfirm,
 }) => {
+    return (
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            size="sm"
+            maxWidth={440}
+            disableClose={isSubmitting}
+            ariaLabelledBy="block-candidate-title"
+        >
+            <BlockCandidateModalContent
+                key={candidateName}
+                candidateName={candidateName}
+                isSubmitting={isSubmitting}
+                onClose={onClose}
+                onConfirm={onConfirm}
+            />
+        </Modal>
+    );
+};
+
+interface BlockCandidateModalContentProps {
+    candidateName: string;
+    isSubmitting: boolean;
+    onClose: () => void;
+    onConfirm: (reason: BlockCandidateReason) => void;
+}
+
+const BlockCandidateModalContent: React.FC<BlockCandidateModalContentProps> = ({
+    candidateName,
+    isSubmitting,
+    onClose,
+    onConfirm,
+}) => {
     const [selectedReason, setSelectedReason] = useState<BlockCandidateReason>('PERSONAL_PREFERENCE');
-
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen && !isSubmitting) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-        }
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, isSubmitting, onClose]);
+    const shouldReduceMotion = useReducedMotion();
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -36,71 +54,81 @@ const BlockCandidateModalContent: React.FC<BlockCandidateModalProps> = ({
     };
 
     return (
-        <div
-            className={styles.overlay}
-            onClick={() => {
-                if (!isSubmitting) onClose();
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="block-candidate-title"
-        >
-            <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
-                <header className={styles.header}>
+        <div className={styles.contentWrap}>
+            <header className={styles.header}>
+                <div className={styles.headerIcon} aria-hidden="true">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                    </svg>
+                </div>
+                <div>
                     <h2 id="block-candidate-title" className={styles.title}>
                         Block {candidateName}?
                     </h2>
-                    <button
+                    <p className={styles.description}>
+                        They will be removed from your Discovery feed and won&apos;t be able to view your profile or
+                        interact with you. You can unblock them later from Account &rarr; Blocked Users.
+                    </p>
+                </div>
+            </header>
+
+            <form onSubmit={handleSubmit} className={styles.form}>
+                <fieldset className={styles.fieldset}>
+                    <legend className={styles.legend}>Select a reason</legend>
+                    <div className={styles.optionsList}>
+                        {BLOCK_CANDIDATE_REASONS.map((option) => (
+                            <label
+                                key={option.value}
+                                className={`${styles.optionRow} ${
+                                    selectedReason === option.value ? styles.optionRowActive : ''
+                                }`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="blockReason"
+                                    value={option.value}
+                                    checked={selectedReason === option.value}
+                                    onChange={() => setSelectedReason(option.value)}
+                                    disabled={isSubmitting}
+                                />
+                                <span>{option.label}</span>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+
+                <div className={styles.footer}>
+                    <motion.button
                         type="button"
-                        className={styles.closeBtn}
+                        className={styles.cancelBtn}
                         onClick={onClose}
                         disabled={isSubmitting}
-                        aria-label="Close modal"
+                        whileHover={isSubmitting || shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={isSubmitting || shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
-                        &times;
-                    </button>
-                </header>
-
-                <p className={styles.description}>
-                    They will be removed from your Discovery feed and won&apos;t be able to view your profile or
-                    interact with you. You can unblock them later from Account &rarr; Blocked Users.
-                </p>
-
-                <form onSubmit={handleSubmit} className={styles.form}>
-                    <fieldset className={styles.fieldset}>
-                        <legend className={styles.legend}>Select a reason</legend>
-                        <div className={styles.optionsList}>
-                            {BLOCK_CANDIDATE_REASONS.map((option) => (
-                                <label
-                                    key={option.value}
-                                    className={`${styles.optionRow} ${
-                                        selectedReason === option.value ? styles.optionRowActive : ''
-                                    }`}
-                                >
-                                    <input
-                                        type="radio"
-                                        name="blockReason"
-                                        value={option.value}
-                                        checked={selectedReason === option.value}
-                                        onChange={() => setSelectedReason(option.value)}
-                                        disabled={isSubmitting}
-                                    />
-                                    <span>{option.label}</span>
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-
-                    <div className={styles.footer}>
-                        <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={isSubmitting}>
-                            Cancel
-                        </button>
-                        <button type="submit" className={styles.confirmBtn} disabled={isSubmitting}>
-                            {isSubmitting ? 'Blocking...' : 'Block User'}
-                        </button>
-                    </div>
-                </form>
-            </div>
+                        Cancel
+                    </motion.button>
+                    <motion.button
+                        type="submit"
+                        className={styles.confirmBtn}
+                        disabled={isSubmitting}
+                        whileHover={isSubmitting || shouldReduceMotion ? undefined : { y: -1, scale: 1.015 }}
+                        whileTap={isSubmitting || shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
+                        {isSubmitting ? 'Blocking...' : 'Block User'}
+                    </motion.button>
+                </div>
+            </form>
         </div>
     );
 };

@@ -1,38 +1,9 @@
-.modalOverlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(17, 24, 39, 0.5);
-    backdrop-filter: blur(6px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-    padding: 1rem;
-}
-
-.modalContent {
-    background-color: #ffffff;
-    border-radius: 20px;
-    width: 100%;
-    max-width: 540px;
-    max-height: 90vh;
+.reportModalCard {
+    padding: 0 !important;
+    max-height: calc(100dvh - 2rem);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.18);
-    border: 1px solid #f3f4f6;
-    overflow: hidden;
-    animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes scaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.96) translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
+    overflow: hidden !important;
 }
 
 .modalHeader {
@@ -40,7 +11,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 1.25rem 1.5rem 1rem;
+    padding: 1.25rem 3rem 1rem 1.5rem;
     border-bottom: 1px solid #f3f4f6;
 }
 
@@ -127,9 +98,15 @@
 .modalBody {
     padding: 1.25rem 1.5rem;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     display: flex;
     flex-direction: column;
     gap: 1.125rem;
+}
+
+.modalBody::-webkit-scrollbar {
+    display: none;
 }
 
 .fieldGroup {
@@ -176,7 +153,9 @@
     border: 1px solid #e5e7eb;
     background-color: #ffffff;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
 }
 
 .reasonOption:hover {
@@ -225,7 +204,9 @@
     color: #111827;
     background-color: #ffffff;
     box-sizing: border-box;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .textarea:focus {
@@ -253,7 +234,9 @@
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
 }
 
 .uploadButton:hover:not(:disabled) {
@@ -372,7 +355,9 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, opacity 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease;
 }
 
 .submitButton:hover:not(:disabled) {
