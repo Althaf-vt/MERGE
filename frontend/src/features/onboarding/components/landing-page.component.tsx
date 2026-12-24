@@ -1,21 +1,57 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, type PointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
-import { getPlatformName } from '../../../shared/utils/public-settings.util';
 import { isUserFullyOnboarded, resolveAuthenticatedDestination } from '../../auth/utils/auth-navigation.util';
 import Topography from '../../../shared/components/ui/topography/topography.component';
+import {
+    EXPO_EASE,
+    MaskedTextReveal,
+    ScrollParallax,
+    ScrollProgressBar,
+    ScrollReveal,
+    ScrollScaleStage,
+    ScrollStagger,
+    ScrollStaggerItem,
+} from '../../../shared/components/motion';
 import styles from './landing-page.module.css';
+
+const JOURNEY_STEPS = [
+    { letter: 'M', title: 'Meet', desc: 'Discover authentic connections.' },
+    { letter: 'E', title: 'Engage', desc: 'Commit to a shared future.' },
+    { letter: 'R', title: 'Romance', desc: 'Watch emotional bonds grow.' },
+    { letter: 'G', title: 'Gravity', desc: 'The natural pull of two hearts.' },
+    { letter: 'E', title: 'Eternity', desc: 'A bond that lasts forever.' },
+] as const;
 
 export const LandingComponent: React.FC = () => {
     const navigate = useNavigate();
     const { user, isAuthenticated } = useAppSelector((state) => state.auth);
     const { publicSettings } = usePublicSettings();
-    const platformName = getPlatformName(publicSettings);
+    const reduced = useReducedMotion();
+
     const platformDescription = publicSettings?.platformDescription?.trim();
     const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
+
+    // Subtle pointer-reactive tilt for the hero highlight
+    const angleX = useMotionValue(0);
+    const angleY = useMotionValue(0);
+    const rotateX = useSpring(angleX, { stiffness: 75, damping: 22 });
+    const rotateY = useSpring(angleY, { stiffness: 75, damping: 22 });
+
+    const handleHeroPointerMove = (event: PointerEvent<HTMLElement>) => {
+        if (reduced || event.pointerType !== 'mouse') return;
+        angleX.set((0.5 - event.clientY / window.innerHeight) * 6);
+        angleY.set((event.clientX / window.innerWidth - 0.5) * 10);
+    };
+
+    const handleHeroPointerLeave = () => {
+        angleX.set(0);
+        angleY.set(0);
+    };
 
     // Calculate onboarding progress using strict data presence checks
     const { progress, nextRoute, stepName } = useMemo(() => {
@@ -25,7 +61,7 @@ export const LandingComponent: React.FC = () => {
         const isFullyOnboarded = isUserFullyOnboarded(user);
 
         if (isFullyOnboarded) {
-            // NEW: Check if the AI interview is pending
+            // Check if the AI interview is pending
             if (!user.castingDirectorCompleted) {
                 return {
                     progress: 95,
@@ -57,36 +93,35 @@ export const LandingComponent: React.FC = () => {
         const prefs = user.preference;
         const prof = user.profile;
 
-        // Did they finish Preferences?
         const hasCompletedPreferences = !!prefs?.relationshipGoals;
-
         if (step === 5 || hasCompletedPreferences) {
             return { progress: 90, nextRoute: APP_ROUTES.ONBOARDING.BIO, stepName: 'Bio Generation' };
         }
 
-        // Did they finish Lifestyle?
         const hasCompletedLifestyle = !!prof?.occupation;
-
         if (step === 4 || hasCompletedLifestyle) {
             return { progress: 80, nextRoute: APP_ROUTES.ONBOARDING.PREFERENCES, stepName: 'Partner Preferences' };
         }
 
-        // Did they finish Persona?
         const hasCompletedPersona = !!prof?.displayName;
-
         if (step === 3 || hasCompletedPersona) {
             return { progress: 65, nextRoute: APP_ROUTES.ONBOARDING.LIFESTYLE, stepName: 'Lifestyle Details' };
         }
 
-        // Catch-all: They just finished KYC
         return { progress: 50, nextRoute: APP_ROUTES.ONBOARDING.PROFILE, stepName: 'Build Persona' };
     }, [user, isAuthenticated]);
 
     const isPartiallyOnboarded = isAuthenticated && progress < 100;
     const platformEntryRoute = resolveAuthenticatedDestination(user, false);
 
+    const scrollToJourney = () => {
+        document.getElementById('journey')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    };
+
     return (
         <div className={styles.landingContainer}>
+            <ScrollProgressBar />
+
             {/* Background Canvas Layer */}
             <div className={styles.topographyBackground}>
                 <Topography
@@ -119,7 +154,13 @@ export const LandingComponent: React.FC = () => {
             <div className={styles.pageContent}>
                 {/* Conditional Resume Widget for Authenticated Incomplete Users */}
                 {isPartiallyOnboarded && (
-                    <div className={styles.resumeWidget}>
+                    <ScrollReveal
+                        direction="down"
+                        distance={20}
+                        duration={0.8}
+                        once={true}
+                        className={styles.resumeWidget}
+                    >
                         <div className={styles.resumeContent}>
                             <div className={styles.resumeText}>
                                 <h3 className={styles.resumeTitle}>Your Profile is {progress}% Complete</h3>
@@ -131,69 +172,133 @@ export const LandingComponent: React.FC = () => {
                             </div>
                             <div className={styles.resumeAction}>
                                 <div className={styles.progressBar}>
-                                    <div className={styles.progressFill} style={{ width: `${progress}%` }}></div>
+                                    <div className={styles.progressFill} style={{ width: `${progress}%` }} />
                                 </div>
                                 <button className={styles.resumeBtn} onClick={() => navigate(nextRoute)}>
                                     {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile (Optional)'}
                                 </button>
                                 {!requireProfileCompletion && (
-                                    <button
-                                        className={styles.resumeBtn}
-                                        onClick={() => navigate(platformEntryRoute)}
-                                    >
+                                    <button className={styles.resumeBtn} onClick={() => navigate(platformEntryRoute)}>
                                         Enter Platform
                                     </button>
                                 )}
                             </div>
                         </div>
-                    </div>
+                    </ScrollReveal>
                 )}
 
-                <section className={styles.hero}>
-                    <h1 className={styles.heroTitle}>
-                        Where Hearts Meet and <span className={styles.highlight}>Merge.</span>
-                    </h1>
-                    <p className={styles.heroSubtitle}>
-                        {platformDescription ||
-                            'Bound by Gravity, United for Eternity. A secure, inclusive space designed for everyone to find their lifelong partner.'}
-                    </p>
-                    {!isAuthenticated && (
-                        <button
-                            className={styles.primaryBtn}
-                            onClick={() =>
-                                navigate(allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN)
-                            }
+                {/* Hero Section */}
+                <section
+                    className={styles.hero}
+                    onPointerMove={handleHeroPointerMove}
+                    onPointerLeave={handleHeroPointerLeave}
+                >
+                    <motion.div
+                        className={styles.heroInner}
+                        style={reduced ? undefined : { rotateX, rotateY, transformPerspective: 1200 }}
+                    >
+                        <motion.div
+                            className={styles.heroPill}
+                            initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(4px)' }}
+                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                            transition={{ duration: 0.85, delay: 0.08, ease: EXPO_EASE }}
                         >
-                            {allowRegistrations ? 'Find Your Match' : 'Sign In'}
-                        </button>
-                    )}
+                            <span className={styles.heroPillDot} aria-hidden="true" />
+                            <span>Every love story deserves a safe beginning</span>
+                        </motion.div>
+
+                        <h1 className={styles.heroTitle}>
+                            <MaskedTextReveal mode="mount" delay={0.18} duration={1.05}>
+                                Where Hearts Meet
+                            </MaskedTextReveal>
+                            <br />
+                            <MaskedTextReveal mode="mount" delay={0.34} duration={1.08}>
+                                and <span className={styles.highlight}>Merge.</span>
+                            </MaskedTextReveal>
+                        </h1>
+
+                        <motion.p
+                            className={styles.heroSubtitle}
+                            initial={reduced ? false : { opacity: 0, y: 24, filter: 'blur(4px)' }}
+                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                            transition={{ duration: 0.95, delay: 0.48, ease: EXPO_EASE }}
+                        >
+                            {platformDescription ||
+                                'Bound by Gravity, United for Eternity. A secure, inclusive space designed for everyone to find their lifelong partner.'}
+                        </motion.p>
+
+                        <motion.div
+                            className={styles.heroActions}
+                            initial={reduced ? false : { opacity: 0, y: 22 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.9, delay: 0.62, ease: EXPO_EASE }}
+                        >
+                            {!isAuthenticated ? (
+                                <button
+                                    className={styles.primaryBtn}
+                                    onClick={() =>
+                                        navigate(
+                                            allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN,
+                                        )
+                                    }
+                                >
+                                    {allowRegistrations ? 'Find Your Match' : 'Sign In'}
+                                </button>
+                            ) : (
+                                <button
+                                    className={styles.primaryBtn}
+                                    onClick={() =>
+                                        navigate(isPartiallyOnboarded ? nextRoute : APP_ROUTES.APP.DISCOVERY)
+                                    }
+                                >
+                                    {isPartiallyOnboarded ? 'Continue Onboarding' : 'Open Discovery'}
+                                </button>
+                            )}
+
+                            <button type="button" className={styles.secondaryBtn} onClick={scrollToJourney}>
+                                Explore the Journey
+                            </button>
+                        </motion.div>
+                    </motion.div>
                 </section>
 
-                <section className={styles.journeySection}>
-                    <h2 className={styles.sectionTitle}>The {platformName} Journey</h2>
-                    <p className={styles.sectionSubtitle}>Two Souls, One Journey.</p>
-                    <div className={styles.journeySteps}>
-                        {[
-                            { letter: 'M', title: 'Meet', desc: 'Discover authentic connections.' },
-                            { letter: 'E', title: 'Engage', desc: 'Commit to a shared future.' },
-                            { letter: 'R', title: 'Romance', desc: 'Watch emotional bonds grow.' },
-                            { letter: 'G', title: 'Gravity', desc: 'The natural pull of two hearts.' },
-                            { letter: 'E', title: 'Eternity', desc: 'A bond that lasts forever.' },
-                        ].map((step, index) => (
-                            <div key={index} className={styles.step}>
-                                <div className={styles.stepIcon}>{step.letter}</div>
-                                <div className={styles.stepTitle}>{step.title}</div>
-                                <div className={styles.stepDesc}>{step.desc}</div>
-                            </div>
-                        ))}
+                {/* Journey Section */}
+                <section id="journey" className={styles.journeySection}>
+                    <div className={styles.sectionHeader}>
+                        <ScrollReveal direction="up" distance={26} duration={0.9} blur={4} amount={0.1}>
+                            <h2 className={styles.sectionTitle}>The MERGE Journey</h2>
+                        </ScrollReveal>
+                        <ScrollReveal direction="up" distance={20} duration={0.9} delay={0.1} amount={0.1}>
+                            <p className={styles.sectionSubtitle}>Two Souls, One Journey.</p>
+                        </ScrollReveal>
                     </div>
+
+                    <ScrollStagger className={styles.journeySteps} staggerDelay={0.12}>
+                        {JOURNEY_STEPS.map((step) => (
+                            <ScrollStaggerItem key={step.title} className={styles.step} distance={42}>
+                                <div className={styles.stepIcon}>{step.letter}</div>
+                                <div className={styles.stepBody}>
+                                    <div className={styles.stepTitle}>{step.title}</div>
+                                    <div className={styles.stepDesc}>{step.desc}</div>
+                                </div>
+                            </ScrollStaggerItem>
+                        ))}
+                    </ScrollStagger>
                 </section>
 
-                <section className={styles.featuresSection}>
-                    <h2 className={styles.sectionTitle}>A Space Designed for You</h2>
-                    <p className={styles.sectionSubtitle}>Trusted, inclusive, and built on privacy.</p>
-                    <div className={styles.featuresGrid}>
-                        <div className={styles.featureCard}>
+                {/* Features Bento Section */}
+                <section id="features" className={styles.featuresSection}>
+                    <div className={styles.sectionHeader}>
+                        <ScrollReveal direction="up" distance={26} duration={0.9} blur={4} amount={0.1}>
+                            <h2 className={styles.sectionTitle}>A Space Designed for You</h2>
+                        </ScrollReveal>
+                        <ScrollReveal direction="up" distance={20} duration={0.9} delay={0.1} amount={0.1}>
+                            <p className={styles.sectionSubtitle}>Trusted, inclusive, and built on privacy.</p>
+                        </ScrollReveal>
+                    </div>
+
+                    <ScrollStagger className={styles.featuresGrid} staggerDelay={0.12}>
+                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan5}`} distance={44}>
                             <div className={styles.iconBox}>
                                 <svg
                                     width="24"
@@ -212,9 +317,9 @@ export const LandingComponent: React.FC = () => {
                             <p className={styles.featureDesc}>
                                 Comprehensive LGBTQIA+ inclusive matching algorithms that understand nuance.
                             </p>
-                        </div>
+                        </ScrollStaggerItem>
 
-                        <div className={styles.featureCard}>
+                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan7}`} distance={44}>
                             <div className={styles.iconBox}>
                                 <svg
                                     width="24"
@@ -235,9 +340,9 @@ export const LandingComponent: React.FC = () => {
                                 Advanced AI liveness checks combined with Government ID verification for a secure
                                 community.
                             </p>
-                        </div>
+                        </ScrollStaggerItem>
 
-                        <div className={styles.featureCard}>
+                        <ScrollStaggerItem className={`${styles.featureCard} ${styles.bentoSpan7}`} distance={44}>
                             <div className={styles.iconBox}>
                                 <svg
                                     width="24"
@@ -258,23 +363,28 @@ export const LandingComponent: React.FC = () => {
                                 Blurred photo vaults and intuitive Outness Spectrum sliders put you in control of your
                                 visibility.
                             </p>
-                        </div>
+                        </ScrollStaggerItem>
 
-                        <div className={`${styles.featureCard} ${styles.featureCardWide}`}>
-                            <div className={styles.iconBox}>
-                                <svg
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                </svg>
-                            </div>
+                        <ScrollStaggerItem
+                            className={`${styles.featureCard} ${styles.featureCardSpotlight} ${styles.bentoSpan5}`}
+                            distance={44}
+                        >
+                            <ScrollParallax offset={14}>
+                                <div className={styles.iconBox}>
+                                    <svg
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="#6D28D9"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                </div>
+                            </ScrollParallax>
                             <div>
                                 <h3 className={styles.featureTitle}>Scene Partner</h3>
                                 <p className={styles.featureDesc}>
@@ -282,40 +392,44 @@ export const LandingComponent: React.FC = () => {
                                     build confidence before your first meet.
                                 </p>
                             </div>
-                        </div>
-                    </div>
+                        </ScrollStaggerItem>
+                    </ScrollStagger>
                 </section>
 
+                {/* Closing CTA Section */}
                 <section className={styles.ctaSection}>
-                    <div className={styles.ctaCard}>
-                        <h2 className={styles.sectionTitle}>From Meeting to Eternity.</h2>
-                        <p className={styles.sectionSubtitle} style={{ marginBottom: '2rem' }}>
-                            Love That Naturally Merges.
-                        </p>
-                        {!isAuthenticated ? (
-                            <button
-                                className={styles.primaryBtn}
-                                onClick={() =>
-                                    navigate(allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN)
-                                }
-                            >
-                                {allowRegistrations ? 'Create Your Free Profile' : 'Sign In'}
-                            </button>
-                        ) : isPartiallyOnboarded ? (
-                            <button
-                                className={styles.primaryBtn}
-                                onClick={() =>
-                                    navigate(requireProfileCompletion ? nextRoute : platformEntryRoute)
-                                }
-                            >
-                                {requireProfileCompletion ? 'Complete Your Profile' : 'Enter Platform'}
-                            </button>
-                        ) : (
-                            <button className={styles.primaryBtn} onClick={() => navigate(APP_ROUTES.APP.PROFILE_LIVE)}>
-                                Enter Platform
-                            </button>
-                        )}
-                    </div>
+                    <ScrollScaleStage className={styles.ctaStage} minScale={0.92} maxRotateX={6} minOpacity={0.35}>
+                        <div className={styles.ctaCard}>
+                            <h2 className={styles.sectionTitle}>From Meeting to Eternity.</h2>
+                            <p className={styles.ctaSubtitle}>Love That Naturally Merges.</p>
+                            {!isAuthenticated ? (
+                                <button
+                                    className={styles.primaryBtn}
+                                    onClick={() =>
+                                        navigate(
+                                            allowRegistrations ? APP_ROUTES.PUBLIC.REGISTER : APP_ROUTES.PUBLIC.LOGIN,
+                                        )
+                                    }
+                                >
+                                    {allowRegistrations ? 'Create Your Free Profile' : 'Sign In'}
+                                </button>
+                            ) : isPartiallyOnboarded ? (
+                                <button
+                                    className={styles.primaryBtn}
+                                    onClick={() => navigate(requireProfileCompletion ? nextRoute : platformEntryRoute)}
+                                >
+                                    {requireProfileCompletion ? 'Complete Your Profile' : 'Enter Platform'}
+                                </button>
+                            ) : (
+                                <button
+                                    className={styles.primaryBtn}
+                                    onClick={() => navigate(APP_ROUTES.APP.PROFILE_LIVE)}
+                                >
+                                    Enter Platform
+                                </button>
+                            )}
+                        </div>
+                    </ScrollScaleStage>
                 </section>
             </div>
         </div>
