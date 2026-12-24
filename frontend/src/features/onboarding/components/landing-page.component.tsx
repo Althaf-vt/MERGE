@@ -199,8 +199,8 @@ export const LandingComponent: React.FC = () => {
                     >
                         <motion.div
                             className={styles.heroPill}
-                            initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(4px)' }}
-                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                            initial={reduced ? false : { opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.85, delay: 0.08, ease: EXPO_EASE }}
                         >
                             <span className={styles.heroPillDot} aria-hidden="true" />
@@ -219,8 +219,8 @@ export const LandingComponent: React.FC = () => {
 
                         <motion.p
                             className={styles.heroSubtitle}
-                            initial={reduced ? false : { opacity: 0, y: 24, filter: 'blur(4px)' }}
-                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                            initial={reduced ? false : { opacity: 0, y: 24 }}
+                            animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.95, delay: 0.48, ease: EXPO_EASE }}
                         >
                             {platformDescription ||
