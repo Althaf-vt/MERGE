@@ -30,6 +30,7 @@ export const TopNav = () => {
 
     const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
     const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const mobileMenuOpen = menuOpenPath === location.pathname;
 
     const platformName = getPlatformName(publicSettings);
@@ -122,25 +123,38 @@ export const TopNav = () => {
 
                 {/* Center: Structured Navigation Links (Desktop) */}
                 {isAuthenticated ? (
-                    <div className={styles.navLinks}>
-                        {navItems.map((item) => {
+                    <div className={styles.navLinks} onMouseLeave={() => setHoveredIndex(null)}>
+                        {navItems.map((item, idx) => {
                             const active = isRouteActive(item.to, item.prefix);
                             return (
                                 <Link
                                     key={item.to}
                                     to={item.to}
+                                    onMouseEnter={() => setHoveredIndex(idx)}
+                                    onFocus={() => setHoveredIndex(idx)}
+                                    onBlur={() => setHoveredIndex(null)}
                                     className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
                                     aria-current={active ? 'page' : undefined}
                                 >
-                                    <span>{item.label}</span>
-                                    {item.badge !== undefined && item.badge > 0 && (
-                                        <span
-                                            className={styles.unreadBadge}
-                                            aria-label={`${item.badge} unread messages`}
-                                        >
-                                            {item.badge > 99 ? '99+' : item.badge}
-                                        </span>
+                                    {!reduced && hoveredIndex === idx && (
+                                        <motion.span
+                                            layoutId="top-nav-hover-pill"
+                                            className={styles.navHoverPill}
+                                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                                            aria-hidden="true"
+                                        />
                                     )}
+                                    <span className={styles.navLinkContent}>
+                                        <span>{item.label}</span>
+                                        {item.badge !== undefined && item.badge > 0 && (
+                                            <span
+                                                className={styles.unreadBadge}
+                                                aria-label={`${item.badge} unread messages`}
+                                            >
+                                                {item.badge > 99 ? '99+' : item.badge}
+                                            </span>
+                                        )}
+                                    </span>
                                 </Link>
                             );
                         })}

@@ -65,9 +65,9 @@
 }
 
 .navLink {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
     padding: 0.45rem 0.78rem;
     border-radius: 9999px;
     color: #4b5563;
@@ -76,14 +76,28 @@
     letter-spacing: -0.005em;
     white-space: nowrap;
     text-decoration: none;
-    transition:
-        color 0.2s ease,
-        background-color 0.2s ease;
+    transition: color 0.2s ease;
 }
 
 .navLink:hover {
     color: #111827;
-    background-color: rgba(17, 24, 39, 0.04);
+}
+
+.navHoverPill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.08);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.navLinkContent {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 .navLinkActive {
@@ -94,7 +108,6 @@
 
 .navLinkActive:hover {
     color: #5b21b6;
-    background-color: rgba(109, 40, 217, 0.12);
 }
 
 .unreadBadge {
