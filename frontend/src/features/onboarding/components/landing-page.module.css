@@ -543,20 +543,26 @@
 
 @media (max-width: 768px) {
     .hero {
-        padding: 7rem 1rem 3.5rem;
+        padding: 6.25rem 1rem 2.75rem;
     }
 
-    .journeySection,
-    .featuresSection {
-        padding: 4rem 1rem;
+    .heroPill {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.85rem;
+        max-width: 100%;
     }
 
     .ctaSection {
-        padding: 2rem 1rem 5.5rem;
+        padding: 1.5rem 1rem 3.5rem;
     }
 
     .ctaCard {
-        padding: 3rem 1.35rem;
+        padding: 2.75rem 1.25rem;
+        border-radius: 22px;
+    }
+
+    .resumeWidget {
+        padding: 5.5rem 1rem 0;
     }
 
     .resumeContent {
@@ -570,5 +576,18 @@
     .resumeAction {
         align-items: stretch;
         min-width: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .heroActions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .primaryBtn,
+    .secondaryBtn {
+        width: 100%;
+        max-width: 300px;
     }
 }
