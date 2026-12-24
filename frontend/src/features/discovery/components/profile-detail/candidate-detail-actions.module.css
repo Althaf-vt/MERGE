@@ -168,57 +168,92 @@
 
 @media (max-width: 640px) {
     .stickyDock {
-        width: calc(100% - 1.5rem);
-        max-width: 460px;
-        bottom: 0.75rem;
-        margin: 0 auto 0.75rem auto;
-        border-radius: 22px;
-        padding: 0.65rem 0.85rem;
+        width: calc(100% - 1.25rem);
+        max-width: 380px;
+        bottom: 0.5rem;
+        margin: 0 auto 0.5rem auto;
+        border-radius: 18px;
+        padding: 0.45rem 0.75rem;
     }
 
     .actionsInner {
-        gap: 0.6rem;
+        gap: 0.4rem;
     }
 
     .circleGroup {
-        gap: 0.5rem;
+        gap: 0.35rem;
         width: 100%;
         justify-content: space-between;
     }
 
+    .actionItem {
+        gap: 0.2rem;
+    }
+
     .circleBtn {
-        width: 40px;
-        height: 40px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .circleBtn svg {
+        width: 15px;
+        height: 15px;
     }
 
     .connectBtn {
-        width: 46px;
-        height: 46px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .connectBtn svg {
+        width: 17px;
+        height: 17px;
     }
 
     .label {
-        font-size: 0.68rem;
+        font-size: 0.62rem;
     }
 
     .priorityIntroBtn {
         width: 100%;
-        padding: 0.55rem 0.9rem;
-        font-size: 0.8rem;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.74rem;
+        gap: 0.35rem;
+    }
+
+    .priorityIntroBtn svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .creditBadge {
+        font-size: 0.64rem;
+        padding: 0.1rem 0.42rem;
     }
 }
 
 @media (max-width: 360px) {
     .circleBtn {
-        width: 36px;
-        height: 36px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .circleBtn svg {
+        width: 14px;
+        height: 14px;
     }
 
     .connectBtn {
-        width: 42px;
-        height: 42px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .connectBtn svg {
+        width: 15px;
+        height: 15px;
     }
 
     .label {
-        font-size: 0.64rem;
+        font-size: 0.58rem;
     }
 }

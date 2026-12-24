@@ -103,22 +103,64 @@
 
 @media (max-width: 640px) {
     .card {
-        padding: 1rem;
+        padding: 0.95rem;
         border-radius: 16px;
+        gap: 0.75rem;
+    }
+
+    .headerRow {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
     }
 
     .cardTitle {
-        font-size: 0.975rem;
+        font-size: 0.9rem;
+    }
+
+    .scorePill {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.55rem;
+        white-space: nowrap;
     }
 
     .highlightsGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.6rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
     }
 
     .highlightTile {
-        padding: 0.75rem 0.5rem;
-        border-radius: 14px;
+        padding: 0.55rem 0.25rem;
+        border-radius: 12px;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    .iconCircle {
+        width: 28px;
+        height: 28px;
+        margin-bottom: 0.05rem;
+    }
+
+    .iconCircle svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .tileLabel {
+        font-size: 0.68rem;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tileStatus {
+        font-size: 0.62rem;
+        line-height: 1.2;
+    }
+
+    .tileDetail {
+        display: none;
     }
 }
 
