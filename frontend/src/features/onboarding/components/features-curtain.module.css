@@ -180,6 +180,80 @@
     box-shadow: 0 8px 24px -6px rgba(17, 24, 39, 0.06);
 }
 
+@media (max-width: 920px) {
+    .curtainSection {
+        padding: 2rem 1rem 3rem;
+    }
+
+    .stage {
+        height: 540px;
+    }
+
+    .centerEditorial {
+        max-width: 240px;
+        padding: 0 0.75rem;
+    }
+
+    .curtainCard {
+        width: clamp(160px, 24vw, 200px);
+        min-height: 140px;
+        padding: 1rem 0.95rem;
+        border-radius: 16px;
+    }
+}
+
+@media (max-width: 639px) {
+    .curtainSection {
+        padding: 1.75rem 0.75rem 2.5rem;
+    }
+
+    .stage {
+        height: 690px;
+        border-radius: 22px;
+    }
+
+    .centerEditorial {
+        max-width: 290px;
+        padding: 0 0.5rem;
+    }
+
+    .centerTitle {
+        font-size: 1.4rem;
+    }
+
+    .centerDivider {
+        margin: 0.65rem 0;
+    }
+
+    .centerSubtitle {
+        font-size: 0.84rem;
+    }
+
+    .curtainCard {
+        width: clamp(144px, 42vw, 172px);
+        min-height: 112px;
+        padding: 0.75rem 0.7rem;
+        border-radius: 16px;
+    }
+
+    .cardIconBox {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        margin-bottom: 0.45rem;
+    }
+
+    .cardTitle {
+        font-size: 0.82rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .cardDesc {
+        font-size: 0.72rem;
+        line-height: 1.35;
+    }
+}
+
 @media (min-width: 600px) and (max-width: 859px) {
     .mobileGrid {
         grid-template-columns: repeat(2, 1fr);

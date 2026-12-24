@@ -167,21 +167,42 @@ interface CurtainCardProps {
     stage: StageDimensions;
 }
 
+const getMobileTarget = (index: number, stage: StageDimensions) => {
+    const xSpread = Math.min(stage.width * 0.245, 92);
+    switch (index) {
+        case 0:
+            return { x: -xSpread, y: -242, rotate: -3 };
+        case 1:
+            return { x: xSpread, y: -242, rotate: 3 };
+        case 2:
+            return { x: 0, y: -124, rotate: -1.5 };
+        case 3:
+            return { x: 0, y: 124, rotate: 1.5 };
+        case 4:
+            return { x: -xSpread, y: 242, rotate: -3 };
+        case 5:
+        default:
+            return { x: xSpread, y: 242, rotate: 3 };
+    }
+};
+
 const CurtainCard: React.FC<CurtainCardProps> = ({ item, index, total, progress, pointer, isSpreadActive, stage }) => {
+    const isCompact = stage.width < 640;
     const half = total / 2;
     const isLeft = index % 2 === 0;
     const wingIndex = Math.floor(index / 2); // 0, 1, 2
     const norm = half > 1 ? wingIndex / (half - 1) - 0.5 : 0; // -0.5, 0, 0.5
     const sideMult = isLeft ? -1 : 1;
 
-    // Bilateral wing coordinates bounded cleanly inside the stage
+    const mobileTarget = getMobileTarget(index, stage);
     const archCurve = Math.cos(norm * Math.PI) * (stage.width * 0.03);
-    const targetX = sideMult * (stage.width * 0.345 + archCurve);
-    const targetY = norm * (stage.height * 0.56);
-    const targetRotate = sideMult * (norm * 10);
+    const desktopSpread = stage.width < 920 ? 0.33 : 0.345;
+    const targetX = isCompact ? mobileTarget.x : sideMult * (stage.width * desktopSpread + archCurve);
+    const targetY = isCompact ? mobileTarget.y : norm * (stage.height * 0.56);
+    const targetRotate = isCompact ? mobileTarget.rotate : sideMult * (norm * 10);
 
-    const initialX = sideMult * (wingIndex * 8);
-    const initialY = norm * 14;
+    const initialX = sideMult * (wingIndex * (isCompact ? 5 : 8));
+    const initialY = norm * (isCompact ? 10 : 14);
     const initialRotate = sideMult * (wingIndex * 2.5 - 2);
 
     const transform = useTransform([progress, pointer.x, pointer.y], ([p, px, py]: number[]) => {
@@ -189,8 +210,8 @@ const CurtainCard: React.FC<CurtainCardProps> = ({ item, index, total, progress,
         const tx = initialX + (targetX - initialX) * easeP;
         const ty = initialY + (targetY - initialY) * easeP;
 
-        const maxParallaxX = 14;
-        const maxParallaxY = 10;
+        const maxParallaxX = isCompact ? 0 : 14;
+        const maxParallaxY = isCompact ? 0 : 10;
 
         const dx = tx + px * (isLeft ? -maxParallaxX : maxParallaxX) * easeP;
         const dy = ty + py * maxParallaxY * easeP;
@@ -233,8 +254,7 @@ export const FeaturesCurtain: React.FC = () => {
     const stageRef = useRef<HTMLDivElement>(null);
     const reduced = useReducedMotion();
 
-    const [stage, setStage] = useState<StageDimensions>({ width: 1080, height: 600 });
-    const [isMobile, setIsMobile] = useState(false);
+    const [stage, setStage] = useState<StageDimensions>({ width: 1080, height: 580 });
     const [isSpreadActive, setIsSpreadActive] = useState(false);
 
     // Pure scroll-linked curtain progress (parts on scroll down, closes on scroll up)
@@ -262,7 +282,6 @@ export const FeaturesCurtain: React.FC = () => {
         const updateDimensions = () => {
             const rect = el.getBoundingClientRect();
             setStage({ width: rect.width, height: rect.height });
-            setIsMobile(window.innerWidth < 860);
         };
 
         updateDimensions();
@@ -287,8 +306,8 @@ export const FeaturesCurtain: React.FC = () => {
     const textOpacity = useTransform(progress, [0.25, 0.8], [0, 1]);
     const lineScale = useTransform(progress, [0.3, 0.85], [0, 1]);
 
-    // Mobile / Reduced-motion clean responsive grid
-    if (isMobile || reduced) {
+    // Reduced-motion static accessible fallback
+    if (reduced) {
         return (
             <section id="features" className={styles.mobileSection}>
                 <ScrollReveal direction="up" distance={24} duration={0.85} amount={0.1}>
