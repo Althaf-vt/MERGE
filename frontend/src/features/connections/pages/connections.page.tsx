@@ -11,7 +11,7 @@ import { ConnectionsTabsHeader } from '../components/connections-tabs-header.com
 import { ConnectionsEmptyState } from '../components/connections-empty-state.component';
 import { ConnectionsPagination } from '../components/connections-pagination.component';
 import { ConnectionCard } from '../components/connection-card.component';
-import { ConfirmModal } from '../../../shared/components/ui/modal';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PendingSubfilter } from '../components/pending-subfilter.component';
 import { PendingCard } from '../components/pending-card.component';
 import { PrivateListCard } from '../components/private-list-card.component';
