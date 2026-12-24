@@ -11,6 +11,7 @@ import { ConnectionsEmptyState } from '../components/connections-empty-state.com
 import { ConnectionsPagination } from '../components/connections-pagination.component';
 import { ConnectionCard } from '../components/connection-card.component';
 import { RevokeMatchModal } from '../components/revoke-match-modal.component';
+import { CancelRequestModal } from '../components/cancel-request-modal.component';
 import { PendingSubfilter } from '../components/pending-subfilter.component';
 import { PendingCard } from '../components/pending-card.component';
 import { PrivateListCard } from '../components/private-list-card.component';
@@ -203,6 +204,7 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
 // 2. Pending Requests Tab Section
 const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
     const [activeActionId, setActiveActionId] = useState<string | null>(null);
+    const [selectedCancel, setSelectedCancel] = useState<{ id: string; name: string } | null>(null);
     const shouldReduceMotion = useReducedMotion();
 
     const handleAccept = async (connectionId: string) => {
@@ -227,10 +229,17 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
         }
     };
 
-    const handleCancel = async (connectionId: string) => {
-        setActiveActionId(connectionId);
+    const handleOpenCancel = (connectionId: string) => {
+        const target = hook.requests.find((r) => r.id === connectionId);
+        setSelectedCancel({ id: connectionId, name: target?.partnerName || 'this member' });
+    };
+
+    const handleConfirmCancel = async () => {
+        if (!selectedCancel) return;
+        setActiveActionId(selectedCancel.id);
         try {
-            await hook.actions.cancel(connectionId);
+            await hook.actions.cancel(selectedCancel.id);
+            setSelectedCancel(null);
         } catch (err: unknown) {
             console.error('Failed to cancel request:', getErrorMessage(err, 'Failed to cancel request.'));
         } finally {
@@ -288,7 +297,7 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
                                     request={request}
                                     onAccept={handleAccept}
                                     onDecline={handleDecline}
-                                    onCancel={handleCancel}
+                                    onCancel={handleOpenCancel}
                                     isAccepting={activeActionId === request.id && hook.actionLoading.isAccepting}
                                     isDeclining={activeActionId === request.id && hook.actionLoading.isDeclining}
                                     isCancelling={activeActionId === request.id && hook.actionLoading.isCancelling}
@@ -306,6 +315,14 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
                     />
                 </>
             )}
+
+            <CancelRequestModal
+                isOpen={Boolean(selectedCancel)}
+                partnerName={selectedCancel?.name || ''}
+                isCancelling={Boolean(selectedCancel) && hook.actionLoading.isCancelling}
+                onConfirm={handleConfirmCancel}
+                onClose={() => setSelectedCancel(null)}
+            />
         </div>
     );
 };

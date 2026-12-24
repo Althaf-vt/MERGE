@@ -307,44 +307,93 @@
 
 .sentActionsRow {
     display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sentActionsRow .profileButton {
+    flex: 1;
+    height: 40px;
+}
+
+.cancelWrapper {
+    position: relative;
+    flex-shrink: 0;
 }
 
 .cancelButton {
+    width: 40px;
+    height: 40px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    padding: 0.55rem 0.875rem;
+    padding: 0;
     border-radius: 9999px;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.1);
     color: #52525b;
-    font-family: inherit;
-    font-size: 0.825rem;
-    font-weight: 500;
     cursor: pointer;
     transition:
-        background-color 0.16s ease,
-        border-color 0.16s ease,
-        color 0.16s ease,
-        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease;
 }
 
-.cancelButton:hover:not(:disabled) {
+.cancelButton svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cancelButton:hover:not(:disabled),
+.cancelButton:focus-visible:not(:disabled) {
     background-color: #fef2f2;
     border-color: #fca5a5;
     color: #dc2626;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.14);
 }
 
-.cancelButton:active:not(:disabled) {
-    transform: scale(0.97);
+.cancelButton:hover:not(:disabled) svg {
+    transform: translateX(-1px) scale(1.06);
 }
 
 .cancelButton:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+.cancelTooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    background: #18181b;
+    color: #ffffff;
+    font-size: 0.725rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    transition:
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cancelWrapper:hover .cancelTooltip,
+.cancelButton:focus-visible + .cancelTooltip {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.spinnerDanger {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fecaca;
+    border-top-color: #dc2626;
+    border-radius: 50%;
+    animation: pendingSpin 0.7s linear infinite;
 }
 
 .spinner {
