@@ -73,16 +73,16 @@ export const TopNav = () => {
 
     const navItems = isAuthenticated
         ? [
-              { label: 'Discover', to: APP_ROUTES.APP.DISCOVERY, prefix: '/discovery' },
-              { label: 'Connections', to: APP_ROUTES.APP.CONNECTIONS, prefix: '/connections' },
-              { label: 'Messages', to: APP_ROUTES.APP.MESSAGES, prefix: '/messages', badge: unreadCount },
-              ...(showCoachingLink
-                  ? [{ label: 'Coaching', to: APP_ROUTES.APP.SCENE_PARTNER, prefix: '/scene-partner' }]
-                  : []),
-              ...(showLumenLink ? [{ label: 'Lumen', to: APP_ROUTES.APP.LUMEN, prefix: '/lumen' }] : []),
-              { label: 'Account', to: APP_ROUTES.PROFILE.EDIT, prefix: '/profile' },
-              { label: 'Support', to: APP_ROUTES.SUPPORT.CENTER, prefix: '/support' },
-          ]
+            { label: 'Discover', to: APP_ROUTES.APP.DISCOVERY, prefix: '/discovery' },
+            { label: 'Connections', to: APP_ROUTES.APP.CONNECTIONS, prefix: '/connections' },
+            { label: 'Messages', to: APP_ROUTES.APP.MESSAGES, prefix: '/messages', badge: unreadCount },
+            ...(showCoachingLink
+                ? [{ label: 'Coaching', to: APP_ROUTES.APP.SCENE_PARTNER, prefix: '/scene-partner' }]
+                : []),
+            ...(showLumenLink ? [{ label: 'Lumen', to: APP_ROUTES.APP.LUMEN, prefix: '/lumen' }] : []),
+            { label: 'Account', to: APP_ROUTES.PROFILE.EDIT, prefix: '/profile' },
+            { label: 'Support', to: APP_ROUTES.SUPPORT.CENTER, prefix: '/support' },
+        ]
         : [];
 
     const renderSupportLink = (className: string) => {
@@ -136,7 +136,23 @@ export const TopNav = () => {
                                     className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
                                     aria-current={active ? 'page' : undefined}
                                 >
-                                    {!reduced && hoveredIndex === idx && (
+                                    {active &&
+                                        (reduced ? (
+                                            <span className={styles.navActivePill} aria-hidden="true" />
+                                        ) : (
+                                            <motion.span
+                                                layoutId="top-nav-active-pill"
+                                                className={styles.navActivePill}
+                                                transition={{
+                                                    type: 'spring',
+                                                    stiffness: 320,
+                                                    damping: 24,
+                                                    mass: 0.9,
+                                                }}
+                                                aria-hidden="true"
+                                            />
+                                        ))}
+                                    {!reduced && hoveredIndex === idx && !active && (
                                         <motion.span
                                             layoutId="top-nav-hover-pill"
                                             className={styles.navHoverPill}

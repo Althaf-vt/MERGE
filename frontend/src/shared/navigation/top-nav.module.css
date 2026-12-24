@@ -83,11 +83,20 @@
     color: #111827;
 }
 
-.navHoverPill {
+.navActivePill {
     position: absolute;
     inset: 0;
     border-radius: 9999px;
     background-color: rgba(109, 40, 217, 0.08);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.navHoverPill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.06);
     z-index: 0;
     pointer-events: none;
 }
@@ -103,7 +112,6 @@
 .navLinkActive {
     color: #6d28d9;
     font-weight: 600;
-    background-color: rgba(109, 40, 217, 0.08);
 }
 
 .navLinkActive:hover {
@@ -334,6 +342,7 @@
 }
 
 @media (max-width: 960px) {
+
     .navLinks,
     .desktopOnly {
         display: none;
