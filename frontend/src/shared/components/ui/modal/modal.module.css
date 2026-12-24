@@ -81,3 +81,14 @@
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 0.75rem;
+    }
+
+    .modalCard {
+        border-radius: 20px;
+        padding: 1.65rem 1.25rem 1.35rem 1.25rem;
+    }
+}

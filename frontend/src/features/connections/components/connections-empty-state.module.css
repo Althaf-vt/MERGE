@@ -125,3 +125,25 @@
         opacity: 0.35;
     }
 }
+
+@media (max-width: 640px) {
+    .emptyContainer {
+        min-height: 280px;
+        padding: 2.25rem 1.25rem;
+        border-radius: 20px;
+    }
+
+    .iconCircle {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 1.15rem;
+    }
+
+    .title {
+        font-size: 1.125rem;
+    }
+
+    .description {
+        font-size: 0.875rem;
+    }
+}

@@ -117,3 +117,33 @@
     color: #9ca3af;
     font-size: 0.85rem;
 }
+
+@media (max-width: 640px) {
+    .paginationContainer {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .navButton {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .pageButton {
+        min-width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .navButton span {
+        display: none;
+    }
+
+    .navButton {
+        padding: 0.45rem 0.55rem;
+    }
+}

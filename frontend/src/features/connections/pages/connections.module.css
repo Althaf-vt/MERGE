@@ -93,20 +93,35 @@
 }
 
 @media (max-width: 768px) {
-    .pageContainer {
-        padding-top: 5.5rem;
-    }
-
     .contentWrapper {
         width: 94%;
     }
 
-    .pageTitle {
-        font-size: 1.625rem;
+    .cardsGrid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.15rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .tabContentStage {
+        min-height: 0;
     }
 
     .cardsGrid {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
         gap: 1rem;
+        margin-top: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .contentWrapper {
+        width: 92%;
+    }
+
+    .cardsGrid {
+        grid-template-columns: 1fr;
+        gap: 0.95rem;
     }
 }
