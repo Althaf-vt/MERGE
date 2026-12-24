@@ -31,7 +31,7 @@
    ========================================================= */
 .hero {
     text-align: center;
-    padding: 8.5rem 1.25rem 4.5rem;
+    padding: 7.5rem 1.25rem 3rem;
     max-width: 1120px;
     margin: 0 auto;
     background: transparent;
@@ -369,7 +369,7 @@
    ========================================================= */
 .ctaSection {
     text-align: center;
-    padding: 3rem 1.25rem 7.5rem;
+    padding: 1.5rem 1.25rem 4rem;
     background: transparent;
     display: flex;
     justify-content: center;
