@@ -6,12 +6,7 @@ import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { isUserFullyOnboarded, resolveAuthenticatedDestination } from '../../auth/utils/auth-navigation.util';
 import Topography from '../../../shared/components/ui/topography/topography.component';
-import {
-    EXPO_EASE,
-    MaskedTextReveal,
-    ScrollReveal,
-    ScrollScaleStage,
-} from '../../../shared/components/motion';
+import { EXPO_EASE, MaskedTextReveal, ScrollReveal, ScrollScaleStage } from '../../../shared/components/motion';
 import { FeaturesCurtain } from './features-curtain.component';
 import { JourneyScroll } from './journey-scroll.component';
 import styles from './landing-page.module.css';
