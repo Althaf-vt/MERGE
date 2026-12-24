@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { PRIORITY_INTRO_CONSTANTS } from '../constants/discovery.constants';
 import type { PriorityIntroModalProps } from '../types/discovery.types';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
@@ -6,12 +8,19 @@ import styles from './priority-intro-modal.module.css';
 
 export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = (props) => {
     const { publicSettings } = usePublicSettings();
+    const reduced = useReducedMotion();
     const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
-    if (!props.isOpen || !priorityCreditsEnabled) return null;
-    return <PriorityIntroModalContent key={props.recipientName} {...props} />;
+
+    return (
+        <AnimatePresence>
+            {props.isOpen && priorityCreditsEnabled && (
+                <PriorityIntroModalContent key={props.recipientName} reduced={!!reduced} {...props} />
+            )}
+        </AnimatePresence>
+    );
 };
 
-const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
+const PriorityIntroModalContent: React.FC<PriorityIntroModalProps & { reduced: boolean }> = ({
     isOpen,
     recipientName,
     recipientPhotoUrl,
@@ -23,6 +32,7 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     creditCost,
     canBuyCredits,
     onBuyCredits,
+    reduced,
 }) => {
     const { publicSettings } = usePublicSettings();
     const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
@@ -65,14 +75,25 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     };
 
     return (
-        <div
+        <motion.div
             className={styles.modalOverlay}
             onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-labelledby="priority-intro-title"
+            initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: SILK_EASE }}
         >
-            <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <motion.div
+                className={styles.modalContent}
+                onClick={(e) => e.stopPropagation()}
+                initial={reduced ? false : { opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
+                transition={{ duration: reduced ? 0 : 0.26, ease: EXPO_EASE }}
+            >
                 {/* Header */}
                 <div className={styles.modalHeader}>
                     <div className={styles.headerLeft}>
@@ -182,7 +203,7 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
     );
 };
