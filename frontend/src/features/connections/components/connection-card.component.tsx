@@ -51,39 +51,6 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
 
                 {/* Action Buttons */}
                 <div className={styles.actionsRow}>
-                    <button
-                        type="button"
-                        className={styles.messageButton}
-                        onClick={() => onMessage(connection.partnerId, connection.partnerName)}
-                        disabled={disabled}
-                        aria-label={`Message ${connection.partnerName}`}
-                        title="Message"
-                    >
-                        <svg
-                            width="17"
-                            height="17"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                        </svg>
-                    </button>
-
-                    {onViewProfile && (
-                        <button
-                            type="button"
-                            className={styles.profileButton}
-                            onClick={() => onViewProfile(connection.partnerId)}
-                            disabled={disabled}
-                        >
-                            Profile
-                        </button>
-                    )}
-
                     <div className={styles.revokeWrapper}>
                         <motion.button
                             type="button"
@@ -115,6 +82,39 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                             Revoke match
                         </span>
                     </div>
+
+                    {onViewProfile && (
+                        <button
+                            type="button"
+                            className={styles.profileButton}
+                            onClick={() => onViewProfile(connection.partnerId)}
+                            disabled={disabled}
+                        >
+                            Profile
+                        </button>
+                    )}
+
+                    <button
+                        type="button"
+                        className={styles.messageButton}
+                        onClick={() => onMessage(connection.partnerId, connection.partnerName)}
+                        disabled={disabled}
+                        aria-label={`Message ${connection.partnerName}`}
+                        title="Message"
+                    >
+                        <svg
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                    </button>
                 </div>
             </div>
         </article>

@@ -84,7 +84,145 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
 
                 {/* Single Horizontal Icon Action Row */}
                 <div className={styles.actionsRow}>
-                    {/* 1. Connect / Match / Sent */}
+                    {/* 1. Remove from list */}
+                    <div className={styles.iconActionWrapper}>
+                        <motion.button
+                            type="button"
+                            className={styles.removeButton}
+                            onClick={() => onRemove(item.targetUserId)}
+                            disabled={removeDisabled}
+                            aria-label={`Remove ${item.targetName} from list`}
+                            whileHover={removeDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                            whileTap={removeDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                        >
+                            {isRemoving ? (
+                                <span className={styles.spinnerDanger} />
+                            ) : (
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                            )}
+                        </motion.button>
+                        <span className={`${styles.tooltip} ${styles.tooltipLeft}`} aria-hidden="true">
+                            Remove
+                        </span>
+                    </div>
+
+                    {/* 2. Move between Shortlist & Review Later */}
+                    <div className={styles.iconActionWrapper}>
+                        <motion.button
+                            type="button"
+                            className={styles.moveButton}
+                            onClick={handleToggleList}
+                            disabled={moveDisabled}
+                            aria-label={moveLabel}
+                            whileHover={moveDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                            whileTap={moveDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                        >
+                            {isMoving ? (
+                                <span className={styles.spinnerSmall} />
+                            ) : isShortlist ? (
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                                </svg>
+                            ) : (
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                </svg>
+                            )}
+                        </motion.button>
+                        <span className={styles.tooltip} aria-hidden="true">
+                            {moveLabel}
+                        </span>
+                    </div>
+
+                    {/* Optional Profile View */}
+                    {onViewProfile && (
+                        <div className={styles.iconActionWrapper}>
+                            <motion.button
+                                type="button"
+                                className={styles.profileButton}
+                                onClick={() => onViewProfile(item.targetUserId)}
+                                disabled={disabled || isConnecting || isMoving || isRemoving}
+                                aria-label={`View ${item.targetName}'s profile`}
+                                whileHover={disabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                                whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                            >
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            </motion.button>
+                            <span className={styles.tooltip} aria-hidden="true">
+                                View profile
+                            </span>
+                        </div>
+                    )}
+
+                    {/* 3. Priority Intro */}
+                    {showPriorityIntro && (
+                        <div className={styles.iconActionWrapper}>
+                            <motion.button
+                                type="button"
+                                className={styles.priorityIntroButton}
+                                onClick={() => onPriorityIntro(item.targetUserId, item.targetName)}
+                                disabled={priorityDisabled}
+                                aria-label={`Send Priority Introduction to ${item.targetName}`}
+                                whileHover={priorityDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                                whileTap={priorityDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                                </svg>
+                            </motion.button>
+                            <span className={styles.tooltip} aria-hidden="true">
+                                {priorityLabel}
+                            </span>
+                        </div>
+                    )}
+
+                    {/* 4. Connect / Match / Sent */}
                     <div className={styles.connectWrapper}>
                         <motion.button
                             type="button"
@@ -146,146 +284,8 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                                 </svg>
                             )}
                         </motion.button>
-                        <span className={`${styles.tooltip} ${styles.tooltipLeft}`} aria-hidden="true">
-                            {connectLabel}
-                        </span>
-                    </div>
-
-                    {/* 2. Priority Intro */}
-                    {showPriorityIntro && (
-                        <div className={styles.iconActionWrapper}>
-                            <motion.button
-                                type="button"
-                                className={styles.priorityIntroButton}
-                                onClick={() => onPriorityIntro(item.targetUserId, item.targetName)}
-                                disabled={priorityDisabled}
-                                aria-label={`Send Priority Introduction to ${item.targetName}`}
-                                whileHover={priorityDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
-                                whileTap={priorityDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
-                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                            >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                                </svg>
-                            </motion.button>
-                            <span className={styles.tooltip} aria-hidden="true">
-                                {priorityLabel}
-                            </span>
-                        </div>
-                    )}
-
-                    {/* Optional Profile View */}
-                    {onViewProfile && (
-                        <div className={styles.iconActionWrapper}>
-                            <motion.button
-                                type="button"
-                                className={styles.profileButton}
-                                onClick={() => onViewProfile(item.targetUserId)}
-                                disabled={disabled || isConnecting || isMoving || isRemoving}
-                                aria-label={`View ${item.targetName}'s profile`}
-                                whileHover={disabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
-                                whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
-                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                            >
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                </svg>
-                            </motion.button>
-                            <span className={styles.tooltip} aria-hidden="true">
-                                View profile
-                            </span>
-                        </div>
-                    )}
-
-                    {/* 3. Move between Shortlist & Review Later */}
-                    <div className={styles.iconActionWrapper}>
-                        <motion.button
-                            type="button"
-                            className={styles.moveButton}
-                            onClick={handleToggleList}
-                            disabled={moveDisabled}
-                            aria-label={moveLabel}
-                            whileHover={moveDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
-                            whileTap={moveDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
-                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                        >
-                            {isMoving ? (
-                                <span className={styles.spinnerSmall} />
-                            ) : isShortlist ? (
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-                                </svg>
-                            ) : (
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                </svg>
-                            )}
-                        </motion.button>
-                        <span className={styles.tooltip} aria-hidden="true">
-                            {moveLabel}
-                        </span>
-                    </div>
-
-                    {/* 4. Remove from list */}
-                    <div className={styles.iconActionWrapper}>
-                        <motion.button
-                            type="button"
-                            className={styles.removeButton}
-                            onClick={() => onRemove(item.targetUserId)}
-                            disabled={removeDisabled}
-                            aria-label={`Remove ${item.targetName} from list`}
-                            whileHover={removeDisabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
-                            whileTap={removeDisabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
-                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                        >
-                            {isRemoving ? (
-                                <span className={styles.spinnerDanger} />
-                            ) : (
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                </svg>
-                            )}
-                        </motion.button>
                         <span className={`${styles.tooltip} ${styles.tooltipRight}`} aria-hidden="true">
-                            Remove
+                            {connectLabel}
                         </span>
                     </div>
                 </div>

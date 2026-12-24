@@ -388,8 +388,8 @@
     transform: translate(-50%, 0) scale(1);
 }
 
-.iconActionWrapper:hover .tooltipRight,
-.removeButton:focus-visible + .tooltipRight {
+.iconActionWrapper:hover .tooltipLeft,
+.removeButton:focus-visible + .tooltipLeft {
     transform: translate(0, 0) scale(1);
 }
 

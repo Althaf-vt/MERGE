@@ -246,7 +246,7 @@
 .revokeTooltip {
     position: absolute;
     bottom: calc(100% + 8px);
-    right: 0;
+    left: 0;
     padding: 0.3rem 0.6rem;
     border-radius: 8px;
     background: #18181b;
