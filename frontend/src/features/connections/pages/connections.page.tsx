@@ -18,6 +18,7 @@ import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import styles from './connections.module.css';
 import type {
     ActiveTabSectionProps,
@@ -75,12 +76,10 @@ export const ConnectionsPage: React.FC = () => {
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
-                <header className={styles.headerSection}>
-                    <h1 className={styles.pageTitle}>Connections</h1>
-                    <p className={styles.pageSubtitle}>
-                        Manage your active matches, pending connection requests, and saved profiles.
-                    </p>
-                </header>
+                <PageHeader
+                    title="Connections"
+                    subtitle="Manage your active matches, pending connection requests, and saved profiles."
+                />
 
                 <ConnectionsTabsHeader activeTab={activeTab} onSelectTab={setActiveTab} counts={counts} />
 
