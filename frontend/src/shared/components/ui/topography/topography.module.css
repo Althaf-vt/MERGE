@@ -13,16 +13,42 @@
     --relationship-high: #ffffff;
     --pointer-x: 50%;
     --pointer-y: 50%;
+    --pointer-dx: 0;
+    --pointer-dy: 0;
     --pointer-strength: 0.4;
     --pointer-radius: 0.3;
+    --scroll-drift: 0px;
+    --scroll-angle: 0deg;
+    --scroll-progress: 0;
 
     background:
         radial-gradient(
             circle at var(--pointer-x) var(--pointer-y),
-            color-mix(in srgb, var(--relationship-mid) 7%, transparent),
-            transparent 25%
+            color-mix(in srgb, var(--relationship-mid) 9%, transparent),
+            transparent 28%
         ),
         #ffffff;
+}
+
+/* Subtle architectural dot matrix masked radially for modern depth */
+.dotMatrix {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--relationship-low) 14%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
+    transform: translate3d(
+        calc(var(--pointer-dx) * -14px),
+        calc(var(--pointer-dy) * -14px + var(--scroll-drift) * 0.25),
+        0
+    );
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Keeps the background visually quiet behind the landing-page typography. */
@@ -33,17 +59,23 @@
     pointer-events: none;
     background:
         radial-gradient(
-            circle at 50% 44%,
-            color-mix(in srgb, var(--relationship-mid) 7%, transparent),
-            transparent 25%
+            circle at calc(50% + var(--pointer-dx) * 16%) calc(44% + var(--pointer-dy) * 16%),
+            color-mix(in srgb, var(--relationship-mid) 10%, transparent),
+            transparent 28%
         ),
         radial-gradient(
-            circle at 18% 25%,
-            color-mix(in srgb, var(--relationship-low) 5%, transparent),
-            transparent 23%
+            circle at 18% calc(25% + var(--scroll-progress) * 28%),
+            color-mix(in srgb, var(--relationship-low) 8%, transparent),
+            transparent 26%
         ),
-        radial-gradient(circle at 84% 72%, color-mix(in srgb, var(--relationship-low) 5%, transparent), transparent 25%);
-    filter: blur(35px);
+        radial-gradient(
+            circle at 84% calc(72% - var(--scroll-progress) * 24%),
+            color-mix(in srgb, var(--relationship-high) 8%, transparent),
+            transparent 28%
+        );
+    filter: blur(40px);
+    transform: translate3d(0, var(--scroll-drift), 0) rotate(var(--scroll-angle));
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     animation: ambientBreath 8s ease-in-out infinite alternate;
 }
 
@@ -56,6 +88,12 @@
     overflow: visible;
     pointer-events: none;
     opacity: var(--relationship-opacity);
+    transform: translate3d(
+        calc(var(--pointer-dx) * 18px),
+        calc(var(--pointer-dy) * 14px + var(--scroll-drift) * 0.4),
+        0
+    );
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------------------------------------------------------
@@ -486,7 +524,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .dotMatrix,
     .ambientGlow,
+    .relationshipScene,
     .connectionLine,
     .rings,
     .centralHeart,
@@ -496,5 +536,7 @@
     .floatingHearts path,
     .travelingPoints circle {
         animation: none !important;
+        transition: none !important;
+        transform: none !important;
     }
 }
