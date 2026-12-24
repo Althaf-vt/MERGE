@@ -84,6 +84,7 @@ export const ConnectionsPage: React.FC = () => {
                 <PageHeader
                     title="Connections"
                     subtitle="Manage your active matches, pending connection requests, and saved profiles."
+                    className={styles.connectionsHeader}
                 />
 
                 <ConnectionsTabsHeader activeTab={activeTab} onSelectTab={setActiveTab} counts={counts} />

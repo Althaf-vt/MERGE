@@ -104,6 +104,14 @@
 }
 
 @media (max-width: 640px) {
+    .connectionsHeader {
+        margin-bottom: 1rem;
+    }
+
+    .connectionsHeader p {
+        display: none;
+    }
+
     .tabContentStage {
         min-height: 0;
     }
@@ -117,7 +125,7 @@
 
 @media (max-width: 480px) {
     .contentWrapper {
-        width: 92%;
+        width: 94%;
     }
 
     .cardsGrid {
