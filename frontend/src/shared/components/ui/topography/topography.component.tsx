@@ -146,22 +146,6 @@ const Topography: React.FC<TopographyProps> = ({
                         <stop offset="55%" stopColor={midColor} stopOpacity="0.12" />
                         <stop offset="100%" stopColor={midColor} stopOpacity="0" />
                     </radialGradient>
-
-                    <filter id="mergeSoftGlow" x="-100%" y="-100%" width="300%" height="300%">
-                        <feGaussianBlur stdDeviation="7" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-
-                    <filter id="mergeSmallGlow" x="-100%" y="-100%" width="300%" height="300%">
-                        <feGaussianBlur stdDeviation="2.5" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
                 </defs>
 
                 {/* Large continuous connection paths — the replacement for the old
