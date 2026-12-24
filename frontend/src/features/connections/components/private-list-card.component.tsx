@@ -109,8 +109,9 @@ export const PrivateListCard: React.FC<PrivateListCardProps> = ({
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
                                 >
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <line x1="22" y1="11" x2="16" y2="11" />
                                 </svg>
                             )}
                         </motion.button>
