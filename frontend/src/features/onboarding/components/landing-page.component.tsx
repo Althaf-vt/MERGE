@@ -9,7 +9,6 @@ import Topography from '../../../shared/components/ui/topography/topography.comp
 import {
     EXPO_EASE,
     MaskedTextReveal,
-    ScrollProgressBar,
     ScrollReveal,
     ScrollScaleStage,
     ScrollStagger,
@@ -120,8 +119,6 @@ export const LandingComponent: React.FC = () => {
 
     return (
         <div className={styles.landingContainer}>
-            <ScrollProgressBar />
-
             {/* Background Canvas Layer */}
             <div className={styles.topographyBackground}>
                 <Topography
