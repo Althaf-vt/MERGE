@@ -2,7 +2,7 @@
     width: 100%;
     min-height: 100vh;
     background-color: #fafafa;
-    padding-top: 5.5rem;
+    padding-top: var(--top-nav-clearance);
     padding-bottom: 2.5rem;
     box-sizing: border-box;
     font-family:
@@ -35,7 +35,7 @@
 }
 
 .contentWrapper {
-    max-width: 1040px;
+    max-width: 1140px;
     width: 92%;
     margin: 0 auto;
 }
