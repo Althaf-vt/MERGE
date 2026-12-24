@@ -31,20 +31,18 @@ export const MaskedTextReveal: React.FC<MaskedTextRevealProps> = ({
     const hiddenState = {
         opacity: 0,
         y: '105%',
-        filter: 'blur(8px)',
     };
 
     const visibleState = {
         opacity: 1,
         y: '0%',
-        filter: 'blur(0px)',
     };
 
     return (
         <span style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom' }}>
             <motion.span
                 className={className}
-                style={{ display: 'inline-block', willChange: 'transform, opacity, filter' }}
+                style={{ display: 'inline-block' }}
                 initial={hiddenState}
                 animate={mode === 'mount' ? visibleState : undefined}
                 whileInView={mode === 'scroll' ? visibleState : undefined}

@@ -44,7 +44,6 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     distance = 40,
     duration = MOTION_DURATION.revealIn,
     delay = 0,
-    blur = 6,
     scale = 0.985,
     amount = 0.16,
     once = false,
@@ -64,14 +63,12 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
                 x: offset.x,
                 y: offset.y,
                 scale,
-                filter: blur > 0 ? `blur(${blur}px)` : 'blur(0px)',
             }}
             whileInView={{
                 opacity: 1,
                 x: 0,
                 y: 0,
                 scale: 1,
-                filter: 'blur(0px)',
             }}
             viewport={{ once, amount }}
             transition={{
@@ -79,7 +76,6 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
                 delay,
                 ease: EXPO_EASE,
             }}
-            style={{ willChange: 'transform, opacity, filter' }}
         >
             {children}
         </motion.div>
@@ -155,7 +151,6 @@ export const ScrollStaggerItem: React.FC<ScrollStaggerItemProps> = ({
     children,
     className,
     distance = 36,
-    blur = 5,
     duration = MOTION_DURATION.revealIn,
 }) => {
     const reduced = useReducedMotion();
@@ -169,7 +164,6 @@ export const ScrollStaggerItem: React.FC<ScrollStaggerItemProps> = ({
             opacity: 0,
             y: distance,
             scale: 0.98,
-            filter: blur > 0 ? `blur(${blur}px)` : 'blur(0px)',
             transition: {
                 duration: MOTION_DURATION.revealOut,
                 ease: SILK_EASE,
@@ -179,7 +173,6 @@ export const ScrollStaggerItem: React.FC<ScrollStaggerItemProps> = ({
             opacity: 1,
             y: 0,
             scale: 1,
-            filter: 'blur(0px)',
             transition: {
                 duration,
                 ease: EXPO_EASE,
@@ -188,7 +181,7 @@ export const ScrollStaggerItem: React.FC<ScrollStaggerItemProps> = ({
     };
 
     return (
-        <motion.div className={className} variants={itemVariants} style={{ willChange: 'transform, opacity, filter' }}>
+        <motion.div className={className} variants={itemVariants}>
             {children}
         </motion.div>
     );

@@ -49,7 +49,6 @@ export const ScrollScaleStage: React.FC<ScrollScaleStageProps> = ({
                     opacity,
                     y,
                     transformPerspective: 1200,
-                    willChange: 'transform, opacity',
                 }}
             >
                 {children}
@@ -85,7 +84,7 @@ export const ScrollParallax: React.FC<ScrollParallaxProps> = ({ children, classN
 
     return (
         <div ref={ref}>
-            <motion.div className={className} style={{ y, willChange: 'transform' }}>
+            <motion.div className={className} style={{ y }}>
                 {children}
             </motion.div>
         </div>
