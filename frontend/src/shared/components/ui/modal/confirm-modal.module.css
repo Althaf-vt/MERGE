@@ -182,3 +182,84 @@
     box-shadow: 0 8px 20px rgba(217, 119, 6, 0.34);
     filter: brightness(1.04);
 }
+
+@media (max-width: 640px) {
+    .iconCircle {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 1rem;
+    }
+
+    .iconCircle svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .content {
+        margin-bottom: 1.25rem;
+    }
+
+    .title {
+        font-size: 1.075rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .description {
+        font-size: 0.85rem;
+    }
+
+    .note {
+        font-size: 0.74rem;
+        padding: 0.25rem 0.65rem;
+        margin-top: 0.6rem;
+    }
+
+    .actions {
+        gap: 0.5rem;
+    }
+
+    .cancelButton,
+    .confirmButton {
+        height: 38px;
+        padding: 0 0.9rem;
+        font-size: 0.825rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .iconCircle {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 0.85rem;
+    }
+
+    .iconCircle svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .content {
+        margin-bottom: 1.1rem;
+    }
+
+    .title {
+        font-size: 1rem;
+    }
+
+    .description {
+        font-size: 0.8125rem;
+        line-height: 1.48;
+    }
+
+    .note {
+        font-size: 0.7rem;
+        padding: 0.22rem 0.6rem;
+    }
+
+    .cancelButton,
+    .confirmButton {
+        height: 36px;
+        padding: 0 0.75rem;
+        font-size: 0.8rem;
+    }
+}
