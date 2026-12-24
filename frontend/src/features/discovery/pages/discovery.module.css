@@ -34,7 +34,9 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    padding: 0 1rem;
     flex: 1;
+    min-height: 0;
 }
 
 /* Header bar above card */
@@ -60,15 +62,24 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background-color: #ffffff;
     border: 1.5px solid #e5e7eb;
     color: #4b5563;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.filterButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
 }
 
 .filterButton:hover {
@@ -155,13 +166,24 @@
 }
 
 .cardFrame {
-    width: min(370px, 88vw);
-    height: min(72vh, 620px);
-    min-height: 480px;
+    width: min(390px, 100%);
+    height: clamp(390px, calc(100dvh - 14.5rem), 590px);
+    min-height: 0;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .discoverHeader p {
+        display: none;
+    }
+
+    .cardFrame {
+        width: min(370px, 100%);
+        height: clamp(390px, calc(100dvh - 10.75rem), 560px);
+    }
 }
 
 /* Next card peeking behind the active swipe card */
@@ -296,7 +318,7 @@
 
 /* Action feedback banner */
 .actionErrorBanner {
-    width: min(370px, 88vw);
+    width: min(390px, 100%);
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #991b1b;

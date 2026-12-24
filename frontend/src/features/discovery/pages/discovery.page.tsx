@@ -265,6 +265,8 @@ export const DiscoveryPage: React.FC = () => {
                 <PageHeader
                     title="Discover"
                     subtitle="Browse compatible profiles curated for your preferences."
+                    inlineActions
+                    className={styles.discoverHeader}
                     actions={
                         <button
                             type="button"
