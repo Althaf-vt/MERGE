@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { useEnsureDirectConversationMutation } from '../../chat/api/chat.api';
 import { useNavigate } from 'react-router-dom';
 import { useTabNavigation } from '../hooks/use-tab-navigation.hook';
 import { useActiveConnections } from '../hooks/use-active-connections.hook';
@@ -184,11 +185,27 @@ const REMOVE_SAVED_ICON = (
 
 // 1. Active Matches Tab Section
 const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
+    const navigate = useNavigate();
+    const [ensureDirectConversation] = useEnsureDirectConversationMutation();
+    const [messagingPartnerId, setMessagingPartnerId] = useState<string | null>(null);
     const [selectedRevoke, setSelectedRevoke] = useState<{ id: string; name: string } | null>(null);
     const shouldReduceMotion = useReducedMotion();
 
-    const handleMessage = (partnerId: string, partnerName: string) => {
-        console.log(`Initiating chat conversation with partner: ${partnerName} (${partnerId})`);
+    const handleMessage = async (partnerId: string) => {
+        if (messagingPartnerId) return;
+        setMessagingPartnerId(partnerId);
+        try {
+            const response = await ensureDirectConversation({ targetUserId: partnerId }).unwrap();
+            const conversationId = response?.data?.id;
+            navigate(conversationId ? APP_ROUTES.APP.MESSAGE_THREAD(conversationId) : APP_ROUTES.APP.MESSAGES);
+        } catch (err: unknown) {
+            console.error(
+                'Failed to open chat conversation:',
+                getErrorMessage(err, 'Failed to open chat conversation.'),
+            );
+        } finally {
+            setMessagingPartnerId(null);
+        }
     };
 
     const handleOpenRevoke = (connectionId: string, partnerName: string) => {
@@ -227,7 +244,12 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
                             ease: EXPO_EASE,
                         }}
                     >
-                        <ConnectionCard connection={conn} onMessage={handleMessage} onRevoke={handleOpenRevoke} />
+                        <ConnectionCard
+                            connection={conn}
+                            onMessage={handleMessage}
+                            onRevoke={handleOpenRevoke}
+                            disabled={messagingPartnerId === conn.partnerId}
+                        />
                     </motion.div>
                 ))}
             </div>
