@@ -77,6 +77,111 @@
     flex-direction: column;
 }
 
+.sectionHeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.sectionHeaderRow .sectionTitle {
+    margin-bottom: 0;
+}
+
+.mobileViewAllBtn {
+    display: none;
+    background: transparent;
+    border: none;
+    padding: 0.2rem 0.45rem;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #6d28d9;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.showAllScenariosBtn {
+    display: none;
+    background: #f5f3ff;
+    border: 1px solid rgba(109, 40, 217, 0.18);
+    border-radius: 9999px;
+    padding: 0.36rem 0.72rem;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 650;
+    color: #6d28d9;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.scenariosModalBody {
+    padding: 1.35rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.scenariosModalTitle {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #111827;
+    padding-right: 1.75rem;
+}
+
+.scenariosModalList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 60dvh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.scenariosModalList::-webkit-scrollbar {
+    display: none;
+}
+
+.scenariosModalItem {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 550;
+    cursor: pointer;
+}
+
+.scenariosModalItemSelected {
+    border-color: transparent;
+    color: #6d28d9;
+    font-weight: 650;
+}
+
+.scenariosModalActiveBg {
+    position: absolute;
+    inset: -1px;
+    border-radius: 12px;
+    background: rgba(109, 40, 217, 0.08);
+    border: 1px solid rgba(109, 40, 217, 0.22);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.scenariosModalItemLabel {
+    position: relative;
+    z-index: 1;
+}
+
 .sectionTitle {
     font-size: 0.95rem;
     font-weight: 700;
@@ -684,5 +789,232 @@
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding-bottom: 1.5rem;
+    }
+
+    .hubCard {
+        padding: 1.25rem 1.15rem;
+        border-radius: 20px;
+        gap: 1.1rem;
+    }
+
+    .customScenarioTextarea {
+        font-size: 1rem;
+    }
+
+    .customScenarioTextarea::placeholder {
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .pageHeader {
+        margin-bottom: 0.9rem;
+    }
+
+    .pageHeader p {
+        display: none;
+    }
+
+    .hubCard {
+        padding: 0.9rem 0.8rem;
+        border-radius: 18px;
+        gap: 0.85rem;
+    }
+
+    .sectionHeaderRow {
+        margin-bottom: 0.5rem;
+    }
+
+    .sectionTitle {
+        font-size: 0.86rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .mobileViewAllBtn {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .matchesCarousel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+    }
+
+    .matchCard {
+        padding: 0.4rem;
+        border-radius: 12px;
+    }
+
+    .selectedCheckmarkBadge {
+        top: 0.25rem;
+        right: 0.25rem;
+        width: 14px;
+        height: 14px;
+    }
+
+    .genericAiVisualBox,
+    .photoGrid {
+        margin-bottom: 0.3rem;
+        border-radius: 8px;
+    }
+
+    .genericAiIconCircle {
+        width: 34px;
+        height: 34px;
+    }
+
+    .genericAiIconCircle svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .matchMetaBlock {
+        gap: 0.18rem;
+    }
+
+    .matchName {
+        font-size: 0.72rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .compatibilityPill {
+        font-size: 0.56rem;
+        padding: 0.08rem 0.28rem;
+    }
+
+    .insightsRow {
+        display: none;
+    }
+
+    .viewAllMatchesCard {
+        display: none;
+    }
+
+    .scenariosGrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .scenarioButton {
+        width: 100%;
+        min-width: 0;
+        text-align: center;
+        padding: 0.38rem 0.55rem;
+        font-size: 0.68rem;
+    }
+
+    .scenarioLabel {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .scenarioButtonExtraMobile {
+        display: none;
+    }
+
+    .showAllScenariosBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        padding: 0.38rem 0.55rem;
+        font-size: 0.68rem;
+    }
+
+    .customScenarioBox {
+        padding: 0.6rem 0.75rem;
+        border-radius: 12px;
+        gap: 0.3rem;
+    }
+
+    .customScenarioLabel {
+        font-size: 0.74rem;
+    }
+
+    .customCharCount {
+        font-size: 0.66rem;
+    }
+
+    .customScenarioTextarea {
+        line-height: 1.35;
+    }
+
+    .customScenarioTextarea::placeholder {
+        font-size: 0.74rem;
+        line-height: 1.35;
+    }
+
+    .coachingToggleRow {
+        margin-bottom: 0.2rem;
+    }
+
+    .segmentedBtn {
+        padding: 0.28rem 0.65rem;
+        font-size: 0.68rem;
+    }
+
+    .coachingDescription {
+        font-size: clamp(0.46rem, 2.05vw, 0.58rem);
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+
+    .readyBar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 0.42rem 0.6rem;
+        gap: 0.35rem;
+        border-radius: 12px;
+    }
+
+    .readyBar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .readyLabel {
+        font-size: 0.7rem;
+        flex-shrink: 0;
+    }
+
+    .readyPill {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        padding: 0.16rem 0.45rem;
+    }
+
+    .actionsSection {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem;
+    }
+
+    .startButton {
+        width: auto;
+        min-width: 0;
+        padding: 0.56rem 1.15rem;
+        font-size: 0.78rem;
+    }
+
+    .historyLink {
+        font-size: 0.74rem;
+        padding: 0.38rem 0.6rem;
     }
 }

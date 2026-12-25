@@ -18,6 +18,36 @@ const HISTORY_FILTER_TABS: Array<{ key: FilterTab; label: string }> = [
     { key: 'RECENT', label: 'Recent' },
 ];
 
+const getHistoryEmptyState = (tab: FilterTab): { title: string; description: string } => {
+    switch (tab) {
+        case 'COMPLETED':
+            return {
+                title: 'No completed sessions',
+                description: 'Finish a practice session to unlock your score and debrief.',
+            };
+        case 'IN_PROGRESS':
+            return {
+                title: 'No sessions in progress',
+                description: 'Paused rehearsals will appear here so you can pick up anytime.',
+            };
+        case 'HIGH_SCORE':
+            return {
+                title: 'No high-scoring sessions yet',
+                description: 'Sessions scoring 80 or above will be highlighted here.',
+            };
+        case 'RECENT':
+            return {
+                title: 'No recent sessions',
+                description: 'Rehearsals from the past 7 days will appear here.',
+            };
+        default:
+            return {
+                title: 'No practice sessions yet',
+                description: 'Start a rehearsal to build confidence and review your progress here.',
+            };
+    }
+};
+
 export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     sessions,
     total,
@@ -157,6 +187,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             {/* 1. Unified Left-Aligned Page Header */}
             <PageHeader
                 title="Session History"
+                className={styles.historyPageHeader}
                 subtitle="Review your past practice sessions and continue building confidence."
                 actions={
                     onBack ? (
@@ -432,15 +463,88 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                             );
                         })
                     ) : (
-                        <div className={styles.emptyNoticeCard}>
-                            <p>No practice sessions match your filters.</p>
+                        <div className={styles.emptyHistoryState}>
+                            <div className={styles.emptyIconCircle} aria-hidden="true">
+                                {filterTab === 'COMPLETED' ? (
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                        <polyline points="22 4 12 14.01 9 11.01" />
+                                    </svg>
+                                ) : filterTab === 'IN_PROGRESS' ? (
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="10" y1="15" x2="10" y2="9" />
+                                        <line x1="14" y1="15" x2="14" y2="9" />
+                                    </svg>
+                                ) : filterTab === 'HIGH_SCORE' ? (
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                ) : filterTab === 'RECENT' ? (
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
+                                    </svg>
+                                ) : (
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                )}
+                            </div>
+                            <p className={styles.emptyHistoryTitle}>{getHistoryEmptyState(filterTab).title}</p>
+                            <p className={styles.emptyHistoryDesc}>{getHistoryEmptyState(filterTab).description}</p>
                         </div>
                     )}
                 </motion.div>
             </AnimatePresence>
 
             {/* 4. Pagination */}
-            {totalPages > 1 && (
+            {totalPages > 1 && filteredSessions.length > 0 && (
                 <nav className={styles.paginationRow} aria-label="Pagination Navigation">
                     <div className={styles.paginationTrack} onMouseLeave={() => setHoveredPage(null)}>
                         <motion.button

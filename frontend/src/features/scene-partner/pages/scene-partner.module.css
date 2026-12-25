@@ -192,3 +192,25 @@
         transform: rotate(360deg);
     }
 }
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding-bottom: 1.5rem;
+    }
+
+    .chatPageContainer {
+        padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chatContentWrapper {
+        width: 94%;
+    }
+}
+
+@media (max-width: 480px) {
+    .chatContentWrapper {
+        width: 100%;
+        padding-inline: 0.5rem;
+        box-sizing: border-box;
+    }
+}

@@ -266,25 +266,19 @@
     cursor: not-allowed;
 }
 
-.savedNotice {
-    font-size: 0.72rem;
-    color: #059669;
-    text-align: center;
-    font-weight: 600;
-}
-
 .endSessionBtn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
+    gap: 0.25rem;
     background: #ffffff;
     border: 1px solid rgba(220, 38, 38, 0.32);
     color: #dc2626;
     border-radius: 9999px;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.78rem;
+    padding: 0.45rem 0.35rem;
+    font-size: 0.72rem;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
     transition:
         background-color 0.16s ease,
@@ -321,6 +315,173 @@
     min-height: 0;
     max-height: 100%;
     box-sizing: border-box;
+}
+
+.desktopHeaderBar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.mobileHeaderBar {
+    display: none;
+}
+
+.mobilePartnerGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.mobileAvatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(109, 40, 217, 0.14);
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
+    color: #5b21b6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.mobilePartnerMeta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mobilePartnerName {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobileScenarioSub {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobileHeaderRight {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.mobileIconBtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #f9fafb;
+    color: #374151;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.mobileIconBtn:hover,
+.mobileIconBtnActive {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+    color: #6d28d9;
+}
+
+.mobileControlsMenu {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    z-index: 60;
+    width: 13.25rem;
+    padding: 0.4rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    box-shadow:
+        0 14px 34px -8px rgba(15, 23, 42, 0.16),
+        0 2px 8px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    transform-origin: top right;
+}
+
+.mobileMenuCoachRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.48rem 0.65rem;
+    border-bottom: 1px solid #f3f4f6;
+    margin-bottom: 0.15rem;
+}
+
+.mobileMenuCoachLabel {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.mobileMenuItem {
+    width: 100%;
+    text-align: left;
+    padding: 0.52rem 0.65rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.14s ease,
+        color 0.14s ease;
+}
+
+.mobileMenuItem:hover:not(:disabled) {
+    background: #f5f3ff;
+    color: #5b21b6;
+}
+
+.mobileMenuItem:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mobileMenuDivider {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 0.15rem 0.35rem;
+}
+
+.mobileMenuDanger {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.mobileMenuDanger:hover:not(:disabled) {
+    background: #fef2f2;
+    color: #b91c1c;
 }
 
 /* Chat Header */
@@ -453,18 +614,6 @@
 
 .messagesStream::-webkit-scrollbar {
     display: none;
-}
-
-.scenarioDividerPill {
-    align-self: center;
-    background: #f3f4f6;
-    border: 1px solid #e5e7eb;
-    color: #4b5563;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.25rem 0.65rem;
-    border-radius: 9999px;
-    margin-bottom: 0.35rem;
 }
 
 .userRow {
@@ -1116,5 +1265,80 @@
     .typingDot,
     .spinnerIcon {
         animation: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .simulationLayout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .desktopHeaderBar {
+        display: none;
+    }
+
+    .mobileHeaderBar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .chatHeader {
+        padding: 0.6rem 0.85rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .inputArea {
+        padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chatTextarea {
+        font-size: 1rem;
+    }
+
+    .chatTextarea::placeholder {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .chatPane {
+        border-radius: 18px;
+    }
+
+    .messagesStream {
+        padding: 0.75rem 0.85rem;
+        gap: 0.65rem;
+    }
+
+    .userBubble,
+    .partnerBubble {
+        max-width: 85%;
+        padding: 0.55rem 0.8rem;
+    }
+
+    .endingOverlay {
+        padding: 0.75rem;
+    }
+
+    .endingCard {
+        padding: 1.25rem 1rem;
+        border-radius: 18px;
+    }
+
+    .endingTitle {
+        font-size: 1rem;
+    }
+
+    .endingStepsList {
+        padding: 0.65rem 0.75rem;
     }
 }

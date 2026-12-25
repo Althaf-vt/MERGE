@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
@@ -69,6 +70,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
 
     const [userSelectedScenarioId, setUserSelectedScenarioId] = useState<string>(scenarios[0]?.id || '');
     const [hoveredScenarioId, setHoveredScenarioId] = useState<string | null>(null);
+    const [isAllScenariosModalOpen, setIsAllScenariosModalOpen] = useState(false);
     const [customPrompt, setCustomPrompt] = useState<string>('');
     const [isCoachingEnabled, setIsCoachingEnabled] = useState<boolean>(true);
 
@@ -127,6 +129,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
         <div className={styles.container}>
             <PageHeader
                 title="Scene Partner"
+                className={styles.pageHeader}
                 badge={
                     <span className={styles.premiumBadge}>
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -170,9 +173,20 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                     >
                         {/* Section 1: Choose Practice Partner */}
                         <section aria-labelledby="partner-heading" className={styles.sectionBlock}>
-                            <h2 id="partner-heading" className={styles.sectionTitle}>
-                                Choose Practice Partner
-                            </h2>
+                            <div className={styles.sectionHeaderRow}>
+                                <h2 id="partner-heading" className={styles.sectionTitle}>
+                                    Choose Practice Partner
+                                </h2>
+                                {allowMatchBasedSimulation && (
+                                    <button
+                                        type="button"
+                                        className={styles.mobileViewAllBtn}
+                                        onClick={() => navigate(APP_ROUTES.APP.CONNECTIONS)}
+                                    >
+                                        View all matches
+                                    </button>
+                                )}
+                            </div>
 
                             {!allowGenericSimulation && !allowMatchBasedSimulation && (
                                 <div className={styles.emptyNotice}>
@@ -535,54 +549,71 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                 {isLoadingScenarios && scenarios.length === 0 ? (
                                     <div className={styles.loadingMatchesNotice}>Loading scenarios...</div>
                                 ) : scenarios.length > 0 ? (
-                                    scenarios.map((scenario) => {
-                                        const isSelected =
-                                            !isCustomScenarioActive && selectedScenarioId === scenario.id;
-                                        const isHovered = hoveredScenarioId === scenario.id;
+                                    <>
+                                        {scenarios.map((scenario, idx) => {
+                                            const isSelected =
+                                                !isCustomScenarioActive && selectedScenarioId === scenario.id;
+                                            const isHovered = hoveredScenarioId === scenario.id;
+                                            const hasSelectedExtra =
+                                                !isCustomScenarioActive &&
+                                                scenarios.findIndex((s) => s.id === selectedScenarioId) >= 3;
+                                            const isHiddenOnMobile = hasSelectedExtra
+                                                ? idx === 2 || (idx >= 3 && !isSelected)
+                                                : idx >= 3;
 
-                                        return (
-                                            <motion.button
-                                                key={scenario.id}
+                                            return (
+                                                <motion.button
+                                                    key={scenario.id}
+                                                    type="button"
+                                                    className={`${styles.scenarioButton} ${isSelected ? styles.scenarioButtonSelected : ''} ${isHiddenOnMobile ? styles.scenarioButtonExtraMobile : ''}`}
+                                                    onClick={() => handleSelectPredefinedScenario(scenario.id)}
+                                                    onMouseEnter={() => setHoveredScenarioId(scenario.id)}
+                                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                                    aria-pressed={isSelected}
+                                                >
+                                                    {isHovered && !isSelected && (
+                                                        <motion.span
+                                                            layoutId="scene-scenario-hover-pill"
+                                                            className={styles.scenarioHoverPill}
+                                                            transition={
+                                                                shouldReduceMotion
+                                                                    ? { duration: 0 }
+                                                                    : { type: 'spring', stiffness: 360, damping: 32 }
+                                                            }
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                    {isSelected && (
+                                                        <motion.span
+                                                            layoutId="scene-scenario-active-pill"
+                                                            className={styles.scenarioActivePill}
+                                                            transition={
+                                                                shouldReduceMotion
+                                                                    ? { duration: 0 }
+                                                                    : {
+                                                                          type: 'spring',
+                                                                          stiffness: 320,
+                                                                          damping: 26,
+                                                                          mass: 0.9,
+                                                                      }
+                                                            }
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                    <span className={styles.scenarioLabel}>{scenario.title}</span>
+                                                </motion.button>
+                                            );
+                                        })}
+                                        {scenarios.length > 3 && (
+                                            <button
                                                 type="button"
-                                                className={`${styles.scenarioButton} ${isSelected ? styles.scenarioButtonSelected : ''}`}
-                                                onClick={() => handleSelectPredefinedScenario(scenario.id)}
-                                                onMouseEnter={() => setHoveredScenarioId(scenario.id)}
-                                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                                                aria-pressed={isSelected}
+                                                className={styles.showAllScenariosBtn}
+                                                onClick={() => setIsAllScenariosModalOpen(true)}
                                             >
-                                                {isHovered && !isSelected && (
-                                                    <motion.span
-                                                        layoutId="scene-scenario-hover-pill"
-                                                        className={styles.scenarioHoverPill}
-                                                        transition={
-                                                            shouldReduceMotion
-                                                                ? { duration: 0 }
-                                                                : { type: 'spring', stiffness: 360, damping: 32 }
-                                                        }
-                                                        aria-hidden="true"
-                                                    />
-                                                )}
-                                                {isSelected && (
-                                                    <motion.span
-                                                        layoutId="scene-scenario-active-pill"
-                                                        className={styles.scenarioActivePill}
-                                                        transition={
-                                                            shouldReduceMotion
-                                                                ? { duration: 0 }
-                                                                : {
-                                                                      type: 'spring',
-                                                                      stiffness: 320,
-                                                                      damping: 26,
-                                                                      mass: 0.9,
-                                                                  }
-                                                        }
-                                                        aria-hidden="true"
-                                                    />
-                                                )}
-                                                <span className={styles.scenarioLabel}>{scenario.title}</span>
-                                            </motion.button>
-                                        );
-                                    })
+                                                Show all scenarios
+                                            </button>
+                                        )}
+                                    </>
                                 ) : (
                                     <div className={styles.emptyNotice}>No scenarios available.</div>
                                 )}
@@ -776,6 +807,50 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                             </button>
                         </div>
                     </motion.div>
+
+                    <Modal
+                        isOpen={isAllScenariosModalOpen}
+                        onClose={() => setIsAllScenariosModalOpen(false)}
+                        size="sm"
+                        maxWidth={440}
+                        ariaLabelledBy="all-scenarios-modal-title"
+                    >
+                        <div className={styles.scenariosModalBody}>
+                            <h2 id="all-scenarios-modal-title" className={styles.scenariosModalTitle}>
+                                Choose A Scenario
+                            </h2>
+                            <div className={styles.scenariosModalList}>
+                                {scenarios.map((scenario) => {
+                                    const isSelected = !isCustomScenarioActive && selectedScenarioId === scenario.id;
+                                    return (
+                                        <button
+                                            key={scenario.id}
+                                            type="button"
+                                            className={`${styles.scenariosModalItem} ${isSelected ? styles.scenariosModalItemSelected : ''}`}
+                                            onClick={() => {
+                                                handleSelectPredefinedScenario(scenario.id);
+                                                setIsAllScenariosModalOpen(false);
+                                            }}
+                                        >
+                                            {isSelected && (
+                                                <motion.span
+                                                    layoutId="scene-modal-scenario-active"
+                                                    className={styles.scenariosModalActiveBg}
+                                                    transition={
+                                                        shouldReduceMotion
+                                                            ? { duration: 0 }
+                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                                    }
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <span className={styles.scenariosModalItemLabel}>{scenario.title}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </Modal>
                 </>
             )}
         </div>
