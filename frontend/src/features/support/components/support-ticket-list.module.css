@@ -487,9 +487,48 @@
     }
 
     .ticketCard {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
         padding: 0.95rem 1rem;
         border-radius: 16px;
-        gap: 0.75rem;
+        gap: 0.65rem 0.6rem;
+    }
+
+    .cardTopRow,
+    .metaRow {
+        display: contents;
+    }
+
+    .cardTitleBlock {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-right: 2.25rem;
+        min-width: 0;
+    }
+
+    .openCue {
+        position: absolute;
+        top: 0.9rem;
+        right: 1rem;
+        width: 26px;
+        height: 26px;
+    }
+
+    .metaLeft {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .badgesRow {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        align-self: end;
+        flex-wrap: wrap;
+        justify-content: flex-end;
     }
 
     .subject {
@@ -509,11 +548,7 @@
 
     .metaText {
         font-size: 0.72rem;
-    }
-
-    .openCue {
-        width: 26px;
-        height: 26px;
+        white-space: nowrap;
     }
 
     .stateCard {

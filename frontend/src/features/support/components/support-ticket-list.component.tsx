@@ -65,11 +65,10 @@ const formatTimestamp = (iso: string): string => {
     if (Number.isNaN(parsed.getTime())) {
         return iso;
     }
-    return parsed.toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    });
+    const day = String(parsed.getDate()).padStart(2, '0');
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const year = String(parsed.getFullYear()).slice(-2);
+    return `${day}/${month}/${year}`;
 };
 
 export const SupportTicketList = ({
