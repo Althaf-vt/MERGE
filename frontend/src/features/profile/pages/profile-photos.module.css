@@ -441,6 +441,124 @@
     will-change: transform;
 }
 
+@media (max-width: 980px) {
+    .contentGrid {
+        grid-template-columns: 1fr 265px;
+        gap: 1.1rem;
+    }
+
+    .galleryGrid {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 0.95rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .contentGrid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .actionOverlay {
+        opacity: 1;
+        padding: 0.55rem;
+    }
+}
+
+@media (hover: none) {
+    .actionOverlay {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 1rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .headerStats {
+        gap: 0.35rem;
+    }
+
+    .statPill {
+        padding: 0.26rem 0.58rem;
+        font-size: 0.72rem;
+        gap: 0.32rem;
+    }
+
+    .card {
+        padding: 0.85rem;
+        border-radius: 16px;
+    }
+
+    .galleryGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .photoItem,
+    .emptySlot {
+        border-radius: 15px;
+    }
+
+    .badgeContainer {
+        top: 0.45rem;
+        left: 0.45rem;
+        right: 0.45rem;
+        gap: 0.25rem;
+    }
+
+    .badge {
+        padding: 0.18rem 0.46rem;
+        font-size: 0.64rem;
+    }
+
+    .rejectionReasonPill {
+        font-size: 0.62rem;
+        padding: 0.14rem 0.4rem;
+        max-width: 100%;
+    }
+
+    .actionBtnPrimary {
+        padding: 0.28rem 0.58rem;
+        font-size: 0.68rem;
+    }
+
+    .actionBtnDelete {
+        width: 26px;
+        height: 26px;
+    }
+
+    .addIconBadge {
+        width: 36px;
+        height: 36px;
+        font-size: 1.15rem;
+    }
+
+    .addText {
+        font-size: 0.78rem;
+    }
+
+    .addLimits {
+        font-size: 0.66rem;
+    }
+
+    .sideCard {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.68rem;
+    }
+
+    .sideCardTitle {
+        font-size: 0.92rem;
+    }
+
+    .toggleLabel {
+        font-size: 0.8rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .photoItem,
     .image,
