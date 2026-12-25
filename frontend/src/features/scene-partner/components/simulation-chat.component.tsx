@@ -181,6 +181,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
     onEnd,
     onRestart,
     onBack,
+    onDismissEnding,
     onToggleCoaching,
     isUpdatingCoaching = false,
     isSendingTurn = false,
@@ -218,6 +219,17 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
 
         return () => clearInterval(interval);
     }, [isEnding]);
+
+    useEffect(() => {
+        if (!isEnding || !onDismissEnding) return;
+        const handleEsc = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onDismissEnding();
+            }
+        };
+        document.addEventListener('keydown', handleEsc);
+        return () => document.removeEventListener('keydown', handleEsc);
+    }, [isEnding, onDismissEnding]);
 
     const currentEndingStage = ENDING_STAGES[endingStageIndex];
 
@@ -543,6 +555,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                             className={styles.endingOverlay}
                             role="status"
                             aria-live="polite"
+                            onClick={() => onDismissEnding?.()}
                             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
@@ -550,11 +563,37 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                         >
                             <motion.div
                                 className={styles.endingCard}
+                                onClick={(e) => e.stopPropagation()}
                                 initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 12 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
                                 transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
                             >
+                                {onDismissEnding && (
+                                    <motion.button
+                                        type="button"
+                                        className={styles.endingCloseBtn}
+                                        onClick={onDismissEnding}
+                                        aria-label="Close and continue in background"
+                                        whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+                                    >
+                                        <svg
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg>
+                                    </motion.button>
+                                )}
                                 <div className={styles.endingIconWrapper}>
                                     <div className={styles.pulseRing} />
                                     <div className={styles.endingIconCore}>{currentEndingStage.icon}</div>

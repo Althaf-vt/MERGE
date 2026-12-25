@@ -99,6 +99,7 @@ export const ScenePartnerPage: React.FC = () => {
     } = useSceneSession(activeSessionId || undefined);
 
     const hasAutoEndedRef = useRef(false);
+    const dismissedEndingRef = useRef(false);
     const [prevCompletedSessionId, setPrevCompletedSessionId] = useState<string | null>(null);
 
     if (
@@ -114,8 +115,15 @@ export const ScenePartnerPage: React.FC = () => {
     }
 
     const handleEndCurrentSimulation = useCallback(async () => {
+        dismissedEndingRef.current = false;
         try {
             const ended = await handleEnd();
+            if (dismissedEndingRef.current) {
+                if (ended?.data) {
+                    toast.success('Session debrief saved to Session History.');
+                }
+                return;
+            }
             if (ended?.data) {
                 setSummaryModalSession(ended.data);
                 setIsSummaryModalOpen(true);
@@ -127,6 +135,12 @@ export const ScenePartnerPage: React.FC = () => {
             console.error('Failed to end current simulation:', err);
         }
     }, [handleEnd]);
+
+    const handleDismissEnding = useCallback(() => {
+        dismissedEndingRef.current = true;
+        setActiveSessionId(null);
+        toast.info('Generating your debrief in the background. You can view it anytime in Session History.');
+    }, []);
 
     useEffect(() => {
         hasAutoEndedRef.current = false;
@@ -320,6 +334,7 @@ export const ScenePartnerPage: React.FC = () => {
                         onEnd={handleEndCurrentSimulation}
                         onRestart={handleRestartCurrentSimulation}
                         onBack={() => setActiveSessionId(null)}
+                        onDismissEnding={handleDismissEnding}
                         onToggleCoaching={coachingModeEnabled ? handleToggleCoaching : undefined}
                         isUpdatingCoaching={isUpdatingCoaching}
                         isSendingTurn={isSendingTurn}

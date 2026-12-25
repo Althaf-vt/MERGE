@@ -134,7 +134,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                         Premium
                     </span>
                 }
-                subtitle={`Practice conversations before sending them in real life. Build confidence, explore scenarios, and prepare for meaningful connections. Sessions are capped at ${maxSessionDurationMinutes} ${maxSessionDurationMinutes === 1 ? 'minute' : 'minutes'}.`}
+                subtitle="Practice real conversations, build confidence, and prepare for meaningful connections."
             />
 
             {!scenePartnerEnabled ? (

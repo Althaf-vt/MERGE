@@ -193,6 +193,7 @@ export interface SimulationChatProps {
     onEnd: () => void;
     onRestart?: () => void;
     onBack?: () => void;
+    onDismissEnding?: () => void;
     onToggleCoaching?: (enabled: boolean) => Promise<void> | void;
     isUpdatingCoaching?: boolean;
     isSendingTurn?: boolean;
