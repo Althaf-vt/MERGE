@@ -109,53 +109,113 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 1rem;
+    padding: 0.85rem 1.2rem;
     background-color: #fafafa;
-    border-top: 1px solid #f3f4f6;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem;
 }
 
 .paginationInfo {
     font-size: 0.8rem;
     color: #6b7280;
+    font-variant-numeric: tabular-nums;
 }
 
 .paginationControls {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
 }
 
-.pageButton {
+.pageNavButton {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.3rem 0.65rem;
-    font-size: 0.75rem;
+    padding: 0.36rem 0.78rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    color: #374151;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
+    color: #6d28d9;
+    background-color: #faf8ff;
+    border: 1px solid rgba(109, 40, 217, 0.16);
+    border-radius: 9999px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
-.pageButton:hover:not(:disabled) {
-    background-color: #f9fafb;
-    border-color: #d1d5db;
-    color: #111827;
+.pageNavButton:hover:not(:disabled) {
+    background-color: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
 }
 
-.pageButton:disabled {
-    opacity: 0.5;
+.pageNavButton:disabled {
+    opacity: 0.42;
     cursor: not-allowed;
 }
 
-.pageIndicator {
-    font-size: 0.775rem;
+.pagePillsTrack {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.2rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.pageNumberPill {
+    position: relative;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.45rem;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: #4b5563;
+    font-size: 0.78rem;
     font-weight: 600;
-    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.pageNumberPill:hover:not(:disabled) {
+    color: #6d28d9;
+}
+
+.pageNumberPillActive {
+    color: #6d28d9;
+}
+
+.pageActiveHighlight {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.1);
+    z-index: 0;
+}
+
+.pageNumberText {
+    position: relative;
+    z-index: 1;
+}
+
+.pageEllipsis {
     padding: 0 0.35rem;
+    font-size: 0.78rem;
+    color: #9ca3af;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pageNavButton,
+    .pageNumberPill {
+        transition: none;
+    }
 }

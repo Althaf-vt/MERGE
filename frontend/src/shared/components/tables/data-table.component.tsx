@@ -1,6 +1,21 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import styles from './data-table.module.css';
 import type { DataTableProps } from '../../types/ui.types';
+
+const getVisiblePages = (current: number, totalPages: number): (number | 'ellipsis-left' | 'ellipsis-right')[] => {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | 'ellipsis-left' | 'ellipsis-right')[] = [1];
+    if (current > 3) pages.push('ellipsis-left');
+    const start = Math.max(2, current - 1);
+    const end = Math.min(totalPages - 1, current + 1);
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (current < totalPages - 2) pages.push('ellipsis-right');
+    pages.push(totalPages);
+    return pages;
+};
 
 export function DataTable<T>({
     columns,
@@ -20,6 +35,7 @@ export function DataTable<T>({
     tableClassName = '',
     onRowClick,
 }: DataTableProps<T>): React.ReactElement {
+    const shouldReduceMotion = useReducedMotion();
     const isPaginationEnabled =
         page !== undefined && limit !== undefined && total !== undefined && onPageChange !== undefined;
     const totalPages = isPaginationEnabled ? Math.ceil(total / limit) || 1 : 1;
@@ -106,15 +122,17 @@ export function DataTable<T>({
             {isPaginationEnabled && total > 0 && (
                 <div className={styles.paginationFooter}>
                     <span className={styles.paginationInfo}>
-                        Showing {startIndex} to {endIndex} of {total} records
+                        Showing {startIndex}–{endIndex} of {total}
                     </span>
                     <div className={styles.paginationControls}>
-                        <button
+                        <motion.button
                             type="button"
-                            className={styles.pageButton}
+                            className={styles.pageNavButton}
                             disabled={page <= 1 || isLoading}
                             onClick={() => onPageChange(page - 1)}
                             aria-label="Previous page"
+                            whileHover={shouldReduceMotion || page <= 1 || isLoading ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion || page <= 1 || isLoading ? undefined : { scale: 0.96 }}
                         >
                             <svg
                                 width="14"
@@ -122,23 +140,62 @@ export function DataTable<T>({
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2"
+                                strokeWidth="2.2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                aria-hidden="true"
                             >
                                 <polyline points="15 18 9 12 15 6" />
                             </svg>
-                            <span>Previous</span>
-                        </button>
-                        <span className={styles.pageIndicator}>
-                            Page {page} of {totalPages}
-                        </span>
-                        <button
+                            <span>Prev</span>
+                        </motion.button>
+
+                        <div className={styles.pagePillsTrack}>
+                            {getVisiblePages(page, totalPages).map((item) => {
+                                if (item === 'ellipsis-left' || item === 'ellipsis-right') {
+                                    return (
+                                        <span key={item} className={styles.pageEllipsis}>
+                                            &hellip;
+                                        </span>
+                                    );
+                                }
+                                const isActive = item === page;
+                                return (
+                                    <button
+                                        key={item}
+                                        type="button"
+                                        className={`${styles.pageNumberPill} ${
+                                            isActive ? styles.pageNumberPillActive : ''
+                                        }`}
+                                        disabled={isLoading}
+                                        onClick={() => onPageChange(item)}
+                                        aria-label={`Page ${item}`}
+                                        aria-current={isActive ? 'page' : undefined}
+                                    >
+                                        {isActive && !shouldReduceMotion && (
+                                            <motion.span
+                                                layoutId="data-table-active-page"
+                                                className={styles.pageActiveHighlight}
+                                                transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                                aria-hidden="true"
+                                            />
+                                        )}
+                                        <span className={styles.pageNumberText}>{item}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <motion.button
                             type="button"
-                            className={styles.pageButton}
+                            className={styles.pageNavButton}
                             disabled={page >= totalPages || isLoading}
                             onClick={() => onPageChange(page + 1)}
                             aria-label="Next page"
+                            whileHover={shouldReduceMotion || page >= totalPages || isLoading ? undefined : { y: -1 }}
+                            whileTap={
+                                shouldReduceMotion || page >= totalPages || isLoading ? undefined : { scale: 0.96 }
+                            }
                         >
                             <span>Next</span>
                             <svg
@@ -147,13 +204,14 @@ export function DataTable<T>({
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2"
+                                strokeWidth="2.2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                aria-hidden="true"
                             >
                                 <polyline points="9 18 15 12 9 6" />
                             </svg>
-                        </button>
+                        </motion.button>
                     </div>
                 </div>
             )}
