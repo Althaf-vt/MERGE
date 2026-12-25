@@ -34,9 +34,6 @@
 
 .modalCardVideo {
     max-width: 44rem;
-    background: #0f111a;
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
 }
 
 .topBar {
@@ -47,14 +44,14 @@
     border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.modalCardVideo .topBar {
+.modalCardVideoLive .topBar {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     z-index: 3;
     border-bottom: none;
-    background: linear-gradient(180deg, rgba(15, 17, 26, 0.72) 0%, transparent 100%);
+    background: linear-gradient(180deg, rgba(15, 17, 26, 0.58) 0%, transparent 100%);
 }
 
 .callBadge {
@@ -70,10 +67,10 @@
     border-radius: 9999px;
 }
 
-.modalCardVideo .callBadge {
+.modalCardVideoLive .callBadge {
     color: #ede9fe;
-    background: rgba(109, 40, 217, 0.35);
-    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(109, 40, 217, 0.42);
+    border-color: rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(10px);
 }
 
@@ -114,15 +111,15 @@
     border-color: rgba(220, 38, 38, 0.35);
 }
 
-.modalCardVideo .reportButton {
-    background: rgba(220, 38, 38, 0.18);
-    border-color: rgba(248, 113, 113, 0.35);
+.modalCardVideoLive .reportButton {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.38);
     color: #fecaca;
     backdrop-filter: blur(10px);
 }
 
-.modalCardVideo .reportButton:hover {
-    background: rgba(220, 38, 38, 0.32);
+.modalCardVideoLive .reportButton:hover {
+    background: rgba(220, 38, 38, 0.36);
 }
 
 .audioStage {
@@ -207,11 +204,31 @@
     min-height: 17rem;
     max-height: min(65dvh, 32rem);
     aspect-ratio: 16 / 10;
-    background: #0f111a;
+    background: radial-gradient(
+        circle at 50% 20%,
+        rgba(109, 40, 217, 0.07) 0%,
+        rgba(219, 39, 119, 0.04) 52%,
+        #faf9fc 100%
+    );
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.videoStageLive {
+    background: #0f111a;
+}
+
+.videoWaitingStage {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
 }
 
 .remoteVideo {
@@ -219,6 +236,10 @@
     height: 100%;
     max-height: 100%;
     object-fit: contain;
+}
+
+.remoteVideoHidden {
+    display: none;
 }
 
 .videoBottomScrim {
@@ -258,10 +279,10 @@
     width: 8.5rem;
     aspect-ratio: 4 / 3;
     border-radius: 0.875rem;
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
     object-fit: cover;
-    background: #1a1d2b;
+    background: #f3f4f6;
     z-index: 3;
 }
 
@@ -286,11 +307,6 @@
     gap: 1rem;
 }
 
-.modalCardVideo .controlsRow {
-    border-top-color: rgba(255, 255, 255, 0.08);
-    background: #0f111a;
-}
-
 .controlBtn {
     width: 3rem;
     height: 3rem;
@@ -313,47 +329,31 @@
     background: #f1f5f9;
 }
 
-.modalCardVideo .controlBtn {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-    box-shadow: none;
-}
-
-.modalCardVideo .controlBtn:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.controlBtnActive,
-.modalCardVideo .controlBtnActive {
+.controlBtnActive {
     background: #ede9fe;
     border-color: #c4b5fd;
     color: #5b21b6;
 }
 
-.acceptBtn,
-.modalCardVideo .acceptBtn {
+.acceptBtn {
     background: #16a34a;
     border-color: #16a34a;
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(22, 163, 74, 0.32);
 }
 
-.acceptBtn:hover,
-.modalCardVideo .acceptBtn:hover {
+.acceptBtn:hover {
     background: #15803d;
 }
 
-.dangerBtn,
-.modalCardVideo .dangerBtn {
+.dangerBtn {
     background: #dc2626;
     border-color: #dc2626;
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3);
 }
 
-.dangerBtn:hover,
-.modalCardVideo .dangerBtn:hover {
+.dangerBtn:hover {
     background: #b91c1c;
 }
 

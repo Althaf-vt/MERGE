@@ -94,6 +94,7 @@ export const ChatCallModal = ({
     const peerName = callState.peerSummary?.displayName || CHAT_POLICY.UNKNOWN_PARTNER_DISPLAY_NAME;
     const statusText = getStatusLabel(callState);
     const isMediaStageVisible = isVideoCall && callState.phase !== 'INCOMING_RINGING' && callState.phase !== 'ENDED';
+    const hasRemoteVideo = isMediaStageVisible && Boolean(callState.remoteStream);
     const isRinging =
         callState.phase === 'OUTGOING_RINGING' ||
         callState.phase === 'INCOMING_RINGING' ||
@@ -116,7 +117,9 @@ export const ChatCallModal = ({
                     />
 
                     <motion.div
-                        className={`${styles.modalCard} ${isMediaStageVisible ? styles.modalCardVideo : ''}`}
+                        className={`${styles.modalCard} ${isMediaStageVisible ? styles.modalCardVideo : ''} ${
+                            hasRemoteVideo ? styles.modalCardVideoLive : ''
+                        }`}
                         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92, y: 18 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
@@ -160,8 +163,37 @@ export const ChatCallModal = ({
                         )}
 
                         {isMediaStageVisible ? (
-                            <div className={styles.videoStage}>
-                                <video ref={remoteVideoRef} autoPlay playsInline className={styles.remoteVideo} />
+                            <div className={`${styles.videoStage} ${hasRemoteVideo ? styles.videoStageLive : ''}`}>
+                                <video
+                                    ref={remoteVideoRef}
+                                    autoPlay
+                                    playsInline
+                                    className={`${styles.remoteVideo} ${!hasRemoteVideo ? styles.remoteVideoHidden : ''}`}
+                                />
+                                {!hasRemoteVideo && (
+                                    <div className={styles.videoWaitingStage}>
+                                        <div className={styles.avatarContainer}>
+                                            {isRinging && (
+                                                <span className={styles.avatarPulseRing} aria-hidden="true" />
+                                            )}
+                                            <div className={styles.avatarWrap}>
+                                                {callState.peerSummary?.profilePhotoUrl ? (
+                                                    <img
+                                                        src={callState.peerSummary.profilePhotoUrl}
+                                                        alt={peerName}
+                                                        className={styles.avatarImage}
+                                                    />
+                                                ) : (
+                                                    <span className={styles.avatarFallback}>
+                                                        {getInitials(peerName)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <h3 className={styles.peerName}>{peerName}</h3>
+                                        <p className={styles.statusText}>{statusText}</p>
+                                    </div>
+                                )}
                                 {callState.localStream && (
                                     <motion.video
                                         ref={localVideoRef}
@@ -174,11 +206,15 @@ export const ChatCallModal = ({
                                         transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: SILK_EASE }}
                                     />
                                 )}
-                                <div className={styles.videoBottomScrim} aria-hidden="true" />
-                                <div className={styles.videoOverlayInfo}>
-                                    <h3 className={styles.peerName}>{peerName}</h3>
-                                    <p className={styles.statusText}>{statusText}</p>
-                                </div>
+                                {hasRemoteVideo && (
+                                    <>
+                                        <div className={styles.videoBottomScrim} aria-hidden="true" />
+                                        <div className={styles.videoOverlayInfo}>
+                                            <h3 className={styles.peerName}>{peerName}</h3>
+                                            <p className={styles.statusText}>{statusText}</p>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         ) : (
                             <div className={styles.audioStage}>
@@ -250,6 +286,18 @@ export const ChatCallModal = ({
                                     >
                                         <motion.button
                                             type="button"
+                                            className={`${styles.controlBtn} ${styles.dangerBtn}`}
+                                            onClick={onHangup}
+                                            aria-label="End call"
+                                            whileHover={btnHover}
+                                            whileTap={btnTap}
+                                            transition={btnSpring}
+                                        >
+                                            <PhoneOffIcon size={20} />
+                                        </motion.button>
+
+                                        <motion.button
+                                            type="button"
                                             className={`${styles.controlBtn} ${callState.isMuted ? styles.controlBtnActive : ''}`}
                                             onClick={onToggleMute}
                                             aria-label={callState.isMuted ? 'Unmute microphone' : 'Mute microphone'}
@@ -279,18 +327,6 @@ export const ChatCallModal = ({
                                                 )}
                                             </motion.button>
                                         )}
-
-                                        <motion.button
-                                            type="button"
-                                            className={`${styles.controlBtn} ${styles.dangerBtn}`}
-                                            onClick={onHangup}
-                                            aria-label="End call"
-                                            whileHover={btnHover}
-                                            whileTap={btnTap}
-                                            transition={btnSpring}
-                                        >
-                                            <PhoneOffIcon size={20} />
-                                        </motion.button>
                                     </motion.div>
                                 )}
 
