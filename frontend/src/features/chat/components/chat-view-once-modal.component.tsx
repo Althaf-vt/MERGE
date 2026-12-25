@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { LoadingState } from '../../../shared/components/ui/loader/loading-state.component';
 import type { ChatMediaPresignResponseDto } from '../types/chat.types';
 import { CloseIcon, ViewOnceIcon } from './chat-icons.component';
 import styles from './chat-view-once-modal.module.css';
@@ -49,7 +50,7 @@ export const ChatViewOnceModal = ({ isOpen, media, isLoading, errorMessage, onCl
 
                 <div className={styles.modalBody}>
                     {isLoading ? (
-                        <p className={styles.statusText}>Opening view-once photo...</p>
+                        <LoadingState variant="panel" label="Opening view-once photo..." tone="brand" minHeight={200} />
                     ) : errorMessage ? (
                         <p className={styles.errorText} role="alert">
                             {errorMessage}

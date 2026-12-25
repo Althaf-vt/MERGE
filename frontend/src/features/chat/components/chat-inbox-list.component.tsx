@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SkeletonList } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { CHAT_INBOX_TABS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatInboxTab } from '../types/chat.types';
 import { getInitials } from '../utils/chat-format.util';
@@ -160,7 +161,7 @@ export const ChatInboxList = ({
                         transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SILK_EASE }}
                     >
                         {isLoading ? (
-                            <div className={styles.stateBox}>Loading conversations...</div>
+                            <SkeletonList count={6} tone="brand" />
                         ) : errorMessage ? (
                             <div className={styles.stateBox} role="alert">
                                 <p className={styles.errorText}>{errorMessage}</p>
