@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
@@ -23,6 +25,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
     onRetryScenarios,
 }) => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
     const { publicSettings } = usePublicSettings();
     const scenePartnerEnabled = publicSettings?.scenePartnerEnabled ?? true;
     const coachingModeEnabled = publicSettings?.coachingModeEnabled ?? true;
@@ -158,7 +161,12 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                     )}
 
                     {/* Main Hub Card */}
-                    <div className={styles.hubCard}>
+                    <motion.div
+                        className={styles.hubCard}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: SILK_EASE }}
+                    >
                         {/* Section 1: Choose Practice Partner */}
                         <section aria-labelledby="partner-heading" className={styles.sectionBlock}>
                             <h2 id="partner-heading" className={styles.sectionTitle}>
@@ -173,11 +181,14 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
 
                             {/* Generic Practice Partner Card */}
                             {allowGenericSimulation && (
-                                <div
+                                <motion.div
                                     className={`${styles.genericPartnerCard} ${effectiveSelectedPartner?.type === 'GENERIC' ? styles.genericPartnerCardSelected : ''}`}
                                     onClick={handleSelectGeneric}
                                     role="button"
                                     tabIndex={0}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                                    transition={{ type: 'spring', stiffness: 380, damping: 26 }}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault();
@@ -206,7 +217,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                             Practice with a balanced conversation partner.
                                         </span>
                                     </div>
-                                </div>
+                                </motion.div>
                             )}
 
                             {/* Match Cards Carousel */}
@@ -219,13 +230,13 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                     {isLoadingConnections ? (
                                         <div className={styles.loadingMatchesNotice}>Loading matches...</div>
                                     ) : activeMatches.length > 0 ? (
-                                        activeMatches.map((match) => {
+                                        activeMatches.map((match, idx) => {
                                             const isSelected =
                                                 effectiveSelectedPartner?.type === 'MATCH_BASED' &&
                                                 effectiveSelectedPartner.targetUserId === match.partnerId;
 
                                             return (
-                                                <div
+                                                <motion.div
                                                     key={match.id}
                                                     className={`${styles.matchCard} ${isSelected ? styles.matchCardSelected : ''}`}
                                                     onClick={() =>
@@ -233,6 +244,15 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                                     }
                                                     role="button"
                                                     tabIndex={0}
+                                                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                                    transition={{
+                                                        duration: shouldReduceMotion ? 0 : 0.25,
+                                                        delay: shouldReduceMotion ? 0 : Math.min(idx * 0.035, 0.2),
+                                                        ease: EXPO_EASE,
+                                                    }}
                                                     onKeyDown={(e) => {
                                                         if (e.key === 'Enter' || e.key === ' ') {
                                                             e.preventDefault();
@@ -351,7 +371,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </motion.div>
                                             );
                                         })
                                     ) : (
@@ -361,11 +381,13 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                     )}
 
                                     {/* View all matches tile */}
-                                    <div
+                                    <motion.div
                                         className={styles.viewAllMatchesCard}
                                         onClick={() => navigate(APP_ROUTES.APP.CONNECTIONS)}
                                         role="button"
                                         tabIndex={0}
+                                        whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter' || e.key === ' ') {
                                                 e.preventDefault();
@@ -389,7 +411,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                             </svg>
                                         </div>
                                         <span className={styles.viewAllText}>View all matches</span>
-                                    </div>
+                                    </motion.div>
                                 </div>
                             )}
                         </section>
@@ -437,14 +459,17 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                             !isCustomScenarioActive && selectedScenarioId === scenario.id;
 
                                         return (
-                                            <button
+                                            <motion.button
                                                 key={scenario.id}
                                                 type="button"
                                                 className={`${styles.scenarioButton} ${isSelected ? styles.scenarioButtonSelected : ''}`}
                                                 onClick={() => handleSelectPredefinedScenario(scenario.id)}
+                                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
                                             >
                                                 {scenario.title}
-                                            </button>
+                                            </motion.button>
                                         );
                                     })
                                 ) : (
@@ -488,7 +513,19 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                             disabled={isStarting}
                                             aria-pressed={isCoachingEnabled}
                                         >
-                                            Coach ON
+                                            {isCoachingEnabled && (
+                                                <motion.span
+                                                    layoutId="scene-coaching-pill"
+                                                    className={styles.segmentedActivePill}
+                                                    transition={
+                                                        shouldReduceMotion
+                                                            ? { duration: 0 }
+                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                                    }
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <span className={styles.segmentedBtnLabel}>Coach ON</span>
                                         </button>
                                         <button
                                             type="button"
@@ -497,7 +534,19 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                             disabled={isStarting}
                                             aria-pressed={!isCoachingEnabled}
                                         >
-                                            Coach OFF
+                                            {!isCoachingEnabled && (
+                                                <motion.span
+                                                    layoutId="scene-coaching-pill"
+                                                    className={styles.segmentedActivePill}
+                                                    transition={
+                                                        shouldReduceMotion
+                                                            ? { duration: 0 }
+                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                                    }
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <span className={styles.segmentedBtnLabel}>Coach OFF</span>
                                         </button>
                                     </div>
                                 </div>
@@ -571,10 +620,13 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
 
                         {/* Primary Actions */}
                         <div className={styles.actionsSection}>
-                            <button
+                            <motion.button
                                 type="button"
                                 className={styles.startButton}
                                 onClick={handleStart}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1, scale: 1.015 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                                 disabled={
                                     isStarting ||
                                     isLoadingScenarios ||
@@ -601,13 +653,13 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                         <span>Start Practice Session</span>
                                     </>
                                 )}
-                            </button>
+                            </motion.button>
 
                             <button type="button" className={styles.historyLink} onClick={onViewHistory}>
                                 View Previous Sessions
                             </button>
                         </div>
-                    </div>
+                    </motion.div>
                 </>
             )}
         </div>

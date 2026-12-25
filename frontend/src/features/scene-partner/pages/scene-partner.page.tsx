@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
 import { useGetActiveSessionQuery, useStartSessionMutation, useEndSessionMutation } from '../api/scene-partner.api';
 import { useSceneScenarios } from '../hooks/use-scene-scenarios.hook';
 import { useSceneSession } from '../hooks/use-scene-session.hook';
@@ -19,6 +21,7 @@ import styles from './scene-partner.module.css';
 
 export const ScenePartnerPage: React.FC = () => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
     const { publicSettings } = usePublicSettings();
     const scenePartnerEnabled = publicSettings?.scenePartnerEnabled ?? true;
     const coachingModeEnabled = publicSettings?.coachingModeEnabled ?? true;
@@ -124,12 +127,6 @@ export const ScenePartnerPage: React.FC = () => {
             console.error('Failed to end current simulation:', err);
         }
     }, [handleEnd]);
-
-    useEffect(() => {
-        if (!canPurchaseSubscriptions && isUpgradeModalOpen) {
-            setIsUpgradeModalOpen(false);
-        }
-    }, [canPurchaseSubscriptions, isUpgradeModalOpen]);
 
     useEffect(() => {
         hasAutoEndedRef.current = false;
@@ -308,7 +305,13 @@ export const ScenePartnerPage: React.FC = () => {
         return (
             <main className={`${styles.pageContainer} ${styles.chatPageContainer}`}>
                 <ScenePartnerToastContainer />
-                <div className={styles.chatContentWrapper}>
+                <motion.div
+                    key={`sim-${currentSimSession.id}`}
+                    className={styles.chatContentWrapper}
+                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: SILK_EASE }}
+                >
                     <SimulationChat
                         session={currentSimSession}
                         onSendMessage={handleSendMessage}
@@ -326,7 +329,7 @@ export const ScenePartnerPage: React.FC = () => {
                         formattedTime={formattedTime}
                         isTimerExpired={isTimerExpired}
                     />
-                </div>
+                </motion.div>
 
                 <SessionSummaryModal
                     isOpen={isSummaryModalOpen}
@@ -344,55 +347,85 @@ export const ScenePartnerPage: React.FC = () => {
         <main className={styles.pageContainer}>
             <ScenePartnerToastContainer />
             <div className={styles.contentWrapper}>
-                {mainTab === 'SCENARIOS' && (
-                    <ScenePartnerHome
-                        scenarios={scenarios}
-                        isLoadingScenarios={isScenariosLoading}
-                        isStarting={Boolean(startingScenarioId)}
-                        onStartPractice={handleStartPracticeFromHome}
-                        onViewHistory={() => setMainTab('HISTORY')}
-                        activeSession={activeSession}
-                        onResumeActive={() => activeSession && setActiveSessionId(activeSession.id)}
-                        onEndActive={handleEndBannerSession}
-                        isEndingActive={isEndingActive}
-                        isScenariosError={isScenariosError}
-                        scenariosErrorMessage={getErrorMessage(scenariosError, 'Failed to load practice scenarios.')}
-                        onRetryScenarios={refetchScenarios}
-                    />
-                )}
+                <AnimatePresence mode="wait">
+                    {mainTab === 'SCENARIOS' ? (
+                        <motion.div
+                            key="scene-scenarios"
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            <ScenePartnerHome
+                                scenarios={scenarios}
+                                isLoadingScenarios={isScenariosLoading}
+                                isStarting={Boolean(startingScenarioId)}
+                                onStartPractice={handleStartPracticeFromHome}
+                                onViewHistory={() => setMainTab('HISTORY')}
+                                activeSession={activeSession}
+                                onResumeActive={() => activeSession && setActiveSessionId(activeSession.id)}
+                                onEndActive={handleEndBannerSession}
+                                isEndingActive={isEndingActive}
+                                isScenariosError={isScenariosError}
+                                scenariosErrorMessage={getErrorMessage(
+                                    scenariosError,
+                                    'Failed to load practice scenarios.',
+                                )}
+                                onRetryScenarios={refetchScenarios}
+                            />
+                        </motion.div>
+                    ) : (
+                        <motion.section
+                            key="scene-history"
+                            aria-label="Practice History"
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            <div style={{ marginBottom: '1.25rem' }}>
+                                <motion.button
+                                    type="button"
+                                    className={styles.backButton}
+                                    onClick={() => setMainTab('SCENARIOS')}
+                                    whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                >
+                                    <svg
+                                        width="15"
+                                        height="15"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                                    </svg>
+                                    <span>Back to Scene Partner</span>
+                                </motion.button>
+                            </div>
 
-                {mainTab === 'HISTORY' && (
-                    <section aria-label="Practice History">
-                        <div style={{ marginBottom: '1.5rem' }}>
-                            <button type="button" className={styles.backButton} onClick={() => setMainTab('SCENARIOS')}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-                                </svg>
-                                <span>Back to Scene Partner</span>
-                            </button>
-                        </div>
-
-                        <SessionHistoryList
-                            sessions={historySessions}
-                            total={historyTotal}
-                            page={historyPage}
-                            totalPages={historyTotalPages}
-                            onPageChange={setHistoryPage}
-                            hasNextPage={historyHasNextPage}
-                            hasPreviousPage={historyHasPreviousPage}
-                            isLoading={isHistoryLoading}
-                            isError={isHistoryError}
-                            errorMessage={getErrorMessage(historyError, 'Failed to load past sessions.')}
-                            onRetry={refetchHistory}
-                            onViewSummary={handleOpenSummary}
-                            onPracticeAgain={handlePracticeAgainFromSummary}
-                            onContinueSession={(session) => setActiveSessionId(session.id)}
-                            onStartNewSession={() => setMainTab('SCENARIOS')}
-                            onDeleteSession={handleDeleteSession}
-                            deletingSessionId={deletingSessionId}
-                        />
-                    </section>
-                )}
+                            <SessionHistoryList
+                                sessions={historySessions}
+                                total={historyTotal}
+                                page={historyPage}
+                                totalPages={historyTotalPages}
+                                onPageChange={setHistoryPage}
+                                hasNextPage={historyHasNextPage}
+                                hasPreviousPage={historyHasPreviousPage}
+                                isLoading={isHistoryLoading}
+                                isError={isHistoryError}
+                                errorMessage={getErrorMessage(historyError, 'Failed to load past sessions.')}
+                                onRetry={refetchHistory}
+                                onViewSummary={handleOpenSummary}
+                                onPracticeAgain={handlePracticeAgainFromSummary}
+                                onContinueSession={(session) => setActiveSessionId(session.id)}
+                                onStartNewSession={() => setMainTab('SCENARIOS')}
+                                onDeleteSession={handleDeleteSession}
+                                deletingSessionId={deletingSessionId}
+                            />
+                        </motion.section>
+                    )}
+                </AnimatePresence>
             </div>
 
             <SessionSummaryModal

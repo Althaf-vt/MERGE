@@ -1,10 +1,21 @@
 import React, { useState, useMemo } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE } from '../../../shared/components/motion';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import type {
     SessionHistoryFilterTab as FilterTab,
     SessionHistoryListProps,
     SessionHistorySortOrder as SortOrder,
 } from '../types/scene-partner.types';
 import styles from './session-history-list.module.css';
+
+const HISTORY_FILTER_TABS: Array<{ key: FilterTab; label: string }> = [
+    { key: 'ALL', label: 'All' },
+    { key: 'COMPLETED', label: 'Completed' },
+    { key: 'IN_PROGRESS', label: 'In Progress' },
+    { key: 'HIGH_SCORE', label: 'High Score' },
+    { key: 'RECENT', label: 'Recent' },
+];
 
 export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     sessions,
@@ -26,9 +37,12 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     onRetry,
 }) => {
     const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
+    const [hoveredTab, setHoveredTab] = useState<FilterTab | null>(null);
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState<SortOrder>('NEWEST');
     const [nowMs] = useState(() => Date.now());
+    const shouldReduceMotion = useReducedMotion();
 
     // 1. Calculate Aggregate Metrics
     const completedSessionsWithScore = useMemo(() => {
@@ -105,14 +119,11 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
             });
     }, [sessions, searchTerm, filterTab, sortOrder, nowMs]);
 
-    const handleDeleteCard = async (id: string) => {
-        if (!onDeleteSession) return;
-        const confirmed = window.confirm(
-            'Are you sure you want to delete this rehearsal session? This action cannot be undone.',
-        );
-        if (confirmed) {
-            await onDeleteSession(id);
-        }
+    const handleConfirmDelete = async () => {
+        if (!onDeleteSession || !pendingDeleteId) return;
+        const targetId = pendingDeleteId;
+        setPendingDeleteId(null);
+        await onDeleteSession(targetId);
     };
 
     const formatSessionDate = (isoString?: string) => {
@@ -242,59 +253,60 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                     </div>
                 </div>
 
-                <div className={styles.filterTabsRow} role="tablist" aria-label="Session status filters">
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={filterTab === 'ALL'}
-                        className={`${styles.filterPill} ${filterTab === 'ALL' ? styles.filterPillActive : ''}`}
-                        onClick={() => setFilterTab('ALL')}
-                    >
-                        All
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={filterTab === 'COMPLETED'}
-                        className={`${styles.filterPill} ${filterTab === 'COMPLETED' ? styles.filterPillActive : ''}`}
-                        onClick={() => setFilterTab('COMPLETED')}
-                    >
-                        Completed
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={filterTab === 'IN_PROGRESS'}
-                        className={`${styles.filterPill} ${filterTab === 'IN_PROGRESS' ? styles.filterPillActive : ''}`}
-                        onClick={() => setFilterTab('IN_PROGRESS')}
-                    >
-                        In Progress
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={filterTab === 'HIGH_SCORE'}
-                        className={`${styles.filterPill} ${filterTab === 'HIGH_SCORE' ? styles.filterPillActive : ''}`}
-                        onClick={() => setFilterTab('HIGH_SCORE')}
-                    >
-                        High Score
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={filterTab === 'RECENT'}
-                        className={`${styles.filterPill} ${filterTab === 'RECENT' ? styles.filterPillActive : ''}`}
-                        onClick={() => setFilterTab('RECENT')}
-                    >
-                        Recent
-                    </button>
+                <div
+                    className={styles.filterTabsRow}
+                    role="tablist"
+                    aria-label="Session status filters"
+                    onMouseLeave={() => setHoveredTab(null)}
+                >
+                    {HISTORY_FILTER_TABS.map((tab) => {
+                        const isActive = filterTab === tab.key;
+                        const isHovered = hoveredTab === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                className={`${styles.filterPill} ${isActive ? styles.filterPillActive : ''}`}
+                                onClick={() => setFilterTab(tab.key)}
+                                onMouseEnter={() => setHoveredTab(tab.key)}
+                            >
+                                {isHovered && !isActive && (
+                                    <motion.span
+                                        layoutId="history-filter-hover-pill"
+                                        className={styles.filterHoverPill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0 }
+                                                : { type: 'spring', stiffness: 360, damping: 32 }
+                                        }
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="history-filter-active-pill"
+                                        className={styles.filterActivePill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0 }
+                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                        }
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <span className={styles.filterPillLabel}>{tab.label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
             {/* 3. Session Cards List */}
             <div className={styles.cardsList} role="list" aria-label="Past practice sessions">
                 {filteredSessions.length > 0 ? (
-                    filteredSessions.map((session) => {
+                    filteredSessions.map((session, idx) => {
                         const isCompleted = session.status === 'COMPLETED';
                         const score = session.summary?.communicationScore;
                         const partnerLabel =
@@ -314,10 +326,18 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                             'Strong use of open-ended questions.';
 
                         return (
-                            <article
+                            <motion.article
                                 key={session.id}
                                 className={`${styles.sessionCard} ${isCompleted ? styles.sessionCardCompleted : styles.sessionCardPaused}`}
                                 role="listitem"
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 0.28,
+                                    delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.24),
+                                    ease: EXPO_EASE,
+                                }}
                             >
                                 <div className={styles.cardMainCol}>
                                     {/* Status & Date Row */}
@@ -418,10 +438,9 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                                         <button
                                             type="button"
                                             className={styles.deleteBtn}
-                                            onClick={() => handleDeleteCard(session.id)}
+                                            onClick={() => setPendingDeleteId(session.id)}
                                             disabled={deletingSessionId === session.id}
                                             aria-label="Delete rehearsal session"
-                                            title="Delete rehearsal session"
                                         >
                                             {deletingSessionId === session.id ? (
                                                 <span className={styles.deleteSpinner} aria-hidden="true" />
@@ -443,7 +462,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                                         </button>
                                     </div>
                                 </div>
-                            </article>
+                            </motion.article>
                         );
                     })
                 ) : (
@@ -539,13 +558,32 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                     Practice new scenarios and continue improving your conversation skills in a safe, supportive
                     environment.
                 </p>
-                <button type="button" className={styles.ctaBannerBtn} onClick={onStartNewSession}>
+                <motion.button
+                    type="button"
+                    className={styles.ctaBannerBtn}
+                    onClick={onStartNewSession}
+                    whileHover={shouldReduceMotion ? undefined : { y: -1, scale: 1.02 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                     <span>Start New Practice Session</span>
-                </button>
+                </motion.button>
             </section>
+
+            <ConfirmModal
+                isOpen={Boolean(pendingDeleteId)}
+                title="Delete practice session?"
+                description="This rehearsal transcript and debrief summary will be permanently removed."
+                tone="danger"
+                cancelLabel="Keep Session"
+                confirmLabel="Delete Session"
+                loadingLabel="Deleting..."
+                isConfirming={Boolean(deletingSessionId && deletingSessionId === pendingDeleteId)}
+                onConfirm={() => void handleConfirmDelete()}
+                onClose={() => setPendingDeleteId(null)}
+            />
         </div>
     );
 };

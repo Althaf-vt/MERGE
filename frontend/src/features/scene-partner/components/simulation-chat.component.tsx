@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
 import type { EndingStageConfig, InlineCoachCardProps, SimulationChatProps } from '../types/scene-partner.types';
 import styles from './simulation-chat.module.css';
 
 const InlineCoachCard: React.FC<InlineCoachCardProps> = ({ variant, title, icon, content }) => {
     const [isExpanded, setIsExpanded] = useState(true);
+    const shouldReduceMotion = useReducedMotion();
 
     const isObservation = variant === 'observation';
     const cardClass = isObservation ? styles.coachInterventionCard : styles.suggestedResponseCard;
@@ -17,7 +20,6 @@ const InlineCoachCard: React.FC<InlineCoachCardProps> = ({ variant, title, icon,
                 className={styles.collapsibleHeaderBtn}
                 onClick={() => setIsExpanded((prev) => !prev)}
                 aria-expanded={isExpanded}
-                title={isExpanded ? 'Click to collapse feedback' : 'Click to expand feedback'}
             >
                 <div className={styles.collapsibleTitleRow}>
                     {icon}
@@ -38,7 +40,19 @@ const InlineCoachCard: React.FC<InlineCoachCardProps> = ({ variant, title, icon,
                     <polyline points="6 9 12 15 18 9" />
                 </svg>
             </button>
-            {isExpanded && <p className={bodyClass}>{content}</p>}
+            <AnimatePresence initial={false}>
+                {isExpanded && (
+                    <motion.p
+                        className={bodyClass}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: SILK_EASE }}
+                    >
+                        {content}
+                    </motion.p>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
@@ -184,6 +198,7 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
     const [prevIsEnding, setPrevIsEnding] = useState(isEnding);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesStreamRef = useRef<HTMLDivElement>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     const isPaused = session.status === 'PAUSED';
     const isCompleted = session.status === 'COMPLETED';
@@ -306,12 +321,118 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
 
                 {/* 3. Active Coaching Toggle Card */}
                 {onToggleCoaching && (
-                <div className={styles.sidebarCard}>
-                    <div className={styles.activeCoachingRow}>
-                        <div className={styles.coachingIconBox}>
+                    <div className={styles.sidebarCard}>
+                        <div className={styles.activeCoachingRow}>
+                            <div className={styles.coachingIconBox}>
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
+                                    <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
+                                    <circle cx="12" cy="12" r="2" />
+                                    <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
+                                    <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1" />
+                                </svg>
+                            </div>
+                            <div className={styles.activeCoachingTexts}>
+                                <span className={styles.activeCoachingTitle}>Active Coaching</span>
+                                <span className={styles.activeCoachingSubtitle}>Real-time feedback</span>
+                            </div>
+                            <motion.button
+                                type="button"
+                                className={`${styles.toggleSwitch} ${session.isCoachingEnabled ? styles.toggleSwitchActive : ''}`}
+                                onClick={() => onToggleCoaching(!session.isCoachingEnabled)}
+                                disabled={isUpdatingCoaching || isCompleted}
+                                aria-label={`Toggle Coaching Mode. Currently ${session.isCoachingEnabled ? 'enabled' : 'disabled'}`}
+                                aria-checked={session.isCoachingEnabled}
+                                role="switch"
+                                whileTap={
+                                    shouldReduceMotion || isUpdatingCoaching || isCompleted
+                                        ? undefined
+                                        : { scale: 0.94 }
+                                }
+                            >
+                                <motion.span
+                                    className={styles.toggleKnob}
+                                    initial={false}
+                                    animate={{ x: session.isCoachingEnabled ? 18 : 0 }}
+                                    transition={
+                                        shouldReduceMotion
+                                            ? { duration: 0 }
+                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                    }
+                                    aria-hidden="true"
+                                />
+                            </motion.button>
+                        </div>
+                    </div>
+                )}
+
+                {/* 4. Session Actions */}
+                <div className={styles.sidebarActionsBlock}>
+                    <div className={styles.actionRowGrid}>
+                        <motion.button
+                            type="button"
+                            className={styles.sidebarActionBtn}
+                            onClick={isPaused ? onResume : onPause}
+                            disabled={isPausing || isResuming || isCompleted}
+                            whileHover={
+                                shouldReduceMotion || isPausing || isResuming || isCompleted ? undefined : { y: -1 }
+                            }
+                            whileTap={
+                                shouldReduceMotion || isPausing || isResuming || isCompleted
+                                    ? undefined
+                                    : { scale: 0.96 }
+                            }
+                        >
+                            {isPaused ? (
+                                <>
+                                    <svg
+                                        width="13"
+                                        height="13"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                    >
+                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    </svg>
+                                    <span>Resume</span>
+                                </>
+                            ) : (
+                                <>
+                                    <svg
+                                        width="13"
+                                        height="13"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                    >
+                                        <rect x="6" y="4" width="4" height="16"></rect>
+                                        <rect x="14" y="4" width="4" height="16"></rect>
+                                    </svg>
+                                    <span>Pause</span>
+                                </>
+                            )}
+                        </motion.button>
+
+                        <motion.button
+                            type="button"
+                            className={styles.sidebarActionBtn}
+                            onClick={onRestart}
+                            whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                        >
                             <svg
-                                width="18"
-                                height="18"
+                                width="13"
+                                height="13"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -320,113 +441,59 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                                 strokeLinejoin="round"
                                 aria-hidden="true"
                             >
-                                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
-                                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
-                                <circle cx="12" cy="12" r="2" />
-                                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
-                                <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1" />
-                            </svg>
-                        </div>
-                        <div className={styles.activeCoachingTexts}>
-                            <span className={styles.activeCoachingTitle}>Active Coaching</span>
-                            <span className={styles.activeCoachingSubtitle}>Real-time feedback</span>
-                        </div>
-                        <button
-                            type="button"
-                            className={`${styles.toggleSwitch} ${session.isCoachingEnabled ? styles.toggleSwitchActive : ''}`}
-                            onClick={() => onToggleCoaching(!session.isCoachingEnabled)}
-                            disabled={isUpdatingCoaching || isCompleted}
-                            aria-label={`Toggle Coaching Mode. Currently ${session.isCoachingEnabled ? 'enabled' : 'disabled'}`}
-                            aria-checked={session.isCoachingEnabled}
-                            role="switch"
-                            title={
-                                isCompleted
-                                    ? 'Session is completed'
-                                    : isUpdatingCoaching
-                                      ? 'Updating coaching mode...'
-                                      : `Turn coaching ${session.isCoachingEnabled ? 'off' : 'on'}`
-                            }
-                        >
-                            {isUpdatingCoaching ? (
-                                <div className={styles.toggleSwitchSpinner} />
-                            ) : (
-                                <div className={styles.toggleKnob} />
-                            )}
-                        </button>
-                    </div>
-                </div>
-                )}
-
-                {/* 4. Session Actions */}
-                <div className={styles.sidebarActionsBlock}>
-                    <div className={styles.actionRowGrid}>
-                        <button
-                            type="button"
-                            className={styles.sidebarActionBtn}
-                            onClick={isPaused ? onResume : onPause}
-                            disabled={isPausing || isResuming || isCompleted}
-                        >
-                            {isPaused ? (
-                                <>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                    </svg>
-                                    <span>Resume</span>
-                                </>
-                            ) : (
-                                <>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                        <rect x="6" y="4" width="4" height="16"></rect>
-                                        <rect x="14" y="4" width="4" height="16"></rect>
-                                    </svg>
-                                    <span>Pause</span>
-                                </>
-                            )}
-                        </button>
-
-                        <button type="button" className={styles.sidebarActionBtn} onClick={onRestart}>
-                            <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
                                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                 <path d="M3 3v5h5" />
                             </svg>
                             <span>Restart</span>
-                        </button>
+                        </motion.button>
 
-                        <button type="button" className={styles.sidebarActionBtn} onClick={handleSave}>
+                        <motion.button
+                            type="button"
+                            className={styles.sidebarActionBtn}
+                            onClick={handleSave}
+                            whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                        >
                             <svg
-                                width="14"
-                                height="14"
+                                width="13"
+                                height="13"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                aria-hidden="true"
                             >
                                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                                 <polyline points="17 21 17 13 7 13 7 21" />
                                 <polyline points="7 3 7 8 15 8" />
                             </svg>
                             <span>Save</span>
-                        </button>
+                        </motion.button>
                     </div>
 
-                    {savedNotice && <div className={styles.savedNotice}>Rehearsal progress saved!</div>}
+                    <AnimatePresence>
+                        {savedNotice && (
+                            <motion.div
+                                className={styles.savedNotice}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: SILK_EASE }}
+                            >
+                                Rehearsal progress saved!
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
 
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.endSessionBtn}
                         onClick={onEnd}
                         disabled={isEnding || isCompleted}
+                        whileHover={shouldReduceMotion || isEnding || isCompleted ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion || isEnding || isCompleted ? undefined : { scale: 0.97 }}
                     >
                         {isEnding ? (
                             <>
@@ -463,131 +530,157 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                                 <span>End Session</span>
                             </>
                         )}
-                    </button>
+                    </motion.button>
                 </div>
             </aside>
 
             {/* Right Main Chat Pane */}
             <main className={styles.chatPane} aria-label="Conversation Rehearsal Thread">
                 {/* AI Evaluation Debrief Loading Overlay (Dynamic multi-stage progression during End Session) */}
-                {isEnding && (
-                    <div className={styles.endingOverlay} role="status" aria-live="polite">
-                        <div className={styles.endingCard}>
-                            <div className={styles.endingIconWrapper}>
-                                <div className={styles.pulseRing} />
-                                <div className={styles.endingIconCore}>{currentEndingStage.icon}</div>
-                            </div>
-
-                            <div className={styles.endingBadge}>{currentEndingStage.stageLabel}</div>
-
-                            <h3 className={styles.endingTitle}>{currentEndingStage.title}</h3>
-                            <p className={styles.endingSubtitle}>{currentEndingStage.subtitle}</p>
-
-                            <div className={styles.endingStepsList}>
-                                {currentEndingStage.steps.map((step) => {
-                                    const isDone = step.state === 'completed';
-                                    const isActive = step.state === 'active';
-
-                                    return (
-                                        <div
-                                            key={step.label}
-                                            className={`${styles.endingStepItem} ${
-                                                isActive
-                                                    ? styles.stepItemActive
-                                                    : isDone
-                                                      ? styles.stepItemCompleted
-                                                      : ''
-                                            }`}
-                                        >
-                                            <div className={styles.stepLeftRow}>
-                                                {isDone ? (
-                                                    <span className={styles.stepCheckIcon} aria-label="Completed">
-                                                        <svg
-                                                            width="10"
-                                                            height="10"
-                                                            viewBox="0 0 24 24"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            strokeWidth="3.5"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        >
-                                                            <polyline points="20 6 9 17 4 12" />
-                                                        </svg>
-                                                    </span>
-                                                ) : isActive ? (
-                                                    <span className={styles.stepDotActive} aria-label="In progress" />
-                                                ) : (
-                                                    <span className={styles.stepDotWaiting} aria-label="Queued" />
-                                                )}
-                                                <span className={styles.stepLabelText}>{step.label}</span>
-                                            </div>
-                                            <span className={styles.stepStatusTag}>
-                                                {isDone ? 'Done' : isActive ? 'Analyzing...' : 'Queued'}
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                            <div className={styles.endingProgressMeta}>
-                                <span className={styles.progressPercentText}>
-                                    {currentEndingStage.progressPercent}% analyzed
-                                </span>
-                                <span className={styles.progressEstimatedText}>AI evaluation running</span>
-                            </div>
-
-                            <div className={styles.endingProgressBar}>
-                                <div
-                                    className={styles.endingProgressFill}
-                                    style={{ width: `${currentEndingStage.progressPercent}%` }}
-                                />
-                            </div>
-
-                            <div className={styles.endingTipBox}>
-                                <svg
-                                    className={styles.endingTipIcon}
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="16" x2="12" y2="12" />
-                                    <line x1="12" y1="8" x2="12.01" y2="8" />
-                                </svg>
-                                <div className={styles.endingTipText}>
-                                    <span className={styles.endingTipHeading}>Coach Insight: </span>
-                                    <span>{currentEndingStage.tip}</span>
+                <AnimatePresence>
+                    {isEnding && (
+                        <motion.div
+                            className={styles.endingOverlay}
+                            role="status"
+                            aria-live="polite"
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            <motion.div
+                                className={styles.endingCard}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 12 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
+                            >
+                                <div className={styles.endingIconWrapper}>
+                                    <div className={styles.pulseRing} />
+                                    <div className={styles.endingIconCore}>{currentEndingStage.icon}</div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
+
+                                <div className={styles.endingBadge}>{currentEndingStage.stageLabel}</div>
+
+                                <h3 className={styles.endingTitle}>{currentEndingStage.title}</h3>
+                                <p className={styles.endingSubtitle}>{currentEndingStage.subtitle}</p>
+
+                                <div className={styles.endingStepsList}>
+                                    {currentEndingStage.steps.map((step) => {
+                                        const isDone = step.state === 'completed';
+                                        const isActive = step.state === 'active';
+
+                                        return (
+                                            <div
+                                                key={step.label}
+                                                className={`${styles.endingStepItem} ${
+                                                    isActive
+                                                        ? styles.stepItemActive
+                                                        : isDone
+                                                          ? styles.stepItemCompleted
+                                                          : ''
+                                                }`}
+                                            >
+                                                <div className={styles.stepLeftRow}>
+                                                    {isDone ? (
+                                                        <span className={styles.stepCheckIcon} aria-label="Completed">
+                                                            <svg
+                                                                width="10"
+                                                                height="10"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="3.5"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                            >
+                                                                <polyline points="20 6 9 17 4 12" />
+                                                            </svg>
+                                                        </span>
+                                                    ) : isActive ? (
+                                                        <span
+                                                            className={styles.stepDotActive}
+                                                            aria-label="In progress"
+                                                        />
+                                                    ) : (
+                                                        <span className={styles.stepDotWaiting} aria-label="Queued" />
+                                                    )}
+                                                    <span className={styles.stepLabelText}>{step.label}</span>
+                                                </div>
+                                                <span className={styles.stepStatusTag}>
+                                                    {isDone ? 'Done' : isActive ? 'Analyzing...' : 'Queued'}
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className={styles.endingProgressMeta}>
+                                    <span className={styles.progressPercentText}>
+                                        {currentEndingStage.progressPercent}% analyzed
+                                    </span>
+                                    <span className={styles.progressEstimatedText}>AI evaluation running</span>
+                                </div>
+
+                                <div className={styles.endingProgressBar}>
+                                    <div
+                                        className={styles.endingProgressFill}
+                                        style={{ width: `${currentEndingStage.progressPercent}%` }}
+                                    />
+                                </div>
+
+                                <div className={styles.endingTipBox}>
+                                    <svg
+                                        className={styles.endingTipIcon}
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="16" x2="12" y2="12" />
+                                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                                    </svg>
+                                    <div className={styles.endingTipText}>
+                                        <span className={styles.endingTipHeading}>Coach Insight: </span>
+                                        <span>{currentEndingStage.tip}</span>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
                 {/* Chat Header Bar */}
                 <header className={styles.chatHeader}>
                     {onBack && (
-                        <button type="button" className={styles.backLink} onClick={onBack}>
+                        <motion.button
+                            type="button"
+                            className={styles.backLink}
+                            onClick={onBack}
+                            whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        >
                             <svg
-                                width="14"
-                                height="14"
+                                width="13"
+                                height="13"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2"
+                                strokeWidth="2.2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                aria-hidden="true"
                             >
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
                                 <polyline points="12 19 5 12 12 5"></polyline>
                             </svg>
                             <span>Back to Scene Partner</span>
-                        </button>
+                        </motion.button>
                     )}
                     <div className={styles.roleplayTitleRow}>
                         <h2 className={styles.roleplayTitle}>Roleplaying With: {resolvedPartnerName}</h2>
@@ -633,12 +726,17 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
 
                         return (
                             <React.Fragment key={`${turn.role}-${index}-${turn.timestamp}`}>
-                                <div className={isUser ? styles.userRow : styles.partnerRow}>
+                                <motion.div
+                                    className={isUser ? styles.userRow : styles.partnerRow}
+                                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SILK_EASE }}
+                                >
                                     {!isUser && <div className={styles.chatPartnerAvatar}>{partnerInitial}</div>}
                                     <div className={isUser ? styles.userBubble : styles.partnerBubble}>
                                         <p className={styles.bubbleText}>{turn.content}</p>
                                     </div>
-                                </div>
+                                </motion.div>
 
                                 {/* Inline Coach Feedback & Suggested Action (when present) */}
                                 {coachNote && (
@@ -761,10 +859,33 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                             disabled={isSendingTurn || isPaused || isCompleted || isTimerExpired || isEnding}
                             rows={1}
                         />
-                        <button
+                        <motion.button
                             type="button"
                             className={styles.sendButton}
                             onClick={handleSend}
+                            whileHover={
+                                shouldReduceMotion ||
+                                !inputValue.trim() ||
+                                isSendingTurn ||
+                                isPaused ||
+                                isCompleted ||
+                                isTimerExpired ||
+                                isEnding
+                                    ? undefined
+                                    : { scale: 1.07 }
+                            }
+                            whileTap={
+                                shouldReduceMotion ||
+                                !inputValue.trim() ||
+                                isSendingTurn ||
+                                isPaused ||
+                                isCompleted ||
+                                isTimerExpired ||
+                                isEnding
+                                    ? undefined
+                                    : { scale: 0.93 }
+                            }
+                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                             disabled={
                                 !inputValue.trim() ||
                                 isSendingTurn ||
@@ -776,19 +897,20 @@ export const SimulationChat: React.FC<SimulationChatProps> = ({
                             aria-label="Send response"
                         >
                             <svg
-                                width="18"
-                                height="18"
+                                width="17"
+                                height="17"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
+                                aria-hidden="true"
                             >
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
-                        </button>
+                        </motion.button>
                     </div>
                 </div>
             </main>
