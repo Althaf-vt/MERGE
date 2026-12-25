@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import type {
     SessionHistoryFilterTab as FilterTab,
     SessionHistoryListProps,
@@ -69,7 +70,6 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     onRetry,
 }) => {
     const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
-    const [hoveredTab, setHoveredTab] = useState<FilterTab | null>(null);
     const [hoveredPage, setHoveredPage] = useState<number | null>(null);
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState<SortOrder>('NEWEST');
@@ -253,54 +253,14 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
 
             {/* 2. Unified Toolbar: Pill Tabs + Search & Sort */}
             <div className={styles.filterCard}>
-                <div
-                    className={styles.filterTabsRow}
-                    role="tablist"
-                    aria-label="Session status filters"
-                    onMouseLeave={() => setHoveredTab(null)}
-                >
-                    {HISTORY_FILTER_TABS.map((tab) => {
-                        const isActive = filterTab === tab.key;
-                        const isHovered = hoveredTab === tab.key;
-                        return (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                className={`${styles.filterPill} ${isActive ? styles.filterPillActive : ''}`}
-                                onClick={() => setFilterTab(tab.key)}
-                                onMouseEnter={() => setHoveredTab(tab.key)}
-                            >
-                                {isHovered && !isActive && (
-                                    <motion.span
-                                        layoutId="history-filter-hover-pill"
-                                        className={styles.filterHoverPill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0 }
-                                                : { type: 'spring', stiffness: 360, damping: 32 }
-                                        }
-                                        aria-hidden="true"
-                                    />
-                                )}
-                                {isActive && (
-                                    <motion.span
-                                        layoutId="history-filter-active-pill"
-                                        className={styles.filterActivePill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0 }
-                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                        }
-                                        aria-hidden="true"
-                                    />
-                                )}
-                                <span className={styles.filterPillLabel}>{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </div>
+                <PillTabs<FilterTab>
+                    items={HISTORY_FILTER_TABS}
+                    activeKey={filterTab}
+                    onChange={setFilterTab}
+                    layoutIdPrefix="history-filter"
+                    ariaLabel="Session status filters"
+                    size="sm"
+                />
 
                 <div className={styles.searchAndSortRow}>
                     <select

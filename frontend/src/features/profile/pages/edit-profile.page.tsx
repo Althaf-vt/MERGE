@@ -4,6 +4,7 @@ import { useAppSelector } from '../../../app/hooks';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
 import { useUpdateFullProfileMutation } from '../api/profile.api';
@@ -50,7 +51,6 @@ export const EditProfilePage: React.FC = () => {
     const [updateFullProfile] = useUpdateFullProfileMutation();
 
     const [activeTab, setActiveTab] = useState<EditProfileTabKey>('basics');
-    const [hoveredTab, setHoveredTab] = useState<EditProfileTabKey | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -350,52 +350,14 @@ export const EditProfilePage: React.FC = () => {
             />
 
             <div className={styles.tabsRow}>
-                <nav
-                    className={styles.tabs}
-                    role="tablist"
-                    aria-label="Edit profile sections"
-                    onMouseLeave={() => setHoveredTab(null)}
-                >
-                    {EDIT_PROFILE_TABS.map((tab) => {
-                        const isActive = activeTab === tab.key;
-                        const isHovered = hoveredTab === tab.key;
-                        return (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => setActiveTab(tab.key)}
-                                onMouseEnter={() => setHoveredTab(tab.key)}
-                                className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
-                            >
-                                {isHovered && !isActive && (
-                                    <motion.span
-                                        layoutId="edit-profile-hover-pill"
-                                        className={styles.tabHoverPill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 360, damping: 32 }
-                                        }
-                                    />
-                                )}
-                                {isActive && (
-                                    <motion.span
-                                        layoutId="edit-profile-active-pill"
-                                        className={styles.tabActivePill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                        }
-                                    />
-                                )}
-                                <span className={styles.tabLabel}>{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                <PillTabs<EditProfileTabKey>
+                    items={EDIT_PROFILE_TABS}
+                    activeKey={activeTab}
+                    onChange={setActiveTab}
+                    layoutIdPrefix="edit-profile"
+                    ariaLabel="Edit profile sections"
+                    size="md"
+                />
             </div>
 
             <AnimatePresence mode="wait">

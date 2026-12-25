@@ -7,6 +7,7 @@ import { useGetConnectionsQuery } from '../../../shared/api/connections.api';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import type { ScenePartnerHomeProps, SelectedPartnerState } from '../types/scene-partner.types';
 import { ActiveSessionBanner } from './active-session-banner.component';
 import styles from './scene-partner-home.module.css';
@@ -652,50 +653,19 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                     Coaching Mode
                                 </h2>
                                 <div className={styles.coachingToggleRow}>
-                                    <div className={styles.segmentedToggle} role="group" aria-label="Coaching Mode">
-                                        <button
-                                            type="button"
-                                            className={`${styles.segmentedBtn} ${isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
-                                            onClick={() => setIsCoachingEnabled(true)}
-                                            disabled={isStarting}
-                                            aria-pressed={isCoachingEnabled}
-                                        >
-                                            {isCoachingEnabled && (
-                                                <motion.span
-                                                    layoutId="scene-coaching-pill"
-                                                    className={styles.segmentedActivePill}
-                                                    transition={
-                                                        shouldReduceMotion
-                                                            ? { duration: 0 }
-                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                                    }
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            <span className={styles.segmentedBtnLabel}>Coach ON</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={`${styles.segmentedBtn} ${!isCoachingEnabled ? styles.segmentedBtnActive : ''}`}
-                                            onClick={() => setIsCoachingEnabled(false)}
-                                            disabled={isStarting}
-                                            aria-pressed={!isCoachingEnabled}
-                                        >
-                                            {!isCoachingEnabled && (
-                                                <motion.span
-                                                    layoutId="scene-coaching-pill"
-                                                    className={styles.segmentedActivePill}
-                                                    transition={
-                                                        shouldReduceMotion
-                                                            ? { duration: 0 }
-                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                                    }
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            <span className={styles.segmentedBtnLabel}>Coach OFF</span>
-                                        </button>
-                                    </div>
+                                    <PillTabs<'on' | 'off'>
+                                        items={[
+                                            { key: 'on', label: 'Coach ON' },
+                                            { key: 'off', label: 'Coach OFF' },
+                                        ]}
+                                        activeKey={isCoachingEnabled ? 'on' : 'off'}
+                                        onChange={(key) => setIsCoachingEnabled(key === 'on')}
+                                        layoutIdPrefix="scene-coaching"
+                                        ariaLabel="Coaching Mode"
+                                        size="sm"
+                                        roleMode="group"
+                                        disabled={isStarting}
+                                    />
                                 </div>
                                 <p className={styles.coachingDescription}>
                                     Get suggestions, conversation tips, and coaching feedback during your session.

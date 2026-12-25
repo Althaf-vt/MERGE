@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import styles from './activity.module.css';
 
@@ -96,7 +97,6 @@ export const ActivityPage: React.FC = () => {
     const navigate = useNavigate();
     const shouldReduceMotion = useReducedMotion();
     const [activeFilter, setActiveFilter] = useState<ActivityFilterKey>('all');
-    const [hoveredFilter, setHoveredFilter] = useState<ActivityFilterKey | null>(null);
     const [selectedHighlight, setSelectedHighlight] = useState<SidebarHighlight | null>(null);
 
     const filteredTimeline = useMemo(() => {
@@ -228,52 +228,14 @@ export const ActivityPage: React.FC = () => {
                     >
                         <div className={styles.timelineHeader}>
                             <h2 className={styles.cardTitle}>Recent Timeline</h2>
-                            <nav
-                                className={styles.tabs}
-                                role="tablist"
-                                aria-label="Filter timeline"
-                                onMouseLeave={() => setHoveredFilter(null)}
-                            >
-                                {ACTIVITY_TABS.map((tab) => {
-                                    const isActive = activeFilter === tab.key;
-                                    const isHovered = hoveredFilter === tab.key;
-                                    return (
-                                        <button
-                                            key={tab.key}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={isActive}
-                                            onClick={() => setActiveFilter(tab.key)}
-                                            onMouseEnter={() => setHoveredFilter(tab.key)}
-                                            className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
-                                        >
-                                            {isHovered && !isActive && (
-                                                <motion.span
-                                                    layoutId="activity-hover-pill"
-                                                    className={styles.tabHoverPill}
-                                                    transition={
-                                                        shouldReduceMotion
-                                                            ? { duration: 0.01 }
-                                                            : { type: 'spring', stiffness: 360, damping: 32 }
-                                                    }
-                                                />
-                                            )}
-                                            {isActive && (
-                                                <motion.span
-                                                    layoutId="activity-active-pill"
-                                                    className={styles.tabActivePill}
-                                                    transition={
-                                                        shouldReduceMotion
-                                                            ? { duration: 0.01 }
-                                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                                    }
-                                                />
-                                            )}
-                                            <span className={styles.tabLabel}>{tab.label}</span>
-                                        </button>
-                                    );
-                                })}
-                            </nav>
+                            <PillTabs<ActivityFilterKey>
+                                items={ACTIVITY_TABS}
+                                activeKey={activeFilter}
+                                onChange={setActiveFilter}
+                                layoutIdPrefix="activity"
+                                ariaLabel="Filter timeline"
+                                size="sm"
+                            />
                         </div>
 
                         <AnimatePresence mode="wait">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { SILK_EASE } from '../../../shared/components/motion';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { SkeletonCardGrid } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -17,7 +18,6 @@ export const LumenInboxPage: React.FC = () => {
     const navigate = useNavigate();
     const shouldReduceMotion = useReducedMotion();
     const [activeStatus, setActiveStatus] = useState<LumenRecommendationStatus>(LUMEN_RECOMMENDATION_STATUS.PENDING);
-    const [hoveredTab, setHoveredTab] = useState<LumenRecommendationStatus | null>(null);
     const [page, setPage] = useState<number>(LUMEN_PAGINATION.DEFAULT_PAGE);
 
     const {
@@ -57,49 +57,14 @@ export const LumenInboxPage: React.FC = () => {
             <LumenQuotaHeader quota={quota} isToggling={isToggling} onToggle={handleToggle} />
 
             <div className={styles.tabsRow}>
-                <nav
-                    className={styles.tabs}
-                    aria-label="Recommendation status filter"
-                    onMouseLeave={() => setHoveredTab(null)}
-                >
-                    {LUMEN_INBOX_TABS.map((tab) => {
-                        const isActive = activeStatus === tab.key;
-                        const isHovered = hoveredTab === tab.key;
-                        return (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                onClick={() => handleTabChange(tab.key)}
-                                onMouseEnter={() => setHoveredTab(tab.key)}
-                                className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
-                            >
-                                {isHovered && !isActive && (
-                                    <motion.span
-                                        layoutId="lumen-hover-pill"
-                                        className={styles.tabHoverPill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 360, damping: 32 }
-                                        }
-                                    />
-                                )}
-                                {isActive && (
-                                    <motion.span
-                                        layoutId="lumen-active-pill"
-                                        className={styles.tabActivePill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                        }
-                                    />
-                                )}
-                                <span className={styles.tabLabel}>{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                <PillTabs<LumenRecommendationStatus>
+                    items={LUMEN_INBOX_TABS}
+                    activeKey={activeStatus}
+                    onChange={handleTabChange}
+                    layoutIdPrefix="lumen"
+                    ariaLabel="Recommendation status filter"
+                    size="sm"
+                />
             </div>
 
             <AnimatePresence mode="wait">
