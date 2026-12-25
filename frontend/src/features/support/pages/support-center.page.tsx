@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
+import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { useGetUserSupportTicketsQuery } from '../api/support.api';
 import { SupportTicketForm } from '../components/support-ticket-form.component';
 import { SupportTicketList } from '../components/support-ticket-list.component';
@@ -29,6 +32,7 @@ const extractQueryErrorMessage = (error: unknown): string | null => {
 };
 
 export const SupportCenterPage = () => {
+    const shouldReduceMotion = useReducedMotion();
     const [searchParams] = useSearchParams();
     const [page, setPage] = useState<number>(SUPPORT_PAGINATION.DEFAULT_PAGE);
     const [createdTicket, setCreatedTicket] = useState<SupportTicketDetailResponseDto | null>(null);
@@ -37,21 +41,6 @@ export const SupportCenterPage = () => {
     const hintCategoryParam = searchParams.get('hintCategory');
     const defaultHintCategory = isSupportedCategory(hintCategoryParam) ? hintCategoryParam : undefined;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(() => Boolean(parentTicketId));
-
-    useEffect(() => {
-        if (!isCreateModalOpen) {
-            return;
-        }
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setIsCreateModalOpen(false);
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [isCreateModalOpen]);
 
     const { data, isLoading, isFetching, error, refetch } = useGetUserSupportTicketsQuery(
         {
@@ -66,7 +55,6 @@ export const SupportCenterPage = () => {
 
     const paginated = data?.data;
     const tickets = paginated?.items ?? [];
-    const total = paginated?.total ?? 0;
     const totalPages = paginated?.totalPages ?? 1;
     const errorMessage = extractQueryErrorMessage(error);
 
@@ -81,35 +69,49 @@ export const SupportCenterPage = () => {
             <div className={styles.contentWrapper}>
                 <PageHeader
                     title="Support Center"
-                    subtitle="Track replies on your existing tickets or open a new request with MERGE Support."
+                    inlineActions
                     actions={
-                        <button
+                        <motion.button
                             type="button"
                             className={styles.newRequestBtn}
                             onClick={() => setIsCreateModalOpen(true)}
+                            whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                         >
-                            + New Support Request
-                        </button>
+                            New Request
+                        </motion.button>
                     }
                 />
 
-                {createdTicket && (
-                    <div className={styles.successBanner} role="status">
-                        <p className={styles.successText}>
-                            Ticket <strong>{createdTicket.ticketCode}</strong> (&ldquo;{createdTicket.subject}&rdquo;)
-                            has been created.
-                        </p>
-                        <Link to={APP_ROUTES.SUPPORT.TICKET_DETAIL(createdTicket.id)} className={styles.viewTicketLink}>
-                            View Ticket
-                        </Link>
-                    </div>
-                )}
+                <AnimatePresence>
+                    {createdTicket && (
+                        <motion.div
+                            className={styles.successBanner}
+                            role="status"
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
+                        >
+                            <p className={styles.successText}>
+                                Ticket <strong>{createdTicket.ticketCode}</strong> (&ldquo;{createdTicket.subject}
+                                &rdquo;) has been created.
+                            </p>
+                            <Link
+                                to={APP_ROUTES.SUPPORT.TICKET_DETAIL(createdTicket.id)}
+                                className={styles.viewTicketLink}
+                            >
+                                View Ticket
+                            </Link>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 <SupportTicketList
                     tickets={tickets}
                     page={page}
                     totalPages={totalPages}
-                    total={total}
                     isLoading={isLoading}
                     isFetching={isFetching}
                     errorMessage={errorMessage}
@@ -119,24 +121,21 @@ export const SupportCenterPage = () => {
                 />
             </div>
 
-            {isCreateModalOpen && (
-                <div
-                    className={styles.modalBackdrop}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="support-modal-title"
-                    onClick={() => setIsCreateModalOpen(false)}
-                >
-                    <div className={styles.modalPanel} onClick={(event) => event.stopPropagation()}>
-                        <SupportTicketForm
-                            parentTicketId={parentTicketId}
-                            defaultHintCategory={defaultHintCategory}
-                            onCreated={handleTicketCreated}
-                            onCancel={() => setIsCreateModalOpen(false)}
-                        />
-                    </div>
-                </div>
-            )}
+            <Modal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                size="md"
+                maxWidth={560}
+                ariaLabelledBy="support-modal-title"
+                className={styles.modalShell}
+            >
+                <SupportTicketForm
+                    parentTicketId={parentTicketId}
+                    defaultHintCategory={defaultHintCategory}
+                    onCreated={handleTicketCreated}
+                    onCancel={() => setIsCreateModalOpen(false)}
+                />
+            </Modal>
         </div>
     );
 };

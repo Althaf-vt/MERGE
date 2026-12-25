@@ -1,112 +1,111 @@
 .listSection {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-}
-
-.listHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.listTitleGroup {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-}
-
-.listTitle {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #111827;
-}
-
-.totalBadge {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #5b21b6;
-    background: #f5f3ff;
-    border: 1px solid #ddd6fe;
-    padding: 0.2rem 0.65rem;
-    border-radius: 9999px;
+    gap: 1.1rem;
 }
 
 .controlsBar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.85rem;
     flex-wrap: wrap;
 }
 
-.filterPills {
-    display: flex;
+.filterTrack {
+    display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
+    gap: 0.2rem;
+    padding: 0.26rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
-.filterPill {
+.filterTab {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.4rem 0.8rem;
+    padding: 0.42rem 0.85rem;
     border-radius: 9999px;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
+    border: none;
+    background: transparent;
     color: #4b5563;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        color 0.15s ease;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
-.filterPill:hover {
-    border-color: #c4b5fd;
-    color: #5b21b6;
+.filterTabActive {
+    color: #6d28d9;
 }
 
-.filterPillActive {
-    background: #6d28d9;
-    border-color: #6d28d9;
-    color: #ffffff;
+.filterHoverPill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.06);
+    z-index: 0;
 }
 
-.filterPillActive:hover {
-    color: #ffffff;
+.filterActivePill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.08);
+    z-index: 0;
+}
+
+.filterLabel,
+.filterCount {
+    position: relative;
+    z-index: 1;
 }
 
 .filterCount {
-    padding: 0.05rem 0.4rem;
+    padding: 0.06rem 0.42rem;
     border-radius: 9999px;
-    background: rgba(17, 24, 39, 0.07);
-    font-size: 0.72rem;
+    background: rgba(15, 23, 42, 0.06);
+    font-size: 0.71rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-.filterPillActive .filterCount {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+.filterTabActive .filterCount {
+    background: rgba(109, 40, 217, 0.14);
+    color: #5b21b6;
+}
+
+.searchBox {
+    position: relative;
+    flex: 0 1 280px;
+    min-width: 220px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
 }
 
 .searchInput {
-    min-width: 240px;
-    flex: 0 1 280px;
-    padding: 0.45rem 0.85rem;
+    width: 100%;
+    padding: 0.5rem 0.9rem 0.5rem 2.3rem;
     border-radius: 9999px;
-    border: 1px solid #d1d5db;
+    border: 1px solid rgba(15, 23, 42, 0.09);
     background: #ffffff;
     color: #111827;
     font-size: 0.84rem;
     transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .searchInput:focus {
@@ -118,25 +117,25 @@
 .cardsStack {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 0.85rem;
 }
 
 .ticketCard {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    padding: 1.15rem 1.35rem;
+    gap: 0.6rem;
+    padding: 1.2rem 1.4rem;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     border-left-width: 4px;
-    border-radius: 14px;
+    border-radius: 20px;
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease,
-        transform 0.15s ease;
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.26s ease;
 }
 
 .cardAccentActive {
@@ -152,13 +151,13 @@
 }
 
 .cardAccentClosed {
-    border-left-color: #9ca3af;
+    border-left-color: #94a3b8;
 }
 
 .ticketCard:hover {
-    border-color: #c4b5fd;
-    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.09);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    border-color: rgba(109, 40, 217, 0.22);
+    box-shadow: 0 16px 32px -12px rgba(109, 40, 217, 0.14);
 }
 
 .cardTopRow {
@@ -166,69 +165,70 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    flex-wrap: wrap;
 }
 
 .ticketCode {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: #6d28d9;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
 }
 
 .badgesRow {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
     flex-wrap: wrap;
 }
 
-.statusBadge {
-    padding: 0.2rem 0.6rem;
+.statusBadge,
+.priorityBadge,
+.escalatedBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.62rem;
     border-radius: 9999px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    background: #ede9fe;
-    color: #5b21b6;
+    white-space: nowrap;
+}
+
+.statusBadge {
+    background: rgba(109, 40, 217, 0.1);
+    color: #6d28d9;
 }
 
 .statusWaitingUser {
-    background: #fef3c7;
-    color: #92400e;
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
 }
 
 .statusResolved {
-    background: #dcfce7;
-    color: #166534;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
 }
 
 .statusClosed {
-    background: #f3f4f6;
-    color: #4b5563;
+    background: #f1f5f9;
+    color: #475569;
 }
 
 .priorityBadge {
-    padding: 0.2rem 0.5rem;
-    border-radius: 6px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: #f3f4f6;
-    color: #374151;
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .escalatedBadge {
-    padding: 0.2rem 0.55rem;
-    border-radius: 9999px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    background: #fee2e2;
-    color: #b91c1c;
+    background: rgba(219, 39, 119, 0.1);
+    color: #be185d;
 }
 
 .subject {
     margin: 0;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 700;
     color: #111827;
     line-height: 1.4;
 }
@@ -238,38 +238,156 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    flex-wrap: wrap;
-    font-size: 0.8rem;
-    color: #6b7280;
 }
 
 .metaLeft {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
 }
 
 .categoryChip {
-    padding: 0.15rem 0.55rem;
-    border-radius: 6px;
-    background: #f3f4f6;
-    color: #374151;
-    font-weight: 500;
+    padding: 0.18rem 0.62rem;
+    border-radius: 9999px;
+    background: #faf8ff;
+    border: 1px solid rgba(109, 40, 217, 0.1);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #5b21b6;
+}
+
+.metaText {
+    font-size: 0.78rem;
+    color: #6b7280;
 }
 
 .openCue {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #faf8ff;
+    color: #6d28d9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.ticketCard:hover .openCue {
+    background: #6d28d9;
+    color: #ffffff;
+    transform: translateX(2px);
+}
+
+.stateCard {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 24px;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.stateMedallion {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
+    color: #6d28d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(109, 40, 217, 0.12);
+    margin-bottom: 0.25rem;
+}
+
+.stateMedallionError {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(220, 38, 38, 0.14);
+    margin-bottom: 0.25rem;
+}
+
+.stateTitle {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.stateBody {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 0.86rem;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.retryBtn,
+.emptyCreateBtn {
+    margin-top: 0.35rem;
+    padding: 0.62rem 1.3rem;
+    border-radius: 9999px;
+    border: none;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -6px rgba(109, 40, 217, 0.45);
+}
+
+.paginationRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.pageBtn {
+    padding: 0.48rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #ffffff;
+    color: #374151;
     font-size: 0.82rem;
     font-weight: 600;
-    color: #6d28d9;
+    cursor: pointer;
+}
+
+.pageBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pageInfo {
+    font-size: 0.82rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
 }
 
 .skeletonCard {
     height: 108px;
-    border-radius: 14px;
-    background: linear-gradient(90deg, #f3f4f6 0%, #ede9fe 50%, #f3f4f6 100%);
+    border-radius: 20px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
@@ -281,91 +399,15 @@
     }
 }
 
-.stateCard {
-    padding: 2rem 1.5rem;
-    border-radius: 14px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    text-align: center;
-    color: #4b5563;
-}
+@media (prefers-reduced-motion: reduce) {
+    .filterTab,
+    .searchInput,
+    .ticketCard,
+    .openCue {
+        transition: none;
+    }
 
-.stateTitle {
-    margin: 0 0 0.35rem 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #111827;
-}
-
-.stateBody {
-    margin: 0;
-    font-size: 0.875rem;
-    color: #6b7280;
-}
-
-.retryBtn {
-    margin-top: 1rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
-    background: #ffffff;
-    color: #111827;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.retryBtn:hover {
-    background: #f9fafb;
-}
-
-.emptyCreateBtn {
-    margin-top: 1rem;
-    padding: 0.6rem 1.15rem;
-    border-radius: 10px;
-    border: none;
-    background: #6d28d9;
-    color: #ffffff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-.emptyCreateBtn:hover {
-    background: #5b21b6;
-}
-
-.paginationRow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-top: 0.5rem;
-}
-
-.pageInfo {
-    font-size: 0.85rem;
-    color: #6b7280;
-}
-
-.pageBtn {
-    padding: 0.5rem 0.9rem;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
-    color: #374151;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.pageBtn:hover:not(:disabled) {
-    background: #f9fafb;
-    border-color: #d1d5db;
-}
-
-.pageBtn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+    .skeletonCard {
+        animation: none;
+    }
 }
