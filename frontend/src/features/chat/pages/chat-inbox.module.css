@@ -108,8 +108,8 @@
 }
 
 .emptyIconCircle {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     background: linear-gradient(135deg, #f5f3ff 0%, #fce7f3 100%);
     border: 1px solid rgba(109, 40, 217, 0.12);
@@ -118,7 +118,7 @@
     align-items: center;
     justify-content: center;
     margin-bottom: 1.15rem;
-    box-shadow: 0 6px 20px rgba(109, 40, 217, 0.08);
+    box-shadow: 0 8px 24px rgba(109, 40, 217, 0.1);
 }
 
 .emptyTitle {

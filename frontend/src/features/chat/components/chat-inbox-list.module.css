@@ -108,7 +108,47 @@
 .tabPanel {
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: 0.15rem;
+}
+
+.emptyInboxState {
+    margin: auto;
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 17rem;
+}
+
+.emptyIconCircle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5f3ff 0%, #fce7f3 100%);
+    border: 1px solid rgba(109, 40, 217, 0.12);
+    color: #6d28d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.08);
+}
+
+.emptyInboxTitle {
+    margin: 0 0 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111827;
+}
+
+.emptyInboxDesc {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: #6b7280;
 }
 
 .listBody::-webkit-scrollbar {

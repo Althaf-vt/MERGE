@@ -6,7 +6,7 @@ import { CHAT_INBOX_TABS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatInboxTab } from '../types/chat.types';
 import { getInitials } from '../utils/chat-format.util';
 import { ChatConversationActionMenu, type ChatActionMenuAnchorRect } from './chat-conversation-action-menu.component';
-import { BellOffIcon, MoreHorizontalIcon } from './chat-icons.component';
+import { EyeOffIcon, InboxIcon, MessageCircleIcon, MoreHorizontalIcon, BellOffIcon } from './chat-icons.component';
 import styles from './chat-inbox-list.module.css';
 
 export interface ChatInboxListProps {
@@ -48,14 +48,28 @@ const formatRelativeTime = (iso: string | null): string => {
     return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
-const getEmptyMessage = (tab: ChatInboxTab): string => {
+interface EmptyTabContent {
+    title: string;
+    description: string;
+}
+
+const getEmptyContent = (tab: ChatInboxTab): EmptyTabContent => {
     switch (tab) {
         case 'REQUESTS':
-            return 'No pending message requests right now.';
+            return {
+                title: 'No message requests',
+                description: 'Priority intros and new requests will appear here.',
+            };
         case 'HIDDEN':
-            return 'No hidden or blocked conversations.';
+            return {
+                title: 'Nothing hidden',
+                description: 'Hidden or blocked conversations stay tucked away here.',
+            };
         default:
-            return 'No active conversations yet. Connect with someone to start chatting.';
+            return {
+                title: 'No active chats',
+                description: 'Your ongoing conversations will appear here.',
+            };
     }
 };
 
@@ -170,7 +184,24 @@ export const ChatInboxList = ({
                                 </button>
                             </div>
                         ) : conversations.length === 0 ? (
-                            <div className={styles.stateBox}>{getEmptyMessage(activeTab)}</div>
+                            <motion.div
+                                className={styles.emptyInboxState}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: SILK_EASE }}
+                            >
+                                <div className={styles.emptyIconCircle} aria-hidden="true">
+                                    {activeTab === 'REQUESTS' ? (
+                                        <InboxIcon size={22} />
+                                    ) : activeTab === 'HIDDEN' ? (
+                                        <EyeOffIcon size={22} />
+                                    ) : (
+                                        <MessageCircleIcon size={22} />
+                                    )}
+                                </div>
+                                <p className={styles.emptyInboxTitle}>{getEmptyContent(activeTab).title}</p>
+                                <p className={styles.emptyInboxDesc}>{getEmptyContent(activeTab).description}</p>
+                            </motion.div>
                         ) : (
                             conversations.map((conversation, idx) => {
                                 const isSelected = conversation.id === selectedConversationId;

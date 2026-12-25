@@ -403,7 +403,7 @@ export const ChatInboxPage = () => {
 
     return (
         <div className={styles.pageWrapper}>
-            <PageHeader title="Messages" subtitle="Chat and connect in real time with your matches." />
+            <PageHeader title="Messages" />
             <div className={`${styles.shell} ${selectedConversation ? styles.hasSelection : ''}`}>
                 <div className={styles.sidebarPane}>
                     <ChatInboxList
@@ -515,8 +515,8 @@ export const ChatInboxPage = () => {
                             >
                                 <div className={styles.emptyIconCircle} aria-hidden="true">
                                     <svg
-                                        width="28"
-                                        height="28"
+                                        width="26"
+                                        height="26"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
@@ -529,7 +529,7 @@ export const ChatInboxPage = () => {
                                 </div>
                                 <h2 className={styles.emptyTitle}>Select a conversation</h2>
                                 <p className={styles.emptySubtitle}>
-                                    Choose a thread from your inbox to read messages or start chatting.
+                                    Pick a thread on the left to read messages or start chatting.
                                 </p>
                             </motion.div>
                         )}
