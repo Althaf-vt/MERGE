@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import { EXPO_EASE } from '../../../shared/components/motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { logout } from '../../auth/slices/auth.slice';
@@ -315,6 +315,7 @@ export const ProfileLayout: React.FC = () => {
     const { user } = useAppSelector((state) => state.auth);
     const [logoutUser] = useLogoutUserMutation();
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
     const { data: profileResponse } = useGetProfileQuery();
     const liveProfile = profileResponse?.data?.profile || user?.profile;
@@ -330,7 +331,27 @@ export const ProfileLayout: React.FC = () => {
         setImageError(false);
     }
 
+    useEffect(() => {
+        if (!isDrawerOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setIsDrawerOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isDrawerOpen]);
+
     const handleLogout = async () => {
+        setIsDrawerOpen(false);
         try {
             await logoutUser().unwrap();
         } catch {
@@ -349,8 +370,73 @@ export const ProfileLayout: React.FC = () => {
         ? `${liveProfile.city}${liveProfile.state ? `, ${liveProfile.state}` : ''}`
         : 'Location hidden';
 
+    const activeNavItem =
+        SIDEBAR_GROUPS.flatMap((g) => g.items).find((item) =>
+            item.matchPrefix ? location.pathname.startsWith(item.matchPrefix) : location.pathname === item.to,
+        ) || SIDEBAR_GROUPS[0].items[0];
+
+    const renderAvatar = (className: string, initialClassName: string) => (
+        <div className={className}>
+            {primaryPhoto?.url && !imageError ? (
+                <img
+                    src={primaryPhoto.url}
+                    alt={displayName}
+                    className={styles.avatarImg}
+                    onError={() => setImageError(true)}
+                />
+            ) : (
+                <span className={initialClassName}>{fallbackInitial}</span>
+            )}
+        </div>
+    );
+
+    const renderNavGroups = (isDrawer: boolean) =>
+        SIDEBAR_GROUPS.map((group) => (
+            <div key={group.id} className={styles.navGroup}>
+                <span className={styles.groupLabel}>{group.label}</span>
+                {group.items.map((item) => {
+                    const isActive = item.matchPrefix
+                        ? location.pathname.startsWith(item.matchPrefix)
+                        : location.pathname === item.to;
+                    const isHovered = !isDrawer && hoveredPath === item.to;
+
+                    return (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={`${styles.navItem} ${isActive ? styles.active : ''}`}
+                            onMouseEnter={isDrawer ? undefined : () => setHoveredPath(item.to)}
+                            onClick={isDrawer ? () => setIsDrawerOpen(false) : undefined}
+                        >
+                            {isHovered && !isActive && !shouldReduceMotion && (
+                                <motion.span
+                                    layoutId="account-sidebar-hover-pill"
+                                    className={styles.hoverPill}
+                                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                                    aria-hidden="true"
+                                />
+                            )}
+                            {isActive && !isDrawer && !shouldReduceMotion && (
+                                <motion.span
+                                    layoutId="account-sidebar-active-pill"
+                                    className={styles.activePill}
+                                    transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <span className={styles.navIcon} aria-hidden="true">
+                                {item.icon}
+                            </span>
+                            <span className={styles.navLabel}>{item.label}</span>
+                        </NavLink>
+                    );
+                })}
+            </div>
+        ));
+
     return (
         <div className={styles.layoutContainer}>
+            {/* Desktop Sticky Sidebar */}
             <motion.aside
                 className={styles.sidebar}
                 initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
@@ -358,18 +444,7 @@ export const ProfileLayout: React.FC = () => {
                 transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: EXPO_EASE }}
             >
                 <div className={styles.userInfo}>
-                    <div className={styles.avatar}>
-                        {primaryPhoto?.url && !imageError ? (
-                            <img
-                                src={primaryPhoto.url}
-                                alt={displayName}
-                                className={styles.avatarImg}
-                                onError={() => setImageError(true)}
-                            />
-                        ) : (
-                            <span className={styles.avatarInitial}>{fallbackInitial}</span>
-                        )}
-                    </div>
+                    {renderAvatar(styles.avatar, styles.avatarInitial)}
                     <h3 className={styles.userName}>{displayName}</h3>
                     <p className={styles.userLocation}>{locationDisplay}</p>
                 </div>
@@ -379,47 +454,7 @@ export const ProfileLayout: React.FC = () => {
                     aria-label="Account navigation"
                     onMouseLeave={() => setHoveredPath(null)}
                 >
-                    {SIDEBAR_GROUPS.map((group) => (
-                        <div key={group.id} className={styles.navGroup}>
-                            <span className={styles.groupLabel}>{group.label}</span>
-                            {group.items.map((item) => {
-                                const isActive = item.matchPrefix
-                                    ? location.pathname.startsWith(item.matchPrefix)
-                                    : location.pathname === item.to;
-                                const isHovered = hoveredPath === item.to;
-
-                                return (
-                                    <NavLink
-                                        key={item.to}
-                                        to={item.to}
-                                        className={`${styles.navItem} ${isActive ? styles.active : ''}`}
-                                        onMouseEnter={() => setHoveredPath(item.to)}
-                                    >
-                                        {isHovered && !isActive && !shouldReduceMotion && (
-                                            <motion.span
-                                                layoutId="account-sidebar-hover-pill"
-                                                className={styles.hoverPill}
-                                                transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                                                aria-hidden="true"
-                                            />
-                                        )}
-                                        {isActive && !shouldReduceMotion && (
-                                            <motion.span
-                                                layoutId="account-sidebar-active-pill"
-                                                className={styles.activePill}
-                                                transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
-                                                aria-hidden="true"
-                                            />
-                                        )}
-                                        <span className={styles.navIcon} aria-hidden="true">
-                                            {item.icon}
-                                        </span>
-                                        <span className={styles.navLabel}>{item.label}</span>
-                                    </NavLink>
-                                );
-                            })}
-                        </div>
-                    ))}
+                    {renderNavGroups(false)}
                 </nav>
 
                 <div className={styles.logoutWrapper}>
@@ -449,6 +484,126 @@ export const ProfileLayout: React.FC = () => {
                     </motion.button>
                 </div>
             </motion.aside>
+
+            {/* Mobile & Tablet Drawer Trigger Bar */}
+            <div className={styles.mobileTriggerBar}>
+                <div className={styles.mobileCurrentInfo}>
+                    {renderAvatar(styles.mobileAvatar, styles.mobileAvatarInitial)}
+                    <div className={styles.mobileCurrentText}>
+                        <span className={styles.mobileUserName}>{displayName}</span>
+                        <span className={styles.mobileActiveSection}>{activeNavItem.label}</span>
+                    </div>
+                </div>
+
+                <motion.button
+                    type="button"
+                    className={styles.mobileMenuBtn}
+                    onClick={() => setIsDrawerOpen(true)}
+                    aria-label="Open account menu"
+                    aria-expanded={isDrawerOpen}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                >
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <line x1="9" y1="3" x2="9" y2="21" />
+                    </svg>
+                    <span>Menu</span>
+                </motion.button>
+            </div>
+
+            {/* Mobile & Tablet Slide-In Account Drawer */}
+            <AnimatePresence>
+                {isDrawerOpen && (
+                    <div className={styles.drawerOverlay} role="dialog" aria-modal="true" aria-label="Account menu">
+                        <motion.div
+                            className={styles.drawerBackdrop}
+                            onClick={() => setIsDrawerOpen(false)}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        />
+
+                        <motion.aside
+                            className={styles.drawerPanel}
+                            initial={shouldReduceMotion ? { opacity: 1 } : { x: '-100%' }}
+                            animate={{ x: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
+                            transition={
+                                shouldReduceMotion
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 360, damping: 34, mass: 0.9 }
+                            }
+                        >
+                            <div className={styles.drawerHeader}>
+                                <div className={styles.drawerUser}>
+                                    {renderAvatar(styles.drawerAvatar, styles.drawerAvatarInitial)}
+                                    <div className={styles.drawerUserText}>
+                                        <h3 className={styles.drawerUserName}>{displayName}</h3>
+                                        <p className={styles.drawerUserLocation}>{locationDisplay}</p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className={styles.drawerCloseBtn}
+                                    onClick={() => setIsDrawerOpen(false)}
+                                    aria-label="Close account menu"
+                                >
+                                    <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <nav className={styles.drawerNavigation} aria-label="Account sections">
+                                {renderNavGroups(true)}
+                            </nav>
+
+                            <div className={styles.drawerFooter}>
+                                <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+                                    <svg
+                                        width="17"
+                                        height="17"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" y1="12" x2="9" y2="12" />
+                                    </svg>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </motion.aside>
+                    </div>
+                )}
+            </AnimatePresence>
 
             <main className={styles.contentArea}>
                 <div className={styles.contentWrapper}>
