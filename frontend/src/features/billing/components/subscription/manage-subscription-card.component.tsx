@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE } from '../../../../shared/components/motion';
 import type { ManageSubscriptionCardProps } from '../../types/billing.types';
 import { ENTITLEMENT_DETAILS, SUBSCRIPTION_STATUS_CONFIG } from '../../constants/billing.constants';
 import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
@@ -6,7 +8,7 @@ import styles from './manage-subscription-card.module.css';
 
 export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     subscription,
-    planName = 'PREMIUM',
+    planName = 'Premium Plan',
     planPriceFormatted = '₹999 / month',
     billingPeriodLabel = 'Monthly Billing',
     isLoading = false,
@@ -17,6 +19,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     onCancelSubscription,
     onUpgrade,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const { publicSettings } = usePublicSettings();
     const platformName = publicSettings?.platformName?.trim() || 'MERGE';
     const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
@@ -27,22 +30,19 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
         return (
             <div className={styles.container}>
                 <div className={styles.sectionCard}>
+                    <div className={styles.skeleton} style={{ width: '170px', height: '1.35rem' }} />
                     <div
                         className={styles.skeleton}
-                        style={{ width: '180px', height: '1.5rem', marginBottom: '1rem' }}
+                        style={{ width: '100%', height: '3.4rem', borderRadius: '14px' }}
                     />
-                    <div
-                        className={styles.skeleton}
-                        style={{ width: '100%', height: '3.5rem', marginBottom: '1rem' }}
-                    />
-                    <div className={styles.skeleton} style={{ width: '100%', height: '4rem' }} />
+                    <div className={styles.skeleton} style={{ width: '100%', height: '4rem', borderRadius: '14px' }} />
                 </div>
                 <div className={styles.sectionCard}>
+                    <div className={styles.skeleton} style={{ width: '145px', height: '1.25rem' }} />
                     <div
                         className={styles.skeleton}
-                        style={{ width: '150px', height: '1.25rem', marginBottom: '0.75rem' }}
+                        style={{ width: '100%', height: '2.5rem', borderRadius: '14px' }}
                     />
-                    <div className={styles.skeleton} style={{ width: '100%', height: '2.5rem' }} />
                 </div>
             </div>
         );
@@ -73,33 +73,40 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
     };
 
     const entitlements = subscription?.entitlements || [];
+    const isToggleDisabled = isUpdatingAutoRenew || !isActive || (!autoRenew && !canPurchaseSubscriptions);
+
+    const cardAnimation = (delay: number) => ({
+        initial: shouldReduceMotion ? false : { opacity: 0, y: 12 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: shouldReduceMotion ? 0 : 0.36, delay: shouldReduceMotion ? 0 : delay, ease: EXPO_EASE },
+    });
 
     return (
         <div className={styles.container}>
-            {/* Section 1: Current Subscription */}
-            <div className={styles.sectionCard}>
-                <h3 className={styles.sectionTitle}>Current Subscription</h3>
-
+            <motion.div
+                className={`${styles.sectionCard} ${isActive ? styles.sectionCardActive : ''}`}
+                {...cardAnimation(0.03)}
+            >
                 <div className={styles.planHeader}>
                     <div className={styles.planInfoLeft}>
-                        <div className={styles.planIcon}>
+                        <div className={styles.planIcon} aria-hidden="true">
                             <svg
-                                width="24"
-                                height="24"
+                                width="22"
+                                height="22"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="2.1"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                             >
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                             </svg>
                         </div>
-                        <div>
-                            <h4 className={styles.planName}>{isActive ? planName : 'Free Membership'}</h4>
+                        <div className={styles.planText}>
+                            <h3 className={styles.planName}>{isActive ? planName : 'Free Plan'}</h3>
                             <p className={styles.planSubtext}>
-                                {isActive ? `${platformName} Premium • ${billingPeriodLabel}` : 'Basic Membership Tier'}
+                                {isActive ? `${platformName} Premium • ${billingPeriodLabel}` : 'Basic Membership'}
                             </p>
                         </div>
                     </div>
@@ -108,12 +115,12 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                 </div>
 
                 <div className={styles.detailsGrid}>
-                    <div className={styles.detailCol}>
+                    <div className={styles.detailTile}>
                         <span className={styles.detailLabel}>Plan Cost</span>
                         <span className={styles.detailValue}>{isActive ? planPriceFormatted : '₹0 / month'}</span>
                     </div>
 
-                    <div className={styles.detailCol}>
+                    <div className={styles.detailTile}>
                         <span className={styles.detailLabel}>{autoRenew ? 'Next Renewal' : 'Access Ends'}</span>
                         <span className={styles.detailValue}>{formattedDate || '—'}</span>
                     </div>
@@ -126,18 +133,18 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                             const label = detail ? detail.title : ent;
                             return (
                                 <span key={ent} className={styles.entitlementPill}>
-                                    <span className={styles.pillIcon}>
+                                    <span className={styles.pillIcon} aria-hidden="true">
                                         <svg
-                                            width="13"
-                                            height="13"
+                                            width="12"
+                                            height="12"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
-                                            strokeWidth="2.5"
+                                            strokeWidth="2.8"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                         >
-                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                            <polyline points="20 6 9 17 4 12" />
                                         </svg>
                                     </span>
                                     {label}
@@ -146,10 +153,9 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                         })}
                     </div>
                 )}
-            </div>
+            </motion.div>
 
-            {/* Section 2: Billing & Renewal */}
-            <div className={styles.sectionCard}>
+            <motion.div className={styles.sectionCard} {...cardAnimation(0.08)}>
                 <h3 className={styles.sectionTitle}>Billing & Renewal</h3>
 
                 <div className={styles.toggleRow}>
@@ -158,82 +164,116 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
                         <span className={styles.toggleSubtext}>
                             {isActive
                                 ? autoRenew
-                                    ? `Your subscription will automatically renew on ${formattedDate}.`
+                                    ? `Your subscription will renew automatically on ${formattedDate}.`
                                     : canPurchaseSubscriptions
-                                      ? `Auto-renewal is paused. Your access remains active until ${formattedDate}.`
-                                      : `Auto-renewal is paused. Your access remains active until ${formattedDate}. Re-enabling auto-renewal is currently unavailable.`
+                                      ? `Auto-renewal is paused. Access remains active until ${formattedDate}.`
+                                      : `Auto-renewal is paused. Access remains active until ${formattedDate}.`
                                 : canPurchaseSubscriptions
                                   ? 'Subscribe to a premium plan to enable recurring membership benefits.'
                                   : 'New subscription purchases are currently unavailable.'}
                         </span>
                     </div>
 
-                    <label className={styles.switch}>
-                        <input
-                            type="checkbox"
-                            className={styles.switchInput}
-                            checked={autoRenew}
-                            onChange={(e) => {
-                                if (e.target.checked && !canPurchaseSubscriptions) return;
-                                onToggleAutoRenew(e.target.checked);
-                            }}
-                            disabled={isUpdatingAutoRenew || !isActive || (!autoRenew && !canPurchaseSubscriptions)}
-                            aria-label="Toggle auto-renewal"
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={autoRenew}
+                        aria-label="Toggle auto-renewal"
+                        disabled={isToggleDisabled}
+                        className={`${styles.switchTrack} ${autoRenew ? styles.switchTrackOn : ''} ${
+                            isToggleDisabled ? styles.switchTrackDisabled : ''
+                        }`}
+                        onClick={() => {
+                            if (isToggleDisabled) return;
+                            if (!autoRenew && !canPurchaseSubscriptions) return;
+                            onToggleAutoRenew(!autoRenew);
+                        }}
+                    >
+                        <motion.span
+                            className={styles.switchThumb}
+                            animate={{ x: autoRenew ? 20 : 0 }}
+                            transition={
+                                shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 32 }
+                            }
                         />
-                        <span className={styles.slider} />
-                    </label>
+                    </button>
                 </div>
-            </div>
+            </motion.div>
 
-            {/* Section 3: Subscription Actions */}
-            <div className={styles.sectionCard}>
+            <motion.div className={styles.sectionCard} {...cardAnimation(0.13)}>
                 <h3 className={styles.sectionTitle}>Subscription Actions</h3>
                 <p className={styles.actionsSubtext}>
                     {isActive
-                        ? 'If you cancel, your Premium benefits will remain available until the end of your current billing period.'
+                        ? 'If you cancel, your Premium benefits stay active until the end of your current billing period.'
                         : canPurchaseSubscriptions
-                          ? 'Upgrade anytime to activate Scene Partner rehearsal sessions and premium discovery benefits.'
+                          ? 'Upgrade anytime to activate Scene Partner coaching and premium discovery benefits.'
                           : 'New subscription purchases are currently unavailable.'}
                 </p>
 
                 <div className={styles.actionsRow}>
-                    <button type="button" className={styles.historyButton} onClick={onViewBillingHistory}>
+                    <motion.button
+                        type="button"
+                        className={styles.historyButton}
+                        onClick={onViewBillingHistory}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
                         View Billing History
-                    </button>
+                    </motion.button>
 
                     {isActive && canPurchaseSubscriptions && canUpgrade && onUpgrade && (
-                        <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
+                        <motion.button
+                            type="button"
+                            className={styles.upgradeButton}
+                            onClick={onUpgrade}
+                            whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        >
                             Upgrade Plan
-                        </button>
+                        </motion.button>
                     )}
 
                     {isActive ? (
                         autoRenew ? (
-                            <button type="button" className={styles.cancelButton} onClick={onCancelSubscription}>
+                            <motion.button
+                                type="button"
+                                className={styles.cancelButton}
+                                onClick={onCancelSubscription}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            >
                                 Cancel Subscription
-                            </button>
+                            </motion.button>
                         ) : (
                             canPurchaseSubscriptions && (
-                                <button
+                                <motion.button
                                     type="button"
                                     className={styles.upgradeButton}
                                     onClick={() => onToggleAutoRenew(true)}
                                     disabled={isUpdatingAutoRenew}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                                 >
                                     Reactivate Auto-Renewal
-                                </button>
+                                </motion.button>
                             )
                         )
                     ) : (
                         canPurchaseSubscriptions &&
                         onUpgrade && (
-                            <button type="button" className={styles.upgradeButton} onClick={onUpgrade}>
+                            <motion.button
+                                type="button"
+                                className={styles.upgradeButton}
+                                onClick={onUpgrade}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            >
                                 Upgrade to Premium
-                            </button>
+                            </motion.button>
                         )
                     )}
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 };
