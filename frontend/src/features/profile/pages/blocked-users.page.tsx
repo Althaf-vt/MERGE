@@ -1,29 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import { useGetBlockedUsersQuery, useUnblockUserMutation } from '../api/profile.api';
-import { SecurityConfirmationModal } from '../components/security-confirmation-modal.component';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { SkeletonList } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { toast } from '../../../shared/utils/toast.util';
+import { useGetBlockedUsersQuery, useUnblockUserMutation } from '../api/profile.api';
 import styles from './blocked-users.module.css';
 
+type SortOrder = 'RECENT' | 'OLDEST';
+
+const SORT_TABS: readonly { key: SortOrder; label: string }[] = [
+    { key: 'RECENT', label: 'Recent' },
+    { key: 'OLDEST', label: 'Oldest' },
+];
+
 export const BlockedUsersPage: React.FC = () => {
-    // UI State
+    const shouldReduceMotion = useReducedMotion();
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [sortBy, setSortBy] = useState<'RECENT' | 'OLDEST'>('RECENT');
-
-    // Modal State
+    const [sortBy, setSortBy] = useState<SortOrder>('RECENT');
+    const [hoveredSort, setHoveredSort] = useState<SortOrder | null>(null);
     const [unblockTarget, setUnblockTarget] = useState<{ id: string; name: string } | null>(null);
 
-    // RTK Query hooks
-    const { data: response, isLoading, isFetching } = useGetBlockedUsersQuery({ search: debouncedSearch, sortBy });
+    const { data: response, isLoading } = useGetBlockedUsersQuery({ search: debouncedSearch, sortBy });
     const [unblockUser, { isLoading: isUnblocking }] = useUnblockUserMutation();
 
     const blockedUsers = response?.data || [];
 
-    // Debounce the search input by 500ms to prevent spamming the database
     useEffect(() => {
         const handler = setTimeout(() => {
             setDebouncedSearch(searchInput);
-        }, 500);
+        }, 400);
         return () => clearTimeout(handler);
     }, [searchInput]);
 
@@ -31,17 +40,17 @@ export const BlockedUsersPage: React.FC = () => {
         if (!unblockTarget) return;
         try {
             await unblockUser(unblockTarget.id).unwrap();
+            toast.notify(`${unblockTarget.name} has been unblocked.`, 'info');
             setUnblockTarget(null);
-            // Optional: Dispatch a global success toast here
         } catch (err: unknown) {
-            console.error('Failed to unblock user:', getErrorMessage(err, 'Failed to unblock user.'));
+            toast.notify(getErrorMessage(err, 'Failed to unblock user.'), 'error');
         }
     };
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
             year: 'numeric',
-            month: 'long',
+            month: 'short',
             day: 'numeric',
         });
     };
@@ -55,225 +64,269 @@ export const BlockedUsersPage: React.FC = () => {
 
     return (
         <div className={styles.pageContainer}>
-            <header className={styles.header}>
-                <h1 className={styles.title}>Blocked Users</h1>
-                <p className={styles.subtitle}>Manage profiles you've blocked from interacting with you.</p>
-            </header>
+            <PageHeader
+                title="Blocked Users"
+                inlineActions
+                actions={
+                    <span className={styles.countBadge}>
+                        <span className={styles.countDot} aria-hidden="true" />
+                        <strong>{blockedUsers.length}</strong> Blocked
+                    </span>
+                }
+            />
 
-            {/* Info Card[cite: 10] */}
-            <div className={styles.infoCard}>
-                <div className={styles.infoIconWrap}>
+            <div className={styles.noticeCallout}>
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span>Blocked users cannot view your profile or message you, and blocking is completely discreet.</span>
+            </div>
+
+            <div className={styles.controlsRow}>
+                <div className={styles.searchBox}>
                     <svg
-                        width="20"
-                        height="20"
+                        className={styles.searchIcon}
+                        width="15"
+                        height="15"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                        aria-hidden="true"
                     >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
+                    <input
+                        type="text"
+                        className={styles.searchInput}
+                        placeholder="Search blocked users..."
+                        aria-label="Search blocked users"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                    />
                 </div>
-                <div className={styles.infoContent}>
-                    <h3>About Blocked Users</h3>
-                    <ul className={styles.infoList}>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#6D28D9"
-                                strokeWidth="2"
+
+                <nav
+                    className={styles.sortTabs}
+                    role="tablist"
+                    aria-label="Sort blocked users"
+                    onMouseLeave={() => setHoveredSort(null)}
+                >
+                    {SORT_TABS.map((tab) => {
+                        const isActive = sortBy === tab.key;
+                        const isHovered = hoveredSort === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setSortBy(tab.key)}
+                                onMouseEnter={() => setHoveredSort(tab.key)}
+                                className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
                             >
-                                <path d="M20 6L9 17l-5-5" />
-                            </svg>
-                            Blocked users cannot view your profile or send messages.
-                        </li>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#6D28D9"
-                                strokeWidth="2"
-                            >
-                                <path d="M20 6L9 17l-5-5" />
-                            </svg>
-                            Blocking is discreet; they are not notified.
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            {/* Controls Bar[cite: 10] */}
-            <div className={styles.controlsRow}>
-                <div className={styles.countBadge}>Blocked Profiles: {blockedUsers.length}</div>
-
-                <div className={styles.filtersWrap}>
-                    <div className={styles.searchBox}>
-                        <svg
-                            className={styles.searchIcon}
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        <input
-                            type="text"
-                            className={styles.searchInput}
-                            placeholder="Search blocked users..."
-                            value={searchInput}
-                            onChange={(e) => setSearchInput(e.target.value)}
-                        />
-                    </div>
-                    <select
-                        className={styles.sortSelect}
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as 'RECENT' | 'OLDEST')}
-                    >
-                        <option value="RECENT">Recently Blocked</option>
-                        <option value="OLDEST">Oldest First</option>
-                    </select>
-                </div>
-            </div>
-
-            {/* List */}
-            <div className={styles.userList}>
-                {isLoading ? (
-                    <div className={styles.emptyState}>Loading blocked profiles...</div>
-                ) : blockedUsers.length === 0 ? (
-                    <div className={styles.emptyState}>
-                        {searchInput ? 'No blocked users match your search.' : 'You have no blocked profiles.'}
-                    </div>
-                ) : (
-                    blockedUsers.map((user) => (
-                        <div
-                            key={user.blockedId}
-                            className={`${styles.userCard} ${user.isDeleted ? styles.deleted : ''}`}
-                        >
-                            <div className={styles.userInfoWrap}>
-                                {user.avatarUrl && !user.isDeleted ? (
-                                    <img src={user.avatarUrl} alt={user.displayName} className={styles.avatar} />
-                                ) : (
-                                    <div className={`${styles.avatar} ${styles.avatarDeleted}`}>
-                                        <svg
-                                            width="24"
-                                            height="24"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                        >
-                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                            <circle cx="12" cy="7" r="4" />
-                                            <line x1="2" y1="2" x2="22" y2="22" />
-                                        </svg>
-                                    </div>
+                                {isHovered && !isActive && (
+                                    <motion.span
+                                        layoutId="blocked-hover-pill"
+                                        className={styles.tabHoverPill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 360, damping: 32 }
+                                        }
+                                    />
                                 )}
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="blocked-active-pill"
+                                        className={styles.tabActivePill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                        }
+                                    />
+                                )}
+                                <span className={styles.tabLabel}>{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            </div>
 
-                                <div className={styles.userDetails}>
-                                    <div className={styles.userNameRow}>
-                                        <h4
-                                            className={`${styles.userName} ${user.isDeleted ? styles.deletedName : ''}`}
-                                        >
-                                            {user.displayName}
-                                        </h4>
-
-                                        {!user.isDeleted && (user.genderIdentity || user.customLabel) && (
-                                            <div className={styles.pillWrap}>
-                                                {user.genderIdentity && (
-                                                    <span className={styles.badgePill}>{user.genderIdentity}</span>
-                                                )}
-                                                {user.customLabel && (
-                                                    <span className={styles.badgePill}>{user.customLabel}</span>
-                                                )}
+            <AnimatePresence mode="wait">
+                {isLoading ? (
+                    <motion.div
+                        key="blocked-loading"
+                        initial={shouldReduceMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.2, ease: SILK_EASE }}
+                    >
+                        <SkeletonList count={4} tone="brand" />
+                    </motion.div>
+                ) : blockedUsers.length === 0 ? (
+                    <motion.div
+                        key="blocked-empty"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.emptyState}
+                    >
+                        <div className={styles.emptyIconBadge} aria-hidden="true">
+                            <svg
+                                width="22"
+                                height="22"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        </div>
+                        <h3 className={styles.emptyTitle}>
+                            {searchInput ? 'No matching blocked users' : 'No blocked users'}
+                        </h3>
+                        <p className={styles.emptySubtitle}>
+                            {searchInput
+                                ? 'Try a different name or clear your search.'
+                                : 'Profiles you block will appear here if you ever want to unblock them.'}
+                        </p>
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        key="blocked-list"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.userList}
+                    >
+                        <AnimatePresence mode="popLayout">
+                            {blockedUsers.map((user, idx) => (
+                                <motion.div
+                                    layout
+                                    key={user.blockedId}
+                                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={
+                                        shouldReduceMotion
+                                            ? { opacity: 0 }
+                                            : { opacity: 0, scale: 0.96, transition: { duration: 0.16 } }
+                                    }
+                                    transition={{
+                                        duration: shouldReduceMotion ? 0.01 : 0.28,
+                                        delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.2),
+                                        ease: EXPO_EASE,
+                                    }}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                                    className={`${styles.userCard} ${user.isDeleted ? styles.deleted : ''}`}
+                                >
+                                    <div className={styles.userInfoWrap}>
+                                        {user.avatarUrl && !user.isDeleted ? (
+                                            <img
+                                                src={user.avatarUrl}
+                                                alt={user.displayName}
+                                                className={styles.avatar}
+                                            />
+                                        ) : (
+                                            <div className={styles.avatarFallback} aria-hidden="true">
+                                                <span>{user.displayName.trim().charAt(0).toUpperCase() || '?'}</span>
                                             </div>
                                         )}
 
-                                        {user.isDeleted && (
-                                            <span className={`${styles.badgePill} ${styles.badgeGray}`}>
-                                                Identity: Unknown
-                                            </span>
-                                        )}
-                                    </div>
+                                        <div className={styles.userDetails}>
+                                            <div className={styles.userNameRow}>
+                                                <h4
+                                                    className={`${styles.userName} ${
+                                                        user.isDeleted ? styles.deletedName : ''
+                                                    }`}
+                                                >
+                                                    {user.displayName}
+                                                </h4>
 
-                                    {!user.isDeleted && user.location && (
-                                        <div className={styles.locationText}>
-                                            <svg
-                                                width="12"
-                                                height="12"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                            >
-                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                                <circle cx="12" cy="10" r="3" />
-                                            </svg>
-                                            {user.location}
+                                                {!user.isDeleted && (user.genderIdentity || user.customLabel) && (
+                                                    <div className={styles.pillWrap}>
+                                                        {user.genderIdentity && (
+                                                            <span className={styles.badgePill}>
+                                                                {user.genderIdentity}
+                                                            </span>
+                                                        )}
+                                                        {user.customLabel && (
+                                                            <span className={styles.badgePill}>{user.customLabel}</span>
+                                                        )}
+                                                    </div>
+                                                )}
+
+                                                {user.isDeleted && (
+                                                    <span className={`${styles.badgePill} ${styles.badgeGray}`}>
+                                                        Account removed
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {!user.isDeleted && user.location && (
+                                                <div className={styles.locationText}>{user.location}</div>
+                                            )}
+
+                                            <div className={styles.metaRow}>
+                                                <span>Blocked {formatDate(user.blockedAt)}</span>
+                                                {user.reason && (
+                                                    <>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span className={styles.reasonText}>
+                                                            {formatReason(user.reason)}
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
                                         </div>
-                                    )}
-
-                                    <div className={styles.metaRow}>
-                                        <svg
-                                            width="14"
-                                            height="14"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                        >
-                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                            <line x1="16" y1="2" x2="16" y2="6" />
-                                            <line x1="8" y1="2" x2="8" y2="6" />
-                                            <line x1="3" y1="10" x2="21" y2="10" />
-                                        </svg>
-                                        Blocked on {formatDate(user.blockedAt)}
-                                        <span className={styles.reasonText}>• Reason: {formatReason(user.reason)}</span>
                                     </div>
-                                </div>
-                            </div>
 
-                            <div className={styles.actionWrap}>
-                                <button className={styles.btnOutline} disabled={user.isDeleted}>
-                                    {user.isDeleted ? 'Unavailable' : 'View Profile'}
-                                </button>
-                                <button
-                                    className={styles.btnPrimary}
-                                    onClick={() => setUnblockTarget({ id: user.blockedId, name: user.displayName })}
-                                    disabled={isUnblocking}
-                                >
-                                    Unblock
-                                </button>
-                            </div>
-                        </div>
-                    ))
+                                    <motion.button
+                                        type="button"
+                                        whileHover={shouldReduceMotion || isUnblocking ? undefined : { scale: 1.03 }}
+                                        whileTap={shouldReduceMotion || isUnblocking ? undefined : { scale: 0.96 }}
+                                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                                        className={styles.unblockBtn}
+                                        onClick={() => setUnblockTarget({ id: user.blockedId, name: user.displayName })}
+                                        disabled={isUnblocking}
+                                    >
+                                        Unblock
+                                    </motion.button>
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
+                    </motion.div>
                 )}
+            </AnimatePresence>
 
-                {!isLoading && blockedUsers.length > 0 && (
-                    <div className={styles.endOfList}>{isFetching ? 'Refreshing...' : 'End of list'}</div>
-                )}
-            </div>
-
-            {/* Reusable Security Confirmation Modal for Unblocking */}
-            <SecurityConfirmationModal
-                isOpen={!!unblockTarget}
-                title="Unblock User"
-                message={`Are you sure you want to unblock ${unblockTarget?.name}? They will be able to view your profile and send you messages again.`}
-                confirmText="Yes, Unblock"
-                isLoading={isUnblocking}
-                onClose={() => setUnblockTarget(null)}
+            <ConfirmModal
+                isOpen={Boolean(unblockTarget)}
+                title={`Unblock ${unblockTarget?.name ?? 'user'}?`}
+                description="They will be able to view your profile and message you again."
+                tone="primary"
+                cancelLabel="Cancel"
+                confirmLabel="Unblock"
+                loadingLabel="Unblocking..."
+                isConfirming={isUnblocking}
+                onClose={() => !isUnblocking && setUnblockTarget(null)}
                 onConfirm={handleUnblockConfirm}
             />
         </div>
