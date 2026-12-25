@@ -183,10 +183,26 @@
 }
 
 .incomingBubble {
-    background: #ffffff;
-    color: #111827;
-    border: 1px solid #e5e7eb;
+    background: #fdf2f7;
+    color: #1f1726;
+    border: 1px solid rgba(219, 39, 119, 0.14);
     border-bottom-left-radius: 0.35rem;
+    box-shadow: 0 1px 2px rgba(219, 39, 119, 0.04);
+}
+
+.incomingBubble .bubbleMeta {
+    color: #7c5c6b;
+    opacity: 1;
+}
+
+.incomingBubble .viewOnceButton {
+    border-color: rgba(219, 39, 119, 0.24);
+    background: rgba(255, 255, 255, 0.88);
+    color: #9d174d;
+}
+
+.incomingBubble .viewOnceButton:hover {
+    background: #ffffff;
 }
 
 .imageBubble {
