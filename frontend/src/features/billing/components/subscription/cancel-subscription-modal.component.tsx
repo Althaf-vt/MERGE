@@ -25,7 +25,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
 
     const formattedDate = currentPeriodEnd
         ? new Date(currentPeriodEnd).toLocaleDateString('en-US', {
-              month: 'long',
+              month: 'short',
               day: 'numeric',
               year: 'numeric',
           })
@@ -111,7 +111,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                         whileHover={shouldReduceMotion ? undefined : { y: -1 }}
                         whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
-                        Keep Subscription
+                        Keep Plan
                     </motion.button>
 
                     <motion.button
@@ -122,7 +122,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                         whileHover={shouldReduceMotion ? undefined : { y: -1 }}
                         whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
-                        {isSubmitting ? 'Cancelling...' : 'Confirm Cancellation'}
+                        {isSubmitting ? 'Cancelling...' : 'Confirm Cancel'}
                     </motion.button>
                 </div>
             </div>

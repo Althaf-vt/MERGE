@@ -313,3 +313,115 @@
         animation: none;
     }
 }
+
+@media (max-width: 640px) {
+    .container {
+        gap: 0.9rem;
+    }
+
+    .sectionCard {
+        padding: 1rem 1rem;
+        border-radius: 16px;
+        gap: 0.8rem;
+    }
+
+    .sectionTitle {
+        font-size: 0.94rem;
+    }
+
+    .planHeader {
+        position: relative;
+        align-items: flex-start;
+    }
+
+    .planInfoLeft {
+        gap: 0.65rem;
+        width: 100%;
+    }
+
+    .planIcon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .planName {
+        font-size: 1.02rem;
+        padding-right: 4rem;
+    }
+
+    .planSubtext {
+        font-size: 0.71rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .badge {
+        position: absolute;
+        top: 0.1rem;
+        right: 0;
+        padding: 0.14rem 0.5rem;
+        font-size: 0.66rem;
+    }
+
+    .detailsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .detailTile {
+        padding: 0.7rem 0.78rem;
+        border-radius: 12px;
+    }
+
+    .detailLabel {
+        font-size: 0.7rem;
+    }
+
+    .detailValue {
+        font-size: 0.86rem;
+    }
+
+    .entitlementsList {
+        gap: 0.35rem;
+        padding-top: 0.45rem;
+    }
+
+    .entitlementPill {
+        padding: 0.24rem 0.58rem;
+        font-size: 0.7rem;
+        gap: 0.3rem;
+    }
+
+    .pillIcon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .toggleRow {
+        gap: 0.75rem;
+    }
+
+    .toggleLabel {
+        font-size: 0.84rem;
+    }
+
+    .toggleSubtext,
+    .actionsSubtext {
+        font-size: 0.76rem;
+    }
+
+    .actionsRow {
+        gap: 0.5rem;
+    }
+
+    .historyButton,
+    .upgradeButton,
+    .cancelButton {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 0.48rem 0.85rem;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+}

@@ -55,7 +55,7 @@ export const ManageSubscriptionCard: React.FC<ManageSubscriptionCardProps> = ({
 
     const formattedDate = subscription?.currentPeriodEnd
         ? new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
-              month: 'long',
+              month: 'short',
               day: 'numeric',
               year: 'numeric',
           })

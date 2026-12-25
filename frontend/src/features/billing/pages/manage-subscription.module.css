@@ -34,3 +34,15 @@
         transition: none;
     }
 }
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.9rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .backButton {
+        padding: 0.3rem 0.72rem;
+        font-size: 0.74rem;
+    }
+}

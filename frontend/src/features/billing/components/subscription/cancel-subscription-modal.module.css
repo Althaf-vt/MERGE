@@ -170,3 +170,52 @@
         transition: none;
     }
 }
+
+@media (max-width: 768px) {
+    .modalShell {
+        padding: 1.25rem 1.15rem;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .modalShell::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .content {
+        gap: 0.68rem;
+    }
+
+    .iconWrapper {
+        width: 46px;
+        height: 46px;
+    }
+
+    .title {
+        font-size: 1.12rem;
+    }
+
+    .subtitle {
+        font-size: 0.78rem;
+    }
+
+    .reasonItem {
+        padding: 0.46rem 0.65rem;
+        font-size: 0.76rem;
+    }
+
+    .actionsRow {
+        gap: 0.5rem;
+    }
+
+    .keepButton,
+    .confirmButton {
+        padding: 0.56rem 0.75rem;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+}
