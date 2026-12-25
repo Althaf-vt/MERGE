@@ -115,19 +115,20 @@
 }
 
 .cardsStack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
 }
 
 .ticketCard {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.2rem 1.4rem;
+    justify-content: space-between;
+    gap: 1.05rem;
+    height: 100%;
+    padding: 1.25rem 1.35rem;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.07);
-    border-left-width: 4px;
     border-radius: 20px;
     text-decoration: none;
     color: inherit;
@@ -138,22 +139,6 @@
         border-color 0.26s ease;
 }
 
-.cardAccentActive {
-    border-left-color: #7c3aed;
-}
-
-.cardAccentWaiting {
-    border-left-color: #f59e0b;
-}
-
-.cardAccentResolved {
-    border-left-color: #10b981;
-}
-
-.cardAccentClosed {
-    border-left-color: #94a3b8;
-}
-
 .ticketCard:hover {
     transform: translateY(-2px);
     border-color: rgba(109, 40, 217, 0.22);
@@ -162,24 +147,50 @@
 
 .cardTopRow {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
 }
 
-.ticketCode {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #6d28d9;
-    letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
+.cardTitleBlock {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.statusDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 0.42rem;
+    flex-shrink: 0;
+}
+
+.dotActive {
+    background: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+}
+
+.dotWaiting {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.dotResolved {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.dotClosed {
+    background: #94a3b8;
 }
 
 .badgesRow {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex-shrink: 0;
 }
 
 .statusBadge,

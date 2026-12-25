@@ -34,16 +34,16 @@ const getStatusBadgeClass = (status: TicketStatus): string => {
     }
 };
 
-const getCardAccentClass = (status: TicketStatus): string => {
+const getStatusDotClass = (status: TicketStatus): string => {
     switch (status) {
         case 'WAITING_FOR_USER':
-            return `${styles.ticketCard} ${styles.cardAccentWaiting}`;
+            return styles.dotWaiting;
         case 'RESOLVED':
-            return `${styles.ticketCard} ${styles.cardAccentResolved}`;
+            return styles.dotResolved;
         case 'CLOSED':
-            return `${styles.ticketCard} ${styles.cardAccentClosed}`;
+            return styles.dotClosed;
         default:
-            return `${styles.ticketCard} ${styles.cardAccentActive}`;
+            return styles.dotActive;
     }
 };
 
@@ -199,7 +199,7 @@ export const SupportTicketList = ({
                             className={styles.searchInput}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by subject or code..."
+                            placeholder="Search tickets..."
                             aria-label="Search support tickets"
                         />
                     </div>
@@ -330,22 +330,25 @@ export const SupportTicketList = ({
                                     >
                                         <Link
                                             to={APP_ROUTES.SUPPORT.TICKET_DETAIL(ticket.id)}
-                                            className={getCardAccentClass(ticket.status)}
+                                            className={styles.ticketCard}
                                         >
                                             <div className={styles.cardTopRow}>
-                                                <span className={styles.ticketCode}>{ticket.ticketCode}</span>
+                                                <div className={styles.cardTitleBlock}>
+                                                    <span
+                                                        className={`${styles.statusDot} ${getStatusDotClass(ticket.status)}`}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <h3 className={styles.subject}>{ticket.subject}</h3>
+                                                </div>
                                                 <div className={styles.badgesRow}>
                                                     {ticket.isEscalated && (
                                                         <span className={styles.escalatedBadge}>Escalated</span>
                                                     )}
-                                                    <span className={styles.priorityBadge}>{ticket.priority}</span>
                                                     <span className={getStatusBadgeClass(ticket.status)}>
                                                         {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
                                                     </span>
                                                 </div>
                                             </div>
-
-                                            <h3 className={styles.subject}>{ticket.subject}</h3>
 
                                             <div className={styles.metaRow}>
                                                 <div className={styles.metaLeft}>
@@ -358,13 +361,13 @@ export const SupportTicketList = ({
                                                         {ticket.messageCount}{' '}
                                                         {ticket.messageCount === 1 ? 'message' : 'messages'}
                                                         {' • '}
-                                                        Updated {formatTimestamp(ticket.lastMessageAt)}
+                                                        {formatTimestamp(ticket.lastMessageAt)}
                                                     </span>
                                                 </div>
                                                 <span className={styles.openCue} aria-hidden="true">
                                                     <svg
-                                                        width="16"
-                                                        height="16"
+                                                        width="15"
+                                                        height="15"
                                                         viewBox="0 0 24 24"
                                                         fill="none"
                                                         stroke="currentColor"
