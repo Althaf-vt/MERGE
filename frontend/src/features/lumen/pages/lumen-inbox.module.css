@@ -242,40 +242,6 @@
     align-items: start;
 }
 
-@media (max-width: 920px) {
-    .detailGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .heroCard {
-        max-width: 340px;
-        width: 100%;
-        margin: 0 auto;
-    }
-}
-
-@media (max-width: 640px) {
-    .heroCard {
-        max-width: 100%;
-        aspect-ratio: 4 / 3.8;
-    }
-
-    .detailCard {
-        padding: 0.95rem 1.05rem;
-        border-radius: 18px;
-        gap: 0.8rem;
-    }
-
-    .assessmentText {
-        font-size: 0.875rem;
-    }
-
-    .insightChip {
-        padding: 0.28rem 0.65rem;
-        font-size: 0.75rem;
-    }
-}
-
 .heroCard {
     position: relative;
     border-radius: 22px;
@@ -555,7 +521,128 @@
     flex-shrink: 0;
 }
 
+@media (max-width: 980px) {
+    .detailGrid {
+        grid-template-columns: 245px 1fr;
+        gap: 1.05rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .detailGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .heroCard {
+        max-width: 320px;
+        width: 100%;
+        margin: 0 auto;
+        aspect-ratio: 4 / 3.8;
+    }
+}
+
 @media (max-width: 640px) {
+    .detailGrid {
+        gap: 0.75rem;
+        padding-bottom: 3.5rem;
+    }
+
+    .detailColumn {
+        gap: 0.75rem;
+    }
+
+    .heroCard {
+        max-width: 100%;
+        aspect-ratio: auto;
+        max-height: none;
+        display: grid;
+        grid-template-columns: 88px 1fr;
+        grid-template-rows: auto auto;
+        column-gap: 0.8rem;
+        row-gap: 0.35rem;
+        align-items: center;
+        padding: 0.7rem;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.07);
+    }
+
+    .heroPhoto,
+    .heroFallback {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        width: 88px;
+        height: 96px;
+        border-radius: 13px;
+        font-size: 2rem;
+    }
+
+    .heroGradient {
+        display: none;
+    }
+
+    .heroTopBadges {
+        position: static;
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: flex-start;
+        gap: 0.35rem;
+        align-self: end;
+    }
+
+    .heroBottom {
+        position: static;
+        grid-column: 2;
+        grid-row: 2;
+        color: #0f172a;
+        gap: 0.14rem;
+        align-self: start;
+    }
+
+    .heroName {
+        font-size: 1.02rem;
+        color: #0f172a;
+    }
+
+    .heroLocation {
+        font-size: 0.74rem;
+        color: #64748b;
+    }
+
+    .heroTrustRow {
+        margin-top: 0.2rem;
+        gap: 0.25rem;
+    }
+
+    .trustBadge {
+        font-size: 0.62rem;
+        padding: 0.12rem 0.42rem;
+        background: rgba(5, 150, 105, 0.1);
+        border-color: rgba(5, 150, 105, 0.22);
+        color: #047857;
+    }
+
+    .detailCard {
+        padding: 0.78rem 0.85rem;
+        border-radius: 18px;
+        gap: 0.62rem;
+    }
+
+    .assessmentCallout {
+        padding: 0.62rem 0.78rem;
+        border-radius: 12px;
+        gap: 0.22rem;
+    }
+
+    .assessmentEyebrow {
+        font-size: 0.64rem;
+    }
+
+    .assessmentText {
+        font-size: 0.8rem;
+        line-height: 1.42;
+    }
+
     .insightTabs {
         overflow-x: auto;
         scrollbar-width: none;
@@ -571,10 +658,43 @@
         font-size: 0.74rem;
     }
 
+    .insightList {
+        gap: 0.35rem;
+    }
+
     .insightChip {
-        padding: 0.3rem 0.68rem;
-        font-size: 0.76rem;
-        border-radius: 14px;
+        padding: 0.26rem 0.58rem;
+        font-size: 0.72rem;
+        border-radius: 10px;
+        max-width: 100%;
+        gap: 0.35rem;
+    }
+
+    .insightDot {
+        width: 5px;
+        height: 5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topActionBar {
+        gap: 0.5rem;
+    }
+
+    .pageButton {
+        padding: 0.34rem 0.72rem;
+        font-size: 0.73rem;
+    }
+
+    .detailMetaPill {
+        padding: 0.3rem 0.65rem;
+        font-size: 0.71rem;
+    }
+
+    .heroScorePill,
+    .heroStatusPill {
+        font-size: 0.66rem;
+        padding: 0.18rem 0.48rem;
     }
 }
 
