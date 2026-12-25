@@ -69,10 +69,19 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
         if (delta === undefined || delta === null || delta === 0) {
             return <span className={`${styles.deltaBadge} ${styles.deltaNeutral}`}>—</span>;
         }
+        const unitLabel = Math.abs(delta) === 1 ? 'Credit' : 'Credits';
         if (delta > 0) {
-            return <span className={`${styles.deltaBadge} ${styles.deltaPositive}`}>+{delta} Credits</span>;
+            return (
+                <span className={`${styles.deltaBadge} ${styles.deltaPositive}`}>
+                    +{delta} {unitLabel}
+                </span>
+            );
         }
-        return <span className={`${styles.deltaBadge} ${styles.deltaNegative}`}>{delta} Credits</span>;
+        return (
+            <span className={`${styles.deltaBadge} ${styles.deltaNegative}`}>
+                {delta} {unitLabel}
+            </span>
+        );
     };
 
     const columns: DataTableColumn<BillingTransactionDto>[] = [
@@ -96,11 +105,12 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
                                       ? styles.activityIconUsage
                                       : styles.activityIconOther
                             }`}
+                            aria-hidden="true"
                         >
                             {activity.iconType === 'PURCHASE' ? (
                                 <svg
-                                    width="14"
-                                    height="14"
+                                    width="13"
+                                    height="13"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -113,8 +123,8 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
                                 </svg>
                             ) : (
                                 <svg
-                                    width="14"
-                                    height="14"
+                                    width="13"
+                                    height="13"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -142,7 +152,7 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
         },
         {
             id: 'creditsDelta',
-            header: 'Credits Delta',
+            header: 'Credits',
             render: (tx) => renderDelta(tx.creditsDelta),
         },
         {
@@ -156,33 +166,33 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
     ];
 
     return (
-        <DataTable<BillingTransactionDto>
-            columns={columns}
-            data={transactions}
-            keyExtractor={(tx) => tx.id}
-            isLoading={isLoading}
-            page={page}
-            limit={limit}
-            total={total}
-            onPageChange={onPageChange}
-            emptyTitle="No credit activity yet"
-            emptyDescription="Your credit pack purchases and priority introduction usages will appear here."
-            emptyIcon={
-                <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
-                    <path d="M12 18V6" />
-                </svg>
-            }
-        />
+        <div className={styles.tableSurface}>
+            <DataTable<BillingTransactionDto>
+                columns={columns}
+                data={transactions}
+                keyExtractor={(tx) => tx.id}
+                isLoading={isLoading}
+                page={page}
+                limit={limit}
+                total={total}
+                onPageChange={onPageChange}
+                emptyTitle="No credit activity yet"
+                emptyDescription="Credit pack purchases and priority introduction activity will appear here."
+                emptyIcon={
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                }
+            />
+        </div>
     );
 };
