@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { logout } from '../../auth/slices/auth.slice';
@@ -313,9 +314,10 @@ export const ProfileLayout: React.FC = () => {
     const location = useLocation();
     const shouldReduceMotion = useReducedMotion();
     const { user } = useAppSelector((state) => state.auth);
-    const [logoutUser] = useLogoutUserMutation();
+    const [logoutUser, { isLoading: isLoggingOut }] = useLogoutUserMutation();
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
     const { data: profileResponse } = useGetProfileQuery();
     const liveProfile = profileResponse?.data?.profile || user?.profile;
@@ -357,10 +359,16 @@ export const ProfileLayout: React.FC = () => {
         } catch {
             // Proceed with local cleanup even if backend session is already expired
         } finally {
+            setIsLogoutModalOpen(false);
             dispatch(logout());
             dispatch(authApi.util.resetApiState());
             navigate('/login', { replace: true });
         }
+    };
+
+    const requestLogout = () => {
+        setIsDrawerOpen(false);
+        setIsLogoutModalOpen(true);
     };
 
     const displayName: string = liveProfile?.displayName || 'User';
@@ -461,7 +469,7 @@ export const ProfileLayout: React.FC = () => {
                     <motion.button
                         type="button"
                         className={styles.logoutBtn}
-                        onClick={handleLogout}
+                        onClick={requestLogout}
                         whileHover={shouldReduceMotion ? undefined : { x: 2 }}
                         whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                     >
@@ -581,7 +589,7 @@ export const ProfileLayout: React.FC = () => {
                             </nav>
 
                             <div className={styles.drawerFooter}>
-                                <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+                                <button type="button" className={styles.logoutBtn} onClick={requestLogout}>
                                     <svg
                                         width="17"
                                         height="17"
@@ -610,6 +618,35 @@ export const ProfileLayout: React.FC = () => {
                     <Outlet />
                 </div>
             </main>
+
+            <ConfirmModal
+                isOpen={isLogoutModalOpen}
+                title="Log out?"
+                description="You will need to sign in again to access your account."
+                tone="danger"
+                cancelLabel="Cancel"
+                confirmLabel="Log Out"
+                loadingLabel="Logging out..."
+                isConfirming={isLoggingOut}
+                onConfirm={handleLogout}
+                onClose={() => setIsLogoutModalOpen(false)}
+                icon={
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                }
+            />
         </div>
     );
 };
