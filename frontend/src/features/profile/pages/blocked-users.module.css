@@ -360,6 +360,101 @@
     color: #64748b;
 }
 
+@media (max-width: 768px) {
+    .searchInput {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.95rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .countBadge {
+        padding: 0.26rem 0.62rem;
+        font-size: 0.72rem;
+    }
+
+    .noticeCallout {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.76rem;
+        border-radius: 13px;
+        align-items: flex-start;
+    }
+
+    .controlsRow {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .searchBox {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .searchIcon {
+        left: 0.72rem;
+    }
+
+    .searchInput {
+        padding: 0.44rem 0.75rem 0.44rem 2.05rem;
+    }
+
+    .sortTabs {
+        flex-shrink: 0;
+        padding: 0.2rem;
+    }
+
+    .tabButton {
+        padding: 0.3rem 0.62rem;
+        font-size: 0.72rem;
+    }
+
+    .userCard {
+        padding: 0.82rem 0.9rem;
+        border-radius: 16px;
+        gap: 0.65rem;
+    }
+
+    .userInfoWrap {
+        gap: 0.72rem;
+    }
+
+    .avatar,
+    .avatarFallback {
+        width: 44px;
+        height: 44px;
+        font-size: 1.05rem;
+    }
+
+    .userName {
+        font-size: 0.9rem;
+    }
+
+    .badgePill {
+        font-size: 0.65rem;
+        padding: 0.12rem 0.46rem;
+    }
+
+    .locationText,
+    .metaRow {
+        font-size: 0.72rem;
+    }
+
+    .unblockBtn {
+        padding: 0.36rem 0.78rem;
+        font-size: 0.74rem;
+    }
+
+    .emptyState {
+        padding: 2.25rem 1.15rem;
+        border-radius: 18px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .searchInput,
     .tabButton,
