@@ -1,5 +1,8 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SkeletonDetailLayout } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
@@ -15,6 +18,7 @@ import styles from './lumen-inbox.module.css';
 export const LumenDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
 
     const {
         data: response,
@@ -61,7 +65,14 @@ export const LumenDetailPage: React.FC = () => {
     return (
         <div className={styles.container}>
             <div>
-                <button type="button" onClick={() => navigate(APP_ROUTES.APP.LUMEN)} className={styles.pageButton}>
+                <motion.button
+                    type="button"
+                    onClick={() => navigate(APP_ROUTES.APP.LUMEN)}
+                    whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    className={styles.pageButton}
+                >
                     <svg
                         width="15"
                         height="15"
@@ -76,103 +87,154 @@ export const LumenDetailPage: React.FC = () => {
                         <path d="m15 18-6-6 6-6" />
                     </svg>
                     <span>Back to Lumen Inbox</span>
-                </button>
+                </motion.button>
             </div>
 
-            {isLoading && <div className={styles.stateBox}>Loading recommendation details...</div>}
-            {isError && <div className={styles.errorBox}>{getErrorMessage(error)}</div>}
+            <AnimatePresence mode="wait">
+                {isLoading && (
+                    <motion.div
+                        key="lumen-detail-loading"
+                        initial={shouldReduceMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.2, ease: SILK_EASE }}
+                    >
+                        <SkeletonDetailLayout tone="brand" />
+                    </motion.div>
+                )}
 
-            {recommendation && (
-                <div className={styles.detailGrid}>
-                    <aside className={styles.heroCard}>
-                        {candidate?.profilePhotoUrl ? (
-                            <img src={candidate.profilePhotoUrl} alt={displayName} className={styles.heroPhoto} />
-                        ) : (
-                            <div className={styles.heroFallback}>{displayName.charAt(0).toUpperCase()}</div>
-                        )}
-                        <div className={styles.heroGradient} />
+                {isError && (
+                    <motion.div
+                        key="lumen-detail-error"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.22, ease: SILK_EASE }}
+                        className={styles.errorBox}
+                    >
+                        {getErrorMessage(error)}
+                    </motion.div>
+                )}
 
-                        <div className={styles.heroTopBadges}>
-                            <span className={styles.heroScorePill}>{Math.round(recommendation.matchScore)}% Match</span>
-                            <span className={styles.heroStatusPill}>{LUMEN_STATUS_LABELS[recommendation.status]}</span>
-                        </div>
+                {!isLoading && !isError && recommendation && (
+                    <motion.div
+                        key={recommendation.id}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.28, ease: SILK_EASE }}
+                        className={styles.detailGrid}
+                    >
+                        <motion.aside
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0.01 : 0.34, ease: EXPO_EASE }}
+                            className={styles.heroCard}
+                        >
+                            {candidate?.profilePhotoUrl ? (
+                                <img src={candidate.profilePhotoUrl} alt={displayName} className={styles.heroPhoto} />
+                            ) : (
+                                <div className={styles.heroFallback}>{displayName.charAt(0).toUpperCase()}</div>
+                            )}
+                            <div className={styles.heroGradient} />
 
-                        <div className={styles.heroBottom}>
-                            <h1 className={styles.heroName}>
-                                {displayName}
-                                {candidate?.age ? `, ${candidate.age}` : ''}
-                            </h1>
-                            {locationLabel && <p className={styles.heroLocation}>{locationLabel}</p>}
-
-                            <div className={styles.heroTrustRow}>
-                                {candidate?.isKycVerified && <span className={styles.trustBadge}>KYC Verified</span>}
-                                {candidate?.isPhotoVerified && (
-                                    <span className={styles.trustBadge}>Photo Verified</span>
-                                )}
-                                {recommendation.isInstantMatch && (
-                                    <span className={styles.trustBadge}>Instant Match</span>
-                                )}
+                            <div className={styles.heroTopBadges}>
+                                <span className={styles.heroScorePill}>
+                                    {Math.round(recommendation.matchScore)}% Match
+                                </span>
+                                <span className={styles.heroStatusPill}>
+                                    {LUMEN_STATUS_LABELS[recommendation.status]}
+                                </span>
                             </div>
+
+                            <div className={styles.heroBottom}>
+                                <h1 className={styles.heroName}>
+                                    {displayName}
+                                    {candidate?.age ? `, ${candidate.age}` : ''}
+                                </h1>
+                                {locationLabel && <p className={styles.heroLocation}>{locationLabel}</p>}
+
+                                <div className={styles.heroTrustRow}>
+                                    {candidate?.isKycVerified && (
+                                        <span className={styles.trustBadge}>KYC Verified</span>
+                                    )}
+                                    {candidate?.isPhotoVerified && (
+                                        <span className={styles.trustBadge}>Photo Verified</span>
+                                    )}
+                                    {recommendation.isInstantMatch && (
+                                        <span className={styles.trustBadge}>Instant Match</span>
+                                    )}
+                                </div>
+                            </div>
+                        </motion.aside>
+
+                        <div className={styles.detailColumn}>
+                            <motion.section
+                                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0.01 : 0.36,
+                                    delay: 0.04,
+                                    ease: EXPO_EASE,
+                                }}
+                                className={styles.detailCard}
+                            >
+                                <p className={styles.assessmentText}>{recommendation.assessment}</p>
+
+                                {recommendation.compatibilityHighlights.length > 0 && (
+                                    <div className={styles.insightGroup}>
+                                        <h2 className={styles.sectionHeading}>Compatibility Highlights</h2>
+                                        <div className={styles.chipGrid}>
+                                            {recommendation.compatibilityHighlights.map((item, idx) => (
+                                                <span key={idx} className={styles.insightChip}>
+                                                    {item}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {recommendation.selectionReasons.length > 0 && (
+                                    <div className={styles.insightGroup}>
+                                        <h2 className={styles.sectionHeading}>Why You Match</h2>
+                                        <div className={styles.chipGrid}>
+                                            {recommendation.selectionReasons.map((item, idx) => (
+                                                <span key={idx} className={styles.insightChip}>
+                                                    {item}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {recommendation.alignmentAreas.length > 0 && (
+                                    <div className={styles.insightGroup}>
+                                        <h2 className={styles.sectionHeading}>Alignment Areas</h2>
+                                        <div className={styles.chipGrid}>
+                                            {recommendation.alignmentAreas.map((item, idx) => (
+                                                <span key={idx} className={styles.insightChip}>
+                                                    {item}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.section>
+
+                            <LumenDraftEditor
+                                key={recommendation.id}
+                                initialDraft={recommendation.initialDraftMessage}
+                                finalSentMessage={recommendation.finalSentMessage}
+                                draftEdited={recommendation.draftEdited}
+                                status={recommendation.status}
+                                isSubmitting={isApproving || isDiscarding}
+                                onApprove={handleApprove}
+                                onDiscard={handleDiscard}
+                            />
                         </div>
-                    </aside>
-
-                    <div className={styles.detailColumn}>
-                        <section className={styles.detailCard}>
-                            <p className={styles.assessmentText}>{recommendation.assessment}</p>
-
-                            {recommendation.compatibilityHighlights.length > 0 && (
-                                <div className={styles.insightGroup}>
-                                    <h2 className={styles.sectionHeading}>Compatibility Highlights</h2>
-                                    <div className={styles.chipGrid}>
-                                        {recommendation.compatibilityHighlights.map((item, idx) => (
-                                            <span key={idx} className={styles.insightChip}>
-                                                {item}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {recommendation.selectionReasons.length > 0 && (
-                                <div className={styles.insightGroup}>
-                                    <h2 className={styles.sectionHeading}>Why You Match</h2>
-                                    <div className={styles.chipGrid}>
-                                        {recommendation.selectionReasons.map((item, idx) => (
-                                            <span key={idx} className={styles.insightChip}>
-                                                {item}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {recommendation.alignmentAreas.length > 0 && (
-                                <div className={styles.insightGroup}>
-                                    <h2 className={styles.sectionHeading}>Alignment Areas</h2>
-                                    <div className={styles.chipGrid}>
-                                        {recommendation.alignmentAreas.map((item, idx) => (
-                                            <span key={idx} className={styles.insightChip}>
-                                                {item}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </section>
-
-                        <LumenDraftEditor
-                            key={recommendation.id}
-                            initialDraft={recommendation.initialDraftMessage}
-                            finalSentMessage={recommendation.finalSentMessage}
-                            draftEdited={recommendation.draftEdited}
-                            status={recommendation.status}
-                            isSubmitting={isApproving || isDiscarding}
-                            onApprove={handleApprove}
-                            onDiscard={handleDiscard}
-                        />
-                    </div>
-                </div>
-            )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };

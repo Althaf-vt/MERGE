@@ -1,10 +1,13 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE } from '../../../shared/components/motion';
 import { LUMEN_RECOMMENDATION_STATUS, LUMEN_STATUS_LABELS } from '../constants/lumen.constants';
 import type { LumenRecommendationDto, LumenRecommendationStatus } from '../types/lumen.types';
 import styles from './lumen-recommendation-card.module.css';
 
 interface LumenRecommendationCardProps {
     recommendation: LumenRecommendationDto;
+    index?: number;
     onOpenDetail: (id: string) => void;
 }
 
@@ -15,7 +18,38 @@ const STATUS_STYLE_MAP: Record<LumenRecommendationStatus, string> = {
     EXPIRED: styles.statusExpired,
 };
 
-const formatDateLabel = (isoDate: string): string => {
+const formatCompactDate = (isoDate: string): string => {
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) {
+        return isoDate;
+    }
+    return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+const formatCompactExpiry = (isoDate: string): string => {
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) {
+        return isoDate;
+    }
+    const diffMs = parsed.getTime() - Date.now();
+    if (diffMs <= 0) {
+        return 'Expired';
+    }
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    if (hours < 1) {
+        return '< 1h left';
+    }
+    if (hours < 24) {
+        return `${hours}h left`;
+    }
+    const days = Math.ceil(hours / 24);
+    if (days <= 7) {
+        return `${days}d left`;
+    }
+    return formatCompactDate(isoDate);
+};
+
+const formatFullDateTitle = (isoDate: string): string => {
     const parsed = new Date(isoDate);
     if (Number.isNaN(parsed.getTime())) {
         return isoDate;
@@ -23,7 +57,12 @@ const formatDateLabel = (isoDate: string): string => {
     return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
-export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = ({ recommendation, onOpenDetail }) => {
+export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = ({
+    recommendation,
+    index = 0,
+    onOpenDetail,
+}) => {
+    const shouldReduceMotion = useReducedMotion();
     const isPending = recommendation.status === LUMEN_RECOMMENDATION_STATUS.PENDING;
     const statusClass = STATUS_STYLE_MAP[recommendation.status];
     const candidate = recommendation.candidate;
@@ -31,7 +70,18 @@ export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = (
     const locationLabel = [candidate?.city, candidate?.country].filter(Boolean).join(', ');
 
     return (
-        <article className={styles.card} onClick={() => onOpenDetail(recommendation.id)}>
+        <motion.article
+            className={styles.card}
+            onClick={() => onOpenDetail(recommendation.id)}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+                duration: shouldReduceMotion ? 0.01 : 0.38,
+                delay: shouldReduceMotion ? 0 : Math.min(index * 0.04, 0.24),
+                ease: EXPO_EASE,
+            }}
+            whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+        >
             <div className={styles.mediaWrap}>
                 {candidate?.profilePhotoUrl ? (
                     <img src={candidate.profilePhotoUrl} alt={displayName} className={styles.photo} />
@@ -74,10 +124,11 @@ export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = (
             </div>
 
             <div className={styles.body}>
-                <div className={styles.metaStrip}>
-                    <span className={styles.codeBadge}>{recommendation.recommendationCode}</span>
-                    {recommendation.isInstantMatch && <span className={styles.matchBadge}>Instant Match</span>}
-                </div>
+                {recommendation.isInstantMatch && (
+                    <div className={styles.metaStrip}>
+                        <span className={styles.matchBadge}>Instant Match</span>
+                    </div>
+                )}
 
                 <p className={styles.assessment}>{recommendation.assessment}</p>
 
@@ -92,7 +143,16 @@ export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = (
                 )}
 
                 <div className={styles.footer}>
-                    <span className={styles.timestamp}>
+                    <span
+                        className={styles.timestamp}
+                        title={
+                            isPending
+                                ? `Expires ${formatFullDateTitle(recommendation.expiresAt)}`
+                                : recommendation.actedAt
+                                  ? `Updated ${formatFullDateTitle(recommendation.actedAt)}`
+                                  : recommendation.scheduledForLocalDate
+                        }
+                    >
                         <svg
                             width="13"
                             height="13"
@@ -108,17 +168,20 @@ export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = (
                             <polyline points="12 6 12 12 16 14" />
                         </svg>
                         {isPending
-                            ? `Expires ${formatDateLabel(recommendation.expiresAt)}`
+                            ? formatCompactExpiry(recommendation.expiresAt)
                             : recommendation.actedAt
-                              ? `Updated ${formatDateLabel(recommendation.actedAt)}`
+                              ? formatCompactDate(recommendation.actedAt)
                               : recommendation.scheduledForLocalDate}
                     </span>
-                    <button
+                    <motion.button
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
                             onOpenDetail(recommendation.id);
                         }}
+                        whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                         className={styles.actionButton}
                     >
                         <span>{isPending ? 'Review & Send' : 'View'}</span>
@@ -136,9 +199,9 @@ export const LumenRecommendationCard: React.FC<LumenRecommendationCardProps> = (
                             <path d="M5 12h14" />
                             <path d="m12 5 7 7-7 7" />
                         </svg>
-                    </button>
+                    </motion.button>
                 </div>
             </div>
-        </article>
+        </motion.article>
     );
 };

@@ -1,33 +1,30 @@
 .card {
     background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow:
-        0 10px 28px -8px rgba(109, 40, 217, 0.08),
-        0 4px 12px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.06);
     transition:
-        transform 0.22s ease,
-        box-shadow 0.22s ease,
-        border-color 0.22s ease;
+        box-shadow 0.24s ease,
+        border-color 0.24s ease;
     cursor: pointer;
+    will-change: transform;
 }
 
 .card:hover {
-    transform: translateY(-4px);
     box-shadow:
-        0 20px 36px -10px rgba(109, 40, 217, 0.16),
-        0 8px 18px rgba(0, 0, 0, 0.06);
-    border-color: rgba(109, 40, 217, 0.25);
+        0 18px 34px -12px rgba(109, 40, 217, 0.14),
+        0 6px 16px -6px rgba(15, 23, 42, 0.06);
+    border-color: rgba(109, 40, 217, 0.22);
 }
 
 .mediaWrap {
     position: relative;
     width: 100%;
-    height: 168px;
-    background: #0f172a;
+    aspect-ratio: 4 / 3.7;
+    background: #f5f3ff;
     overflow: hidden;
 }
 
@@ -35,8 +32,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     display: block;
-    transition: transform 0.35s ease;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .photo {
@@ -49,13 +47,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #312e81 0%, #5b21b6 55%, #7c3aed 100%);
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
 }
 
 .fallbackInitial {
-    font-size: 3.5rem;
+    font-size: 3.25rem;
     font-weight: 800;
-    color: #ffffff;
+    color: #5b21b6;
 }
 
 .mediaGradient {
@@ -91,30 +89,33 @@
     background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
     padding: 0.22rem 0.55rem;
     border-radius: 9999px;
+    white-space: nowrap;
+    flex-shrink: 0;
     box-shadow: 0 4px 12px rgba(109, 40, 217, 0.35);
 }
 
 .statusBadge {
     font-size: 0.68rem;
     font-weight: 700;
-    padding: 0.2rem 0.52rem;
+    padding: 0.2rem 0.54rem;
     border-radius: 9999px;
-    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .statusPending {
     color: #fef3c7;
-    background: rgba(180, 83, 9, 0.82);
+    background: rgba(146, 64, 14, 0.9);
 }
 
 .statusApproved {
     color: #d1fae5;
-    background: rgba(4, 120, 87, 0.85);
+    background: rgba(4, 120, 87, 0.92);
 }
 
 .statusDiscarded {
     color: #e2e8f0;
-    background: rgba(51, 65, 85, 0.85);
+    background: rgba(51, 65, 85, 0.92);
 }
 
 .statusExpired {
@@ -145,10 +146,10 @@
 }
 
 .body {
-    padding: 0.75rem 0.9rem 0.85rem;
+    padding: 0.65rem 0.85rem 0.75rem;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.42rem;
     flex: 1;
 }
 
@@ -158,16 +159,6 @@
     justify-content: space-between;
     gap: 0.5rem;
     flex-wrap: wrap;
-}
-
-.codeBadge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #64748b;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    padding: 0.2rem 0.55rem;
-    border-radius: 9999px;
 }
 
 .matchBadge {
@@ -208,8 +199,8 @@
 
 .footer {
     margin-top: auto;
-    padding-top: 0.55rem;
-    border-top: 1px solid #f1f5f9;
+    padding-top: 0.48rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -220,15 +211,17 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: #64748b;
+    white-space: nowrap;
 }
 
 .actionButton {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.34rem 0.72rem;
+    gap: 0.28rem;
+    padding: 0.36rem 0.78rem;
     border-radius: 9999px;
     border: none;
     background: #6d28d9;
@@ -236,9 +229,103 @@
     font-size: 0.73rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
+    box-shadow: 0 3px 10px rgba(109, 40, 217, 0.22);
+    transition:
+        background-color 0.16s ease,
+        box-shadow 0.16s ease;
 }
 
 .actionButton:hover {
     background: #5b21b6;
+    box-shadow: 0 5px 14px rgba(109, 40, 217, 0.28);
+}
+
+.actionButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .card {
+        border-radius: 16px;
+    }
+
+    .topOverlay {
+        top: 0.45rem;
+        left: 0.45rem;
+        right: 0.45rem;
+        gap: 0.25rem;
+    }
+
+    .scoreBadge,
+    .statusBadge {
+        font-size: 0.59rem;
+        padding: 0.16rem 0.42rem;
+        gap: 0.18rem;
+    }
+
+    .scoreBadge svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    .bottomOverlay {
+        bottom: 0.45rem;
+        left: 0.5rem;
+        right: 0.5rem;
+    }
+
+    .candidateName {
+        font-size: 0.86rem;
+    }
+
+    .candidateLocation {
+        font-size: 0.66rem;
+    }
+
+    .body {
+        padding: 0.5rem 0.58rem 0.58rem;
+        gap: 0.34rem;
+    }
+
+    .assessment {
+        font-size: 0.72rem;
+        line-height: 1.35;
+    }
+
+    .highlightChips {
+        gap: 0.25rem;
+    }
+
+    .highlightChip {
+        font-size: 0.63rem;
+        padding: 0.14rem 0.42rem;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .footer {
+        padding-top: 0.4rem;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+    }
+
+    .timestamp {
+        font-size: 0.64rem;
+    }
+
+    .actionButton {
+        padding: 0.28rem 0.56rem;
+        font-size: 0.67rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .photo,
+    .actionButton {
+        transition: none;
+    }
 }

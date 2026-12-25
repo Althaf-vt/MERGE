@@ -22,11 +22,15 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    font-size: 0.75rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.08) 0%, rgba(236, 72, 153, 0.08) 100%);
+    border: 1px solid rgba(109, 40, 217, 0.14);
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #6d28d9;
+    letter-spacing: 0.06em;
+    color: #5b21b6;
 }
 
 .title {
@@ -51,70 +55,205 @@
 }
 
 .metrics {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.45rem;
 }
 
 .metricPill {
-    padding: 0.3rem 0.75rem;
-    border-radius: 9999px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    font-size: 0.8rem;
-    color: #475569;
-}
-
-.toggleButton {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0.5rem 0.9rem;
+    gap: 0.42rem;
+    padding: 0.36rem 0.8rem;
     border-radius: 9999px;
-    border: 1px solid transparent;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.toggleButton:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.toggleActive {
-    background: rgba(109, 40, 217, 0.1);
-    color: #5b21b6;
-    border-color: rgba(109, 40, 217, 0.25);
-}
-
-.toggleInactive {
-    background: #f1f5f9;
-    color: #475569;
-    border-color: #cbd5e1;
-}
-
-.toggleTrack {
-    width: 34px;
-    height: 18px;
-    border-radius: 9999px;
-    background: currentColor;
-    position: relative;
-    opacity: 0.85;
-}
-
-.toggleThumb {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
     background: #ffffff;
-    transition: transform 0.2s ease;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    font-size: 0.78rem;
 }
 
-.toggleActive .toggleThumb {
-    transform: translateX(16px);
+.metricDotToday,
+.metricDotPending {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.metricDotToday {
+    background: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+}
+
+.metricDotPending {
+    background: #ec4899;
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.14);
+}
+
+.metricLabel {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.metricValue {
+    color: #0f172a;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.toggleCard {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.38rem 0.44rem 0.38rem 0.88rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+    transition:
+        border-color 0.24s ease,
+        background-color 0.24s ease,
+        box-shadow 0.24s ease;
+}
+
+.toggleCardActive {
+    background: linear-gradient(135deg, rgba(245, 243, 255, 0.85) 0%, rgba(252, 231, 243, 0.55) 100%);
+    border-color: rgba(109, 40, 217, 0.18);
+    box-shadow: 0 4px 14px -4px rgba(109, 40, 217, 0.14);
+}
+
+.toggleStatusText {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    transition: color 0.2s ease;
+}
+
+.toggleCardActive .toggleStatusText {
+    color: #5b21b6;
+}
+
+.toggleSwitch {
+    width: 40px;
+    height: 22px;
+    background: #e2e8f0;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 9999px;
+    padding: 2px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s ease,
+        box-shadow 0.24s ease;
+}
+
+.toggleSwitch:hover:not(:disabled) {
+    background: #cbd5e1;
+}
+
+.toggleSwitchActive {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25);
+}
+
+.toggleSwitchActive:hover:not(:disabled) {
+    background: #5b21b6;
+}
+
+.toggleSwitch:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.toggleSwitch:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.toggleKnob {
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+    display: block;
+    will-change: transform;
+}
+
+@media (max-width: 768px) {
+    .controls {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.55rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .quotaPageHeader {
+        margin-bottom: 0.25rem;
+    }
+
+    .quotaPageHeader > div:first-child > p {
+        display: none;
+    }
+
+    .controls {
+        flex-wrap: nowrap;
+        gap: 0.35rem;
+    }
+
+    .metrics {
+        flex-wrap: nowrap;
+        gap: 0.28rem;
+        min-width: 0;
+    }
+
+    .metricPill {
+        padding: 0.26rem 0.52rem;
+        font-size: 0.69rem;
+        gap: 0.28rem;
+        white-space: nowrap;
+    }
+
+    .metricDotToday,
+    .metricDotPending {
+        width: 5px;
+        height: 5px;
+    }
+
+    .toggleCard {
+        padding: 0.22rem 0.26rem 0.22rem 0.58rem;
+        gap: 0.4rem;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .toggleStatusText {
+        font-size: 0.69rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .eyebrow {
+        font-size: 0.66rem;
+        padding: 0.2rem 0.54rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggleCard,
+    .toggleStatusText,
+    .toggleSwitch {
+        transition: none;
+    }
 }
