@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
+import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import { SkeletonDetailLayout } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -46,6 +47,7 @@ export const UserPreferencesPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<PreferencesTabKey>('discovery');
     const [hoveredTab, setHoveredTab] = useState<PreferencesTabKey | null>(null);
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+    const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
 
     const [initialData, setInitialData] = useState<PreferencesFormData | null>(null);
     const [formData, setFormData] = useState<PreferencesFormData>(DEFAULT_PREFERENCES_FORM);
@@ -204,6 +206,39 @@ export const UserPreferencesPage: React.FC = () => {
                             Unsaved changes
                         </span>
                     ) : undefined
+                }
+                actions={
+                    <motion.button
+                        type="button"
+                        onClick={() => setIsSummaryModalOpen(true)}
+                        whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                        className={styles.mobileSummaryBtn}
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <line x1="4" y1="21" x2="4" y2="14" />
+                            <line x1="4" y1="10" x2="4" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12" y2="3" />
+                            <line x1="20" y1="21" x2="20" y2="16" />
+                            <line x1="20" y1="12" x2="20" y2="3" />
+                            <line x1="1" y1="14" x2="7" y2="14" />
+                            <line x1="9" y1="8" x2="15" y2="8" />
+                            <line x1="17" y1="16" x2="23" y2="16" />
+                        </svg>
+                        <span>Summary</span>
+                    </motion.button>
                 }
             />
 
@@ -637,6 +672,43 @@ export const UserPreferencesPage: React.FC = () => {
                 onConfirm={handleConfirmReset}
                 onClose={() => setIsResetModalOpen(false)}
             />
+
+            <Modal
+                isOpen={isSummaryModalOpen}
+                onClose={() => setIsSummaryModalOpen(false)}
+                size="sm"
+                ariaLabel="Active Summary"
+            >
+                <div className={styles.summaryModalBody}>
+                    <h3 className={styles.sideCardTitle}>Active Summary</h3>
+                    <div className={styles.summaryRows}>
+                        <div className={styles.summaryRow}>
+                            <span className={styles.summaryLabel}>Age Range</span>
+                            <strong className={styles.summaryValue}>
+                                {formData.preferredAgeMin} – {formData.preferredAgeMax}
+                            </strong>
+                        </div>
+                        <div className={styles.summaryRow}>
+                            <span className={styles.summaryLabel}>Intent</span>
+                            <strong className={styles.summaryValue}>{selectedIntentLabel}</strong>
+                        </div>
+                        <div className={styles.summaryRow}>
+                            <span className={styles.summaryLabel}>Adoption / Kids</span>
+                            <strong className={styles.summaryValue}>{selectedAdoptionLabel}</strong>
+                        </div>
+                    </div>
+
+                    {formData.preferredGender.length > 0 && (
+                        <div className={styles.activeTagWrap}>
+                            {formData.preferredGender.map((g) => (
+                                <span key={g} className={styles.activeTag}>
+                                    {g}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </Modal>
         </div>
     );
 };
