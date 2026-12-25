@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { SkeletonList } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { CHAT_INBOX_TABS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatInboxTab } from '../types/chat.types';
@@ -90,7 +91,6 @@ export const ChatInboxList = ({
     onReportConversation,
 }: ChatInboxListProps) => {
     const [activeMenu, setActiveMenu] = useState<ActiveRowMenuState | null>(null);
-    const [hoveredTab, setHoveredTab] = useState<ChatInboxTab | null>(null);
     const shouldReduceMotion = useReducedMotion();
     const hasRowActions = Boolean(
         onToggleMuteConversation ||
@@ -115,53 +115,16 @@ export const ChatInboxList = ({
 
     return (
         <aside className={styles.sidebar} aria-label="Chat inbox">
-            <div
-                className={styles.tabs}
-                role="tablist"
-                aria-label="Inbox categories"
-                onMouseLeave={() => setHoveredTab(null)}
-            >
-                {CHAT_INBOX_TABS.map((tab) => {
-                    const isActive = tab.value === activeTab;
-                    const isHovered = tab.value === hoveredTab;
-                    return (
-                        <button
-                            key={tab.value}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
-                            onClick={() => onTabChange(tab.value)}
-                            onMouseEnter={() => setHoveredTab(tab.value)}
-                        >
-                            {isHovered && !isActive && (
-                                <motion.span
-                                    layoutId="chat-tab-hover-pill"
-                                    className={styles.hoverPill}
-                                    transition={
-                                        shouldReduceMotion
-                                            ? { duration: 0 }
-                                            : { type: 'spring', stiffness: 360, damping: 32 }
-                                    }
-                                    aria-hidden="true"
-                                />
-                            )}
-                            {isActive && (
-                                <motion.span
-                                    layoutId="chat-tab-active-pill"
-                                    className={styles.activePill}
-                                    transition={
-                                        shouldReduceMotion
-                                            ? { duration: 0 }
-                                            : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                    }
-                                    aria-hidden="true"
-                                />
-                            )}
-                            <span className={styles.tabLabel}>{tab.label}</span>
-                        </button>
-                    );
-                })}
+            <div className={styles.tabs}>
+                <PillTabs<ChatInboxTab>
+                    items={CHAT_INBOX_TABS.map((tab) => ({ key: tab.value, label: tab.label }))}
+                    activeKey={activeTab}
+                    onChange={onTabChange}
+                    layoutIdPrefix="chat-tab"
+                    ariaLabel="Inbox categories"
+                    size="sm"
+                    fullWidth
+                />
             </div>
 
             <div className={styles.listBody}>

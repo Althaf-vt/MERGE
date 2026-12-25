@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { SkeletonList } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
@@ -21,7 +22,6 @@ export const BlockedUsersPage: React.FC = () => {
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [sortBy, setSortBy] = useState<SortOrder>('RECENT');
-    const [hoveredSort, setHoveredSort] = useState<SortOrder | null>(null);
     const [unblockTarget, setUnblockTarget] = useState<{ id: string; name: string } | null>(null);
 
     const { data: response, isLoading } = useGetBlockedUsersQuery({ search: debouncedSearch, sortBy });
@@ -117,52 +117,14 @@ export const BlockedUsersPage: React.FC = () => {
                     />
                 </div>
 
-                <nav
-                    className={styles.sortTabs}
-                    role="tablist"
-                    aria-label="Sort blocked users"
-                    onMouseLeave={() => setHoveredSort(null)}
-                >
-                    {SORT_TABS.map((tab) => {
-                        const isActive = sortBy === tab.key;
-                        const isHovered = hoveredSort === tab.key;
-                        return (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => setSortBy(tab.key)}
-                                onMouseEnter={() => setHoveredSort(tab.key)}
-                                className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
-                            >
-                                {isHovered && !isActive && (
-                                    <motion.span
-                                        layoutId="blocked-hover-pill"
-                                        className={styles.tabHoverPill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 360, damping: 32 }
-                                        }
-                                    />
-                                )}
-                                {isActive && (
-                                    <motion.span
-                                        layoutId="blocked-active-pill"
-                                        className={styles.tabActivePill}
-                                        transition={
-                                            shouldReduceMotion
-                                                ? { duration: 0.01 }
-                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
-                                        }
-                                    />
-                                )}
-                                <span className={styles.tabLabel}>{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                <PillTabs<SortOrder>
+                    items={SORT_TABS}
+                    activeKey={sortBy}
+                    onChange={setSortBy}
+                    layoutIdPrefix="blocked-sort"
+                    ariaLabel="Sort blocked users"
+                    size="sm"
+                />
             </div>
 
             <AnimatePresence mode="wait">

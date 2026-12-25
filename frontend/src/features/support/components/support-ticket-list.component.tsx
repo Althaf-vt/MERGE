@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { SUPPORT_TICKET_CATEGORY_LABELS, SUPPORT_TICKET_STATUS_LABELS } from '../constants/support.constants';
 import type { SupportTicketSummaryResponseDto, TicketStatus } from '../types/support.types';
@@ -84,7 +85,6 @@ export const SupportTicketList = ({
 }: SupportTicketListProps) => {
     const shouldReduceMotion = useReducedMotion();
     const [activeFilter, setActiveFilter] = useState<TicketFilterTab>('ALL');
-    const [hoveredFilter, setHoveredFilter] = useState<TicketFilterTab | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
 
     const filterCounts = useMemo(
@@ -113,11 +113,11 @@ export const SupportTicketList = ({
         });
     }, [tickets, activeFilter, searchQuery]);
 
-    const filterTabs: { id: TicketFilterTab; label: string; count: number }[] = [
-        { id: 'ALL', label: 'All', count: filterCounts.ALL },
-        { id: 'ACTIVE', label: 'Active', count: filterCounts.ACTIVE },
-        { id: 'WAITING_FOR_USER', label: 'Awaiting', count: filterCounts.WAITING_FOR_USER },
-        { id: 'RESOLVED_CLOSED', label: 'Resolved', count: filterCounts.RESOLVED_CLOSED },
+    const filterTabs: { key: TicketFilterTab; label: string; count: number }[] = [
+        { key: 'ALL', label: 'All', count: filterCounts.ALL },
+        { key: 'ACTIVE', label: 'Active', count: filterCounts.ACTIVE },
+        { key: 'WAITING_FOR_USER', label: 'Awaiting', count: filterCounts.WAITING_FOR_USER },
+        { key: 'RESOLVED_CLOSED', label: 'Resolved', count: filterCounts.RESOLVED_CLOSED },
     ];
 
     const viewKey = isLoading
@@ -134,48 +134,14 @@ export const SupportTicketList = ({
         <section className={styles.listSection} aria-label="Support tickets">
             {!isLoading && !errorMessage && tickets.length > 0 && (
                 <div className={styles.controlsBar}>
-                    <div
-                        className={styles.filterTrack}
-                        role="tablist"
-                        aria-label="Filter support tickets"
-                        onMouseLeave={() => setHoveredFilter(null)}
-                    >
-                        {filterTabs.map((tab) => {
-                            const isActive = activeFilter === tab.id;
-                            const isHovered = hoveredFilter === tab.id;
-
-                            return (
-                                <button
-                                    key={tab.id}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={isActive}
-                                    className={`${styles.filterTab} ${isActive ? styles.filterTabActive : ''}`}
-                                    onClick={() => setActiveFilter(tab.id)}
-                                    onMouseEnter={() => setHoveredFilter(tab.id)}
-                                >
-                                    {isHovered && !isActive && !shouldReduceMotion && (
-                                        <motion.span
-                                            layoutId="support-filter-hover-pill"
-                                            className={styles.filterHoverPill}
-                                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                                            aria-hidden="true"
-                                        />
-                                    )}
-                                    {isActive && !shouldReduceMotion && (
-                                        <motion.span
-                                            layoutId="support-filter-active-pill"
-                                            className={styles.filterActivePill}
-                                            transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
-                                            aria-hidden="true"
-                                        />
-                                    )}
-                                    <span className={styles.filterLabel}>{tab.label}</span>
-                                    <span className={styles.filterCount}>{tab.count}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <PillTabs<TicketFilterTab>
+                        items={filterTabs}
+                        activeKey={activeFilter}
+                        onChange={setActiveFilter}
+                        layoutIdPrefix="support-filter"
+                        ariaLabel="Filter support tickets"
+                        size="sm"
+                    />
 
                     <div className={styles.searchBox}>
                         <svg
