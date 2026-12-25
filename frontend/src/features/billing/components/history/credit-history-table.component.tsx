@@ -25,6 +25,17 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
         }
     };
 
+    const formatShortDate = (dateStr: string) => {
+        const parsed = new Date(dateStr);
+        if (Number.isNaN(parsed.getTime())) {
+            return dateStr;
+        }
+        const day = String(parsed.getDate()).padStart(2, '0');
+        const month = String(parsed.getMonth() + 1).padStart(2, '0');
+        const year = String(parsed.getFullYear()).slice(-2);
+        return `${day}-${month}-${year}`;
+    };
+
     const getActivityDetails = (tx: BillingTransactionDto) => {
         if (tx.type === 'CREDIT_PURCHASE') {
             return {
@@ -88,7 +99,12 @@ export const CreditHistoryTable: React.FC<CreditHistoryTableProps> = ({
         {
             id: 'date',
             header: 'Date',
-            render: (tx) => <span className={styles.dateText}>{formatDate(tx.createdAt)}</span>,
+            render: (tx) => (
+                <>
+                    <span className={`${styles.dateText} ${styles.dateDesktop}`}>{formatDate(tx.createdAt)}</span>
+                    <span className={`${styles.dateText} ${styles.dateMobile}`}>{formatShortDate(tx.createdAt)}</span>
+                </>
+            ),
         },
         {
             id: 'activity',

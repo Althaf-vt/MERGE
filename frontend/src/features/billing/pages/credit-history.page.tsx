@@ -29,19 +29,6 @@ export const CreditHistoryPage: React.FC = () => {
         .filter((t) => t.type === 'CREDIT_SPENT' && t.status === 'COMPLETED')
         .reduce((sum, t) => sum + Math.abs(t.creditsDelta || 0), 0);
 
-    const formatDate = (dateStr?: string | null) => {
-        if (!dateStr) return 'Never';
-        try {
-            return new Date(dateStr).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-            });
-        } catch {
-            return dateStr;
-        }
-    };
-
     return (
         <motion.div
             className={styles.pageContainer}
@@ -124,20 +111,6 @@ export const CreditHistoryPage: React.FC = () => {
                         <span className={styles.metricLabel}>Recent Used</span>
                         <span className={`${styles.metricValue} ${styles.metricNegative}`}>
                             {isHistoryLoading ? '...' : `-${totalUsedInView}`}
-                        </span>
-                    </div>
-
-                    <div className={styles.metricItem}>
-                        <span className={styles.metricLabel}>Last Updated</span>
-                        <span className={styles.metricValue}>
-                            {isBalanceLoading ? '...' : formatDate(creditBalance?.updatedAt)}
-                        </span>
-                    </div>
-
-                    <div className={styles.metricItem}>
-                        <span className={styles.metricLabel}>Status</span>
-                        <span className={availableCredits > 0 ? styles.statusBadgeActive : styles.statusBadgeZero}>
-                            {availableCredits > 0 ? 'Active' : 'Zero Balance'}
                         </span>
                     </div>
                 </div>
