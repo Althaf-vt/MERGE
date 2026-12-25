@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAppSelector } from '../../../app/hooks';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
@@ -36,10 +36,10 @@ type EditProfileTabKey = 'basics' | 'identity' | 'lifestyle' | 'relationship' | 
 
 const EDIT_PROFILE_TABS: readonly { key: EditProfileTabKey; label: string }[] = [
     { key: 'basics', label: 'Basics' },
-    { key: 'identity', label: 'Identity & Work' },
+    { key: 'identity', label: 'Identity' },
     { key: 'lifestyle', label: 'Lifestyle' },
     { key: 'relationship', label: 'Relationship' },
-    { key: 'interests', label: 'Traits & Interests' },
+    { key: 'interests', label: 'Interests' },
 ];
 
 export const EditProfilePage: React.FC = () => {
@@ -56,6 +56,32 @@ export const EditProfilePage: React.FC = () => {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
     const bioRef = useRef<HTMLTextAreaElement | null>(null);
+    const bioObserverRef = useRef<ResizeObserver | null>(null);
+
+    const syncBioHeight = useCallback((el: HTMLTextAreaElement | null) => {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.max(el.scrollHeight + 2, 84)}px`;
+    }, []);
+
+    const setBioTextareaRef = useCallback(
+        (node: HTMLTextAreaElement | null) => {
+            if (bioObserverRef.current) {
+                bioObserverRef.current.disconnect();
+                bioObserverRef.current = null;
+            }
+            bioRef.current = node;
+            if (!node) return;
+
+            syncBioHeight(node);
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(() => syncBioHeight(node));
+                observer.observe(node);
+                bioObserverRef.current = observer;
+            }
+        },
+        [syncBioHeight],
+    );
 
     const [initialData, setInitialData] = useState<EditProfileFormData | null>(null);
     const [formData, setFormData] = useState<EditProfileFormData>({
@@ -127,12 +153,9 @@ export const EditProfilePage: React.FC = () => {
         }
     }
 
-    useLayoutEffect(() => {
-        const el = bioRef.current;
-        if (!el) return;
-        el.style.height = '0px';
-        el.style.height = `${Math.max(el.scrollHeight, 96)}px`;
-    }, [formData.bio, activeTab]);
+    useEffect(() => {
+        syncBioHeight(bioRef.current);
+    }, [formData.bio, syncBioHeight]);
 
     const isDirty = Boolean(initialData) && JSON.stringify(formData) !== JSON.stringify(initialData);
 
@@ -389,7 +412,6 @@ export const EditProfilePage: React.FC = () => {
                         <div className={styles.cardHeader}>
                             <div>
                                 <h2 className={styles.cardTitle}>Basic Information</h2>
-                                <p className={styles.cardSubtitle}>Your name, headline tag, and story.</p>
                             </div>
                         </div>
 
@@ -431,11 +453,11 @@ export const EditProfilePage: React.FC = () => {
                             </div>
                             <textarea
                                 id="bio"
-                                ref={bioRef}
+                                ref={setBioTextareaRef}
                                 name="bio"
                                 value={formData.bio}
                                 onChange={handleInputChange}
-                                rows={3}
+                                rows={2}
                                 maxLength={1000}
                                 placeholder="Share what lights you up, what you're looking for, and a favorite story..."
                             />
@@ -458,7 +480,6 @@ export const EditProfilePage: React.FC = () => {
                             <div className={styles.cardHeader}>
                                 <div>
                                     <h2 className={styles.cardTitle}>Identity Details</h2>
-                                    <p className={styles.cardSubtitle}>How you identify and want to be addressed.</p>
                                 </div>
                             </div>
                             <div className={styles.grid2}>
@@ -533,9 +554,6 @@ export const EditProfilePage: React.FC = () => {
                             <div className={styles.cardHeader}>
                                 <div>
                                     <h2 className={styles.cardTitle}>Background & Work</h2>
-                                    <p className={styles.cardSubtitle}>
-                                        Your height, languages, career, and education.
-                                    </p>
                                 </div>
                             </div>
                             <div className={styles.grid2}>
@@ -642,7 +660,6 @@ export const EditProfilePage: React.FC = () => {
                         <div className={styles.cardHeader}>
                             <div>
                                 <h2 className={styles.cardTitle}>Lifestyle</h2>
-                                <p className={styles.cardSubtitle}>Daily habits and accessibility context.</p>
                             </div>
                         </div>
                         <div className={styles.grid2}>
@@ -722,7 +739,6 @@ export const EditProfilePage: React.FC = () => {
                         <div className={styles.cardHeader}>
                             <div>
                                 <h2 className={styles.cardTitle}>Relationship</h2>
-                                <p className={styles.cardSubtitle}>Your relationship goals and family plans.</p>
                             </div>
                         </div>
                         <div className={styles.grid2}>
@@ -776,7 +792,7 @@ export const EditProfilePage: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className={styles.grid2}>
+                        <div className={styles.segmentedGrid}>
                             <div className={styles.inputGroup}>
                                 <label>Open To Adoption</label>
                                 <div
@@ -876,9 +892,6 @@ export const EditProfilePage: React.FC = () => {
                         <div className={styles.cardHeader}>
                             <div>
                                 <h2 className={styles.cardTitle}>Traits & Interests</h2>
-                                <p className={styles.cardSubtitle}>
-                                    Highlight what defines you and what you love doing.
-                                </p>
                             </div>
                         </div>
 

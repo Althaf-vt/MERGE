@@ -3,6 +3,8 @@
     flex-direction: column;
     gap: 1.35rem;
     padding-bottom: 5.5rem;
+    width: 100%;
+    min-width: 0;
 }
 
 .unsavedPill {
@@ -29,12 +31,15 @@
 .tabsRow {
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 100%;
 }
 
 .tabs {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
+    max-width: 100%;
     gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 9999px;
@@ -122,16 +127,11 @@
     font-size: 1.08rem;
     font-weight: 700;
     color: #0f172a;
-    margin: 0 0 0.2rem 0;
-}
-
-.cardSubtitle {
-    font-size: 0.82rem;
-    color: #64748b;
     margin: 0;
 }
 
-.grid2 {
+.grid2,
+.segmentedGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.2rem;
@@ -208,6 +208,7 @@
 .inputGroup textarea {
     resize: none;
     overflow: hidden;
+    min-height: 84px;
     line-height: 1.5;
 }
 
@@ -460,6 +461,171 @@
     font-size: 0.75rem;
     color: #dc2626;
     font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .floatingBar {
+        left: 1rem;
+        right: 5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .grid2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+    }
+
+    .segmentedGrid {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+    }
+
+    .card {
+        padding: 1.05rem 1.15rem;
+        border-radius: 18px;
+        gap: 0.9rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.85rem;
+        padding-bottom: 5.5rem;
+    }
+
+    .tabs {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        padding: 0.22rem;
+        gap: 0.1rem;
+    }
+
+    .tabButton {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 0.34rem 0.45rem;
+        font-size: 0.71rem;
+    }
+
+    .card {
+        padding: 0.85rem 0.9rem;
+        border-radius: 16px;
+        gap: 0.75rem;
+    }
+
+    .cardHeader {
+        padding-bottom: 0.55rem;
+    }
+
+    .cardTitle {
+        font-size: 0.94rem;
+    }
+
+    .grid2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+
+    .inputGroup {
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    .inputGroup label {
+        font-size: 0.74rem;
+    }
+
+    .inputGroup input,
+    .inputGroup select,
+    .inputGroup textarea {
+        font-size: 0.82rem;
+        padding: 0.5rem 0.68rem;
+        border-radius: 11px;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .inputGroup select {
+        padding-right: 1.85rem;
+        background-position: right 0.55rem center;
+        background-size: 14px 14px;
+    }
+
+    .segmentedControl {
+        width: 100%;
+        padding: 0.2rem;
+        gap: 0.15rem;
+    }
+
+    .segmentBtn {
+        flex: 1 1 auto;
+        padding: 0.34rem 0.5rem;
+        font-size: 0.74rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .tagSurface {
+        padding: 0.65rem 0.72rem;
+        gap: 0.5rem;
+        border-radius: 13px;
+    }
+
+    .purpleTag {
+        padding: 0.24rem 0.56rem;
+        font-size: 0.73rem;
+    }
+
+    .quickPickChip {
+        padding: 0.22rem 0.52rem;
+        font-size: 0.69rem;
+    }
+
+    .tagAdder {
+        width: 100%;
+    }
+
+    .tagInput {
+        flex: 1;
+        min-width: 0;
+        width: auto !important;
+        padding: 0.38rem 0.72rem !important;
+        font-size: 0.78rem !important;
+    }
+
+    .addTagButton {
+        padding: 0.38rem 0.8rem;
+        font-size: 0.75rem;
+    }
+
+    .floatingBar {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        border-radius: 18px;
+        padding: 0.6rem 0.8rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .floatingStatus {
+        font-size: 0.76rem;
+    }
+
+    .floatingActions {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 0.45rem;
+    }
+
+    .cancelBtn,
+    .saveBtn {
+        padding: 0.42rem 0.9rem;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
