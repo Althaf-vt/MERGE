@@ -29,12 +29,15 @@
 .tabsRow {
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 100%;
 }
 
 .tabs {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
+    max-width: 100%;
     gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 9999px;
@@ -597,6 +600,181 @@
 .saveBtn:disabled {
     opacity: 0.65;
     cursor: not-allowed;
+}
+
+@media (max-width: 980px) {
+    .layoutGrid {
+        grid-template-columns: 1fr 250px;
+        gap: 1.15rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .floatingBar {
+        left: 1rem;
+        right: 5rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .layoutGrid {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+    }
+
+    .summaryRows {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+
+    .summaryRow {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.48rem 0.58rem;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        gap: 0.18rem;
+    }
+
+    .summaryLabel {
+        font-size: 0.66rem;
+    }
+
+    .summaryValue {
+        font-size: 0.74rem;
+        text-align: left;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.95rem;
+        padding-bottom: 5.5rem;
+    }
+
+    .tabs {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        padding: 0.22rem;
+        gap: 0.12rem;
+    }
+
+    .tabButton {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 0.36rem 0.5rem;
+        font-size: 0.76rem;
+    }
+
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.95rem;
+    }
+
+    .cardHeader {
+        padding-bottom: 0.55rem;
+    }
+
+    .cardTitle {
+        font-size: 0.96rem;
+    }
+
+    .pillBtn {
+        padding: 0.34rem 0.74rem;
+        font-size: 0.76rem;
+    }
+
+    .intentGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .intentCard {
+        padding: 0.72rem 0.78rem;
+        border-radius: 14px;
+    }
+
+    .intentHeader {
+        font-size: 0.8rem;
+    }
+
+    .intentCard p {
+        font-size: 0.7rem;
+    }
+
+    .segmentedControl {
+        width: 100%;
+        padding: 0.2rem;
+        gap: 0.15rem;
+    }
+
+    .segmentBtn {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 0.36rem 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .noticeCallout {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.75rem;
+        border-radius: 12px;
+    }
+
+    .healthList {
+        gap: 0.75rem;
+    }
+
+    .healthCategory {
+        padding: 0.75rem 0.8rem;
+        border-radius: 14px;
+    }
+
+    .healthCategoryHeader h4 {
+        font-size: 0.82rem;
+    }
+
+    .optionChip {
+        padding: 0.28rem 0.64rem;
+        font-size: 0.73rem;
+    }
+
+    .sideCard {
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        gap: 0.7rem;
+    }
+
+    .floatingBar {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        border-radius: 18px;
+        padding: 0.6rem 0.8rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .floatingStatus {
+        font-size: 0.76rem;
+    }
+
+    .floatingActions {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 0.45rem;
+    }
+
+    .resetBtn,
+    .saveBtn {
+        padding: 0.42rem 0.9rem;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
