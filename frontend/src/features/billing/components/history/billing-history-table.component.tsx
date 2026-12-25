@@ -30,6 +30,17 @@ export const BillingHistoryTable: React.FC<BillingHistoryTableProps> = ({
         }
     };
 
+    const formatShortDate = (dateStr: string) => {
+        const parsed = new Date(dateStr);
+        if (Number.isNaN(parsed.getTime())) {
+            return dateStr;
+        }
+        const day = String(parsed.getDate()).padStart(2, '0');
+        const month = String(parsed.getMonth() + 1).padStart(2, '0');
+        const year = String(parsed.getFullYear()).slice(-2);
+        return `${day}-${month}-${year}`;
+    };
+
     const handleCopy = (id: string, text: string) => {
         navigator.clipboard.writeText(text);
         setCopiedId(id);
@@ -55,7 +66,12 @@ export const BillingHistoryTable: React.FC<BillingHistoryTableProps> = ({
         {
             id: 'date',
             header: 'Date',
-            render: (tx) => <span className={styles.dateText}>{formatDate(tx.createdAt)}</span>,
+            render: (tx) => (
+                <>
+                    <span className={`${styles.dateText} ${styles.dateDesktop}`}>{formatDate(tx.createdAt)}</span>
+                    <span className={`${styles.dateText} ${styles.dateMobile}`}>{formatShortDate(tx.createdAt)}</span>
+                </>
+            ),
         },
         {
             id: 'description',
@@ -97,7 +113,8 @@ export const BillingHistoryTable: React.FC<BillingHistoryTableProps> = ({
                                 whileHover={shouldReduceMotion ? undefined : { y: -1 }}
                                 whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                             >
-                                {isCopied ? 'Copied' : 'Copy'}
+                                <span className={styles.copyLabelDesktop}>{isCopied ? 'Copied' : 'Copy'}</span>
+                                <span className={styles.copyLabelMobile}>{isCopied ? 'Copied' : 'Copy ID'}</span>
                             </motion.button>
                         )}
                     </div>

@@ -42,12 +42,24 @@ export const BillingHistoryPage: React.FC = () => {
         }
     };
 
-    const nextBillingText =
+    const formatShortBannerDate = (dateStr?: string) => {
+        if (!dateStr) return '';
+        const parsed = new Date(dateStr);
+        if (Number.isNaN(parsed.getTime())) {
+            return dateStr;
+        }
+        const day = String(parsed.getDate()).padStart(2, '0');
+        const month = String(parsed.getMonth() + 1).padStart(2, '0');
+        const year = String(parsed.getFullYear()).slice(-2);
+        return `${day}-${month}-${year}`;
+    };
+
+    const dateLabelPrefix =
         isSubscriptionActive && subscription?.currentPeriodEnd
             ? subscription.autoRenew
-                ? `Next billing date: ${formatBannerDate(subscription.currentPeriodEnd)}`
-                : `Access expires on: ${formatBannerDate(subscription.currentPeriodEnd)}`
-            : 'Upgrade to Premium to unlock Scene Partner coaching and priority matching.';
+                ? 'Next billing date: '
+                : 'Access expires on: '
+            : null;
 
     return (
         <motion.div
@@ -118,7 +130,21 @@ export const BillingHistoryPage: React.FC = () => {
                                 {isSubscriptionActive ? 'Active' : 'Free'}
                             </span>
                         </div>
-                        <p className={styles.summaryDate}>{nextBillingText}</p>
+                        <p className={styles.summaryDate}>
+                            {dateLabelPrefix ? (
+                                <>
+                                    <span>{dateLabelPrefix}</span>
+                                    <span className={styles.dateDesktop}>
+                                        {formatBannerDate(subscription?.currentPeriodEnd)}
+                                    </span>
+                                    <span className={styles.dateMobile}>
+                                        {formatShortBannerDate(subscription?.currentPeriodEnd)}
+                                    </span>
+                                </>
+                            ) : (
+                                'Upgrade to Premium to unlock Scene Partner coaching and priority matching.'
+                            )}
+                        </p>
                     </div>
                 </div>
 
@@ -129,7 +155,10 @@ export const BillingHistoryPage: React.FC = () => {
                     whileHover={shouldReduceMotion ? undefined : { y: -1 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                 >
-                    <span>{isSubscriptionActive ? 'Manage Subscription' : 'Upgrade Plan'}</span>
+                    <span className={styles.manageLabelDesktop}>
+                        {isSubscriptionActive ? 'Manage Subscription' : 'Upgrade Plan'}
+                    </span>
+                    <span className={styles.manageLabelMobile}>{isSubscriptionActive ? 'Manage' : 'Upgrade'}</span>
                     <svg
                         width="14"
                         height="14"
@@ -147,6 +176,7 @@ export const BillingHistoryPage: React.FC = () => {
             </motion.div>
 
             <motion.div
+                className={styles.tableSection}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{

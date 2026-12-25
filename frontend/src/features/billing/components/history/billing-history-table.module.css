@@ -13,6 +13,14 @@
     white-space: nowrap;
 }
 
+.dateDesktop {
+    display: inline;
+}
+
+.dateMobile {
+    display: none;
+}
+
 .descriptionText {
     font-weight: 600;
     font-size: 0.84rem;
@@ -89,8 +97,63 @@
     color: #047857;
 }
 
+.copyLabelDesktop {
+    display: inline;
+}
+
+.copyLabelMobile {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .copyButton {
         transition: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .tableSurface {
+        border-radius: 16px;
+    }
+
+    .dateDesktop {
+        display: none;
+    }
+
+    .dateMobile {
+        display: inline;
+        font-size: 0.64rem;
+    }
+
+    .descriptionText {
+        font-size: 0.7rem;
+        line-height: 1.35;
+    }
+
+    .amountText {
+        font-size: 0.72rem;
+    }
+
+    .badge {
+        font-size: 0.62rem;
+        padding: 0.12rem 0.42rem;
+    }
+
+    .receiptCode {
+        display: none;
+    }
+
+    .copyLabelDesktop {
+        display: none;
+    }
+
+    .copyLabelMobile {
+        display: inline;
+    }
+
+    .copyButton {
+        font-size: 0.62rem;
+        padding: 0.16rem 0.48rem;
+        white-space: nowrap;
     }
 }

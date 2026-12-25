@@ -219,3 +219,45 @@
         transition: none;
     }
 }
+
+@media (max-width: 640px) {
+    .th {
+        padding: 0.5rem 0.34rem;
+        font-size: 0.62rem;
+    }
+
+    .td {
+        padding: 0.52rem 0.34rem;
+        font-size: 0.7rem;
+    }
+
+    .paginationFooter {
+        padding: 0.7rem 0.85rem;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .paginationInfo {
+        display: none;
+    }
+
+    .paginationControls {
+        gap: 0.35rem;
+    }
+
+    .pageNavButton {
+        padding: 0.3rem 0.62rem;
+        font-size: 0.72rem;
+    }
+
+    .pagePillsTrack {
+        padding: 0.16rem;
+    }
+
+    .pageNumberPill {
+        min-width: 24px;
+        height: 24px;
+        padding: 0 0.35rem;
+        font-size: 0.72rem;
+    }
+}

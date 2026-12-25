@@ -1,9 +1,15 @@
 .pageContainer {
     width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     padding-bottom: 3.5rem;
+}
+
+.tableSection {
+    width: 100%;
+    min-width: 0;
 }
 
 .backButton {
@@ -115,6 +121,14 @@
     margin: 0;
 }
 
+.dateDesktop {
+    display: inline;
+}
+
+.dateMobile {
+    display: none;
+}
+
 .manageButton {
     display: inline-flex;
     align-items: center;
@@ -141,9 +155,97 @@
     border-color: #6d28d9;
 }
 
+.manageLabelDesktop {
+    display: inline;
+}
+
+.manageLabelMobile {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .backButton,
     .manageButton {
         transition: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.9rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .backButton {
+        padding: 0.3rem 0.72rem;
+        font-size: 0.74rem;
+    }
+
+    .summaryBanner {
+        position: relative;
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .summaryLeft {
+        gap: 0.65rem;
+        width: 100%;
+        align-items: center;
+    }
+
+    .summaryDetails {
+        flex: 1;
+        gap: 0.55rem;
+    }
+
+    .planHeaderRow {
+        justify-content: space-between;
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 0.4rem;
+    }
+
+    .planIconContainer {
+        width: 36px;
+        height: 36px;
+    }
+
+    .planTitle {
+        font-size: 0.9rem;
+    }
+
+    .summaryDate {
+        font-size: 0.72rem;
+        padding-right: 5.5rem;
+        line-height: 1.5;
+    }
+
+    .dateDesktop {
+        display: none;
+    }
+
+    .dateMobile {
+        display: inline;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .manageLabelDesktop {
+        display: none;
+    }
+
+    .manageLabelMobile {
+        display: inline;
+    }
+
+    .manageButton {
+        position: absolute;
+        bottom: 0.88rem;
+        right: 1rem;
+        padding: 0.24rem 0.6rem;
+        font-size: 0.7rem;
+        gap: 0.18rem;
     }
 }
