@@ -212,12 +212,15 @@
 .tabsRow {
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 100%;
 }
 
 .tabs {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
+    max-width: 100%;
     gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 9999px;
@@ -525,6 +528,162 @@
 .saveBtn:disabled {
     opacity: 0.65;
     cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .floatingBar {
+        left: 1rem;
+        right: 5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.95rem;
+        padding-bottom: 5.5rem;
+    }
+
+    .modeStack {
+        gap: 0.95rem;
+    }
+
+    .noticeCallout {
+        padding: 0.68rem 0.85rem;
+        font-size: 0.76rem;
+        border-radius: 13px;
+        align-items: flex-start;
+    }
+
+    .editBtnPrimary {
+        padding: 0.42rem 0.95rem;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .backPillBtn {
+        padding: 0.36rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .unsavedPill {
+        padding: 0.22rem 0.58rem;
+        font-size: 0.68rem;
+    }
+
+    .emptyStateCard {
+        padding: 2.25rem 1.15rem;
+        border-radius: 18px;
+    }
+
+    .viewCard {
+        padding: 0.95rem 1.05rem;
+        border-radius: 18px;
+        gap: 0.75rem;
+    }
+
+    .viewRow {
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .viewLabel {
+        font-size: 0.76rem;
+        line-height: 1.3;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .pillGroupRight {
+        flex-shrink: 0;
+        justify-content: flex-end;
+    }
+
+    .viewPill,
+    .viewPillGray {
+        font-size: 0.68rem;
+        padding: 0.22rem 0.56rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .tabs {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 0.22rem;
+        gap: 0.1rem;
+    }
+
+    .tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tabButton {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 0.34rem 0.48rem;
+        font-size: 0.72rem;
+    }
+
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.85rem;
+    }
+
+    .cardTitle {
+        font-size: 0.95rem;
+    }
+
+    .pillBtn {
+        padding: 0.34rem 0.74rem;
+        font-size: 0.75rem;
+    }
+
+    .detailInput {
+        font-size: 0.84rem;
+        padding: 0.56rem 0.78rem;
+        border-radius: 12px;
+    }
+
+    .toggleLabel {
+        font-size: 0.78rem;
+    }
+
+    .floatingBar {
+        left: 0.75rem;
+        right: 4.75rem;
+        bottom: 0.85rem;
+        border-radius: 9999px;
+        padding: 0.44rem 0.48rem 0.44rem 0.78rem;
+        flex-wrap: nowrap;
+        gap: 0.4rem;
+    }
+
+    .floatingStatus {
+        font-size: 0.72rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .floatingActions {
+        flex-shrink: 0;
+        gap: 0.35rem;
+    }
+
+    .cancelBtn,
+    .saveBtn {
+        padding: 0.38rem 0.72rem;
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

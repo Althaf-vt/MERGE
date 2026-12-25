@@ -175,6 +175,7 @@ export const MedicalRecordsPage: React.FC = () => {
                     >
                         <PageHeader
                             title="Medical Info"
+                            inlineActions
                             actions={
                                 <motion.button
                                     type="button"
