@@ -202,22 +202,6 @@
     gap: 0.55rem;
 }
 
-.rangeTrackBg {
-    position: relative;
-    height: 6px;
-    border-radius: 9999px;
-    background: #e2e8f0;
-    overflow: hidden;
-}
-
-.rangeTrackFill {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #7c3aed 0%, #ec4899 100%);
-}
-
 .rangeSliders {
     display: flex;
     flex-direction: column;

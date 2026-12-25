@@ -192,9 +192,6 @@ export const UserPreferencesPage: React.FC = () => {
     const selectedAdoptionLabel =
         ADOPTION_PREFERENCE_OPTIONS.find((opt) => opt.value === formData.openToAdoptionState)?.label ?? 'Flexible';
 
-    const minPct = ((formData.preferredAgeMin - 18) / (80 - 18)) * 100;
-    const maxPct = ((formData.preferredAgeMax - 18) / (80 - 18)) * 100;
-
     return (
         <div className={styles.pageContainer}>
             <PageHeader
@@ -319,15 +316,6 @@ export const UserPreferencesPage: React.FC = () => {
                                             </span>
                                         </div>
                                         <div className={styles.rangeTrackWrap}>
-                                            <div className={styles.rangeTrackBg}>
-                                                <div
-                                                    className={styles.rangeTrackFill}
-                                                    style={{
-                                                        left: `${minPct}%`,
-                                                        width: `${Math.max(maxPct - minPct, 0)}%`,
-                                                    }}
-                                                />
-                                            </div>
                                             <div className={styles.rangeSliders}>
                                                 <input
                                                     type="range"
