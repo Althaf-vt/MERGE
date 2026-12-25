@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { EXPO_EASE } from '../../../shared/components/motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { LUMEN_RECOMMENDATION_STATUS, LUMEN_VALIDATION } from '../constants/lumen.constants';
 import type { LumenRecommendationStatus } from '../types/lumen.types';
 import styles from './lumen-draft-editor.module.css';
@@ -74,48 +74,83 @@ export const LumenDraftEditor: React.FC<LumenDraftEditorProps> = ({
         >
             <div className={styles.headerRow}>
                 <h2 className={styles.heading}>Review Icebreaker Draft</h2>
-                {isLocallyEdited && <span className={styles.editedBadge}>Edited</span>}
+                <div className={styles.headerBadges}>
+                    <AnimatePresence>
+                        {isLocallyEdited && (
+                            <motion.button
+                                key="reset-draft"
+                                type="button"
+                                onClick={() => setDraft(baselineDraft)}
+                                disabled={isSubmitting}
+                                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+                                transition={{ duration: shouldReduceMotion ? 0.01 : 0.18, ease: SILK_EASE }}
+                                className={styles.resetButton}
+                            >
+                                Reset
+                            </motion.button>
+                        )}
+                    </AnimatePresence>
+                    {isLocallyEdited && <span className={styles.editedBadge}>Edited</span>}
+                </div>
             </div>
 
             <textarea
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 maxLength={LUMEN_VALIDATION.MAX_EDITED_MESSAGE_LENGTH}
-                rows={4}
+                rows={3}
                 disabled={isSubmitting}
                 placeholder="Write or refine your opening message..."
                 className={styles.textarea}
             />
 
-            <div className={styles.metaRow}>
+            <div className={styles.footerRow}>
                 <span className={styles.charCount}>
                     {draft.length}/{LUMEN_VALIDATION.MAX_EDITED_MESSAGE_LENGTH}
                 </span>
-            </div>
 
-            <div className={styles.actions}>
-                <motion.button
-                    type="button"
-                    onClick={onDiscard}
-                    disabled={isSubmitting}
-                    whileHover={shouldReduceMotion || isSubmitting ? undefined : { scale: 1.02 }}
-                    whileTap={shouldReduceMotion || isSubmitting ? undefined : { scale: 0.97 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                    className={styles.discardButton}
-                >
-                    Discard
-                </motion.button>
-                <motion.button
-                    type="button"
-                    onClick={handleApprove}
-                    disabled={isSubmitting}
-                    whileHover={shouldReduceMotion || isSubmitting ? undefined : { scale: 1.02 }}
-                    whileTap={shouldReduceMotion || isSubmitting ? undefined : { scale: 0.97 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                    className={styles.approveButton}
-                >
-                    {isSubmitting ? 'Sending...' : 'Approve & Send'}
-                </motion.button>
+                <div className={styles.actions}>
+                    <motion.button
+                        type="button"
+                        onClick={onDiscard}
+                        disabled={isSubmitting}
+                        whileHover={shouldReduceMotion || isSubmitting ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion || isSubmitting ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                        className={styles.discardButton}
+                    >
+                        Discard
+                    </motion.button>
+                    <motion.button
+                        type="button"
+                        onClick={handleApprove}
+                        disabled={isSubmitting}
+                        whileHover={shouldReduceMotion || isSubmitting ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion || isSubmitting ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                        className={styles.approveButton}
+                    >
+                        <span>{isSubmitting ? 'Sending...' : 'Approve & Send'}</span>
+                        {!isSubmitting && (
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="m22 2-7 20-4-9-9-4Z" />
+                                <path d="M22 2 11 13" />
+                            </svg>
+                        )}
+                    </motion.button>
+                </div>
             </div>
         </motion.section>
     );

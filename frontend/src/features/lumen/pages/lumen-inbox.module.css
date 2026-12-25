@@ -292,7 +292,13 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heroCard:hover .heroPhoto {
+    transform: scale(1.03);
 }
 
 .heroFallback {
@@ -325,7 +331,32 @@
     gap: 0.4rem;
 }
 
+.topActionBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.detailMetaPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.36rem 0.8rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #475569;
+}
+
 .heroScorePill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
     padding: 0.26rem 0.65rem;
     border-radius: 9999px;
     background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
@@ -336,12 +367,31 @@
 }
 
 .heroStatusPill {
-    padding: 0.24rem 0.6rem;
+    padding: 0.24rem 0.62rem;
     border-radius: 9999px;
-    background: rgba(15, 23, 42, 0.86);
     color: #f8fafc;
     font-size: 0.7rem;
-    font-weight: 600;
+    font-weight: 700;
+}
+
+.heroStatusPending {
+    color: #fef3c7;
+    background: rgba(146, 64, 14, 0.92);
+}
+
+.heroStatusApproved {
+    color: #d1fae5;
+    background: rgba(4, 120, 87, 0.92);
+}
+
+.heroStatusDiscarded {
+    color: #e2e8f0;
+    background: rgba(51, 65, 85, 0.92);
+}
+
+.heroStatusExpired {
+    color: #fee2e2;
+    background: rgba(185, 28, 28, 0.92);
 }
 
 .heroBottom {
@@ -402,46 +452,136 @@
     gap: 0.95rem;
 }
 
-.assessmentText {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    color: #1e293b;
-}
-
-.insightGroup {
+.assessmentCallout {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(245, 243, 255, 0.75) 0%, rgba(252, 231, 243, 0.45) 100%);
+    border: 1px solid rgba(109, 40, 217, 0.12);
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.35rem;
 }
 
-.sectionHeading {
-    margin: 0;
-    font-size: 0.72rem;
+.assessmentEyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #6d28d9;
+    color: #5b21b6;
 }
 
-.chipGrid {
+.assessmentText {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.52;
+    color: #1e293b;
+}
+
+.insightTabsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.insightTabs {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    max-width: 100%;
+    gap: 0.22rem;
+    padding: 0.26rem;
+    border-radius: 9999px;
+    background: rgba(248, 250, 252, 0.95);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.insightTabButton {
+    position: relative;
+    padding: 0.36rem 0.82rem;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.77rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.16s ease;
+    isolation: isolate;
+}
+
+.insightTabButton:hover {
+    color: #0f172a;
+}
+
+.insightTabButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.insightTabActive {
+    color: #5b21b6;
+}
+
+.insightList {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.48rem;
 }
 
 .insightChip {
-    padding: 0.32rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.82rem;
     border-radius: 9999px;
-    background: #f8fafc;
-    border: 1px solid rgba(15, 23, 42, 0.07);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
     color: #334155;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
+    line-height: 1.35;
+}
+
+.insightDot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .insightTabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .insightTabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .insightTabButton {
+        padding: 0.32rem 0.7rem;
+        font-size: 0.74rem;
+    }
+
+    .insightChip {
+        padding: 0.3rem 0.68rem;
+        font-size: 0.76rem;
+        border-radius: 14px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .tabButton,
+    .insightTabButton,
+    .heroPhoto,
     .pageButton {
         transition: none;
     }
