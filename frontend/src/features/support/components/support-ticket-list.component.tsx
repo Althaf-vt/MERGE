@@ -117,7 +117,7 @@ export const SupportTicketList = ({
     const filterTabs: { id: TicketFilterTab; label: string; count: number }[] = [
         { id: 'ALL', label: 'All', count: filterCounts.ALL },
         { id: 'ACTIVE', label: 'Active', count: filterCounts.ACTIVE },
-        { id: 'WAITING_FOR_USER', label: 'Waiting for You', count: filterCounts.WAITING_FOR_USER },
+        { id: 'WAITING_FOR_USER', label: 'Awaiting', count: filterCounts.WAITING_FOR_USER },
         { id: 'RESOLVED_CLOSED', label: 'Resolved', count: filterCounts.RESOLVED_CLOSED },
     ];
 
