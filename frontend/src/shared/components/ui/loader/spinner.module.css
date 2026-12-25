@@ -1,0 +1,73 @@
+.spinner {
+    display: inline-block;
+    border-radius: 9999px;
+    border-style: solid;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    animation: spinnerRotate 0.72s linear infinite;
+}
+
+.sizeXs {
+    width: 12px;
+    height: 12px;
+    border-width: 1.75px;
+}
+
+.sizeSm {
+    width: 15px;
+    height: 15px;
+    border-width: 2px;
+}
+
+.sizeMd {
+    width: 24px;
+    height: 24px;
+    border-width: 2.5px;
+}
+
+.sizeLg {
+    width: 36px;
+    height: 36px;
+    border-width: 3px;
+}
+
+.toneBrand {
+    border-color: rgba(109, 40, 217, 0.18);
+    border-top-color: #6d28d9;
+}
+
+.toneNeutral {
+    border-color: rgba(15, 23, 42, 0.12);
+    border-top-color: #374151;
+}
+
+.toneInverted {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+}
+
+.toneDanger {
+    border-color: rgba(220, 38, 38, 0.2);
+    border-top-color: #dc2626;
+}
+
+@keyframes spinnerRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+        opacity: 0.85;
+    }
+}
+
+@media (max-width: 640px) {
+    .sizeLg {
+        width: 30px;
+        height: 30px;
+        border-width: 2.5px;
+    }
+}
