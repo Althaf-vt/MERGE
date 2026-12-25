@@ -359,58 +359,60 @@ export const ProfilePhotosPage: React.FC = () => {
                     <div className={styles.sideCard}>
                         <h3 className={styles.sideCardTitle}>Photo Privacy</h3>
 
-                        <div className={styles.toggleRow}>
-                            <span className={styles.toggleLabel}>Blur Photos Until Match</span>
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={isBlurEnabled}
-                                aria-busy={isUpdatingPrivacy}
-                                aria-label="Blur Photos Until Match"
-                                disabled={isLoading}
-                                onClick={() => handleTogglePrivacy('blurPhotos')}
-                                className={`${styles.toggleSwitch} ${isBlurEnabled ? styles.toggleSwitchActive : ''}`}
-                            >
-                                <motion.span
-                                    className={styles.toggleKnob}
-                                    initial={false}
-                                    animate={{ x: isBlurEnabled ? 18 : 0 }}
-                                    transition={
-                                        shouldReduceMotion
-                                            ? { duration: 0.01 }
-                                            : { type: 'spring', stiffness: 400, damping: 34 }
-                                    }
-                                    aria-hidden="true"
-                                />
-                            </button>
-                        </div>
+                        <div className={styles.privacyGrid}>
+                            <div className={styles.toggleRow}>
+                                <span className={styles.toggleLabel}>Blur Photos Until Match</span>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={isBlurEnabled}
+                                    aria-busy={isUpdatingPrivacy}
+                                    aria-label="Blur Photos Until Match"
+                                    disabled={isLoading}
+                                    onClick={() => handleTogglePrivacy('blurPhotos')}
+                                    className={`${styles.toggleSwitch} ${isBlurEnabled ? styles.toggleSwitchActive : ''}`}
+                                >
+                                    <motion.span
+                                        className={styles.toggleKnob}
+                                        initial={false}
+                                        animate={{ x: isBlurEnabled ? 18 : 0 }}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 400, damping: 34 }
+                                        }
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </div>
 
-                        <div className={styles.toggleRow}>
-                            <span className={styles.toggleLabel}>Allow Full Photo Visibility</span>
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={isVisibilityEnabled}
-                                aria-busy={isUpdatingPrivacy}
-                                aria-label="Allow Full Photo Visibility"
-                                disabled={isLoading}
-                                onClick={() => handleTogglePrivacy('profileVisibility')}
-                                className={`${styles.toggleSwitch} ${
-                                    isVisibilityEnabled ? styles.toggleSwitchActive : ''
-                                }`}
-                            >
-                                <motion.span
-                                    className={styles.toggleKnob}
-                                    initial={false}
-                                    animate={{ x: isVisibilityEnabled ? 18 : 0 }}
-                                    transition={
-                                        shouldReduceMotion
-                                            ? { duration: 0.01 }
-                                            : { type: 'spring', stiffness: 400, damping: 34 }
-                                    }
-                                    aria-hidden="true"
-                                />
-                            </button>
+                            <div className={styles.toggleRow}>
+                                <span className={styles.toggleLabel}>Allow Full Photo Visibility</span>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={isVisibilityEnabled}
+                                    aria-busy={isUpdatingPrivacy}
+                                    aria-label="Allow Full Photo Visibility"
+                                    disabled={isLoading}
+                                    onClick={() => handleTogglePrivacy('profileVisibility')}
+                                    className={`${styles.toggleSwitch} ${
+                                        isVisibilityEnabled ? styles.toggleSwitchActive : ''
+                                    }`}
+                                >
+                                    <motion.span
+                                        className={styles.toggleKnob}
+                                        initial={false}
+                                        animate={{ x: isVisibilityEnabled ? 18 : 0 }}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 400, damping: 34 }
+                                        }
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </motion.aside>
