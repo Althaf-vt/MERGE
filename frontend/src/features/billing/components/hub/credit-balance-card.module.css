@@ -1,76 +1,78 @@
 .card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    background: radial-gradient(circle at 85% 15%, rgba(252, 231, 243, 0.45) 0%, transparent 55%), #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     text-align: center;
-    transition: border-color 0.15s ease;
+    gap: 0.85rem;
 }
 
-.card:hover {
-    border-color: #d1d5db;
+.topMeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
 }
 
 .iconWrapper {
-    width: 38px;
-    height: 38px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #7c3aed, #6d28d9);
-    color: #ffffff;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
+    color: #6d28d9;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 0.5rem;
-    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.2);
+    border: 1px solid rgba(109, 40, 217, 0.12);
 }
 
 .label {
-    font-size: 0.725rem;
-    font-weight: 700;
-    color: #6b7280;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin: 0 0 0.2rem 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4b5563;
 }
 
 .balanceValue {
-    font-size: 1.85rem;
-    font-weight: 700;
+    font-size: 2.35rem;
+    font-weight: 800;
     color: #111827;
-    line-height: 1.1;
-    margin: 0 0 0.85rem 0;
-    letter-spacing: -0.01em;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
 }
 
 .buyButton {
     width: 100%;
-    background-color: #ede9fe;
+    padding: 0.62rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(109, 40, 217, 0.18);
+    background: #faf8ff;
     color: #6d28d9;
-    border: 1px solid #ddd6fe;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-size: 0.825rem;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .buyButton:hover {
-    background-color: #ddd6fe;
-    color: #5b21b6;
-    transform: translateY(-1px);
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
 }
 
 .skeleton {
-    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 8px;
+    border-radius: 10px;
+    animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
@@ -79,5 +81,15 @@
     }
     100% {
         background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .buyButton {
+        transition: none;
+    }
+
+    .skeleton {
+        animation: none;
     }
 }

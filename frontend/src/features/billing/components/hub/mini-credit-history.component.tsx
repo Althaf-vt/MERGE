@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { MiniCreditHistoryProps } from '../../types/billing.types';
 import { TRANSACTION_TYPE_CONFIG } from '../../constants/billing.constants';
 import styles from './mini-credit-history.module.css';
@@ -8,21 +9,32 @@ export const MiniCreditHistory: React.FC<MiniCreditHistoryProps> = ({
     isLoading = false,
     onViewAll,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
+
     if (isLoading) {
         return (
             <div className={styles.card}>
                 <div className={styles.header}>
-                    <div className={styles.skeleton} style={{ width: '130px', height: '1.25rem' }} />
-                    <div className={styles.skeleton} style={{ width: '60px', height: '1rem' }} />
+                    <div className={styles.skeleton} style={{ width: '126px', height: '1.2rem' }} />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '66px', height: '1.5rem', borderRadius: '9999px' }}
+                    />
                 </div>
                 <div className={styles.list}>
                     <div className={styles.item}>
-                        <div className={styles.skeleton} style={{ width: '150px', height: '1rem' }} />
-                        <div className={styles.skeleton} style={{ width: '70px', height: '1rem' }} />
+                        <div className={styles.skeleton} style={{ width: '148px', height: '0.95rem' }} />
+                        <div
+                            className={styles.skeleton}
+                            style={{ width: '74px', height: '1.2rem', borderRadius: '9999px' }}
+                        />
                     </div>
                     <div className={styles.item}>
-                        <div className={styles.skeleton} style={{ width: '130px', height: '1rem' }} />
-                        <div className={styles.skeleton} style={{ width: '70px', height: '1rem' }} />
+                        <div className={styles.skeleton} style={{ width: '128px', height: '0.95rem' }} />
+                        <div
+                            className={styles.skeleton}
+                            style={{ width: '74px', height: '1.2rem', borderRadius: '9999px' }}
+                        />
                     </div>
                 </div>
             </div>
@@ -50,14 +62,20 @@ export const MiniCreditHistory: React.FC<MiniCreditHistoryProps> = ({
             <div className={styles.header}>
                 <h3 className={styles.title}>Credit History</h3>
                 {onViewAll && (
-                    <button type="button" className={styles.viewAllLink} onClick={onViewAll}>
+                    <motion.button
+                        type="button"
+                        className={styles.viewAllLink}
+                        onClick={onViewAll}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                    >
                         View All
-                    </button>
+                    </motion.button>
                 )}
             </div>
 
             {creditTransactions.length === 0 ? (
-                <div className={styles.emptyState}>No credit activity recorded yet.</div>
+                <div className={styles.emptyState}>No credit activity yet.</div>
             ) : (
                 <div className={styles.list}>
                     {creditTransactions.map((item) => {
@@ -75,11 +93,11 @@ export const MiniCreditHistory: React.FC<MiniCreditHistoryProps> = ({
                                     <span className={styles.itemActivity}>{displayLabel}</span>
                                     <span className={styles.itemDate}>{formatDate(item.createdAt)}</span>
                                 </div>
-                                <div className={styles.itemDelta}>
-                                    <span className={isPositive ? styles.deltaPositive : styles.deltaNegative}>
-                                        {deltaFormatted}
-                                    </span>
-                                </div>
+                                <span
+                                    className={`${styles.deltaBadge} ${isPositive ? styles.deltaPositive : styles.deltaNegative}`}
+                                >
+                                    {deltaFormatted}
+                                </span>
                             </div>
                         );
                     })}

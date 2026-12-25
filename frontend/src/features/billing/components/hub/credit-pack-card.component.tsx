@@ -1,11 +1,12 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { CreditPackCardProps } from '../../types/billing.types';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import styles from './credit-pack-card.module.css';
 
 export const CreditPackCard: React.FC<CreditPackCardProps> = ({ pack, isSelected, onSelect, disabled = false }) => {
-    // Sanitize pack name if legacy brackets are present
+    const shouldReduceMotion = useReducedMotion();
     const displayName = pack.name.replace(/\s*\(\d+\s*Credits\)/i, '').trim();
 
     const effectiveOffer = getEffectiveOffer(pack.offers);
@@ -20,8 +21,8 @@ export const CreditPackCard: React.FC<CreditPackCardProps> = ({ pack, isSelected
     };
 
     return (
-        <div
-            className={`${styles.card} ${isSelected ? styles.selected : ''}`}
+        <motion.div
+            className={`${styles.card} ${isSelected ? styles.selected : ''} ${disabled ? styles.disabled : ''}`}
             onClick={handleClick}
             role="button"
             tabIndex={disabled ? -1 : 0}
@@ -33,14 +34,29 @@ export const CreditPackCard: React.FC<CreditPackCardProps> = ({ pack, isSelected
             }}
             aria-pressed={isSelected}
             aria-disabled={disabled}
+            whileHover={shouldReduceMotion || disabled ? undefined : { y: -3 }}
+            whileTap={shouldReduceMotion || disabled ? undefined : { scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
         >
-            {effectiveOffer ? (
-                <span className={styles.discountBadge}>
-                    {effectiveOffer.name ? `${effectiveOffer.name} • ` : ''}Save {effectiveOffer.discountPercentage}%
-                </span>
-            ) : pack.badge ? (
-                <span className={styles.badge}>{pack.badge}</span>
-            ) : null}
+            {isSelected && !shouldReduceMotion && (
+                <motion.span
+                    layoutId="credit-pack-selected-ring"
+                    className={styles.selectedRing}
+                    transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                    aria-hidden="true"
+                />
+            )}
+
+            <div className={styles.badgeSlot}>
+                {effectiveOffer ? (
+                    <span className={styles.discountBadge}>
+                        {effectiveOffer.name ? `${effectiveOffer.name} • ` : ''}Save {effectiveOffer.discountPercentage}
+                        %
+                    </span>
+                ) : pack.badge ? (
+                    <span className={styles.badge}>{pack.badge}</span>
+                ) : null}
+            </div>
 
             <span className={styles.packName}>{displayName}</span>
 
@@ -73,6 +89,6 @@ export const CreditPackCard: React.FC<CreditPackCardProps> = ({ pack, isSelected
             >
                 {isSelected ? 'Selected' : 'Select'}
             </button>
-        </div>
+        </motion.div>
     );
 };

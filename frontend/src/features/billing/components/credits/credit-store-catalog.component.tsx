@@ -10,7 +10,7 @@ export const CreditStoreCatalog: React.FC<CreditStoreCatalogProps> = ({
     onSelectPack,
     isLoading = false,
     title = 'Buy Credits',
-    subtitle = 'Bypass the algorithmic queue with Priority Introductions directly to member inboxes.',
+    subtitle = 'Send Priority Introductions directly to member inboxes.',
 }) => {
     const { publicSettings } = usePublicSettings();
     const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
