@@ -6,7 +6,7 @@
     min-width: 0;
     overflow: hidden;
     background: #ffffff;
-    border-right: 1px solid #e5e7eb;
+    border-right: 1px solid rgba(15, 23, 42, 0.07);
 }
 
 .header {
@@ -24,29 +24,29 @@
 .tabs {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    margin: 0 1rem 0.75rem;
+    gap: 0.2rem;
+    margin: 1rem 0.9rem 0.75rem;
     padding: 0.25rem;
-    border-radius: 0.75rem;
-    background: #f3f4f6;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.035);
+    border: 1px solid rgba(15, 23, 42, 0.06);
     flex-shrink: 0;
 }
 
 .tabButton {
+    position: relative;
     flex: 1 1 auto;
-    padding: 0.4rem 0.6rem;
-    border-radius: 0.55rem;
+    padding: 0.48rem 0.65rem;
+    border-radius: 9999px;
     border: none;
     background: transparent;
     color: #4b5563;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 550;
     cursor: pointer;
     white-space: nowrap;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
+    transition: color 0.18s ease;
 }
 
 .tabButton:hover {
@@ -62,13 +62,35 @@
 }
 
 .tabButtonActive {
-    background: #ffffff;
     color: #6d28d9;
-    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    font-weight: 600;
 }
 
 .tabButtonActive:hover {
-    color: #6d28d9;
+    color: #5b21b6;
+}
+
+.hoverPill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.06);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.activePill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: rgba(109, 40, 217, 0.08);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.tabLabel {
+    position: relative;
+    z-index: 1;
 }
 
 .listBody {
@@ -77,9 +99,16 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    border-top: 1px solid #f3f4f6;
+    padding: 0.35rem 0 0.65rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.05);
     scrollbar-width: none;
     -ms-overflow-style: none;
+}
+
+.tabPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
 }
 
 .listBody::-webkit-scrollbar {
@@ -113,21 +142,26 @@
     position: relative;
     display: flex;
     align-items: center;
-    border-bottom: 1px solid #f3f4f6;
-    background: #ffffff;
-    transition: background-color 0.15s ease;
+    margin: 0 0.65rem;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease;
 }
 
 .rowWrapper:hover {
-    background: #f9fafb;
+    background: rgba(15, 23, 42, 0.03);
 }
 
 .rowSelected {
-    background: #f5f3ff;
+    background: rgba(109, 40, 217, 0.07);
+    border-color: rgba(109, 40, 217, 0.14);
 }
 
 .rowSelected:hover {
-    background: #ede9fe;
+    background: rgba(109, 40, 217, 0.1);
 }
 
 .itemButton {
@@ -135,7 +169,7 @@
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 0.8rem;
     border: none;
     background: transparent;
     text-align: left;
@@ -151,9 +185,9 @@
     width: 3rem;
     height: 3rem;
     border-radius: 9999px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid rgba(109, 40, 217, 0.1);
     overflow: hidden;
-    background: #ede9fe;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
     display: flex;
     align-items: center;
     justify-content: center;

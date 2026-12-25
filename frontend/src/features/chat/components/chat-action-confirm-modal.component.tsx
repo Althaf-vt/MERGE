@@ -1,5 +1,5 @@
-import { useEffect, useId } from 'react';
 import type { ComponentType } from 'react';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import {
     BellIcon,
     BellOffIcon,
@@ -9,7 +9,6 @@ import {
     ShieldCheckIcon,
     type IconProps,
 } from './chat-icons.component';
-import styles from './chat-action-confirm-modal.module.css';
 
 export type ChatConfirmActionType = 'mute' | 'unmute' | 'hide' | 'unhide' | 'block' | 'unblock';
 
@@ -90,68 +89,22 @@ export const ChatActionConfirmModal = ({
     onConfirm,
     onCancel,
 }: ChatActionConfirmModalProps) => {
-    const titleId = useId();
-    const descriptionId = useId();
-
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !isSubmitting) {
-                onCancel();
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, isSubmitting, onCancel]);
-
-    if (!isOpen || !action) {
-        return null;
-    }
-
-    const config = ACTION_CONFIG[action];
-    const { Icon, tone } = config;
+    const config = action ? ACTION_CONFIG[action] : null;
+    const Icon = config?.Icon;
 
     return (
-        <div
-            className={styles.backdrop}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-            onClick={() => {
-                if (!isSubmitting) onCancel();
-            }}
-        >
-            <div className={styles.modalCard} onClick={(event) => event.stopPropagation()}>
-                <div className={`${styles.iconBadge} ${tone === 'danger' ? styles.dangerBadge : styles.primaryBadge}`}>
-                    <Icon size={22} />
-                </div>
-
-                <h3 id={titleId} className={styles.title}>
-                    {config.getTitle(partnerName)}
-                </h3>
-
-                <p id={descriptionId} className={styles.description}>
-                    {config.getDescription(partnerName)}
-                </p>
-
-                <div className={styles.actions}>
-                    <button type="button" className={styles.cancelButton} disabled={isSubmitting} onClick={onCancel}>
-                        Cancel
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`${styles.confirmButton} ${tone === 'danger' ? styles.dangerButton : styles.primaryButton}`}
-                        disabled={isSubmitting}
-                        onClick={onConfirm}
-                    >
-                        {isSubmitting ? config.pendingLabel : config.confirmLabel}
-                    </button>
-                </div>
-            </div>
-        </div>
+        <ConfirmModal
+            isOpen={Boolean(isOpen && config)}
+            title={config ? config.getTitle(partnerName) : ''}
+            description={config ? config.getDescription(partnerName) : ''}
+            icon={Icon ? <Icon size={24} /> : undefined}
+            tone={config?.tone ?? 'primary'}
+            cancelLabel="Cancel"
+            confirmLabel={config?.confirmLabel ?? 'Confirm'}
+            loadingLabel={config?.pendingLabel ?? 'Processing...'}
+            isConfirming={isSubmitting}
+            onConfirm={onConfirm}
+            onClose={onCancel}
+        />
     );
 };
