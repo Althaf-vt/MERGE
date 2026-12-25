@@ -409,3 +409,84 @@
         animation: none;
     }
 }
+
+@media (max-width: 640px) {
+    .overlay {
+        padding: 0.75rem;
+    }
+
+    .modalCard {
+        max-height: calc(100dvh - 1.5rem);
+        border-radius: 1.25rem;
+    }
+
+    .videoStage {
+        aspect-ratio: 4 / 3;
+        min-height: 16rem;
+        max-height: min(60dvh, 26rem);
+    }
+}
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 0.5rem;
+    }
+
+    .modalCard {
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .topBar {
+        padding: 0.75rem 1rem;
+    }
+
+    .audioStage {
+        padding: 1.75rem 1rem 1.35rem;
+    }
+
+    .avatarWrap {
+        width: 4.75rem;
+        height: 4.75rem;
+    }
+
+    .peerName {
+        font-size: 1.05rem;
+    }
+
+    .statusText {
+        font-size: 0.825rem;
+    }
+
+    .localPipVideo {
+        width: 5.75rem;
+        right: 0.65rem;
+        bottom: 0.65rem;
+        border-radius: 0.75rem;
+    }
+
+    .videoOverlayInfo {
+        left: 0.85rem;
+        bottom: 0.75rem;
+        max-width: calc(100% - 7.5rem);
+    }
+
+    .videoOverlayInfo .peerName {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .controlsRow {
+        padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .controlBtn {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+
+    .dismissBtn {
+        padding: 0.55rem 1.5rem;
+        font-size: 0.825rem;
+    }
+}

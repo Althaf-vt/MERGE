@@ -76,3 +76,31 @@
     line-height: 1.4;
     text-align: center;
 }
+
+@media (max-width: 480px) {
+    .backdrop {
+        padding: 0.75rem;
+    }
+
+    .closeButton {
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .stage {
+        max-width: 96vw;
+        max-height: 90dvh;
+    }
+
+    .mediaImage {
+        max-width: 96vw;
+        max-height: 78dvh;
+    }
+
+    .caption {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.75rem;
+    }
+}

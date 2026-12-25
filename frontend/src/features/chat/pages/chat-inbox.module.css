@@ -136,13 +136,25 @@
     line-height: 1.5;
 }
 
+@media (max-width: 980px) {
+    .pageWrapper {
+        width: 95%;
+    }
+
+    .shell {
+        grid-template-columns: clamp(260px, 34vw, 340px) minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
     .pageWrapper {
-        padding: 5.25rem 0.5rem 0.5rem;
+        width: 92%;
+        padding: var(--top-nav-clearance) 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
     }
 
     .shell {
         grid-template-columns: minmax(0, 1fr);
+        border-radius: 20px;
     }
 
     .shell:not(.hasSelection) .threadPane {
@@ -151,5 +163,13 @@
 
     .shell.hasSelection .sidebarPane {
         display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .floatingToast {
+        top: 4rem;
+        max-width: calc(100% - 1.25rem);
+        font-size: 0.78rem;
     }
 }

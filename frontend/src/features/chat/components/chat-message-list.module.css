@@ -334,3 +334,39 @@
     color: #38bdf8;
     opacity: 1;
 }
+
+@media (max-width: 640px) {
+    .requestBanner {
+        padding: 0.65rem 0.9rem;
+        gap: 0.65rem;
+    }
+
+    .requestActions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .messagesScroll {
+        padding: 0.75rem 0.75rem;
+    }
+
+    .bubble {
+        max-width: 84%;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .imageBubble {
+        padding: 3px;
+        max-width: min(78vw, 16rem);
+    }
+
+    .imageOnlyBubble {
+        padding: 0;
+    }
+
+    .messageText {
+        font-size: 0.875rem;
+    }
+}

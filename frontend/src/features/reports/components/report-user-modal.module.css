@@ -220,6 +220,11 @@
         box-shadow 0.15s ease;
 }
 
+.textarea::placeholder {
+    font-size: 0.8125rem;
+    color: #9ca3af;
+}
+
 .textarea:focus {
     outline: none;
     border-color: #7c3aed;
@@ -237,13 +242,13 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
-    border-radius: 10px;
+    padding: 0.42rem 0.75rem;
+    border-radius: 9px;
     border: 1px dashed #d1d5db;
     background-color: #f9fafb;
-    color: #374151;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 500;
     cursor: pointer;
     transition:
         border-color 0.15s ease,
@@ -446,6 +451,10 @@
         font-size: 1rem;
     }
 
+    .textarea::placeholder {
+        font-size: 0.78rem;
+    }
+
     .modalHeader {
         padding: 1rem 2.75rem 0.85rem 1rem;
     }
@@ -480,6 +489,15 @@
 
     .reasonDescription {
         font-size: 0.74rem;
+    }
+
+    .textarea::placeholder {
+        font-size: 0.75rem;
+    }
+
+    .uploadButton {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.72rem;
     }
 
     .modalFooter {
