@@ -165,6 +165,7 @@ export interface SessionHistoryListProps {
     onPracticeAgain?: (session: SceneSessionDto) => void;
     onContinueSession?: (session: SceneSessionDto) => void;
     onStartNewSession?: () => void;
+    onBack?: () => void;
     onDeleteSession?: (sessionId: string) => Promise<void> | void;
     deletingSessionId?: string | null;
     isError?: boolean;

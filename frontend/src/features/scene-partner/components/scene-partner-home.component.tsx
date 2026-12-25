@@ -68,6 +68,7 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
     })();
 
     const [userSelectedScenarioId, setUserSelectedScenarioId] = useState<string>(scenarios[0]?.id || '');
+    const [hoveredScenarioId, setHoveredScenarioId] = useState<string | null>(null);
     const [customPrompt, setCustomPrompt] = useState<string>('');
     const [isCoachingEnabled, setIsCoachingEnabled] = useState<boolean>(true);
 
@@ -530,13 +531,14 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                 </div>
                             )}
 
-                            <div className={styles.scenariosGrid}>
+                            <div className={styles.scenariosGrid} onMouseLeave={() => setHoveredScenarioId(null)}>
                                 {isLoadingScenarios && scenarios.length === 0 ? (
                                     <div className={styles.loadingMatchesNotice}>Loading scenarios...</div>
                                 ) : scenarios.length > 0 ? (
                                     scenarios.map((scenario) => {
                                         const isSelected =
                                             !isCustomScenarioActive && selectedScenarioId === scenario.id;
+                                        const isHovered = hoveredScenarioId === scenario.id;
 
                                         return (
                                             <motion.button
@@ -544,11 +546,40 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                                 type="button"
                                                 className={`${styles.scenarioButton} ${isSelected ? styles.scenarioButtonSelected : ''}`}
                                                 onClick={() => handleSelectPredefinedScenario(scenario.id)}
-                                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                                onMouseEnter={() => setHoveredScenarioId(scenario.id)}
                                                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                                                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                                                aria-pressed={isSelected}
                                             >
-                                                {scenario.title}
+                                                {isHovered && !isSelected && (
+                                                    <motion.span
+                                                        layoutId="scene-scenario-hover-pill"
+                                                        className={styles.scenarioHoverPill}
+                                                        transition={
+                                                            shouldReduceMotion
+                                                                ? { duration: 0 }
+                                                                : { type: 'spring', stiffness: 360, damping: 32 }
+                                                        }
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                {isSelected && (
+                                                    <motion.span
+                                                        layoutId="scene-scenario-active-pill"
+                                                        className={styles.scenarioActivePill}
+                                                        transition={
+                                                            shouldReduceMotion
+                                                                ? { duration: 0 }
+                                                                : {
+                                                                      type: 'spring',
+                                                                      stiffness: 320,
+                                                                      damping: 26,
+                                                                      mass: 0.9,
+                                                                  }
+                                                        }
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                <span className={styles.scenarioLabel}>{scenario.title}</span>
                                             </motion.button>
                                         );
                                     })
@@ -563,7 +594,12 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                             >
                                 <div className={styles.customScenarioHeader}>
                                     <span className={styles.customScenarioLabel}>Custom Scenario</span>
-                                    {isCustomScenarioActive && <span className={styles.customActiveBadge}>Active</span>}
+                                    <div className={styles.customScenarioMeta}>
+                                        {isCustomScenarioActive && (
+                                            <span className={styles.customActiveBadge}>Active</span>
+                                        )}
+                                        <span className={styles.customCharCount}>{customPrompt.length} / 500</span>
+                                    </div>
                                 </div>
                                 <textarea
                                     className={styles.customScenarioTextarea}

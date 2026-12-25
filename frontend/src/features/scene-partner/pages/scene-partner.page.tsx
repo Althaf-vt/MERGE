@@ -398,27 +398,6 @@ export const ScenePartnerPage: React.FC = () => {
                             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                             transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
                         >
-                            <div style={{ marginBottom: '1.25rem' }}>
-                                <motion.button
-                                    type="button"
-                                    className={styles.backButton}
-                                    onClick={() => setMainTab('SCENARIOS')}
-                                    whileHover={shouldReduceMotion ? undefined : { x: -2 }}
-                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                                >
-                                    <svg
-                                        width="15"
-                                        height="15"
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-                                    </svg>
-                                    <span>Back to Scene Partner</span>
-                                </motion.button>
-                            </div>
-
                             <SessionHistoryList
                                 sessions={historySessions}
                                 total={historyTotal}
@@ -435,6 +414,7 @@ export const ScenePartnerPage: React.FC = () => {
                                 onPracticeAgain={handlePracticeAgainFromSummary}
                                 onContinueSession={(session) => setActiveSessionId(session.id)}
                                 onStartNewSession={() => setMainTab('SCENARIOS')}
+                                onBack={() => setMainTab('SCENARIOS')}
                                 onDeleteSession={handleDeleteSession}
                                 deletingSessionId={deletingSessionId}
                             />

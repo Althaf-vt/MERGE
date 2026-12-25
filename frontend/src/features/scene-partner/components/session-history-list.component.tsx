@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { EXPO_EASE } from '../../../shared/components/motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import type {
     SessionHistoryFilterTab as FilterTab,
     SessionHistoryListProps,
@@ -30,6 +31,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     onPracticeAgain,
     onContinueSession,
     onStartNewSession,
+    onBack,
     onDeleteSession,
     deletingSessionId,
     isError = false,
@@ -38,8 +40,8 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
 }) => {
     const [filterTab, setFilterTab] = useState<FilterTab>('ALL');
     const [hoveredTab, setHoveredTab] = useState<FilterTab | null>(null);
+    const [hoveredPage, setHoveredPage] = useState<number | null>(null);
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
-    const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState<SortOrder>('NEWEST');
     const [nowMs] = useState(() => Date.now());
     const shouldReduceMotion = useReducedMotion();
@@ -87,14 +89,6 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
     const filteredSessions = useMemo(() => {
         return sessions
             .filter((session) => {
-                // Search filter
-                if (searchTerm.trim()) {
-                    const query = searchTerm.toLowerCase();
-                    const titleMatch = session.scenarioTitle.toLowerCase().includes(query);
-                    const partnerMatch = (session.targetUserId || 'Alex Generic').toLowerCase().includes(query);
-                    if (!titleMatch && !partnerMatch) return false;
-                }
-
                 // Tab filter
                 if (filterTab === 'COMPLETED') return session.status === 'COMPLETED';
                 if (filterTab === 'IN_PROGRESS') return session.status === 'PAUSED' || session.status === 'IN_PROGRESS';
@@ -117,7 +111,7 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                 }
                 return 0;
             });
-    }, [sessions, searchTerm, filterTab, sortOrder, nowMs]);
+    }, [sessions, filterTab, sortOrder, nowMs]);
 
     const handleConfirmDelete = async () => {
         if (!onDeleteSession || !pendingDeleteId) return;
@@ -160,26 +154,42 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
 
     return (
         <div className={styles.container}>
-            {/* 1. Header & Stats Strip */}
-            <header className={styles.historyHeader}>
-                <h1 className={styles.title}>Session History</h1>
-                <p className={styles.subtitle}>Review your past practice sessions and continue building confidence.</p>
+            {/* 1. Unified Left-Aligned Page Header */}
+            <PageHeader
+                title="Session History"
+                subtitle="Review your past practice sessions and continue building confidence."
+                actions={
+                    onBack ? (
+                        <motion.button
+                            type="button"
+                            className={styles.backHeaderBtn}
+                            onClick={onBack}
+                            whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                            </svg>
+                            <span>Back to Scene Partner</span>
+                        </motion.button>
+                    ) : undefined
+                }
+            />
 
-                <div className={styles.statsStrip}>
-                    <div className={styles.statPill}>
-                        <span>Total Sessions:</span>
-                        <strong className={styles.statValuePurple}>{total || sessions.length || 18}</strong>
-                    </div>
-                    <div className={styles.statPill}>
-                        <span>Average Score:</span>
-                        <strong className={styles.statValuePurple}>{averageScore}</strong>
-                    </div>
-                    <div className={styles.statPill}>
-                        <span>This Month:</span>
-                        <strong className={styles.statValuePurple}>{thisMonthCount}</strong>
-                    </div>
+            <div className={styles.statsStrip}>
+                <div className={styles.statPill}>
+                    <span>Total Sessions:</span>
+                    <strong className={styles.statValuePurple}>{total || sessions.length || 0}</strong>
                 </div>
-            </header>
+                <div className={styles.statPill}>
+                    <span>Average Score:</span>
+                    <strong className={styles.statValuePurple}>{averageScore}</strong>
+                </div>
+                <div className={styles.statPill}>
+                    <span>This Month:</span>
+                    <strong className={styles.statValuePurple}>{thisMonthCount}</strong>
+                </div>
+            </div>
 
             {/* Error Banner (if fetch fails) */}
             {isError && (
@@ -210,49 +220,8 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                 </div>
             )}
 
-            {/* 2. Search & Filter Bar */}
+            {/* 2. Unified Toolbar: Pill Tabs + Search & Sort */}
             <div className={styles.filterCard}>
-                <div className={styles.searchAndSortRow}>
-                    <div className={styles.searchBox}>
-                        <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input
-                            type="text"
-                            className={styles.searchInput}
-                            placeholder="Search practice sessions..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            aria-label="Search practice sessions"
-                        />
-                    </div>
-
-                    <div className={styles.sortDropdown}>
-                        <span className={styles.sortLabel}>Sort by:</span>
-                        <select
-                            className={styles.sortSelect}
-                            value={sortOrder}
-                            onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-                            aria-label="Sort sessions"
-                        >
-                            <option value="NEWEST">Newest First</option>
-                            <option value="OLDEST">Oldest First</option>
-                            <option value="SCORE">Highest Score</option>
-                        </select>
-                    </div>
-                </div>
-
                 <div
                     className={styles.filterTabsRow}
                     role="tablist"
@@ -301,229 +270,269 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                         );
                     })}
                 </div>
+
+                <div className={styles.searchAndSortRow}>
+                    <select
+                        className={styles.sortSelect}
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                        aria-label="Sort sessions"
+                    >
+                        <option value="NEWEST">Newest First</option>
+                        <option value="OLDEST">Oldest First</option>
+                        <option value="SCORE">Highest Score</option>
+                    </select>
+                </div>
             </div>
 
             {/* 3. Session Cards List */}
-            <div className={styles.cardsList} role="list" aria-label="Past practice sessions">
-                {filteredSessions.length > 0 ? (
-                    filteredSessions.map((session, idx) => {
-                        const isCompleted = session.status === 'COMPLETED';
-                        const score = session.summary?.communicationScore;
-                        const partnerLabel =
-                            session.simulationType === 'MATCH_BASED'
-                                ? 'Partner: Sarah (Match-Based)'
-                                : 'Partner: Generic Practice Partner';
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={`history-page-${page}-${filterTab}-${sortOrder}`}
+                    className={styles.cardsList}
+                    role="list"
+                    aria-label="Past practice sessions"
+                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SILK_EASE }}
+                >
+                    {filteredSessions.length > 0 ? (
+                        filteredSessions.map((session, idx) => {
+                            const isCompleted = session.status === 'COMPLETED';
+                            const score = session.summary?.communicationScore;
+                            const partnerLabel =
+                                session.simulationType === 'MATCH_BASED'
+                                    ? 'Partner: Sarah (Match-Based)'
+                                    : 'Partner: Generic Practice Partner';
 
-                        const durationStr = calculateDuration(
-                            session.createdAt,
-                            session.completedAt,
-                            session.totalPausedMs,
-                        );
+                            const durationStr = calculateDuration(
+                                session.createdAt,
+                                session.completedAt,
+                                session.totalPausedMs,
+                            );
 
-                        const quoteSnippet =
-                            session.summary?.takeaways?.[0] ||
-                            session.summary?.thingsToNote?.[0] ||
-                            'Strong use of open-ended questions.';
+                            const quoteSnippet =
+                                session.summary?.takeaways?.[0] ||
+                                session.summary?.thingsToNote?.[0] ||
+                                'Strong use of open-ended questions.';
 
-                        return (
-                            <motion.article
-                                key={session.id}
-                                className={`${styles.sessionCard} ${isCompleted ? styles.sessionCardCompleted : styles.sessionCardPaused}`}
-                                role="listitem"
-                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                                transition={{
-                                    duration: shouldReduceMotion ? 0 : 0.28,
-                                    delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.24),
-                                    ease: EXPO_EASE,
-                                }}
-                            >
-                                <div className={styles.cardMainCol}>
-                                    {/* Status & Date Row */}
-                                    <div className={styles.cardHeaderRow}>
-                                        <span
-                                            className={`${styles.statusBadge} ${isCompleted ? styles.statusBadgeCompleted : styles.statusBadgePaused}`}
-                                        >
-                                            {isCompleted ? 'Completed' : 'Paused'}
-                                        </span>
-                                        <span className={styles.cardDate}>
-                                            {formatSessionDate(session.completedAt || session.createdAt)}
-                                        </span>
-                                        <span className={styles.cardDuration}>• {durationStr}</span>
-                                    </div>
-
-                                    {/* Title & Partner */}
-                                    <h3 className={styles.sessionTitle}>{session.scenarioTitle}</h3>
-                                    <p className={styles.partnerText}>{partnerLabel}</p>
-
-                                    {/* Style Tags */}
-                                    <div className={styles.tagsRow}>
-                                        <span className={styles.styleChip}>Friendly</span>
-                                        <span className={styles.styleChip}>Curious</span>
-                                    </div>
-
-                                    {/* Quote Box */}
-                                    <div className={styles.quoteBox}>
-                                        <span className={styles.quoteText}>&quot;{quoteSnippet}&quot;</span>
-                                    </div>
-                                </div>
-
-                                {/* Score & Actions Col */}
-                                <div className={styles.cardAsideCol}>
-                                    <div className={styles.scoreContainer}>
-                                        <span className={styles.scoreNum}>
-                                            {typeof score === 'number' ? score : '--'}
-                                        </span>
-                                        <span className={styles.scoreDenominator}>/ 100</span>
-                                    </div>
-
-                                    <div className={styles.actionsColumn}>
-                                        {!isCompleted && onContinueSession && (
-                                            <button
-                                                type="button"
-                                                className={styles.continueBtn}
-                                                onClick={() => onContinueSession(session)}
+                            return (
+                                <motion.article
+                                    key={session.id}
+                                    className={styles.sessionCard}
+                                    role="listitem"
+                                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                    transition={{
+                                        duration: shouldReduceMotion ? 0 : 0.28,
+                                        delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.24),
+                                        ease: EXPO_EASE,
+                                    }}
+                                >
+                                    <div className={styles.cardTopHeader}>
+                                        <div className={styles.cardHeaderMeta}>
+                                            <span
+                                                className={`${styles.statusBadge} ${isCompleted ? styles.statusBadgeCompleted : styles.statusBadgePaused}`}
                                             >
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                                </svg>
-                                                <span>Continue</span>
-                                            </button>
-                                        )}
+                                                {isCompleted ? 'Completed' : 'Paused'}
+                                            </span>
+                                            <span className={styles.cardDate}>
+                                                {formatSessionDate(session.completedAt || session.createdAt)}
+                                            </span>
+                                            <span className={styles.cardDuration}>· {durationStr}</span>
+                                        </div>
 
-                                        <button
-                                            type="button"
-                                            className={styles.actionBtnOutline}
-                                            onClick={() => onViewSummary(session)}
-                                        >
-                                            <svg
-                                                width="13"
-                                                height="13"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                                <circle cx="12" cy="12" r="3" />
-                                            </svg>
-                                            <span>Summary</span>
-                                        </button>
+                                        <div className={styles.scoreContainer}>
+                                            <span className={styles.scoreNum}>
+                                                {typeof score === 'number' ? score : '--'}
+                                            </span>
+                                            <span className={styles.scoreDenominator}>/100</span>
+                                        </div>
+                                    </div>
 
-                                        {isCompleted && onPracticeAgain && (
-                                            <button
-                                                type="button"
-                                                className={styles.actionBtnOutline}
-                                                onClick={() => onPracticeAgain(session)}
-                                            >
-                                                <svg
-                                                    width="12"
-                                                    height="12"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                >
-                                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                                </svg>
-                                                <span>Practice Again</span>
-                                            </button>
-                                        )}
+                                    <div className={styles.cardMainCol}>
+                                        <h3 className={styles.sessionTitle}>{session.scenarioTitle}</h3>
+                                        <p className={styles.partnerText}>{partnerLabel}</p>
 
-                                        <button
+                                        <div className={styles.quoteBox}>
+                                            <span className={styles.quoteText}>&quot;{quoteSnippet}&quot;</span>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.cardFooter}>
+                                        <motion.button
                                             type="button"
                                             className={styles.deleteBtn}
                                             onClick={() => setPendingDeleteId(session.id)}
                                             disabled={deletingSessionId === session.id}
                                             aria-label="Delete rehearsal session"
+                                            whileHover={shouldReduceMotion ? undefined : { scale: 1.07 }}
+                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
                                         >
                                             {deletingSessionId === session.id ? (
                                                 <span className={styles.deleteSpinner} aria-hidden="true" />
                                             ) : (
                                                 <svg
-                                                    width="13"
-                                                    height="13"
+                                                    width="15"
+                                                    height="15"
                                                     viewBox="0 0 24 24"
                                                     fill="none"
                                                     stroke="currentColor"
                                                     strokeWidth="2"
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
+                                                    aria-hidden="true"
                                                 >
                                                     <polyline points="3 6 5 6 21 6"></polyline>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                 </svg>
                                             )}
-                                        </button>
+                                        </motion.button>
+
+                                        <div className={styles.cardPrimaryActions}>
+                                            <motion.button
+                                                type="button"
+                                                className={styles.actionBtnOutline}
+                                                onClick={() => onViewSummary(session)}
+                                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                            >
+                                                Summary
+                                            </motion.button>
+
+                                            {!isCompleted && onContinueSession ? (
+                                                <motion.button
+                                                    type="button"
+                                                    className={styles.continueBtn}
+                                                    onClick={() => onContinueSession(session)}
+                                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                                >
+                                                    Continue
+                                                </motion.button>
+                                            ) : (
+                                                isCompleted &&
+                                                onPracticeAgain && (
+                                                    <motion.button
+                                                        type="button"
+                                                        className={styles.practiceAgainPill}
+                                                        onClick={() => onPracticeAgain(session)}
+                                                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                                    >
+                                                        Practice Again
+                                                    </motion.button>
+                                                )
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            </motion.article>
-                        );
-                    })
-                ) : (
-                    <div className={styles.emptyNoticeCard}>
-                        <p>No practice sessions match your filters.</p>
-                    </div>
-                )}
-            </div>
+                                </motion.article>
+                            );
+                        })
+                    ) : (
+                        <div className={styles.emptyNoticeCard}>
+                            <p>No practice sessions match your filters.</p>
+                        </div>
+                    )}
+                </motion.div>
+            </AnimatePresence>
 
             {/* 4. Pagination */}
             {totalPages > 1 && (
-                <div className={styles.paginationRow} aria-label="Pagination Navigation">
-                    <button
-                        type="button"
-                        className={styles.pageArrowBtn}
-                        onClick={() => onPageChange(page - 1)}
-                        disabled={!hasPreviousPage}
-                        aria-label="Previous Page"
-                    >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <polyline points="15 18 9 12 15 6"></polyline>
-                        </svg>
-                    </button>
-
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                        <button
-                            key={p}
+                <nav className={styles.paginationRow} aria-label="Pagination Navigation">
+                    <div className={styles.paginationTrack} onMouseLeave={() => setHoveredPage(null)}>
+                        <motion.button
                             type="button"
-                            className={`${styles.pageNumberBtn} ${p === page ? styles.pageNumberBtnActive : ''}`}
-                            onClick={() => onPageChange(p)}
+                            className={styles.pageArrowBtn}
+                            onClick={() => onPageChange(page - 1)}
+                            disabled={!hasPreviousPage}
+                            aria-label="Previous Page"
+                            whileHover={shouldReduceMotion || !hasPreviousPage ? undefined : { x: -1.5 }}
+                            whileTap={shouldReduceMotion || !hasPreviousPage ? undefined : { scale: 0.92 }}
                         >
-                            {p}
-                        </button>
-                    ))}
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </motion.button>
 
-                    <button
-                        type="button"
-                        className={styles.pageArrowBtn}
-                        onClick={() => onPageChange(page + 1)}
-                        disabled={!hasNextPage}
-                        aria-label="Next Page"
-                    >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                            const isActive = p === page;
+                            const isHovered = hoveredPage === p;
+                            return (
+                                <button
+                                    key={p}
+                                    type="button"
+                                    className={`${styles.pageNumberBtn} ${isActive ? styles.pageNumberBtnActive : ''}`}
+                                    onClick={() => onPageChange(p)}
+                                    onMouseEnter={() => setHoveredPage(p)}
+                                    aria-current={isActive ? 'page' : undefined}
+                                >
+                                    {isHovered && !isActive && (
+                                        <motion.span
+                                            layoutId="history-page-hover-pill"
+                                            className={styles.pageHoverPill}
+                                            transition={
+                                                shouldReduceMotion
+                                                    ? { duration: 0 }
+                                                    : { type: 'spring', stiffness: 360, damping: 32 }
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="history-page-active-pill"
+                                            className={styles.pageActivePill}
+                                            transition={
+                                                shouldReduceMotion
+                                                    ? { duration: 0 }
+                                                    : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    <span className={styles.pageNumberLabel}>{p}</span>
+                                </button>
+                            );
+                        })}
+
+                        <motion.button
+                            type="button"
+                            className={styles.pageArrowBtn}
+                            onClick={() => onPageChange(page + 1)}
+                            disabled={!hasNextPage}
+                            aria-label="Next Page"
+                            whileHover={shouldReduceMotion || !hasNextPage ? undefined : { x: 1.5 }}
+                            whileTap={shouldReduceMotion || !hasNextPage ? undefined : { scale: 0.92 }}
                         >
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-                </div>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </motion.button>
+                    </div>
+                </nav>
             )}
 
             {/* 5. Your Progress Section */}

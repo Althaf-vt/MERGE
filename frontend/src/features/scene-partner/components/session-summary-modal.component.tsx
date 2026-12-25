@@ -12,7 +12,6 @@ export const SessionSummaryModal: React.FC<SessionSummaryModalProps> = ({
     session,
     onPracticeAgain,
     onTryNewScenario,
-    onReturnToMatches,
 }) => {
     const [savedInsight, setSavedInsight] = useState(false);
     const shouldReduceMotion = useReducedMotion();
@@ -414,18 +413,6 @@ export const SessionSummaryModal: React.FC<SessionSummaryModalProps> = ({
                                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                             >
                                 Try New Scenario
-                            </motion.button>
-                            <motion.button
-                                type="button"
-                                className={styles.returnMatchesBtn}
-                                onClick={() => {
-                                    onClose();
-                                    onReturnToMatches?.();
-                                }}
-                                whileHover={shouldReduceMotion ? undefined : { y: -1, scale: 1.02 }}
-                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                            >
-                                Return To Matches
                             </motion.button>
                         </div>
                     </div>
