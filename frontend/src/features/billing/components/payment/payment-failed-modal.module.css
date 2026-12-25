@@ -67,3 +67,24 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+@media (max-width: 640px) {
+    .iconWrapper {
+        width: 54px;
+        height: 54px;
+    }
+
+    .title {
+        font-size: 1.18rem;
+    }
+
+    .subtitle {
+        font-size: 0.82rem;
+    }
+
+    .primaryButton,
+    .secondaryButton {
+        font-size: 0.83rem;
+        padding: 0.66rem 1rem;
+    }
+}

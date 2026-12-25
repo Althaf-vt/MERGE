@@ -314,3 +314,58 @@
         animation: none;
     }
 }
+
+@media (max-width: 768px) {
+    .modalShell {
+        padding: 1.35rem 1.15rem;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .modalShell::-webkit-scrollbar {
+        display: none;
+    }
+
+    .plansGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.8rem;
+    }
+
+    .planCard {
+        padding: 1rem;
+        border-radius: 16px;
+        gap: 0.65rem;
+    }
+
+    .selectedRing {
+        border-radius: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .header {
+        padding-left: 0;
+        padding-right: 1.75rem;
+        text-align: left;
+    }
+
+    .title {
+        font-size: 1.2rem;
+    }
+
+    .subtitle {
+        font-size: 0.81rem;
+        margin: 0;
+    }
+
+    .amount {
+        font-size: 1.35rem;
+    }
+
+    .upgradeButton {
+        font-size: 0.84rem;
+        padding: 0.72rem 1.15rem;
+    }
+}

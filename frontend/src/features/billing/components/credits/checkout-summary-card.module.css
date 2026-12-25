@@ -145,3 +145,49 @@
         animation: none;
     }
 }
+
+@media (max-width: 640px) {
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.72rem;
+    }
+
+    .topBody {
+        gap: 0.65rem;
+    }
+
+    .headerLabel {
+        font-size: 0.92rem;
+    }
+
+    .itemRow {
+        padding: 0.68rem 0.8rem;
+        border-radius: 12px;
+    }
+
+    .itemName {
+        font-size: 0.82rem;
+    }
+
+    .itemDescription {
+        font-size: 0.72rem;
+    }
+
+    .amount {
+        font-size: 0.92rem;
+    }
+
+    .footerBlock {
+        gap: 0.6rem;
+    }
+
+    .securityBadge {
+        font-size: 0.7rem;
+    }
+
+    .checkoutButton {
+        padding: 0.58rem 1rem;
+        font-size: 0.8rem;
+    }
+}

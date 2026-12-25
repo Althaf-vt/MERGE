@@ -69,3 +69,34 @@
 .historyGridSingle {
     grid-template-columns: minmax(0, 1fr);
 }
+
+@media (max-width: 900px) {
+    .topGrid {
+        grid-template-columns: minmax(0, 1fr) 240px;
+        gap: 1rem;
+    }
+
+    .storeLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .historyGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        gap: 0.85rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .headerStatusPill {
+        display: none;
+    }
+
+    .topGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.85rem;
+    }
+}

@@ -150,3 +150,47 @@
         transition: none;
     }
 }
+
+@media (max-width: 640px) {
+    .card {
+        border-radius: 14px;
+        padding: 0.72rem 0.6rem 0.68rem;
+        gap: 0.35rem;
+    }
+
+    .selectedRing {
+        border-radius: 14px;
+    }
+
+    .badgeSlot {
+        min-height: 18px;
+    }
+
+    .badge,
+    .discountBadge {
+        font-size: 0.62rem;
+        padding: 0.14rem 0.45rem;
+    }
+
+    .packName {
+        font-size: 0.76rem;
+    }
+
+    .creditsCount {
+        font-size: 1.15rem;
+    }
+
+    .creditsLabel {
+        font-size: 0.7rem;
+    }
+
+    .priceTag {
+        font-size: 0.8rem;
+    }
+
+    .selectButton {
+        margin-top: 0.15rem;
+        padding: 0.34rem 0.55rem;
+        font-size: 0.7rem;
+    }
+}

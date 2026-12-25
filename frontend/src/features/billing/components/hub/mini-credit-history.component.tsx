@@ -81,9 +81,10 @@ export const MiniCreditHistory: React.FC<MiniCreditHistoryProps> = ({
                     {creditTransactions.map((item) => {
                         const typeConfig = TRANSACTION_TYPE_CONFIG[item.type];
                         const isPositive = item.creditsDelta > 0;
+                        const unitLabel = Math.abs(item.creditsDelta) === 1 ? 'Credit' : 'Credits';
                         const deltaFormatted = isPositive
-                            ? `+${item.creditsDelta} Credits`
-                            : `${item.creditsDelta} Credits`;
+                            ? `+${item.creditsDelta} ${unitLabel}`
+                            : `${item.creditsDelta} ${unitLabel}`;
 
                         const displayLabel = item.description || (typeConfig ? typeConfig.label : item.type);
 

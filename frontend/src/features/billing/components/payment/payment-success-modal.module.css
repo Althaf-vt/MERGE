@@ -106,3 +106,23 @@
     cursor: pointer;
     box-shadow: 0 8px 18px -6px rgba(109, 40, 217, 0.45);
 }
+
+@media (max-width: 640px) {
+    .iconWrapper {
+        width: 54px;
+        height: 54px;
+    }
+
+    .title {
+        font-size: 1.18rem;
+    }
+
+    .subtitle {
+        font-size: 0.82rem;
+    }
+
+    .summaryCard {
+        padding: 0.85rem 0.9rem;
+        border-radius: 14px;
+    }
+}

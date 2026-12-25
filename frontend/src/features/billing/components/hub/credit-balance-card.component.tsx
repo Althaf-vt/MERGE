@@ -31,8 +31,8 @@ export const CreditBalanceCard: React.FC<CreditBalanceCardProps> = ({ balance, i
             <div className={styles.topMeta}>
                 <div className={styles.iconWrapper} aria-hidden="true">
                     <svg
-                        width="22"
-                        height="22"
+                        width="20"
+                        height="20"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -43,10 +43,11 @@ export const CreditBalanceCard: React.FC<CreditBalanceCardProps> = ({ balance, i
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                     </svg>
                 </div>
-                <span className={styles.label}>Available Credits</span>
+                <div className={styles.metaText}>
+                    <span className={styles.label}>Available Credits</span>
+                    <div className={styles.balanceValue}>{balance}</div>
+                </div>
             </div>
-
-            <div className={styles.balanceValue}>{balance}</div>
 
             {canPurchaseCredits && onBuyCredits && (
                 <motion.button
