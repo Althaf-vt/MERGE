@@ -179,239 +179,319 @@ export const ScenePartnerHome: React.FC<ScenePartnerHomeProps> = ({
                                 </div>
                             )}
 
-                            {/* Generic Practice Partner Card */}
-                            {allowGenericSimulation && (
-                                <motion.div
-                                    className={`${styles.genericPartnerCard} ${effectiveSelectedPartner?.type === 'GENERIC' ? styles.genericPartnerCardSelected : ''}`}
-                                    onClick={handleSelectGeneric}
-                                    role="button"
-                                    tabIndex={0}
-                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-                                    transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            handleSelectGeneric();
-                                        }
-                                    }}
-                                >
-                                    <div className={styles.genericIconWrapper}>
-                                        <svg
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                        </svg>
-                                    </div>
-                                    <div className={styles.genericTextCol}>
-                                        <span className={styles.genericTitle}>Generic Practice Partner</span>
-                                        <span className={styles.genericSubtitle}>
-                                            Practice with a balanced conversation partner.
-                                        </span>
-                                    </div>
-                                </motion.div>
-                            )}
-
-                            {/* Match Cards Carousel */}
-                            {allowMatchBasedSimulation && (
+                            {/* Practice Partners Grid (Generic AI Partner + Matches + View All) */}
+                            {(allowGenericSimulation || allowMatchBasedSimulation) && (
                                 <div
                                     className={styles.matchesCarousel}
                                     role="region"
                                     aria-label="Available Practice Partners"
                                 >
-                                    {isLoadingConnections ? (
-                                        <div className={styles.loadingMatchesNotice}>Loading matches...</div>
-                                    ) : activeMatches.length > 0 ? (
-                                        activeMatches.map((match, idx) => {
-                                            const isSelected =
-                                                effectiveSelectedPartner?.type === 'MATCH_BASED' &&
-                                                effectiveSelectedPartner.targetUserId === match.partnerId;
+                                    {allowGenericSimulation && (
+                                        <motion.div
+                                            className={`${styles.matchCard} ${effectiveSelectedPartner?.type === 'GENERIC' ? styles.matchCardSelected : ''}`}
+                                            onClick={handleSelectGeneric}
+                                            role="button"
+                                            tabIndex={0}
+                                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                            transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: EXPO_EASE }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    handleSelectGeneric();
+                                                }
+                                            }}
+                                        >
+                                            {effectiveSelectedPartner?.type === 'GENERIC' && (
+                                                <div className={styles.selectedCheckmarkBadge} aria-label="Selected">
+                                                    <svg
+                                                        width="10"
+                                                        height="10"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="3"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <polyline points="20 6 9 17 4 12" />
+                                                    </svg>
+                                                </div>
+                                            )}
 
-                                            return (
-                                                <motion.div
-                                                    key={match.id}
-                                                    className={`${styles.matchCard} ${isSelected ? styles.matchCardSelected : ''}`}
-                                                    onClick={() =>
-                                                        handleSelectMatch(match.partnerId, match.partnerName)
-                                                    }
-                                                    role="button"
-                                                    tabIndex={0}
-                                                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                                                    transition={{
-                                                        duration: shouldReduceMotion ? 0 : 0.25,
-                                                        delay: shouldReduceMotion ? 0 : Math.min(idx * 0.035, 0.2),
-                                                        ease: EXPO_EASE,
-                                                    }}
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === 'Enter' || e.key === ' ') {
-                                                            e.preventDefault();
-                                                            handleSelectMatch(match.partnerId, match.partnerName);
-                                                        }
-                                                    }}
-                                                >
-                                                    {isSelected && (
-                                                        <div
-                                                            className={styles.selectedCheckmarkBadge}
-                                                            aria-label="Selected"
-                                                        >
-                                                            <svg
-                                                                width="10"
-                                                                height="10"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="3"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                aria-hidden="true"
-                                                            >
-                                                                <polyline points="20 6 9 17 4 12" />
-                                                            </svg>
-                                                        </div>
-                                                    )}
+                                            <div className={styles.genericAiVisualBox} aria-hidden="true">
+                                                <div className={styles.genericAiIconCircle}>
+                                                    <svg
+                                                        width="26"
+                                                        height="26"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1.9"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
+                                                        <path d="M12 4V2" />
+                                                        <circle cx="12" cy="2" r="0.8" fill="currentColor" />
+                                                        <rect x="4" y="6" width="16" height="12" rx="4.5" />
+                                                        <path d="M2 11v2" />
+                                                        <path d="M22 11v2" />
+                                                        <circle
+                                                            cx="9.2"
+                                                            cy="11.5"
+                                                            r="1"
+                                                            fill="currentColor"
+                                                            stroke="none"
+                                                        />
+                                                        <circle
+                                                            cx="14.8"
+                                                            cy="11.5"
+                                                            r="1"
+                                                            fill="currentColor"
+                                                            stroke="none"
+                                                        />
+                                                        <path d="M9.5 14.75a3.8 3.8 0 0 0 5 0" />
+                                                        <path d="M8 18v2.5l3-2.5" />
+                                                    </svg>
+                                                </div>
+                                            </div>
 
-                                                    {/* 4-Photo Quadrant Grid */}
-                                                    <div className={styles.photoGrid}>
-                                                        <div className={styles.photoQuadrant}>
-                                                            {match.partnerPhotoUrl ? (
-                                                                <img
-                                                                    src={match.partnerPhotoUrl}
-                                                                    alt={match.partnerName}
-                                                                    className={styles.photoImg}
-                                                                />
-                                                            ) : (
-                                                                <div className={styles.photoAvatarInitial}>
-                                                                    {match.partnerName.charAt(0)}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                        <div
-                                                            className={`${styles.photoQuadrant} ${styles.photoQuadrantTint1}`}
-                                                        >
-                                                            <svg
-                                                                width="14"
-                                                                height="14"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="1.5"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            >
-                                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                                                <circle cx="12" cy="7" r="4" />
-                                                            </svg>
-                                                        </div>
-                                                        <div
-                                                            className={`${styles.photoQuadrant} ${styles.photoQuadrantTint2}`}
-                                                        >
-                                                            <svg
-                                                                width="14"
-                                                                height="14"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="1.5"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            >
-                                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                                                <circle cx="12" cy="7" r="4" />
-                                                            </svg>
-                                                        </div>
-                                                        <div
-                                                            className={`${styles.photoQuadrant} ${styles.photoQuadrantTint3}`}
-                                                        >
-                                                            <svg
-                                                                width="14"
-                                                                height="14"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="1.5"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                            >
-                                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                                                <circle cx="12" cy="7" r="4" />
-                                                            </svg>
-                                                        </div>
+                                            <div className={styles.matchMetaBlock}>
+                                                <span className={styles.matchName}>Generic Partner</span>
+                                                <div className={styles.compatibilityPill}>
+                                                    <svg
+                                                        width="8"
+                                                        height="8"
+                                                        viewBox="0 0 24 24"
+                                                        fill="currentColor"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" />
+                                                    </svg>
+                                                    <span>AI Practice</span>
+                                                </div>
+
+                                                <div className={styles.insightsRow}>
+                                                    <span className={styles.insightsHeader}>INSIGHTS</span>
+                                                    <div className={styles.insightsTags}>
+                                                        <span className={styles.insightChip}>Balanced</span>
+                                                        <span className={styles.insightChip}>Adaptive</span>
                                                     </div>
-
-                                                    <div className={styles.matchMetaBlock}>
-                                                        <span className={styles.matchName}>{match.partnerName}</span>
-                                                        <div className={styles.compatibilityPill}>
-                                                            <svg
-                                                                width="8"
-                                                                height="8"
-                                                                viewBox="0 0 24 24"
-                                                                fill="currentColor"
-                                                            >
-                                                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                                                            </svg>
-                                                            <span>92% Match</span>
-                                                        </div>
-
-                                                        <div className={styles.insightsRow}>
-                                                            <span className={styles.insightsHeader}>INSIGHTS</span>
-                                                            <div className={styles.insightsTags}>
-                                                                <span className={styles.insightChip}>Friendly</span>
-                                                                <span className={styles.insightChip}>Thoughtful</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </motion.div>
-                                            );
-                                        })
-                                    ) : (
-                                        <div className={styles.emptyMatchesNotice}>
-                                            No connected matches yet. Rehearse with our Generic Practice Partner!
-                                        </div>
+                                                </div>
+                                            </div>
+                                        </motion.div>
                                     )}
 
-                                    {/* View all matches tile */}
-                                    <motion.div
-                                        className={styles.viewAllMatchesCard}
-                                        onClick={() => navigate(APP_ROUTES.APP.CONNECTIONS)}
-                                        role="button"
-                                        tabIndex={0}
-                                        whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === ' ') {
-                                                e.preventDefault();
-                                                navigate(APP_ROUTES.APP.CONNECTIONS);
-                                            }
-                                        }}
-                                    >
-                                        <div className={styles.viewAllIconCircle}>
-                                            <svg
-                                                width="18"
-                                                height="18"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
+                                    {allowMatchBasedSimulation && (
+                                        <>
+                                            {isLoadingConnections ? (
+                                                <div className={styles.loadingMatchesNotice}>Loading matches...</div>
+                                            ) : activeMatches.length > 0 ? (
+                                                activeMatches.map((match, idx) => {
+                                                    const isSelected =
+                                                        effectiveSelectedPartner?.type === 'MATCH_BASED' &&
+                                                        effectiveSelectedPartner.targetUserId === match.partnerId;
+
+                                                    return (
+                                                        <motion.div
+                                                            key={match.id}
+                                                            className={`${styles.matchCard} ${isSelected ? styles.matchCardSelected : ''}`}
+                                                            onClick={() =>
+                                                                handleSelectMatch(match.partnerId, match.partnerName)
+                                                            }
+                                                            role="button"
+                                                            tabIndex={0}
+                                                            initial={
+                                                                shouldReduceMotion
+                                                                    ? { opacity: 1 }
+                                                                    : { opacity: 0, y: 8 }
+                                                            }
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                                            transition={{
+                                                                duration: shouldReduceMotion ? 0 : 0.25,
+                                                                delay: shouldReduceMotion
+                                                                    ? 0
+                                                                    : Math.min(idx * 0.035, 0.2),
+                                                                ease: EXPO_EASE,
+                                                            }}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                                    e.preventDefault();
+                                                                    handleSelectMatch(
+                                                                        match.partnerId,
+                                                                        match.partnerName,
+                                                                    );
+                                                                }
+                                                            }}
+                                                        >
+                                                            {isSelected && (
+                                                                <div
+                                                                    className={styles.selectedCheckmarkBadge}
+                                                                    aria-label="Selected"
+                                                                >
+                                                                    <svg
+                                                                        width="10"
+                                                                        height="10"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="3"
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        aria-hidden="true"
+                                                                    >
+                                                                        <polyline points="20 6 9 17 4 12" />
+                                                                    </svg>
+                                                                </div>
+                                                            )}
+
+                                                            {/* 4-Photo Quadrant Grid */}
+                                                            <div className={styles.photoGrid}>
+                                                                <div className={styles.photoQuadrant}>
+                                                                    {match.partnerPhotoUrl ? (
+                                                                        <img
+                                                                            src={match.partnerPhotoUrl}
+                                                                            alt={match.partnerName}
+                                                                            className={styles.photoImg}
+                                                                        />
+                                                                    ) : (
+                                                                        <div className={styles.photoAvatarInitial}>
+                                                                            {match.partnerName.charAt(0)}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                                <div
+                                                                    className={`${styles.photoQuadrant} ${styles.photoQuadrantTint1}`}
+                                                                >
+                                                                    <svg
+                                                                        width="14"
+                                                                        height="14"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="1.5"
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                    >
+                                                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                                                        <circle cx="12" cy="7" r="4" />
+                                                                    </svg>
+                                                                </div>
+                                                                <div
+                                                                    className={`${styles.photoQuadrant} ${styles.photoQuadrantTint2}`}
+                                                                >
+                                                                    <svg
+                                                                        width="14"
+                                                                        height="14"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="1.5"
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                    >
+                                                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                                                        <circle cx="12" cy="7" r="4" />
+                                                                    </svg>
+                                                                </div>
+                                                                <div
+                                                                    className={`${styles.photoQuadrant} ${styles.photoQuadrantTint3}`}
+                                                                >
+                                                                    <svg
+                                                                        width="14"
+                                                                        height="14"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="1.5"
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                    >
+                                                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                                                        <circle cx="12" cy="7" r="4" />
+                                                                    </svg>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className={styles.matchMetaBlock}>
+                                                                <span className={styles.matchName}>
+                                                                    {match.partnerName}
+                                                                </span>
+                                                                <div className={styles.compatibilityPill}>
+                                                                    <svg
+                                                                        width="8"
+                                                                        height="8"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="currentColor"
+                                                                    >
+                                                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                                                                    </svg>
+                                                                    <span>92% Match</span>
+                                                                </div>
+
+                                                                <div className={styles.insightsRow}>
+                                                                    <span className={styles.insightsHeader}>
+                                                                        INSIGHTS
+                                                                    </span>
+                                                                    <div className={styles.insightsTags}>
+                                                                        <span className={styles.insightChip}>
+                                                                            Friendly
+                                                                        </span>
+                                                                        <span className={styles.insightChip}>
+                                                                            Thoughtful
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </motion.div>
+                                                    );
+                                                })
+                                            ) : (
+                                                <div className={styles.emptyMatchesNotice}>
+                                                    No connected matches yet. Rehearse with our Generic Practice
+                                                    Partner!
+                                                </div>
+                                            )}
+
+                                            {/* View all matches tile */}
+                                            <motion.div
+                                                className={styles.viewAllMatchesCard}
+                                                onClick={() => navigate(APP_ROUTES.APP.CONNECTIONS)}
+                                                role="button"
+                                                tabIndex={0}
+                                                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                                                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        navigate(APP_ROUTES.APP.CONNECTIONS);
+                                                    }
+                                                }}
                                             >
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                                <circle cx="12" cy="12" r="3" />
-                                            </svg>
-                                        </div>
-                                        <span className={styles.viewAllText}>View all matches</span>
-                                    </motion.div>
+                                                <div className={styles.viewAllIconCircle}>
+                                                    <svg
+                                                        width="18"
+                                                        height="18"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
+                                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                        <circle cx="12" cy="12" r="3" />
+                                                    </svg>
+                                                </div>
+                                                <span className={styles.viewAllText}>View all matches</span>
+                                            </motion.div>
+                                        </>
+                                    )}
                                 </div>
                             )}
                         </section>

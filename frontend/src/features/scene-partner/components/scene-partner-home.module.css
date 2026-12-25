@@ -85,71 +85,29 @@
     letter-spacing: -0.01em;
 }
 
-/* Generic Practice Partner Box */
-.genericPartnerCard {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0.95rem;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 16px;
-    background: #ffffff;
-    cursor: pointer;
-    transition:
-        border-color 0.18s ease,
-        background-color 0.18s ease,
-        box-shadow 0.18s ease;
-    margin-bottom: 0.9rem;
-    text-align: left;
+/* Generic AI Partner Card Visual Box */
+.genericAiVisualBox {
     width: 100%;
-    box-sizing: border-box;
-}
-
-.genericPartnerCard:hover {
-    border-color: rgba(109, 40, 217, 0.25);
-    background: #fafafa;
-}
-
-.genericPartnerCardSelected {
-    border-color: #6d28d9;
-    background: rgba(109, 40, 217, 0.035);
-    box-shadow:
-        0 0 0 1px rgba(109, 40, 217, 0.25),
-        0 8px 20px -8px rgba(109, 40, 217, 0.14);
-}
-
-.genericIconWrapper {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    background: #f3f4f6;
-    color: #4b5563;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+    margin-bottom: 0.45rem;
 }
 
-.genericPartnerCardSelected .genericIconWrapper {
-    background: #ede9fe;
+.genericAiIconCircle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(109, 40, 217, 0.14);
     color: #6d28d9;
-}
-
-.genericTextCol {
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-}
-
-.genericTitle {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #111827;
-}
-
-.genericSubtitle {
-    font-size: 0.75rem;
-    color: #6b7280;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.1);
 }
 
 /* Match Cards Carousel / Grid */
