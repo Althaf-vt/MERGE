@@ -314,7 +314,6 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
 
     const isAllComplete = displayIndex >= LIVENESS_PROMPTS.length;
     const activePrompt = !isAllComplete ? LIVENESS_PROMPTS[displayIndex] : null;
-    const progressRatio = Math.min(displayIndex / LIVENESS_PROMPTS.length, 1);
 
     const leftVariants = {
         hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 },
@@ -499,36 +498,19 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
                                     ry="108"
                                     fill="none"
                                     stroke={
-                                        justVerified
+                                        justVerified || isAllComplete
                                             ? '#10B981'
                                             : faceDetected
-                                              ? 'rgba(255, 255, 255, 0.55)'
-                                              : 'rgba(255, 255, 255, 0.3)'
+                                              ? 'rgba(255, 255, 255, 0.72)'
+                                              : 'rgba(255, 255, 255, 0.35)'
                                     }
-                                    strokeWidth={justVerified ? '3.5' : '2.2'}
+                                    strokeWidth={justVerified || isAllComplete ? '3.2' : '2.4'}
                                 />
-                                {/* Progress arc starting at 12 o'clock (only rendered when > 0 to avoid zero-length cap dot) */}
-                                {progressRatio > 0 && (
-                                    <motion.ellipse
-                                        cx="200"
-                                        cy="148"
-                                        rx="84"
-                                        ry="108"
-                                        fill="none"
-                                        stroke={justVerified || isAllComplete ? '#10B981' : 'url(#liveness-ring-grad)'}
-                                        strokeWidth="3.5"
-                                        strokeLinecap="round"
-                                        transform="rotate(-90 200 148)"
-                                        initial={{ pathLength: 0 }}
-                                        animate={{ pathLength: progressRatio }}
-                                        transition={{ duration: 0.55, ease: SILK_EASE }}
-                                    />
-                                )}
                             </svg>
                         </div>
 
                         {/* Directional Side Cues for Turn Left / Turn Right */}
-                        <AnimatePresence>
+                        <AnimatePresence mode="wait">
                             {streamReady && activePrompt?.id === 'TURN_LEFT' && !shouldReduceMotion && (
                                 <motion.div
                                     key="cue-left"
