@@ -6,7 +6,13 @@ import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { isUserFullyOnboarded, resolveAuthenticatedDestination } from '../../auth/utils/auth-navigation.util';
 import Topography from '../../../shared/components/ui/topography/topography.component';
-import { EXPO_EASE, MaskedTextReveal, ScrollReveal, ScrollScaleStage } from '../../../shared/components/motion';
+import {
+    EXPO_EASE,
+    MaskedTextReveal,
+    ScrollReveal,
+    ScrollScaleStage,
+    SILK_EASE,
+} from '../../../shared/components/motion';
 import { FeaturesCurtain } from './features-curtain.component';
 import { JourneyScroll } from './journey-scroll.component';
 import styles from './landing-page.module.css';
@@ -144,29 +150,64 @@ export const LandingComponent: React.FC = () => {
                         once={true}
                         className={styles.resumeWidget}
                     >
-                        <div className={styles.resumeContent}>
-                            <div className={styles.resumeText}>
-                                <h3 className={styles.resumeTitle}>Your Profile is {progress}% Complete</h3>
-                                <p className={styles.resumeDesc}>
-                                    {requireProfileCompletion
-                                        ? `Next step: ${stepName}. Complete your profile to access matchmaking and community features.`
-                                        : `Optional next step: ${stepName}. You can already enter the platform or complete your profile anytime.`}
-                                </p>
-                            </div>
-                            <div className={styles.resumeAction}>
-                                <div className={styles.progressBar}>
-                                    <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+                        <motion.div
+                            className={styles.resumeContent}
+                            whileHover={reduced ? undefined : { y: -2 }}
+                            transition={{ duration: 0.22, ease: SILK_EASE }}
+                        >
+                            <div className={styles.resumeLeft}>
+                                <div className={styles.resumeRingWrap} aria-hidden="true">
+                                    <svg className={styles.resumeRingSvg} viewBox="0 0 48 48">
+                                        <circle className={styles.resumeRingTrack} cx="24" cy="24" r="20" />
+                                        <motion.circle
+                                            className={styles.resumeRingFill}
+                                            cx="24"
+                                            cy="24"
+                                            r="20"
+                                            initial={reduced ? false : { pathLength: 0 }}
+                                            animate={{ pathLength: Math.max(0, Math.min(1, progress / 100)) }}
+                                            transition={{ duration: reduced ? 0 : 0.85, ease: EXPO_EASE }}
+                                        />
+                                    </svg>
+                                    <span className={styles.resumeRingValue}>{progress}%</span>
                                 </div>
-                                <button className={styles.resumeBtn} onClick={() => navigate(nextRoute)}>
-                                    {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile (Optional)'}
-                                </button>
-                                {!requireProfileCompletion && (
-                                    <button className={styles.resumeBtn} onClick={() => navigate(platformEntryRoute)}>
-                                        Enter Platform
-                                    </button>
-                                )}
+
+                                <div className={styles.resumeText}>
+                                    <div className={styles.resumeTitleRow}>
+                                        <h3 className={styles.resumeTitle}>Your Profile is {progress}% Complete</h3>
+                                        <span className={styles.resumeStepPill}>Next: {stepName}</span>
+                                    </div>
+                                    <p className={styles.resumeDesc}>
+                                        {requireProfileCompletion
+                                            ? 'Complete your profile to unlock matchmaking and community features.'
+                                            : 'You can enter the platform now or finish your profile anytime.'}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
+
+                            <div className={styles.resumeAction}>
+                                {!requireProfileCompletion && (
+                                    <motion.button
+                                        type="button"
+                                        className={styles.resumeSecondaryBtn}
+                                        onClick={() => navigate(platformEntryRoute)}
+                                        whileHover={reduced ? undefined : { y: -1 }}
+                                        whileTap={reduced ? undefined : { scale: 0.97 }}
+                                    >
+                                        Enter Platform
+                                    </motion.button>
+                                )}
+                                <motion.button
+                                    type="button"
+                                    className={styles.resumeBtn}
+                                    onClick={() => navigate(nextRoute)}
+                                    whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
+                                    whileTap={reduced ? undefined : { scale: 0.97 }}
+                                >
+                                    {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile'}
+                                </motion.button>
+                            </div>
+                        </motion.div>
                     </ScrollReveal>
                 )}
 
