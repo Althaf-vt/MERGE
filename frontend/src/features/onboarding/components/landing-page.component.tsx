@@ -175,7 +175,9 @@ export const LandingComponent: React.FC = () => {
                                 <div className={styles.resumeText}>
                                     <div className={styles.resumeTitleRow}>
                                         <h3 className={styles.resumeTitle}>Your Profile is {progress}% Complete</h3>
-                                        <span className={styles.resumeStepPill}>Next: {stepName}</span>
+                                        <span className={`${styles.resumeStepPill} ${styles.resumeStepPillDesktop}`}>
+                                            Next: {stepName}
+                                        </span>
                                     </div>
                                     <p className={styles.resumeDesc}>
                                         {requireProfileCompletion
@@ -186,26 +188,31 @@ export const LandingComponent: React.FC = () => {
                             </div>
 
                             <div className={styles.resumeAction}>
-                                {!requireProfileCompletion && (
+                                <span className={`${styles.resumeStepPill} ${styles.resumeStepPillMobile}`}>
+                                    Next: {stepName}
+                                </span>
+                                <div className={styles.resumeActionButtons}>
+                                    {!requireProfileCompletion && (
+                                        <motion.button
+                                            type="button"
+                                            className={styles.resumeSecondaryBtn}
+                                            onClick={() => navigate(platformEntryRoute)}
+                                            whileHover={reduced ? undefined : { y: -1 }}
+                                            whileTap={reduced ? undefined : { scale: 0.97 }}
+                                        >
+                                            Enter Platform
+                                        </motion.button>
+                                    )}
                                     <motion.button
                                         type="button"
-                                        className={styles.resumeSecondaryBtn}
-                                        onClick={() => navigate(platformEntryRoute)}
-                                        whileHover={reduced ? undefined : { y: -1 }}
+                                        className={styles.resumeBtn}
+                                        onClick={() => navigate(nextRoute)}
+                                        whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
                                         whileTap={reduced ? undefined : { scale: 0.97 }}
                                     >
-                                        Enter Platform
+                                        {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile'}
                                     </motion.button>
-                                )}
-                                <motion.button
-                                    type="button"
-                                    className={styles.resumeBtn}
-                                    onClick={() => navigate(nextRoute)}
-                                    whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
-                                    whileTap={reduced ? undefined : { scale: 0.97 }}
-                                >
-                                    {requireProfileCompletion ? 'Resume Journey' : 'Complete Profile'}
-                                </motion.button>
+                                </div>
                             </div>
                         </motion.div>
                     </ScrollReveal>

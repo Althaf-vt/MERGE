@@ -517,6 +517,10 @@
     white-space: nowrap;
 }
 
+.resumeStepPillMobile {
+    display: none;
+}
+
 .resumeDesc {
     font-size: 0.88rem;
     color: #6b7280;
@@ -529,6 +533,12 @@
     align-items: center;
     gap: 0.65rem;
     flex-shrink: 0;
+}
+
+.resumeActionButtons {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
 }
 
 .resumeBtn {
@@ -659,14 +669,18 @@
     .resumeContent {
         flex-direction: column;
         align-items: stretch;
-        text-align: center;
-        gap: 1.5rem;
-        padding: 1.35rem 1.25rem;
+        text-align: left;
+        gap: 1.15rem;
+        padding: 1.25rem 1.2rem;
+    }
+
+    .resumeLeft {
+        gap: 0.95rem;
     }
 
     .resumeAction {
-        align-items: stretch;
-        min-width: 0;
+        width: 100%;
+        justify-content: flex-end;
     }
 }
 
@@ -684,5 +698,78 @@
         padding: 0.72rem 1.15rem;
         font-size: 0.84rem;
         white-space: nowrap;
+    }
+
+    .resumeWidget {
+        padding: 4.9rem 0.75rem 0;
+    }
+
+    .resumeContent {
+        padding: 0.85rem 0.9rem;
+        border-radius: 18px;
+        gap: 0.65rem;
+    }
+
+    .resumeLeft {
+        gap: 0.68rem;
+        align-items: flex-start;
+    }
+
+    .resumeRingWrap,
+    .resumeRingSvg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .resumeRingValue {
+        font-size: 0.64rem;
+    }
+
+    .resumeTitleRow {
+        gap: 0.35rem;
+        margin-bottom: 0.18rem;
+    }
+
+    .resumeTitle {
+        font-size: 0.9rem;
+    }
+
+    .resumeStepPill {
+        font-size: 0.64rem;
+        padding: 0.18rem 0.52rem;
+    }
+
+    .resumeStepPillDesktop {
+        display: none;
+    }
+
+    .resumeStepPillMobile {
+        display: inline-flex;
+    }
+
+    .resumeDesc {
+        font-size: 0.73rem;
+        line-height: 1.35;
+    }
+
+    .resumeAction {
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .resumeActionButtons {
+        gap: 0.4rem;
+        margin-left: auto;
+    }
+
+    .resumeBtn,
+    .resumeSecondaryBtn {
+        flex: 0 0 auto;
+        width: fit-content;
+        height: 34px;
+        padding: 0 0.95rem;
+        font-size: 0.75rem;
     }
 }
