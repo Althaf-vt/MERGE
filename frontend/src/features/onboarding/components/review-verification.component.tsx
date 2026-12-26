@@ -189,7 +189,7 @@ export const ReviewVerification = () => {
             </Modal>
 
             <div className={styles.container}>
-                <motion.div className={styles.leftPanel} variants={leftVariants} initial="hidden" animate="visible">
+                <motion.div className={styles.introHeader} variants={leftVariants} initial="hidden" animate="visible">
                     <motion.div className={styles.stepPill} variants={itemVariants}>
                         <span className={styles.stepDotPill} aria-hidden="true" />
                         <span>Step 5 of 5</span>
@@ -217,7 +217,9 @@ export const ReviewVerification = () => {
                             </motion.div>
                         )}
                     </AnimatePresence>
+                </motion.div>
 
+                <motion.div className={styles.infoSection} variants={leftVariants} initial="hidden" animate="visible">
                     <motion.div className={styles.checklistCard} variants={itemVariants}>
                         <h3>Completed Steps</h3>
                         <div className={styles.checklistItem}>
