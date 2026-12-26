@@ -509,7 +509,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                                     Center your face inside the oval
                                 </motion.div>
                             )}
-                            {isPreviewMode && (
+                            {isPreviewMode && !isLoading && (
                                 <motion.div
                                     key="preview-hint"
                                     className={styles.bottomHintPill}
@@ -518,9 +518,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.25, ease: SILK_EASE }}
                                 >
-                                    {isLoading
-                                        ? 'Verifying your selfie...'
-                                        : 'Make sure your face is clear and well-lit'}
+                                    Make sure your face is clear and well-lit
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -561,6 +559,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                                     whileTap={isLoading || shouldReduceMotion ? undefined : { scale: 0.97 }}
                                     transition={{ type: 'spring', stiffness: 400, damping: 26 }}
                                 >
+                                    {isLoading && <span className={styles.btnSpinner} aria-hidden="true" />}
                                     <span>{isLoading ? 'Verifying Selfie...' : 'Use This Photo'}</span>
                                     {!isLoading && (
                                         <motion.span

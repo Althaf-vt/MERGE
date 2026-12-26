@@ -334,8 +334,10 @@
 .bottomHintPill {
     position: absolute;
     bottom: 0.9rem;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
     z-index: 14;
     max-width: calc(100% - 1.5rem);
     background: rgba(15, 23, 42, 0.68);
@@ -437,6 +439,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+
+.btnSpinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.32);
+    border-top-color: #ffffff;
+    border-radius: 9999px;
+    animation: spin 0.85s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Error State Card */
@@ -698,5 +716,9 @@
     .guideCard,
     .primaryBtn {
         transition: none;
+    }
+
+    .btnSpinner {
+        animation: none;
     }
 }
