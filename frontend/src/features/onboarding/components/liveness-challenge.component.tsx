@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useSubmitLivenessMutation } from '../api/kyc.api';
 import { useAppDispatch } from '../../../app/hooks';
 import { addLivenessResult } from '../slices/kyc.slice';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion/motion.constants';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import styles from './liveness-challenge.module.css';
 import { useRollingBuffer } from '../hooks/use-rolling-buffer.hook';
@@ -10,14 +12,113 @@ import type { Results } from '@mediapipe/face_mesh';
 import type { MediaPipeCamera, MediaPipeFaceMesh, MediaPipeWindow } from '../types';
 
 const LIVENESS_PROMPTS = [
-    { id: 'BLINK', label: 'Blink Eyes' },
-    { id: 'TURN_LEFT', label: 'Turn Head Left' },
-    { id: 'TURN_RIGHT', label: 'Turn Head Right' },
-    { id: 'SMILE', label: 'Smile Naturally' },
-];
+    { id: 'BLINK', label: 'Blink Eyes', hint: 'Blink both eyes naturally' },
+    { id: 'TURN_LEFT', label: 'Turn Head Left', hint: 'Gently turn your head to the left' },
+    { id: 'TURN_RIGHT', label: 'Turn Head Right', hint: 'Gently turn your head to the right' },
+    { id: 'SMILE', label: 'Smile Naturally', hint: 'Look forward and give a natural smile' },
+] as const;
+
+const formatLivenessError = (rawMessage: string, promptId: string): string => {
+    const lower = rawMessage.toLowerCase();
+    if (lower.includes('blink') || (lower.includes('failed') && promptId === 'BLINK')) {
+        return "We couldn't clearly see your blink. Please face the camera and blink naturally.";
+    }
+    if (lower.includes('turn_left') || (lower.includes('failed') && promptId === 'TURN_LEFT')) {
+        return "We couldn't detect your left turn. Please turn your head gently to the left.";
+    }
+    if (lower.includes('turn_right') || (lower.includes('failed') && promptId === 'TURN_RIGHT')) {
+        return "We couldn't detect your right turn. Please turn your head gently to the right.";
+    }
+    if (lower.includes('smile') || (lower.includes('failed') && promptId === 'SMILE')) {
+        return "We couldn't clearly see your smile. Please look forward and smile naturally.";
+    }
+    if (lower.includes('prompt')) {
+        return "We couldn't verify that movement. Please keep your face centered and try again.";
+    }
+    return rawMessage;
+};
+
+const FEATURE_ITEMS = [
+    {
+        label: 'Real Verification',
+        icon: (
+            <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6D28D9"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+        ),
+    },
+    {
+        label: 'Anti-Spoofing',
+        icon: (
+            <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6D28D9"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+        ),
+    },
+    {
+        label: 'Safer Community',
+        icon: (
+            <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6D28D9"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        ),
+    },
+    {
+        label: 'Privacy Protected',
+        icon: (
+            <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#6D28D9"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+        ),
+    },
+] as const;
+
+const CHECKLIST_ITEMS = ['Face fully visible', 'Good lighting', 'Stay inside frame', 'No face coverings'] as const;
 
 export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
     const dispatch = useAppDispatch();
+    const shouldReduceMotion = useReducedMotion();
     const [submitLiveness] = useSubmitLivenessMutation();
     const { startBuffering, stopBuffering, extractAndResetBuffer } = useRollingBuffer();
 
@@ -28,6 +129,9 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
     const meshResultsHandlerRef = useRef<(results: Results) => void>(() => {});
 
     const [streamReady, setStreamReady] = useState(false);
+    const [faceDetected, setFaceDetected] = useState(false);
+    const [isSyncing, setIsSyncing] = useState(false);
+    const [justVerified, setJustVerified] = useState(false);
     const [displayIndex, setDisplayIndex] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
@@ -93,11 +197,11 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
 
                 cameraRef.current = camera;
             } catch {
-                setError('Failed to initialize AI models. Please check your connection.');
+                setError('Failed to initialize camera verification. Please check your connection.');
             }
         };
 
-        initMediaPipe();
+        void initMediaPipe();
 
         return () => {
             stopBuffering();
@@ -108,6 +212,8 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
 
     const executeAsynchronousDispatch = async (promptId: string) => {
         isProcessingRef.current = true;
+        setIsSyncing(true);
+        setError(null);
 
         const { blob, mimeType } = await extractAndResetBuffer();
         const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
@@ -120,6 +226,9 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
             await submitLiveness(formData).unwrap();
 
             dispatch(addLivenessResult({ prompt: promptId, completed: true }));
+            setIsSyncing(false);
+            setJustVerified(true);
+            setTimeout(() => setJustVerified(false), 750);
 
             const nextIndex = promptIndexRef.current + 1;
             promptIndexRef.current = nextIndex;
@@ -135,13 +244,17 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
             }
         } catch (err: unknown) {
             isProcessingRef.current = false;
-            const errorMsg = getErrorMessage(err, 'Background liveness synchronization failed.');
-            setError(errorMsg);
+            setIsSyncing(false);
+            const rawMsg = getErrorMessage(err, "We couldn't verify that movement. Please try again.");
+            setError(formatLivenessError(rawMsg, promptId));
         }
     };
 
     const handleMeshResults = (results: Results) => {
-        if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+        const hasFace = Boolean(results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0);
+        setFaceDetected((prev) => (prev !== hasFace ? hasFace : prev));
+
+        if (!hasFace) return;
         if (isProcessingRef.current || promptIndexRef.current >= LIVENESS_PROMPTS.length) return;
 
         const landmarks = results.multiFaceLandmarks[0];
@@ -166,244 +279,386 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
             }
         }
 
-        if (actionDetected) executeAsynchronousDispatch(currentPrompt);
+        if (actionDetected) void executeAsynchronousDispatch(currentPrompt);
     };
 
     useEffect(() => {
         meshResultsHandlerRef.current = handleMeshResults;
     });
 
+    const isAllComplete = displayIndex >= LIVENESS_PROMPTS.length;
+    const activePrompt = !isAllComplete ? LIVENESS_PROMPTS[displayIndex] : null;
+    const progressRatio = Math.min(displayIndex / LIVENESS_PROMPTS.length, 1);
+
+    const leftVariants = {
+        hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: {
+                duration: 0.5,
+                ease: EXPO_EASE,
+                staggerChildren: shouldReduceMotion ? 0 : 0.06,
+            },
+        },
+    };
+
+    const itemVariants = {
+        hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.4, ease: SILK_EASE },
+        },
+    };
+
     return (
         <div className={styles.container}>
-            <div className={styles.layoutWrapper}>
-                <div className={styles.leftPanel}>
-                    <h1 className={styles.mainTitle}>Verify You're Really Here.</h1>
-                    <p className={styles.subtitle}>
-                        Complete a quick liveness check to confirm you're physically present.
-                    </p>
+            <motion.div className={styles.leftPanel} variants={leftVariants} initial="hidden" animate="visible">
+                <motion.div className={styles.stepPill} variants={itemVariants}>
+                    <span className={styles.stepDot} aria-hidden="true" />
+                    <span>Step 4 of 5</span>
+                </motion.div>
 
-                    <h3 className={styles.sectionTitle}>Why We Perform Liveness Checks</h3>
-                    <div className={styles.featuresGrid}>
-                        <div className={styles.featureCard}>
-                            <div className={styles.iconWrapper}>
-                                <svg
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                </svg>
-                            </div>
-                            <span>Real Verification</span>
-                        </div>
-                        <div className={styles.featureCard}>
-                            <div className={styles.iconWrapper}>
-                                <svg
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                </svg>
-                            </div>
-                            <span>Anti-Spoofing</span>
-                        </div>
-                        <div className={styles.featureCard}>
-                            <div className={styles.iconWrapper}>
-                                <svg
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                </svg>
-                            </div>
-                            <span>Safer Community</span>
-                        </div>
-                        <div className={styles.featureCard}>
-                            <div className={styles.iconWrapper}>
-                                <svg
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                            </div>
-                            <span>Privacy Protected</span>
-                        </div>
-                    </div>
+                <motion.h1 className={styles.mainTitle} variants={itemVariants}>
+                    Verify You're Really Here.
+                </motion.h1>
+                <motion.p className={styles.subtitle} variants={itemVariants}>
+                    Complete a quick liveness check to confirm you're physically present.
+                </motion.p>
 
-                    <div className={styles.progressBox}>
-                        <h3 className={styles.progressTitle}>Verification Progress</h3>
-                        <ul className={styles.progressList}>
-                            {LIVENESS_PROMPTS.map((prompt, index) => (
+                <motion.div className={styles.featuresGrid} variants={itemVariants}>
+                    {FEATURE_ITEMS.map((item) => (
+                        <motion.div
+                            key={item.label}
+                            className={styles.featureCard}
+                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                            transition={{ duration: 0.25, ease: SILK_EASE }}
+                        >
+                            <div className={styles.iconWrapper} aria-hidden="true">
+                                {item.icon}
+                            </div>
+                            <span>{item.label}</span>
+                        </motion.div>
+                    ))}
+                </motion.div>
+
+                <motion.div className={styles.progressBox} variants={itemVariants}>
+                    <h2 className={styles.progressTitle}>Verification Progress</h2>
+
+                    <ul className={styles.progressList}>
+                        {LIVENESS_PROMPTS.map((prompt, index) => {
+                            const isActive = index === displayIndex;
+                            const isDone = index < displayIndex;
+
+                            return (
                                 <li
                                     key={prompt.id}
-                                    className={
-                                        index === displayIndex
+                                    className={`${styles.progressItem} ${
+                                        isActive
                                             ? styles.activeStep
-                                            : index < displayIndex
+                                            : isDone
                                               ? styles.completedStep
                                               : styles.pendingStep
-                                    }
+                                    }`}
                                 >
-                                    <div className={styles.radioIndicator}>
-                                        {index === displayIndex && <div className={styles.radioDot}></div>}
-                                    </div>
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="liveness-active-step"
+                                            className={styles.activeHighlight}
+                                            transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                        />
+                                    )}
+                                    <span className={styles.stepIndicator} aria-hidden="true">
+                                        {isDone ? (
+                                            <svg
+                                                width="12"
+                                                height="12"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="3"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                        ) : isActive ? (
+                                            <span className={styles.radioDot} />
+                                        ) : null}
+                                    </span>
                                     <span className={styles.stepLabel}>{prompt.label}</span>
                                 </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <h3 className={styles.sectionTitle}>Before You Begin</h3>
-                    <ul className={styles.checklist}>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#10B981"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                            </svg>{' '}
-                            Face fully visible
-                        </li>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#10B981"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                            </svg>{' '}
-                            Good lighting
-                        </li>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#10B981"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                            </svg>{' '}
-                            Stay inside frame
-                        </li>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#10B981"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                            </svg>{' '}
-                            Remove face coverings
-                        </li>
-                        <li>
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#10B981"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                            </svg>{' '}
-                            Follow on-screen instructions
-                        </li>
+                            );
+                        })}
                     </ul>
-                </div>
+                </motion.div>
 
-                <div className={styles.rightPanel}>
-                    {error && <div className={styles.errorBanner}>{error}</div>}
+                <motion.div className={styles.checklistCard} variants={itemVariants}>
+                    <h3>Before You Begin</h3>
+                    <ul className={styles.checklist}>
+                        {CHECKLIST_ITEMS.map((label) => (
+                            <li key={label}>
+                                <span className={styles.checkIcon} aria-hidden="true">
+                                    <svg
+                                        width="11"
+                                        height="11"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                                <span>{label}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </motion.div>
+            </motion.div>
 
-                    <div className={styles.glassCard}>
-                        <div className={styles.videoContainer}>
-                            <video ref={videoRef} playsInline muted className={styles.videoFeed} />
+            <motion.div
+                className={styles.rightPanel}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.5, delay: shouldReduceMotion ? 0 : 0.08, ease: EXPO_EASE }}
+            >
+                <div className={styles.cameraCard}>
+                    <div className={styles.viewfinder}>
+                        <video ref={videoRef} playsInline muted className={styles.videoFeed} />
 
-                            <div className={styles.videoOverlay}>
-                                <div className={styles.dashedOval}></div>
-                            </div>
+                        {/* Modern SVG Vignette + Animated Progress Ring */}
+                        <div className={styles.reticleOverlay} aria-hidden="true">
+                            <svg
+                                className={styles.reticleSvg}
+                                viewBox="0 0 400 300"
+                                preserveAspectRatio="xMidYMid slice"
+                            >
+                                <defs>
+                                    <mask id="liveness-oval-mask">
+                                        <rect width="400" height="300" fill="white" />
+                                        <ellipse cx="200" cy="148" rx="84" ry="108" fill="black" />
+                                    </mask>
+                                    <linearGradient id="liveness-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stopColor="#6D28D9" />
+                                        <stop offset="50%" stopColor="#A78BFA" />
+                                        <stop offset="100%" stopColor="#EC4899" />
+                                    </linearGradient>
+                                </defs>
+                                <rect
+                                    width="400"
+                                    height="300"
+                                    fill="rgba(15, 23, 42, 0.44)"
+                                    mask="url(#liveness-oval-mask)"
+                                />
+                                {/* Subtle perimeter tick ring */}
+                                <ellipse
+                                    cx="200"
+                                    cy="148"
+                                    rx="91"
+                                    ry="115"
+                                    fill="none"
+                                    stroke="rgba(255, 255, 255, 0.22)"
+                                    strokeWidth="1.5"
+                                    strokeDasharray="2 7"
+                                />
+                                {/* Base oval track */}
+                                <ellipse
+                                    cx="200"
+                                    cy="148"
+                                    rx="84"
+                                    ry="108"
+                                    fill="none"
+                                    stroke={
+                                        justVerified
+                                            ? '#10B981'
+                                            : faceDetected
+                                              ? 'rgba(255, 255, 255, 0.55)'
+                                              : 'rgba(255, 255, 255, 0.3)'
+                                    }
+                                    strokeWidth={justVerified ? '3.5' : '2.2'}
+                                />
+                                {/* Progress arc starting at 12 o'clock (only rendered when > 0 to avoid zero-length cap dot) */}
+                                {progressRatio > 0 && (
+                                    <motion.ellipse
+                                        cx="200"
+                                        cy="148"
+                                        rx="84"
+                                        ry="108"
+                                        fill="none"
+                                        stroke={justVerified || isAllComplete ? '#10B981' : 'url(#liveness-ring-grad)'}
+                                        strokeWidth="3.5"
+                                        strokeLinecap="round"
+                                        transform="rotate(-90 200 148)"
+                                        initial={{ pathLength: 0 }}
+                                        animate={{ pathLength: progressRatio }}
+                                        transition={{ duration: 0.55, ease: SILK_EASE }}
+                                    />
+                                )}
+                            </svg>
                         </div>
 
-                        <div className={styles.activePromptBox}>
-                            {streamReady && displayIndex < LIVENESS_PROMPTS.length ? (
-                                <>
-                                    <h2 className={styles.promptTitle}>{LIVENESS_PROMPTS[displayIndex].label}</h2>
+                        {/* Directional Side Cues for Turn Left / Turn Right */}
+                        <AnimatePresence>
+                            {streamReady && activePrompt?.id === 'TURN_LEFT' && !shouldReduceMotion && (
+                                <motion.div
+                                    key="cue-left"
+                                    className={`${styles.sideCue} ${styles.sideCueLeft}`}
+                                    initial={{ opacity: 0, x: 8 }}
+                                    animate={{ opacity: [0.65, 1, 0.65], x: [0, -6, 0] }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.4"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="15 18 9 12 15 6" />
+                                    </svg>
+                                </motion.div>
+                            )}
+                            {streamReady && activePrompt?.id === 'TURN_RIGHT' && !shouldReduceMotion && (
+                                <motion.div
+                                    key="cue-right"
+                                    className={`${styles.sideCue} ${styles.sideCueRight}`}
+                                    initial={{ opacity: 0, x: -8 }}
+                                    animate={{ opacity: [0.65, 1, 0.65], x: [0, 6, 0] }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.4"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="9 18 15 12 9 6" />
+                                    </svg>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        <div className={styles.topHud}>
+                            <div className={styles.hudPill}>
+                                <span
+                                    className={`${styles.statusDot} ${
+                                        isAllComplete ? styles.statusDotDone : streamReady ? styles.statusDotActive : ''
+                                    }`}
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    {isAllComplete
+                                        ? 'Liveness verified'
+                                        : streamReady
+                                          ? 'Camera active'
+                                          : 'Starting camera...'}
+                                </span>
+                            </div>
+
+                            {streamReady && !isAllComplete && (
+                                <div
+                                    className={`${styles.hudPill} ${
+                                        faceDetected ? styles.hudPillReady : styles.hudPillWarn
+                                    }`}
+                                >
+                                    <span>{faceDetected ? 'Face aligned' : 'Center your face'}</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <AnimatePresence>
+                        {error && (
+                            <motion.div
+                                key="liveness-error"
+                                className={styles.errorBanner}
+                                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                transition={{ duration: 0.22, ease: SILK_EASE }}
+                                role="alert"
+                            >
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className={styles.errorIcon}
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                                <span className={styles.errorText}>{error}</span>
+                                <button
+                                    type="button"
+                                    className={styles.errorDismiss}
+                                    onClick={() => setError(null)}
+                                    aria-label="Dismiss message"
+                                >
+                                    ✕
+                                </button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    <div className={styles.activePromptBox} aria-live="polite">
+                        <AnimatePresence mode="wait">
+                            {streamReady && activePrompt ? (
+                                <motion.div
+                                    key={activePrompt.id}
+                                    className={styles.promptContent}
+                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                    transition={{ duration: 0.25, ease: SILK_EASE }}
+                                >
+                                    <h2 className={styles.promptTitle}>{activePrompt.label}</h2>
+                                    <p className={styles.promptHint}>{activePrompt.hint}</p>
                                     <div className={styles.waitingPill}>
-                                        <svg
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        >
-                                            <path d="M5 22h14" />
-                                            <path d="M5 2h14" />
-                                            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V2" />
-                                            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
-                                        </svg>
-                                        <span>Waiting For Action...</span>
+                                        <span
+                                            className={`${styles.waitingPulse} ${
+                                                isSyncing ? styles.waitingPulseSync : ''
+                                            }`}
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            {isSyncing
+                                                ? 'Verifying action...'
+                                                : justVerified
+                                                  ? 'Step verified!'
+                                                  : 'Waiting for action...'}
+                                        </span>
                                     </div>
-                                </>
-                            ) : streamReady && displayIndex >= LIVENESS_PROMPTS.length ? (
-                                <div className={styles.successPill}>
+                                </motion.div>
+                            ) : streamReady && isAllComplete ? (
+                                <motion.div
+                                    key="liveness-complete"
+                                    className={styles.successPill}
+                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.3, ease: EXPO_EASE }}
+                                >
                                     <svg
                                         width="16"
                                         height="16"
@@ -413,24 +668,28 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
                                         strokeWidth="2.5"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
+                                        aria-hidden="true"
                                     >
-                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                        <polyline points="20 6 9 17 4 12" />
                                     </svg>
                                     <span>Verification Complete!</span>
-                                </div>
+                                </motion.div>
                             ) : (
-                                <span className={styles.loadingText}>Initializing Camera...</span>
+                                <motion.div
+                                    key="liveness-init"
+                                    className={styles.loadingState}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                >
+                                    <span className={styles.initSpinner} aria-hidden="true" />
+                                    <span>Initializing camera...</span>
+                                </motion.div>
                             )}
-                        </div>
+                        </AnimatePresence>
                     </div>
                 </div>
-            </div>
-
-            <div className={styles.footerBar}>
-                <button className={styles.primaryBtn} disabled>
-                    <span>Continue</span>
-                </button>
-            </div>
+            </motion.div>
         </div>
     );
 };
