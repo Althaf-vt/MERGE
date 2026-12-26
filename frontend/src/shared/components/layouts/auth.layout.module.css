@@ -1,7 +1,6 @@
 .layoutContainer {
     min-height: 100vh;
-    /* Very subtle, clean off-white gradient so the white form cards pop */
-    background: radial-gradient(circle at 50% 0%, #ffffff 0%, #fafafa 100%);
+    background: radial-gradient(ellipse at 50% 0%, rgba(109, 40, 217, 0.055) 0%, transparent 55%), #fafafa;
     display: flex;
     flex-direction: column;
 }

@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAppDispatch } from '../../../app/hooks';
 import { useLoginUserMutation } from '../api/auth.api';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
 import styles from './login-form.module.css';
@@ -31,6 +33,7 @@ export const LoginForm = () => {
     const [successMessage, setSuccessMessage] = useState<string | null>(location.state?.successMessage || null);
 
     const [showPassword, setShowPassword] = useState(false);
+    const reduced = useReducedMotion();
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -78,7 +81,12 @@ export const LoginForm = () => {
     };
 
     return (
-        <div className={styles.formWrapper}>
+        <motion.div
+            className={styles.formWrapper}
+            initial={reduced ? false : { opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.36, ease: EXPO_EASE }}
+        >
             <div className={styles.branding}>
                 <h1 className={styles.title}>Sign In</h1>
                 <p className={styles.subtitle}>Welcome back. Connect with your match.</p>
@@ -86,8 +94,32 @@ export const LoginForm = () => {
 
             {isEmailLoginEnabled ? (
                 <form className={styles.form} onSubmit={handleSubmit}>
-                    {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
-                    {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+                    <AnimatePresence>
+                        {successMessage && (
+                            <motion.div
+                                key="login-success"
+                                className={styles.successBanner}
+                                initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                                transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                            >
+                                {successMessage}
+                            </motion.div>
+                        )}
+                        {clientError && (
+                            <motion.div
+                                key="login-error"
+                                className={styles.errorBanner}
+                                initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                                transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                            >
+                                {clientError}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
 
                     <div className={styles.inputGroup}>
                         <input
@@ -101,21 +133,22 @@ export const LoginForm = () => {
                     </div>
                     <div className={styles.inputGroup}>
                         <input
-                            className={styles.input}
+                            className={`${styles.input} ${styles.inputWithIcon}`}
                             type={showPassword ? 'text' : 'password'}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Password"
                             required
                         />
-                        <button
+                        <motion.button
                             type="button"
                             className={styles.iconBtn}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                             onClick={() => setShowPassword(!showPassword)}
+                            whileTap={reduced ? undefined : { scale: 0.9 }}
                         >
                             {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                        </button>
+                        </motion.button>
                     </div>
 
                     <div className={styles.forgotWrapper}>
@@ -124,9 +157,15 @@ export const LoginForm = () => {
                         </Link>
                     </div>
 
-                    <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
-                        <span>{isLoading ? 'Logging in...' : 'Sign In'}</span>
-                    </button>
+                    <motion.button
+                        type="submit"
+                        className={styles.primaryBtn}
+                        disabled={isLoading}
+                        whileHover={isLoading || reduced ? undefined : { y: -1, scale: 1.01 }}
+                        whileTap={isLoading || reduced ? undefined : { scale: 0.975 }}
+                    >
+                        <span>{isLoading ? 'Signing in...' : 'Sign In'}</span>
+                    </motion.button>
                 </form>
             ) : (
                 <div className={styles.errorBanner}>
@@ -148,16 +187,16 @@ export const LoginForm = () => {
                 <p className={styles.footerText}>
                     Don't have an account?{' '}
                     <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.footerLink}>
-                        Register.
+                        Create account
                     </Link>
                 </p>
             )}
             <p className={styles.footerText}>
                 Account suspended or need help signing in?{' '}
                 <Link to={APP_ROUTES.SUPPORT.APPEAL} className={styles.footerLink}>
-                    Submit an appeal.
+                    Submit an appeal
                 </Link>
             </p>
-        </div>
+        </motion.div>
     );
 };

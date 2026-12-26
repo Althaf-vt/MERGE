@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRegisterUserMutation } from '../api/auth.api';
 import { setCredentials, setRegisteredEmail, setRegistrationStep } from '../slices/auth.slice';
 import { useAppDispatch } from '../../../app/hooks';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { resolveAuthenticatedDestination } from '../utils/auth-navigation.util';
@@ -28,6 +30,7 @@ export const RegisterForm = () => {
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const reduced = useReducedMotion();
 
     const passwordChecks = {
         length: password.length >= 8 && password.length <= 128,
@@ -115,14 +118,32 @@ export const RegisterForm = () => {
     }
 
     return (
-        <div className={styles.glassCard}>
+        <motion.div
+            className={styles.glassCard}
+            initial={reduced ? false : { opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.36, ease: EXPO_EASE }}
+        >
             <div className={styles.branding}>
                 <h1 className={styles.title}>Create Account</h1>
                 <p className={styles.subtitle}>Begin your journey to a meaningful connection.</p>
             </div>
 
             <form className={styles.form} onSubmit={handleSubmit}>
-                {clientError && <div className={styles.errorBanner}>{clientError}</div>}
+                <AnimatePresence>
+                    {clientError && (
+                        <motion.div
+                            key="register-error"
+                            className={styles.errorBanner}
+                            initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                            transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                        >
+                            {clientError}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 <div className={styles.inputGroup}>
                     <input
@@ -138,93 +159,144 @@ export const RegisterForm = () => {
                 <div className={styles.inputGroup}>
                     <input
                         type={showPassword ? 'text' : 'password'}
-                        className={styles.input}
+                        className={`${styles.input} ${styles.inputWithIcon}`}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Password"
                         required
                     />
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.iconBtn}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         onClick={() => setShowPassword(!showPassword)}
+                        whileTap={reduced ? undefined : { scale: 0.9 }}
                     >
                         {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                    </button>
+                    </motion.button>
                 </div>
 
-                {password.length > 0 && (
-                    <div className={styles.passwordSecurityModule}>
-                        <div className={styles.meterHeader}>
-                            <span className={styles.meterTitle}>Security Level</span>
-                            <span className={`${styles.meterLabel} ${strength.className}`}>{strength.text}</span>
-                        </div>
+                <AnimatePresence initial={false}>
+                    {password.length > 0 && (
+                        <motion.div
+                            key="password-security-module"
+                            className={styles.passwordSecurityModule}
+                            initial={reduced ? false : { opacity: 0, height: 0, y: -4 }}
+                            animate={{ opacity: 1, height: 'auto', y: 0 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}
+                            transition={{ duration: reduced ? 0 : 0.24, ease: SILK_EASE }}
+                            style={{ overflow: 'hidden' }}
+                        >
+                            <div className={styles.meterHeader}>
+                                <span className={styles.meterTitle}>Security Level</span>
+                                <span className={`${styles.meterLabel} ${strength.className}`}>{strength.text}</span>
+                            </div>
 
-                        <div className={styles.meterBars}>
-                            {[1, 2, 3, 4].map((index) => (
-                                <div
-                                    key={index}
-                                    className={`${styles.meterSegment} ${
-                                        index <= strength.activeBars ? strength.className : ''
-                                    }`}
-                                />
-                            ))}
-                        </div>
+                            <div className={styles.meterBars}>
+                                {[1, 2, 3, 4].map((index) => (
+                                    <div
+                                        key={index}
+                                        className={`${styles.meterSegment} ${
+                                            index <= strength.activeBars ? strength.className : ''
+                                        }`}
+                                    />
+                                ))}
+                            </div>
 
-                        {passedCount < 6 && (
-                            <ul className={styles.rulesList}>
-                                <li className={passwordChecks.length ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.length ? '✓' : '•'}</span> 8+
-                                    chars
-                                </li>
-                                <li className={passwordChecks.hasUpper ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.hasUpper ? '✓' : '•'}</span>{' '}
-                                    Uppercase
-                                </li>
-                                <li className={passwordChecks.hasLower ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.hasLower ? '✓' : '•'}</span>{' '}
-                                    Lowercase
-                                </li>
-                                <li className={passwordChecks.hasNumber ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.hasNumber ? '✓' : '•'}</span>{' '}
-                                    Number
-                                </li>
-                                <li className={passwordChecks.hasSpecial ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.hasSpecial ? '✓' : '•'}</span>{' '}
-                                    Special
-                                </li>
-                                <li className={passwordChecks.noSpaces ? styles.rulePassed : styles.rulePending}>
-                                    <span className={styles.ruleIcon}>{passwordChecks.noSpaces ? '✓' : '•'}</span> No
-                                    spaces
-                                </li>
-                            </ul>
-                        )}
-                    </div>
-                )}
+                            <AnimatePresence initial={false}>
+                                {passedCount < 6 && (
+                                    <motion.ul
+                                        key="password-rules"
+                                        className={styles.rulesList}
+                                        initial={reduced ? false : { opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+                                        transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
+                                    >
+                                        <li className={passwordChecks.length ? styles.rulePassed : styles.rulePending}>
+                                            <span className={styles.ruleIcon}>{passwordChecks.length ? '✓' : '•'}</span>{' '}
+                                            8+ chars
+                                        </li>
+                                        <li
+                                            className={passwordChecks.hasUpper ? styles.rulePassed : styles.rulePending}
+                                        >
+                                            <span className={styles.ruleIcon}>
+                                                {passwordChecks.hasUpper ? '✓' : '•'}
+                                            </span>{' '}
+                                            Uppercase
+                                        </li>
+                                        <li
+                                            className={passwordChecks.hasLower ? styles.rulePassed : styles.rulePending}
+                                        >
+                                            <span className={styles.ruleIcon}>
+                                                {passwordChecks.hasLower ? '✓' : '•'}
+                                            </span>{' '}
+                                            Lowercase
+                                        </li>
+                                        <li
+                                            className={
+                                                passwordChecks.hasNumber ? styles.rulePassed : styles.rulePending
+                                            }
+                                        >
+                                            <span className={styles.ruleIcon}>
+                                                {passwordChecks.hasNumber ? '✓' : '•'}
+                                            </span>{' '}
+                                            Number
+                                        </li>
+                                        <li
+                                            className={
+                                                passwordChecks.hasSpecial ? styles.rulePassed : styles.rulePending
+                                            }
+                                        >
+                                            <span className={styles.ruleIcon}>
+                                                {passwordChecks.hasSpecial ? '✓' : '•'}
+                                            </span>{' '}
+                                            Special
+                                        </li>
+                                        <li
+                                            className={passwordChecks.noSpaces ? styles.rulePassed : styles.rulePending}
+                                        >
+                                            <span className={styles.ruleIcon}>
+                                                {passwordChecks.noSpaces ? '✓' : '•'}
+                                            </span>{' '}
+                                            No spaces
+                                        </li>
+                                    </motion.ul>
+                                )}
+                            </AnimatePresence>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 <div className={styles.inputGroup}>
                     <input
                         type={showConfirmPassword ? 'text' : 'password'}
-                        className={styles.input}
+                        className={`${styles.input} ${styles.inputWithIcon}`}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirm Password"
                         required
                     />
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.iconBtn}
                         aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        whileTap={reduced ? undefined : { scale: 0.9 }}
                     >
                         {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
-                    </button>
+                    </motion.button>
                 </div>
 
-                <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
+                <motion.button
+                    type="submit"
+                    className={styles.primaryBtn}
+                    disabled={isLoading}
+                    whileHover={isLoading || reduced ? undefined : { y: -1, scale: 1.01 }}
+                    whileTap={isLoading || reduced ? undefined : { scale: 0.975 }}
+                >
                     <span>{isLoading ? 'Creating account...' : 'Create Account'}</span>
-                </button>
+                </motion.button>
             </form>
 
             {isGoogleLoginEnabled && (
@@ -243,6 +315,6 @@ export const RegisterForm = () => {
                     Sign in
                 </Link>
             </p>
-        </div>
+        </motion.div>
     );
 };
