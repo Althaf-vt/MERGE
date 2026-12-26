@@ -192,7 +192,7 @@ export const LoginForm = () => {
                 </p>
             )}
             <p className={styles.footerText}>
-                Account suspended or need help signing in?{' '}
+                Need help signing in?{' '}
                 <Link to={APP_ROUTES.SUPPORT.APPEAL} className={styles.footerLink}>
                     Submit an appeal
                 </Link>
