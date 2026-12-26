@@ -1,15 +1,27 @@
 .container {
     display: grid;
     grid-template-columns: 1fr 1.2fr;
-    gap: 2.5rem;
+    column-gap: 2.5rem;
+    row-gap: 1.25rem;
     align-items: start;
     width: 100%;
     color: #111827;
 }
 
-.leftPanel {
+.introHeader {
+    grid-column: 1;
+    grid-row: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+}
+
+.guidelinesSection {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .stepPill {
@@ -34,7 +46,7 @@
 }
 
 .mainTitle {
-    font-size: 1.95rem;
+    font-size: clamp(1.5rem, 4vw, 1.95rem);
     font-weight: 800;
     margin: 0 0 0.35rem 0;
     color: #111827;
@@ -45,7 +57,7 @@
 .subtitle {
     font-size: 0.925rem;
     color: #4b5563;
-    margin: 0 0 1.4rem 0;
+    margin: 0;
     line-height: 1.5;
 }
 
@@ -164,13 +176,17 @@
 }
 
 .rightPanel {
+    grid-column: 2;
+    grid-row: 1 / 3;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 /* Camera Workspace Card */
 .cameraCard {
     width: 100%;
+    box-sizing: border-box;
     background-color: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.07);
     border-radius: 24px;
@@ -321,6 +337,7 @@
     left: 50%;
     transform: translateX(-50%);
     z-index: 14;
+    max-width: calc(100% - 1.5rem);
     background: rgba(15, 23, 42, 0.68);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -331,6 +348,8 @@
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     pointer-events: none;
 }
 
@@ -484,6 +503,195 @@
 .retryBtn:focus-visible {
     outline: 2px solid #6d28d9;
     outline-offset: 2px;
+}
+
+/* =========================================================
+   Responsive Breakpoints (Mobile-Down Cascade)
+   ========================================================= */
+@media (max-width: 980px) {
+    .container {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    .introHeader {
+        grid-column: 1;
+        grid-row: auto;
+        order: 1;
+    }
+
+    .rightPanel {
+        grid-column: 1;
+        grid-row: auto;
+        order: 2;
+    }
+
+    .guidelinesSection {
+        grid-column: 1;
+        grid-row: auto;
+        order: 3;
+    }
+
+    .cameraCard {
+        max-width: 560px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        gap: 1rem;
+    }
+
+    .stepPill {
+        padding: 0.22rem 0.65rem;
+        font-size: 0.72rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .subtitle {
+        font-size: 0.84rem;
+    }
+
+    .cameraCard {
+        padding: 0.95rem;
+        border-radius: 20px;
+        gap: 0.8rem;
+    }
+
+    .viewfinder {
+        aspect-ratio: 1 / 1;
+        max-height: 54dvh;
+        border-radius: 16px;
+    }
+
+    .topHud {
+        top: 0.65rem;
+        left: 0.65rem;
+    }
+
+    .hudPill {
+        padding: 0.28rem 0.68rem;
+        font-size: 0.72rem;
+    }
+
+    .bottomHintPill {
+        bottom: 0.65rem;
+        padding: 0.34rem 0.8rem;
+        font-size: 0.74rem;
+    }
+
+    .primaryBtn,
+    .secondaryBtn {
+        height: 42px;
+        font-size: 0.875rem;
+    }
+
+    .previewActionRow {
+        gap: 0.6rem;
+    }
+
+    .sectionTitle {
+        display: none;
+    }
+
+    .guidelineGrid {
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .guideCard {
+        padding: 0.72rem 0.45rem;
+        border-radius: 14px;
+        gap: 0.42rem;
+        font-size: 0.76rem;
+    }
+
+    .iconWrapper {
+        width: 32px;
+        height: 32px;
+    }
+
+    .checklistCard {
+        padding: 0.85rem 0.95rem;
+        border-radius: 16px;
+        margin-bottom: 0.85rem;
+    }
+
+    .checklist {
+        gap: 0.5rem 0.65rem;
+    }
+
+    .checklist li {
+        font-size: 0.78rem;
+        gap: 0.4rem;
+    }
+
+    .checkIcon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .securityNote {
+        padding: 0.72rem 0.85rem;
+        font-size: 0.76rem;
+    }
+
+    .errorCard {
+        padding: 1.65rem 1.25rem;
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cameraCard {
+        padding: 0.8rem;
+        border-radius: 18px;
+        gap: 0.7rem;
+    }
+
+    .viewfinder {
+        border-radius: 14px;
+    }
+
+    .cameraPlaceholder h3 {
+        font-size: 0.94rem;
+    }
+
+    .cameraPlaceholder p {
+        font-size: 0.76rem;
+    }
+
+    .primaryBtn,
+    .secondaryBtn {
+        height: 40px;
+        padding: 0 0.9rem;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .previewActionRow {
+        grid-template-columns: 0.8fr 1.3fr;
+        gap: 0.5rem;
+    }
+
+    .guideCard {
+        padding: 0.65rem 0.35rem;
+        font-size: 0.72rem;
+    }
+
+    .checklistCard {
+        padding: 0.78rem 0.85rem;
+    }
+
+    .checklist li {
+        font-size: 0.75rem;
+    }
+
+    .errorCard {
+        padding: 1.35rem 1rem;
+        border-radius: 18px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

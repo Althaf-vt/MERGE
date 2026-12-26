@@ -288,7 +288,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
 
     return (
         <div className={styles.container}>
-            <motion.div className={styles.leftPanel} variants={leftVariants} initial="hidden" animate="visible">
+            <motion.div className={styles.introHeader} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.div className={styles.stepPill} variants={itemVariants}>
                     <span className={styles.stepDot} aria-hidden="true" />
                     <span>Step 3 of 5</span>
@@ -300,7 +300,9 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                 <motion.p className={styles.subtitle} variants={itemVariants}>
                     We'll use this photo to verify your identity and keep MERGE trusted.
                 </motion.p>
+            </motion.div>
 
+            <motion.div className={styles.guidelinesSection} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.h2 className={styles.sectionTitle} variants={itemVariants}>
                     Selfie Guidelines
                 </motion.h2>
