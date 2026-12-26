@@ -42,8 +42,6 @@ export const TopNav = () => {
     const showCoachingLink = publicSettings ? publicSettings.scenePartnerEnabled : true;
     const showLumenLink = publicSettings ? publicSettings.lumenEnabled : true;
     const showRegisterButton = publicSettings ? publicSettings.allowRegistrations : true;
-    const supportEmail = publicSettings?.supportEmail?.trim();
-    const supportHref = publicSettings?.helpCenterUrl?.trim() || (supportEmail ? `mailto:${supportEmail}` : '');
 
     // Close mobile drawer on Escape key & lock body scroll while open
     useEffect(() => {
@@ -165,19 +163,10 @@ export const TopNav = () => {
         }
     };
 
-    const renderSupportLink = (className: string) => {
-        if (!supportHref) return null;
-        return (
-            <a
-                href={supportHref}
-                target={supportHref.startsWith('mailto:') ? undefined : '_blank'}
-                rel={supportHref.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                className={className}
-            >
-                Support
-            </a>
-        );
-    };
+    const [guestHoveredKey, setGuestHoveredKey] = useState<'support' | 'login' | null>(null);
+    const isSupportActive = location.pathname === APP_ROUTES.SUPPORT.APPEAL;
+    const isLoginActive = location.pathname === APP_ROUTES.PUBLIC.LOGIN;
+    const isRegisterActive = location.pathname === APP_ROUTES.PUBLIC.REGISTER;
 
     return (
         <>
@@ -223,7 +212,7 @@ export const TopNav = () => {
                     </Link>
 
                     {/* Center: Structured Navigation Links (Desktop) */}
-                    {isAuthenticated ? (
+                    {isAuthenticated && (
                         <div className={styles.navLinks} onMouseLeave={() => setHoveredIndex(null)}>
                             {navItems.map((item, idx) => {
                                 const active = isRouteActive(item.to, item.prefix);
@@ -283,8 +272,6 @@ export const TopNav = () => {
                                 );
                             })}
                         </div>
-                    ) : (
-                        <div className={styles.navLinks}>{renderSupportLink(styles.navLink)}</div>
                     )}
 
                     {/* Right: Auth Actions & Mobile Toggle */}
@@ -303,20 +290,87 @@ export const TopNav = () => {
                                 {isLoading ? 'Logging out...' : 'Log Out'}
                             </motion.button>
                         ) : (
-                            <div className={styles.guestActions}>
-                                <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.textBtn}>
-                                    Login
+                            <div className={styles.guestActions} onMouseLeave={() => setGuestHoveredKey(null)}>
+                                <Link
+                                    to={APP_ROUTES.SUPPORT.APPEAL}
+                                    className={`${styles.navLink} ${styles.desktopOnly} ${isSupportActive ? styles.navLinkActive : ''}`}
+                                    aria-current={isSupportActive ? 'page' : undefined}
+                                    onMouseEnter={() => setGuestHoveredKey('support')}
+                                    onFocus={() => setGuestHoveredKey('support')}
+                                    onBlur={() => setGuestHoveredKey(null)}
+                                >
+                                    {isSupportActive && (
+                                        <motion.span
+                                            layoutId="top-nav-guest-active-pill"
+                                            className={styles.navActivePill}
+                                            transition={
+                                                reduced
+                                                    ? { duration: 0 }
+                                                    : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    {!reduced && guestHoveredKey === 'support' && !isSupportActive && (
+                                        <motion.span
+                                            layoutId="top-nav-guest-hover-pill"
+                                            className={styles.navHoverPill}
+                                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    <span className={styles.navLinkContent}>Support</span>
+                                </Link>
+                                <span className={`${styles.guestDivider} ${styles.desktopOnly}`} aria-hidden="true" />
+                                <Link
+                                    to={APP_ROUTES.PUBLIC.LOGIN}
+                                    className={`${styles.navLink} ${isLoginActive ? styles.navLinkActive : ''}`}
+                                    aria-current={isLoginActive ? 'page' : undefined}
+                                    onMouseEnter={() => setGuestHoveredKey('login')}
+                                    onFocus={() => setGuestHoveredKey('login')}
+                                    onBlur={() => setGuestHoveredKey(null)}
+                                >
+                                    {isLoginActive && (
+                                        <motion.span
+                                            layoutId="top-nav-guest-active-pill"
+                                            className={styles.navActivePill}
+                                            transition={
+                                                reduced
+                                                    ? { duration: 0 }
+                                                    : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    {!reduced && guestHoveredKey === 'login' && !isLoginActive && (
+                                        <motion.span
+                                            layoutId="top-nav-guest-hover-pill"
+                                            className={styles.navHoverPill}
+                                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    <span className={styles.navLinkContent}>Login</span>
                                 </Link>
                                 {showRegisterButton && (
-                                    <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.primaryBtn}>
-                                        Register
-                                    </Link>
+                                    <motion.div
+                                        whileHover={reduced ? undefined : { y: -1, scale: 1.02 }}
+                                        whileTap={reduced ? undefined : { scale: 0.97 }}
+                                    >
+                                        <Link
+                                            to={APP_ROUTES.PUBLIC.REGISTER}
+                                            className={`${styles.primaryBtn} ${isRegisterActive ? styles.primaryBtnActive : ''}`}
+                                            aria-current={isRegisterActive ? 'page' : undefined}
+                                        >
+                                            Register
+                                        </Link>
+                                    </motion.div>
                                 )}
                             </div>
                         )}
 
                         {/* Mobile Menu Trigger (visible <= 767px) */}
-                        {(isAuthenticated || supportHref) && (
+                        {!isInitializing && (
                             <motion.button
                                 type="button"
                                 className={`${styles.mobileToggle} ${mobileMenuOpen ? styles.mobileToggleOpen : ''}`}
@@ -440,9 +494,63 @@ export const TopNav = () => {
                                 </>
                             ) : (
                                 <div className={styles.mobileLinksGrid}>
-                                    {renderSupportLink(styles.mobileNavLink)}
-                                    <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.mobileNavLink}>
-                                        Login
+                                    <Link
+                                        to={APP_ROUTES.SUPPORT.APPEAL}
+                                        className={`${styles.mobileNavLink} ${isSupportActive ? styles.mobileNavLinkActive : ''}`}
+                                        aria-current={isSupportActive ? 'page' : undefined}
+                                    >
+                                        <span className={styles.mobileLinkLeft}>
+                                            <span
+                                                className={`${styles.mobileIconBadge} ${isSupportActive ? styles.mobileIconBadgeActive : ''}`}
+                                                aria-hidden="true"
+                                            >
+                                                {renderMobileIcon('/support')}
+                                            </span>
+                                            <span>Support</span>
+                                        </span>
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className={styles.mobileChevron}
+                                            aria-hidden="true"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
+                                    </Link>
+                                    <Link
+                                        to={APP_ROUTES.PUBLIC.LOGIN}
+                                        className={`${styles.mobileNavLink} ${isLoginActive ? styles.mobileNavLinkActive : ''}`}
+                                        aria-current={isLoginActive ? 'page' : undefined}
+                                    >
+                                        <span className={styles.mobileLinkLeft}>
+                                            <span
+                                                className={`${styles.mobileIconBadge} ${isLoginActive ? styles.mobileIconBadgeActive : ''}`}
+                                                aria-hidden="true"
+                                            >
+                                                {renderMobileIcon('/profile')}
+                                            </span>
+                                            <span>Login</span>
+                                        </span>
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className={styles.mobileChevron}
+                                            aria-hidden="true"
+                                        >
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
                                     </Link>
                                     {showRegisterButton && (
                                         <Link to={APP_ROUTES.PUBLIC.REGISTER} className={styles.mobilePrimaryBtn}>
