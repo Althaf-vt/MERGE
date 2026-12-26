@@ -187,7 +187,7 @@ export const KycDocumentUpload = () => {
 
     return (
         <div className={styles.container}>
-            <motion.div className={styles.leftPanel} variants={leftVariants} initial="hidden" animate="visible">
+            <motion.div className={styles.introHeader} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.div className={styles.stepPill} variants={itemVariants}>
                     <span className={styles.stepDot} aria-hidden="true" />
                     <span>Step 1 of 5</span>
@@ -207,7 +207,9 @@ export const KycDocumentUpload = () => {
                     Identity verification helps us reduce fake profiles, prevent catfishing, and create a safer
                     environment for everyone on MERGE.
                 </motion.p>
+            </motion.div>
 
+            <motion.div className={styles.trustSection} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.div className={styles.featuresGrid} variants={itemVariants}>
                     {FEATURE_ITEMS.map((item) => (
                         <motion.div
@@ -276,27 +278,31 @@ export const KycDocumentUpload = () => {
                             )}
                         </AnimatePresence>
 
-                        <div className={styles.formRow}>
-                            <div className={styles.inputGroup}>
-                                <label id="kyc-doc-type-label" className={styles.inputLabel}>
-                                    Document Type
-                                </label>
-                                <SelectDropdown
-                                    ariaLabelledBy="kyc-doc-type-label"
-                                    size="sm"
-                                    value={documentType}
-                                    options={[
-                                        { value: 'AADHAAR_XML', label: 'Offline e-KYC (ZIP/XML)' },
-                                        { value: 'EPAN_PDF', label: 'e-PAN (Signed PDF)' },
-                                        { value: 'DIGILOCKER_DL', label: 'DigiLocker Driving License' },
-                                        { value: 'PASSPORT', label: 'Passport (MRZ)' },
-                                    ]}
-                                    onChange={(val) => {
-                                        if (val) setDocumentType(val);
-                                    }}
-                                />
-                            </div>
+                        <div className={styles.inputGroup}>
+                            <label id="kyc-doc-type-label" className={styles.inputLabel}>
+                                Document Type
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="kyc-doc-type-label"
+                                size="sm"
+                                value={documentType}
+                                options={[
+                                    { value: 'AADHAAR_XML', label: 'Offline e-KYC (ZIP/XML)' },
+                                    { value: 'EPAN_PDF', label: 'e-PAN (Signed PDF)' },
+                                    { value: 'DIGILOCKER_DL', label: 'DigiLocker Driving License' },
+                                    { value: 'PASSPORT', label: 'Passport (MRZ)' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) setDocumentType(val);
+                                }}
+                            />
+                        </div>
 
+                        <div
+                            className={`${styles.formRow} ${
+                                documentType !== 'AADHAAR_XML' ? styles.formRowSingle : ''
+                            }`}
+                        >
                             <div className={styles.inputGroup}>
                                 <label id="kyc-country-label" className={styles.inputLabel}>
                                     Issuing Country
@@ -314,35 +320,35 @@ export const KycDocumentUpload = () => {
                                     }}
                                 />
                             </div>
-                        </div>
 
-                        <AnimatePresence initial={false}>
-                            {documentType === 'AADHAAR_XML' && (
-                                <motion.div
-                                    key="share-code-field"
-                                    className={styles.inputGroup}
-                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                                    transition={{ duration: 0.24, ease: SILK_EASE }}
-                                >
-                                    <label htmlFor="kyc-share-code" className={styles.inputLabel}>
-                                        ZIP Share Code
-                                    </label>
-                                    <input
-                                        id="kyc-share-code"
-                                        type="text"
-                                        inputMode="numeric"
-                                        className={styles.input}
-                                        placeholder="Enter 4-digit code"
-                                        maxLength={4}
-                                        value={shareCode}
-                                        onChange={(e) => setShareCode(e.target.value.replace(/[^0-9]/g, ''))}
-                                        required
-                                    />
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                            <AnimatePresence initial={false}>
+                                {documentType === 'AADHAAR_XML' && (
+                                    <motion.div
+                                        key="share-code-field"
+                                        className={styles.inputGroup}
+                                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                        transition={{ duration: 0.24, ease: SILK_EASE }}
+                                    >
+                                        <label htmlFor="kyc-share-code" className={styles.inputLabel}>
+                                            ZIP Share Code
+                                        </label>
+                                        <input
+                                            id="kyc-share-code"
+                                            type="text"
+                                            inputMode="numeric"
+                                            className={styles.input}
+                                            placeholder="4-digit code"
+                                            maxLength={4}
+                                            value={shareCode}
+                                            onChange={(e) => setShareCode(e.target.value.replace(/[^0-9]/g, ''))}
+                                            required
+                                        />
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
 
                         <div className={styles.inputGroup}>
                             <label className={styles.inputLabel}>Upload Verification Document</label>
