@@ -302,6 +302,7 @@ export const SupportAppealPage = () => {
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
                 <PageHeader
+                    className={styles.appealsPageHeader}
                     title="Support & Account Appeals"
                     subtitle="Submit an account appeal or track an existing appeal without signing in."
                 />
@@ -582,11 +583,7 @@ export const SupportAppealPage = () => {
                                                 <span className={styles.dropzoneTitle}>
                                                     {attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE
                                                         ? 'Maximum files attached'
-                                                        : 'Click to attach screenshots or documents'}
-                                                </span>
-                                                <span className={styles.dropzoneHint}>
-                                                    Up to {SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE} files · JPEG,
-                                                    PNG, WebP, or PDF (max 5 MiB)
+                                                        : 'Attach files'}
                                                 </span>
                                             </span>
                                         </button>

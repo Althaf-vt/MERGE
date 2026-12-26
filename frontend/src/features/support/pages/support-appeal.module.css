@@ -245,13 +245,13 @@
 }
 
 .dropzoneTitle {
-    font-size: 0.86rem;
+    font-size: 0.79rem;
     font-weight: 600;
     color: #111827;
 }
 
 .dropzoneHint {
-    font-size: 0.75rem;
+    font-size: 0.69rem;
     color: #6b7280;
 }
 
@@ -547,4 +547,130 @@
     color: #92400e;
     font-size: 0.875rem;
     line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        padding-bottom: 1.75rem;
+    }
+
+    .appealsPageHeader h1 {
+        font-size: clamp(1.22rem, 5.4vw, 1.55rem);
+        white-space: nowrap;
+    }
+
+    .appealsPageHeader p {
+        font-size: 0.78rem;
+        line-height: 1.4;
+    }
+
+    .card,
+    .successCard {
+        padding: 1.25rem 1.05rem;
+        border-radius: 20px;
+    }
+
+    .cardTitle,
+    .successTitle {
+        font-size: 1.05rem;
+    }
+
+    .cardSubtitle,
+    .successSubtitle {
+        font-size: 0.77rem;
+    }
+
+    .label {
+        font-size: 0.78rem;
+    }
+
+    .input,
+    .textarea {
+        padding: 0.66rem 0.85rem;
+        border-radius: 12px;
+        font-size: 0.82rem;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+        font-size: 0.78rem;
+    }
+
+    .textarea {
+        min-height: 108px;
+    }
+
+    .dropzoneBtn {
+        padding: 0.74rem 0.82rem;
+        border-radius: 14px;
+        gap: 0.65rem;
+    }
+
+    .dropzoneIcon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .dropzoneTitle {
+        font-size: 0.74rem;
+    }
+
+    .dropzoneHint {
+        font-size: 0.65rem;
+    }
+
+    .primaryBtn {
+        height: 42px;
+        font-size: 0.86rem;
+    }
+
+    .trackingLinkRow {
+        padding: 0.38rem 0.4rem 0.38rem 0.8rem;
+    }
+
+    .copyLinkBtn {
+        height: 30px;
+        padding: 0 0.78rem;
+        font-size: 0.74rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .contentWrapper {
+        width: calc(100% - 1.5rem);
+    }
+
+    .appealsPageHeader h1 {
+        font-size: clamp(1.15rem, 5.2vw, 1.38rem);
+    }
+
+    .appealsPageHeader p {
+        font-size: 0.75rem;
+    }
+
+    .card,
+    .successCard {
+        padding: 1.1rem 0.95rem;
+    }
+
+    .successMedallion {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 0.75rem;
+    }
+
+    .ticketCodePill {
+        font-size: 0.7rem;
+        padding: 0.22rem 0.6rem;
+    }
+
+    .attachmentItem {
+        padding: 0.46rem 0.68rem;
+        font-size: 0.76rem;
+    }
+
+    .removeFileBtn {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.52rem;
+    }
 }

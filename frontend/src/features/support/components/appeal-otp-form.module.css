@@ -169,3 +169,94 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+@media (max-width: 640px) {
+    .otpCard {
+        padding: 1.25rem 1.05rem;
+        border-radius: 20px;
+    }
+
+    .header {
+        gap: 0.7rem;
+        margin-bottom: 1rem;
+    }
+
+    .headerIcon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .title {
+        font-size: 1.04rem;
+    }
+
+    .subtitle {
+        font-size: 0.77rem;
+        line-height: 1.4;
+    }
+
+    .label {
+        font-size: 0.78rem;
+    }
+
+    .input {
+        padding: 0.66rem 0.85rem;
+        border-radius: 12px;
+        font-size: 0.82rem;
+    }
+
+    .input::placeholder {
+        font-size: 0.78rem;
+    }
+
+    .infoBanner,
+    .errorAlert {
+        padding: 0.62rem 0.78rem;
+        border-radius: 12px;
+        font-size: 0.76rem;
+    }
+
+    .primaryBtn {
+        height: 42px;
+        font-size: 0.86rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .otpCard {
+        padding: 1.1rem 0.95rem;
+    }
+
+    .header {
+        gap: 0.6rem;
+        margin-bottom: 0.95rem;
+    }
+
+    .headerIcon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .headerIcon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .title {
+        font-size: 0.98rem;
+    }
+
+    .subtitle {
+        font-size: 0.75rem;
+    }
+
+    .actionsRow {
+        flex-wrap: nowrap;
+    }
+
+    .linkBtn {
+        padding: 0.28rem 0.68rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+}
