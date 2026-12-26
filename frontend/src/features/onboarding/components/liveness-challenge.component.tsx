@@ -250,14 +250,40 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
         }
     };
 
+    const isFaceAlignedInOval = (landmarks: Results['multiFaceLandmarks'][number]): boolean => {
+        if (!landmarks || landmarks.length === 0) return false;
+        let minX = 1;
+        let maxX = 0;
+        let minY = 1;
+        let maxY = 0;
+
+        for (const pt of landmarks) {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.y > maxY) maxY = pt.y;
+        }
+
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
+        const faceHeight = maxY - minY;
+
+        // Oval sits at (0.5, 0.49) with rx=0.21, ry=0.36 in normalized frame coordinates
+        const isCentered = Math.abs(centerX - 0.5) < 0.13 && Math.abs(centerY - 0.49) < 0.15;
+        const isReasonableSize = faceHeight > 0.22 && faceHeight < 0.75;
+        const isInsideBounds = minY > 0.06 && maxY < 0.94 && minX > 0.15 && maxX < 0.85;
+
+        return isCentered && isReasonableSize && isInsideBounds;
+    };
+
     const handleMeshResults = (results: Results) => {
-        const hasFace = Boolean(results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0);
-        setFaceDetected((prev) => (prev !== hasFace ? hasFace : prev));
+        const landmarks = results.multiFaceLandmarks?.[0];
+        const hasFace = Boolean(landmarks);
+        const aligned = landmarks ? isFaceAlignedInOval(landmarks) : false;
+        setFaceDetected((prev) => (prev !== aligned ? aligned : prev));
 
-        if (!hasFace) return;
+        if (!hasFace || !landmarks) return;
         if (isProcessingRef.current || promptIndexRef.current >= LIVENESS_PROMPTS.length) return;
-
-        const landmarks = results.multiFaceLandmarks[0];
         const currentPrompt = LIVENESS_PROMPTS[promptIndexRef.current].id;
         let actionDetected = false;
 
