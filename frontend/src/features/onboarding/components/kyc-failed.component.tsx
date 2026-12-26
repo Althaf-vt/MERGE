@@ -1,50 +1,103 @@
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion/motion.constants';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { setKycStep, resetKyc } from '../slices/kyc.slice';
 import styles from './kyc-outcome.module.css';
 
+const RETRY_TIPS = [
+    'Clear image without glare',
+    'Good, natural lighting',
+    'Face centered in frame',
+    'Valid, unexpired document',
+] as const;
+
 export const KycFailed = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
 
-    // Attempt to dynamically fetch the rejection reason from Redux or API state, fallback to a generic message
     const errorReason = useAppSelector((state) =>
         state.kyc.extractedData?.legalName ? 'Verification criteria not met' : 'Document image unclear',
     );
     const errorDetail =
         errorReason === 'Document image unclear'
-            ? 'The photo of your ID was blurry or obscured by glare. We need a clear, well-lit image where all text and your photo are easily legible to proceed.'
-            : 'Unfortunately, our automated systems could not verify your identity with the provided information. Please ensure all documents match your real identity.';
+            ? 'The document file or image was unclear. Please make sure all text and your photo are clearly legible.'
+            : 'We could not verify your identity with the submitted details. Please check that your documents match your real identity.';
 
     const handleRetry = () => {
         dispatch(resetKyc());
         dispatch(setKycStep('DOCUMENT_UPLOAD'));
     };
 
+    const cardVariants = {
+        hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.985 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: {
+                duration: 0.5,
+                ease: EXPO_EASE,
+                staggerChildren: shouldReduceMotion ? 0 : 0.06,
+            },
+        },
+    };
+
+    const itemVariants = {
+        hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.4, ease: SILK_EASE },
+        },
+    };
+
     return (
-        <div className={styles.wrapper}>
-            <div className={styles.pillBadgeError}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
+        <motion.section
+            className={styles.wrapper}
+            variants={cardVariants}
+            initial="hidden"
+            animate="visible"
+            aria-labelledby="kyc-failed-title"
+        >
+            <motion.div className={styles.topMedallionWrap} variants={itemVariants}>
+                <div className={`${styles.topMedallion} ${styles.topMedallionError}`} aria-hidden="true">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#DC2626"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+            </motion.div>
+
+            <motion.div className={styles.pillBadgeError} variants={itemVariants}>
                 <span>Verification Failed</span>
-            </div>
+            </motion.div>
 
-            <h1 className={styles.title}>Verification Unsuccessful.</h1>
-            <p className={styles.subtitle}>
-                Unfortunately, we were unable to complete your verification. Please review the reason below and try
-                again.
-            </p>
+            <motion.h1 id="kyc-failed-title" className={styles.title} variants={itemVariants}>
+                Verification Unsuccessful.
+            </motion.h1>
+            <motion.p className={styles.subtitle} variants={itemVariants}>
+                We couldn't complete your verification. Review the details below and try again.
+            </motion.p>
 
-            <div className={styles.card}>
+            <motion.div className={styles.card} variants={itemVariants}>
                 <div className={styles.errorReasonHeader}>
-                    <div className={styles.errorIconBox}>
+                    <div className={styles.errorIconBox} aria-hidden="true">
                         <svg
-                            width="20"
-                            height="20"
+                            width="18"
+                            height="18"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="#DC2626"
@@ -52,11 +105,10 @@ export const KycFailed = () => {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         >
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                            <path d="M9 16l2 2 4-4"></path>
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="12" y1="11" x2="12" y2="15" />
+                            <line x1="12" y1="18" x2="12.01" y2="18" />
                         </svg>
                     </div>
                     <div>
@@ -64,63 +116,70 @@ export const KycFailed = () => {
                         <p className={styles.errorDescription}>{errorDetail}</p>
                     </div>
                 </div>
-            </div>
+            </motion.div>
 
-            <div className={styles.infoBoxGrey}>
+            <motion.div className={styles.infoBoxGrey} variants={itemVariants}>
                 <h4 className={styles.tipsTitle}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#6D28D9"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="16" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12.01" y2="8" />
                     </svg>
-                    Tips Before Retrying
+                    <span>Tips Before Retrying</span>
                 </h4>
                 <ul className={styles.tipsList}>
-                    <li>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>{' '}
-                        Use a clearer image without glare or blur
-                    </li>
-                    <li>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>{' '}
-                        Ensure good, natural lighting
-                    </li>
-                    <li>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>{' '}
-                        Keep your face fully visible and centered
-                    </li>
-                    <li>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>{' '}
-                        Upload the correct, unexpired document
-                    </li>
-                    <li>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>{' '}
-                        Complete all liveness tasks carefully
-                    </li>
+                    {RETRY_TIPS.map((tip) => (
+                        <li key={tip}>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className={styles.tipCheck}
+                                aria-hidden="true"
+                            >
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>{tip}</span>
+                        </li>
+                    ))}
                 </ul>
-            </div>
+            </motion.div>
 
-            <div className={styles.actionGroup}>
-                <button onClick={handleRetry} className={styles.primaryBtn}>
+            <motion.div className={styles.actionGroup} variants={itemVariants}>
+                <motion.button
+                    type="button"
+                    onClick={handleRetry}
+                    className={styles.primaryBtn}
+                    whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+                >
                     <span>Retry Verification</span>
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                     type="button"
                     onClick={() => navigate(`${APP_ROUTES.SUPPORT.CENTER}?hintCategory=KYC_VERIFICATION`)}
                     className={styles.ghostBtn}
+                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 26 }}
                 >
                     Contact Support
-                </button>
-            </div>
-        </div>
+                </motion.button>
+            </motion.div>
+        </motion.section>
     );
 };
