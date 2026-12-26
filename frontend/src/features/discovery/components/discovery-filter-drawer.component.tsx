@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { GLOBAL_LOCATION_DATA } from '../../onboarding/constants/location-data.constant';
@@ -27,17 +30,25 @@ import {
 import styles from './discovery-filter-drawer.module.css';
 
 export const DiscoveryFilterDrawer: React.FC<DiscoveryFilterDrawerProps> = (props) => {
-    if (!props.isOpen) return null;
-    return <DiscoveryFilterDrawerContent {...props} />;
+    const reduced = useReducedMotion();
+
+    return (
+        <AnimatePresence>
+            {props.isOpen && (
+                <DiscoveryFilterDrawerContent key="discovery-filter-drawer" reduced={!!reduced} {...props} />
+            )}
+        </AnimatePresence>
+    );
 };
 
-const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
+const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps & { reduced: boolean }> = ({
     isOpen,
     onClose,
     currentFilters,
     baselineFilters,
     hasAdvancedFilters = false,
     onApplyFilters,
+    reduced,
 }) => {
     const navigate = useNavigate();
     const { publicSettings } = usePublicSettings();
@@ -48,16 +59,22 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
     const [draft, setDraft] = useState<DiscoveryFilters>(currentFilters);
 
     useEffect(() => {
+        if (!isOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen) {
+            if (e.key === 'Escape') {
                 onClose();
             }
         };
 
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-        }
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [isOpen, onClose]);
 
     const countries = useMemo(() => Object.keys(GLOBAL_LOCATION_DATA), []);
@@ -125,14 +142,15 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                 {options.map((option) => {
                     const isActive = Boolean(selected?.includes(option.value));
                     return (
-                        <button
+                        <motion.button
                             key={option.value}
                             type="button"
+                            whileTap={reduced ? undefined : { scale: 0.96 }}
                             className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                             onClick={() => onToggle(option.value)}
                         >
                             {option.label}
-                        </button>
+                        </motion.button>
                     );
                 })}
             </div>
@@ -140,47 +158,77 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
     );
 
     return (
-        <div
+        <motion.div
             className={styles.drawerOverlay}
             onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-labelledby="discovery-filter-title"
+            initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.24, ease: SILK_EASE }}
         >
-            <div className={styles.drawerPanel} onClick={(e) => e.stopPropagation()}>
+            <motion.div
+                className={styles.drawerPanel}
+                onClick={(e) => e.stopPropagation()}
+                initial={reduced ? false : { x: '100%' }}
+                animate={{ x: 0 }}
+                exit={reduced ? { opacity: 0 } : { x: '100%' }}
+                transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 32, mass: 0.85 }}
+            >
                 <div className={styles.drawerHeader}>
                     <div className={styles.headerTitleWrapper}>
                         <h2 id="discovery-filter-title" className={styles.title}>
                             Filters
                         </h2>
-                        <span className={styles.subtitle}>Refine your discovery experience</span>
+                        <span className={styles.subtitle}>Refine your discovery preferences</span>
                     </div>
-                    <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close filters">
+                    <motion.button
+                        type="button"
+                        className={styles.closeButton}
+                        onClick={onClose}
+                        aria-label="Close filters"
+                        whileHover={reduced ? undefined : { scale: 1.08 }}
+                        whileTap={reduced ? undefined : { scale: 0.92 }}
+                    >
                         <svg
-                            width="20"
-                            height="20"
+                            width="16"
+                            height="16"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         >
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
-                    </button>
+                    </motion.button>
                 </div>
 
                 <div className={styles.drawerBody}>
-                    <section className={styles.filterSection}>
+                    <motion.section
+                        className={styles.filterSection}
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.05, ease: EXPO_EASE }}
+                    >
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Discovery Scope</h3>
-                            <span
-                                className={`${styles.scopeBadge} ${!draft.isGlobal ? styles.scopeBadgeInactive : ''}`}
-                            >
-                                {draft.isGlobal ? 'Worldwide' : 'Local Radius'}
-                            </span>
+                            <AnimatePresence mode="wait" initial={false}>
+                                <motion.span
+                                    key={draft.isGlobal ? 'worldwide' : 'local'}
+                                    initial={reduced ? false : { opacity: 0, y: 4 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                    transition={{ duration: 0.18, ease: SILK_EASE }}
+                                    className={`${styles.scopeBadge} ${!draft.isGlobal ? styles.scopeBadgeInactive : ''}`}
+                                >
+                                    {draft.isGlobal ? 'Worldwide' : 'Local Radius'}
+                                </motion.span>
+                            </AnimatePresence>
                         </div>
 
                         <div className={`${styles.cardControl} ${draft.isGlobal ? styles.cardControlActive : ''}`}>
@@ -203,126 +251,153 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                 <span className={styles.switchSlider} />
                             </label>
                         </div>
-                    </section>
+                    </motion.section>
 
-                    {!draft.isGlobal && (
-                        <section className={styles.filterSection}>
-                            <div className={styles.sectionHeader}>
-                                <h3 className={styles.sectionTitle}>Location & Distance</h3>
-                            </div>
+                    <AnimatePresence initial={false}>
+                        {!draft.isGlobal && (
+                            <motion.section
+                                key="location-distance-section"
+                                className={styles.filterSection}
+                                initial={reduced ? false : { opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                transition={{ duration: reduced ? 0 : 0.24, ease: EXPO_EASE }}
+                            >
+                                <div className={styles.sectionHeader}>
+                                    <h3 className={styles.sectionTitle}>Location & Distance</h3>
+                                </div>
 
-                            <div className={styles.fieldStack}>
-                                <label htmlFor="filter-radius" className={styles.fieldLabel}>
-                                    Maximum Distance
-                                </label>
-                                <select
-                                    id="filter-radius"
-                                    className={styles.selectInput}
-                                    value={draft.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM}
-                                    onChange={(e) =>
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            radiusKm: Number(e.target.value),
-                                        }))
-                                    }
-                                >
-                                    {DISCOVERY_RADIUS_OPTIONS.map((km) => (
-                                        <option key={km} value={km}>
-                                            Within {km} km
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div className={styles.fieldStack}>
-                                <label htmlFor="filter-country" className={styles.fieldLabel}>
-                                    Country (Optional)
-                                </label>
-                                <select
-                                    id="filter-country"
-                                    className={styles.selectInput}
-                                    value={draft.country ?? ''}
-                                    onChange={(e) => {
-                                        const country = e.target.value || undefined;
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            country,
-                                            state: undefined,
-                                            city: undefined,
-                                        }));
-                                    }}
-                                >
-                                    <option value="">Any Country</option>
-                                    {countries.map((country) => (
-                                        <option key={country} value={country}>
-                                            {country}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div className={styles.fieldGridTwo}>
                                 <div className={styles.fieldStack}>
-                                    <label htmlFor="filter-state" className={styles.fieldLabel}>
-                                        State
+                                    <label
+                                        id="filter-radius-label"
+                                        htmlFor="filter-radius"
+                                        className={styles.fieldLabel}
+                                    >
+                                        Maximum Distance
                                     </label>
-                                    <select
-                                        id="filter-state"
-                                        className={styles.selectInput}
-                                        value={draft.state ?? ''}
-                                        disabled={!draft.country}
-                                        onChange={(e) => {
-                                            const state = e.target.value || undefined;
+                                    <SelectDropdown
+                                        id="filter-radius"
+                                        ariaLabelledBy="filter-radius-label filter-radius"
+                                        size="sm"
+                                        value={String(draft.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM)}
+                                        options={DISCOVERY_RADIUS_OPTIONS.map((km) => ({
+                                            value: String(km),
+                                            label: `Within ${km} km`,
+                                        }))}
+                                        onChange={(val) => {
+                                            if (!val) return;
                                             setDraft((prev) => ({
                                                 ...prev,
-                                                state,
+                                                radiusKm: Number(val),
+                                            }));
+                                        }}
+                                    />
+                                </div>
+
+                                <div className={styles.fieldStack}>
+                                    <label
+                                        id="filter-country-label"
+                                        htmlFor="filter-country"
+                                        className={styles.fieldLabel}
+                                    >
+                                        Country (Optional)
+                                    </label>
+                                    <SelectDropdown
+                                        id="filter-country"
+                                        ariaLabelledBy="filter-country-label filter-country"
+                                        size="sm"
+                                        value={draft.country ?? ''}
+                                        options={countries.map((country) => ({ value: country, label: country }))}
+                                        includeEmptyOption
+                                        emptyOptionLabel="Any Country"
+                                        onChange={(val) => {
+                                            const country = val || undefined;
+                                            setDraft((prev) => ({
+                                                ...prev,
+                                                country,
+                                                state: undefined,
                                                 city: undefined,
                                             }));
                                         }}
-                                    >
-                                        <option value="">Any State</option>
-                                        {states.map((state) => (
-                                            <option key={state} value={state}>
-                                                {state}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    />
                                 </div>
 
-                                <div className={styles.fieldStack}>
-                                    <label htmlFor="filter-city" className={styles.fieldLabel}>
-                                        City
-                                    </label>
-                                    <select
-                                        id="filter-city"
-                                        className={styles.selectInput}
-                                        value={draft.city ?? ''}
-                                        disabled={!draft.state}
-                                        onChange={(e) =>
-                                            setDraft((prev) => ({
-                                                ...prev,
-                                                city: e.target.value || undefined,
-                                            }))
-                                        }
-                                    >
-                                        <option value="">Any City</option>
-                                        {cities.map((city) => (
-                                            <option key={city} value={city}>
-                                                {city}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-                        </section>
-                    )}
+                                <div className={styles.fieldGridTwo}>
+                                    <div className={styles.fieldStack}>
+                                        <label
+                                            id="filter-state-label"
+                                            htmlFor="filter-state"
+                                            className={styles.fieldLabel}
+                                        >
+                                            State
+                                        </label>
+                                        <SelectDropdown
+                                            id="filter-state"
+                                            ariaLabelledBy="filter-state-label filter-state"
+                                            size="sm"
+                                            value={draft.state ?? ''}
+                                            disabled={!draft.country}
+                                            options={states.map((state) => ({ value: state, label: state }))}
+                                            includeEmptyOption
+                                            emptyOptionLabel="Any State"
+                                            onChange={(val) => {
+                                                const state = val || undefined;
+                                                setDraft((prev) => ({
+                                                    ...prev,
+                                                    state,
+                                                    city: undefined,
+                                                }));
+                                            }}
+                                        />
+                                    </div>
 
-                    <section className={styles.filterSection}>
+                                    <div className={styles.fieldStack}>
+                                        <label
+                                            id="filter-city-label"
+                                            htmlFor="filter-city"
+                                            className={styles.fieldLabel}
+                                        >
+                                            City
+                                        </label>
+                                        <SelectDropdown
+                                            id="filter-city"
+                                            ariaLabelledBy="filter-city-label filter-city"
+                                            size="sm"
+                                            value={draft.city ?? ''}
+                                            disabled={!draft.state}
+                                            options={cities.map((city) => ({ value: city, label: city }))}
+                                            includeEmptyOption
+                                            emptyOptionLabel="Any City"
+                                            onChange={(val) =>
+                                                setDraft((prev) => ({
+                                                    ...prev,
+                                                    city: val || undefined,
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            </motion.section>
+                        )}
+                    </AnimatePresence>
+
+                    <motion.section
+                        className={styles.filterSection}
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.1, ease: EXPO_EASE }}
+                    >
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Age Range</h3>
-                            <span className={styles.sectionValue}>
+                            <motion.span
+                                key={`${ageMin}-${ageMax}`}
+                                initial={reduced ? false : { scale: 0.94, opacity: 0.7 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                transition={{ duration: 0.16, ease: SILK_EASE }}
+                                className={styles.sectionValue}
+                            >
                                 {ageMin} - {ageMax}
-                            </span>
+                            </motion.span>
                         </div>
 
                         <div className={styles.dualRangeWrapper}>
@@ -360,20 +435,34 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                 />
                             </div>
                         </div>
-                    </section>
+                    </motion.section>
 
-                    <section className={styles.filterSection}>
+                    <motion.section
+                        className={styles.filterSection}
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.14, ease: EXPO_EASE }}
+                    >
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Looking For</h3>
-                            {(draft.preferredGenders?.length ?? 0) > 0 && (
-                                <button
-                                    type="button"
-                                    className={styles.chipButton}
-                                    onClick={() => setDraft((prev) => ({ ...prev, preferredGenders: [] }))}
-                                >
-                                    Clear
-                                </button>
-                            )}
+                            <AnimatePresence>
+                                {(draft.preferredGenders?.length ?? 0) > 0 && (
+                                    <motion.button
+                                        key="clear-genders"
+                                        type="button"
+                                        className={styles.clearButton}
+                                        onClick={() => setDraft((prev) => ({ ...prev, preferredGenders: [] }))}
+                                        initial={reduced ? false : { opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                                        transition={{ duration: 0.16, ease: SILK_EASE }}
+                                        whileHover={reduced ? undefined : { y: -1 }}
+                                        whileTap={reduced ? undefined : { scale: 0.95 }}
+                                    >
+                                        Clear
+                                    </motion.button>
+                                )}
+                            </AnimatePresence>
                         </div>
                         <p className={styles.helperText}>
                             Leave unselected to view all gender identities and orientations.
@@ -382,9 +471,11 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                             {DISCOVERY_GENDER_OPTIONS.map((option) => {
                                 const isActive = Boolean(draft.preferredGenders?.includes(option));
                                 return (
-                                    <button
+                                    <motion.button
                                         key={option}
                                         type="button"
+                                        whileHover={reduced ? undefined : { y: -1 }}
+                                        whileTap={reduced ? undefined : { scale: 0.96 }}
                                         className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                                         onClick={() =>
                                             setDraft((prev) => ({
@@ -397,13 +488,18 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                         }
                                     >
                                         {option}
-                                    </button>
+                                    </motion.button>
                                 );
                             })}
                         </div>
-                    </section>
+                    </motion.section>
 
-                    <section className={styles.filterSection}>
+                    <motion.section
+                        className={styles.filterSection}
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.18, ease: EXPO_EASE }}
+                    >
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Relationship Intent</h3>
                         </div>
@@ -411,9 +507,11 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                             {DISCOVERY_RELATIONSHIP_GOAL_OPTIONS.map((option) => {
                                 const isActive = Boolean(draft.relationshipGoals?.includes(option.value));
                                 return (
-                                    <button
+                                    <motion.button
                                         key={option.value}
                                         type="button"
+                                        whileHover={reduced ? undefined : { y: -1 }}
+                                        whileTap={reduced ? undefined : { scale: 0.96 }}
                                         className={`${styles.chipButton} ${isActive ? styles.chipButtonActive : ''}`}
                                         onClick={() =>
                                             setDraft((prev) => ({
@@ -426,53 +524,57 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                         }
                                     >
                                         {option.label}
-                                    </button>
+                                    </motion.button>
                                 );
                             })}
                         </div>
-                    </section>
+                    </motion.section>
 
-                    <section className={styles.filterSection}>
+                    <motion.section
+                        className={styles.filterSection}
+                        initial={reduced ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.22, ease: EXPO_EASE }}
+                    >
                         <div className={styles.sectionHeader}>
                             <h3 className={styles.sectionTitle}>Minimum Outness Level</h3>
                             <span className={styles.sectionValue}>
                                 {draft.minimumOutnessLevel ? `${draft.minimumOutnessLevel}+ / 5` : 'Any'}
                             </span>
                         </div>
-                        <div className={styles.chipGroup}>
-                            <button
-                                type="button"
-                                className={`${styles.chipButton} ${
-                                    !draft.minimumOutnessLevel ? styles.chipButtonActive : ''
-                                }`}
-                                onClick={() =>
-                                    setDraft((prev) => ({
-                                        ...prev,
-                                        minimumOutnessLevel: undefined,
-                                    }))
-                                }
-                            >
-                                Any
-                            </button>
-                            {DISCOVERY_OUTNESS_LEVELS.map((level) => (
-                                <button
-                                    key={level}
-                                    type="button"
-                                    className={`${styles.chipButton} ${
-                                        draft.minimumOutnessLevel === level ? styles.chipButtonActive : ''
-                                    }`}
-                                    onClick={() =>
-                                        setDraft((prev) => ({
-                                            ...prev,
-                                            minimumOutnessLevel: level,
-                                        }))
-                                    }
-                                >
-                                    {level}+
-                                </button>
-                            ))}
+                        <div className={styles.segmentedTrack}>
+                            {[undefined, ...DISCOVERY_OUTNESS_LEVELS].map((level) => {
+                                const isActive = draft.minimumOutnessLevel === level;
+                                const label = level === undefined ? 'Any' : `${level}+`;
+                                return (
+                                    <button
+                                        key={label}
+                                        type="button"
+                                        className={`${styles.segmentedItem} ${isActive ? styles.segmentedItemActive : ''}`}
+                                        onClick={() =>
+                                            setDraft((prev) => ({
+                                                ...prev,
+                                                minimumOutnessLevel: level,
+                                            }))
+                                        }
+                                    >
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId="discovery-outness-active-pill"
+                                                className={styles.segmentedActivePill}
+                                                transition={
+                                                    reduced
+                                                        ? { duration: 0 }
+                                                        : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                                }
+                                            />
+                                        )}
+                                        <span className={styles.segmentedLabel}>{label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
-                    </section>
+                    </motion.section>
 
                     <section className={styles.filterSection}>
                         <div className={`${styles.cardControl} ${draft.hasPhotosOnly ? styles.cardControlActive : ''}`}>
@@ -628,22 +730,7 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                 <div className={styles.lockedListCard}>
                                     {DISCOVERY_LOCKED_DEEP_COMPATIBILITY_SECTIONS.map((label) => (
                                         <div key={label} className={styles.lockedRow}>
-                                            <span className={styles.lockedRowLabel}>
-                                                <svg
-                                                    width="15"
-                                                    height="15"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                >
-                                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                                </svg>
-                                                <span>{label}</span>
-                                            </span>
+                                            <span className={styles.lockedRowLabel}>{label}</span>
                                             <svg
                                                 width="14"
                                                 height="14"
@@ -653,6 +740,7 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                                                 strokeWidth="2"
                                                 strokeLinecap="round"
                                                 strokeLinejoin="round"
+                                                aria-hidden="true"
                                             >
                                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                                                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -663,34 +751,37 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
 
                                 {canPurchaseSubscriptions && (
                                     <div className={styles.upsellCard}>
-                                        <svg
-                                            className={styles.upsellIcon}
-                                            width="26"
-                                            height="26"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        >
-                                            <polygon points="6 3 18 3 22 9 12 22 2 9 6 3" />
-                                            <line x1="2" y1="9" x2="22" y2="9" />
-                                            <line x1="12" y1="22" x2="8" y2="9" />
-                                            <line x1="12" y1="22" x2="16" y2="9" />
-                                        </svg>
+                                        <div className={styles.upsellIconBadge} aria-hidden="true">
+                                            <svg
+                                                className={styles.upsellIcon}
+                                                width="22"
+                                                height="22"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <polygon points="6 3 18 3 22 9 12 22 2 9 6 3" />
+                                                <line x1="2" y1="9" x2="22" y2="9" />
+                                                <line x1="12" y1="22" x2="8" y2="9" />
+                                                <line x1="12" y1="22" x2="16" y2="9" />
+                                            </svg>
+                                        </div>
                                         <h4 className={styles.upsellTitle}>Unlock {platformName} Premium</h4>
                                         <p className={styles.upsellDescription}>
-                                            Gain access to deep compatibility filters for lifestyle, education,
-                                            adoption, and relocation readiness.
+                                            Filter by lifestyle, education, adoption, and relocation readiness.
                                         </p>
-                                        <button
+                                        <motion.button
                                             type="button"
                                             className={styles.upgradeButton}
                                             onClick={handleUpgradeClick}
+                                            whileHover={reduced ? undefined : { y: -1, scale: 1.01 }}
+                                            whileTap={reduced ? undefined : { scale: 0.97 }}
                                         >
                                             Upgrade Now
-                                        </button>
+                                        </motion.button>
                                     </div>
                                 )}
                             </>
@@ -699,14 +790,26 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps> = ({
                 </div>
 
                 <div className={styles.drawerFooter}>
-                    <button type="button" className={styles.resetButton} onClick={handleReset}>
+                    <motion.button
+                        type="button"
+                        className={styles.resetButton}
+                        onClick={handleReset}
+                        whileHover={reduced ? undefined : { y: -1 }}
+                        whileTap={reduced ? undefined : { scale: 0.97 }}
+                    >
                         Reset
-                    </button>
-                    <button type="button" className={styles.applyButton} onClick={handleApply}>
+                    </motion.button>
+                    <motion.button
+                        type="button"
+                        className={styles.applyButton}
+                        onClick={handleApply}
+                        whileHover={reduced ? undefined : { y: -1, scale: 1.01 }}
+                        whileTap={reduced ? undefined : { scale: 0.97 }}
+                    >
                         Apply Filters
-                    </button>
+                    </motion.button>
                 </div>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
     );
 };

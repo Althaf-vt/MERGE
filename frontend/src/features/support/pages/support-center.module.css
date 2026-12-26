@@ -1,65 +1,40 @@
 .pageContainer {
     width: 100%;
-    min-height: 100vh;
+    flex: 1;
     background-color: #fafafa;
-    padding-top: 6.5rem;
-    padding-bottom: 4rem;
+    padding-top: var(--top-nav-clearance);
+    padding-bottom: 2.5rem;
     color: #111827;
 }
 
 .contentWrapper {
-    max-width: 960px;
-    width: 90%;
+    max-width: 1140px;
+    width: 92%;
     margin: 0 auto;
-}
-
-.headerSection {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.75rem;
-}
-
-.headerText {
-    flex: 1 1 320px;
-}
-
-.pageTitle {
-    margin: 0 0 0.4rem 0;
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: #111827;
-}
-
-.pageSubtitle {
-    margin: 0;
-    font-size: 0.975rem;
-    color: #6b7280;
-    line-height: 1.5;
+    flex-direction: column;
+    gap: 1.35rem;
 }
 
 .newRequestBtn {
-    padding: 0.72rem 1.25rem;
-    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.62rem 1.25rem;
+    border-radius: 9999px;
     border: none;
-    background: #6d28d9;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     color: #ffffff;
-    font-size: 0.925rem;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.22);
-    transition:
-        background-color 0.15s ease,
-        transform 0.15s ease;
+    box-shadow: 0 8px 18px -6px rgba(109, 40, 217, 0.45);
     white-space: nowrap;
+    transition: box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .newRequestBtn:hover {
-    background: #5b21b6;
-    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -6px rgba(109, 40, 217, 0.56);
 }
 
 .successBanner {
@@ -68,67 +43,81 @@
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-    padding: 1rem 1.25rem;
-    border-radius: 14px;
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
     background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.25);
     color: #065f46;
 }
 
 .successText {
     margin: 0;
-    font-size: 0.925rem;
+    font-size: 0.88rem;
     line-height: 1.45;
 }
 
 .viewTicketLink {
     display: inline-flex;
     align-items: center;
-    padding: 0.5rem 0.9rem;
-    border-radius: 8px;
+    padding: 0.42rem 0.95rem;
+    border-radius: 9999px;
     background: #059669;
     color: #ffffff;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
+    transition: background-color 0.2s ease;
 }
 
 .viewTicketLink:hover {
     background: #047857;
 }
 
-.modalBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
-    background: rgba(17, 24, 39, 0.55);
-    backdrop-filter: blur(4px);
-    overflow-y: auto;
+.modalShell {
+    padding: 1.5rem 1.65rem;
 }
 
-.modalPanel {
-    width: 100%;
-    max-width: 560px;
-    max-height: calc(100vh - 2.5rem);
-    overflow-y: auto;
-    border-radius: 16px;
+@media (prefers-reduced-motion: reduce) {
+    .newRequestBtn,
+    .viewTicketLink {
+        transition: none;
+    }
 }
 
 @media (max-width: 768px) {
-    .pageContainer {
-        padding-top: 5.5rem;
-    }
-
-    .pageTitle {
-        font-size: 1.65rem;
-    }
-
     .newRequestBtn {
-        width: 100%;
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    .modalShell {
+        padding: 1.25rem 1.15rem;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .modalShell::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        padding-bottom: 4.5rem;
+    }
+
+    .contentWrapper {
+        gap: 1rem;
+    }
+
+    .successBanner {
+        padding: 0.75rem 0.95rem;
+        border-radius: 14px;
+    }
+
+    .successText {
+        font-size: 0.8rem;
     }
 }

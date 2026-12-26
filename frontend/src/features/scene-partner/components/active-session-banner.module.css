@@ -2,13 +2,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, rgba(109, 40, 217, 0.07) 0%, rgba(124, 58, 237, 0.03) 100%);
-    border: 1px solid rgba(109, 40, 217, 0.18);
-    border-radius: 8px;
-    padding: 0.42rem 0.8rem;
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.065) 0%, rgba(219, 39, 119, 0.025) 100%);
+    border: 1px solid rgba(109, 40, 217, 0.16);
+    border-radius: 18px;
+    padding: 0.65rem 1rem;
     width: 100%;
-    margin-bottom: 0.85rem;
-    gap: 0.65rem;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
     box-sizing: border-box;
 }
@@ -89,34 +89,35 @@
 .resumeButton {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.32rem 0.7rem;
-    background: #6d28d9;
+    gap: 0.35rem;
+    padding: 0.42rem 0.95rem;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     color: #ffffff;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     border: none;
-    border-radius: 6px;
+    border-radius: 9999px;
     cursor: pointer;
-    transition: all 0.15s ease;
-    box-shadow: 0 1px 3px rgba(109, 40, 217, 0.2);
+    transition: box-shadow 0.16s ease;
+    box-shadow: 0 3px 10px rgba(109, 40, 217, 0.22);
 }
 
 .resumeButton:hover {
-    background: #5b21b6;
-    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(109, 40, 217, 0.28);
 }
 
 .endButton {
-    padding: 0.3rem 0.6rem;
+    padding: 0.4rem 0.85rem;
     background: #ffffff;
     color: #dc2626;
-    border: 1px solid rgba(220, 38, 38, 0.4);
-    font-size: 0.7rem;
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    font-size: 0.74rem;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 9999px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease;
 }
 
 .endButton:hover:not(:disabled) {
@@ -127,4 +128,66 @@
 .endButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .banner {
+        padding: 0.75rem 0.9rem;
+        border-radius: 16px;
+    }
+
+    .leftSection {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .endButton,
+    .resumeButton {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .banner {
+        padding: 0.55rem 0.7rem;
+        gap: 0.45rem;
+        border-radius: 14px;
+        margin-bottom: 0.75rem;
+    }
+
+    .iconWrapper {
+        width: 22px;
+        height: 22px;
+    }
+
+    .scenarioTitle {
+        font-size: 0.76rem;
+    }
+
+    .statusBadge {
+        font-size: 0.56rem;
+        padding: 0.06rem 0.3rem;
+    }
+
+    .subtitle {
+        font-size: 0.64rem;
+    }
+
+    .actions {
+        gap: 0.38rem;
+    }
+
+    .endButton,
+    .resumeButton {
+        padding: 0.28rem 0.55rem;
+        font-size: 0.66rem;
+    }
 }

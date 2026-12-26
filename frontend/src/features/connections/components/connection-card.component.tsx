@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ConnectionCardProps } from '../types/connections.types';
 import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './connection-card.module.css';
@@ -11,8 +12,8 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
     disabled = false,
 }) => {
     const [imageError, setImageError] = useState(false);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [nowMs] = useState(() => Date.now());
+    const shouldReduceMotion = useReducedMotion();
 
     const initial = connection.partnerName?.trim()?.charAt(0)?.toUpperCase() || '?';
 
@@ -30,58 +31,11 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                     />
                 ) : (
                     <div className={styles.fallbackAvatar}>
-                        <span className={styles.avatarInitial}>{initial}</span>
+                        <span className={styles.avatarInitialCircle}>
+                            <span className={styles.avatarInitial}>{initial}</span>
+                        </span>
                     </div>
                 )}
-
-                {/* Overflow Kebab Menu */}
-                <div className={styles.menuWrapper}>
-                    <button
-                        type="button"
-                        aria-label="More connection options"
-                        className={styles.menuTrigger}
-                        onClick={() => setIsMenuOpen((prev) => !prev)}
-                        disabled={disabled}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="12" cy="12" r="2" />
-                            <circle cx="12" cy="5" r="2" />
-                            <circle cx="12" cy="19" r="2" />
-                        </svg>
-                    </button>
-
-                    {isMenuOpen && (
-                        <>
-                            <div className={styles.menuBackdrop} onClick={() => setIsMenuOpen(false)} />
-                            <div className={styles.dropdownMenu} role="menu">
-                                <button
-                                    type="button"
-                                    role="menuitem"
-                                    className={`${styles.menuItem} ${styles.menuItemDanger}`}
-                                    onClick={() => {
-                                        setIsMenuOpen(false);
-                                        onRevoke(connection.id, connection.partnerName);
-                                    }}
-                                >
-                                    <svg
-                                        width="14"
-                                        height="14"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <line x1="18" y1="6" x2="6" y2="18" />
-                                        <line x1="6" y1="6" x2="18" y2="18" />
-                                    </svg>
-                                    <span>Revoke Match</span>
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </div>
             </div>
 
             {/* Information Body */}
@@ -97,15 +51,19 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
 
                 {/* Action Buttons */}
                 <div className={styles.actionsRow}>
-                    <button
+                    <motion.button
                         type="button"
-                        className={styles.messageButton}
-                        onClick={() => onMessage(connection.partnerId, connection.partnerName)}
+                        className={styles.revokeButton}
+                        onClick={() => onRevoke(connection.id, connection.partnerName)}
                         disabled={disabled}
+                        aria-label={`Revoke match with ${connection.partnerName}`}
+                        whileHover={disabled || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }}
+                        whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     >
                         <svg
-                            width="15"
-                            height="15"
+                            width="17"
+                            height="17"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -113,10 +71,12 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         >
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <line x1="17" y1="8" x2="22" y2="13" />
+                            <line x1="22" y1="8" x2="17" y2="13" />
                         </svg>
-                        <span>Message</span>
-                    </button>
+                    </motion.button>
 
                     {onViewProfile && (
                         <button
@@ -128,6 +88,27 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
                             Profile
                         </button>
                     )}
+
+                    <button
+                        type="button"
+                        className={styles.messageButton}
+                        onClick={() => onMessage(connection.partnerId, connection.partnerName)}
+                        disabled={disabled}
+                        aria-label={`Message ${connection.partnerName}`}
+                    >
+                        <svg
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                    </button>
                 </div>
             </div>
         </article>

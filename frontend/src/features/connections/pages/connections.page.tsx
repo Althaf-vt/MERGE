@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { useEnsureDirectConversationMutation } from '../../chat/api/chat.api';
 import { useNavigate } from 'react-router-dom';
 import { useTabNavigation } from '../hooks/use-tab-navigation.hook';
 import { useActiveConnections } from '../hooks/use-active-connections.hook';
@@ -8,7 +11,7 @@ import { ConnectionsTabsHeader } from '../components/connections-tabs-header.com
 import { ConnectionsEmptyState } from '../components/connections-empty-state.component';
 import { ConnectionsPagination } from '../components/connections-pagination.component';
 import { ConnectionCard } from '../components/connection-card.component';
-import { RevokeMatchModal } from '../components/revoke-match-modal.component';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PendingSubfilter } from '../components/pending-subfilter.component';
 import { PendingCard } from '../components/pending-card.component';
 import { PrivateListCard } from '../components/private-list-card.component';
@@ -18,6 +21,7 @@ import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import styles from './connections.module.css';
 import type {
     ActiveTabSectionProps,
@@ -72,58 +76,137 @@ export const ConnectionsPage: React.FC = () => {
         reviewLater: reviewLaterHook.total,
     };
 
+    const shouldReduceMotion = useReducedMotion();
+
     return (
         <div className={styles.pageContainer}>
             <div className={styles.contentWrapper}>
-                <header className={styles.headerSection}>
-                    <h1 className={styles.pageTitle}>Connections</h1>
-                    <p className={styles.pageSubtitle}>
-                        Manage your active matches, pending connection requests, and saved profiles.
-                    </p>
-                </header>
+                <PageHeader
+                    title="Connections"
+                    subtitle="Manage your active matches, pending connection requests, and saved profiles."
+                    className={styles.connectionsHeader}
+                />
 
                 <ConnectionsTabsHeader activeTab={activeTab} onSelectTab={setActiveTab} counts={counts} />
 
                 <main className={styles.tabContentStage} id={`tabpanel-${activeTab.toLowerCase()}`} role="tabpanel">
-                    {isActive && <ActiveTabSection hook={activeHook} />}
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={activeTab}
+                            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            {isActive && <ActiveTabSection hook={activeHook} />}
 
-                    {isPending && <PendingTabSection hook={pendingHook} />}
+                            {isPending && <PendingTabSection hook={pendingHook} />}
 
-                    {isShortlisted && (
-                        <ShortlistTabSection
-                            hook={shortlistHook}
-                            availableCredits={availableCredits}
-                            isCreditLoading={isCreditLoading}
-                            priorityCreditsEnabled={priorityCreditsEnabled}
-                            canPurchaseCredits={canPurchaseCredits}
-                            priorityIntroCreditCost={priorityIntroCreditCost}
-                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
-                        />
-                    )}
+                            {isShortlisted && (
+                                <ShortlistTabSection
+                                    hook={shortlistHook}
+                                    availableCredits={availableCredits}
+                                    isCreditLoading={isCreditLoading}
+                                    priorityCreditsEnabled={priorityCreditsEnabled}
+                                    canPurchaseCredits={canPurchaseCredits}
+                                    priorityIntroCreditCost={priorityIntroCreditCost}
+                                    onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
+                                />
+                            )}
 
-                    {isReviewLater && (
-                        <ReviewLaterTabSection
-                            hook={reviewLaterHook}
-                            availableCredits={availableCredits}
-                            isCreditLoading={isCreditLoading}
-                            priorityCreditsEnabled={priorityCreditsEnabled}
-                            canPurchaseCredits={canPurchaseCredits}
-                            priorityIntroCreditCost={priorityIntroCreditCost}
-                            onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
-                        />
-                    )}
+                            {isReviewLater && (
+                                <ReviewLaterTabSection
+                                    hook={reviewLaterHook}
+                                    availableCredits={availableCredits}
+                                    isCreditLoading={isCreditLoading}
+                                    priorityCreditsEnabled={priorityCreditsEnabled}
+                                    canPurchaseCredits={canPurchaseCredits}
+                                    priorityIntroCreditCost={priorityIntroCreditCost}
+                                    onBuyCredits={canPurchaseCredits ? handleBuyCredits : undefined}
+                                />
+                            )}
+                        </motion.div>
+                    </AnimatePresence>
                 </main>
             </div>
         </div>
     );
 };
 
+const REVOKE_MATCH_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <line x1="17" y1="8" x2="22" y2="13" />
+        <line x1="22" y1="8" x2="17" y2="13" />
+    </svg>
+);
+
+const CANCEL_REQUEST_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+    </svg>
+);
+
+const REMOVE_SAVED_ICON = (
+    <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <line x1="22" y1="11" x2="16" y2="11" />
+    </svg>
+);
+
 // 1. Active Matches Tab Section
 const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
+    const navigate = useNavigate();
+    const [ensureDirectConversation] = useEnsureDirectConversationMutation();
+    const [messagingPartnerId, setMessagingPartnerId] = useState<string | null>(null);
     const [selectedRevoke, setSelectedRevoke] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
-    const handleMessage = (partnerId: string, partnerName: string) => {
-        console.log(`Initiating chat conversation with partner: ${partnerName} (${partnerId})`);
+    const handleMessage = async (partnerId: string) => {
+        if (messagingPartnerId) return;
+        setMessagingPartnerId(partnerId);
+        try {
+            const response = await ensureDirectConversation({ targetUserId: partnerId }).unwrap();
+            const conversationId = response?.data?.id;
+            navigate(conversationId ? APP_ROUTES.APP.MESSAGE_THREAD(conversationId) : APP_ROUTES.APP.MESSAGES);
+        } catch (err: unknown) {
+            console.error(
+                'Failed to open chat conversation:',
+                getErrorMessage(err, 'Failed to open chat conversation.'),
+            );
+        } finally {
+            setMessagingPartnerId(null);
+        }
     };
 
     const handleOpenRevoke = (connectionId: string, partnerName: string) => {
@@ -151,13 +234,24 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.connections.map((conn) => (
-                    <ConnectionCard
+                {hook.connections.map((conn, idx) => (
+                    <motion.div
                         key={conn.id}
-                        connection={conn}
-                        onMessage={handleMessage}
-                        onRevoke={handleOpenRevoke}
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <ConnectionCard
+                            connection={conn}
+                            onMessage={handleMessage}
+                            onRevoke={handleOpenRevoke}
+                            disabled={messagingPartnerId === conn.partnerId}
+                        />
+                    </motion.div>
                 ))}
             </div>
 
@@ -169,10 +263,22 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
                 hasPreviousPage={hook.hasPreviousPage}
             />
 
-            <RevokeMatchModal
+            <ConfirmModal
                 isOpen={Boolean(selectedRevoke)}
-                partnerName={selectedRevoke?.name || ''}
-                isRevoking={hook.isRevoking}
+                title={`Revoke match with ${selectedRevoke?.name || ''}?`}
+                description={
+                    <>
+                        This removes <strong>{selectedRevoke?.name || ''}</strong> from your active connections and
+                        closes your mutual conversation.
+                    </>
+                }
+                note="This action cannot be undone."
+                icon={REVOKE_MATCH_ICON}
+                tone="danger"
+                cancelLabel="Keep Match"
+                confirmLabel="Revoke Match"
+                loadingLabel="Revoking..."
+                isConfirming={hook.isRevoking}
                 onConfirm={handleConfirmRevoke}
                 onClose={() => setSelectedRevoke(null)}
             />
@@ -183,6 +289,8 @@ const ActiveTabSection: React.FC<ActiveTabSectionProps> = ({ hook }) => {
 // 2. Pending Requests Tab Section
 const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
     const [activeActionId, setActiveActionId] = useState<string | null>(null);
+    const [selectedCancel, setSelectedCancel] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     const handleAccept = async (connectionId: string) => {
         setActiveActionId(connectionId);
@@ -206,10 +314,17 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
         }
     };
 
-    const handleCancel = async (connectionId: string) => {
-        setActiveActionId(connectionId);
+    const handleOpenCancel = (connectionId: string) => {
+        const target = hook.requests.find((r) => r.id === connectionId);
+        setSelectedCancel({ id: connectionId, name: target?.partnerName || 'this member' });
+    };
+
+    const handleConfirmCancel = async () => {
+        if (!selectedCancel) return;
+        setActiveActionId(selectedCancel.id);
         try {
-            await hook.actions.cancel(connectionId);
+            await hook.actions.cancel(selectedCancel.id);
+            setSelectedCancel(null);
         } catch (err: unknown) {
             console.error('Failed to cancel request:', getErrorMessage(err, 'Failed to cancel request.'));
         } finally {
@@ -252,17 +367,27 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
             ) : (
                 <>
                     <div className={styles.cardsGrid}>
-                        {hook.requests.map((request) => (
-                            <PendingCard
+                        {hook.requests.map((request, idx) => (
+                            <motion.div
                                 key={request.id}
-                                request={request}
-                                onAccept={handleAccept}
-                                onDecline={handleDecline}
-                                onCancel={handleCancel}
-                                isAccepting={activeActionId === request.id && hook.actionLoading.isAccepting}
-                                isDeclining={activeActionId === request.id && hook.actionLoading.isDeclining}
-                                isCancelling={activeActionId === request.id && hook.actionLoading.isCancelling}
-                            />
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 0.34,
+                                    delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                                    ease: EXPO_EASE,
+                                }}
+                            >
+                                <PendingCard
+                                    request={request}
+                                    onAccept={handleAccept}
+                                    onDecline={handleDecline}
+                                    onCancel={handleOpenCancel}
+                                    isAccepting={activeActionId === request.id && hook.actionLoading.isAccepting}
+                                    isDeclining={activeActionId === request.id && hook.actionLoading.isDeclining}
+                                    isCancelling={activeActionId === request.id && hook.actionLoading.isCancelling}
+                                />
+                            </motion.div>
                         ))}
                     </div>
 
@@ -275,6 +400,25 @@ const PendingTabSection: React.FC<PendingTabSectionProps> = ({ hook }) => {
                     />
                 </>
             )}
+
+            <ConfirmModal
+                isOpen={Boolean(selectedCancel)}
+                title={`Cancel request to ${selectedCancel?.name || ''}?`}
+                description={
+                    <>
+                        This withdraws your pending connection request to <strong>{selectedCancel?.name || ''}</strong>.
+                    </>
+                }
+                note="You can still connect again later from Discovery."
+                icon={CANCEL_REQUEST_ICON}
+                tone="danger"
+                cancelLabel="Keep Request"
+                confirmLabel="Cancel Request"
+                loadingLabel="Cancelling..."
+                isConfirming={Boolean(selectedCancel) && hook.actionLoading.isCancelling}
+                onConfirm={handleConfirmCancel}
+                onClose={() => setSelectedCancel(null)}
+            />
         </div>
     );
 };
@@ -291,6 +435,8 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!priorityCreditsEnabled && priorityTarget) {
@@ -323,10 +469,17 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
         }
     };
 
-    const handleRemove = async (targetUserId: string) => {
-        setActionState({ id: targetUserId, type: 'REMOVE' });
+    const handleOpenRemove = (targetUserId: string) => {
+        const target = hook.items.find((item) => item.targetUserId === targetUserId);
+        setRemoveTarget({ id: targetUserId, name: target?.targetName || 'this profile' });
+    };
+
+    const handleConfirmRemove = async () => {
+        if (!removeTarget) return;
+        setActionState({ id: removeTarget.id, type: 'REMOVE' });
         try {
-            await hook.actions.remove(targetUserId);
+            await hook.actions.remove(removeTarget.id);
+            setRemoveTarget(null);
         } catch (err: unknown) {
             console.error(
                 'Failed to remove profile from shortlist:',
@@ -363,32 +516,42 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.items.map((item) => (
-                    <PrivateListCard
+                {hook.items.map((item, idx) => (
+                    <motion.div
                         key={item.id}
-                        item={item}
-                        onConnect={handleConnect}
-                        onPriorityIntro={handleOpenPriorityIntro}
-                        onMove={handleMove}
-                        onRemove={handleRemove}
-                        showPriorityIntro={priorityCreditsEnabled}
-                        priorityIntroCreditCost={priorityIntroCreditCost}
-                        isConnecting={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'CONNECT' &&
-                            hook.actionLoading.isSendingRequest
-                        }
-                        isMoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'MOVE' &&
-                            hook.actionLoading.isAdding
-                        }
-                        isRemoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'REMOVE' &&
-                            hook.actionLoading.isRemoving
-                        }
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <PrivateListCard
+                            item={item}
+                            onConnect={handleConnect}
+                            onPriorityIntro={handleOpenPriorityIntro}
+                            onMove={handleMove}
+                            onRemove={handleOpenRemove}
+                            showPriorityIntro={priorityCreditsEnabled}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            isConnecting={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'CONNECT' &&
+                                hook.actionLoading.isSendingRequest
+                            }
+                            isMoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'MOVE' &&
+                                hook.actionLoading.isAdding
+                            }
+                            isRemoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'REMOVE' &&
+                                hook.actionLoading.isRemoving
+                            }
+                        />
+                    </motion.div>
                 ))}
             </div>
 
@@ -412,6 +575,25 @@ const ShortlistTabSection: React.FC<ShortlistTabSectionProps> = ({
                 canBuyCredits={canPurchaseCredits}
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
             />
+
+            <ConfirmModal
+                isOpen={Boolean(removeTarget)}
+                title={`Remove ${removeTarget?.name || ''} from Shortlist?`}
+                description={
+                    <>
+                        This removes <strong>{removeTarget?.name || ''}</strong> from your shortlist.
+                    </>
+                }
+                note="You can still find them again in Discovery."
+                icon={REMOVE_SAVED_ICON}
+                tone="danger"
+                cancelLabel="Keep Saved"
+                confirmLabel="Remove"
+                loadingLabel="Removing..."
+                isConfirming={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                onConfirm={handleConfirmRemove}
+                onClose={() => setRemoveTarget(null)}
+            />
         </div>
     );
 };
@@ -428,6 +610,8 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
 }) => {
     const [actionState, setActionState] = useState<{ id: string; type: 'CONNECT' | 'MOVE' | 'REMOVE' } | null>(null);
     const [priorityTarget, setPriorityTarget] = useState<{ id: string; name: string } | null>(null);
+    const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string } | null>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!priorityCreditsEnabled && priorityTarget) {
@@ -460,10 +644,17 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
         }
     };
 
-    const handleRemove = async (targetUserId: string) => {
-        setActionState({ id: targetUserId, type: 'REMOVE' });
+    const handleOpenRemove = (targetUserId: string) => {
+        const target = hook.items.find((item) => item.targetUserId === targetUserId);
+        setRemoveTarget({ id: targetUserId, name: target?.targetName || 'this profile' });
+    };
+
+    const handleConfirmRemove = async () => {
+        if (!removeTarget) return;
+        setActionState({ id: removeTarget.id, type: 'REMOVE' });
         try {
-            await hook.actions.remove(targetUserId);
+            await hook.actions.remove(removeTarget.id);
+            setRemoveTarget(null);
         } catch (err: unknown) {
             console.error(
                 'Failed to remove profile from review later:',
@@ -500,32 +691,42 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
     return (
         <div>
             <div className={styles.cardsGrid}>
-                {hook.items.map((item) => (
-                    <PrivateListCard
+                {hook.items.map((item, idx) => (
+                    <motion.div
                         key={item.id}
-                        item={item}
-                        onConnect={handleConnect}
-                        onPriorityIntro={handleOpenPriorityIntro}
-                        onMove={handleMove}
-                        onRemove={handleRemove}
-                        showPriorityIntro={priorityCreditsEnabled}
-                        priorityIntroCreditCost={priorityIntroCreditCost}
-                        isConnecting={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'CONNECT' &&
-                            hook.actionLoading.isSendingRequest
-                        }
-                        isMoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'MOVE' &&
-                            hook.actionLoading.isAdding
-                        }
-                        isRemoving={
-                            actionState?.id === item.targetUserId &&
-                            actionState?.type === 'REMOVE' &&
-                            hook.actionLoading.isRemoving
-                        }
-                    />
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: shouldReduceMotion ? 0 : 0.34,
+                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.045, 0.27),
+                            ease: EXPO_EASE,
+                        }}
+                    >
+                        <PrivateListCard
+                            item={item}
+                            onConnect={handleConnect}
+                            onPriorityIntro={handleOpenPriorityIntro}
+                            onMove={handleMove}
+                            onRemove={handleOpenRemove}
+                            showPriorityIntro={priorityCreditsEnabled}
+                            priorityIntroCreditCost={priorityIntroCreditCost}
+                            isConnecting={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'CONNECT' &&
+                                hook.actionLoading.isSendingRequest
+                            }
+                            isMoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'MOVE' &&
+                                hook.actionLoading.isAdding
+                            }
+                            isRemoving={
+                                actionState?.id === item.targetUserId &&
+                                actionState?.type === 'REMOVE' &&
+                                hook.actionLoading.isRemoving
+                            }
+                        />
+                    </motion.div>
                 ))}
             </div>
 
@@ -548,6 +749,25 @@ const ReviewLaterTabSection: React.FC<ReviewLaterTabSectionProps> = ({
                 creditCost={priorityIntroCreditCost}
                 canBuyCredits={canPurchaseCredits}
                 onBuyCredits={canPurchaseCredits ? onBuyCredits : undefined}
+            />
+
+            <ConfirmModal
+                isOpen={Boolean(removeTarget)}
+                title={`Remove ${removeTarget?.name || ''} from Review Later?`}
+                description={
+                    <>
+                        This removes <strong>{removeTarget?.name || ''}</strong> from your review later list.
+                    </>
+                }
+                note="You can still find them again in Discovery."
+                icon={REMOVE_SAVED_ICON}
+                tone="danger"
+                cancelLabel="Keep Saved"
+                confirmLabel="Remove"
+                loadingLabel="Removing..."
+                isConfirming={Boolean(removeTarget) && hook.actionLoading.isRemoving}
+                onConfirm={handleConfirmRemove}
+                onClose={() => setRemoveTarget(null)}
             />
         </div>
     );

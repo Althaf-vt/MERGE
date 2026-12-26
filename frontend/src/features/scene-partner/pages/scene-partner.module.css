@@ -1,8 +1,9 @@
 .pageContainer {
     width: 100%;
-    min-height: 100vh;
+    flex: 1;
     background-color: #fafafa;
-    padding-top: 5.5rem;
+    background-image: radial-gradient(circle at 50% 0%, rgba(109, 40, 217, 0.045) 0%, transparent 55%);
+    padding-top: var(--top-nav-clearance);
     padding-bottom: 2.5rem;
     box-sizing: border-box;
     font-family:
@@ -17,11 +18,12 @@
 }
 
 .chatPageContainer {
-    height: 100vh;
-    max-height: 100vh;
-    min-height: 100vh;
-    padding-top: 5.5rem;
-    padding-bottom: 1rem;
+    flex: 1;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    padding-top: var(--top-nav-clearance);
+    padding-bottom: 1.25rem;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -35,7 +37,7 @@
 }
 
 .contentWrapper {
-    max-width: 1040px;
+    max-width: 1140px;
     width: 92%;
     margin: 0 auto;
 }
@@ -139,20 +141,31 @@
 .backButton {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
+    gap: 0.45rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    color: #6d28d9;
-    background: transparent;
-    border: none;
+    color: #5b21b6;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
     cursor: pointer;
-    padding: 0.35rem 0.5rem;
-    border-radius: 6px;
-    transition: background 0.15s ease;
+    padding: 0.48rem 0.95rem;
+    border-radius: 9999px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease;
 }
 
 .backButton:hover {
-    background: rgba(109, 40, 217, 0.08);
+    background: #f5f3ff;
+    border-color: rgba(109, 40, 217, 0.22);
+    color: #6d28d9;
+}
+
+.backButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
 }
 
 .loadingCenter {
@@ -177,5 +190,27 @@
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding-bottom: 1.5rem;
+    }
+
+    .chatPageContainer {
+        padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chatContentWrapper {
+        width: 94%;
+    }
+}
+
+@media (max-width: 480px) {
+    .chatContentWrapper {
+        width: 100%;
+        padding-inline: 0.5rem;
+        box-sizing: border-box;
     }
 }

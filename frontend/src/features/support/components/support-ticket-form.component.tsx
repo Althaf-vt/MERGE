@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { useCreateUserSupportTicketMutation } from '../api/support.api';
 import { SUPPORT_POLICY, SUPPORT_TICKET_CATEGORY_OPTIONS } from '../constants/support.constants';
 import type { SupportTicketDetailResponseDto, TicketCategory } from '../types/support.types';
@@ -33,6 +35,7 @@ export const SupportTicketForm = ({
     onCreated,
     onCancel,
 }: SupportTicketFormProps) => {
+    const shouldReduceMotion = useReducedMotion();
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
     const [hintCategory, setHintCategory] = useState<TicketCategory | ''>(defaultHintCategory ?? '');
@@ -118,27 +121,11 @@ export const SupportTicketForm = ({
     };
 
     return (
-        <section className={styles.formCard} aria-labelledby="support-modal-title">
+        <section className={styles.formWrapper} aria-labelledby="support-modal-title">
             <div className={styles.formHeader}>
-                <div className={styles.formHeaderRow}>
-                    <h2 id="support-modal-title" className={styles.formTitle}>
-                        {parentTicketId ? 'Create Follow-Up Ticket' : 'New Support Request'}
-                    </h2>
-                    {onCancel && (
-                        <button
-                            type="button"
-                            className={styles.closeBtn}
-                            onClick={onCancel}
-                            aria-label="Close support request dialog"
-                            disabled={isLoading}
-                        >
-                            &times;
-                        </button>
-                    )}
-                </div>
-                <p className={styles.formSubtitle}>
-                    Describe what happened and attach screenshots or documents if needed.
-                </p>
+                <h2 id="support-modal-title" className={styles.formTitle}>
+                    {parentTicketId ? 'Create Follow-Up Ticket' : 'New Support Request'}
+                </h2>
             </div>
 
             {parentTicketId && (
@@ -171,23 +158,19 @@ export const SupportTicketForm = ({
                 </div>
 
                 <div className={styles.fieldGroup}>
-                    <label htmlFor="support-category" className={styles.label}>
+                    <label id="support-category-label" htmlFor="support-category" className={styles.label}>
                         Category (Optional)
                     </label>
-                    <select
+                    <SelectDropdown
                         id="support-category"
-                        className={styles.select}
+                        ariaLabelledBy="support-category-label support-category"
                         value={hintCategory}
-                        onChange={(e) => setHintCategory(e.target.value as TicketCategory | '')}
+                        options={SUPPORT_TICKET_CATEGORY_OPTIONS}
+                        includeEmptyOption
+                        emptyOptionLabel="Select a topic"
                         disabled={isLoading}
-                    >
-                        <option value="">Select a topic (optional)</option>
-                        {SUPPORT_TICKET_CATEGORY_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setHintCategory(val)}
+                    />
                 </div>
 
                 <div className={styles.fieldGroup}>
@@ -230,9 +213,9 @@ export const SupportTicketForm = ({
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isLoading || attachments.length >= SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE}
                         >
-                            + Attach Files ({attachments.length}/{SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})
+                            Attach Files ({attachments.length}/{SUPPORT_POLICY.MAX_ATTACHMENTS_PER_MESSAGE})
                         </button>
-                        <span className={styles.fileHint}>JPEG, PNG, WebP, or PDF &middot; max 5 MiB each</span>
+                        <span className={styles.fileHint}>JPEG, PNG, WebP, or PDF up to 5 MiB</span>
                     </div>
                     {attachments.length > 0 && (
                         <ul className={styles.attachmentList}>
@@ -264,13 +247,26 @@ export const SupportTicketForm = ({
 
                 <div className={styles.formFooter}>
                     {onCancel && (
-                        <button type="button" className={styles.cancelBtn} onClick={onCancel} disabled={isLoading}>
+                        <motion.button
+                            type="button"
+                            className={styles.cancelBtn}
+                            onClick={onCancel}
+                            disabled={isLoading}
+                            whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                        >
                             Cancel
-                        </button>
+                        </motion.button>
                     )}
-                    <button type="submit" className={styles.submitBtn} disabled={isLoading}>
+                    <motion.button
+                        type="submit"
+                        className={styles.submitBtn}
+                        disabled={isLoading}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
                         {isLoading ? 'Submitting...' : 'Submit Ticket'}
-                    </button>
+                    </motion.button>
                 </div>
             </form>
         </section>

@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
-import { useGetProfileQuery, useUpdatePrivacySettingsMutation } from '../api/profile.api';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { SkeletonDetailLayout } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { toast } from '../../../shared/utils/toast.util';
+import { useGetProfileQuery, useUpdatePrivacySettingsMutation } from '../api/profile.api';
 import type { PrivacyFormData } from '../types/profile.types';
 import styles from './privacy.module.css';
 
+type PrivacyTabKey = 'visibility' | 'discovery' | 'safety';
+
+const PRIVACY_TABS: readonly { key: PrivacyTabKey; label: string }[] = [
+    { key: 'visibility', label: 'Visibility' },
+    { key: 'discovery', label: 'Discovery & Photos' },
+    { key: 'safety', label: 'Safety Tips' },
+];
+
 export const PrivacyPage: React.FC = () => {
+    const shouldReduceMotion = useReducedMotion();
     const { data: profileResponse, isLoading: isLoadingProfile } = useGetProfileQuery();
     const [updatePrivacySettings, { isLoading: isSaving }] = useUpdatePrivacySettingsMutation();
-    const [globalError, setGlobalError] = useState('');
-    const [successMsg, setSuccessMsg] = useState('');
+
+    const [activeTab, setActiveTab] = useState<PrivacyTabKey>('visibility');
+    const [hoveredTab, setHoveredTab] = useState<PrivacyTabKey | null>(null);
+    const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
     const [initialData, setInitialData] = useState<PrivacyFormData | null>(null);
 
     const [formData, setFormData] = useState<PrivacyFormData>({
@@ -42,19 +59,23 @@ export const PrivacyPage: React.FC = () => {
 
     const handleSave = async () => {
         if (!isDirty) return;
-        setGlobalError('');
-        setSuccessMsg('');
         try {
             await updatePrivacySettings(formData).unwrap();
             setInitialData({ ...formData });
-            setSuccessMsg('Privacy settings updated successfully.');
-            setTimeout(() => setSuccessMsg(''), 4000);
+            toast.notify('Privacy settings updated successfully.', 'success');
         } catch (err: unknown) {
-            setGlobalError(getErrorMessage(err, 'Failed to update privacy settings.'));
+            toast.notify(getErrorMessage(err, 'Failed to update privacy settings.'), 'error');
         }
     };
 
-    // UI Helpers for the Discovery Toggles
+    const handleConfirmDiscard = () => {
+        if (initialData) {
+            setFormData(initialData);
+        }
+        setIsDiscardModalOpen(false);
+        toast.notify('Unsaved privacy changes discarded.', 'info');
+    };
+
     const isHidden = formData.profileVisibility === 'HIDDEN';
     const isPaused = formData.profileVisibility === 'PAUSED';
 
@@ -65,6 +86,7 @@ export const PrivacyPage: React.FC = () => {
                 profileVisibility: prev.profileVisibility === 'HIDDEN' ? 'VISIBLE' : 'HIDDEN',
             }));
         } else if (type === 'PAUSE') {
+            if (isHidden) return;
             setFormData((prev) => ({
                 ...prev,
                 profileVisibility: prev.profileVisibility === 'PAUSED' ? 'VISIBLE' : 'PAUSED',
@@ -72,56 +94,58 @@ export const PrivacyPage: React.FC = () => {
         }
     };
 
-    if (isLoadingProfile) return <div className={styles.loadingState}>Loading privacy settings...</div>;
+    const renderSpringSwitch = (checked: boolean, label: string, onToggle: () => void, disabled = false) => (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onToggle}
+            className={`${styles.toggleSwitch} ${checked ? styles.toggleSwitchActive : ''}`}
+        >
+            <motion.span
+                className={styles.toggleKnob}
+                initial={false}
+                animate={{ x: checked ? 18 : 0 }}
+                transition={shouldReduceMotion ? { duration: 0.01 } : { type: 'spring', stiffness: 400, damping: 34 }}
+                aria-hidden="true"
+            />
+        </button>
+    );
+
+    if (isLoadingProfile) {
+        return (
+            <div className={styles.pageContainer}>
+                <PageHeader title="Privacy" />
+                <SkeletonDetailLayout tone="brand" />
+            </div>
+        );
+    }
 
     return (
         <div className={styles.pageContainer}>
-            <header className={styles.header}>
-                <h1 className={styles.title}>Privacy</h1>
-                <p className={styles.subtitle}>
-                    Control what information is visible and how your profile appears to others.
-                </p>
-            </header>
+            <PageHeader
+                title="Privacy"
+                badge={
+                    isDirty ? (
+                        <span className={styles.unsavedPill}>
+                            <span className={styles.unsavedDot} aria-hidden="true" />
+                            Unsaved changes
+                        </span>
+                    ) : undefined
+                }
+            />
 
-            {globalError && <div className={styles.errorMsg}>{globalError}</div>}
-            {successMsg && <div className={styles.successMsg}>{successMsg}</div>}
-
-            {/* Privacy Overview Card */}
-            <div className={styles.overviewCard}>
-                <div className={styles.cardHeaderWithIcon}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" strokeWidth="2">
-                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                    </svg>
-                    <h2 className={styles.cardTitle}>Privacy Overview</h2>
-                </div>
+            <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0.01 : 0.28, ease: SILK_EASE }}
+                className={styles.overviewCard}
+            >
                 <div className={styles.pillWrap}>
-                    <span className={styles.overviewPillPurple}>
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-                        </svg>
-                        Outness Level: {formData.outnessLevel}
-                    </span>
+                    <span className={styles.overviewPillPurple}>Outness: Level {formData.outnessLevel}</span>
                     <span className={formData.showAge ? styles.overviewPillPurple : styles.overviewPillGray}>
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
                         {formData.showAge ? 'Age Visible' : 'Age Hidden'}
                     </span>
                     <span
@@ -131,17 +155,6 @@ export const PrivacyPage: React.FC = () => {
                                 : styles.overviewPillGray
                         }
                     >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <circle cx="12" cy="12" r="10" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
                         {formData.profileVisibility === 'VISIBLE'
                             ? 'Discovery Active'
                             : formData.profileVisibility === 'PAUSED'
@@ -149,65 +162,86 @@ export const PrivacyPage: React.FC = () => {
                               : 'Profile Hidden'}
                     </span>
                     <span className={formData.showOccupation ? styles.overviewPillPurple : styles.overviewPillGray}>
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                        </svg>
                         {formData.showOccupation ? 'Occupation Visible' : 'Occupation Hidden'}
                     </span>
                     <span className={formData.blurPhotos ? styles.overviewPillGray : styles.overviewPillPurple}>
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                        >
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                            <circle cx="8.5" cy="8.5" r="1.5" />
-                            <polyline points="21 15 16 10 5 21" />
-                        </svg>
                         {formData.blurPhotos ? 'Photos Blurred' : 'Photos Visible'}
                     </span>
                 </div>
+            </motion.div>
+
+            <div className={styles.tabsRow}>
+                <nav
+                    className={styles.tabs}
+                    role="tablist"
+                    aria-label="Privacy sections"
+                    onMouseLeave={() => setHoveredTab(null)}
+                >
+                    {PRIVACY_TABS.map((tab) => {
+                        const isActive = activeTab === tab.key;
+                        const isHovered = hoveredTab === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setActiveTab(tab.key)}
+                                onMouseEnter={() => setHoveredTab(tab.key)}
+                                className={`${styles.tabButton} ${isActive ? styles.tabActive : ''}`}
+                            >
+                                {isHovered && !isActive && (
+                                    <motion.span
+                                        layoutId="privacy-hover-pill"
+                                        className={styles.tabHoverPill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 360, damping: 32 }
+                                        }
+                                    />
+                                )}
+                                {isActive && (
+                                    <motion.span
+                                        layoutId="privacy-active-pill"
+                                        className={styles.tabActivePill}
+                                        transition={
+                                            shouldReduceMotion
+                                                ? { duration: 0.01 }
+                                                : { type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }
+                                        }
+                                    />
+                                )}
+                                <span className={styles.tabLabel}>{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
             </div>
 
-            <div className={styles.layoutGrid}>
-                {/* Left Column */}
-                <div className={styles.mainColumn}>
-                    {/* Visibility Settings */}
-                    <div className={styles.card}>
-                        <div className={styles.cardHeaderWithIcon}>
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#111827"
-                                strokeWidth="2"
-                            >
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
+            <AnimatePresence mode="wait">
+                {activeTab === 'visibility' && (
+                    <motion.section
+                        key="visibility"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
                             <h2 className={styles.cardTitle}>Visibility Settings</h2>
                         </div>
-                        <p className={styles.cardDesc}>Manage exactly what details others can see.</p>
 
                         <div className={styles.fieldSection}>
                             <div className={styles.labelRow}>
-                                <label>Outness Level</label>
-                                <span className={styles.accentValuePurple}>Level {formData.outnessLevel}</span>
+                                <label htmlFor="outnessRange">Outness Level</label>
+                                <span className={styles.accentBadge}>Level {formData.outnessLevel}</span>
                             </div>
-                            <div className={styles.sliderContainer}>
+                            <div className={styles.rangeTrackWrap}>
                                 <input
+                                    id="outnessRange"
                                     type="range"
                                     min="1"
                                     max="5"
@@ -227,246 +261,167 @@ export const PrivacyPage: React.FC = () => {
                         <div className={styles.divider} />
 
                         <div className={styles.toggleRow}>
-                            <label className={styles.toggleLabel}>Show Age</label>
-                            <label className={styles.switch}>
-                                <input
-                                    type="checkbox"
-                                    checked={formData.showAge}
-                                    onChange={(e) => setFormData((p) => ({ ...p, showAge: e.target.checked }))}
-                                />
-                                <span className={styles.sliderRound}></span>
-                            </label>
+                            <span className={styles.toggleLabel}>Show Age</span>
+                            {renderSpringSwitch(formData.showAge, 'Show Age', () =>
+                                setFormData((p) => ({ ...p, showAge: !p.showAge })),
+                            )}
                         </div>
                         <div className={styles.toggleRow}>
-                            <label className={styles.toggleLabel}>Show Occupation</label>
-                            <label className={styles.switch}>
-                                <input
-                                    type="checkbox"
-                                    checked={formData.showOccupation}
-                                    onChange={(e) => setFormData((p) => ({ ...p, showOccupation: e.target.checked }))}
-                                />
-                                <span className={styles.sliderRound}></span>
-                            </label>
+                            <span className={styles.toggleLabel}>Show Occupation</span>
+                            {renderSpringSwitch(formData.showOccupation, 'Show Occupation', () =>
+                                setFormData((p) => ({ ...p, showOccupation: !p.showOccupation })),
+                            )}
                         </div>
-                    </div>
+                    </motion.section>
+                )}
 
-                    {/* Discovery */}
-                    <div className={styles.card}>
-                        <div className={styles.cardHeaderWithIcon}>
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#111827"
-                                strokeWidth="2"
-                            >
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
-                            </svg>
-                            <h2 className={styles.cardTitle}>Discovery</h2>
+                {activeTab === 'discovery' && (
+                    <motion.section
+                        key="discovery"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
+                            <h2 className={styles.cardTitle}>Discovery & Photo Privacy</h2>
                         </div>
-                        <p className={styles.cardDesc}>Manage your presence in the match pool.</p>
-
                         <div className={styles.discoveryGrid}>
                             <div className={`${styles.discoveryBox} ${isHidden ? styles.discoveryBoxActive : ''}`}>
                                 <div className={styles.discoveryHeader}>
-                                    <svg
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                    >
-                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                                        <line x1="1" y1="1" x2="23" y2="23" />
-                                    </svg>
-                                    <label className={styles.switch}>
-                                        <input
-                                            type="checkbox"
-                                            checked={isHidden}
-                                            onChange={() => handleDiscoveryToggle('HIDE')}
-                                        />
-                                        <span className={styles.sliderRound}></span>
-                                    </label>
+                                    <strong>Hide Profile</strong>
+                                    {renderSpringSwitch(isHidden, 'Hide Profile', () => handleDiscoveryToggle('HIDE'))}
                                 </div>
-                                <strong>Hide Profile</strong>
-                                <p>Completely invisible to everyone.</p>
+                                <p>Completely invisible to everyone in discovery.</p>
                             </div>
 
                             <div className={`${styles.discoveryBox} ${isPaused ? styles.discoveryBoxActive : ''}`}>
                                 <div className={styles.discoveryHeader}>
-                                    <svg
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                    >
-                                        <rect x="6" y="4" width="4" height="16" />
-                                        <rect x="14" y="4" width="4" height="16" />
-                                    </svg>
-                                    <label className={styles.switch}>
-                                        <input
-                                            type="checkbox"
-                                            checked={isPaused}
-                                            onChange={() => handleDiscoveryToggle('PAUSE')}
-                                            disabled={isHidden}
-                                        />
-                                        <span className={styles.sliderRound}></span>
-                                    </label>
+                                    <strong>Pause Discovery</strong>
+                                    {renderSpringSwitch(
+                                        isPaused,
+                                        'Pause Discovery',
+                                        () => handleDiscoveryToggle('PAUSE'),
+                                        isHidden,
+                                    )}
                                 </div>
-                                <strong>Pause Discovery</strong>
-                                <p>Keep current matches, pause new ones.</p>
+                                <p>Keep existing matches while pausing new ones.</p>
+                            </div>
+
+                            <div
+                                className={`${styles.discoveryBox} ${
+                                    formData.blurPhotos ? styles.discoveryBoxActive : ''
+                                }`}
+                            >
+                                <div className={styles.discoveryHeader}>
+                                    <strong>Blur Photos Until Match</strong>
+                                    {renderSpringSwitch(formData.blurPhotos, 'Blur Photos Until Match', () =>
+                                        setFormData((p) => ({ ...p, blurPhotos: !p.blurPhotos })),
+                                    )}
+                                </div>
+                                <p>Require an approved connection to view photos clearly.</p>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </motion.section>
+                )}
 
-                {/* Right Column */}
-                <div className={styles.sidebarColumn}>
-                    {/* Photo Privacy */}
-                    <div className={styles.card}>
-                        <div className={styles.cardHeaderWithIcon}>
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#111827"
-                                strokeWidth="2"
-                            >
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                                <circle cx="8.5" cy="8.5" r="1.5" />
-                                <polyline points="21 15 16 10 5 21" />
-                            </svg>
-                            <h2 className={styles.cardTitle}>Photo Privacy</h2>
-                        </div>
-                        <p className={styles.cardDesc}>Control who can see your unblurred photos.</p>
-
-                        <div className={styles.photoBlurBox}>
-                            <div className={styles.blurText}>
-                                <strong>Blur Photos</strong>
-                                <p>Require a request to view clearly.</p>
-                            </div>
-                            <label className={styles.switch}>
-                                <input
-                                    type="checkbox"
-                                    checked={formData.blurPhotos}
-                                    onChange={(e) => setFormData((p) => ({ ...p, blurPhotos: e.target.checked }))}
-                                />
-                                <span className={styles.sliderRound}></span>
-                            </label>
-                        </div>
-
-                        <div className={styles.infoBox}>
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#6D28D9"
-                                strokeWidth="2"
-                            >
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" y1="16" x2="12" y2="12" />
-                                <line x1="12" y1="8" x2="12.01" y2="8" />
-                            </svg>
-                            <span>Photos can only be viewed by users whose connection requests you have approved.</span>
-                        </div>
-                    </div>
-
-                    {/* Safety Tips */}
-                    <div className={styles.card}>
-                        <div className={styles.cardHeaderWithIcon}>
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#111827"
-                                strokeWidth="2"
-                            >
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                            </svg>
+                {activeTab === 'safety' && (
+                    <motion.section
+                        key="safety"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
                             <h2 className={styles.cardTitle}>Safety & Privacy Tips</h2>
                         </div>
                         <ul className={styles.tipsList}>
                             <li>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                >
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>{' '}
-                                Keep conversations on the platform until you feel completely safe.
+                                <span className={styles.tipCheck} aria-hidden="true">
+                                    ✓
+                                </span>
+                                <span>Keep conversations on the platform until you feel completely safe.</span>
                             </li>
                             <li>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                >
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>{' '}
-                                Use the 'Report' feature if anyone makes you uncomfortable.
+                                <span className={styles.tipCheck} aria-hidden="true">
+                                    ✓
+                                </span>
+                                <span>Use the Report feature if anyone makes you uncomfortable.</span>
                             </li>
                             <li>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                >
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>{' '}
-                                Never share financial information or exact home addresses.
+                                <span className={styles.tipCheck} aria-hidden="true">
+                                    ✓
+                                </span>
+                                <span>Never share financial information or exact home addresses.</span>
                             </li>
                             <li>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6D28D9"
-                                    strokeWidth="2"
-                                >
-                                    <polyline points="20 6 9 17 4 12" />
-                                </svg>{' '}
-                                Verify profiles utilizing our secure photo verification system.
+                                <span className={styles.tipCheck} aria-hidden="true">
+                                    ✓
+                                </span>
+                                <span>Look for photo-verified badges when getting to know new matches.</span>
                             </li>
                         </ul>
-                    </div>
-                </div>
-            </div>
+                    </motion.section>
+                )}
+            </AnimatePresence>
 
-            {/* Bottom Actions Bar */}
-            <div className={styles.bottomBar}>
-                <button
-                    type="button"
-                    className={styles.cancelBtn}
-                    onClick={() => {
-                        if (initialData) setFormData(initialData);
-                    }}
-                    disabled={!isDirty}
-                >
-                    Cancel
-                </button>
-                <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={isSaving || !isDirty}>
-                    {isSaving ? 'Saving...' : 'Save Privacy Settings'}
-                </button>
-            </div>
+            <AnimatePresence>
+                {(isDirty || isSaving) && (
+                    <motion.div
+                        key="privacy-floating-bar"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.floatingBar}
+                    >
+                        <span className={styles.floatingStatus}>
+                            <span className={styles.unsavedDot} aria-hidden="true" />
+                            <span>You have unsaved changes</span>
+                        </span>
+                        <div className={styles.floatingActions}>
+                            <motion.button
+                                type="button"
+                                className={styles.cancelBtn}
+                                onClick={() => setIsDiscardModalOpen(true)}
+                                disabled={isSaving}
+                                whileHover={shouldReduceMotion || isSaving ? undefined : { scale: 1.02 }}
+                                whileTap={shouldReduceMotion || isSaving ? undefined : { scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            >
+                                Discard
+                            </motion.button>
+                            <motion.button
+                                type="button"
+                                className={styles.saveBtn}
+                                onClick={handleSave}
+                                disabled={isSaving}
+                                whileHover={shouldReduceMotion || isSaving ? undefined : { scale: 1.02 }}
+                                whileTap={shouldReduceMotion || isSaving ? undefined : { scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            >
+                                {isSaving ? 'Saving...' : 'Save Settings'}
+                            </motion.button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            <ConfirmModal
+                isOpen={isDiscardModalOpen}
+                title="Discard unsaved changes?"
+                description="Your privacy edits haven't been saved yet. Discarding will restore your last saved settings."
+                tone="danger"
+                cancelLabel="Keep Editing"
+                confirmLabel="Discard"
+                onConfirm={handleConfirmDiscard}
+                onClose={() => setIsDiscardModalOpen(false)}
+            />
         </div>
     );
 };

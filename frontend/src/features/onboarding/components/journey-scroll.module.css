@@ -1,0 +1,197 @@
+.journeySection {
+    position: relative;
+    padding: 3.25rem 1.25rem 2.75rem;
+    max-width: 1120px;
+    margin: 0 auto;
+    background: transparent;
+    overflow: hidden;
+}
+
+.sectionHeader {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 2.25rem;
+}
+
+.sectionTitle {
+    font-size: clamp(1.55rem, 3.4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 0.75rem;
+    color: #111827;
+}
+
+.sectionSubtitle {
+    color: #4b5563;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+.canvasStage {
+    position: relative;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 1.25rem 0 1.75rem;
+}
+
+.strokeSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+}
+
+.milestonesLayer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+}
+
+.milestoneRow {
+    display: flex;
+    width: 100%;
+}
+
+.alignLeft {
+    justify-content: flex-start;
+    padding-left: 6%;
+}
+
+.alignRight {
+    justify-content: flex-end;
+    padding-right: 6%;
+}
+
+.alignCenter {
+    justify-content: center;
+    padding-top: 1rem;
+}
+
+.milestoneContent {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.3s ease;
+}
+
+.milestoneLetter {
+    font-size: clamp(3.25rem, 5.5vw, 4.75rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s ease;
+}
+
+.letterViolet {
+    color: #6d28d9;
+}
+
+.letterRose {
+    color: #db2777;
+}
+
+.milestoneContent:hover .milestoneLetter,
+.milestoneActive .milestoneLetter {
+    transform: scale(1.12) translateY(-3px);
+}
+
+.milestoneText {
+    display: flex;
+    flex-direction: column;
+}
+
+.milestoneTitle {
+    position: relative;
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+    font-weight: 750;
+    color: #111827;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.3rem;
+    display: inline-block;
+    width: fit-content;
+}
+
+.milestoneTitle::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #6d28d9 0%, #db2777 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.milestoneContent:hover .milestoneTitle::after,
+.milestoneActive .milestoneTitle::after {
+    transform: scaleX(1);
+}
+
+.milestoneDesc {
+    font-size: 0.975rem;
+    color: #4b5563;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 28ch;
+}
+
+/* Mobile Responsive Layout (320px+) */
+@media (max-width: 768px) {
+    .journeySection {
+        padding: 3rem 1rem 2.5rem;
+    }
+
+    .sectionHeader {
+        margin-bottom: 2rem;
+    }
+
+    .sectionSubtitle {
+        font-size: 0.9375rem;
+    }
+
+    .milestoneTitle {
+        font-size: 1.2rem;
+    }
+
+    .canvasStage {
+        padding: 0.75rem 0 1.25rem;
+    }
+
+    .milestonesLayer {
+        gap: 2.25rem;
+    }
+
+    .alignLeft {
+        padding-left: 2%;
+    }
+
+    .alignRight {
+        padding-right: 2%;
+    }
+
+    .milestoneContent {
+        gap: 0.85rem;
+    }
+
+    .milestoneLetter {
+        font-size: clamp(2.5rem, 9vw, 3.25rem);
+    }
+
+    .milestoneDesc {
+        font-size: 0.875rem;
+        max-width: 24ch;
+    }
+}

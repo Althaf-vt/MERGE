@@ -1,5 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE } from '../../../shared/components/motion';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import {
     useGetUserSubscriptionQuery,
     useGetPlansQuery,
@@ -25,6 +28,7 @@ import styles from './subscription-credits.module.css';
 
 export const SubscriptionCreditsPage: React.FC = () => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
     const storeRef = useRef<HTMLDivElement>(null);
     const { publicSettings } = usePublicSettings();
     const platformName = publicSettings?.platformName?.trim() || 'MERGE';
@@ -69,7 +73,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
         null;
 
     const activePlan = plans.find((p) => p.id === subscription?.planId);
-    const planName = activePlan?.name || (subscription?.isActive ? `${platformName} Premium` : 'Free Tier');
+    const planName = activePlan?.name || (subscription?.isActive ? `${platformName} Premium` : 'Free Plan');
     const canUpgrade = Boolean(
         canPurchaseSubscriptions &&
         subscription?.isActive &&
@@ -79,7 +83,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
 
     const handleScrollToStore = () => {
         if (!canPurchaseCredits) return;
-        storeRef.current?.scrollIntoView({ behavior: 'smooth' });
+        storeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     const handleCheckoutPack = () => {
@@ -105,16 +109,32 @@ export const SubscriptionCreditsPage: React.FC = () => {
         });
     };
 
+    const sectionTransition = (delay: number) => ({
+        initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : delay, ease: EXPO_EASE },
+    });
+
     return (
         <div className={styles.pageContainer}>
-            <div className={styles.pageHeader}>
-                <h2 className={styles.pageTitle}>Subscription & Credits</h2>
-                <p className={styles.pageSubtitle}>
-                    Manage your current plan, auto-renewal preferences, and platform action credits.
-                </p>
-            </div>
+            <PageHeader
+                title="Subscription & Credits"
+                inlineActions
+                actions={
+                    <span className={styles.headerStatusPill}>
+                        <span
+                            className={`${styles.statusDot} ${subscription?.isActive ? styles.statusDotActive : ''}`}
+                            aria-hidden="true"
+                        />
+                        <span>{planName}</span>
+                    </span>
+                }
+            />
 
-            <div className={styles.topGrid}>
+            <motion.div
+                className={`${styles.topGrid} ${!priorityCreditsEnabled ? styles.topGridSingle : ''}`}
+                {...sectionTransition(0.03)}
+            >
                 <SubscriptionStatusCard
                     subscription={subscription}
                     planName={planName}
@@ -131,11 +151,11 @@ export const SubscriptionCreditsPage: React.FC = () => {
                         onBuyCredits={canPurchaseCredits ? handleScrollToStore : undefined}
                     />
                 )}
-            </div>
+            </motion.div>
 
             {priorityCreditsEnabled && (
-                <div ref={storeRef} className={styles.storeSection}>
-                    <div className={styles.storeLayout}>
+                <motion.div ref={storeRef} className={styles.storeSection} {...sectionTransition(0.08)}>
+                    <div className={`${styles.storeLayout} ${!canPurchaseCredits ? styles.storeLayoutSingle : ''}`}>
                         <CreditStoreCatalog
                             packs={packs}
                             selectedPackId={selectedPack?.id}
@@ -145,21 +165,26 @@ export const SubscriptionCreditsPage: React.FC = () => {
 
                         {canPurchaseCredits && (
                             <CheckoutSummaryCard
-                                itemName={selectedPack?.name}
+                                itemName={selectedPack?.name.replace(/\s*\(\d+\s*Credits\)/i, '').trim()}
                                 itemDescription={
                                     selectedPack ? `${selectedPack.creditsCount} Priority Introductions` : undefined
                                 }
-                                amountFormatted={selectedPack?.effectivePrice?.formatted || selectedPack?.price.formatted}
+                                amountFormatted={
+                                    selectedPack?.effectivePrice?.formatted || selectedPack?.price.formatted
+                                }
                                 isProcessing={paymentHook.isProcessing}
                                 onContinueToPayment={handleCheckoutPack}
                                 disabled={!selectedPack}
                             />
                         )}
                     </div>
-                </div>
+                </motion.div>
             )}
 
-            <div className={styles.historyGrid}>
+            <motion.div
+                className={`${styles.historyGrid} ${!priorityCreditsEnabled ? styles.historyGridSingle : ''}`}
+                {...sectionTransition(0.13)}
+            >
                 <MiniBillingHistory
                     transactions={transactions}
                     isLoading={isHistoryLoading}
@@ -173,7 +198,7 @@ export const SubscriptionCreditsPage: React.FC = () => {
                         onViewAll={() => navigate(BILLING_ROUTES.CREDIT_HISTORY)}
                     />
                 )}
-            </div>
+            </motion.div>
 
             <UpgradePlanModal
                 isOpen={isUpgradeModalOpen && canPurchaseSubscriptions}

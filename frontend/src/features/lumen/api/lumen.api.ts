@@ -37,6 +37,30 @@ export const lumenApi = rootApi.injectEndpoints({
                 method: 'PUT',
                 body,
             }),
+            async onQueryStarted({ enabled }, { dispatch, getState, queryFulfilled }) {
+                const patches = lumenApi.util
+                    .selectInvalidatedBy(getState(), ['Lumen'])
+                    .filter((entry) => entry.endpointName === 'getUserLumenFeed')
+                    .map((entry) =>
+                        dispatch(
+                            lumenApi.util.updateQueryData(
+                                'getUserLumenFeed',
+                                entry.originalArgs as GetUserLumenFeedQuery | void,
+                                (draft) => {
+                                    if (draft?.data?.quota) {
+                                        draft.data.quota.lumenEnabled = enabled;
+                                    }
+                                },
+                            ),
+                        ),
+                    );
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patches.forEach((patch) => patch.undo());
+                }
+            },
             invalidatesTags: ['Lumen'],
         }),
 

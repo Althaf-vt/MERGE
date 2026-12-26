@@ -1,16 +1,29 @@
 .layoutContainer {
-    min-height: 100vh;
-    /* Very subtle, clean off-white gradient so the white form cards pop */
-    background: radial-gradient(circle at 50% 0%, #ffffff 0%, #fafafa 100%);
+    flex: 1;
+    width: 100%;
+    background: radial-gradient(ellipse at 50% 0%, rgba(109, 40, 217, 0.055) 0%, transparent 55%), #fafafa;
     display: flex;
     flex-direction: column;
 }
 
 .mainContent {
     flex: 1;
+    width: 100%;
+    box-sizing: border-box;
     display: flex;
     justify-content: center;
     align-items: center;
-    /* 7rem top padding ensures content clears the floating TopNav */
-    padding: 7rem 2rem 3rem 2rem;
+    padding: var(--top-nav-clearance) 1.5rem 2.25rem 1.5rem;
+}
+
+@media (max-width: 640px) {
+    .mainContent {
+        padding: var(--top-nav-clearance) 1rem 1.75rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .mainContent {
+        padding: calc(var(--top-nav-clearance) + 0.25rem) 0.75rem 1.5rem 0.75rem;
+    }
 }

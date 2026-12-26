@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Modal } from '../../../../shared/components/ui/modal/modal.component';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
 import type { PaymentSuccessModalProps } from '../../types/billing.types';
 import styles from './payment-success-modal.module.css';
@@ -12,22 +14,8 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     isSubscription = false,
     onPrimaryAction,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const [copied, setCopied] = useState(false);
-
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-        }
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
-
-    if (!isOpen) return null;
 
     const handleCopyReference = () => {
         if (!referenceId) return;
@@ -45,28 +33,12 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
     };
 
     return (
-        <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true">
-            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-                <button className={styles.closeButton} onClick={onClose} aria-label="Close success modal">
+        <Modal isOpen={isOpen} onClose={onClose} size="sm" ariaLabel="Payment successful">
+            <div className={styles.content}>
+                <div className={styles.iconWrapper} aria-hidden="true">
                     <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-
-                <div className={styles.iconWrapper}>
-                    <svg
-                        width="32"
-                        height="32"
+                        width="30"
+                        height="30"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -74,14 +46,19 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                     >
-                        <polyline points="20 6 9 17 4 12"></polyline>
+                        <motion.polyline
+                            points="20 6 9 17 4 12"
+                            initial={shouldReduceMotion ? false : { pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: 0.1 }}
+                        />
                     </svg>
                 </div>
 
-                <h2 className={styles.title}>Payment Successful.</h2>
+                <h2 className={styles.title}>Payment Successful</h2>
                 <p className={styles.subtitle}>
                     {isSubscription
-                        ? 'Your account has been upgraded to Premium. Your exclusive benefits are active immediately.'
+                        ? 'Your account has been upgraded to Premium. Your benefits are active immediately.'
                         : 'Your credits have been added to your balance and are ready for Priority Introductions.'}
                 </p>
 
@@ -98,18 +75,23 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
                                 Reference: <span className={styles.referenceCode}>{referenceId}</span>
                             </span>
                             <button type="button" className={styles.copyButton} onClick={handleCopyReference}>
-                                {copied ? 'Copied!' : 'Copy'}
+                                {copied ? 'Copied' : 'Copy'}
                             </button>
                         </div>
                     )}
                 </div>
 
-                <div className={styles.actionsContainer}>
-                    <button type="button" className={styles.primaryButton} onClick={handlePrimaryClick}>
-                        Return to Dashboard
-                    </button>
-                </div>
+                <motion.button
+                    type="button"
+                    className={styles.primaryButton}
+                    onClick={handlePrimaryClick}
+                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                >
+                    Done
+                </motion.button>
             </div>
-        </div>
+        </Modal>
     );
 };

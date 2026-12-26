@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../shared/components/motion';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import { useUnblockUserMutation } from '../../profile/api/profile.api';
 import { ReportUserModal } from '../../reports/components/report-user-modal.component';
 import type { ReportSource } from '../../reports/types/report.types';
@@ -71,6 +74,7 @@ export const ChatInboxPage = () => {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const currentUserId = useAppSelector((state) => state.auth.user?.id ?? '');
+    const shouldReduceMotion = useReducedMotion();
 
     const [activeTab, setActiveTab] = useState<ChatInboxTab>('ACTIVE');
     const [actionError, setActionError] = useState<string | null>(null);
@@ -399,6 +403,7 @@ export const ChatInboxPage = () => {
 
     return (
         <div className={styles.pageWrapper}>
+            <PageHeader title="Messages" />
             <div className={`${styles.shell} ${selectedConversation ? styles.hasSelection : ''}`}>
                 <div className={styles.sidebarPane}>
                     <ChatInboxList
@@ -442,61 +447,93 @@ export const ChatInboxPage = () => {
                         </div>
                     )}
 
-                    {selectedConversation ? (
-                        <>
-                            <ChatThreadHeader
-                                conversation={selectedConversation}
-                                isMutating={isMutatingConversation}
-                                onToggleMute={() =>
-                                    requestSafetyConfirm(
-                                        selectedConversation.isMuted ? 'unmute' : 'mute',
-                                        selectedConversation,
-                                    )
-                                }
-                                onToggleHide={() =>
-                                    requestSafetyConfirm(
-                                        selectedConversation.isHidden ? 'unhide' : 'hide',
-                                        selectedConversation,
-                                    )
-                                }
-                                onBlockUser={() => requestSafetyConfirm('block', selectedConversation)}
-                                onUnblockUser={() => requestSafetyConfirm('unblock', selectedConversation)}
-                                onStartAudioCall={() => handleStartCall('AUDIO')}
-                                onStartVideoCall={() => handleStartCall('VIDEO')}
-                                onReportUser={handleOpenConversationReport}
-                                onBackToInbox={() => navigate(APP_ROUTES.APP.MESSAGES)}
-                            />
-                            <ChatMessageList
-                                conversation={selectedConversation}
-                                messages={messagesResponse?.data?.items ?? []}
-                                currentUserId={currentUserId}
-                                isLoading={isMessagesLoading}
-                                errorMessage={
-                                    messagesError ? getErrorMessage(messagesError, 'Failed to load messages.') : null
-                                }
-                                isRequestActionPending={isRequestActionPending}
-                                onRetry={() => void refetchMessages()}
-                                onAcceptRequest={() => void handleAcceptRequest()}
-                                onDeclineRequest={() => void handleDeclineRequest()}
-                                onOpenViewOnce={(msg) => void handleOpenViewOnce(msg)}
-                                onOpenImage={(imageUrl, caption) => setLightboxState({ imageUrl, caption })}
-                            />
-                            <ChatMessageComposer
-                                conversation={selectedConversation}
-                                currentUserId={currentUserId}
-                                isSending={isUploadingImage}
-                                onSendText={handleSendText}
-                                onSendImage={handleSendImage}
-                            />
-                        </>
-                    ) : (
-                        <div className={styles.emptyThread}>
-                            <h2 className={styles.emptyTitle}>Select a conversation</h2>
-                            <p className={styles.emptySubtitle}>
-                                Choose a thread from your inbox to read messages or start chatting.
-                            </p>
-                        </div>
-                    )}
+                    <AnimatePresence mode="wait">
+                        {selectedConversation ? (
+                            <motion.div
+                                key={selectedConversation.id}
+                                className={styles.threadContent}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: SILK_EASE }}
+                            >
+                                <ChatThreadHeader
+                                    conversation={selectedConversation}
+                                    isMutating={isMutatingConversation}
+                                    onToggleMute={() =>
+                                        requestSafetyConfirm(
+                                            selectedConversation.isMuted ? 'unmute' : 'mute',
+                                            selectedConversation,
+                                        )
+                                    }
+                                    onToggleHide={() =>
+                                        requestSafetyConfirm(
+                                            selectedConversation.isHidden ? 'unhide' : 'hide',
+                                            selectedConversation,
+                                        )
+                                    }
+                                    onBlockUser={() => requestSafetyConfirm('block', selectedConversation)}
+                                    onUnblockUser={() => requestSafetyConfirm('unblock', selectedConversation)}
+                                    onStartAudioCall={() => handleStartCall('AUDIO')}
+                                    onStartVideoCall={() => handleStartCall('VIDEO')}
+                                    onReportUser={handleOpenConversationReport}
+                                    onBackToInbox={() => navigate(APP_ROUTES.APP.MESSAGES)}
+                                />
+                                <ChatMessageList
+                                    conversation={selectedConversation}
+                                    messages={messagesResponse?.data?.items ?? []}
+                                    currentUserId={currentUserId}
+                                    isLoading={isMessagesLoading}
+                                    errorMessage={
+                                        messagesError
+                                            ? getErrorMessage(messagesError, 'Failed to load messages.')
+                                            : null
+                                    }
+                                    isRequestActionPending={isRequestActionPending}
+                                    onRetry={() => void refetchMessages()}
+                                    onAcceptRequest={() => void handleAcceptRequest()}
+                                    onDeclineRequest={() => void handleDeclineRequest()}
+                                    onOpenViewOnce={(msg) => void handleOpenViewOnce(msg)}
+                                    onOpenImage={(imageUrl, caption) => setLightboxState({ imageUrl, caption })}
+                                />
+                                <ChatMessageComposer
+                                    conversation={selectedConversation}
+                                    currentUserId={currentUserId}
+                                    isSending={isUploadingImage}
+                                    onSendText={handleSendText}
+                                    onSendImage={handleSendImage}
+                                />
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="empty-thread"
+                                className={styles.emptyThread}
+                                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
+                            >
+                                <div className={styles.emptyIconCircle} aria-hidden="true">
+                                    <svg
+                                        width="26"
+                                        height="26"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.9"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                </div>
+                                <h2 className={styles.emptyTitle}>Select a conversation</h2>
+                                <p className={styles.emptySubtitle}>
+                                    Pick a thread on the left to read messages or start chatting.
+                                </p>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </section>
             </div>
 

@@ -9,15 +9,22 @@
 
 .googleWrapper {
     width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Forces Google's generated iframe wrapper to match the full card width */
+.googleWrapper>div {
+    width: 100% !important;
+    max-width: 100% !important;
     display: flex;
     justify-content: center;
 }
 
-/* Forces Google's generated iframe wrapper to match the full card width */
-.googleWrapper > div {
-    width: 100% !important;
-    display: flex;
-    justify-content: center;
+.googleWrapper iframe {
+    max-width: 100% !important;
 }
 
 .errorText {

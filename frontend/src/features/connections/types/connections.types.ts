@@ -97,14 +97,6 @@ export interface PrivateListCardProps {
     disabled?: boolean;
 }
 
-export interface RevokeMatchModalProps {
-    isOpen: boolean;
-    partnerName: string;
-    isRevoking: boolean;
-    onConfirm: () => void;
-    onClose: () => void;
-}
-
 export interface ActiveTabSectionProps {
     hook: ReturnType<typeof useActiveConnections>;
 }

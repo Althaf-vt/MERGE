@@ -1,38 +1,9 @@
-.modalOverlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(17, 24, 39, 0.5);
-    backdrop-filter: blur(6px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-    padding: 1rem;
-}
-
-.modalContent {
-    background-color: #ffffff;
-    border-radius: 20px;
-    width: 100%;
-    max-width: 540px;
-    max-height: 90vh;
+.reportModalCard {
+    padding: 0 !important;
+    max-height: calc(100dvh - 2rem);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.18);
-    border: 1px solid #f3f4f6;
-    overflow: hidden;
-    animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes scaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.96) translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
+    overflow: hidden !important;
 }
 
 .modalHeader {
@@ -40,7 +11,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 1.25rem 1.5rem 1rem;
+    padding: 1.25rem 3rem 1rem 1.5rem;
     border-bottom: 1px solid #f3f4f6;
 }
 
@@ -127,9 +98,15 @@
 .modalBody {
     padding: 1.25rem 1.5rem;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     display: flex;
     flex-direction: column;
     gap: 1.125rem;
+}
+
+.modalBody::-webkit-scrollbar {
+    display: none;
 }
 
 .fieldGroup {
@@ -168,6 +145,7 @@
 }
 
 .reasonOption {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.625rem;
@@ -176,26 +154,38 @@
     border: 1px solid #e5e7eb;
     background-color: #ffffff;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.15s ease;
 }
 
 .reasonOption:hover {
-    border-color: #d1d5db;
-    background-color: #f9fafb;
+    border-color: rgba(109, 40, 217, 0.25);
 }
 
 .reasonOptionSelected {
-    border-color: #7c3aed;
+    border-color: transparent;
+}
+
+.activeReasonHighlight {
+    position: absolute;
+    inset: -1px;
+    border-radius: 12px;
     background-color: #f5f3ff;
+    border: 1.5px solid #7c3aed;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .reasonRadio {
+    position: relative;
+    z-index: 1;
     margin-top: 0.2rem;
     accent-color: #7c3aed;
     cursor: pointer;
 }
 
 .reasonContent {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
@@ -225,7 +215,14 @@
     color: #111827;
     background-color: #ffffff;
     box-sizing: border-box;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.textarea::placeholder {
+    font-size: 0.8125rem;
+    color: #9ca3af;
 }
 
 .textarea:focus {
@@ -245,15 +242,17 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
-    border-radius: 10px;
+    padding: 0.42rem 0.75rem;
+    border-radius: 9px;
     border: 1px dashed #d1d5db;
     background-color: #f9fafb;
-    color: #374151;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
 }
 
 .uploadButton:hover:not(:disabled) {
@@ -372,7 +371,9 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, opacity 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease;
 }
 
 .submitButton:hover:not(:disabled) {
@@ -443,4 +444,70 @@
 
 .doneButton:hover {
     background-color: #6d28d9;
+}
+
+@media (max-width: 640px) {
+    .textarea {
+        font-size: 1rem;
+    }
+
+    .textarea::placeholder {
+        font-size: 0.78rem;
+    }
+
+    .modalHeader {
+        padding: 1rem 2.75rem 0.85rem 1rem;
+    }
+
+    .modalBody {
+        padding: 1rem;
+    }
+
+    .modalFooter {
+        padding: 0.85rem 1rem 1rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .headerIcon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .title {
+        font-size: 0.95rem;
+    }
+
+    .subtitle {
+        font-size: 0.75rem;
+    }
+
+    .reasonTitle {
+        font-size: 0.8125rem;
+    }
+
+    .reasonDescription {
+        font-size: 0.74rem;
+    }
+
+    .textarea::placeholder {
+        font-size: 0.75rem;
+    }
+
+    .uploadButton {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.72rem;
+    }
+
+    .modalFooter {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .cancelButton,
+    .submitButton {
+        height: 36px;
+        font-size: 0.8rem;
+    }
 }

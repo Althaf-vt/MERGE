@@ -1,9 +1,9 @@
 .pageContainer {
     width: 100%;
-    min-height: 100vh;
+    flex: 1;
     background-color: #fafafa;
-    padding-top: 6.5rem; /* Clearance for floating TopNav */
-    padding-bottom: 4rem;
+    padding-top: var(--top-nav-clearance);
+    padding-bottom: 1.5rem;
     box-sizing: border-box;
     font-family:
         'Inter',
@@ -18,28 +18,8 @@
 
 .contentWrapper {
     max-width: 1140px;
-    width: 90%;
+    width: 92%;
     margin: 0 auto;
-}
-
-.headerSection {
-    margin-bottom: 2rem;
-}
-
-.pageTitle {
-    font-size: 2rem;
-    font-weight: 800;
-    color: #111827;
-    margin: 0 0 0.5rem 0;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-}
-
-.pageSubtitle {
-    font-size: 0.975rem;
-    color: #6b7280;
-    margin: 0;
-    line-height: 1.5;
 }
 
 .tabContentStage {
@@ -58,17 +38,17 @@
 /* Skeleton Loading State */
 .skeletonCard {
     background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #f3f4f6;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .skeletonMedia {
     width: 100%;
-    aspect-ratio: 4 / 3.8;
+    aspect-ratio: 4 / 3.7;
     background: linear-gradient(90deg, #f3f4f6 0%, #ede9fe 50%, #f3f4f6 100%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
@@ -98,7 +78,7 @@
 .skeletonButton {
     width: 100%;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 9999px;
     background: #f3f4f6;
     margin-top: 0.25rem;
 }
@@ -113,20 +93,43 @@
 }
 
 @media (max-width: 768px) {
-    .pageContainer {
-        padding-top: 5.5rem;
-    }
-
     .contentWrapper {
         width: 94%;
     }
 
-    .pageTitle {
-        font-size: 1.625rem;
+    .cardsGrid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.15rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .connectionsHeader {
+        margin-bottom: 1rem;
+    }
+
+    .connectionsHeader p {
+        display: none;
+    }
+
+    .tabContentStage {
+        min-height: 0;
     }
 
     .cardsGrid {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .contentWrapper {
+        width: 94%;
+    }
+
+    .cardsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
     }
 }

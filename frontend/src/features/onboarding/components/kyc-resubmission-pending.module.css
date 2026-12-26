@@ -1,4 +1,3 @@
-/* Glassmorphism Wrapper for Resubmission Screen */
 .wrapper {
     width: 100%;
     max-width: 580px;
@@ -8,104 +7,93 @@
     align-items: center;
     text-align: center;
     color: #111827;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background-color: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     border-radius: 24px;
-    padding: 3rem 2.5rem;
+    padding: 2.25rem 2.25rem 2rem;
     box-shadow:
-        0 10px 40px -10px rgba(217, 119, 6, 0.12),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-    animation: formFadeIn 0.4s ease-out forwards;
+        0 2px 10px rgba(15, 23, 42, 0.03),
+        0 20px 44px -18px rgba(109, 40, 217, 0.14);
     box-sizing: border-box;
 }
 
-@keyframes formFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Badge */
-.pillBadgeWarning {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 18px;
-    border-radius: 24px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    background-color: #fef3c7;
-    color: #b45309;
-    border: 1px solid #fde68a;
-}
-
-.warningDot {
-    width: 8px;
-    height: 8px;
-    background-color: #d97706;
-    border-radius: 50%;
-    animation: pulseDot 2s infinite ease-in-out;
-}
-
-@keyframes pulseDot {
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-    50% {
-        transform: scale(1.3);
-        opacity: 0.7;
-    }
-}
-
-.topIconCircle {
-    width: 64px;
-    height: 64px;
-    background-color: #fffbeb;
-    border: 2px solid #fde68a;
-    border-radius: 50%;
+.topMedallionWrap {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1rem;
 }
 
-/* Typography */
+.pulseRing {
+    position: absolute;
+    inset: 3px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(217, 119, 6, 0.28);
+    pointer-events: none;
+}
+
+.topIconCircle {
+    position: relative;
+    z-index: 1;
+    width: 62px;
+    height: 62px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid rgba(217, 119, 6, 0.22);
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px -8px rgba(217, 119, 6, 0.22);
+}
+
+.pillBadgeWarning {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.22);
+}
+
+.warningDot {
+    width: 7px;
+    height: 7px;
+    background-color: #d97706;
+    border-radius: 9999px;
+}
+
 .title {
-    font-size: 2rem;
+    font-size: clamp(1.4rem, 3.8vw, 1.9rem);
     font-weight: 800;
-    margin: 0 0 12px 0;
+    margin: 0 0 0.45rem 0;
     color: #111827;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    line-height: 1.14;
 }
 
 .subtitle {
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
     color: #4b5563;
-    line-height: 1.6;
-    margin: 0 0 24px 0;
-    max-width: 95%;
+    line-height: 1.55;
+    margin: 0 0 1.35rem 0;
+    max-width: 440px;
 }
 
-/* Reviewer Message Callout */
 .reviewerCallout {
     width: 100%;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    border-radius: 14px;
-    padding: 16px 20px;
-    margin-bottom: 24px;
+    background-color: #fffbeb;
+    border: 1px solid rgba(217, 119, 6, 0.22);
+    border-radius: 16px;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 1rem;
     text-align: left;
     box-sizing: border-box;
 }
@@ -113,100 +101,93 @@
 .reviewerCalloutHeader {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.85rem;
+    gap: 0.45rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: #92400e;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    margin-bottom: 0.3rem;
 }
 
 .reviewerMessageText {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     color: #78350f;
     line-height: 1.5;
     font-style: italic;
 }
 
-/* Reason Tags */
 .reasonsContainer {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0.45rem;
     width: 100%;
-    margin-bottom: 24px;
+    margin-bottom: 1.1rem;
     justify-content: center;
 }
 
 .reasonTag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 12px;
-    font-size: 0.8rem;
+    gap: 0.35rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
     font-weight: 600;
-    background-color: #fee2e2;
+    background-color: #fef2f2;
     color: #991b1b;
-    border: 1px solid #fecaca;
+    border: 1px solid rgba(220, 38, 38, 0.18);
 }
 
-/* Two-Pillar Status Cards */
 .pillarsGrid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
     width: 100%;
-    margin-bottom: 24px;
+    margin-bottom: 1.1rem;
     box-sizing: border-box;
 }
 
-@media (max-width: 480px) {
-    .pillarsGrid {
-        grid-template-columns: 1fr;
-    }
-}
-
 .pillarCard {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 18px 16px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    padding: 1.05rem 0.95rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    min-width: 0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     box-sizing: border-box;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pillarCard:hover {
+    box-shadow: 0 14px 28px -12px rgba(109, 40, 217, 0.12);
 }
 
 .pillarCardPreserved {
-    border: 1.5px solid #a7f3d0;
-    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, #ffffff 100%);
 }
 
 .pillarCardReset {
-    border: 1.5px solid #fde68a;
-    background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, #ffffff 100%);
 }
 
 .pillarIconCircle {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
+    margin-bottom: 0.65rem;
 }
 
 .iconCircleGreen {
-    background-color: #dcfce7;
-    color: #16a34a;
+    background-color: #ecfdf5;
+    color: #059669;
 }
 
 .iconCircleAmber {
@@ -215,153 +196,291 @@
 }
 
 .pillarTitle {
-    font-size: 0.95rem;
+    font-size: 0.925rem;
     font-weight: 700;
     color: #111827;
-    margin: 0 0 4px 0;
+    margin: 0 0 0.2rem 0;
 }
 
 .pillarSubtitle {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #6b7280;
-    margin: 0 0 12px 0;
+    margin: 0 0 0.75rem 0;
     line-height: 1.4;
 }
 
 .statusBadge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.7rem;
+    padding: 0.24rem 0.68rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
     margin-top: auto;
+    white-space: nowrap;
 }
 
 .badgePreserved {
     background-color: #ecfdf5;
     color: #059669;
-    border: 1px solid #a7f3d0;
 }
 
 .badgeNeedsAction {
     background-color: #fef3c7;
     color: #b45309;
-    border: 1px solid #fde68a;
 }
 
-/* Contextual Notice */
 .guidanceBox {
     width: 100%;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 28px;
+    background-color: #fafafa;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
     text-align: left;
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 0.65rem;
     box-sizing: border-box;
 }
 
 .guidanceIcon {
     flex-shrink: 0;
-    color: #4f46e5;
+    color: #6d28d9;
     margin-top: 2px;
 }
 
 .guidanceText {
-    font-size: 0.875rem;
-    color: #334155;
-    line-height: 1.5;
+    font-size: 0.84rem;
+    color: #374151;
+    line-height: 1.48;
     margin: 0;
 }
 
-/* Error Alert */
 .errorAlert {
     width: 100%;
     background-color: #fef2f2;
-    border: 1px solid #fecaca;
+    border: 1px solid rgba(220, 38, 38, 0.22);
     border-radius: 12px;
-    padding: 12px 16px;
-    color: #dc2626;
-    font-size: 0.875rem;
-    margin-bottom: 20px;
+    padding: 0.7rem 0.95rem;
+    color: #b91c1c;
+    font-size: 0.84rem;
+    margin-bottom: 1rem;
     text-align: left;
     box-sizing: border-box;
 }
 
-/* Actions */
 .actionGroup {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.65rem;
 }
 
 .primaryBtn {
     width: 100%;
-    padding: 14px 24px;
-    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    height: 46px;
+    padding: 0 1.5rem;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     color: #ffffff;
-    font-size: 1rem;
-    font-weight: 700;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
     border: none;
-    border-radius: 14px;
+    border-radius: 9999px;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3);
-    transition: all 0.2s ease;
+    gap: 0.5rem;
+    box-shadow: 0 8px 20px -6px rgba(109, 40, 217, 0.42);
+    transition: box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .primaryBtn:hover:not(:disabled) {
-    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
-    box-shadow: 0 6px 20px rgba(109, 40, 217, 0.4);
-    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -8px rgba(109, 40, 217, 0.5);
+}
+
+.primaryBtn:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 3px;
 }
 
 .primaryBtn:disabled {
     opacity: 0.65;
     cursor: not-allowed;
+    box-shadow: none;
 }
 
-.ghostBtn {
-    background: transparent;
-    border: 1px solid #e5e7eb;
-    color: #6b7280;
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 10px 20px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition:
-        background 0.15s ease,
-        color 0.15s ease;
-}
-
-.ghostBtn:hover {
-    background: #f9fafb;
-    color: #111827;
+.btnArrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.32);
     border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    border-radius: 9999px;
+    animation: spin 0.85s linear infinite;
 }
 
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* =========================================================
+   Responsive Breakpoints (Mobile-Down Cascade)
+   ========================================================= */
+@media (max-width: 980px) {
+    .wrapper {
+        padding: 2rem 1.85rem 1.75rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .wrapper {
+        padding: 1.5rem 1.25rem 1.35rem;
+        border-radius: 20px;
+    }
+
+    .topMedallionWrap {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0.8rem;
+    }
+
+    .topIconCircle {
+        width: 52px;
+        height: 52px;
+    }
+
+    .pillBadgeWarning {
+        padding: 0.25rem 0.72rem;
+        font-size: 0.74rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .subtitle {
+        font-size: 0.85rem;
+        margin-bottom: 1.05rem;
+    }
+
+    .reviewerCallout {
+        padding: 0.8rem 0.95rem;
+        border-radius: 14px;
+        margin-bottom: 0.85rem;
+    }
+
+    .reviewerMessageText {
+        font-size: 0.82rem;
+    }
+
+    .reasonTag {
+        font-size: 0.73rem;
+        padding: 0.24rem 0.62rem;
+    }
+
+    .pillarsGrid {
+        gap: 0.65rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .pillarCard {
+        padding: 0.85rem 0.72rem;
+        border-radius: 16px;
+    }
+
+    .pillarIconCircle {
+        width: 34px;
+        height: 34px;
+        margin-bottom: 0.5rem;
+    }
+
+    .pillarTitle {
+        font-size: 0.84rem;
+    }
+
+    .pillarSubtitle {
+        font-size: 0.72rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .statusBadge {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.55rem;
+    }
+
+    .guidanceBox {
+        padding: 0.78rem 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .guidanceText {
+        font-size: 0.78rem;
+    }
+
+    .primaryBtn {
+        height: 42px;
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .wrapper {
+        padding: 1.25rem 1rem 1.15rem;
+        border-radius: 18px;
+    }
+
+    .topMedallionWrap {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 0.7rem;
+    }
+
+    .topIconCircle {
+        width: 46px;
+        height: 46px;
+    }
+
+    .subtitle {
+        font-size: 0.8125rem;
+        margin-bottom: 0.95rem;
+    }
+
+    .pillarsGrid {
+        gap: 0.55rem;
+    }
+
+    .pillarCard {
+        padding: 0.75rem 0.6rem;
+    }
+
+    .pillarTitle {
+        font-size: 0.8rem;
+    }
+
+    .pillarSubtitle {
+        font-size: 0.7rem;
+    }
+
+    .primaryBtn {
+        height: 40px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pillarCard,
+    .primaryBtn {
+        transition: none;
+    }
+
+    .spinner {
+        animation: none;
     }
 }

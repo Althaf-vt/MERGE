@@ -1,6 +1,7 @@
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import styles from './kyc-outcome.module.css';
 import { setKycStep } from '../slices/kyc.slice';
+import { getInitialCameraStep } from '../../../shared/utils/device.util';
 
 export const KycSuccess = () => {
     const dispatch = useAppDispatch();
@@ -9,8 +10,7 @@ export const KycSuccess = () => {
     const extractedData = useAppSelector((state) => state.kyc.extractedData);
 
     const handleContinue = () => {
-        // Advance to device selection on desktop
-        dispatch(setKycStep('DEVICE_SELECTION'));
+        dispatch(setKycStep(getInitialCameraStep()));
     };
 
     // Fallback in case the component renders before data is available

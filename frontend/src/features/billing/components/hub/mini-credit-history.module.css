@@ -1,79 +1,84 @@
 .card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 20px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-direction: column;
-    transition: border-color 0.15s ease;
-}
-
-.card:hover {
-    border-color: #d1d5db;
+    gap: 1rem;
 }
 
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #f3f4f6;
+    gap: 0.75rem;
 }
 
 .title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #111827;
     margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.015em;
 }
 
 .viewAllLink {
-    background: transparent;
-    border: none;
+    padding: 0.32rem 0.78rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(109, 40, 217, 0.14);
+    background: #faf8ff;
     color: #6d28d9;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 0.15rem 0.35rem;
-    border-radius: 4px;
-    text-decoration: none;
-    transition: color 0.15s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .viewAllLink:hover {
-    color: #5b21b6;
-    text-decoration: underline;
+    background: #6d28d9;
+    color: #ffffff;
 }
 
 .list {
     display: flex;
     flex-direction: column;
+    gap: 0.55rem;
 }
 
 .item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid #f9fafb;
+    gap: 0.85rem;
+    padding: 0.72rem 0.85rem;
+    border-radius: 14px;
+    background: #fafafa;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    transition: background-color 0.2s ease;
 }
 
-.item:last-child {
-    border-bottom: none;
+.item:hover {
+    background: #f5f3ff;
 }
 
 .itemLeft {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
+    min-width: 0;
 }
 
 .itemActivity {
-    font-size: 0.825rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    color: #1f2937;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .itemDate {
@@ -81,34 +86,43 @@
     color: #6b7280;
 }
 
-.itemDelta {
-    font-size: 0.85rem;
+.deltaBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.76rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .deltaPositive {
-    color: #059669;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
 }
 
 .deltaNegative {
+    background: rgba(109, 40, 217, 0.1);
     color: #6d28d9;
 }
 
 .emptyState {
     padding: 1.5rem 1rem;
     text-align: center;
+    font-size: 0.84rem;
     color: #6b7280;
-    font-size: 0.825rem;
+    background: #fafafa;
+    border-radius: 14px;
+    border: 1px dashed rgba(15, 23, 42, 0.08);
 }
 
-.skeletonItem {
-    height: 38px;
-    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+.skeleton {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 6px;
-    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
@@ -117,5 +131,56 @@
     }
     100% {
         background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .viewAllLink,
+    .item {
+        transition: none;
+    }
+
+    .skeleton {
+        animation: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.65rem;
+    }
+
+    .title {
+        font-size: 0.92rem;
+    }
+
+    .viewAllLink {
+        padding: 0.25rem 0.64rem;
+        font-size: 0.71rem;
+    }
+
+    .list {
+        gap: 0.4rem;
+    }
+
+    .item {
+        padding: 0.54rem 0.68rem;
+        border-radius: 12px;
+        gap: 0.65rem;
+    }
+
+    .itemActivity {
+        font-size: 0.76rem;
+    }
+
+    .itemDate {
+        font-size: 0.69rem;
+    }
+
+    .deltaBadge {
+        font-size: 0.68rem;
+        padding: 0.16rem 0.5rem;
     }
 }

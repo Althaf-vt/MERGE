@@ -1,42 +1,87 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAppSelector } from '../../../app/hooks';
-import { useUpdateFullProfileMutation } from '../api/profile.api';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { toast } from '../../../shared/utils/toast.util';
+import { useUpdateFullProfileMutation } from '../api/profile.api';
 import {
     ADOPTION_OPTIONS,
+    BIO_INTERESTS,
+    BIO_TRAITS,
     DIET_OPTIONS,
     DISABILITY_OPTIONS,
     DRINKING_HABITS,
+    EDUCATION_LEVELS,
+    GENDER_IDENTITY_OPTIONS,
     IMMIGRATION_OPTIONS,
+    INCOME_RANGES,
     INTERSEX_OPTIONS,
+    LANGUAGE_SUGGESTIONS,
     MARITAL_STATUS_OPTIONS,
+    OCCUPATION_SUGGESTIONS,
+    PRONOUN_SUGGESTIONS,
     RELATIONSHIP_GOALS,
     RELATIONSHIP_STATUS_OPTIONS,
-    SMOKING_HABITS,
-    PRONOUN_SUGGESTIONS,
-    GENDER_IDENTITY_OPTIONS,
-    SEXUAL_ORIENTATIONS,
-    LANGUAGE_SUGGESTIONS,
-    OCCUPATION_SUGGESTIONS,
-    EDUCATION_LEVELS,
-    INCOME_RANGES,
     RELIGION_OPTIONS,
-    BIO_TRAITS,
-    BIO_INTERESTS,
+    SEXUAL_ORIENTATIONS,
+    SMOKING_HABITS,
 } from '../constants/profile-form.constants';
-import styles from './edit-profile.module.css';
 import type { EditProfileFormData } from '../types/profile.types';
+import styles from './edit-profile.module.css';
+
+type EditProfileTabKey = 'basics' | 'identity' | 'lifestyle' | 'relationship' | 'interests';
+
+const EDIT_PROFILE_TABS: readonly { key: EditProfileTabKey; label: string }[] = [
+    { key: 'basics', label: 'Basics' },
+    { key: 'identity', label: 'Identity' },
+    { key: 'lifestyle', label: 'Lifestyle' },
+    { key: 'relationship', label: 'Relationship' },
+    { key: 'interests', label: 'Interests' },
+];
 
 export const EditProfilePage: React.FC = () => {
     const { user } = useAppSelector((state) => state.auth);
     const profile = user?.profile;
+    const shouldReduceMotion = useReducedMotion();
 
     const [updateFullProfile] = useUpdateFullProfileMutation();
 
+    const [activeTab, setActiveTab] = useState<EditProfileTabKey>('basics');
     const [isSaving, setIsSaving] = useState(false);
-    const [successMsg, setSuccessMsg] = useState('');
-    const [globalError, setGlobalError] = useState('');
+    const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+    const bioRef = useRef<HTMLTextAreaElement | null>(null);
+    const bioObserverRef = useRef<ResizeObserver | null>(null);
+
+    const syncBioHeight = useCallback((el: HTMLTextAreaElement | null) => {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.max(el.scrollHeight + 2, 84)}px`;
+    }, []);
+
+    const setBioTextareaRef = useCallback(
+        (node: HTMLTextAreaElement | null) => {
+            if (bioObserverRef.current) {
+                bioObserverRef.current.disconnect();
+                bioObserverRef.current = null;
+            }
+            bioRef.current = node;
+            if (!node) return;
+
+            syncBioHeight(node);
+            if (typeof ResizeObserver !== 'undefined') {
+                const observer = new ResizeObserver(() => syncBioHeight(node));
+                observer.observe(node);
+                bioObserverRef.current = observer;
+            }
+        },
+        [syncBioHeight],
+    );
 
     const [initialData, setInitialData] = useState<EditProfileFormData | null>(null);
     const [formData, setFormData] = useState<EditProfileFormData>({
@@ -108,6 +153,10 @@ export const EditProfilePage: React.FC = () => {
         }
     }
 
+    useEffect(() => {
+        syncBioHeight(bioRef.current);
+    }, [formData.bio, syncBioHeight]);
+
     const isDirty = Boolean(initialData) && JSON.stringify(formData) !== JSON.stringify(initialData);
 
     const validateForm = () => {
@@ -128,11 +177,18 @@ export const EditProfilePage: React.FC = () => {
         }
 
         const h = Number(formData.heightCm);
-        if (isNaN(h) || h < 100 || h > 250) {
+        if (Number.isNaN(h) || h < 100 || h > 250) {
             errors.heightCm = 'Height must be between 100 and 250 cm.';
         }
 
         setFieldErrors(errors);
+
+        if (errors.displayName || errors.customLabel || errors.bio) {
+            setActiveTab('basics');
+        } else if (errors.heightCm) {
+            setActiveTab('identity');
+        }
+
         return Object.keys(errors).length === 0;
     };
 
@@ -143,14 +199,18 @@ export const EditProfilePage: React.FC = () => {
         }
     };
 
+    const addArrayValue = (field: 'languages' | 'education' | 'selectedTraits' | 'interests', rawValue: string) => {
+        const val = rawValue.trim();
+        if (val && !formData[field].includes(val)) {
+            setFormData((prev) => ({ ...prev, [field]: [...prev[field], val] }));
+        }
+    };
+
     const handleArrayInput = (
         field: 'languages' | 'education' | 'selectedTraits' | 'interests',
         stateKey: keyof typeof inputStates,
     ) => {
-        const val = inputStates[stateKey].trim();
-        if (val && !formData[field].includes(val)) {
-            setFormData((prev) => ({ ...prev, [field]: [...prev[field], val] }));
-        }
+        addArrayValue(field, inputStates[stateKey]);
         setInputStates((prev) => ({ ...prev, [stateKey]: '' }));
     };
 
@@ -161,459 +221,716 @@ export const EditProfilePage: React.FC = () => {
     const handleSaveAll = async () => {
         if (!isDirty || !validateForm()) return;
         setIsSaving(true);
-        setGlobalError('');
-        setSuccessMsg('');
 
         try {
             await updateFullProfile({ ...formData, heightCm: Number(formData.heightCm) }).unwrap();
             setInitialData({ ...formData });
-            setSuccessMsg('Profile updated successfully.');
-            setTimeout(() => setSuccessMsg(''), 4000);
+            toast.notify('Profile updated successfully.', 'success');
         } catch (err: unknown) {
-            console.error('Failed to update profile:', err);
-            setGlobalError(getErrorMessage(err, 'An error occurred while saving.'));
+            toast.notify(getErrorMessage(err, 'An error occurred while saving.'), 'error');
         } finally {
             setIsSaving(false);
         }
     };
 
-    return (
-        <div className={styles.pageContainer}>
-            <header className={styles.header}>
-                <div>
-                    <h1 className={styles.title}>Edit Profile</h1>
-                    <p className={styles.subtitle}>Manage how your profile appears to potential matches.</p>
-                </div>
-            </header>
+    const handleConfirmDiscard = () => {
+        if (initialData) {
+            setFormData(initialData);
+        }
+        setFieldErrors({});
+        setIsDiscardModalOpen(false);
+        toast.notify('Unsaved changes discarded.', 'info');
+    };
 
-            {globalError && <div className={styles.errorMsg}>{globalError}</div>}
-            {successMsg && <div className={styles.successMsg}>{successMsg}</div>}
+    const renderTagSection = (
+        label: string,
+        field: 'languages' | 'education' | 'selectedTraits' | 'interests',
+        stateKey: keyof typeof inputStates,
+        placeholder: string,
+        listId: string,
+        suggestions: readonly string[],
+    ) => {
+        const selected = formData[field];
+        const quickSuggestions = suggestions.filter((item) => !selected.includes(item)).slice(0, 6);
 
-            {/* BASIC INFO */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Basic Information</h3>
-                <div className={styles.grid2}>
-                    <div className={styles.inputGroup}>
-                        <label>Display Name</label>
-                        <input
-                            name="displayName"
-                            value={formData.displayName}
-                            onChange={handleInputChange}
-                            maxLength={50}
-                        />
-                        {fieldErrors.displayName && (
-                            <span className={styles.inlineError}>{fieldErrors.displayName}</span>
-                        )}
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Custom Label</label>
-                        <input
-                            name="customLabel"
-                            value={formData.customLabel}
-                            onChange={handleInputChange}
-                            placeholder="e.g. Coffee Addict"
-                            maxLength={40}
-                        />
-                        {fieldErrors.customLabel && (
-                            <span className={styles.inlineError}>{fieldErrors.customLabel}</span>
-                        )}
-                    </div>
+        return (
+            <div className={styles.inputGroup}>
+                <div className={styles.labelRow}>
+                    <label>{label}</label>
+                    <span className={styles.subtleMeta}>{selected.length} selected</span>
                 </div>
-                <div className={styles.inputGroup}>
-                    <div className={styles.labelRow}>
-                        <label>Bio</label>
-                        <span className={styles.charCount}>{formData.bio.length}/1000</span>
-                    </div>
-                    <textarea name="bio" value={formData.bio} onChange={handleInputChange} rows={4} maxLength={1000} />
-                    {fieldErrors.bio && <span className={styles.inlineError}>{fieldErrors.bio}</span>}
-                </div>
-            </div>
-
-            {/* IDENTITY */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Identity Details</h3>
-                <div className={styles.grid2}>
-                    <div className={styles.inputGroup}>
-                        <label>Pronouns</label>
-                        <input
-                            list="pronounsList"
-                            name="pronouns"
-                            value={formData.pronouns}
-                            onChange={handleInputChange}
-                            placeholder="Select or type..."
-                        />
-                        <datalist id="pronounsList">
-                            {PRONOUN_SUGGESTIONS.map((p) => (
-                                <option key={p} value={p} />
+                <div className={styles.tagSurface}>
+                    <div className={styles.tagList}>
+                        <AnimatePresence initial={false}>
+                            {selected.map((item) => (
+                                <motion.span
+                                    key={item}
+                                    layout
+                                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                                    transition={{ duration: shouldReduceMotion ? 0.01 : 0.18, ease: EXPO_EASE }}
+                                    className={styles.purpleTag}
+                                >
+                                    <span>{item}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => removeArrayItem(field, item)}
+                                        aria-label={`Remove ${item}`}
+                                    >
+                                        ×
+                                    </button>
+                                </motion.span>
                             ))}
-                        </datalist>
+                        </AnimatePresence>
                     </div>
-                    <div className={styles.inputGroup}>
-                        <label>Gender Identity</label>
+
+                    <div className={styles.tagAdder}>
                         <input
-                            list="genderList"
-                            name="genderIdentity"
-                            value={formData.genderIdentity}
-                            onChange={handleInputChange}
-                            placeholder="Select or type..."
+                            list={listId}
+                            value={inputStates[stateKey]}
+                            onChange={(e) => setInputStates((p) => ({ ...p, [stateKey]: e.target.value }))}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleArrayInput(field, stateKey);
+                                }
+                            }}
+                            placeholder={placeholder}
+                            className={styles.tagInput}
                         />
-                        <datalist id="genderList">
-                            {GENDER_IDENTITY_OPTIONS.map((g) => (
-                                <option key={g} value={g} />
-                            ))}
-                        </datalist>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Sexual Orientation</label>
-                        <input
-                            list="orientationList"
-                            name="sexualOrientation"
-                            value={formData.sexualOrientation}
-                            onChange={handleInputChange}
-                            placeholder="Select or type..."
-                        />
-                        <datalist id="orientationList">
-                            {SEXUAL_ORIENTATIONS.map((s) => (
+                        <datalist id={listId}>
+                            {suggestions.map((s) => (
                                 <option key={s} value={s} />
                             ))}
                         </datalist>
+                        <motion.button
+                            type="button"
+                            onClick={() => handleArrayInput(field, stateKey)}
+                            whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            className={styles.addTagButton}
+                        >
+                            Add
+                        </motion.button>
                     </div>
-                    <div className={styles.inputGroup}>
-                        <label>Intersex Status</label>
-                        <select name="intersex" value={formData.intersex} onChange={handleInputChange}>
-                            <option value="">Select option</option>
-                            {INTERSEX_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
+
+                    {quickSuggestions.length > 0 && (
+                        <div className={styles.quickPickRow}>
+                            {quickSuggestions.map((suggestion) => (
+                                <button
+                                    key={suggestion}
+                                    type="button"
+                                    onClick={() => addArrayValue(field, suggestion)}
+                                    className={styles.quickPickChip}
+                                >
+                                    + {suggestion}
+                                </button>
                             ))}
-                        </select>
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
+        );
+    };
 
-            {/* PERSONAL INFO */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Personal Information</h3>
-                <div className={styles.grid2}>
-                    <div className={styles.inputGroup}>
-                        <label>Height (cm)</label>
-                        <input type="number" name="heightCm" value={formData.heightCm} onChange={handleInputChange} />
-                        {fieldErrors.heightCm && <span className={styles.inlineError}>{fieldErrors.heightCm}</span>}
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Languages</label>
-                        <div className={styles.tagInputWrapper}>
-                            {formData.languages.map((lang) => (
-                                <span key={lang} className={styles.purpleTag}>
-                                    {lang}{' '}
-                                    <button type="button" onClick={() => removeArrayItem('languages', lang)}>
-                                        ×
-                                    </button>
-                                </span>
-                            ))}
-                            <div className={styles.tagAdder}>
-                                <input
-                                    list="langList"
-                                    value={inputStates.languages}
-                                    onChange={(e) => setInputStates((p) => ({ ...p, languages: e.target.value }))}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('languages', 'languages')}
-                                    placeholder="Add language..."
-                                />
-                                <datalist id="langList">
-                                    {LANGUAGE_SUGGESTIONS.map((l) => (
-                                        <option key={l} value={l} />
-                                    ))}
-                                </datalist>
-                                <button type="button" onClick={() => handleArrayInput('languages', 'languages')}>
-                                    Add
-                                </button>
+    return (
+        <div className={styles.pageContainer}>
+            <PageHeader
+                title="Edit Profile"
+                badge={
+                    isDirty ? (
+                        <span className={styles.unsavedPill}>
+                            <span className={styles.unsavedDot} aria-hidden="true" />
+                            Unsaved changes
+                        </span>
+                    ) : undefined
+                }
+            />
+
+            <div className={styles.tabsRow}>
+                <PillTabs<EditProfileTabKey>
+                    items={EDIT_PROFILE_TABS}
+                    activeKey={activeTab}
+                    onChange={setActiveTab}
+                    layoutIdPrefix="edit-profile"
+                    ariaLabel="Edit profile sections"
+                    size="md"
+                />
+            </div>
+
+            <AnimatePresence mode="wait">
+                {activeTab === 'basics' && (
+                    <motion.section
+                        key="basics"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>Basic Information</h2>
                             </div>
                         </div>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Education</label>
-                        <div className={styles.tagInputWrapper}>
-                            {formData.education.map((edu) => (
-                                <span key={edu} className={styles.purpleTag}>
-                                    {edu}{' '}
-                                    <button type="button" onClick={() => removeArrayItem('education', edu)}>
-                                        ×
-                                    </button>
-                                </span>
-                            ))}
-                            <div className={styles.tagAdder}>
+
+                        <div className={styles.grid2}>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="displayName">Display Name</label>
                                 <input
-                                    list="eduList"
-                                    value={inputStates.education}
-                                    onChange={(e) => setInputStates((p) => ({ ...p, education: e.target.value }))}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('education', 'education')}
-                                    placeholder="Add education..."
+                                    id="displayName"
+                                    name="displayName"
+                                    value={formData.displayName}
+                                    onChange={handleInputChange}
+                                    maxLength={50}
+                                    placeholder="How matches see your name"
                                 />
-                                <datalist id="eduList">
-                                    {EDUCATION_LEVELS.map((l) => (
-                                        <option key={l} value={l} />
-                                    ))}
-                                </datalist>
-                                <button type="button" onClick={() => handleArrayInput('education', 'education')}>
-                                    Add
-                                </button>
+                                {fieldErrors.displayName && (
+                                    <span className={styles.inlineError}>{fieldErrors.displayName}</span>
+                                )}
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="customLabel">Custom Label</label>
+                                <input
+                                    id="customLabel"
+                                    name="customLabel"
+                                    value={formData.customLabel}
+                                    onChange={handleInputChange}
+                                    placeholder="e.g. Coffee Addict"
+                                    maxLength={40}
+                                />
+                                {fieldErrors.customLabel && (
+                                    <span className={styles.inlineError}>{fieldErrors.customLabel}</span>
+                                )}
                             </div>
                         </div>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Occupation</label>
-                        <input
-                            list="occList"
-                            name="occupation"
-                            value={formData.occupation}
-                            onChange={handleInputChange}
-                            placeholder="e.g. Architect"
-                        />
-                        <datalist id="occList">
-                            {OCCUPATION_SUGGESTIONS.map((o) => (
-                                <option key={o} value={o} />
-                            ))}
-                        </datalist>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Religion</label>
-                        <select name="religion" value={formData.religion} onChange={handleInputChange}>
-                            <option value="">Select religion</option>
-                            {RELIGION_OPTIONS.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Income Range</label>
-                        <select
-                            name="incomeRange"
-                            value={formData.incomeRange[0] || ''}
-                            onChange={(e) => setFormData((p) => ({ ...p, incomeRange: [e.target.value] }))}
-                        >
-                            <option value="">Select range</option>
-                            {INCOME_RANGES.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-            </div>
 
-            {/* LIFESTYLE */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Lifestyle</h3>
-                <div className={styles.grid2}>
-                    <div className={styles.inputGroup}>
-                        <label>Diet</label>
-                        <select name="diet" value={formData.diet} onChange={handleInputChange}>
-                            <option value="">Select diet</option>
-                            {DIET_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Smoking</label>
-                        <select name="smokingHabit" value={formData.smokingHabit} onChange={handleInputChange}>
-                            <option value="">Select habit</option>
-                            {SMOKING_HABITS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Drinking</label>
-                        <select name="drinkingHabit" value={formData.drinkingHabit} onChange={handleInputChange}>
-                            <option value="">Select habit</option>
-                            {DRINKING_HABITS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Disability Status</label>
-                        <select name="disability" value={formData.disability} onChange={handleInputChange}>
-                            <option value="">Select status</option>
-                            {DISABILITY_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            {/* RELATIONSHIP */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Relationship</h3>
-                <div className={styles.grid2}>
-                    <div className={styles.inputGroup}>
-                        <label>Search Category (Goal)</label>
-                        <select name="relationshipGoal" value={formData.relationshipGoal} onChange={handleInputChange}>
-                            <option value="">Select goal</option>
-                            {RELATIONSHIP_GOALS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Current Status</label>
-                        <select
-                            name="relationshipStatus"
-                            value={formData.relationshipStatus}
-                            onChange={handleInputChange}
-                        >
-                            <option value="">Select status</option>
-                            {RELATIONSHIP_STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Marital Status</label>
-                        <select name="maritalStatus" value={formData.maritalStatus} onChange={handleInputChange}>
-                            <option value="">Select status</option>
-                            {MARITAL_STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Open To Adoption</label>
-                        <div className={styles.radioGroup}>
-                            {ADOPTION_OPTIONS.map((opt) => (
-                                <label key={opt.value}>
-                                    <input
-                                        type="radio"
-                                        name="openToAdoption"
-                                        value={opt.value}
-                                        checked={formData.openToAdoption === opt.value}
-                                        onChange={handleInputChange}
-                                    />{' '}
-                                    {opt.label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Immigration Ready</label>
-                        <div className={styles.radioGroup}>
-                            {IMMIGRATION_OPTIONS.map((opt) => (
-                                <label key={opt.value}>
-                                    <input
-                                        type="radio"
-                                        name="immigrationReady"
-                                        value={opt.value}
-                                        checked={formData.immigrationReady === opt.value}
-                                        onChange={handleInputChange}
-                                    />{' '}
-                                    {opt.label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* INTERESTS */}
-            <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Interests & Personality</h3>
-                <div className={styles.inputGroup}>
-                    <label>Personality Tags</label>
-                    <div className={styles.tagInputWrapper}>
-                        {formData.selectedTraits.map((trait) => (
-                            <span key={trait} className={styles.purpleTag}>
-                                {trait}{' '}
-                                <button type="button" onClick={() => removeArrayItem('selectedTraits', trait)}>
-                                    ×
-                                </button>
-                            </span>
-                        ))}
-                        <div className={styles.tagAdder}>
-                            <input
-                                list="traitsList"
-                                value={inputStates.traits}
-                                onChange={(e) => setInputStates((p) => ({ ...p, traits: e.target.value }))}
-                                onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('selectedTraits', 'traits')}
-                                placeholder="Add trait..."
+                        <div className={styles.inputGroup}>
+                            <div className={styles.labelRow}>
+                                <label htmlFor="bio">Bio</label>
+                                <span className={styles.charCount}>{formData.bio.length}/1000</span>
+                            </div>
+                            <textarea
+                                id="bio"
+                                ref={setBioTextareaRef}
+                                name="bio"
+                                value={formData.bio}
+                                onChange={handleInputChange}
+                                rows={2}
+                                maxLength={1000}
+                                placeholder="Share what lights you up, what you're looking for, and a favorite story..."
                             />
-                            <datalist id="traitsList">
-                                {BIO_TRAITS.map((t) => (
-                                    <option key={t} value={t} />
-                                ))}
-                            </datalist>
-                            <button type="button" onClick={() => handleArrayInput('selectedTraits', 'traits')}>
-                                Add
-                            </button>
+                            {fieldErrors.bio && <span className={styles.inlineError}>{fieldErrors.bio}</span>}
                         </div>
-                    </div>
-                </div>
-                <div className={styles.inputGroup} style={{ marginTop: '1.5rem' }}>
-                    <label>Interests</label>
-                    <div className={styles.tagInputWrapper}>
-                        {formData.interests.map((interest) => (
-                            <span key={interest} className={styles.purpleTag}>
-                                {interest}{' '}
-                                <button type="button" onClick={() => removeArrayItem('interests', interest)}>
-                                    ×
-                                </button>
-                            </span>
-                        ))}
-                        <div className={styles.tagAdder}>
-                            <input
-                                list="interestsList"
-                                value={inputStates.interests}
-                                onChange={(e) => setInputStates((p) => ({ ...p, interests: e.target.value }))}
-                                onKeyDown={(e) => e.key === 'Enter' && handleArrayInput('interests', 'interests')}
-                                placeholder="Add interest..."
-                            />
-                            <datalist id="interestsList">
-                                {BIO_INTERESTS.map((t) => (
-                                    <option key={t} value={t} />
-                                ))}
-                            </datalist>
-                            <button type="button" onClick={() => handleArrayInput('interests', 'interests')}>
-                                Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                    </motion.section>
+                )}
 
-            <div className={styles.bottomBar}>
-                <button
-                    className={styles.cancelBtn}
-                    onClick={() => {
-                        if (initialData) setFormData(initialData);
-                        setFieldErrors({});
-                    }}
-                    disabled={!isDirty}
-                >
-                    Cancel
-                </button>
-                <button className={styles.saveBtn} onClick={handleSaveAll} disabled={isSaving || !isDirty}>
-                    {isSaving ? 'Saving...' : 'Save Changes'}
-                </button>
-            </div>
+                {activeTab === 'identity' && (
+                    <motion.section
+                        key="identity"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.cardStack}
+                    >
+                        <div className={styles.card}>
+                            <div className={styles.cardHeader}>
+                                <div>
+                                    <h2 className={styles.cardTitle}>Identity Details</h2>
+                                </div>
+                            </div>
+                            <div className={styles.grid2}>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="pronouns">Pronouns</label>
+                                    <input
+                                        id="pronouns"
+                                        list="pronounsList"
+                                        name="pronouns"
+                                        value={formData.pronouns}
+                                        onChange={handleInputChange}
+                                        placeholder="Select or type..."
+                                    />
+                                    <datalist id="pronounsList">
+                                        {PRONOUN_SUGGESTIONS.map((p) => (
+                                            <option key={p} value={p} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="genderIdentity">Gender Identity</label>
+                                    <input
+                                        id="genderIdentity"
+                                        list="genderList"
+                                        name="genderIdentity"
+                                        value={formData.genderIdentity}
+                                        onChange={handleInputChange}
+                                        placeholder="Select or type..."
+                                    />
+                                    <datalist id="genderList">
+                                        {GENDER_IDENTITY_OPTIONS.map((g) => (
+                                            <option key={g} value={g} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="sexualOrientation">Sexual Orientation</label>
+                                    <input
+                                        id="sexualOrientation"
+                                        list="orientationList"
+                                        name="sexualOrientation"
+                                        value={formData.sexualOrientation}
+                                        onChange={handleInputChange}
+                                        placeholder="Select or type..."
+                                    />
+                                    <datalist id="orientationList">
+                                        {SEXUAL_ORIENTATIONS.map((s) => (
+                                            <option key={s} value={s} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="intersex">Intersex Status</label>
+                                    <select
+                                        id="intersex"
+                                        name="intersex"
+                                        value={formData.intersex}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="">Select option</option>
+                                        {INTERSEX_OPTIONS.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className={styles.card}>
+                            <div className={styles.cardHeader}>
+                                <div>
+                                    <h2 className={styles.cardTitle}>Background & Work</h2>
+                                </div>
+                            </div>
+                            <div className={styles.grid2}>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="heightCm">Height (cm)</label>
+                                    <input
+                                        id="heightCm"
+                                        type="number"
+                                        name="heightCm"
+                                        value={formData.heightCm}
+                                        onChange={handleInputChange}
+                                    />
+                                    {fieldErrors.heightCm && (
+                                        <span className={styles.inlineError}>{fieldErrors.heightCm}</span>
+                                    )}
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="occupation">Occupation</label>
+                                    <input
+                                        id="occupation"
+                                        list="occList"
+                                        name="occupation"
+                                        value={formData.occupation}
+                                        onChange={handleInputChange}
+                                        placeholder="e.g. Architect"
+                                    />
+                                    <datalist id="occList">
+                                        {OCCUPATION_SUGGESTIONS.map((o) => (
+                                            <option key={o} value={o} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="religion">Religion</label>
+                                    <select
+                                        id="religion"
+                                        name="religion"
+                                        value={formData.religion}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="">Select religion</option>
+                                        {RELIGION_OPTIONS.map((opt) => (
+                                            <option key={opt} value={opt}>
+                                                {opt}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="incomeRange">Income Range</label>
+                                    <select
+                                        id="incomeRange"
+                                        name="incomeRange"
+                                        value={formData.incomeRange[0] || ''}
+                                        onChange={(e) =>
+                                            setFormData((p) => ({
+                                                ...p,
+                                                incomeRange: e.target.value ? [e.target.value] : [],
+                                            }))
+                                        }
+                                    >
+                                        <option value="">Select range</option>
+                                        {INCOME_RANGES.map((opt) => (
+                                            <option key={opt} value={opt}>
+                                                {opt}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className={styles.stackSpacer}>
+                                {renderTagSection(
+                                    'Languages',
+                                    'languages',
+                                    'languages',
+                                    'Add language...',
+                                    'langList',
+                                    LANGUAGE_SUGGESTIONS,
+                                )}
+                                {renderTagSection(
+                                    'Education',
+                                    'education',
+                                    'education',
+                                    'Add education...',
+                                    'eduList',
+                                    EDUCATION_LEVELS,
+                                )}
+                            </div>
+                        </div>
+                    </motion.section>
+                )}
+
+                {activeTab === 'lifestyle' && (
+                    <motion.section
+                        key="lifestyle"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>Lifestyle</h2>
+                            </div>
+                        </div>
+                        <div className={styles.grid2}>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="diet">Diet</label>
+                                <select id="diet" name="diet" value={formData.diet} onChange={handleInputChange}>
+                                    <option value="">Select diet</option>
+                                    {DIET_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="smokingHabit">Smoking</label>
+                                <select
+                                    id="smokingHabit"
+                                    name="smokingHabit"
+                                    value={formData.smokingHabit}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select habit</option>
+                                    {SMOKING_HABITS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="drinkingHabit">Drinking</label>
+                                <select
+                                    id="drinkingHabit"
+                                    name="drinkingHabit"
+                                    value={formData.drinkingHabit}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select habit</option>
+                                    {DRINKING_HABITS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="disability">Disability Status</label>
+                                <select
+                                    id="disability"
+                                    name="disability"
+                                    value={formData.disability}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select status</option>
+                                    {DISABILITY_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </motion.section>
+                )}
+
+                {activeTab === 'relationship' && (
+                    <motion.section
+                        key="relationship"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>Relationship</h2>
+                            </div>
+                        </div>
+                        <div className={styles.grid2}>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="relationshipGoal">Search Category (Goal)</label>
+                                <select
+                                    id="relationshipGoal"
+                                    name="relationshipGoal"
+                                    value={formData.relationshipGoal}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select goal</option>
+                                    {RELATIONSHIP_GOALS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="relationshipStatus">Current Status</label>
+                                <select
+                                    id="relationshipStatus"
+                                    name="relationshipStatus"
+                                    value={formData.relationshipStatus}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select status</option>
+                                    {RELATIONSHIP_STATUS_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="maritalStatus">Marital Status</label>
+                                <select
+                                    id="maritalStatus"
+                                    name="maritalStatus"
+                                    value={formData.maritalStatus}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="">Select status</option>
+                                    {MARITAL_STATUS_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className={styles.segmentedGrid}>
+                            <div className={styles.inputGroup}>
+                                <label>Open To Adoption</label>
+                                <div
+                                    className={styles.segmentedControl}
+                                    role="radiogroup"
+                                    aria-label="Open To Adoption"
+                                >
+                                    {ADOPTION_OPTIONS.map((opt) => {
+                                        const isSelected = formData.openToAdoption === opt.value;
+                                        return (
+                                            <button
+                                                key={opt.value}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={isSelected}
+                                                onClick={() =>
+                                                    setFormData((prev) => ({ ...prev, openToAdoption: opt.value }))
+                                                }
+                                                className={`${styles.segmentBtn} ${isSelected ? styles.segmentBtnActive : ''}`}
+                                            >
+                                                {isSelected && (
+                                                    <motion.span
+                                                        layoutId="adoption-segment-pill"
+                                                        className={styles.segmentActivePill}
+                                                        transition={
+                                                            shouldReduceMotion
+                                                                ? { duration: 0.01 }
+                                                                : {
+                                                                      type: 'spring',
+                                                                      stiffness: 340,
+                                                                      damping: 28,
+                                                                  }
+                                                        }
+                                                    />
+                                                )}
+                                                <span className={styles.segmentLabel}>{opt.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label>Immigration Ready</label>
+                                <div
+                                    className={styles.segmentedControl}
+                                    role="radiogroup"
+                                    aria-label="Immigration Ready"
+                                >
+                                    {IMMIGRATION_OPTIONS.map((opt) => {
+                                        const isSelected = formData.immigrationReady === opt.value;
+                                        return (
+                                            <button
+                                                key={opt.value}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={isSelected}
+                                                onClick={() =>
+                                                    setFormData((prev) => ({ ...prev, immigrationReady: opt.value }))
+                                                }
+                                                className={`${styles.segmentBtn} ${isSelected ? styles.segmentBtnActive : ''}`}
+                                            >
+                                                {isSelected && (
+                                                    <motion.span
+                                                        layoutId="immigration-segment-pill"
+                                                        className={styles.segmentActivePill}
+                                                        transition={
+                                                            shouldReduceMotion
+                                                                ? { duration: 0.01 }
+                                                                : {
+                                                                      type: 'spring',
+                                                                      stiffness: 340,
+                                                                      damping: 28,
+                                                                  }
+                                                        }
+                                                    />
+                                                )}
+                                                <span className={styles.segmentLabel}>{opt.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </motion.section>
+                )}
+
+                {activeTab === 'interests' && (
+                    <motion.section
+                        key="interests"
+                        role="tabpanel"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.card}
+                    >
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>Traits & Interests</h2>
+                            </div>
+                        </div>
+
+                        <div className={styles.stackSpacer}>
+                            {renderTagSection(
+                                'Personality Tags',
+                                'selectedTraits',
+                                'traits',
+                                'Add trait...',
+                                'traitsList',
+                                BIO_TRAITS,
+                            )}
+                            {renderTagSection(
+                                'Interests',
+                                'interests',
+                                'interests',
+                                'Add interest...',
+                                'interestsList',
+                                BIO_INTERESTS,
+                            )}
+                        </div>
+                    </motion.section>
+                )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+                {(isDirty || isSaving) && (
+                    <motion.div
+                        key="floating-save-bar"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                        transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                        className={styles.floatingBar}
+                    >
+                        <span className={styles.floatingStatus}>
+                            <span className={styles.unsavedDot} aria-hidden="true" />
+                            <span>You have unsaved changes</span>
+                        </span>
+                        <div className={styles.floatingActions}>
+                            <motion.button
+                                type="button"
+                                className={styles.cancelBtn}
+                                onClick={() => setIsDiscardModalOpen(true)}
+                                disabled={isSaving}
+                                whileHover={shouldReduceMotion || isSaving ? undefined : { scale: 1.02 }}
+                                whileTap={shouldReduceMotion || isSaving ? undefined : { scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            >
+                                Discard
+                            </motion.button>
+                            <motion.button
+                                type="button"
+                                className={styles.saveBtn}
+                                onClick={handleSaveAll}
+                                disabled={isSaving}
+                                whileHover={shouldReduceMotion || isSaving ? undefined : { scale: 1.02 }}
+                                whileTap={shouldReduceMotion || isSaving ? undefined : { scale: 0.97 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            >
+                                {isSaving ? 'Saving...' : 'Save Changes'}
+                            </motion.button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            <ConfirmModal
+                isOpen={isDiscardModalOpen}
+                title="Discard unsaved changes?"
+                description="Your profile edits haven't been saved yet. Discarding will restore your last saved details."
+                tone="danger"
+                cancelLabel="Keep Editing"
+                confirmLabel="Discard"
+                onConfirm={handleConfirmDiscard}
+                onClose={() => setIsDiscardModalOpen(false)}
+            />
         </div>
     );
 };

@@ -11,18 +11,23 @@
     --relationship-low: #5227ff;
     --relationship-mid: #ff4fd8;
     --relationship-high: #ffffff;
-    --pointer-x: 50%;
-    --pointer-y: 50%;
-    --pointer-strength: 0.4;
-    --pointer-radius: 0.3;
 
-    background:
-        radial-gradient(
-            circle at var(--pointer-x) var(--pointer-y),
-            color-mix(in srgb, var(--relationship-mid) 7%, transparent),
-            transparent 25%
-        ),
-        #ffffff;
+    background: #ffffff;
+}
+
+/* Subtle architectural dot matrix masked radially for modern depth */
+.dotMatrix {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--relationship-low) 14%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 15%, transparent 90%);
 }
 
 /* Keeps the background visually quiet behind the landing-page typography. */
@@ -34,16 +39,19 @@
     background:
         radial-gradient(
             circle at 50% 44%,
-            color-mix(in srgb, var(--relationship-mid) 7%, transparent),
-            transparent 25%
+            color-mix(in srgb, var(--relationship-mid) 10%, transparent),
+            transparent 28%
         ),
         radial-gradient(
             circle at 18% 25%,
-            color-mix(in srgb, var(--relationship-low) 5%, transparent),
-            transparent 23%
+            color-mix(in srgb, var(--relationship-low) 8%, transparent),
+            transparent 26%
         ),
-        radial-gradient(circle at 84% 72%, color-mix(in srgb, var(--relationship-low) 5%, transparent), transparent 25%);
-    filter: blur(35px);
+        radial-gradient(
+            circle at 84% 72%,
+            color-mix(in srgb, var(--relationship-high) 8%, transparent),
+            transparent 28%
+        );
     animation: ambientBreath 8s ease-in-out infinite alternate;
 }
 
@@ -65,7 +73,6 @@
 .connectionField {
     fill: none;
     opacity: 0.9;
-    filter: url(#mergeSmallGlow);
 }
 
 .connectionLine {
@@ -76,9 +83,6 @@
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
     opacity: 0.43;
-    filter: drop-shadow(
-        0 0 calc(4px * var(--relationship-glow)) color-mix(in srgb, var(--relationship-mid) 35%, transparent)
-    );
     transform-box: fill-box;
     transform-origin: center;
 }
@@ -142,7 +146,6 @@
 }
 
 .centralHeart path {
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--relationship-mid) 25%, transparent));
     opacity: 0.52;
 }
 
@@ -185,20 +188,18 @@
     transform-box: fill-box;
     transform-origin: center;
     animation: homeFloat 10s ease-in-out infinite alternate;
-    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--relationship-mid) 20%, transparent));
 }
 
 /* ---------------------------------------------------------
    Small connection nodes
    --------------------------------------------------------- */
 
-.connectionNodes circle {
+.connectionNodes path {
     fill: var(--relationship-mid);
-    opacity: 0.28;
-    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--relationship-mid) 45%, transparent));
+    opacity: 0.34;
 }
 
-.connectionNodes circle:nth-child(even) {
+.connectionNodes path:nth-child(even) {
     fill: var(--relationship-low);
 }
 
@@ -218,7 +219,6 @@
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
     opacity: 0.28;
-    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--relationship-mid) 25%, transparent));
 }
 
 .heartOne {
@@ -237,9 +237,9 @@
    Traveling connection points
    --------------------------------------------------------- */
 
-.travelingPoints circle {
+.travelingPoints path {
     fill: var(--relationship-mid);
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--relationship-mid) 65%, transparent));
+    offset-rotate: 0deg;
 }
 
 .travelOne {
@@ -261,33 +261,8 @@
 }
 
 /* ---------------------------------------------------------
-   Cursor interaction
+   Edge fade
    --------------------------------------------------------- */
-
-.pointerGlow {
-    position: absolute;
-    z-index: -1;
-    left: var(--pointer-x);
-    top: var(--pointer-y);
-    width: 28rem;
-    height: 28rem;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-        circle,
-        color-mix(in srgb, var(--relationship-mid) 9%, transparent) 0%,
-        color-mix(in srgb, var(--relationship-low) 4%, transparent) 28%,
-        transparent 67%
-    );
-    filter: blur(18px);
-    transition: opacity 500ms ease;
-}
-
-.pointerActive .pointerGlow {
-    opacity: 1;
-}
 
 .edgeFade {
     position: absolute;
@@ -458,11 +433,6 @@
     .homeMotif {
         transform: translate(1220px, 185px) scale(0.78);
     }
-
-    .pointerGlow {
-        width: 20rem;
-        height: 20rem;
-    }
 }
 
 @media (max-width: 640px) {
@@ -486,7 +456,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .dotMatrix,
     .ambientGlow,
+    .relationshipScene,
     .connectionLine,
     .rings,
     .centralHeart,
@@ -494,7 +466,9 @@
     .homeMotif,
     .connectionNodes,
     .floatingHearts path,
-    .travelingPoints circle {
+    .travelingPoints path {
         animation: none !important;
+        transition: none !important;
+        transform: none !important;
     }
 }

@@ -1,29 +1,41 @@
 .card {
     background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 2px 10px rgba(15, 23, 42, 0.03),
+        0 1px 2px rgba(15, 23, 42, 0.02);
     transition:
-        transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-        border-color 0.2s ease;
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease;
 }
 
 .card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
-    border-color: #d1d5db;
+    transform: translateY(-4px);
+    box-shadow:
+        0 16px 32px -12px rgba(109, 40, 217, 0.14),
+        0 4px 12px rgba(15, 23, 42, 0.05);
+    border-color: rgba(109, 40, 217, 0.18);
 }
 
 .imageContainer {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3.8;
+    aspect-ratio: 4 / 3.7;
     background-color: #f3f4f6;
     overflow: hidden;
+}
+
+.imageContainer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.12) 0%, transparent 36%);
+    pointer-events: none;
 }
 
 .avatarImage {
@@ -31,50 +43,69 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .avatarImage {
-    transform: scale(1.03);
+    transform: scale(1.05);
 }
 
 .fallbackAvatar {
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 52%, #fce7f3 100%);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
+.avatarInitialCircle {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(109, 40, 217, 0.12);
+    box-shadow: 0 4px 16px rgba(109, 40, 217, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover .avatarInitialCircle {
+    transform: scale(1.06);
+}
+
 .avatarInitial {
-    font-size: 2.75rem;
+    font-size: 2.125rem;
     font-weight: 700;
     color: #6d28d9;
     user-select: none;
+    letter-spacing: -0.02em;
 }
 
 .statusBadge {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    padding: 0.25rem 0.55rem;
+    top: 12px;
+    left: 12px;
+    padding: 0.25rem 0.625rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(4px);
-    color: #4b5563;
-    font-size: 0.725rem;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    color: #3f3f46;
+    font-size: 0.72rem;
     font-weight: 600;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    z-index: 2;
 }
 
 .cardBody {
-    padding: 1rem 1.125rem 1.125rem 1.125rem;
+    padding: 1.05rem 1.15rem 1.15rem 1.15rem;
     display: flex;
     flex-direction: column;
     flex: 1;
     justify-content: space-between;
-    gap: 0.875rem;
+    gap: 0.9rem;
 }
 
 .metaRow {
@@ -89,6 +120,7 @@
     color: #111827;
     margin: 0;
     line-height: 1.3;
+    letter-spacing: -0.01em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -99,33 +131,42 @@
     color: #6b7280;
 }
 
-.primaryActionRow {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
+.actionsRow {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
 }
 
 .connectButton {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.875rem;
-    border-radius: 8px;
-    background: #6d28d9;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     color: #ffffff;
     border: none;
-    font-size: 0.85rem;
-    font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.25);
-    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.22);
+    transition:
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+.connectButton svg {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .connectButton:hover:not(:disabled) {
-    background: #5b21b6;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(109, 40, 217, 0.35);
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.32);
+    filter: brightness(1.05);
+}
+
+.connectButton:hover:not(:disabled) svg {
+    transform: translate(1px, -1px) scale(1.05);
 }
 
 .connectButton:disabled {
@@ -134,52 +175,70 @@
 }
 
 .connectButtonSent {
-    background: #f3f4f6;
-    color: #6b7280;
-    border: 1px solid #e5e7eb;
+    background: #f4f4f5;
+    color: #71717a;
+    border: 1px solid rgba(15, 23, 42, 0.08);
     box-shadow: none;
     cursor: not-allowed;
     opacity: 0.9;
 }
 
 .connectButtonSent:hover {
-    background: #f3f4f6;
-    transform: none;
+    background: #f4f4f5;
     box-shadow: none;
+    filter: none;
+}
+
+.connectButtonSent:hover svg {
+    transform: none;
 }
 
 .connectButtonMatch {
     background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
     color: #ffffff;
     border: none;
-    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.35);
+    box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
 }
 
 .connectButtonMatch:hover:not(:disabled) {
     background: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
-    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.45);
-    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.38);
 }
 
 .priorityIntroButton {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 36px;
-    border-radius: 8px;
+    padding: 0;
+    border-radius: 9999px;
     background: #fffbeb;
-    border: 1.5px solid #fde68a;
+    border: 1px solid #fde68a;
     color: #d97706;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease;
 }
 
-.priorityIntroButton:hover:not(:disabled) {
+.priorityIntroButton svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.priorityIntroButton:hover:not(:disabled),
+.priorityIntroButton:focus-visible:not(:disabled) {
     background: #fef3c7;
     border-color: #f59e0b;
-    transform: translateY(-1px);
     color: #b45309;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16);
+}
+
+.priorityIntroButton:hover:not(:disabled) svg {
+    transform: scale(1.14);
 }
 
 .priorityIntroButton:disabled {
@@ -187,84 +246,87 @@
     cursor: not-allowed;
 }
 
-.secondaryRow {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.45rem;
-}
-
-.secondaryRow:has(.profileButton) {
-    grid-template-columns: 1fr 1fr;
-}
-
-.profileButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.45rem 0.75rem;
-    border-radius: 8px;
-    background: #f3f4f6;
-    color: #374151;
-    border: none;
-    font-size: 0.825rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.profileButton:hover:not(:disabled) {
-    background: #e5e7eb;
-    color: #111827;
-}
-
+.profileButton,
 .moveButton {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.75rem;
-    border-radius: 8px;
+    padding: 0;
+    border-radius: 9999px;
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    color: #4b5563;
-    font-size: 0.825rem;
-    font-weight: 500;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #52525b;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease;
 }
 
-.moveButton:hover:not(:disabled) {
-    background: #f9fafb;
-    border-color: #d1d5db;
-    color: #111827;
+.profileButton svg,
+.moveButton svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.profileButton:hover:not(:disabled),
+.profileButton:focus-visible:not(:disabled),
+.moveButton:hover:not(:disabled),
+.moveButton:focus-visible:not(:disabled) {
+    background: #f5f3ff;
+    border-color: rgba(109, 40, 217, 0.26);
+    color: #6d28d9;
+    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.12);
+}
+
+.profileButton:hover:not(:disabled) svg,
+.moveButton:hover:not(:disabled) svg {
+    transform: scale(1.08);
+}
+
+.profileButton:disabled,
 .moveButton:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-.removeRow {
-    display: flex;
-    justify-content: center;
-    margin-top: -0.25rem;
-}
-
 .removeButton {
-    background: transparent;
-    border: none;
-    color: #9ca3af;
-    font-size: 0.8rem;
-    font-weight: 500;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: #52525b;
     cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    transition: color 0.15s ease;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease;
 }
 
-.removeButton:hover:not(:disabled) {
+.removeButton svg {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.removeButton:hover:not(:disabled),
+.removeButton:focus-visible:not(:disabled) {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
     color: #dc2626;
-    text-decoration: underline;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.14);
+}
+
+.removeButton:hover:not(:disabled) svg {
+    transform: scale(1.08);
 }
 
 .removeButton:disabled {
@@ -273,8 +335,8 @@
 }
 
 .spinner {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
     border: 2px solid rgba(255, 255, 255, 0.4);
     border-top-color: #ffffff;
     border-radius: 50%;
@@ -282,10 +344,19 @@
 }
 
 .spinnerSmall {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border: 2px solid #e5e7eb;
     border-top-color: #6d28d9;
+    border-radius: 50%;
+    animation: privateCardSpin 0.7s linear infinite;
+}
+
+.spinnerDanger {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fecaca;
+    border-top-color: #dc2626;
     border-radius: 50%;
     animation: privateCardSpin 0.7s linear infinite;
 }
@@ -293,5 +364,99 @@
 @keyframes privateCardSpin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+.connectButton:focus-visible,
+.priorityIntroButton:focus-visible,
+.profileButton:focus-visible,
+.moveButton:focus-visible,
+.removeButton:focus-visible {
+    outline: 2px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .card {
+        border-radius: 16px;
+    }
+
+    .avatarInitialCircle {
+        width: 56px;
+        height: 56px;
+    }
+
+    .avatarInitial {
+        font-size: 1.55rem;
+    }
+
+    .statusBadge {
+        top: 8px;
+        left: 8px;
+        padding: 0.18rem 0.5rem;
+        font-size: 0.64rem;
+    }
+
+    .cardBody {
+        padding: 0.75rem 0.75rem 0.85rem 0.75rem;
+        gap: 0.65rem;
+    }
+
+    .partnerName {
+        font-size: 0.92rem;
+    }
+
+    .timestamp {
+        font-size: 0.7rem;
+    }
+
+    .actionsRow {
+        gap: 0.25rem;
+    }
+
+    .connectButton {
+        height: 30px;
+        padding: 0 0.5rem;
+    }
+
+    .priorityIntroButton,
+    .profileButton,
+    .moveButton,
+    .removeButton {
+        width: 30px;
+        height: 30px;
+    }
+
+    .actionsRow svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .cardBody {
+        padding: 0.625rem;
+    }
+
+    .actionsRow {
+        gap: 0.1875rem;
+    }
+
+    .connectButton {
+        height: 28px;
+        padding: 0 0.375rem;
+    }
+
+    .priorityIntroButton,
+    .profileButton,
+    .moveButton,
+    .removeButton {
+        width: 28px;
+        height: 28px;
+    }
+
+    .actionsRow svg {
+        width: 13px;
+        height: 13px;
     }
 }

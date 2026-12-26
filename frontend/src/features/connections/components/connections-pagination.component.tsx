@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import styles from './connections-pagination.module.css';
 import type { ConnectionsPaginationProps } from '../types/connections.types';
 
@@ -9,6 +10,8 @@ export const ConnectionsPagination: React.FC<ConnectionsPaginationProps> = ({
     hasNextPage,
     hasPreviousPage,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
+
     if (totalPages <= 1) {
         return null;
     }
@@ -56,12 +59,12 @@ export const ConnectionsPagination: React.FC<ConnectionsPaginationProps> = ({
                 aria-label="Go to previous page"
             >
                 <svg
-                    width="16"
-                    height="16"
+                    width="15"
+                    height="15"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                 >
@@ -90,7 +93,19 @@ export const ConnectionsPagination: React.FC<ConnectionsPaginationProps> = ({
                             aria-current={isCurrent ? 'page' : undefined}
                             onClick={() => onPageChange(p)}
                         >
-                            {p}
+                            {isCurrent && (
+                                <motion.span
+                                    layoutId="connections-pagination-active"
+                                    className={styles.activePagePill}
+                                    transition={
+                                        shouldReduceMotion
+                                            ? { duration: 0 }
+                                            : { type: 'spring', stiffness: 360, damping: 28 }
+                                    }
+                                    aria-hidden="true"
+                                />
+                            )}
+                            <span className={styles.pageLabel}>{p}</span>
                         </button>
                     );
                 })}
@@ -105,12 +120,12 @@ export const ConnectionsPagination: React.FC<ConnectionsPaginationProps> = ({
             >
                 <span>Next</span>
                 <svg
-                    width="16"
-                    height="16"
+                    width="15"
+                    height="15"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                 >

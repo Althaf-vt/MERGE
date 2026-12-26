@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
+import { SILK_EASE } from '../../../shared/components/motion';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
+import { SkeletonCardGrid } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { toast } from '../../../shared/utils/toast.util';
@@ -12,6 +16,7 @@ import styles from './lumen-inbox.module.css';
 
 export const LumenInboxPage: React.FC = () => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
     const [activeStatus, setActiveStatus] = useState<LumenRecommendationStatus>(LUMEN_RECOMMENDATION_STATUS.PENDING);
     const [page, setPage] = useState<number>(LUMEN_PAGINATION.DEFAULT_PAGE);
 
@@ -51,65 +56,93 @@ export const LumenInboxPage: React.FC = () => {
         <div className={styles.container}>
             <LumenQuotaHeader quota={quota} isToggling={isToggling} onToggle={handleToggle} />
 
-            {quota && !quota.lumenEnabled && (
-                <div className={styles.noticeBanner}>
-                    Lumen is currently paused. Turn the switch back on anytime to resume daily curated recommendations.
-                </div>
-            )}
+            <div className={styles.tabsRow}>
+                <PillTabs<LumenRecommendationStatus>
+                    items={LUMEN_INBOX_TABS}
+                    activeKey={activeStatus}
+                    onChange={handleTabChange}
+                    layoutIdPrefix="lumen"
+                    ariaLabel="Recommendation status filter"
+                    size="sm"
+                />
+            </div>
 
-            <nav className={styles.tabs} aria-label="Recommendation status filter">
-                {LUMEN_INBOX_TABS.map((tab) => (
-                    <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => handleTabChange(tab.key)}
-                        className={`${styles.tabButton} ${activeStatus === tab.key ? styles.tabActive : ''}`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </nav>
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={`${activeStatus}-${isLoading ? 'loading' : isError ? 'error' : items.length === 0 ? 'empty' : 'list'}`}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                    transition={{ duration: shouldReduceMotion ? 0.01 : 0.24, ease: SILK_EASE }}
+                >
+                    {isLoading && <SkeletonCardGrid count={6} tone="brand" />}
+                    {isError && <div className={styles.errorBox}>{getErrorMessage(error)}</div>}
 
-            {isLoading && <div className={styles.stateBox}>Loading Lumen recommendations...</div>}
-            {isError && <div className={styles.errorBox}>{getErrorMessage(error)}</div>}
+                    {!isLoading && !isError && items.length === 0 && (
+                        <div className={styles.emptyState}>
+                            <div className={styles.emptyIconBadge} aria-hidden="true">
+                                <svg
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                                </svg>
+                            </div>
+                            <h3 className={styles.emptyTitle}>No recommendations here yet</h3>
+                            <p className={styles.emptySubtitle}>
+                                Curated introductions for this status will appear here automatically.
+                            </p>
+                        </div>
+                    )}
 
-            {!isLoading && !isError && items.length === 0 && (
-                <div className={styles.stateBox}>No recommendations in this category yet.</div>
-            )}
+                    {!isLoading && !isError && items.length > 0 && (
+                        <div className={styles.list}>
+                            {items.map((item, idx) => (
+                                <LumenRecommendationCard
+                                    key={item.id}
+                                    recommendation={item}
+                                    index={idx}
+                                    onOpenDetail={(id) => navigate(APP_ROUTES.APP.LUMEN_DETAIL(id))}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </motion.div>
+            </AnimatePresence>
 
-            {!isLoading && !isError && items.length > 0 && (
-                <div className={styles.list}>
-                    {items.map((item) => (
-                        <LumenRecommendationCard
-                            key={item.id}
-                            recommendation={item}
-                            onOpenDetail={(id) => navigate(APP_ROUTES.APP.LUMEN_DETAIL(id))}
-                        />
-                    ))}
-                </div>
-            )}
-
-            {totalPages > 1 && (
+            {!isLoading && !isError && items.length > 0 && totalPages > 1 && (
                 <div className={styles.pagination}>
-                    <button
+                    <motion.button
                         type="button"
                         disabled={page <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        whileHover={shouldReduceMotion || page <= 1 ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion || page <= 1 ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                         className={styles.pageButton}
                     >
                         Previous
-                    </button>
+                    </motion.button>
                     <span className={styles.pageInfo}>
                         Page {page} of {totalPages}
                     </span>
-                    <button
+                    <motion.button
                         type="button"
                         disabled={page >= totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                        whileHover={shouldReduceMotion || page >= totalPages ? undefined : { scale: 1.02 }}
+                        whileTap={shouldReduceMotion || page >= totalPages ? undefined : { scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                         className={styles.pageButton}
                     >
                         Next
-                    </button>
+                    </motion.button>
                 </div>
             )}
         </div>

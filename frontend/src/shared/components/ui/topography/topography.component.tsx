@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './topography.module.css';
 import type { TopographyProps } from '../../../types/ui.types';
 
@@ -23,56 +23,9 @@ const Topography: React.FC<TopographyProps> = ({
     speed = 0.35,
     opacity = 1,
     glow = 0.5,
-    mouseInteraction = true,
-    mouseRadius = 0.3,
-    mouseStrength = 0.4,
     className = '',
 }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
-    const pointerRef = useRef({ x: 0.5, y: 0.5, active: false });
-    const [pointer, setPointer] = useState({ x: 50, y: 50, active: false });
-
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container || !mouseInteraction) return;
-
-        let frame = 0;
-
-        const onMove = (event: PointerEvent) => {
-            const rect = container.getBoundingClientRect();
-            const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-            const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-
-            pointerRef.current = { x, y, active: true };
-
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                setPointer({
-                    x: x * 100,
-                    y: y * 100,
-                    active: true,
-                });
-            });
-        };
-
-        const onLeave = () => {
-            pointerRef.current.active = false;
-
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                setPointer({ x: 50, y: 50, active: false });
-            });
-        };
-
-        container.addEventListener('pointermove', onMove, { passive: true });
-        container.addEventListener('pointerleave', onLeave, { passive: true });
-
-        return () => {
-            cancelAnimationFrame(frame);
-            container.removeEventListener('pointermove', onMove);
-            container.removeEventListener('pointerleave', onLeave);
-        };
-    }, [mouseInteraction]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -85,18 +38,13 @@ const Topography: React.FC<TopographyProps> = ({
         root.setProperty('--relationship-low', lowColor);
         root.setProperty('--relationship-mid', midColor);
         root.setProperty('--relationship-high', highColor);
-        root.setProperty('--pointer-x', `${pointer.x}%`);
-        root.setProperty('--pointer-y', `${pointer.y}%`);
-        root.setProperty('--pointer-strength', `${mouseStrength}`);
-        root.setProperty('--pointer-radius', `${Math.max(0.08, mouseRadius)}`);
-    }, [lowColor, midColor, highColor, speed, opacity, glow, mouseRadius, mouseStrength, pointer.x, pointer.y]);
+    }, [lowColor, midColor, highColor, speed, opacity, glow]);
 
-    const sceneClass = [styles.topographyContainer, pointer.active ? styles.pointerActive : '', className]
-        .filter(Boolean)
-        .join(' ');
+    const sceneClass = [styles.topographyContainer, className].filter(Boolean).join(' ');
 
     return (
         <div ref={containerRef} className={sceneClass} aria-hidden="true">
+            <div className={styles.dotMatrix} />
             <div className={styles.ambientGlow} />
 
             <svg
@@ -117,22 +65,6 @@ const Topography: React.FC<TopographyProps> = ({
                         <stop offset="55%" stopColor={midColor} stopOpacity="0.12" />
                         <stop offset="100%" stopColor={midColor} stopOpacity="0" />
                     </radialGradient>
-
-                    <filter id="mergeSoftGlow" x="-100%" y="-100%" width="300%" height="300%">
-                        <feGaussianBlur stdDeviation="7" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-
-                    <filter id="mergeSmallGlow" x="-100%" y="-100%" width="300%" height="300%">
-                        <feGaussianBlur stdDeviation="2.5" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
                 </defs>
 
                 {/* Large continuous connection paths — the replacement for the old
@@ -242,14 +174,22 @@ const Topography: React.FC<TopographyProps> = ({
                     />
                 </g>
 
-                {/* Small, sparse connection nodes — solid SVG circles, not dotted lines. */}
+                {/* Small, sparse connection nodes — tiny filled hearts. */}
                 <g className={styles.connectionNodes}>
-                    <circle cx="210" cy="210" r="5" />
-                    <circle cx="1380" cy="330" r="5" />
-                    <circle cx="285" cy="690" r="4" />
-                    <circle cx="1320" cy="690" r="4" />
-                    <circle cx="530" cy="140" r="4" />
-                    <circle cx="1070" cy="150" r="4" />
+                    {[
+                        [210, 210],
+                        [1380, 330],
+                        [285, 690],
+                        [1320, 690],
+                        [530, 140],
+                        [1070, 150],
+                    ].map(([x, y]) => (
+                        <path
+                            key={`${x}-${y}`}
+                            transform={`translate(${x} ${y})`}
+                            d="M 0 5.5 C -2 3.8 -6 0.8 -6 -2.2 C -6 -4.5 -4 -6 -2 -6 C -0.8 -6 0 -5.2 0 -4.2 C 0 -5.2 0.8 -6 2 -6 C 4 -6 6 -4.5 6 -2.2 C 6 0.8 2 3.8 0 5.5 Z"
+                        />
+                    ))}
                 </g>
 
                 {/* Soft floating heart outlines. */}
@@ -268,15 +208,23 @@ const Topography: React.FC<TopographyProps> = ({
                     />
                 </g>
 
-                {/* A few "connection sparks" that travel along paths. */}
+                {/* Connection hearts that travel along paths. */}
                 <g className={styles.travelingPoints}>
-                    <circle className={styles.travelOne} r="4" />
-                    <circle className={styles.travelTwo} r="3.5" />
-                    <circle className={styles.travelThree} r="4" />
+                    <path
+                        className={styles.travelOne}
+                        d="M 0 5 C -1.8 3.5 -5.5 0.7 -5.5 -2 C -5.5 -4.1 -3.6 -5.5 -1.8 -5.5 C -0.7 -5.5 0 -4.8 0 -3.8 C 0 -4.8 0.7 -5.5 1.8 -5.5 C 3.6 -5.5 5.5 -4.1 5.5 -2 C 5.5 0.7 1.8 3.5 0 5 Z"
+                    />
+                    <path
+                        className={styles.travelTwo}
+                        d="M 0 4.5 C -1.6 3.1 -5 0.6 -5 -1.8 C -5 -3.7 -3.3 -5 -1.6 -5 C -0.6 -5 0 -4.3 0 -3.4 C 0 -4.3 0.6 -5 1.6 -5 C 3.3 -5 5 -3.7 5 -1.8 C 5 0.6 1.6 3.1 0 4.5 Z"
+                    />
+                    <path
+                        className={styles.travelThree}
+                        d="M 0 5 C -1.8 3.5 -5.5 0.7 -5.5 -2 C -5.5 -4.1 -3.6 -5.5 -1.8 -5.5 C -0.7 -5.5 0 -4.8 0 -3.8 C 0 -4.8 0.7 -5.5 1.8 -5.5 C 3.6 -5.5 5.5 -4.1 5.5 -2 C 5.5 0.7 1.8 3.5 0 5 Z"
+                    />
                 </g>
             </svg>
 
-            <div className={styles.pointerGlow} />
             <div className={styles.edgeFade} />
         </div>
     );

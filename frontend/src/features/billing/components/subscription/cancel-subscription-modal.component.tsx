@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Modal } from '../../../../shared/components/ui/modal/modal.component';
 import styles from './cancel-subscription-modal.module.css';
 import type { CancelSubscriptionModalProps } from '../../types/billing.types';
 
@@ -18,26 +20,12 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     isSubmitting = false,
     currentPeriodEnd,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const [selectedReason, setSelectedReason] = useState(CANCELLATION_REASONS[0]);
-
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen && !isSubmitting) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-        }
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, isSubmitting, onClose]);
-
-    if (!isOpen) return null;
 
     const formattedDate = currentPeriodEnd
         ? new Date(currentPeriodEnd).toLocaleDateString('en-US', {
-              month: 'long',
+              month: 'short',
               day: 'numeric',
               year: 'numeric',
           })
@@ -48,95 +36,96 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     };
 
     return (
-        <div className={styles.overlay} onClick={isSubmitting ? undefined : onClose} role="dialog" aria-modal="true">
-            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-                <button
-                    className={styles.closeButton}
-                    onClick={onClose}
-                    disabled={isSubmitting}
-                    aria-label="Close modal"
-                >
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            size="md"
+            maxWidth={500}
+            disableClose={isSubmitting}
+            ariaLabel="Cancel subscription"
+            className={styles.modalShell}
+        >
+            <div className={styles.content}>
+                <div className={styles.iconWrapper} aria-hidden="true">
                     <svg
-                        width="20"
-                        height="20"
+                        width="24"
+                        height="24"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="2"
+                        strokeWidth="2.1"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                     >
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-
-                <div className={styles.iconWrapper}>
-                    <svg
-                        width="26"
-                        height="26"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
                     </svg>
                 </div>
 
                 <h2 className={styles.title}>Cancel Subscription</h2>
                 <p className={styles.subtitle}>
-                    Auto-renewal will be turned off. You will not be charged again, and your Premium benefits will
-                    remain active until <span className={styles.highlightDate}>{formattedDate}</span>.
+                    Auto-renewal will be turned off and your Premium benefits stay active until{' '}
+                    <span className={styles.highlightDate}>{formattedDate}</span>.
                 </p>
 
-                <div className={styles.benefitsCard}>
-                    <span className={styles.benefitsTitle}>You will retain access to:</span>
-                    <ul className={styles.benefitsList}>
-                        <li>Unlimited Scene Partner AI rehearsal sessions</li>
-                        <li>5 high-quota daily match recommendations</li>
-                        <li>Deep compatibility lifestyle and habits filters</li>
-                    </ul>
-                </div>
-
-                <div className={styles.formGroup}>
-                    <label htmlFor="cancel-reason" className={styles.label}>
-                        Help us improve. Why are you cancelling?
-                    </label>
-                    <select
-                        id="cancel-reason"
-                        className={styles.select}
-                        value={selectedReason}
-                        onChange={(e) => setSelectedReason(e.target.value)}
-                        disabled={isSubmitting}
-                    >
-                        {CANCELLATION_REASONS.map((reason) => (
-                            <option key={reason} value={reason}>
-                                {reason}
-                            </option>
-                        ))}
-                    </select>
+                <div className={styles.reasonsSection}>
+                    <span className={styles.reasonsLabel}>Help us improve — why are you cancelling?</span>
+                    <div className={styles.reasonsList} role="radiogroup" aria-label="Cancellation reason">
+                        {CANCELLATION_REASONS.map((reason) => {
+                            const isSelected = selectedReason === reason;
+                            return (
+                                <button
+                                    key={reason}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={isSelected}
+                                    disabled={isSubmitting}
+                                    className={`${styles.reasonItem} ${isSelected ? styles.reasonItemSelected : ''}`}
+                                    onClick={() => setSelectedReason(reason)}
+                                >
+                                    {isSelected && !shouldReduceMotion && (
+                                        <motion.span
+                                            layoutId="cancel-reason-highlight"
+                                            className={styles.reasonHighlight}
+                                            transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    <span className={styles.reasonRadio} aria-hidden="true">
+                                        {isSelected && <span className={styles.reasonRadioDot} />}
+                                    </span>
+                                    <span className={styles.reasonText}>{reason}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
 
                 <div className={styles.actionsRow}>
-                    <button type="button" className={styles.keepButton} onClick={onClose} disabled={isSubmitting}>
-                        Keep Subscription
-                    </button>
+                    <motion.button
+                        type="button"
+                        className={styles.keepButton}
+                        onClick={onClose}
+                        disabled={isSubmitting}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
+                        Keep Plan
+                    </motion.button>
 
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.confirmButton}
                         onClick={handleConfirm}
                         disabled={isSubmitting}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
-                        {isSubmitting ? 'Cancelling...' : 'Confirm Cancellation'}
-                    </button>
+                        {isSubmitting ? 'Cancelling...' : 'Confirm Cancel'}
+                    </motion.button>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 };

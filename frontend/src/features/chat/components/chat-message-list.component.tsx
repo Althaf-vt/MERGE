@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { SkeletonMessageThread } from '../../../shared/components/ui/skeleton/skeleton-presets.component';
 import { CHAT_DELIVERY_STATUS_LABELS, CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto, ChatMessageResponseDto } from '../types/chat.types';
 import { formatMessageTime } from '../utils/chat-format.util';
@@ -89,7 +90,7 @@ export const ChatMessageList = ({
 
             <div className={styles.messagesScroll}>
                 {isLoading ? (
-                    <div className={styles.stateBox}>Loading messages...</div>
+                    <SkeletonMessageThread count={6} tone="neutral" />
                 ) : errorMessage ? (
                     <div className={styles.stateBox} role="alert">
                         <p className={styles.errorText}>{errorMessage}</p>

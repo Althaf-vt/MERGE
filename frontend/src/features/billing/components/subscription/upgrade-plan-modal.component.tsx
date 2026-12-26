@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SILK_EASE } from '../../../../shared/components/motion';
+import { Modal } from '../../../../shared/components/ui/modal/modal.component';
 import { usePreviewSubscriptionUpgradeQuery } from '../../api/billing.api';
 import { BILLING_PERIOD_RANK } from '../../constants/billing.constants';
 import type { UpgradePlanModalProps } from '../../types/billing.types';
@@ -6,6 +9,13 @@ import { formatCurrencyAmount, formatCurrencyDisplay } from '../../utils/currenc
 import { getEffectiveOffer } from '../../utils/billing-offers.util';
 import { usePublicSettings } from '../../../../shared/hooks/use-public-settings.hook';
 import styles from './upgrade-plan-modal.module.css';
+
+const PLAN_FEATURES = [
+    'Unlimited Scene Partner sessions',
+    '5 daily high-quota matches',
+    'Deep compatibility lifestyle filters',
+    'Priority chat requests & placement',
+];
 
 export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     isOpen,
@@ -16,24 +26,12 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     isProcessing = false,
     onUpgrade,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
     const { publicSettings } = usePublicSettings();
     const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
     const allowSubscriptionPurchases = publicSettings?.allowSubscriptionPurchases ?? true;
     const canPurchaseSubscriptions = subscriptionsEnabled && allowSubscriptionPurchases;
-
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen && !isProcessing) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-        }
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, isProcessing, onClose]);
 
     const isActiveSubscriber = Boolean(currentSubscription?.isActive);
     const currentPlan = isActiveSubscriber ? plans.find((p) => p.id === currentSubscription?.planId) || null : null;
@@ -59,8 +57,6 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     );
     const preview = shouldFetchPreview ? (previewResponse?.data ?? null) : null;
 
-    if (!isOpen) return null;
-
     const handleUpgradeClick = () => {
         if (canPurchaseSubscriptions && selectedPlan && !isProcessing && (!isActiveSubscriber || preview?.isEligible)) {
             onUpgrade(selectedPlan);
@@ -75,48 +71,33 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
     const isHighestTier = Boolean(isActiveSubscriber && currentPlan && eligiblePlans.length === 0);
 
     return (
-        <div className={styles.overlay} onClick={isProcessing ? undefined : onClose} role="dialog" aria-modal="true">
-            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-                <button
-                    className={styles.closeButton}
-                    onClick={onClose}
-                    disabled={isProcessing}
-                    aria-label="Close upgrade modal"
-                >
-                    <svg
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            size="lg"
+            maxWidth={860}
+            disableClose={isProcessing}
+            ariaLabel={isActiveSubscriber ? 'Upgrade your membership' : 'Choose a membership plan'}
+            className={styles.modalShell}
+        >
+            <div className={styles.content}>
                 <div className={styles.header}>
                     <h2 className={styles.title}>
-                        {isActiveSubscriber ? 'Upgrade Your Membership' : 'Invest In Your Eternity'}
+                        {isActiveSubscriber ? 'Upgrade Your Membership' : 'Choose Your Membership'}
                     </h2>
                     <p className={styles.subtitle}>
                         {isActiveSubscriber
-                            ? 'Switch to a higher plan anytime — your unused subscription value is automatically credited.'
-                            : 'Unlock deeper connections, smarter matchmaking, AI coaching rehearsals, and advanced relationship filters.'}
+                            ? 'Switch to a higher plan anytime — your unused subscription value is credited automatically.'
+                            : 'Unlock deeper connections, Scene Partner coaching, and advanced compatibility filters.'}
                     </p>
                 </div>
 
                 {isLoading ? (
-                    <div style={{ textAlign: 'center', padding: '3rem 0', color: '#6b7280' }}>
-                        Loading membership plans...
-                    </div>
+                    <div className={styles.loadingState}>Loading membership plans...</div>
                 ) : !canPurchaseSubscriptions ? (
                     <div className={styles.highestTierNotice}>
                         {!subscriptionsEnabled
-                            ? 'Subscriptions are currently disabled by platform settings.'
+                            ? 'Subscriptions are currently unavailable.'
                             : 'New subscription purchases and plan upgrades are currently paused.'}
                     </div>
                 ) : (
@@ -146,7 +127,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                           : '/year';
 
                                 return (
-                                    <div
+                                    <motion.div
                                         key={plan.id}
                                         className={`${styles.planCard} ${isSelected ? styles.planCardSelected : ''} ${
                                             isPlanDisabled ? styles.planCardDisabled : ''
@@ -166,12 +147,31 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                         }}
                                         aria-pressed={isSelected}
                                         aria-disabled={isPlanDisabled}
+                                        whileHover={shouldReduceMotion || isPlanDisabled ? undefined : { y: -3 }}
+                                        whileTap={shouldReduceMotion || isPlanDisabled ? undefined : { scale: 0.985 }}
+                                        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                                     >
-                                        {isCurrentPlan ? (
-                                            <span className={styles.currentBadge}>Current Plan</span>
-                                        ) : (
-                                            isAnnual && <span className={styles.popularBadge}>Best Value</span>
+                                        {isSelected && !shouldReduceMotion && (
+                                            <motion.span
+                                                layoutId="upgrade-plan-selected-ring"
+                                                className={styles.selectedRing}
+                                                transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                                aria-hidden="true"
+                                            />
                                         )}
+
+                                        <div className={styles.badgeSlot}>
+                                            {isCurrentPlan ? (
+                                                <span className={styles.currentBadge}>Current Plan</span>
+                                            ) : activeOffer ? (
+                                                <span className={styles.discountBadge}>
+                                                    {activeOffer.name ? `${activeOffer.name} • ` : ''}Save{' '}
+                                                    {activeOffer.discountPercentage}%
+                                                </span>
+                                            ) : isAnnual ? (
+                                                <span className={styles.popularBadge}>Best Value</span>
+                                            ) : null}
+                                        </div>
 
                                         <h3 className={styles.planName}>{plan.name}</h3>
 
@@ -187,86 +187,28 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                                 </span>
                                             )}
                                             <span className={styles.interval}>{periodLabel}</span>
-
-                                            {activeOffer && (
-                                                <div>
-                                                    <span className={styles.discountBadge}>
-                                                        {activeOffer.name ? `${activeOffer.name} • ` : ''}Save{' '}
-                                                        {activeOffer.discountPercentage}%
-                                                    </span>
-                                                </div>
-                                            )}
                                         </div>
 
                                         <ul className={styles.featuresList}>
-                                            <li className={styles.featureItem}>
-                                                <span className={styles.featureCheck}>
-                                                    <svg
-                                                        width="15"
-                                                        height="15"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                                    </svg>
-                                                </span>
-                                                <span>Unlimited Scene Partner Sessions</span>
-                                            </li>
-                                            <li className={styles.featureItem}>
-                                                <span className={styles.featureCheck}>
-                                                    <svg
-                                                        width="15"
-                                                        height="15"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                                    </svg>
-                                                </span>
-                                                <span>5 Daily High-Quota Matches</span>
-                                            </li>
-                                            <li className={styles.featureItem}>
-                                                <span className={styles.featureCheck}>
-                                                    <svg
-                                                        width="15"
-                                                        height="15"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                                    </svg>
-                                                </span>
-                                                <span>Deep Compatibility Lifestyle Filters</span>
-                                            </li>
-                                            <li className={styles.featureItem}>
-                                                <span className={styles.featureCheck}>
-                                                    <svg
-                                                        width="15"
-                                                        height="15"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                                    </svg>
-                                                </span>
-                                                <span>Priority Chat Requests & Placement</span>
-                                            </li>
+                                            {PLAN_FEATURES.map((feature) => (
+                                                <li key={feature} className={styles.featureItem}>
+                                                    <span className={styles.featureCheck} aria-hidden="true">
+                                                        <svg
+                                                            width="13"
+                                                            height="13"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2.6"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
+                                                            <polyline points="20 6 9 17 4 12" />
+                                                        </svg>
+                                                    </span>
+                                                    <span>{feature}</span>
+                                                </li>
+                                            ))}
                                         </ul>
 
                                         <button
@@ -288,64 +230,76 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                                     ? 'Selected'
                                                     : 'Select Plan'}
                                         </button>
-                                    </div>
+                                    </motion.div>
                                 );
                             })}
                         </div>
 
                         {isHighestTier && (
                             <div className={styles.highestTierNotice}>
-                                You are already subscribed to our highest membership tier.
+                                You are already on our highest membership tier.
                             </div>
                         )}
 
-                        {isActiveSubscriber && selectedPlan && !isHighestTier && (
-                            <div className={styles.breakdownCard}>
-                                {isPreviewLoading ? (
-                                    <p className={styles.breakdownLoading}>
-                                        Calculating your remaining balance credit...
-                                    </p>
-                                ) : preview?.isEligible ? (
-                                    <>
-                                        <div className={styles.breakdownRow}>
-                                            <span>{selectedPlan.name}</span>
-                                            <span>
-                                                {formatCurrencyAmount(preview.targetPlanPrice, preview.currency)}
-                                            </span>
-                                        </div>
-                                        <div className={`${styles.breakdownRow} ${styles.breakdownCredit}`}>
-                                            <span>
-                                                Unused {preview.currentPlan?.name || 'Current Plan'} Credit (
-                                                {preview.remainingDaysApprox} days left)
-                                            </span>
-                                            <span>
-                                                −{formatCurrencyAmount(preview.unusedCreditAmount, preview.currency)}
-                                            </span>
-                                        </div>
-                                        <div className={styles.breakdownTotal}>
-                                            <span>Payable Today</span>
-                                            <span>{formatCurrencyAmount(preview.payableAmount, preview.currency)}</span>
-                                        </div>
-                                        <p className={styles.breakdownNote}>
-                                            Starts immediately and stays valid until{' '}
-                                            {new Date(preview.newPeriodEnd).toLocaleDateString('en-US', {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric',
-                                            })}
-                                            .
+                        <AnimatePresence mode="wait">
+                            {isActiveSubscriber && selectedPlan && !isHighestTier && (
+                                <motion.div
+                                    key={selectedPlan.id}
+                                    className={styles.breakdownCard}
+                                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                                    transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                                >
+                                    {isPreviewLoading ? (
+                                        <p className={styles.breakdownLoading}>
+                                            Calculating your remaining balance credit...
                                         </p>
-                                    </>
-                                ) : (
-                                    preview?.ineligibleReason && (
-                                        <p className={styles.breakdownError}>{preview.ineligibleReason}</p>
-                                    )
-                                )}
-                            </div>
-                        )}
+                                    ) : preview?.isEligible ? (
+                                        <>
+                                            <div className={styles.breakdownRow}>
+                                                <span>{selectedPlan.name}</span>
+                                                <span>
+                                                    {formatCurrencyAmount(preview.targetPlanPrice, preview.currency)}
+                                                </span>
+                                            </div>
+                                            <div className={`${styles.breakdownRow} ${styles.breakdownCredit}`}>
+                                                <span>
+                                                    Unused {preview.currentPlan?.name || 'Current Plan'} credit (
+                                                    {preview.remainingDaysApprox} days left)
+                                                </span>
+                                                <span>
+                                                    −
+                                                    {formatCurrencyAmount(preview.unusedCreditAmount, preview.currency)}
+                                                </span>
+                                            </div>
+                                            <div className={styles.breakdownTotal}>
+                                                <span>Payable Today</span>
+                                                <span>
+                                                    {formatCurrencyAmount(preview.payableAmount, preview.currency)}
+                                                </span>
+                                            </div>
+                                            <p className={styles.breakdownNote}>
+                                                Starts immediately and stays valid until{' '}
+                                                {new Date(preview.newPeriodEnd).toLocaleDateString('en-US', {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    year: 'numeric',
+                                                })}
+                                                .
+                                            </p>
+                                        </>
+                                    ) : (
+                                        preview?.ineligibleReason && (
+                                            <p className={styles.breakdownError}>{preview.ineligibleReason}</p>
+                                        )
+                                    )}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         <div className={styles.footerActions}>
-                            <button
+                            <motion.button
                                 type="button"
                                 className={styles.upgradeButton}
                                 onClick={handleUpgradeClick}
@@ -355,10 +309,13 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                     isHighestTier ||
                                     (isActiveSubscriber && (isPreviewLoading || !preview?.isEligible))
                                 }
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                             >
                                 {isProcessing ? (
                                     <>
-                                        <div className={styles.spinner} />
+                                        <span className={styles.spinner} aria-hidden="true" />
                                         <span>Processing Checkout...</span>
                                     </>
                                 ) : (
@@ -366,15 +323,15 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                                         Upgrade to {selectedPlan?.name || 'Premium'} ({ctaAmountFormatted})
                                     </span>
                                 )}
-                            </button>
+                            </motion.button>
 
                             <span className={styles.guaranteeText}>
-                                Encrypted 256-bit payment • Cancel anytime from your account settings
+                                Encrypted checkout • Cancel anytime from your account settings
                             </span>
                         </div>
                     </>
                 )}
             </div>
-        </div>
+        </Modal>
     );
 };

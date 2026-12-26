@@ -165,6 +165,7 @@ export interface SessionHistoryListProps {
     onPracticeAgain?: (session: SceneSessionDto) => void;
     onContinueSession?: (session: SceneSessionDto) => void;
     onStartNewSession?: () => void;
+    onBack?: () => void;
     onDeleteSession?: (sessionId: string) => Promise<void> | void;
     deletingSessionId?: string | null;
     isError?: boolean;
@@ -193,6 +194,7 @@ export interface SimulationChatProps {
     onEnd: () => void;
     onRestart?: () => void;
     onBack?: () => void;
+    onDismissEnding?: () => void;
     onToggleCoaching?: (enabled: boolean) => Promise<void> | void;
     isUpdatingCoaching?: boolean;
     isSendingTurn?: boolean;

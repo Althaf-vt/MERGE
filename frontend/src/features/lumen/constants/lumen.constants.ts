@@ -8,8 +8,8 @@ export const LUMEN_RECOMMENDATION_STATUS = {
 } as const satisfies Record<LumenRecommendationStatus, LumenRecommendationStatus>;
 
 export const LUMEN_STATUS_LABELS: Record<LumenRecommendationStatus, string> = {
-    PENDING: 'Pending Review',
-    APPROVED_AND_SENT: 'Approved & Sent',
+    PENDING: 'Pending',
+    APPROVED_AND_SENT: 'Sent',
     DISCARDED: 'Discarded',
     EXPIRED: 'Expired',
 };

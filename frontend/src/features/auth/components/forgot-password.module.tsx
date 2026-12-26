@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useForgotPasswordMutation, useResetPasswordMutation } from '../api/auth.api';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import styles from './login-form.module.css';
 import { getErrorMessage } from '../../../shared/utils/error.util';
 import { EyeIcon, EyeOffIcon } from './password-toggle-icons.component';
@@ -21,6 +24,7 @@ export const ForgotPassword = () => {
     // UI Toggle State
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const reduced = useReducedMotion();
 
     const [forgotPassword, { isLoading: isSending }] = useForgotPasswordMutation();
     const [resetPassword, { isLoading: isResetting }] = useResetPasswordMutation();
@@ -66,7 +70,7 @@ export const ForgotPassword = () => {
             const res = await forgotPassword({ email: email.trim() }).unwrap();
             setStep(2);
             setCountdown(60);
-            setSuccessMessage(res.message || 'If an account exists, a reset code has been sent.');
+            setSuccessMessage(res.message || 'Reset code sent if an account exists.');
         } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to send reset code. Try again.'));
         }
@@ -124,191 +128,280 @@ export const ForgotPassword = () => {
 
         try {
             const res = await resetPassword({ email: email.trim(), otp: otp.trim(), newPassword }).unwrap();
-            navigate('/login', { state: { successMessage: res.message }, replace: true });
+            navigate(APP_ROUTES.PUBLIC.LOGIN, { state: { successMessage: res.message }, replace: true });
         } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to reset password.'));
         }
     };
 
     return (
-        <div className={styles.formWrapper}>
+        <motion.div
+            className={styles.formWrapper}
+            initial={reduced ? false : { opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.36, ease: EXPO_EASE }}
+        >
             <div className={styles.branding}>
                 <h1 className={styles.title}>Reset Password</h1>
-                <p className={styles.subtitle}>
-                    {step === 1 ? (
-                        'Enter your email to receive a code.'
-                    ) : (
-                        <>
-                            Code sent to <span style={{ fontWeight: 600, color: '#111827' }}>{email}</span>.{' '}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setStep(1);
-                                    setError(null);
-                                    setSuccessMessage(null);
-                                }}
-                                className={styles.resendLink}
-                                style={{ fontSize: '0.85rem' }}
-                            >
-                                Change
-                            </button>
-                        </>
-                    )}
-                </p>
+                <AnimatePresence mode="wait">
+                    <motion.p
+                        key={`fp-subtitle-${step}`}
+                        className={styles.subtitle}
+                        initial={reduced ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: reduced ? 0 : 0.18, ease: SILK_EASE }}
+                    >
+                        {step === 1 ? (
+                            'Enter your email to receive a reset code.'
+                        ) : (
+                            <span className={styles.sentToLine}>
+                                <span>Sent to</span>
+                                <span className={styles.sentToEmail}>{email}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStep(1);
+                                        setError(null);
+                                        setSuccessMessage(null);
+                                    }}
+                                    className={styles.resendLink}
+                                    style={{ fontSize: 'inherit', flexShrink: 0 }}
+                                >
+                                    Change
+                                </button>
+                            </span>
+                        )}
+                    </motion.p>
+                </AnimatePresence>
             </div>
 
             <form className={styles.form} onSubmit={step === 1 ? handleSendCode : handleReset}>
-                {successMessage && <div className={styles.successBanner}>{successMessage}</div>}
-                {error && <div className={styles.errorBanner}>{error}</div>}
+                <AnimatePresence>
+                    {successMessage && (
+                        <motion.div
+                            key="fp-success"
+                            className={styles.successBanner}
+                            initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                            transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                        >
+                            {successMessage}
+                        </motion.div>
+                    )}
+                    {error && (
+                        <motion.div
+                            key="fp-error"
+                            className={styles.errorBanner}
+                            initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                            transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                        >
+                            {error}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
-                {step === 1 ? (
-                    <div className={styles.inputGroup}>
-                        <input
-                            className={styles.input}
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Email Address"
-                            required
-                        />
-                    </div>
-                ) : (
-                    <>
-                        <div className={styles.inputGroup}>
+                <AnimatePresence mode="wait">
+                    {step === 1 ? (
+                        <motion.div
+                            key="fp-step-1"
+                            className={styles.inputGroup}
+                            initial={reduced ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: reduced ? 0 : 0.22, ease: SILK_EASE }}
+                        >
                             <input
                                 className={styles.input}
-                                type="text"
-                                value={otp}
-                                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
-                                placeholder="6-digit Code"
-                                maxLength={6}
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="Email Address"
                                 required
                             />
-                        </div>
-
-                        <div className={styles.inputGroup}>
-                            <input
-                                className={styles.input}
-                                type={showNewPassword ? 'text' : 'password'}
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                                placeholder="New Password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                className={styles.iconBtn}
-                                onClick={() => setShowNewPassword(!showNewPassword)}
-                            >
-                                {showNewPassword ? <EyeOffIcon /> : <EyeIcon />}
-                            </button>
-                        </div>
-
-                        {/* Realtime Password Strength & Rule Checklist (Compact) */}
-                        {newPassword.length > 0 && (
-                            <div className={styles.passwordMeterContainer}>
-                                <div className={styles.meterRow}>
-                                    <span className={styles.meterHeaderTitle}>Security Level</span>
-                                    <span className={`${styles.meterLabel}${strength.className}`}>{strength.text}</span>
-                                </div>
-
-                                <div className={styles.passwordMeter}>
-                                    {[1, 2, 3, 4].map((index) => (
-                                        <div
-                                            key={index}
-                                            className={`${styles.meterBar}${
-                                                index <= strength.activeBars ? strength.className : ''
-                                            }`}
-                                        />
-                                    ))}
-                                </div>
-
-                                {passedCount < 6 && (
-                                    <ul className={styles.rulesList}>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.length ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>{passwordChecks.length ? '✓' : '•'}</span>{' '}
-                                            8+ chars
-                                        </li>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.hasUpper ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.hasUpper ? '✓' : '•'}
-                                            </span>{' '}
-                                            1 uppercase
-                                        </li>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.hasLower ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.hasLower ? '✓' : '•'}
-                                            </span>{' '}
-                                            1 lowercase
-                                        </li>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.hasNumber ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.hasNumber ? '✓' : '•'}
-                                            </span>{' '}
-                                            1 number
-                                        </li>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.hasSpecial ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.hasSpecial ? '✓' : '•'}
-                                            </span>{' '}
-                                            1 symbol
-                                        </li>
-                                        <li
-                                            className={`${styles.ruleItem}${
-                                                passwordChecks.noSpaces ? styles.rulePassed : ''
-                                            }`}
-                                        >
-                                            <span className={styles.ruleIcon}>
-                                                {passwordChecks.noSpaces ? '✓' : '•'}
-                                            </span>{' '}
-                                            no spaces
-                                        </li>
-                                    </ul>
-                                )}
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            key="fp-step-2"
+                            className={styles.stepFields}
+                            initial={reduced ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: reduced ? 0 : 0.22, ease: SILK_EASE }}
+                        >
+                            <div className={styles.inputGroup}>
+                                <input
+                                    className={styles.input}
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={otp}
+                                    onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                                    placeholder="6-digit Code"
+                                    maxLength={6}
+                                    required
+                                />
                             </div>
-                        )}
 
-                        <div className={styles.inputGroup}>
-                            <input
-                                className={styles.input}
-                                type={showConfirmPassword ? 'text' : 'password'}
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Confirm New Password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                className={styles.iconBtn}
-                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            >
-                                {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
-                            </button>
-                        </div>
-                    </>
-                )}
+                            <div className={styles.inputGroup}>
+                                <input
+                                    className={`${styles.input} ${styles.inputWithIcon}`}
+                                    type={showNewPassword ? 'text' : 'password'}
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    placeholder="New Password"
+                                    required
+                                />
+                                <motion.button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                                    onClick={() => setShowNewPassword(!showNewPassword)}
+                                    whileTap={reduced ? undefined : { scale: 0.9 }}
+                                >
+                                    {showNewPassword ? <EyeOffIcon /> : <EyeIcon />}
+                                </motion.button>
+                            </div>
 
-                <button type="submit" className={styles.primaryBtn} disabled={isSending || isResetting}>
+                            {/* Realtime Password Strength & Rule Checklist (Compact) */}
+                            <AnimatePresence initial={false}>
+                                {newPassword.length > 0 && (
+                                    <motion.div
+                                        key="fp-password-meter"
+                                        className={styles.passwordMeterContainer}
+                                        initial={reduced ? false : { opacity: 0, height: 0, y: -4 }}
+                                        animate={{ opacity: 1, height: 'auto', y: 0 }}
+                                        exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}
+                                        transition={{ duration: reduced ? 0 : 0.24, ease: SILK_EASE }}
+                                        style={{ overflow: 'hidden' }}
+                                    >
+                                        <div className={styles.meterRow}>
+                                            <span className={styles.meterHeaderTitle}>Security Level</span>
+                                            <span className={`${styles.meterLabel} ${strength.className}`}>
+                                                {strength.text}
+                                            </span>
+                                        </div>
+
+                                        <div className={styles.passwordMeter}>
+                                            {[1, 2, 3, 4].map((index) => (
+                                                <div
+                                                    key={index}
+                                                    className={`${styles.meterBar} ${
+                                                        index <= strength.activeBars ? strength.className : ''
+                                                    }`}
+                                                />
+                                            ))}
+                                        </div>
+
+                                        <AnimatePresence initial={false}>
+                                            {passedCount < 6 && (
+                                                <motion.ul
+                                                    key="fp-password-rules"
+                                                    className={styles.rulesList}
+                                                    initial={reduced ? false : { opacity: 0 }}
+                                                    animate={{ opacity: 1 }}
+                                                    exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+                                                    transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
+                                                >
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.length ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.length ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        8+ chars
+                                                    </li>
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.hasUpper ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.hasUpper ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        1 uppercase
+                                                    </li>
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.hasLower ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.hasLower ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        1 lowercase
+                                                    </li>
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.hasNumber ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.hasNumber ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        1 number
+                                                    </li>
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.hasSpecial ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.hasSpecial ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        1 symbol
+                                                    </li>
+                                                    <li
+                                                        className={`${styles.ruleItem} ${
+                                                            passwordChecks.noSpaces ? styles.rulePassed : ''
+                                                        }`}
+                                                    >
+                                                        <span className={styles.ruleIcon}>
+                                                            {passwordChecks.noSpaces ? '✓' : '•'}
+                                                        </span>{' '}
+                                                        no spaces
+                                                    </li>
+                                                </motion.ul>
+                                            )}
+                                        </AnimatePresence>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
+                            <div className={styles.inputGroup}>
+                                <input
+                                    className={`${styles.input} ${styles.inputWithIcon}`}
+                                    type={showConfirmPassword ? 'text' : 'password'}
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="Confirm New Password"
+                                    required
+                                />
+                                <motion.button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    whileTap={reduced ? undefined : { scale: 0.9 }}
+                                >
+                                    {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
+                                </motion.button>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                <motion.button
+                    type="submit"
+                    className={styles.primaryBtn}
+                    disabled={isSending || isResetting}
+                    whileHover={isSending || isResetting || reduced ? undefined : { y: -1, scale: 1.01 }}
+                    whileTap={isSending || isResetting || reduced ? undefined : { scale: 0.975 }}
+                >
                     <span>
                         {isSending
                             ? 'Sending...'
@@ -318,33 +411,43 @@ export const ForgotPassword = () => {
                                 ? 'Send Reset Code'
                                 : 'Update Password'}
                     </span>
-                </button>
+                </motion.button>
             </form>
 
-            {step === 2 && (
-                <p className={styles.resendText}>
-                    Didn't receive the code?{' '}
-                    <button
-                        type="button"
-                        className={styles.resendLink}
-                        onClick={handleResendCode}
-                        disabled={countdown > 0 || isSending}
-                        style={{
-                            opacity: countdown > 0 ? 0.6 : 1,
-                            cursor: countdown > 0 ? 'not-allowed' : 'pointer',
-                        }}
+            <AnimatePresence>
+                {step === 2 && (
+                    <motion.p
+                        key="fp-resend"
+                        className={styles.resendText}
+                        initial={reduced ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
                     >
-                        {isSending ? 'Sending...' : countdown > 0 ? `Resend in ${countdown}s` : 'Resend Code'}
-                    </button>
-                </p>
-            )}
+                        Didn't receive the code?{' '}
+                        <button
+                            type="button"
+                            className={styles.resendLink}
+                            onClick={handleResendCode}
+                            disabled={countdown > 0 || isSending}
+                            style={{
+                                fontVariantNumeric: 'tabular-nums',
+                                opacity: countdown > 0 ? 0.6 : 1,
+                                cursor: countdown > 0 ? 'not-allowed' : 'pointer',
+                            }}
+                        >
+                            {isSending ? 'Sending...' : countdown > 0 ? `Resend in ${countdown}s` : 'Resend Code'}
+                        </button>
+                    </motion.p>
+                )}
+            </AnimatePresence>
 
-            <p className={styles.footerText} style={{ marginTop: '1.5rem' }}>
+            <p className={styles.footerText} style={{ marginTop: '1.25rem' }}>
                 Remembered it?{' '}
-                <Link to="/login" className={styles.footerLink}>
-                    Back to Login.
+                <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.footerLink}>
+                    Back to Sign In
                 </Link>
             </p>
-        </div>
+        </motion.div>
     );
 };

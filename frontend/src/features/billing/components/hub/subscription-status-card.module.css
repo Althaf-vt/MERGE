@@ -1,147 +1,196 @@
 .card {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 20px;
+    padding: 1.5rem 1.65rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1rem;
-    transition: border-color 0.15s ease;
+    gap: 1.25rem;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card:hover {
-    border-color: #d1d5db;
+.cardActive {
+    background: radial-gradient(circle at 100% 0%, rgba(245, 243, 255, 0.72) 0%, transparent 55%), #ffffff;
 }
 
 .topRow {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 1rem;
+    gap: 1.25rem;
+}
+
+.infoBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
 }
 
 .planHeader {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     flex-wrap: wrap;
 }
 
 .planTitle {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #6d28d9;
-    letter-spacing: -0.01em;
     margin: 0;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.02em;
 }
 
 .badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
+    padding: 0.22rem 0.65rem;
     border-radius: 9999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    border: 1px solid transparent;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .badgeSuccess {
-    background-color: #ecfdf5;
-    color: #059669;
-    border-color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
 }
 
 .badgeWarning {
-    background-color: #fffbeb;
-    color: #d97706;
-    border-color: #fde68a;
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
 }
 
 .badgeDanger {
-    background-color: #fef2f2;
-    color: #dc2626;
-    border-color: #fecaca;
-}
-
-.badgeMuted {
-    background-color: #f3f4f6;
-    color: #6b7280;
-    border-color: #e5e7eb;
+    background: rgba(239, 68, 68, 0.1);
+    color: #b91c1c;
 }
 
 .badgeInfo {
-    background-color: #eff6ff;
-    color: #2563eb;
-    border-color: #bfdbfe;
+    background: rgba(109, 40, 217, 0.1);
+    color: #6d28d9;
+}
+
+.badgeMuted {
+    background: #f1f5f9;
+    color: #475569;
 }
 
 .renewalText {
-    font-size: 0.8rem;
-    color: #6b7280;
-    margin: 0.2rem 0 0 0;
-}
-
-.actionButton {
-    background: linear-gradient(135deg, #7c3aed, #6d28d9);
-    color: #ffffff;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-size: 0.825rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.2);
-    transition: all 0.2s ease;
-}
-
-.actionButton:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(109, 40, 217, 0.3);
+    margin: 0;
+    font-size: 0.86rem;
+    color: #4b5563;
+    line-height: 1.5;
+    max-width: 52ch;
 }
 
 .actionsGroup {
     display: flex;
-    gap: 0.65rem;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+}
+
+.primaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.2rem;
+    border-radius: 9999px;
+    border: none;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+    color: #ffffff;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -6px rgba(109, 40, 217, 0.48);
+    transition: box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryButton:hover {
+    box-shadow: 0 10px 22px -6px rgba(109, 40, 217, 0.56);
+}
+
+.secondaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.58rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(109, 40, 217, 0.18);
+    background: #faf8ff;
+    color: #6d28d9;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.secondaryButton:hover {
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
 }
 
 .entitlementsList {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.35rem;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.05);
 }
 
 .entitlementPill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
+    gap: 0.4rem;
+    padding: 0.34rem 0.78rem;
     border-radius: 9999px;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.725rem;
+    background: #faf8ff;
+    border: 1px solid rgba(109, 40, 217, 0.1);
+    font-size: 0.78rem;
     font-weight: 500;
     color: #374151;
 }
 
 .pillIcon {
-    color: #7c3aed;
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(109, 40, 217, 0.12);
+    color: #6d28d9;
+}
+
+.skeletonCol {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.skeletonPills {
+    display: flex;
+    gap: 0.5rem;
 }
 
 .skeleton {
-    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 8px;
+    border-radius: 10px;
+    animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
@@ -150,5 +199,86 @@
     }
     100% {
         background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .primaryButton,
+    .secondaryButton {
+        transition: none;
+    }
+
+    .skeleton {
+        animation: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        gap: 0.72rem;
+    }
+
+    .topRow {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.65rem;
+    }
+
+    .infoBlock {
+        flex: 1;
+        min-width: 0;
+        gap: 0.32rem;
+    }
+
+    .planHeader {
+        gap: 0.45rem;
+    }
+
+    .planTitle {
+        font-size: 1rem;
+    }
+
+    .badge {
+        padding: 0.14rem 0.48rem;
+        font-size: 0.66rem;
+    }
+
+    .renewalText {
+        font-size: 0.74rem;
+    }
+
+    .actionsGroup {
+        width: auto;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+        gap: 0.35rem;
+    }
+
+    .primaryButton,
+    .secondaryButton {
+        flex: none;
+        padding: 0.36rem 0.72rem;
+        font-size: 0.71rem;
+    }
+
+    .entitlementsList {
+        gap: 0.35rem;
+        padding-top: 0.5rem;
+    }
+
+    .entitlementPill {
+        padding: 0.24rem 0.58rem;
+        font-size: 0.7rem;
+        gap: 0.32rem;
+    }
+
+    .pillIcon {
+        width: 14px;
+        height: 14px;
     }
 }

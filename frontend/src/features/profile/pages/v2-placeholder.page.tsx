@@ -1,46 +1,44 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
+import styles from './v2-placeholder.module.css';
 
 export const V2PlaceholderPage: React.FC<{ title: string; subtitle: string }> = ({ title, subtitle }) => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', animation: 'fadeIn 0.3s ease' }}>
-            <header style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <h1 style={{ fontSize: '1.75rem', fontWeight: '700', color: '#111827', margin: 0 }}>{title}</h1>
-                <p style={{ fontSize: '0.95rem', color: '#4b5563', margin: 0 }}>{subtitle}</p>
-            </header>
+        <div className={styles.pageContainer}>
+            <PageHeader
+                title={title}
+                subtitle={subtitle}
+                badge={
+                    <span className={styles.statusBadge}>
+                        <span className={styles.statusDot} aria-hidden="true" />
+                        Coming Soon
+                    </span>
+                }
+            />
 
-            <div
-                style={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '12px',
-                    padding: '4rem 2rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                    gap: '1rem',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-                }}
+            <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0.01 : 0.32, ease: SILK_EASE }}
+                className={styles.card}
             >
-                <div
-                    style={{
-                        backgroundColor: '#f5f3ff',
-                        width: '64px',
-                        height: '64px',
-                        borderRadius: '16px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#6D28D9',
-                        marginBottom: '0.5rem',
-                    }}
+                <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: shouldReduceMotion ? 0.01 : 0.36, delay: 0.06, ease: EXPO_EASE }}
+                    className={styles.iconBadge}
+                    aria-hidden="true"
                 >
                     <svg
-                        width="32"
-                        height="32"
+                        width="26"
+                        height="26"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -48,31 +46,40 @@ export const V2PlaceholderPage: React.FC<{ title: string; subtitle: string }> = 
                         strokeLinecap="round"
                         strokeLinejoin="round"
                     >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
                     </svg>
-                </div>
-                <h3 style={{ fontSize: '1.25rem', color: '#111827', margin: 0 }}>Coming in Version 2.0</h3>
-                <p style={{ fontSize: '0.95rem', color: '#6b7280', maxWidth: '400px', margin: 0, lineHeight: 1.5 }}>
-                    We are actively building the data pipeline for this feature. Deep insights and analytics require the
-                    discovery engine to be fully online.
+                </motion.div>
+
+                <h2 className={styles.cardTitle}>Arriving in Version 2.0</h2>
+                <p className={styles.cardText}>
+                    We&apos;re putting the finishing touches on this space so you can explore richer insights soon.
                 </p>
-                <button
-                    onClick={() => navigate('/profile/activity')}
-                    style={{
-                        marginTop: '1rem',
-                        padding: '0.6rem 1.25rem',
-                        backgroundColor: '#f9fafb',
-                        border: '1px solid #d1d5db',
-                        borderRadius: '8px',
-                        fontWeight: '600',
-                        color: '#374151',
-                        cursor: 'pointer',
-                    }}
+
+                <motion.button
+                    type="button"
+                    onClick={() => navigate(APP_ROUTES.PROFILE.ACTIVITY)}
+                    whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    className={styles.returnBtn}
                 >
-                    Return to Activity
-                </button>
-            </div>
+                    <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    <span>Return to Activity</span>
+                </motion.button>
+            </motion.div>
         </div>
     );
 };

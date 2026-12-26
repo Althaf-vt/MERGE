@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { SUPPORT_TICKET_CATEGORY_LABELS, SUPPORT_TICKET_STATUS_LABELS } from '../constants/support.constants';
 import type { SupportTicketSummaryResponseDto, TicketStatus } from '../types/support.types';
@@ -11,7 +14,6 @@ export interface SupportTicketListProps {
     tickets: SupportTicketSummaryResponseDto[];
     page: number;
     totalPages: number;
-    total: number;
     isLoading: boolean;
     isFetching: boolean;
     errorMessage: string | null;
@@ -33,16 +35,16 @@ const getStatusBadgeClass = (status: TicketStatus): string => {
     }
 };
 
-const getCardAccentClass = (status: TicketStatus): string => {
+const getStatusDotClass = (status: TicketStatus): string => {
     switch (status) {
         case 'WAITING_FOR_USER':
-            return `${styles.ticketCard} ${styles.cardAccentWaiting}`;
+            return styles.dotWaiting;
         case 'RESOLVED':
-            return `${styles.ticketCard} ${styles.cardAccentResolved}`;
+            return styles.dotResolved;
         case 'CLOSED':
-            return `${styles.ticketCard} ${styles.cardAccentClosed}`;
+            return styles.dotClosed;
         default:
-            return `${styles.ticketCard} ${styles.cardAccentActive}`;
+            return styles.dotActive;
     }
 };
 
@@ -64,18 +66,16 @@ const formatTimestamp = (iso: string): string => {
     if (Number.isNaN(parsed.getTime())) {
         return iso;
     }
-    return parsed.toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    });
+    const day = String(parsed.getDate()).padStart(2, '0');
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const year = String(parsed.getFullYear()).slice(-2);
+    return `${day}/${month}/${year}`;
 };
 
 export const SupportTicketList = ({
     tickets,
     page,
     totalPages,
-    total,
     isLoading,
     isFetching,
     errorMessage,
@@ -83,6 +83,7 @@ export const SupportTicketList = ({
     onRetry,
     onCreateRequest,
 }: SupportTicketListProps) => {
+    const shouldReduceMotion = useReducedMotion();
     const [activeFilter, setActiveFilter] = useState<TicketFilterTab>('ALL');
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -112,160 +113,273 @@ export const SupportTicketList = ({
         });
     }, [tickets, activeFilter, searchQuery]);
 
-    const filterTabs: { id: TicketFilterTab; label: string; count: number }[] = [
-        { id: 'ALL', label: 'All', count: filterCounts.ALL },
-        { id: 'ACTIVE', label: 'Active', count: filterCounts.ACTIVE },
-        { id: 'WAITING_FOR_USER', label: 'Waiting for You', count: filterCounts.WAITING_FOR_USER },
-        { id: 'RESOLVED_CLOSED', label: 'Resolved / Closed', count: filterCounts.RESOLVED_CLOSED },
+    const filterTabs: { key: TicketFilterTab; label: string; count: number }[] = [
+        { key: 'ALL', label: 'All', count: filterCounts.ALL },
+        { key: 'ACTIVE', label: 'Active', count: filterCounts.ACTIVE },
+        { key: 'WAITING_FOR_USER', label: 'Awaiting', count: filterCounts.WAITING_FOR_USER },
+        { key: 'RESOLVED_CLOSED', label: 'Resolved', count: filterCounts.RESOLVED_CLOSED },
     ];
 
-    return (
-        <section className={styles.listSection} aria-labelledby="support-tickets-heading">
-            <div className={styles.listHeader}>
-                <div className={styles.listTitleGroup}>
-                    <h2 id="support-tickets-heading" className={styles.listTitle}>
-                        Your Support Tickets
-                    </h2>
-                    <span className={styles.totalBadge}>{total} total</span>
-                </div>
-            </div>
+    const viewKey = isLoading
+        ? 'loading'
+        : errorMessage
+          ? 'error'
+          : tickets.length === 0
+            ? 'empty'
+            : filteredTickets.length === 0
+              ? 'no-match'
+              : `list-${activeFilter}-${page}`;
 
+    return (
+        <section className={styles.listSection} aria-label="Support tickets">
             {!isLoading && !errorMessage && tickets.length > 0 && (
                 <div className={styles.controlsBar}>
-                    <div className={styles.filterPills} role="tablist" aria-label="Filter support tickets">
-                        {filterTabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={activeFilter === tab.id}
-                                className={`${styles.filterPill} ${activeFilter === tab.id ? styles.filterPillActive : ''}`}
-                                onClick={() => setActiveFilter(tab.id)}
-                            >
-                                <span>{tab.label}</span>
-                                <span className={styles.filterCount}>{tab.count}</span>
-                            </button>
-                        ))}
-                    </div>
-
-                    <input
-                        type="search"
-                        className={styles.searchInput}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search by subject or code..."
-                        aria-label="Search support tickets"
+                    <PillTabs<TicketFilterTab>
+                        items={filterTabs}
+                        activeKey={activeFilter}
+                        onChange={setActiveFilter}
+                        layoutIdPrefix="support-filter"
+                        ariaLabel="Filter support tickets"
+                        size="sm"
                     />
-                </div>
-            )}
 
-            {isLoading ? (
-                <div className={styles.cardsStack}>
-                    <div className={styles.skeletonCard} />
-                    <div className={styles.skeletonCard} />
-                    <div className={styles.skeletonCard} />
-                </div>
-            ) : errorMessage ? (
-                <div className={styles.stateCard} role="alert">
-                    <h3 className={styles.stateTitle}>Unable to load tickets</h3>
-                    <p className={styles.stateBody}>{errorMessage}</p>
-                    <button type="button" className={styles.retryBtn} onClick={onRetry}>
-                        Try Again
-                    </button>
-                </div>
-            ) : tickets.length === 0 ? (
-                <div className={styles.stateCard}>
-                    <h3 className={styles.stateTitle}>No support tickets yet</h3>
-                    <p className={styles.stateBody}>
-                        When you submit a request, your ticket history and replies will appear here.
-                    </p>
-                    {onCreateRequest && (
-                        <button type="button" className={styles.emptyCreateBtn} onClick={onCreateRequest}>
-                            + New Support Request
-                        </button>
-                    )}
-                </div>
-            ) : filteredTickets.length === 0 ? (
-                <div className={styles.stateCard}>
-                    <h3 className={styles.stateTitle}>No matching tickets</h3>
-                    <p className={styles.stateBody}>Try clearing your search or switching status filters.</p>
-                    <button
-                        type="button"
-                        className={styles.retryBtn}
-                        onClick={() => {
-                            setActiveFilter('ALL');
-                            setSearchQuery('');
-                        }}
-                    >
-                        Clear Filters
-                    </button>
-                </div>
-            ) : (
-                <>
-                    <div className={styles.cardsStack}>
-                        {filteredTickets.map((ticket) => (
-                            <Link
-                                key={ticket.id}
-                                to={APP_ROUTES.SUPPORT.TICKET_DETAIL(ticket.id)}
-                                className={getCardAccentClass(ticket.status)}
-                            >
-                                <div className={styles.cardTopRow}>
-                                    <span className={styles.ticketCode}>{ticket.ticketCode}</span>
-                                    <div className={styles.badgesRow}>
-                                        {ticket.isEscalated && <span className={styles.escalatedBadge}>Escalated</span>}
-                                        <span className={styles.priorityBadge}>{ticket.priority}</span>
-                                        <span className={getStatusBadgeClass(ticket.status)}>
-                                            {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <h3 className={styles.subject}>{ticket.subject}</h3>
-
-                                <div className={styles.metaRow}>
-                                    <div className={styles.metaLeft}>
-                                        <span className={styles.categoryChip}>
-                                            {ticket.category
-                                                ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category]
-                                                : 'General Inquiry'}
-                                        </span>
-                                        <span>
-                                            {ticket.messageCount} {ticket.messageCount === 1 ? 'message' : 'messages'}
-                                            {' \u00b7 '}
-                                            Updated {formatTimestamp(ticket.lastMessageAt)}
-                                        </span>
-                                    </div>
-                                    <span className={styles.openCue}>Open &rarr;</span>
-                                </div>
-                            </Link>
-                        ))}
+                    <div className={styles.searchBox}>
+                        <svg
+                            className={styles.searchIcon}
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input
+                            type="search"
+                            className={styles.searchInput}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search tickets..."
+                            aria-label="Search support tickets"
+                        />
                     </div>
-
-                    {totalPages > 1 && (
-                        <div className={styles.paginationRow}>
-                            <button
-                                type="button"
-                                className={styles.pageBtn}
-                                onClick={() => onPageChange(page - 1)}
-                                disabled={page <= 1 || isFetching}
-                            >
-                                Previous
-                            </button>
-                            <span className={styles.pageInfo}>
-                                Page {page} of {totalPages}
-                            </span>
-                            <button
-                                type="button"
-                                className={styles.pageBtn}
-                                onClick={() => onPageChange(page + 1)}
-                                disabled={page >= totalPages || isFetching}
-                            >
-                                Next
-                            </button>
-                        </div>
-                    )}
-                </>
+                </div>
             )}
+
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={viewKey}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
+                >
+                    {isLoading ? (
+                        <div className={styles.cardsStack}>
+                            <div className={styles.skeletonCard} />
+                            <div className={styles.skeletonCard} />
+                            <div className={styles.skeletonCard} />
+                        </div>
+                    ) : errorMessage ? (
+                        <div className={styles.stateCard} role="alert">
+                            <div className={styles.stateMedallionError} aria-hidden="true">
+                                <svg
+                                    width="26"
+                                    height="26"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                            </div>
+                            <h3 className={styles.stateTitle}>Unable to load tickets</h3>
+                            <p className={styles.stateBody}>{errorMessage}</p>
+                            <motion.button
+                                type="button"
+                                className={styles.retryBtn}
+                                onClick={onRetry}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            >
+                                Try Again
+                            </motion.button>
+                        </div>
+                    ) : tickets.length === 0 ? (
+                        <div className={styles.stateCard}>
+                            <div className={styles.stateMedallion} aria-hidden="true">
+                                <svg
+                                    width="26"
+                                    height="26"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                            </div>
+                            <h3 className={styles.stateTitle}>No support tickets yet</h3>
+                            <p className={styles.stateBody}>
+                                When you submit a request, your ticket history and replies will appear here.
+                            </p>
+                            {onCreateRequest && (
+                                <motion.button
+                                    type="button"
+                                    className={styles.emptyCreateBtn}
+                                    onClick={onCreateRequest}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                >
+                                    New Support Request
+                                </motion.button>
+                            )}
+                        </div>
+                    ) : filteredTickets.length === 0 ? (
+                        <div className={styles.stateCard}>
+                            <div className={styles.stateMedallion} aria-hidden="true">
+                                <svg
+                                    width="26"
+                                    height="26"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                            </div>
+                            <h3 className={styles.stateTitle}>No matching tickets</h3>
+                            <p className={styles.stateBody}>Try clearing your search or switching status filters.</p>
+                            <motion.button
+                                type="button"
+                                className={styles.retryBtn}
+                                onClick={() => {
+                                    setActiveFilter('ALL');
+                                    setSearchQuery('');
+                                }}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            >
+                                Clear Filters
+                            </motion.button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.cardsStack}>
+                                {filteredTickets.map((ticket, idx) => (
+                                    <motion.div
+                                        key={ticket.id}
+                                        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{
+                                            duration: shouldReduceMotion ? 0 : 0.34,
+                                            delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.27),
+                                            ease: EXPO_EASE,
+                                        }}
+                                    >
+                                        <Link
+                                            to={APP_ROUTES.SUPPORT.TICKET_DETAIL(ticket.id)}
+                                            className={styles.ticketCard}
+                                        >
+                                            <div className={styles.cardTopRow}>
+                                                <div className={styles.cardTitleBlock}>
+                                                    <span
+                                                        className={`${styles.statusDot} ${getStatusDotClass(ticket.status)}`}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <h3 className={styles.subject}>{ticket.subject}</h3>
+                                                </div>
+                                                <div className={styles.badgesRow}>
+                                                    {ticket.isEscalated && (
+                                                        <span className={styles.escalatedBadge}>Escalated</span>
+                                                    )}
+                                                    <span className={getStatusBadgeClass(ticket.status)}>
+                                                        {SUPPORT_TICKET_STATUS_LABELS[ticket.status]}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div className={styles.metaRow}>
+                                                <div className={styles.metaLeft}>
+                                                    <span className={styles.categoryChip}>
+                                                        {ticket.category
+                                                            ? SUPPORT_TICKET_CATEGORY_LABELS[ticket.category]
+                                                            : 'General Inquiry'}
+                                                    </span>
+                                                    <span className={styles.metaText}>
+                                                        {ticket.messageCount}{' '}
+                                                        {ticket.messageCount === 1 ? 'message' : 'messages'}
+                                                        {' • '}
+                                                        {formatTimestamp(ticket.lastMessageAt)}
+                                                    </span>
+                                                </div>
+                                                <span className={styles.openCue} aria-hidden="true">
+                                                    <svg
+                                                        width="15"
+                                                        height="15"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2.2"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                    >
+                                                        <polyline points="9 18 15 12 9 6" />
+                                                    </svg>
+                                                </span>
+                                            </div>
+                                        </Link>
+                                    </motion.div>
+                                ))}
+                            </div>
+
+                            {totalPages > 1 && (
+                                <div className={styles.paginationRow}>
+                                    <motion.button
+                                        type="button"
+                                        className={styles.pageBtn}
+                                        onClick={() => onPageChange(page - 1)}
+                                        disabled={page <= 1 || isFetching}
+                                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                    >
+                                        Previous
+                                    </motion.button>
+                                    <span className={styles.pageInfo}>
+                                        Page {page} of {totalPages}
+                                    </span>
+                                    <motion.button
+                                        type="button"
+                                        className={styles.pageBtn}
+                                        onClick={() => onPageChange(page + 1)}
+                                        disabled={page >= totalPages || isFetching}
+                                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                    >
+                                        Next
+                                    </motion.button>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </motion.div>
+            </AnimatePresence>
         </section>
     );
 };

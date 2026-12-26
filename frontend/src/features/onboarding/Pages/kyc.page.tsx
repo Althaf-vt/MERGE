@@ -6,6 +6,7 @@ import { KycSuccess } from '../components/kyc-success.component';
 import { DeviceSelection } from '../components/device-selection.component';
 import { useEffect } from 'react';
 import { setKycStep } from '../slices/kyc.slice';
+import { getInitialCameraStep } from '../../../shared/utils/device.util';
 import { LiveSelfieCapture } from '../components/live-selfie-capture.component';
 import { LivenessChallenge } from '../components/liveness-challenge.component';
 import { ReviewVerification } from '../components/review-verification.component';
@@ -57,7 +58,7 @@ export const KycPage = () => {
             dispatch(setKycStep('DOCUMENT_UPLOAD'));
         } else if (kyc.documentType && kyc.selfieVerificationStatus !== 'APPROVED') {
             // Document is verified but selfie is missing
-            dispatch(setKycStep('DEVICE_SELECTION'));
+            dispatch(setKycStep(getInitialCameraStep()));
         } else if (kyc.selfieVerificationStatus === 'APPROVED' && (kyc.passedPrompts?.length ?? 0) < 4) {
             // selfie is approved, but liveness prompts are incomplete/failed
             dispatch(setKycStep('LIVENESS_CHALLENGE'));

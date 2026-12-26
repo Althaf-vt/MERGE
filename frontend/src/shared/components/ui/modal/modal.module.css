@@ -1,0 +1,132 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modalCard {
+    position: relative;
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    box-shadow:
+        0 24px 54px -14px rgba(15, 23, 42, 0.24),
+        0 4px 16px rgba(15, 23, 42, 0.06);
+    padding: 2rem 1.75rem 1.65rem 1.75rem;
+    box-sizing: border-box;
+    z-index: 10;
+}
+
+.modalCard::-webkit-scrollbar {
+    display: none;
+}
+
+.sizeSm {
+    max-width: 410px;
+}
+
+.sizeMd {
+    max-width: 500px;
+}
+
+.sizeLg {
+    max-width: 620px;
+}
+
+.closeButton {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #71717a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition:
+        background-color 0.16s ease,
+        color 0.16s ease,
+        border-color 0.16s ease;
+}
+
+.closeButton:hover:not(:disabled) {
+    background: #f4f4f5;
+    border-color: rgba(15, 23, 42, 0.06);
+    color: #18181b;
+}
+
+.closeButton:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.35);
+}
+
+.closeButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .modalCard {
+        border-radius: 20px;
+        padding: 1.65rem 1.35rem 1.4rem 1.35rem;
+    }
+
+    .closeButton {
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .closeButton svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 0.75rem;
+    }
+
+    .modalCard {
+        max-width: min(360px, 100%);
+        border-radius: 18px;
+        padding: 1.4rem 1.15rem 1.2rem 1.15rem;
+    }
+
+    .closeButton {
+        top: 10px;
+        right: 10px;
+        width: 28px;
+        height: 28px;
+    }
+
+    .closeButton svg {
+        width: 14px;
+        height: 14px;
+    }
+}

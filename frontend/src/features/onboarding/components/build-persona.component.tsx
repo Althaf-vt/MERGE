@@ -1,5 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAppSelector, useAppDispatch } from '../../../app/hooks';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { useUpdatePersonaMutation } from '../api/profile.api';
 import { setCredentials } from '../../auth/slices/auth.slice';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -14,6 +17,7 @@ import type { BuildPersonaProps } from '../types';
 
 export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
     const dispatch = useAppDispatch();
+    const reduced = useReducedMotion();
 
     // Extract user context & immutable KYC data
     const user = useAppSelector((state) => state.auth.user);
@@ -156,9 +160,7 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
         return Object.keys(errors).length === 0;
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-
+    const handleSelectChange = (name: keyof typeof formData, value: string) => {
         if (name === 'country') {
             setFormData((prev) => ({ ...prev, country: value, state: '', city: '' }));
         } else if (name === 'state') {
@@ -170,6 +172,10 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
         if (fieldErrors[name]) {
             setFieldErrors((prev) => ({ ...prev, [name]: '' }));
         }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        handleSelectChange(e.target.name as keyof typeof formData, e.target.value);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -225,7 +231,12 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
         : 'Loading verified data...';
 
     return (
-        <div className={styles.glassContainer}>
+        <motion.div
+            className={styles.glassContainer}
+            initial={reduced ? false : { opacity: 0, y: 12, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.36, ease: EXPO_EASE }}
+        >
             <div className={styles.header}>
                 <h1 className={styles.title}>Build Your Persona</h1>
                 <p className={styles.subtitle}>
@@ -233,11 +244,30 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                 </p>
             </div>
 
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            <AnimatePresence>
+                {error && (
+                    <motion.div
+                        key="persona-error-banner"
+                        className={styles.errorBanner}
+                        role="alert"
+                        initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                    >
+                        {error}
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <form onSubmit={handleSubmit} noValidate>
                 {/* Identity & Contact */}
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.04, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Identity & Contact</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
@@ -268,6 +298,7 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                                     strokeWidth="2"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
+                                    aria-hidden="true"
                                 >
                                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -313,28 +344,32 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                             {fieldErrors.heightCm && <span className={styles.fieldError}>{fieldErrors.heightCm}</span>}
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Gender & Orientation */}
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.08, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Gender & Orientation</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Gender Identity *</label>
-                            <select
-                                required
-                                name="genderIdentity"
+                            <label id="persona-gender-label" className={styles.label}>
+                                Gender Identity *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-gender-label"
                                 value={formData.genderIdentity}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="">Select Gender Identity</option>
-                                {GENDER_IDENTITY_OPTIONS.map((identity) => (
-                                    <option key={identity} value={identity}>
-                                        {identity}
-                                    </option>
-                                ))}
-                            </select>
+                                options={GENDER_IDENTITY_OPTIONS.map((identity) => ({
+                                    value: identity,
+                                    label: identity,
+                                }))}
+                                includeEmptyOption
+                                emptyOptionLabel="Select Gender Identity"
+                                onChange={(val) => handleSelectChange('genderIdentity', val)}
+                            />
                             {fieldErrors.genderIdentity && (
                                 <span className={styles.fieldError}>{fieldErrors.genderIdentity}</span>
                             )}
@@ -356,111 +391,151 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                                     placeholder="e.g. They/Them or type custom"
                                     autoComplete="off"
                                 />
-                                {showPronounSuggestions && filteredPronouns.length > 0 && (
-                                    <div className={styles.suggestionDropdown}>
-                                        {filteredPronouns.map((pronoun) => (
-                                            <div
-                                                key={pronoun}
-                                                className={styles.suggestionItem}
-                                                onClick={() => {
-                                                    setPronounInput(pronoun);
-                                                    setShowPronounSuggestions(false);
-                                                }}
-                                            >
-                                                {pronoun}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                <AnimatePresence>
+                                    {showPronounSuggestions && filteredPronouns.length > 0 && (
+                                        <motion.div
+                                            key="pronoun-suggestions"
+                                            className={styles.suggestionDropdown}
+                                            initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                                            transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
+                                        >
+                                            {filteredPronouns.map((pronoun) => (
+                                                <button
+                                                    key={pronoun}
+                                                    type="button"
+                                                    className={styles.suggestionItem}
+                                                    onClick={() => {
+                                                        setPronounInput(pronoun);
+                                                        setShowPronounSuggestions(false);
+                                                    }}
+                                                >
+                                                    {pronoun}
+                                                </button>
+                                            ))}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Intersex Status</label>
-                            <select
-                                name="intersex"
+                            <label id="persona-intersex-label" className={styles.label}>
+                                Intersex Status
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-intersex-label"
                                 value={formData.intersex}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="NO">No</option>
-                                <option value="YES">Yes</option>
-                            </select>
+                                options={[
+                                    { value: 'NO', label: 'No' },
+                                    { value: 'YES', label: 'Yes' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('intersex', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
                             <label className={styles.label}>Outness Level (1-5)</label>
-                            <input
-                                name="outnessLevel"
-                                type="number"
-                                min="1"
-                                max="5"
-                                value={formData.outnessLevel}
-                                onChange={handleChange}
-                                className={styles.input}
-                            />
+                            <div className={styles.segmentedTrack} role="radiogroup" aria-label="Outness Level">
+                                {[1, 2, 3, 4, 5].map((level) => {
+                                    const isActive = Number(formData.outnessLevel) === level;
+                                    return (
+                                        <button
+                                            key={level}
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={isActive}
+                                            className={`${styles.segmentedItem} ${isActive ? styles.segmentedItemActive : ''}`}
+                                            onClick={() =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    outnessLevel: level,
+                                                }))
+                                            }
+                                        >
+                                            {isActive && (
+                                                <motion.span
+                                                    layoutId="persona-outness-active-pill"
+                                                    className={styles.segmentedActivePill}
+                                                    transition={
+                                                        reduced
+                                                            ? { duration: 0 }
+                                                            : {
+                                                                  type: 'spring',
+                                                                  stiffness: 320,
+                                                                  damping: 26,
+                                                                  mass: 0.9,
+                                                              }
+                                                    }
+                                                />
+                                            )}
+                                            <span className={styles.segmentedLabel}>{level}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Location & Languages */}
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.12, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Location & Languages</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Country *</label>
-                            <select
-                                required
-                                name="country"
+                            <label id="persona-country-label" className={styles.label}>
+                                Country *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-country-label"
                                 value={formData.country}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {Object.values(SupportedCountry).map((country) => (
-                                    <option key={country} value={country}>
-                                        {country}
-                                    </option>
-                                ))}
-                            </select>
+                                options={Object.values(SupportedCountry).map((country) => ({
+                                    value: country,
+                                    label: country,
+                                }))}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('country', val);
+                                }}
+                            />
                             {fieldErrors.country && <span className={styles.fieldError}>{fieldErrors.country}</span>}
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>State *</label>
-                            <select
-                                required
-                                name="state"
+                            <label id="persona-state-label" className={styles.label}>
+                                State *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-state-label"
                                 value={formData.state}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="">Select State</option>
-                                {availableStates.map((st) => (
-                                    <option key={st} value={st}>
-                                        {st}
-                                    </option>
-                                ))}
-                            </select>
+                                options={availableStates.map((st) => ({ value: st, label: st }))}
+                                includeEmptyOption
+                                emptyOptionLabel="Select State"
+                                onChange={(val) => handleSelectChange('state', val)}
+                            />
                             {fieldErrors.state && <span className={styles.fieldError}>{fieldErrors.state}</span>}
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>City *</label>
-                            <select
-                                required
-                                name="city"
+                            <label id="persona-city-label" className={styles.label}>
+                                City *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-city-label"
                                 value={formData.city}
-                                onChange={handleChange}
-                                className={styles.select}
                                 disabled={!formData.state}
-                            >
-                                <option value="">{formData.state ? 'Select City' : 'Select State First'}</option>
-                                {availableCities.map((city: string) => (
-                                    <option key={city} value={city}>
-                                        {city}
-                                    </option>
-                                ))}
-                            </select>
+                                options={availableCities.map((city: string) => ({ value: city, label: city }))}
+                                includeEmptyOption
+                                emptyOptionLabel={formData.state ? 'Select City' : 'Select State First'}
+                                onChange={(val) => handleSelectChange('city', val)}
+                            />
                             {fieldErrors.city && <span className={styles.fieldError}>{fieldErrors.city}</span>}
                         </div>
 
@@ -469,21 +544,31 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                             <label className={styles.label}>Languages Spoken *</label>
                             <div className={styles.autocompleteWrapper} ref={langWrapperRef}>
                                 <div className={styles.tagContainer} onClick={() => setShowLangSuggestions(true)}>
-                                    {selectedLanguages.map((lang) => (
-                                        <span key={lang} className={styles.tagChip}>
-                                            {lang}
-                                            <button
-                                                type="button"
-                                                className={styles.tagRemoveBtn}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleRemoveLanguage(lang);
-                                                }}
+                                    <AnimatePresence>
+                                        {selectedLanguages.map((lang) => (
+                                            <motion.span
+                                                key={lang}
+                                                className={styles.tagChip}
+                                                initial={reduced ? false : { opacity: 0, scale: 0.85 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                                                transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
                                             >
-                                                ×
-                                            </button>
-                                        </span>
-                                    ))}
+                                                <span>{lang}</span>
+                                                <button
+                                                    type="button"
+                                                    className={styles.tagRemoveBtn}
+                                                    aria-label={`Remove ${lang}`}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleRemoveLanguage(lang);
+                                                    }}
+                                                >
+                                                    ×
+                                                </button>
+                                            </motion.span>
+                                        ))}
+                                    </AnimatePresence>
                                     <input
                                         className={styles.tagInput}
                                         value={languageInput}
@@ -500,102 +585,135 @@ export const BuildPersona: React.FC<BuildPersonaProps> = ({ onSuccess }) => {
                                     />
                                 </div>
 
-                                {showLangSuggestions && filteredLanguages.length > 0 && (
-                                    <div className={styles.suggestionDropdown}>
-                                        {filteredLanguages.map((lang) => (
-                                            <div
-                                                key={lang}
-                                                className={styles.suggestionItem}
-                                                onClick={() => handleAddLanguage(lang)}
-                                            >
-                                                {lang}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                <AnimatePresence>
+                                    {showLangSuggestions && filteredLanguages.length > 0 && (
+                                        <motion.div
+                                            key="lang-suggestions"
+                                            className={styles.suggestionDropdown}
+                                            initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                                            transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
+                                        >
+                                            {filteredLanguages.map((lang) => (
+                                                <button
+                                                    key={lang}
+                                                    type="button"
+                                                    className={styles.suggestionItem}
+                                                    onClick={() => handleAddLanguage(lang)}
+                                                >
+                                                    {lang}
+                                                </button>
+                                            ))}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                             {fieldErrors.languages && (
                                 <span className={styles.fieldError}>{fieldErrors.languages}</span>
                             )}
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Relationship & Logistics */}
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.16, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Relationship & Logistics</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Relationship Goal *</label>
-                            <select
-                                required
-                                name="relationshipGoal"
+                            <label id="persona-goal-label" className={styles.label}>
+                                Relationship Goal *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-goal-label"
                                 value={formData.relationshipGoal}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="LONG_TERM_RELATIONSHIP">Long Term Relationship</option>
-                                <option value="MARRIAGE">Marriage</option>
-                                <option value="CASUAL_DATING">Casual Dating</option>
-                                <option value="FRIENDSHIP">Friendship</option>
-                                <option value="OPEN_TO_OPTIONS">Open to Options</option>
-                            </select>
+                                options={[
+                                    { value: 'LONG_TERM_RELATIONSHIP', label: 'Long Term Relationship' },
+                                    { value: 'MARRIAGE', label: 'Marriage' },
+                                    { value: 'CASUAL_DATING', label: 'Casual Dating' },
+                                    { value: 'FRIENDSHIP', label: 'Friendship' },
+                                    { value: 'OPEN_TO_OPTIONS', label: 'Open to Options' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('relationshipGoal', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Marital Status *</label>
-                            <select
-                                required
-                                name="maritalStatus"
+                            <label id="persona-marital-label" className={styles.label}>
+                                Marital Status *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-marital-label"
                                 value={formData.maritalStatus}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="NEVER_MARRIED">Never Married</option>
-                                <option value="DIVORCED">Divorced</option>
-                                <option value="SEPARATED">Separated</option>
-                                <option value="WIDOWED">Widowed</option>
-                            </select>
+                                options={[
+                                    { value: 'NEVER_MARRIED', label: 'Never Married' },
+                                    { value: 'DIVORCED', label: 'Divorced' },
+                                    { value: 'SEPARATED', label: 'Separated' },
+                                    { value: 'WIDOWED', label: 'Widowed' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('maritalStatus', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Open to Adoption? *</label>
-                            <select
-                                required
-                                name="openToAdoption"
+                            <label id="persona-adoption-label" className={styles.label}>
+                                Open to Adoption? *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-adoption-label"
                                 value={formData.openToAdoption}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="YES">Yes</option>
-                                <option value="NO">No</option>
-                                <option value="MAYBE">Open to Discussion</option>
-                            </select>
+                                options={[
+                                    { value: 'YES', label: 'Yes' },
+                                    { value: 'NO', label: 'No' },
+                                    { value: 'MAYBE', label: 'Open to Discussion' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('openToAdoption', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Immigration Ready? *</label>
-                            <select
-                                required
-                                name="immigrationReady"
+                            <label id="persona-immigration-label" className={styles.label}>
+                                Immigration Ready? *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="persona-immigration-label"
                                 value={formData.immigrationReady}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="YES">Yes</option>
-                                <option value="NO">No</option>
-                                <option value="OPEN_TO_DISCUSSION">Open to Discussion</option>
-                            </select>
+                                options={[
+                                    { value: 'YES', label: 'Yes' },
+                                    { value: 'NO', label: 'No' },
+                                    { value: 'OPEN_TO_DISCUSSION', label: 'Open to Discussion' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('immigrationReady', val);
+                                }}
+                            />
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 <div className={styles.footer}>
-                    <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
-                        <span>{isLoading ? 'Saving Persona...' : 'Save & Continue →'}</span>
-                    </button>
+                    <motion.button
+                        type="submit"
+                        className={styles.primaryBtn}
+                        disabled={isLoading}
+                        whileHover={isLoading || reduced ? undefined : { y: -1, scale: 1.015 }}
+                        whileTap={isLoading || reduced ? undefined : { scale: 0.975 }}
+                    >
+                        {isLoading ? 'Saving Persona...' : 'Save & Continue'}
+                    </motion.button>
                 </div>
             </form>
-        </div>
+        </motion.div>
     );
 };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { PendingCardProps } from '../types/connections.types';
 import { formatRelativeTimestamp } from '../utils/relative-time.util';
 import styles from './pending-card.module.css';
@@ -16,6 +17,7 @@ export const PendingCard: React.FC<PendingCardProps> = ({
 }) => {
     const [imageError, setImageError] = useState(false);
     const [nowMs] = useState(() => Date.now());
+    const shouldReduceMotion = useReducedMotion();
 
     const isIncoming = !request.isRequester;
     const initial = request.partnerName?.trim()?.charAt(0)?.toUpperCase() || '?';
@@ -34,7 +36,9 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                     />
                 ) : (
                     <div className={styles.fallbackAvatar}>
-                        <span className={styles.avatarInitial}>{initial}</span>
+                        <span className={styles.avatarInitialCircle}>
+                            <span className={styles.avatarInitial}>{initial}</span>
+                        </span>
                     </div>
                 )}
 
@@ -104,6 +108,37 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                         </>
                     ) : (
                         <div className={styles.sentActionsRow}>
+                            <motion.button
+                                type="button"
+                                className={styles.cancelButton}
+                                onClick={() => onCancel(request.id)}
+                                disabled={disabled || isCancelling}
+                                aria-label={`Cancel request to ${request.partnerName}`}
+                                whileHover={
+                                    disabled || isCancelling || shouldReduceMotion ? undefined : { scale: 1.07, y: -1 }
+                                }
+                                whileTap={disabled || isCancelling || shouldReduceMotion ? undefined : { scale: 0.92 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                            >
+                                {isCancelling ? (
+                                    <span className={styles.spinnerDanger} />
+                                ) : (
+                                    <svg
+                                        width="17"
+                                        height="17"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M9 14 4 9l5-5" />
+                                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                                    </svg>
+                                )}
+                            </motion.button>
+
                             {onViewProfile && (
                                 <button
                                     type="button"
@@ -111,17 +146,9 @@ export const PendingCard: React.FC<PendingCardProps> = ({
                                     onClick={() => onViewProfile(request.partnerId)}
                                     disabled={disabled}
                                 >
-                                    View Profile
+                                    Profile
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                className={styles.cancelButton}
-                                onClick={() => onCancel(request.id)}
-                                disabled={disabled || isCancelling}
-                            >
-                                {isCancelling ? 'Cancelling...' : 'Cancel Request'}
-                            </button>
                         </div>
                     )}
                 </div>

@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Modal } from '../../../shared/components/ui/modal/modal.component';
 import { PRIORITY_INTRO_LIMITS } from '../constants/connections.constants';
 import type { PriorityIntroModalProps } from '../types/connections.types';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
@@ -7,8 +9,14 @@ import styles from './priority-intro-modal.module.css';
 export const PriorityIntroModal: React.FC<PriorityIntroModalProps> = (props) => {
     const { publicSettings } = usePublicSettings();
     const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
-    if (!props.isOpen || !priorityCreditsEnabled) return null;
-    return <PriorityIntroModalContent key={props.recipientName} {...props} />;
+
+    return (
+        <PriorityIntroModalContent
+            key={props.recipientName}
+            {...props}
+            isOpen={Boolean(props.isOpen && priorityCreditsEnabled)}
+        />
+    );
 };
 
 const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
@@ -24,6 +32,7 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     canBuyCredits,
     onBuyCredits,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const { publicSettings } = usePublicSettings();
     const priorityCreditsEnabled = publicSettings?.priorityCreditsEnabled ?? true;
     const allowCreditPurchases = publicSettings?.allowCreditPurchases ?? true;
@@ -34,26 +43,6 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     const [imageError, setImageError] = useState(false);
 
     const hasSufficientCredits = availableCredits >= effectiveCost;
-
-    // Handle Escape key
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isOpen && !isSubmitting) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = 'hidden';
-        }
-
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = 'unset';
-        };
-    }, [isOpen, isSubmitting, onClose]);
-
     const fallbackInitial = recipientName.trim().charAt(0).toUpperCase() || '?';
 
     const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -70,118 +59,104 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     };
 
     return (
-        <div
-            className={styles.modalOverlay}
-            onClick={() => !isSubmitting && onClose()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="priority-intro-title"
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            size="md"
+            maxWidth={540}
+            disableClose={isSubmitting}
+            ariaLabelledBy="priority-intro-title"
+            className={styles.modalShell}
         >
-            <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-                {/* Header */}
+            <div className={styles.content}>
                 <div className={styles.modalHeader}>
-                    <div className={styles.headerLeft}>
-                        {recipientPhotoUrl && !imageError ? (
-                            <img
-                                src={recipientPhotoUrl}
-                                alt={recipientName}
-                                className={styles.avatar}
-                                onError={() => setImageError(true)}
-                            />
-                        ) : (
-                            <div className={styles.avatarFallback}>{fallbackInitial}</div>
-                        )}
-                        <div className={styles.headerText}>
-                            <h3 id="priority-intro-title" className={styles.title}>
-                                Priority Intro to {recipientName}
-                            </h3>
-                            <p className={styles.subtitle}>
-                                Stand out with a direct icebreaker message delivered right to their inbox.
-                            </p>
-                        </div>
+                    {recipientPhotoUrl && !imageError ? (
+                        <img
+                            src={recipientPhotoUrl}
+                            alt={recipientName}
+                            className={styles.avatar}
+                            onError={() => setImageError(true)}
+                        />
+                    ) : (
+                        <div className={styles.avatarFallback}>{fallbackInitial}</div>
+                    )}
+                    <div className={styles.headerText}>
+                        <h3 id="priority-intro-title" className={styles.title}>
+                            Priority Intro to {recipientName}
+                        </h3>
+                        <p className={styles.subtitle}>
+                            Stand out with a direct icebreaker message delivered to their inbox.
+                        </p>
                     </div>
-                    <button
-                        type="button"
-                        className={styles.closeButton}
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                        aria-label="Close dialog"
-                    >
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
-                    </button>
                 </div>
 
-                {/* Form Body */}
-                <form onSubmit={handleSubmit}>
-                    <div className={styles.modalBody}>
-                        <div className={styles.textareaWrapper}>
-                            <textarea
-                                className={styles.textarea}
-                                placeholder={`Write a personalized icebreaker message to ${recipientName}...`}
-                                value={message}
-                                onChange={handleTextChange}
-                                maxLength={PRIORITY_INTRO_LIMITS.MAX_LENGTH}
-                                disabled={isSubmitting}
-                                rows={4}
-                                autoFocus
-                            />
-                            <span className={styles.charCounter}>
-                                {message.length} / {PRIORITY_INTRO_LIMITS.MAX_LENGTH}
-                            </span>
-                        </div>
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    <div className={styles.textareaWrapper}>
+                        <textarea
+                            className={styles.textarea}
+                            placeholder={`Write a personal icebreaker to ${recipientName}...`}
+                            value={message}
+                            onChange={handleTextChange}
+                            maxLength={PRIORITY_INTRO_LIMITS.MAX_LENGTH}
+                            disabled={isSubmitting}
+                            rows={4}
+                            autoFocus
+                        />
+                        <span className={styles.charCounter}>
+                            {message.length} / {PRIORITY_INTRO_LIMITS.MAX_LENGTH}
+                        </span>
                     </div>
 
-                    {/* Footer */}
                     <div className={styles.modalFooter}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                        <div className={styles.creditRow}>
                             <div
-                                className={`${styles.creditBadge} ${!hasSufficientCredits && !isCreditLoading ? styles.creditBadgeWarning : ''}`}
+                                className={`${styles.creditBadge} ${
+                                    !hasSufficientCredits && !isCreditLoading ? styles.creditBadgeWarning : ''
+                                }`}
                             >
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                                 </svg>
                                 <span>
                                     Cost: {effectiveCost} {effectiveCost === 1 ? 'Credit' : 'Credits'}
-                                    {isCreditLoading ? '' : ` (Bal: ${availableCredits})`}
+                                    {isCreditLoading ? '' : ` • Balance: ${availableCredits}`}
                                 </span>
                             </div>
 
                             {!hasSufficientCredits && !isCreditLoading && effectiveCanBuyCredits && onBuyCredits && (
-                                <button type="button" className={styles.buyCreditsCta} onClick={onBuyCredits}>
+                                <motion.button
+                                    type="button"
+                                    className={styles.buyCreditsCta}
+                                    onClick={onBuyCredits}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                >
                                     Buy Credits
-                                </button>
+                                </motion.button>
                             )}
                         </div>
 
                         <div className={styles.footerActions}>
-                            <button
+                            <motion.button
                                 type="button"
                                 className={styles.cancelButton}
                                 onClick={onClose}
                                 disabled={isSubmitting}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </motion.button>
+                            <motion.button
                                 type="submit"
                                 className={styles.submitButton}
                                 disabled={isSubmitting || !hasSufficientCredits || !message.trim()}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <span className={styles.spinner} />
+                                        <span className={styles.spinner} aria-hidden="true" />
                                         <span>Sending...</span>
                                     </>
                                 ) : !hasSufficientCredits && !isCreditLoading ? (
@@ -189,11 +164,11 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
                                 ) : (
                                     'Send Priority Intro'
                                 )}
-                            </button>
+                            </motion.button>
                         </div>
                     </div>
                 </form>
             </div>
-        </div>
+        </Modal>
     );
 };

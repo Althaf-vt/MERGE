@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import styles from './discovery-empty.module.css';
 import type { DiscoveryEmptyProps } from '../types/discovery.types';
 
@@ -11,6 +12,7 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
     isRefreshing = false,
     isFilterActive = false,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const hasSkippedProfiles = skippedCount > 0 && Boolean(onReviewSkipped);
 
     return (
@@ -53,7 +55,13 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
 
             <div className={styles.actionsRow}>
                 {hasSkippedProfiles && onReviewSkipped && (
-                    <button type="button" onClick={onReviewSkipped} className={styles.primaryButton}>
+                    <motion.button
+                        type="button"
+                        onClick={onReviewSkipped}
+                        className={styles.primaryButton}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
                         <svg
                             width="17"
                             height="17"
@@ -68,14 +76,16 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
                             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                         </svg>
                         <span>Review Skipped Profiles ({skippedCount})</span>
-                    </button>
+                    </motion.button>
                 )}
 
                 {onOpenFilters && (
-                    <button
+                    <motion.button
                         type="button"
                         onClick={onOpenFilters}
                         className={hasSkippedProfiles ? styles.outlineButton : styles.primaryButton}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
                         <svg
                             width="18"
@@ -98,21 +108,29 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
                             <line x1="17" y1="16" x2="23" y2="16" />
                         </svg>
                         <span>{isFilterActive ? 'Adjust Filters' : 'Broaden Search Filters'}</span>
-                    </button>
+                    </motion.button>
                 )}
 
                 {isFilterActive && onResetFilters && (
-                    <button type="button" onClick={onResetFilters} className={styles.secondaryButton}>
+                    <motion.button
+                        type="button"
+                        onClick={onResetFilters}
+                        className={styles.secondaryButton}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    >
                         Reset All Filters
-                    </button>
+                    </motion.button>
                 )}
 
                 {onRefresh && !isFilterActive && (
-                    <button
+                    <motion.button
                         type="button"
                         onClick={onRefresh}
                         className={styles.secondaryButton}
                         disabled={isRefreshing}
+                        whileHover={isRefreshing || shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={isRefreshing || shouldReduceMotion ? undefined : { scale: 0.97 }}
                     >
                         <svg
                             width="16"
@@ -128,7 +146,7 @@ export const DiscoveryEmpty: React.FC<DiscoveryEmptyProps> = ({
                             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
                         </svg>
                         <span>{isRefreshing ? 'Checking for updates...' : 'Refresh Feed'}</span>
-                    </button>
+                    </motion.button>
                 )}
             </div>
         </section>

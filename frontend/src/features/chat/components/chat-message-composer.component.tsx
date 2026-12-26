@@ -1,4 +1,5 @@
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
+import { Spinner } from '../../../shared/components/ui/loader/spinner.component';
 import { CHAT_POLICY } from '../constants/chat.constants';
 import type { ChatConversationPreviewDto } from '../types/chat.types';
 import { CloseIcon, ImagePlusIcon, SendIcon, ViewOnceIcon } from './chat-icons.component';
@@ -182,7 +183,7 @@ export const ChatMessageComposer = ({
                     aria-label={isSending ? 'Sending message' : 'Send message'}
                     title="Send"
                 >
-                    <SendIcon size={17} />
+                    {isSending ? <Spinner size="sm" tone="inverted" label="Sending message" /> : <SendIcon size={17} />}
                 </button>
             </div>
         </form>

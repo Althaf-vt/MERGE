@@ -1,7 +1,7 @@
 import React from 'react';
+import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
 import type { PendingDirectionFilter } from '../../../shared/types/connections.types';
 import type { PendingSubfilterProps } from '../types/connections.types';
-import styles from './pending-subfilter.module.css';
 
 export const PendingSubfilter: React.FC<PendingSubfilterProps> = ({
     currentFilter,
@@ -9,37 +9,24 @@ export const PendingSubfilter: React.FC<PendingSubfilterProps> = ({
     counts,
     disabled = false,
 }) => {
-    const filters: { key: PendingDirectionFilter; label: string; count?: number }[] = [
-        { key: 'ALL', label: 'All Pending', count: counts?.all },
-        { key: 'RECEIVED', label: 'Received', count: counts?.received },
-        { key: 'SENT', label: 'Sent', count: counts?.sent },
+    const items = [
+        { key: 'ALL' as const, label: 'All Pending', count: counts?.all },
+        { key: 'RECEIVED' as const, label: 'Received', count: counts?.received },
+        { key: 'SENT' as const, label: 'Sent', count: counts?.sent },
     ];
 
     return (
-        <div className={styles.filterContainer} role="group" aria-label="Filter pending requests by direction">
-            <div className={styles.pillsList}>
-                {filters.map((f) => {
-                    const isActive = currentFilter === f.key;
-
-                    return (
-                        <button
-                            key={f.key}
-                            type="button"
-                            className={`${styles.filterPill} ${isActive ? styles.filterPillActive : ''}`}
-                            onClick={() => onFilterChange(f.key)}
-                            disabled={disabled}
-                            aria-pressed={isActive}
-                        >
-                            <span className={styles.pillLabel}>{f.label}</span>
-                            {typeof f.count === 'number' && (
-                                <span className={`${styles.badge} ${isActive ? styles.badgeActive : ''}`}>
-                                    {f.count}
-                                </span>
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
+        <div style={{ marginTop: '1rem', marginBottom: '0.25rem' }}>
+            <PillTabs<PendingDirectionFilter>
+                items={items}
+                activeKey={currentFilter}
+                onChange={onFilterChange}
+                layoutIdPrefix="pending-subfilter"
+                ariaLabel="Filter pending requests by direction"
+                size="sm"
+                roleMode="group"
+                disabled={disabled}
+            />
         </div>
     );
 };

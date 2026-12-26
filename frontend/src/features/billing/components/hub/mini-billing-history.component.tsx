@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { MiniBillingHistoryProps } from '../../types/billing.types';
 import { TRANSACTION_STATUS_CONFIG } from '../../constants/billing.constants';
 import { formatCurrencyDisplay } from '../../utils/currency.util';
@@ -9,21 +10,26 @@ export const MiniBillingHistory: React.FC<MiniBillingHistoryProps> = ({
     isLoading = false,
     onViewAll,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
+
     if (isLoading) {
         return (
             <div className={styles.card}>
                 <div className={styles.header}>
-                    <div className={styles.skeleton} style={{ width: '120px', height: '1.25rem' }} />
-                    <div className={styles.skeleton} style={{ width: '60px', height: '1rem' }} />
+                    <div className={styles.skeleton} style={{ width: '126px', height: '1.2rem' }} />
+                    <div
+                        className={styles.skeleton}
+                        style={{ width: '66px', height: '1.5rem', borderRadius: '9999px' }}
+                    />
                 </div>
                 <div className={styles.list}>
                     <div className={styles.item}>
-                        <div className={styles.skeleton} style={{ width: '140px', height: '1rem' }} />
-                        <div className={styles.skeleton} style={{ width: '60px', height: '1rem' }} />
+                        <div className={styles.skeleton} style={{ width: '148px', height: '0.95rem' }} />
+                        <div className={styles.skeleton} style={{ width: '64px', height: '0.95rem' }} />
                     </div>
                     <div className={styles.item}>
-                        <div className={styles.skeleton} style={{ width: '120px', height: '1rem' }} />
-                        <div className={styles.skeleton} style={{ width: '60px', height: '1rem' }} />
+                        <div className={styles.skeleton} style={{ width: '128px', height: '0.95rem' }} />
+                        <div className={styles.skeleton} style={{ width: '64px', height: '0.95rem' }} />
                     </div>
                 </div>
             </div>
@@ -64,14 +70,20 @@ export const MiniBillingHistory: React.FC<MiniBillingHistoryProps> = ({
             <div className={styles.header}>
                 <h3 className={styles.title}>Billing History</h3>
                 {onViewAll && (
-                    <button type="button" className={styles.viewAllLink} onClick={onViewAll}>
+                    <motion.button
+                        type="button"
+                        className={styles.viewAllLink}
+                        onClick={onViewAll}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                    >
                         View All
-                    </button>
+                    </motion.button>
                 )}
             </div>
 
             {recentRecords.length === 0 ? (
-                <div className={styles.emptyState}>No billing records found.</div>
+                <div className={styles.emptyState}>No billing records yet.</div>
             ) : (
                 <div className={styles.list}>
                     {recentRecords.map((item) => {

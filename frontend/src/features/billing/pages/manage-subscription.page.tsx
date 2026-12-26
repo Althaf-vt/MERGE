@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { EXPO_EASE } from '../../../shared/components/motion';
+import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import {
     useGetUserSubscriptionQuery,
     useGetPlansQuery,
@@ -22,6 +25,7 @@ import styles from './manage-subscription.module.css';
 
 export const ManageSubscriptionPage: React.FC = () => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
     const { publicSettings } = usePublicSettings();
     const platformName = publicSettings?.platformName?.trim() || 'MERGE';
     const subscriptionsEnabled = publicSettings?.subscriptionsEnabled ?? true;
@@ -45,7 +49,6 @@ export const ManageSubscriptionPage: React.FC = () => {
     const subscription = subscriptionResponse?.data ?? null;
     const plans = plansResponse?.data ?? [];
 
-    // Find active plan details
     const activePlan = plans.find((p) => p.id === subscription?.planId);
     const canUpgrade = Boolean(
         canPurchaseSubscriptions &&
@@ -53,7 +56,7 @@ export const ManageSubscriptionPage: React.FC = () => {
         activePlan &&
         plans.some((p) => BILLING_PERIOD_RANK[p.billingPeriod] > BILLING_PERIOD_RANK[activePlan.billingPeriod]),
     );
-    const planName = activePlan?.name || 'PREMIUM';
+    const planName = activePlan?.name || `${platformName} Premium`;
     const rawPrice = activePlan?.effectivePrice?.formatted || activePlan?.price.formatted;
     const planPriceFormatted = rawPrice ? formatCurrencyDisplay(rawPrice) : '₹999 / month';
     const billingPeriodLabel =
@@ -72,8 +75,8 @@ export const ManageSubscriptionPage: React.FC = () => {
             await toggleAutoRenew({ autoRenew }).unwrap();
             toast.success(
                 autoRenew
-                    ? 'Auto-renewal has been successfully activated.'
-                    : 'Auto-renewal has been paused. Your access remains active until period end.',
+                    ? 'Auto-renewal has been activated.'
+                    : 'Auto-renewal paused. Access remains active until the end of your period.',
             );
         } catch (err: unknown) {
             const errorMsg = getErrorMessage(err, 'Failed to update auto-renewal preferences.');
@@ -104,35 +107,38 @@ export const ManageSubscriptionPage: React.FC = () => {
     };
 
     return (
-        <div className={styles.pageContainer}>
-            <button
+        <motion.div
+            className={styles.pageContainer}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: EXPO_EASE }}
+        >
+            <motion.button
                 type="button"
                 className={styles.backButton}
                 onClick={() => navigate(BILLING_ROUTES.HUB)}
                 aria-label="Back to Subscription & Credits"
+                whileHover={shouldReduceMotion ? undefined : { x: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             >
                 <svg
-                    width="18"
-                    height="18"
+                    width="15"
+                    height="15"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    aria-hidden="true"
                 >
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
                 </svg>
                 <span>Subscription & Credits</span>
-            </button>
+            </motion.button>
 
-            <div className={styles.pageHeader}>
-                <h2 className={styles.pageTitle}>Manage Subscription</h2>
-                <p className={styles.pageSubtitle}>
-                    View and manage your {platformName} Premium membership, renewal preferences, and benefits.
-                </p>
-            </div>
+            <PageHeader title="Manage Subscription" />
 
             <ManageSubscriptionCard
                 subscription={subscription}
@@ -182,6 +188,6 @@ export const ManageSubscriptionPage: React.FC = () => {
                 errorMessage={paymentHook.paymentError || undefined}
                 onRetry={paymentHook.retryPayment}
             />
-        </div>
+        </motion.div>
     );
 };
