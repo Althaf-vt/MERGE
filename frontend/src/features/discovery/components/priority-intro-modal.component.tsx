@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Modal } from '../../../shared/components/ui/modal/modal.component';
+import { SILK_EASE } from '../../../shared/components/motion';
 import { PRIORITY_INTRO_CONSTANTS } from '../constants/discovery.constants';
 import type { PriorityIntroModalProps } from '../types/discovery.types';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
@@ -64,10 +65,15 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
     };
 
     return (
-        <>
+        <div className={styles.modalShell}>
             {/* Header */}
-            <div className={styles.modalHeader}>
-                <div className={styles.headerLeft}>
+            <motion.div
+                className={styles.modalHeader}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: SILK_EASE }}
+            >
+                <div className={styles.avatarWrap}>
                     {recipientPhotoUrl && !imageError ? (
                         <img
                             src={recipientPhotoUrl}
@@ -78,53 +84,84 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
                     ) : (
                         <div className={styles.avatarFallback}>{fallbackInitial}</div>
                     )}
-                    <div className={styles.headerText}>
-                        <h3 id="priority-intro-title" className={styles.title}>
-                            Priority Intro to {recipientName}
-                        </h3>
-                        <p className={styles.subtitle}>Send a direct priority notification to stand out.</p>
-                    </div>
+                    <span className={styles.avatarBolt} aria-hidden="true">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                    </span>
                 </div>
-            </div>
+                <div className={styles.headerText}>
+                    <h3 id="priority-intro-title" className={styles.title}>
+                        Priority Intro to {recipientName}
+                    </h3>
+                    <p className={styles.subtitle}>Delivered straight to their inbox so you stand out.</p>
+                </div>
+            </motion.div>
 
             {/* Body Form */}
-            <form onSubmit={handleSubmit}>
-                <div className={styles.modalBody}>
-                    <div className={styles.textareaWrapper}>
-                        <textarea
-                            className={styles.textarea}
-                            placeholder="Write a high-signal message to stand out..."
-                            value={message}
-                            onChange={handleTextChange}
-                            maxLength={PRIORITY_INTRO_CONSTANTS.MAX_CHARACTERS}
-                            disabled={isSubmitting}
-                            autoFocus
-                        />
-                        <span className={styles.charCounter}>
-                            {message.length} / {PRIORITY_INTRO_CONSTANTS.MAX_CHARACTERS}
-                        </span>
-                    </div>
-                </div>
+            <form className={styles.form} onSubmit={handleSubmit}>
+                <motion.div
+                    className={styles.textareaWrapper}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                        duration: shouldReduceMotion ? 0 : 0.26,
+                        delay: shouldReduceMotion ? 0 : 0.04,
+                        ease: SILK_EASE,
+                    }}
+                >
+                    <textarea
+                        className={styles.textarea}
+                        placeholder={`Write a personal note to ${recipientName}...`}
+                        value={message}
+                        onChange={handleTextChange}
+                        maxLength={PRIORITY_INTRO_CONSTANTS.MAX_CHARACTERS}
+                        disabled={isSubmitting}
+                        autoFocus
+                    />
+                    <span
+                        className={`${styles.charCounter} ${
+                            message.length >= PRIORITY_INTRO_CONSTANTS.MAX_CHARACTERS - 20 ? styles.charCounterWarn : ''
+                        }`}
+                    >
+                        {message.length} / {PRIORITY_INTRO_CONSTANTS.MAX_CHARACTERS}
+                    </span>
+                </motion.div>
 
                 {/* Footer */}
-                <div className={styles.modalFooter}>
+                <motion.div
+                    className={styles.modalFooter}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                        duration: shouldReduceMotion ? 0 : 0.26,
+                        delay: shouldReduceMotion ? 0 : 0.08,
+                        ease: SILK_EASE,
+                    }}
+                >
                     <div className={styles.creditGroup}>
                         <div
                             className={`${styles.creditBadge} ${!hasSufficientCredits && !isCreditLoading ? styles.creditBadgeWarning : ''}`}
                         >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                             </svg>
                             <span>
                                 {effectiveCost} {effectiveCost === 1 ? 'Credit' : 'Credits'}
-                                {isCreditLoading ? '' : ` · Bal: ${availableCredits}`}
+                                {isCreditLoading ? '' : ` · ${availableCredits} left`}
                             </span>
                         </div>
 
                         {!hasSufficientCredits && !isCreditLoading && effectiveCanBuyCredits && onBuyCredits && (
-                            <button type="button" className={styles.buyCreditsCta} onClick={onBuyCredits}>
+                            <motion.button
+                                type="button"
+                                className={styles.buyCreditsCta}
+                                onClick={onBuyCredits}
+                                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                            >
                                 Buy Credits
-                            </button>
+                            </motion.button>
                         )}
                     </div>
 
@@ -161,8 +198,8 @@ const PriorityIntroModalContent: React.FC<PriorityIntroModalProps> = ({
                                   : 'Send Intro'}
                         </motion.button>
                     </div>
-                </div>
+                </motion.div>
             </form>
-        </>
+        </div>
     );
 };
