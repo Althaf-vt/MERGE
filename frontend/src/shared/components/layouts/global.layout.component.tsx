@@ -9,7 +9,10 @@ export const GlobalLayout = () => {
     const { pathname } = useLocation();
     const { publicSettings } = usePublicSettings();
 
-    const isFixedViewportRoute = pathname === APP_ROUTES.APP.DISCOVERY || pathname.startsWith(APP_ROUTES.APP.MESSAGES);
+    const isFixedViewportRoute =
+        pathname === APP_ROUTES.APP.DISCOVERY ||
+        pathname.startsWith(APP_ROUTES.APP.MESSAGES) ||
+        pathname === APP_ROUTES.APP.CASTING_DIRECTOR;
 
     const isPublicFooterRoute =
         pathname === APP_ROUTES.PUBLIC.LANDING ||
