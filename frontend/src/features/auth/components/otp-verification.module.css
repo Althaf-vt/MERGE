@@ -204,3 +204,39 @@
     color: #5b21b6;
     text-decoration: underline;
 }
+
+@media (max-width: 640px) {
+    .wrapper {
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+    }
+
+    .title {
+        font-size: clamp(1.5rem, 4.5vw, 1.85rem);
+    }
+
+    .subtitle {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .wrapper {
+        padding: 1.6rem 1.15rem;
+    }
+
+    .branding {
+        margin-bottom: 1.35rem;
+    }
+
+    .otpInput {
+        padding: 0.9rem 0.75rem;
+        font-size: 1.3rem;
+        letter-spacing: 0.45rem;
+    }
+
+    .resendText {
+        margin-top: 1.35rem;
+        font-size: 0.82rem;
+    }
+}

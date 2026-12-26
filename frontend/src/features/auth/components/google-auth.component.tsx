@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
@@ -22,6 +22,25 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ mode = 'logi
     const allowRegistrations = publicSettings?.allowRegistrations ?? true;
     const requireProfileCompletion = publicSettings?.requireProfileCompletion ?? true;
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [buttonWidth, setButtonWidth] = useState<number>(350);
+
+    useEffect(() => {
+        const el = wrapperRef.current;
+        if (!el) return;
+
+        const updateWidth = () => {
+            const measured = Math.floor(el.getBoundingClientRect().width);
+            if (measured > 0) {
+                setButtonWidth(Math.max(220, Math.min(364, measured)));
+            }
+        };
+
+        updateWidth();
+        const observer = new ResizeObserver(updateWidth);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     if (!isGoogleLoginEnabled || (mode === 'register' && !allowRegistrations)) {
         return null;
@@ -61,14 +80,14 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ mode = 'logi
     return (
         <div className={styles.container}>
             {errorMessage && <p className={styles.errorText}>{errorMessage}</p>}
-            <div className={styles.googleWrapper}>
+            <div ref={wrapperRef} className={styles.googleWrapper}>
                 <GoogleLogin
                     onSuccess={handleSuccess}
                     onError={() => setErrorMessage('Google Sign-In failed or was closed.')}
                     theme="outline"
                     size="large"
                     shape="pill"
-                    width="350"
+                    width={String(buttonWidth)}
                     text="continue_with"
                 />
             </div>

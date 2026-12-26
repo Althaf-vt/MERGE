@@ -23,7 +23,7 @@
 
 .title {
     color: #111827;
-    font-size: 1.85rem;
+    font-size: clamp(1.5rem, 4.5vw, 1.85rem);
     font-weight: 800;
     letter-spacing: -0.025em;
     margin: 0 0 0.45rem 0;
@@ -286,4 +286,75 @@
 .footerLink:hover {
     color: #5b21b6;
     text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .glassCard {
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+    }
+
+    .branding {
+        margin-bottom: 1.5rem;
+    }
+
+    .subtitle {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .glassCard {
+        padding: 1.6rem 1.15rem;
+    }
+
+    .branding {
+        margin-bottom: 1.25rem;
+    }
+
+    .subtitle {
+        font-size: 0.84rem;
+    }
+
+    .form {
+        gap: 0.88rem;
+    }
+
+    .input {
+        padding: 0.8rem 1rem;
+        font-size: 0.88rem;
+        border-radius: 12px;
+    }
+
+    .inputWithIcon {
+        padding-right: 2.75rem;
+    }
+
+    .passwordSecurityModule {
+        padding: 0.8rem 0.85rem;
+        border-radius: 14px;
+    }
+
+    .rulesList {
+        gap: 0.35rem 0.55rem;
+    }
+
+    .rulePending,
+    .rulePassed {
+        font-size: 0.69rem;
+    }
+
+    .primaryBtn {
+        height: 44px;
+        font-size: 0.92rem;
+    }
+
+    .divider {
+        margin: 1.05rem 0;
+    }
+
+    .footerText {
+        margin-top: 0.78rem;
+        font-size: 0.82rem;
+    }
 }
