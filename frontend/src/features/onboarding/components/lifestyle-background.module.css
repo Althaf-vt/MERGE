@@ -19,7 +19,7 @@
 }
 
 .title {
-    font-size: 1.85rem;
+    font-size: clamp(1.4rem, 4.5vw, 1.85rem);
     font-weight: 800;
     margin: 0 0 0.4rem 0;
     color: #111827;
@@ -257,10 +257,127 @@
 }
 
 @media (max-width: 640px) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
     .glassContainer {
-        padding: 24px;
+        padding: 1.5rem 1.2rem;
+        border-radius: 20px;
+    }
+
+    .header {
+        margin-bottom: 1.35rem;
+    }
+
+    .subtitle {
+        font-size: 0.84rem;
+    }
+
+    .formSection {
+        margin-bottom: 1.35rem;
+        padding-bottom: 1.2rem;
+    }
+
+    .sectionTitle {
+        font-size: 0.96rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.72rem;
+    }
+
+    .label {
+        font-size: 0.75rem;
+    }
+
+    .input {
+        padding: 0.66rem 0.82rem;
+        border-radius: 12px;
+        font-size: 0.82rem;
+    }
+
+    .input::placeholder {
+        font-size: 0.76rem;
+    }
+
+    .tagContainer {
+        padding: 0.4rem 0.65rem;
+        min-height: 40px;
+        border-radius: 12px;
+    }
+
+    .tagChip {
+        font-size: 0.74rem;
+        padding: 0.18rem 0.52rem;
+    }
+
+    .tagInput {
+        min-width: 100px;
+        font-size: 0.82rem;
+    }
+
+    .tagInput::placeholder {
+        font-size: 0.76rem;
+    }
+
+    .footer {
+        margin-top: 1.15rem;
+        gap: 0.6rem;
+    }
+
+    .secondaryBtn,
+    .primaryBtn {
+        height: 42px;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .secondaryBtn {
+        padding: 0 1.2rem;
+    }
+
+    .primaryBtn {
+        padding: 0 1.35rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .glassContainer {
+        padding: 1.2rem 0.95rem;
+    }
+
+    .subtitle {
+        font-size: 0.78rem;
+    }
+
+    .grid {
+        gap: 0.62rem;
+    }
+
+    .label {
+        font-size: 0.72rem;
+    }
+
+    .input {
+        padding: 0.6rem 0.72rem;
+        font-size: 0.8rem;
+    }
+
+    .fieldError {
+        font-size: 0.69rem;
+    }
+
+    .secondaryBtn,
+    .primaryBtn {
+        height: 40px;
+        font-size: 0.8rem;
+    }
+
+    .secondaryBtn {
+        padding: 0 1.05rem;
+    }
+
+    .primaryBtn {
+        flex: 1;
+        padding: 0 1rem;
     }
 }
