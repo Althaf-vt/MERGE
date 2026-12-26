@@ -1,6 +1,7 @@
 .selectionWrapper {
     width: 100%;
     max-width: 800px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -43,7 +44,7 @@
 
 .title {
     color: #111827;
-    font-size: 1.85rem;
+    font-size: clamp(1.4rem, 3.6vw, 1.85rem);
     font-weight: 800;
     margin: 0 0 0.45rem 0;
     letter-spacing: -0.03em;
@@ -71,6 +72,8 @@
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     transition:
         box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -106,6 +109,8 @@
     color: #5b21b6;
     font-size: 0.75rem;
     font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .cardIcon {
@@ -162,6 +167,8 @@
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Primary Pill Action Button (Mobile) */
@@ -254,6 +261,7 @@
     text-align: center;
     width: 100%;
     max-width: 500px;
+    box-sizing: border-box;
     padding: 2.25rem;
     background-color: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.07);
@@ -305,7 +313,7 @@
 }
 
 .qrTitle {
-    font-size: 1.5rem;
+    font-size: clamp(1.25rem, 3.2vw, 1.5rem);
     font-weight: 800;
     color: #111827;
     margin: 0 0 0.45rem 0;
@@ -426,6 +434,161 @@
     }
     100% {
         opacity: 0.4;
+    }
+}
+
+/* =========================================================
+   Responsive Breakpoints (Mobile-Down Cascade)
+   ========================================================= */
+@media (max-width: 980px) {
+    .selectionWrapper {
+        padding: 2rem;
+    }
+
+    .headerArea {
+        margin-bottom: 1.5rem;
+    }
+
+    .cardsContainer {
+        gap: 1rem;
+    }
+
+    .deviceCard {
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .selectionWrapper {
+        padding: 1.4rem 1.15rem;
+        border-radius: 20px;
+    }
+
+    .headerArea {
+        margin-bottom: 1.25rem;
+    }
+
+    .subtitle {
+        font-size: 0.85rem;
+    }
+
+    .cardsContainer {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+    }
+
+    .deviceCard {
+        padding: 1.15rem;
+        border-radius: 16px;
+    }
+
+    .cardTopRow {
+        margin-bottom: 0.85rem;
+    }
+
+    .cardIcon,
+    .cardIconMobile {
+        width: 38px;
+        height: 38px;
+    }
+
+    .cardContent {
+        margin-bottom: 1rem;
+    }
+
+    .cardContent h3 {
+        font-size: 1.0625rem;
+    }
+
+    .cardContent p {
+        font-size: 0.85rem;
+    }
+
+    .primaryBtn,
+    .secondaryBtn {
+        height: 42px;
+        font-size: 0.875rem;
+    }
+
+    .qrModal {
+        padding: 1.5rem 1.15rem;
+        border-radius: 20px;
+    }
+
+    .qrSubtitle {
+        font-size: 0.84rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .instructionSteps {
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .stepCard {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.7rem 0.85rem;
+    }
+
+    .stepNumber {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .selectionWrapper {
+        padding: 1.15rem 0.95rem;
+        border-radius: 18px;
+    }
+
+    .stepPill {
+        padding: 0.22rem 0.65rem;
+        font-size: 0.72rem;
+        margin-bottom: 0.55rem;
+    }
+
+    .deviceCard {
+        padding: 1rem;
+    }
+
+    .cardContent h3 {
+        font-size: 1rem;
+    }
+
+    .cardContent p {
+        font-size: 0.82rem;
+    }
+
+    .primaryBtn,
+    .secondaryBtn {
+        height: 40px;
+        font-size: 0.84rem;
+    }
+
+    .qrModal {
+        padding: 1.25rem 0.95rem;
+        border-radius: 18px;
+    }
+
+    .closeBtn {
+        top: 0.85rem;
+        right: 0.85rem;
+        width: 30px;
+        height: 30px;
+    }
+
+    .qrContainerWrapper {
+        padding: 0.95rem;
+        margin-bottom: 1.15rem;
+    }
+
+    .statusBox {
+        padding-top: 0.9rem;
+        font-size: 0.8125rem;
     }
 }
 
