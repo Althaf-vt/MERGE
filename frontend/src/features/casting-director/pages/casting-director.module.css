@@ -172,7 +172,7 @@
 
 .headerTitle {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: clamp(0.95rem, 2.2vw, 1.0625rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #111827;
@@ -198,6 +198,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     color: #5b21b6;
+    white-space: nowrap;
 }
 
 .progressTrack {
@@ -478,6 +479,179 @@
     color: #9ca3af;
     box-shadow: none;
     cursor: not-allowed;
+}
+
+/* =========================================================
+   Responsive Breakpoints (Mobile-Down Cascade)
+   ========================================================= */
+@media (max-width: 980px) {
+    .pageContainer {
+        padding: var(--top-nav-clearance, 5.5rem) 1.25rem 1.25rem;
+    }
+
+    .chatWindow {
+        max-width: 640px;
+    }
+
+    .header {
+        padding: 1rem 1.25rem;
+    }
+
+    .transcriptArea {
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .pageContainer {
+        padding: var(--top-nav-clearance, 5.5rem) 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chatWindow {
+        max-height: none;
+        border-radius: 20px;
+    }
+
+    .header {
+        padding: 0.85rem 1rem;
+        gap: 0.75rem;
+    }
+
+    .directorMedallion {
+        width: 36px;
+        height: 36px;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .progressTrack {
+        width: 68px;
+        height: 4px;
+    }
+
+    .progressLabel {
+        font-size: 0.72rem;
+    }
+
+    .transcriptArea {
+        padding: 1rem;
+        gap: 0.8rem;
+    }
+
+    .bubble {
+        max-width: min(82%, 24rem);
+        padding: 0.5rem 0.78rem;
+    }
+
+    .messageText {
+        font-size: 0.875rem;
+        line-height: 1.45;
+    }
+
+    .inputArea {
+        padding: 0.75rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .composerShell {
+        padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+        border-radius: 20px;
+    }
+
+    .textInput {
+        font-size: 0.875rem;
+        padding: 0.42rem 0;
+    }
+
+    .sendButton {
+        width: 34px;
+        height: 34px;
+    }
+
+    .loadingCard {
+        padding: 1.85rem 1.35rem;
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pageContainer {
+        padding: var(--top-nav-clearance, 5.25rem) 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chatWindow {
+        border-radius: 18px;
+    }
+
+    .header {
+        padding: 0.75rem 0.85rem;
+        gap: 0.6rem;
+    }
+
+    .headerIdentity {
+        gap: 0.65rem;
+    }
+
+    .directorMedallion {
+        width: 34px;
+        height: 34px;
+    }
+
+    .liveDot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .progressTrack {
+        width: 56px;
+    }
+
+    .transcriptArea {
+        padding: 0.8rem 0.75rem;
+        gap: 0.7rem;
+    }
+
+    .messageRow {
+        gap: 0.45rem;
+    }
+
+    .miniAvatar {
+        width: 24px;
+        height: 24px;
+    }
+
+    .bubble {
+        max-width: 85%;
+        padding: 0.48rem 0.72rem;
+        border-radius: 1rem;
+    }
+
+    .messageText {
+        font-size: 0.84rem;
+    }
+
+    .analyzingBanner {
+        font-size: 0.76rem;
+        padding: 0.55rem 0.9rem;
+    }
+
+    .inputArea {
+        padding: 0.65rem 0.7rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .composerShell {
+        padding: 0.3rem 0.35rem 0.3rem 0.78rem;
+    }
+
+    .textInput {
+        font-size: 0.84rem;
+    }
+
+    .sendButton {
+        width: 32px;
+        height: 32px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
