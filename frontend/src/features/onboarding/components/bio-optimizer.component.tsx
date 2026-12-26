@@ -101,9 +101,7 @@ export const BioOptimizer = () => {
         >
             <div className={styles.header}>
                 <h1 className={styles.title}>What makes you, you?</h1>
-                <p className={styles.subtitle}>
-                    Select up to 5 traits and interests. Our AI will craft tailored bio options from your mix.
-                </p>
+                <p className={styles.subtitle}>Pick up to 5 traits and interests to craft your bio.</p>
             </div>
 
             <AnimatePresence>
