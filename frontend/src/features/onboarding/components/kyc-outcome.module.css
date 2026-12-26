@@ -102,7 +102,7 @@
 
 /* ==== Typography ==== */
 .title {
-    font-size: 1.9rem;
+    font-size: clamp(1.4rem, 3.8vw, 1.9rem);
     font-weight: 800;
     margin: 0 0 0.5rem 0;
     color: #111827;
@@ -343,6 +343,10 @@
     margin-top: 1px;
 }
 
+.infoContent {
+    min-width: 0;
+}
+
 .infoContent h4 {
     margin: 0 0 0.25rem 0;
     font-size: 0.925rem;
@@ -369,6 +373,7 @@
     font-weight: 700;
     color: #5b21b6;
     margin-bottom: 0.55rem;
+    white-space: nowrap;
 }
 
 .notificationNote {
@@ -481,6 +486,154 @@
 .dataCard strong {
     color: #111827;
     font-weight: 600;
+}
+
+/* =========================================================
+   Responsive Breakpoints (Mobile-Down Cascade)
+   ========================================================= */
+@media (max-width: 980px) {
+    .wrapper {
+        padding: 2rem 1.85rem 1.75rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .wrapper {
+        padding: 1.5rem 1.25rem 1.35rem;
+        border-radius: 20px;
+    }
+
+    .topMedallionWrap {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0.8rem;
+    }
+
+    .topMedallion {
+        width: 52px;
+        height: 52px;
+    }
+
+    .pillBadgeSuccess,
+    .pillBadgeError,
+    .pillBadgeNeutral {
+        padding: 0.25rem 0.72rem;
+        font-size: 0.74rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .subtitle {
+        font-size: 0.85rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .card {
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        margin-bottom: 0.85rem;
+    }
+
+    .checklistGrid,
+    .tipsList {
+        gap: 0.55rem 0.65rem;
+    }
+
+    .checklistGrid li,
+    .tipsList li {
+        font-size: 0.78rem;
+        gap: 0.42rem;
+    }
+
+    .checkCircle {
+        width: 18px;
+        height: 18px;
+    }
+
+    .stepperList {
+        gap: 0.65rem;
+    }
+
+    .stepperList li {
+        font-size: 0.82rem;
+        gap: 0.6rem;
+    }
+
+    .infoBoxGrey,
+    .infoBoxPurple {
+        padding: 0.85rem 0.95rem;
+        border-radius: 14px;
+        margin-bottom: 1.05rem;
+    }
+
+    .infoBoxGrey p,
+    .infoContent p {
+        font-size: 0.8125rem;
+    }
+
+    .estimatedTime {
+        font-size: 0.74rem;
+        padding: 0.22rem 0.6rem;
+    }
+
+    .primaryBtn {
+        height: 42px;
+        font-size: 0.875rem;
+    }
+
+    .ghostBtn {
+        height: 34px;
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .wrapper {
+        padding: 1.25rem 1rem 1.15rem;
+        border-radius: 18px;
+    }
+
+    .topMedallionWrap {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 0.7rem;
+    }
+
+    .topMedallion {
+        width: 46px;
+        height: 46px;
+    }
+
+    .subtitle {
+        font-size: 0.8125rem;
+        margin-bottom: 0.95rem;
+    }
+
+    .checklistGrid li,
+    .tipsList li {
+        font-size: 0.74rem;
+    }
+
+    .errorReasonHeader {
+        gap: 0.65rem;
+    }
+
+    .errorIconBox {
+        width: 34px;
+        height: 34px;
+    }
+
+    .errorTitle {
+        font-size: 0.9rem;
+    }
+
+    .errorDescription {
+        font-size: 0.78rem;
+    }
+
+    .primaryBtn {
+        height: 40px;
+        font-size: 0.85rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
