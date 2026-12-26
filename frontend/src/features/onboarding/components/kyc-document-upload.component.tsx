@@ -7,6 +7,7 @@ import styles from './kyc-document-upload.module.css';
 import { useAppDispatch } from '../../../app/hooks';
 import { setExtractedData, setKycStep } from '../slices/kyc.slice';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { getInitialCameraStep } from '../../../shared/utils/device.util';
 
 const formatFileSize = (bytes: number): string => {
     if (bytes < 1024) return `${bytes} B`;
@@ -156,7 +157,7 @@ export const KycDocumentUpload = () => {
             if (result.data?.extractedData) {
                 dispatch(setExtractedData(result.data.extractedData));
             }
-            dispatch(setKycStep('DEVICE_SELECTION'));
+            dispatch(setKycStep(getInitialCameraStep()));
         } catch (err: unknown) {
             console.error(err);
             setError(getErrorMessage(err, 'Verification failed. Please make sure the file is valid and unmodified.'));

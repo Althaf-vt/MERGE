@@ -6,6 +6,7 @@ import { io, type Socket } from 'socket.io-client';
 import { setKycStep } from '../slices/kyc.slice';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion/motion.constants';
 import { getErrorMessage } from '../../../shared/utils/error.util';
+import { isMobileDevice } from '../../../shared/utils/device.util';
 import styles from './device-selection.module.css';
 import QRCode from 'react-qr-code';
 
@@ -19,6 +20,12 @@ export const DeviceSelection = () => {
     const [sessionData, setSessionData] = useState<{ id: string; url: string } | null>(null);
     const [socketStatus, setSocketStatus] = useState<string>('Waiting for phone connection...');
     const [primaryHovered, setPrimaryHovered] = useState(false);
+
+    useEffect(() => {
+        if (mode === 'SELECTION' && isMobileDevice()) {
+            dispatch(setKycStep('LIVE_SELFIE'));
+        }
+    }, [mode, dispatch]);
 
     useEffect(() => {
         let socket: Socket;
