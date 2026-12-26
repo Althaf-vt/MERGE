@@ -86,7 +86,9 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
 
     const [stream, setStream] = useState<MediaStream | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [isCapturing, setIsCapturing] = useState(false);
+    const [isFlashing, setIsFlashing] = useState(false);
+    const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [ctaHovered, setCtaHovered] = useState(false);
 
     const [submitSelfie, { isLoading }] = useSubmitLiveSelfieMutation();
@@ -151,43 +153,71 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
         };
     }, []);
 
-    const handleCapture = async () => {
-        if (!videoRef.current || !canvasRef.current) return;
-        setIsCapturing(true);
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
+
+    const handleTakePhoto = () => {
+        if (!videoRef.current || !canvasRef.current || !stream) return;
 
         const video = videoRef.current;
         const canvas = canvasRef.current;
         const context = canvas.getContext('2d');
+        if (!context) return;
 
-        if (context) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
 
-            canvas.toBlob(
-                async (blob) => {
-                    if (!blob) {
-                        setError('Failed to process image.');
-                        setIsCapturing(false);
-                        return;
-                    }
+        // Mirror horizontally to match the live viewfinder preview
+        context.save();
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        context.restore();
 
-                    const file = new File([blob], 'live-selfie.jpg', { type: 'image/jpeg' });
-                    const formData = new FormData();
-                    formData.append('selfie', file);
+        setIsFlashing(true);
+        setTimeout(() => setIsFlashing(false), 320);
 
-                    try {
-                        await submitSelfie(formData).unwrap();
-                        stream?.getTracks().forEach((t) => t.stop());
-                        onSuccess();
-                    } catch (err: unknown) {
-                        setError(getErrorMessage(err, 'Verification failed. Please try again.'));
-                        setIsCapturing(false);
-                    }
-                },
-                'image/jpeg',
-                0.9,
-            );
+        canvas.toBlob(
+            (blob) => {
+                if (!blob) {
+                    setError('Failed to process image. Please try again.');
+                    return;
+                }
+                const nextUrl = URL.createObjectURL(blob);
+                setCapturedBlob(blob);
+                setPreviewUrl(nextUrl);
+            },
+            'image/jpeg',
+            0.92,
+        );
+    };
+
+    const handleRetake = () => {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+        setCapturedBlob(null);
+        setPreviewUrl(null);
+    };
+
+    const handleConfirmUpload = async () => {
+        if (!capturedBlob) return;
+
+        const file = new File([capturedBlob], 'live-selfie.jpg', { type: 'image/jpeg' });
+        const formData = new FormData();
+        formData.append('selfie', file);
+
+        try {
+            await submitSelfie(formData).unwrap();
+            stream?.getTracks().forEach((t) => t.stop());
+            onSuccess();
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Verification failed. Please try again.'));
         }
     };
 
@@ -254,7 +284,7 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
         );
     }
 
-    const isBusy = isLoading || isCapturing;
+    const isPreviewMode = Boolean(previewUrl);
 
     return (
         <div className={styles.container}>
@@ -345,103 +375,231 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                 transition={{ duration: 0.5, delay: shouldReduceMotion ? 0 : 0.08, ease: EXPO_EASE }}
             >
                 <div className={styles.cameraCard}>
-                    <div className={styles.videoContainer}>
-                        <video ref={videoRef} autoPlay playsInline muted className={styles.videoStream} />
+                    <div className={styles.viewfinder}>
+                        <video
+                            ref={videoRef}
+                            autoPlay
+                            playsInline
+                            muted
+                            className={`${styles.videoStream} ${isPreviewMode ? styles.videoHidden : ''}`}
+                        />
 
                         <AnimatePresence>
-                            {isCapturing && !shouldReduceMotion && (
+                            {isPreviewMode && previewUrl && (
+                                <motion.img
+                                    key="captured-preview"
+                                    src={previewUrl}
+                                    alt="Captured selfie preview"
+                                    className={styles.previewImage}
+                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.25, ease: SILK_EASE }}
+                                />
+                            )}
+                        </AnimatePresence>
+
+                        <AnimatePresence>
+                            {isFlashing && !shouldReduceMotion && (
                                 <motion.div
                                     key="shutter-flash"
                                     className={styles.shutterFlash}
-                                    initial={{ opacity: 0.65 }}
+                                    initial={{ opacity: 0.7 }}
                                     animate={{ opacity: 0 }}
                                     exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.35, ease: SILK_EASE }}
+                                    transition={{ duration: 0.32, ease: SILK_EASE }}
                                     aria-hidden="true"
                                 />
                             )}
                         </AnimatePresence>
 
-                        <div className={styles.videoOverlay}>
-                            <motion.div
-                                className={styles.faceGuideOval}
-                                animate={
-                                    stream && !isBusy && !shouldReduceMotion ? { scale: [1, 1.025, 1] } : { scale: 1 }
-                                }
-                                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                            >
-                                {!stream && (
-                                    <div className={styles.cameraPlaceholder}>
-                                        <div className={styles.cameraIconCircle} aria-hidden="true">
-                                            <svg
-                                                width="22"
-                                                height="22"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="#6D28D9"
-                                                strokeWidth="1.8"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                                <circle cx="12" cy="13" r="4" />
-                                            </svg>
-                                        </div>
-                                        <h3>Allow Camera Access</h3>
-                                        <p>We need access to your camera to take a quick verification selfie.</p>
-                                    </div>
-                                )}
-                            </motion.div>
+                        {/* Modern SVG Vignette + Oval Reticle */}
+                        {!isPreviewMode && (
+                            <div className={styles.reticleOverlay} aria-hidden="true">
+                                <svg
+                                    className={styles.reticleSvg}
+                                    viewBox="0 0 400 300"
+                                    preserveAspectRatio="xMidYMid slice"
+                                >
+                                    <defs>
+                                        <mask id="selfie-oval-mask">
+                                            <rect width="400" height="300" fill="white" />
+                                            <ellipse cx="200" cy="144" rx="84" ry="108" fill="black" />
+                                        </mask>
+                                        <linearGradient id="selfie-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stopColor="#A78BFA" />
+                                            <stop offset="50%" stopColor="#FFFFFF" />
+                                            <stop offset="100%" stopColor="#F472B6" />
+                                        </linearGradient>
+                                    </defs>
+                                    <rect
+                                        width="400"
+                                        height="300"
+                                        fill="rgba(15, 23, 42, 0.44)"
+                                        mask="url(#selfie-oval-mask)"
+                                    />
+                                    <ellipse
+                                        cx="200"
+                                        cy="144"
+                                        rx="84"
+                                        ry="108"
+                                        fill="none"
+                                        stroke={stream ? 'url(#selfie-ring-grad)' : 'rgba(255, 255, 255, 0.45)'}
+                                        strokeWidth="2.5"
+                                    />
+                                </svg>
+                            </div>
+                        )}
 
-                            <AnimatePresence>
-                                {stream && (
-                                    <motion.div
-                                        key="frame-prompt"
-                                        className={styles.overlayTextPill}
-                                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0 }}
-                                        transition={{ duration: 0.3, ease: SILK_EASE }}
-                                    >
-                                        {isBusy ? 'Verifying your selfie...' : 'Position your face inside the frame'}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                        {/* Top Floating Status Pill */}
+                        <div className={styles.topHud}>
+                            <div className={styles.hudPill}>
+                                <span
+                                    className={`${styles.statusDot} ${
+                                        isPreviewMode ? styles.statusDotCaptured : stream ? styles.statusDotActive : ''
+                                    }`}
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    {isPreviewMode
+                                        ? 'Photo captured'
+                                        : stream
+                                          ? 'Camera active'
+                                          : 'Connecting camera...'}
+                                </span>
+                            </div>
                         </div>
+
+                        {/* Waiting for Camera Placeholder */}
+                        {!stream && !isPreviewMode && (
+                            <div className={styles.cameraPlaceholder}>
+                                <div className={styles.cameraIconCircle} aria-hidden="true">
+                                    <svg
+                                        width="22"
+                                        height="22"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="#6D28D9"
+                                        strokeWidth="1.8"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                        <circle cx="12" cy="13" r="4" />
+                                    </svg>
+                                </div>
+                                <h3>Allow Camera Access</h3>
+                                <p>We need access to your camera to take a quick verification selfie.</p>
+                            </div>
+                        )}
+
+                        {/* Bottom Floating Guidance Pill */}
+                        <AnimatePresence mode="wait">
+                            {stream && !isPreviewMode && (
+                                <motion.div
+                                    key="live-hint"
+                                    className={styles.bottomHintPill}
+                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.25, ease: SILK_EASE }}
+                                >
+                                    Center your face inside the oval
+                                </motion.div>
+                            )}
+                            {isPreviewMode && (
+                                <motion.div
+                                    key="preview-hint"
+                                    className={styles.bottomHintPill}
+                                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.25, ease: SILK_EASE }}
+                                >
+                                    {isLoading
+                                        ? 'Verifying your selfie...'
+                                        : 'Make sure your face is clear and well-lit'}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         <canvas ref={canvasRef} style={{ display: 'none' }} />
                     </div>
 
-                    <div className={styles.statusBar}>
-                        <div className={styles.statusIndicator}>
-                            <span
-                                className={`${styles.statusDot} ${stream ? styles.statusDotActive : ''}`}
-                                aria-hidden="true"
-                            />
-                            <span>{stream ? 'Camera Active' : 'Connecting Camera...'}</span>
-                        </div>
-                        <span className={styles.cameraTag}>{stream ? 'Ready' : 'Waiting'}</span>
-                    </div>
+                    <AnimatePresence mode="wait">
+                        {isPreviewMode ? (
+                            <motion.div
+                                key="preview-actions"
+                                className={styles.previewActionRow}
+                                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.22, ease: SILK_EASE }}
+                            >
+                                <motion.button
+                                    type="button"
+                                    onClick={handleRetake}
+                                    disabled={isLoading}
+                                    className={styles.secondaryBtn}
+                                    whileHover={isLoading || shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={isLoading || shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                    transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+                                >
+                                    Retake
+                                </motion.button>
 
-                    <div className={styles.actionRow}>
-                        <motion.button
-                            type="button"
-                            onClick={handleCapture}
-                            className={styles.primaryBtn}
-                            disabled={isBusy || !stream}
-                            onMouseEnter={() => setCtaHovered(true)}
-                            onMouseLeave={() => setCtaHovered(false)}
-                            whileHover={isBusy || !stream || shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
-                            whileTap={isBusy || !stream || shouldReduceMotion ? undefined : { scale: 0.97 }}
-                            transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-                        >
-                            <span>{isLoading ? 'Verifying Selfie...' : 'Capture & Continue'}</span>
-                            {!isLoading && (
-                                <motion.span
-                                    className={styles.btnArrow}
-                                    animate={shouldReduceMotion ? undefined : { x: ctaHovered ? 4 : 0 }}
-                                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                                    aria-hidden="true"
+                                <motion.button
+                                    type="button"
+                                    onClick={handleConfirmUpload}
+                                    disabled={isLoading}
+                                    className={styles.primaryBtn}
+                                    onMouseEnter={() => setCtaHovered(true)}
+                                    onMouseLeave={() => setCtaHovered(false)}
+                                    whileHover={isLoading || shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
+                                    whileTap={isLoading || shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                    transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+                                >
+                                    <span>{isLoading ? 'Verifying Selfie...' : 'Use This Photo'}</span>
+                                    {!isLoading && (
+                                        <motion.span
+                                            className={styles.btnArrow}
+                                            animate={shouldReduceMotion ? undefined : { x: ctaHovered ? 4 : 0 }}
+                                            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                                            aria-hidden="true"
+                                        >
+                                            <svg
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M5 12h14M12 5l7 7-7 7" />
+                                            </svg>
+                                        </motion.span>
+                                    )}
+                                </motion.button>
+                            </motion.div>
+                        ) : (
+                            <motion.div
+                                key="capture-action"
+                                className={styles.actionRow}
+                                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.22, ease: SILK_EASE }}
+                            >
+                                <motion.button
+                                    type="button"
+                                    onClick={handleTakePhoto}
+                                    className={styles.primaryBtn}
+                                    disabled={!stream}
+                                    whileHover={!stream || shouldReduceMotion ? undefined : { y: -2, scale: 1.01 }}
+                                    whileTap={!stream || shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                    transition={{ type: 'spring', stiffness: 400, damping: 26 }}
                                 >
                                     <svg
                                         width="17"
@@ -449,16 +607,19 @@ export const LiveSelfieCapture: React.FC<LiveSelfieCaptureProps> = ({ onSuccess 
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        strokeWidth="2.2"
+                                        strokeWidth="2"
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
+                                        aria-hidden="true"
                                     >
-                                        <path d="M5 12h14M12 5l7 7-7 7" />
+                                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                        <circle cx="12" cy="13" r="4" />
                                     </svg>
-                                </motion.span>
-                            )}
-                        </motion.button>
-                    </div>
+                                    <span>Take Photo</span>
+                                </motion.button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </motion.div>
         </div>
