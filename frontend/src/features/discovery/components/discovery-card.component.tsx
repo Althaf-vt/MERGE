@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { DiscoveryCardProps } from '../types/discovery.types';
 import styles from './discovery-card.module.css';
 
 export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, onViewProfile, children }) => {
+    const shouldReduceMotion = useReducedMotion();
     const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
     const imageError = Boolean(profile.primaryPhotoUrl && failedPhotoUrl === profile.primaryPhotoUrl);
 
@@ -40,12 +42,15 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, onViewPro
                 </div>
 
                 {onViewProfile && (
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.viewProfileButton}
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => onViewProfile(profile)}
                         aria-label={`View full profile of ${displayName}`}
+                        whileHover={shouldReduceMotion ? undefined : { y: -1, scale: 1.02 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                     >
                         <span>View Profile</span>
                         <svg
@@ -61,7 +66,7 @@ export const DiscoveryCard: React.FC<DiscoveryCardProps> = ({ profile, onViewPro
                         >
                             <polyline points="9 18 15 12 9 6" />
                         </svg>
-                    </button>
+                    </motion.button>
                 )}
             </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, type Variants } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
 import { useDiscoveryFeed } from '../hooks/use-discovery-feed.hook';
 import { DEFAULT_DISCOVERY_QUERY, PRIORITY_INTRO_CONSTANTS, SCROLL_CONFIG } from '../constants/discovery.constants';
 import type { DiscoveryRecommendationDto, ExitDirection } from '../types/discovery.types';
@@ -42,6 +42,7 @@ const emptyStateVariants: Variants = {
 
 export const DiscoveryPage: React.FC = () => {
     const navigate = useNavigate();
+    const shouldReduceMotion = useReducedMotion();
 
     const [isPriorityIntroOpen, setIsPriorityIntroOpen] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -95,7 +96,8 @@ export const DiscoveryPage: React.FC = () => {
         actions,
     } = useDiscoveryFeed({ limit: DEFAULT_DISCOVERY_QUERY.limit });
 
-    const isGestureBlocked = isPriorityIntroOpen || isFilterOpen || isFetching || isActionLoading;
+    const isPriorityModalVisible = isPriorityIntroOpen && priorityCreditsEnabled;
+    const isGestureBlocked = isPriorityModalVisible || isFilterOpen || isFetching || isActionLoading;
 
     // --- Action Handlers with Directional Card Exit ---
     const handlePass = useCallback(async () => {
@@ -141,12 +143,6 @@ export const DiscoveryPage: React.FC = () => {
             // Handled and surfaced via actionError in feed hook; candidate card remains intact
         }
     }, [actions]);
-
-    useEffect(() => {
-        if (!priorityCreditsEnabled && isPriorityIntroOpen) {
-            setIsPriorityIntroOpen(false);
-        }
-    }, [priorityCreditsEnabled, isPriorityIntroOpen]);
 
     const handleConfirmPriorityIntro = async (message: string) => {
         if (!priorityCreditsEnabled) return;
@@ -275,9 +271,9 @@ export const DiscoveryPage: React.FC = () => {
                                 aria-label="Filter recommendations"
                                 className={`${styles.filterButton} ${isFilterActive ? styles.filterButtonActive : ''}`}
                                 onClick={() => setIsFilterOpen(true)}
-                                whileHover={{ scale: 1.06 }}
-                                whileTap={{ scale: 0.94 }}
-                                transition={{ duration: 0.2, ease: SILK_EASE }}
+                                whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+                                whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: SILK_EASE }}
                             >
                                 <svg
                                     width="18"
@@ -307,26 +303,35 @@ export const DiscoveryPage: React.FC = () => {
             </div>
 
             <div className={styles.deckWrapper}>
-                {actionError && (
-                    <div className={styles.actionErrorBanner} role="alert">
-                        <span className={styles.actionErrorText}>{actionError}</span>
-                        <button
-                            type="button"
-                            className={styles.actionErrorClose}
-                            onClick={clearActionError}
-                            aria-label="Dismiss error"
+                <AnimatePresence>
+                    {actionError && (
+                        <motion.div
+                            className={styles.actionErrorBanner}
+                            role="alert"
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: SILK_EASE }}
                         >
-                            &times;
-                        </button>
-                    </div>
-                )}
+                            <span className={styles.actionErrorText}>{actionError}</span>
+                            <button
+                                type="button"
+                                className={styles.actionErrorClose}
+                                onClick={clearActionError}
+                                aria-label="Dismiss error"
+                            >
+                                &times;
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 <main className={styles.stage}>
                     <motion.div
                         className={styles.cardFrame}
-                        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.65, ease: EXPO_EASE }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.55, ease: EXPO_EASE }}
                     >
                         {isLoading ? (
                             <div className={styles.skeletonCard} aria-busy="true">
@@ -355,9 +360,15 @@ export const DiscoveryPage: React.FC = () => {
                                 <p className={styles.errorText}>
                                     Unable to load new profiles right now. Please try again.
                                 </p>
-                                <button type="button" className={styles.retryButton} onClick={() => refetch()}>
+                                <motion.button
+                                    type="button"
+                                    className={styles.retryButton}
+                                    onClick={() => refetch()}
+                                    whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                                >
                                     Try Again
-                                </button>
+                                </motion.button>
                             </div>
                         ) : (
                             <>
