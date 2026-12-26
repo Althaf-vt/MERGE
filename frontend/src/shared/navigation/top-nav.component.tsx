@@ -196,7 +196,13 @@ export const TopNav = () => {
             </AnimatePresence>
 
             <header className={styles.navWrapper}>
-                <nav className={styles.navContainer} aria-label="Primary navigation">
+                <motion.nav
+                    className={styles.navContainer}
+                    aria-label="Primary navigation"
+                    initial={reduced ? false : { opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, ease: EXPO_EASE }}
+                >
                     {/* Left: Brand Logo */}
                     <Link
                         to={APP_ROUTES.PUBLIC.LANDING}
@@ -241,7 +247,7 @@ export const TopNav = () => {
                                                     transition={{
                                                         type: 'spring',
                                                         stiffness: 320,
-                                                        damping: 24,
+                                                        damping: 26,
                                                         mass: 0.9,
                                                     }}
                                                     aria-hidden="true"
@@ -257,14 +263,21 @@ export const TopNav = () => {
                                         )}
                                         <span className={styles.navLinkContent}>
                                             <span>{item.label}</span>
-                                            {item.badge !== undefined && item.badge > 0 && (
-                                                <span
-                                                    className={styles.unreadBadge}
-                                                    aria-label={`${item.badge} unread messages`}
-                                                >
-                                                    {item.badge > 99 ? '99+' : item.badge}
-                                                </span>
-                                            )}
+                                            <AnimatePresence>
+                                                {item.badge !== undefined && item.badge > 0 && (
+                                                    <motion.span
+                                                        key="nav-unread-badge"
+                                                        className={styles.unreadBadge}
+                                                        aria-label={`${item.badge} unread messages`}
+                                                        initial={reduced ? false : { scale: 0.7, opacity: 0 }}
+                                                        animate={{ scale: 1, opacity: 1 }}
+                                                        exit={reduced ? { opacity: 0 } : { scale: 0.7, opacity: 0 }}
+                                                        transition={{ duration: reduced ? 0 : 0.18, ease: SILK_EASE }}
+                                                    >
+                                                        {item.badge > 99 ? '99+' : item.badge}
+                                                    </motion.span>
+                                                )}
+                                            </AnimatePresence>
                                         </span>
                                     </Link>
                                 );
@@ -279,14 +292,16 @@ export const TopNav = () => {
                         {isInitializing ? (
                             <div className={styles.authSkeleton} />
                         ) : isAuthenticated ? (
-                            <button
+                            <motion.button
                                 type="button"
-                                onClick={handleLogout}
+                                onClick={() => setIsLogoutConfirmOpen(true)}
                                 className={`${styles.logoutBtn} ${styles.desktopOnly}`}
                                 disabled={isLoading}
+                                whileHover={isLoading || reduced ? undefined : { y: -1 }}
+                                whileTap={isLoading || reduced ? undefined : { scale: 0.97 }}
                             >
-                                {isLoading ? 'Logging out...' : 'Logout'}
-                            </button>
+                                {isLoading ? 'Logging out...' : 'Log Out'}
+                            </motion.button>
                         ) : (
                             <div className={styles.guestActions}>
                                 <Link to={APP_ROUTES.PUBLIC.LOGIN} className={styles.textBtn}>
@@ -322,7 +337,7 @@ export const TopNav = () => {
                             </motion.button>
                         )}
                     </div>
-                </nav>
+                </motion.nav>
 
                 {/* Mobile Dropdown Menu */}
                 <AnimatePresence>
