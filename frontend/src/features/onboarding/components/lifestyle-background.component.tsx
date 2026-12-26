@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAppSelector, useAppDispatch } from '../../../app/hooks';
+import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { useUpdateLifestyleMutation } from '../api/profile.api';
 import { setCredentials } from '../../auth/slices/auth.slice';
 import { getErrorMessage } from '../../../shared/utils/error.util';
@@ -21,6 +24,7 @@ import type { LifestyleBackgroundProps } from '../types';
 export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSuccess }) => {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    const reduced = useReducedMotion();
     const user = useAppSelector((state) => state.auth.user);
     const accessToken = useAppSelector((state) => state.auth.accessToken);
     // Reference previously saved profile fields if user returns to this screen
@@ -123,12 +127,15 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
         }
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
+    const handleSelectChange = (name: keyof typeof formData, value: string) => {
         setFormData((prev) => ({ ...prev, [name]: value }));
         if (fieldErrors[name]) {
             setFieldErrors((prev) => ({ ...prev, [name]: '' }));
         }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        handleSelectChange(e.target.name as keyof typeof formData, e.target.value);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -171,7 +178,12 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
     };
 
     return (
-        <div className={styles.glassContainer}>
+        <motion.div
+            className={styles.glassContainer}
+            initial={reduced ? false : { opacity: 0, y: 12, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.36, ease: EXPO_EASE }}
+        >
             <div className={styles.header}>
                 <h1 className={styles.title}>Lifestyle & Background</h1>
                 <p className={styles.subtitle}>
@@ -179,27 +191,56 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
                 </p>
             </div>
 
-            {error && <div className={styles.errorBanner}>{error}</div>}
+            <AnimatePresence>
+                {error && (
+                    <motion.div
+                        key="lifestyle-error-banner"
+                        className={styles.errorBanner}
+                        role="alert"
+                        initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: reduced ? 0 : 0.2, ease: SILK_EASE }}
+                    >
+                        {error}
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <form onSubmit={handleSubmit} noValidate>
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.04, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Career & Education</h3>
                     <div className={styles.grid}>
                         <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
                             <label className={styles.label}>Education / Degrees *</label>
                             <div className={styles.tagContainer}>
-                                {educationTags.map((tag) => (
-                                    <span key={tag} className={styles.tagChip}>
-                                        {tag}
-                                        <button
-                                            type="button"
-                                            className={styles.tagRemoveBtn}
-                                            onClick={() => handleRemoveEducation(tag)}
+                                <AnimatePresence>
+                                    {educationTags.map((tag) => (
+                                        <motion.span
+                                            key={tag}
+                                            className={styles.tagChip}
+                                            initial={reduced ? false : { opacity: 0, scale: 0.85 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                                            transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
                                         >
-                                            ×
-                                        </button>
-                                    </span>
-                                ))}
+                                            <span>{tag}</span>
+                                            <button
+                                                type="button"
+                                                className={styles.tagRemoveBtn}
+                                                aria-label={`Remove ${tag}`}
+                                                onClick={() => handleRemoveEducation(tag)}
+                                            >
+                                                ×
+                                            </button>
+                                        </motion.span>
+                                    ))}
+                                </AnimatePresence>
                                 <input
                                     className={styles.tagInput}
                                     value={educationInput}
@@ -237,178 +278,175 @@ export const LifestyleBackground: React.FC<LifestyleBackgroundProps> = ({ onSucc
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Income Range (Annual) *</label>
-                            <select
-                                required
-                                name="incomeRange"
+                            <label id="lifestyle-income-label" className={styles.label}>
+                                Income Range (Annual) *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-income-label"
                                 value={formData.incomeRange}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="">Select Annual Income</option>
-                                {INCOME_RANGES.map((inc) => (
-                                    <option key={inc} value={inc}>
-                                        {inc}
-                                    </option>
-                                ))}
-                            </select>
+                                options={INCOME_RANGES.map((inc) => ({ value: inc, label: inc }))}
+                                includeEmptyOption
+                                emptyOptionLabel="Select Annual Income"
+                                onChange={(val) => handleSelectChange('incomeRange', val)}
+                            />
                             {fieldErrors.incomeRange && (
                                 <span className={styles.fieldError}>{fieldErrors.incomeRange}</span>
                             )}
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.08, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Values & Accessibility</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Religion / Worldview *</label>
-                            <select
-                                required
-                                name="religion"
+                            <label id="lifestyle-religion-label" className={styles.label}>
+                                Religion / Worldview *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-religion-label"
                                 value={formData.religion}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="">Select Belief System</option>
-                                {RELIGION_OPTIONS.map((rel) => (
-                                    <option key={rel} value={rel}>
-                                        {rel}
-                                    </option>
-                                ))}
-                            </select>
+                                options={RELIGION_OPTIONS.map((rel) => ({ value: rel, label: rel }))}
+                                includeEmptyOption
+                                emptyOptionLabel="Select Belief System"
+                                onChange={(val) => handleSelectChange('religion', val)}
+                            />
                             {fieldErrors.religion && <span className={styles.fieldError}>{fieldErrors.religion}</span>}
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Disability Option *</label>
-                            <select
-                                required
-                                name="disability"
+                            <label id="lifestyle-disability-label" className={styles.label}>
+                                Disability Option *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-disability-label"
                                 value={formData.disability}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {DISABILITY_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={DISABILITY_OPTIONS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('disability', val);
+                                }}
+                            />
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.12, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Daily Habits</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Dietary Preference *</label>
-                            <select
-                                required
-                                name="diet"
+                            <label id="lifestyle-diet-label" className={styles.label}>
+                                Dietary Preference *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-diet-label"
                                 value={formData.diet}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {DIET_OPTIONS.map((d) => (
-                                    <option key={d.value} value={d.value}>
-                                        {d.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={DIET_OPTIONS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('diet', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Smoking Habit *</label>
-                            <select
-                                required
-                                name="smokingHabit"
+                            <label id="lifestyle-smoking-label" className={styles.label}>
+                                Smoking Habit *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-smoking-label"
                                 value={formData.smokingHabit}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {SMOKING_HABITS.map((s) => (
-                                    <option key={s.value} value={s.value}>
-                                        {s.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={SMOKING_HABITS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('smokingHabit', val);
+                                }}
+                            />
                         </div>
 
                         <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                            <label className={styles.label}>Drinking Habit *</label>
-                            <select
-                                required
-                                name="drinkingHabit"
+                            <label id="lifestyle-drinking-label" className={styles.label}>
+                                Drinking Habit *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-drinking-label"
                                 value={formData.drinkingHabit}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {DRINKING_HABITS.map((dh) => (
-                                    <option key={dh.value} value={dh.value}>
-                                        {dh.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={DRINKING_HABITS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('drinkingHabit', val);
+                                }}
+                            />
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
-                <div className={styles.formSection}>
+                <motion.div
+                    className={styles.formSection}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.16, ease: EXPO_EASE }}
+                >
                     <h3 className={styles.sectionTitle}>Relationship Context</h3>
                     <div className={styles.grid}>
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Relationship Status *</label>
-                            <select
-                                required
-                                name="relationshipStatus"
+                            <label id="lifestyle-rel-status-label" className={styles.label}>
+                                Relationship Status *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-rel-status-label"
                                 value={formData.relationshipStatus}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {RELATIONSHIP_STATUS_OPTIONS.map((rs) => (
-                                    <option key={rs.value} value={rs.value}>
-                                        {rs.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={RELATIONSHIP_STATUS_OPTIONS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('relationshipStatus', val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Marital Status *</label>
-                            <select
-                                required
-                                name="maritalStatus"
+                            <label id="lifestyle-marital-label" className={styles.label}>
+                                Marital Status *
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="lifestyle-marital-label"
                                 value={formData.maritalStatus}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                {MARITAL_STATUS_OPTIONS.map((ms) => (
-                                    <option key={ms.value} value={ms.value}>
-                                        {ms.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={MARITAL_STATUS_OPTIONS}
+                                onChange={(val) => {
+                                    if (val) handleSelectChange('maritalStatus', val);
+                                }}
+                            />
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 <div className={styles.footer}>
-                    <button
+                    <motion.button
                         type="button"
                         className={styles.secondaryBtn}
                         onClick={() => navigate('/onboarding/profile')}
+                        whileHover={reduced ? undefined : { y: -1 }}
+                        whileTap={reduced ? undefined : { scale: 0.975 }}
                     >
-                        <span>← Back</span>
-                    </button>
+                        Back
+                    </motion.button>
 
-                    <button type="submit" className={styles.primaryBtn} disabled={isLoading}>
-                        <span>{isLoading ? 'Saving Background...' : 'Save & Continue →'}</span>
-                    </button>
+                    <motion.button
+                        type="submit"
+                        className={styles.primaryBtn}
+                        disabled={isLoading}
+                        whileHover={isLoading || reduced ? undefined : { y: -1, scale: 1.015 }}
+                        whileTap={isLoading || reduced ? undefined : { scale: 0.975 }}
+                    >
+                        {isLoading ? 'Saving Background...' : 'Save & Continue'}
+                    </motion.button>
                 </div>
             </form>
-        </div>
+        </motion.div>
     );
 };
