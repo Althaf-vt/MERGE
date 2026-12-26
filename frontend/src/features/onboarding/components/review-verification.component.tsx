@@ -116,10 +116,25 @@ export const ReviewVerification = () => {
             >
                 <div className={styles.modalContent}>
                     <div className={styles.loaderIconWrapper}>
-                        {!shouldReduceMotion && <div className={styles.spinnerRing} aria-hidden="true" />}
-                        <div className={styles.spinnerShield} aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                        {!shouldReduceMotion && (
+                            <motion.span
+                                className={styles.modalPulseRing}
+                                aria-hidden="true"
+                                animate={{ scale: [1, 1.35], opacity: [0.42, 0] }}
+                                transition={{ duration: 2.2, repeat: Infinity, ease: SILK_EASE }}
+                            />
+                        )}
+                        <div className={styles.modalMedallion} aria-hidden="true">
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6D28D9"
+                                strokeWidth="1.9"
+                            >
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <path d="M9 12l2 2 4-4" />
                             </svg>
                         </div>
                     </div>
@@ -128,6 +143,15 @@ export const ReviewVerification = () => {
                         Verifying Your Identity
                     </h2>
                     <p className={styles.modalSubtitle}>Please wait while we securely process your submission.</p>
+
+                    <div className={styles.modalProgressTrack} aria-hidden="true">
+                        <motion.div
+                            className={styles.modalProgressFill}
+                            initial={{ scaleX: 0.12 }}
+                            animate={{ scaleX: (modalStep + 1) / VERIFICATION_STEPS.length }}
+                            transition={{ duration: 0.45, ease: SILK_EASE }}
+                        />
+                    </div>
 
                     <div className={styles.stepperContainer}>
                         {VERIFICATION_STEPS.map((step, idx) => {
@@ -140,27 +164,34 @@ export const ReviewVerification = () => {
                                   : styles.pending;
 
                             return (
-                                <div key={step} className={`${styles.stepperItem} ${statusClass}`}>
-                                    <div className={styles.stepIndicator}>
-                                        <div className={styles.stepIcon}>
-                                            {isCompleted && (
-                                                <svg
-                                                    width="11"
-                                                    height="11"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="3"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    aria-hidden="true"
-                                                >
-                                                    <polyline points="20 6 9 17 4 12" />
-                                                </svg>
-                                            )}
-                                            {isActive && <span className={styles.stepDot} />}
-                                        </div>
-                                        {idx < VERIFICATION_STEPS.length - 1 && <div className={styles.stepLine} />}
+                                <div key={step} className={`${styles.stepperRow} ${statusClass}`}>
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="review-modal-active-row"
+                                            className={styles.modalActiveHighlight}
+                                            transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.9 }}
+                                        />
+                                    )}
+                                    <div className={styles.stepIcon}>
+                                        {isCompleted ? (
+                                            <svg
+                                                width="11"
+                                                height="11"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="3"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                        ) : isActive ? (
+                                            <span className={styles.stepSpinner} aria-hidden="true" />
+                                        ) : (
+                                            <span className={styles.stepDotPending} aria-hidden="true" />
+                                        )}
                                     </div>
                                     <span className={styles.stepText}>{step}</span>
                                 </div>
