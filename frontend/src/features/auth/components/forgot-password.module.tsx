@@ -70,7 +70,7 @@ export const ForgotPassword = () => {
             const res = await forgotPassword({ email: email.trim() }).unwrap();
             setStep(2);
             setCountdown(60);
-            setSuccessMessage(res.message || 'If an account exists, a reset code has been sent.');
+            setSuccessMessage(res.message || 'Reset code sent if an account exists.');
         } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to send reset code. Try again.'));
         }
@@ -155,8 +155,9 @@ export const ForgotPassword = () => {
                         {step === 1 ? (
                             'Enter your email to receive a reset code.'
                         ) : (
-                            <>
-                                Code sent to <span style={{ fontWeight: 600, color: '#111827' }}>{email}</span>.{' '}
+                            <span className={styles.sentToLine}>
+                                <span>Sent to</span>
+                                <span className={styles.sentToEmail}>{email}</span>
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -165,11 +166,11 @@ export const ForgotPassword = () => {
                                         setSuccessMessage(null);
                                     }}
                                     className={styles.resendLink}
-                                    style={{ fontSize: '0.85rem' }}
+                                    style={{ fontSize: 'inherit', flexShrink: 0 }}
                                 >
                                     Change
                                 </button>
-                            </>
+                            </span>
                         )}
                     </motion.p>
                 </AnimatePresence>
@@ -225,7 +226,7 @@ export const ForgotPassword = () => {
                     ) : (
                         <motion.div
                             key="fp-step-2"
-                            style={{ display: 'flex', flexDirection: 'column', gap: '1.05rem', width: '100%' }}
+                            className={styles.stepFields}
                             initial={reduced ? false : { opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}

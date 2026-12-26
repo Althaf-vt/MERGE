@@ -36,8 +36,26 @@
     line-height: 1.5;
 }
 
+.sentToLine {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+.sentToEmail {
+    font-weight: 600;
+    color: #111827;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+
 /* Form Elements */
-.form {
+.form,
+.stepFields {
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -367,11 +385,44 @@
     }
 
     .subtitle {
-        font-size: 0.84rem;
+        font-size: 0.78rem;
     }
 
-    .form {
+    .sentToEmail {
+        max-width: 185px;
+    }
+
+    .form,
+    .stepFields {
         gap: 0.88rem;
+    }
+
+    .passwordMeterContainer {
+        padding: 0.8rem 0.85rem;
+        border-radius: 14px;
+    }
+
+    .rulesList {
+        gap: 0.35rem 0.55rem;
+    }
+
+    .ruleItem {
+        font-size: 0.69rem;
+    }
+
+    .errorBanner,
+    .successBanner {
+        padding: 0.55rem 0.65rem;
+        font-size: 0.73rem;
+        border-radius: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .resendText {
+        margin-top: 1.05rem;
+        font-size: 0.82rem;
     }
 
     .input {
