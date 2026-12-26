@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { usePublicSettings } from '../../../shared/hooks/use-public-settings.hook';
 import { GLOBAL_LOCATION_DATA } from '../../onboarding/constants/location-data.constant';
@@ -257,49 +258,60 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps & { redu
                             <motion.section
                                 key="location-distance-section"
                                 className={styles.filterSection}
-                                initial={reduced ? false : { opacity: 0, height: 0, y: -8 }}
-                                animate={{ opacity: 1, height: 'auto', y: 0 }}
-                                exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, y: -8 }}
-                                transition={{ duration: reduced ? 0 : 0.3, ease: EXPO_EASE }}
-                                style={{ overflow: 'hidden' }}
+                                initial={reduced ? false : { opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                transition={{ duration: reduced ? 0 : 0.24, ease: EXPO_EASE }}
                             >
                                 <div className={styles.sectionHeader}>
                                     <h3 className={styles.sectionTitle}>Location & Distance</h3>
                                 </div>
 
                                 <div className={styles.fieldStack}>
-                                    <label htmlFor="filter-radius" className={styles.fieldLabel}>
+                                    <label
+                                        id="filter-radius-label"
+                                        htmlFor="filter-radius"
+                                        className={styles.fieldLabel}
+                                    >
                                         Maximum Distance
                                     </label>
-                                    <select
+                                    <SelectDropdown
                                         id="filter-radius"
-                                        className={styles.selectInput}
-                                        value={draft.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM}
-                                        onChange={(e) =>
+                                        ariaLabelledBy="filter-radius-label filter-radius"
+                                        size="sm"
+                                        value={String(draft.radiusKm ?? DISCOVERY_FILTER_BOUNDS.DEFAULT_RADIUS_KM)}
+                                        options={DISCOVERY_RADIUS_OPTIONS.map((km) => ({
+                                            value: String(km),
+                                            label: `Within ${km} km`,
+                                        }))}
+                                        onChange={(val) => {
+                                            if (!val) return;
                                             setDraft((prev) => ({
                                                 ...prev,
-                                                radiusKm: Number(e.target.value),
-                                            }))
-                                        }
-                                    >
-                                        {DISCOVERY_RADIUS_OPTIONS.map((km) => (
-                                            <option key={km} value={km}>
-                                                Within {km} km
-                                            </option>
-                                        ))}
-                                    </select>
+                                                radiusKm: Number(val),
+                                            }));
+                                        }}
+                                    />
                                 </div>
 
                                 <div className={styles.fieldStack}>
-                                    <label htmlFor="filter-country" className={styles.fieldLabel}>
+                                    <label
+                                        id="filter-country-label"
+                                        htmlFor="filter-country"
+                                        className={styles.fieldLabel}
+                                    >
                                         Country (Optional)
                                     </label>
-                                    <select
+                                    <SelectDropdown
                                         id="filter-country"
-                                        className={styles.selectInput}
+                                        ariaLabelledBy="filter-country-label filter-country"
+                                        size="sm"
                                         value={draft.country ?? ''}
-                                        onChange={(e) => {
-                                            const country = e.target.value || undefined;
+                                        options={countries.map((country) => ({ value: country, label: country }))}
+                                        includeEmptyOption
+                                        emptyOptionLabel="Any Country"
+                                        onChange={(val) => {
+                                            const country = val || undefined;
                                             setDraft((prev) => ({
                                                 ...prev,
                                                 country,
@@ -307,67 +319,62 @@ const DiscoveryFilterDrawerContent: React.FC<DiscoveryFilterDrawerProps & { redu
                                                 city: undefined,
                                             }));
                                         }}
-                                    >
-                                        <option value="">Any Country</option>
-                                        {countries.map((country) => (
-                                            <option key={country} value={country}>
-                                                {country}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    />
                                 </div>
 
                                 <div className={styles.fieldGridTwo}>
                                     <div className={styles.fieldStack}>
-                                        <label htmlFor="filter-state" className={styles.fieldLabel}>
+                                        <label
+                                            id="filter-state-label"
+                                            htmlFor="filter-state"
+                                            className={styles.fieldLabel}
+                                        >
                                             State
                                         </label>
-                                        <select
+                                        <SelectDropdown
                                             id="filter-state"
-                                            className={styles.selectInput}
+                                            ariaLabelledBy="filter-state-label filter-state"
+                                            size="sm"
                                             value={draft.state ?? ''}
                                             disabled={!draft.country}
-                                            onChange={(e) => {
-                                                const state = e.target.value || undefined;
+                                            options={states.map((state) => ({ value: state, label: state }))}
+                                            includeEmptyOption
+                                            emptyOptionLabel="Any State"
+                                            onChange={(val) => {
+                                                const state = val || undefined;
                                                 setDraft((prev) => ({
                                                     ...prev,
                                                     state,
                                                     city: undefined,
                                                 }));
                                             }}
-                                        >
-                                            <option value="">Any State</option>
-                                            {states.map((state) => (
-                                                <option key={state} value={state}>
-                                                    {state}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        />
                                     </div>
 
                                     <div className={styles.fieldStack}>
-                                        <label htmlFor="filter-city" className={styles.fieldLabel}>
+                                        <label
+                                            id="filter-city-label"
+                                            htmlFor="filter-city"
+                                            className={styles.fieldLabel}
+                                        >
                                             City
                                         </label>
-                                        <select
+                                        <SelectDropdown
                                             id="filter-city"
-                                            className={styles.selectInput}
+                                            ariaLabelledBy="filter-city-label filter-city"
+                                            size="sm"
                                             value={draft.city ?? ''}
                                             disabled={!draft.state}
-                                            onChange={(e) =>
+                                            options={cities.map((city) => ({ value: city, label: city }))}
+                                            includeEmptyOption
+                                            emptyOptionLabel="Any City"
+                                            onChange={(val) =>
                                                 setDraft((prev) => ({
                                                     ...prev,
-                                                    city: e.target.value || undefined,
+                                                    city: val || undefined,
                                                 }))
                                             }
-                                        >
-                                            <option value="">Any City</option>
-                                            {cities.map((city) => (
-                                                <option key={city} value={city}>
-                                                    {city}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        />
                                     </div>
                                 </div>
                             </motion.section>

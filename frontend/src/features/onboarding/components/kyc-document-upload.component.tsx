@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { useSubmitKycMutation } from '../api/kyc.api';
 import styles from './kyc-document-upload.module.css';
 import { useAppDispatch } from '../../../app/hooks';
@@ -173,29 +174,39 @@ export const KycDocumentUpload = () => {
                         {error && <div className={styles.errorBanner}>{error}</div>}
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.inputLabel}>Document Type</label>
-                            <select
-                                className={styles.input}
+                            <label id="kyc-doc-type-label" className={styles.inputLabel}>
+                                Document Type
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="kyc-doc-type-label"
                                 value={documentType}
-                                onChange={(e) => setDocumentType(e.target.value)}
-                            >
-                                <option value="AADHAAR_XML">Offline e-KYC (ZIP/XML)</option>
-                                <option value="EPAN_PDF">e-PAN (Signed PDF)</option>
-                                <option value="DIGILOCKER_DL">DigiLocker Driving License</option>
-                                <option value="PASSPORT">Passport (MRZ)</option>
-                            </select>
+                                options={[
+                                    { value: 'AADHAAR_XML', label: 'Offline e-KYC (ZIP/XML)' },
+                                    { value: 'EPAN_PDF', label: 'e-PAN (Signed PDF)' },
+                                    { value: 'DIGILOCKER_DL', label: 'DigiLocker Driving License' },
+                                    { value: 'PASSPORT', label: 'Passport (MRZ)' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) setDocumentType(val);
+                                }}
+                            />
                         </div>
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.inputLabel}>Issuing Country</label>
-                            <select
-                                className={styles.input}
+                            <label id="kyc-country-label" className={styles.inputLabel}>
+                                Issuing Country
+                            </label>
+                            <SelectDropdown
+                                ariaLabelledBy="kyc-country-label"
                                 value={issuingCountry}
-                                onChange={(e) => setIssuingCountry(e.target.value)}
-                            >
-                                <option value="IN">India</option>
-                                <option value="US">United States</option>
-                            </select>
+                                options={[
+                                    { value: 'IN', label: 'India' },
+                                    { value: 'US', label: 'United States' },
+                                ]}
+                                onChange={(val) => {
+                                    if (val) setIssuingCountry(val);
+                                }}
+                            />
                         </div>
 
                         {documentType === 'AADHAAR_XML' && (

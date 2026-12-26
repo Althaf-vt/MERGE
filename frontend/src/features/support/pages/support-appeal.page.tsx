@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SILK_EASE } from '../../../shared/components/motion';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import { APP_ROUTES } from '../../../shared/constants/app-routes.constant';
 import { ErrorCode } from '../../../shared/enums/ErrorCode';
 import {
@@ -104,35 +105,12 @@ export const SupportAppealPage = () => {
     const [subject, setSubject] = useState('');
     const [description, setDescription] = useState('');
     const [hintCategory, setHintCategory] = useState<TicketCategory | ''>('SAFETY_AND_APPEALS');
-    const [isCategoryOpen, setIsCategoryOpen] = useState(false);
     const [attachments, setAttachments] = useState<File[]>([]);
     const [formError, setFormError] = useState<string | null>(null);
     const [idempotencyKey, setIdempotencyKey] = useState<string>(createIdempotencyKey);
     const [createdAppeal, setCreatedAppeal] = useState<AppealSupportTicketCreatedResponseDto | null>(null);
     const [copiedLink, setCopiedLink] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const categoryRef = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        if (!isCategoryOpen) return;
-        const handleClickOutside = (event: MouseEvent) => {
-            if (categoryRef.current && !categoryRef.current.contains(event.target as Node)) {
-                setIsCategoryOpen(false);
-            }
-        };
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setIsCategoryOpen(false);
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [isCategoryOpen]);
-
-    const selectedCategoryLabel =
-        SUPPORT_TICKET_CATEGORY_OPTIONS.find((option) => option.value === hintCategory)?.label ?? 'Select a topic';
 
     const [createAppealTicket, { isLoading: isCreating }] = useCreateAppealSupportTicketMutation();
     const [replyAppealTicket, { isLoading: isReplying }] = useReplyAppealSupportTicketMutation();
@@ -517,7 +495,7 @@ export const SupportAppealPage = () => {
                                         />
                                     </div>
 
-                                    <div className={styles.fieldGroup} ref={categoryRef}>
+                                    <div className={styles.fieldGroup}>
                                         <label
                                             id="appeal-category-label"
                                             htmlFor="appeal-category"
@@ -525,100 +503,16 @@ export const SupportAppealPage = () => {
                                         >
                                             Category (Optional)
                                         </label>
-                                        <div className={styles.dropdownWrapper}>
-                                            <button
-                                                type="button"
-                                                id="appeal-category"
-                                                className={`${styles.selectTrigger} ${!hintCategory ? styles.selectPlaceholder : ''}`}
-                                                aria-haspopup="listbox"
-                                                aria-expanded={isCategoryOpen}
-                                                aria-labelledby="appeal-category-label appeal-category"
-                                                onClick={() => setIsCategoryOpen((prev) => !prev)}
-                                                disabled={isCreating}
-                                            >
-                                                <span>{selectedCategoryLabel}</span>
-                                                <svg
-                                                    className={`${styles.selectChevron} ${isCategoryOpen ? styles.selectChevronOpen : ''}`}
-                                                    width="16"
-                                                    height="16"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    aria-hidden="true"
-                                                >
-                                                    <polyline points="6 9 12 15 18 9" />
-                                                </svg>
-                                            </button>
-
-                                            <AnimatePresence>
-                                                {isCategoryOpen && (
-                                                    <motion.ul
-                                                        className={styles.dropdownMenu}
-                                                        role="listbox"
-                                                        aria-labelledby="appeal-category-label"
-                                                        initial={reduced ? false : { opacity: 0, y: -6, scale: 0.98 }}
-                                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                                        exit={
-                                                            reduced
-                                                                ? { opacity: 0 }
-                                                                : { opacity: 0, y: -4, scale: 0.98 }
-                                                        }
-                                                        transition={{ duration: reduced ? 0 : 0.16, ease: SILK_EASE }}
-                                                    >
-                                                        <li
-                                                            role="option"
-                                                            aria-selected={hintCategory === ''}
-                                                            className={`${styles.dropdownOption} ${
-                                                                hintCategory === '' ? styles.dropdownOptionActive : ''
-                                                            }`}
-                                                            onClick={() => {
-                                                                setHintCategory('');
-                                                                setIsCategoryOpen(false);
-                                                            }}
-                                                        >
-                                                            <span>Select a topic</span>
-                                                        </li>
-                                                        {SUPPORT_TICKET_CATEGORY_OPTIONS.map((option) => {
-                                                            const isSelected = hintCategory === option.value;
-                                                            return (
-                                                                <li
-                                                                    key={option.value}
-                                                                    role="option"
-                                                                    aria-selected={isSelected}
-                                                                    className={`${styles.dropdownOption} ${
-                                                                        isSelected ? styles.dropdownOptionActive : ''
-                                                                    }`}
-                                                                    onClick={() => {
-                                                                        setHintCategory(option.value);
-                                                                        setIsCategoryOpen(false);
-                                                                    }}
-                                                                >
-                                                                    <span>{option.label}</span>
-                                                                    {isSelected && (
-                                                                        <svg
-                                                                            width="14"
-                                                                            height="14"
-                                                                            viewBox="0 0 24 24"
-                                                                            fill="none"
-                                                                            stroke="currentColor"
-                                                                            strokeWidth="2.5"
-                                                                            strokeLinecap="round"
-                                                                            strokeLinejoin="round"
-                                                                            aria-hidden="true"
-                                                                        >
-                                                                            <polyline points="20 6 9 17 4 12" />
-                                                                        </svg>
-                                                                    )}
-                                                                </li>
-                                                            );
-                                                        })}
-                                                    </motion.ul>
-                                                )}
-                                            </AnimatePresence>
-                                        </div>
+                                        <SelectDropdown
+                                            id="appeal-category"
+                                            ariaLabelledBy="appeal-category-label appeal-category"
+                                            value={hintCategory}
+                                            options={SUPPORT_TICKET_CATEGORY_OPTIONS}
+                                            includeEmptyOption
+                                            emptyOptionLabel="Select a topic"
+                                            disabled={isCreating}
+                                            onChange={(val) => setHintCategory(val)}
+                                        />
                                     </div>
 
                                     <div className={styles.fieldGroup}>

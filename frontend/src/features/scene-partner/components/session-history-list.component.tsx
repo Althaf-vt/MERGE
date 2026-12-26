@@ -4,6 +4,7 @@ import { EXPO_EASE, SILK_EASE } from '../../../shared/components/motion';
 import { ConfirmModal } from '../../../shared/components/ui/modal/confirm-modal.component';
 import { PageHeader } from '../../../shared/components/ui/page-header/page-header.component';
 import { PillTabs } from '../../../shared/components/ui/pill-tabs/pill-tabs.component';
+import { SelectDropdown } from '../../../shared/components/ui/select-dropdown/select-dropdown.component';
 import type {
     SessionHistoryFilterTab as FilterTab,
     SessionHistoryListProps,
@@ -262,17 +263,20 @@ export const SessionHistoryList: React.FC<SessionHistoryListProps> = ({
                     size="sm"
                 />
 
-                <div className={styles.searchAndSortRow}>
-                    <select
-                        className={styles.sortSelect}
+                <div className={styles.searchAndSortRow} style={{ minWidth: 165 }}>
+                    <SelectDropdown<SortOrder>
+                        size="sm"
+                        ariaLabel="Sort sessions"
                         value={sortOrder}
-                        onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-                        aria-label="Sort sessions"
-                    >
-                        <option value="NEWEST">Newest First</option>
-                        <option value="OLDEST">Oldest First</option>
-                        <option value="SCORE">Highest Score</option>
-                    </select>
+                        options={[
+                            { value: 'NEWEST', label: 'Newest First' },
+                            { value: 'OLDEST', label: 'Oldest First' },
+                            { value: 'SCORE', label: 'Highest Score' },
+                        ]}
+                        onChange={(val) => {
+                            if (val) setSortOrder(val);
+                        }}
+                    />
                 </div>
             </div>
 
