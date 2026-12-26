@@ -339,7 +339,7 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
 
     return (
         <div className={styles.container}>
-            <motion.div className={styles.leftPanel} variants={leftVariants} initial="hidden" animate="visible">
+            <motion.div className={styles.introHeader} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.div className={styles.stepPill} variants={itemVariants}>
                     <span className={styles.stepDot} aria-hidden="true" />
                     <span>Step 4 of 5</span>
@@ -351,23 +351,9 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
                 <motion.p className={styles.subtitle} variants={itemVariants}>
                     Complete a quick liveness check to confirm you're physically present.
                 </motion.p>
+            </motion.div>
 
-                <motion.div className={styles.featuresGrid} variants={itemVariants}>
-                    {FEATURE_ITEMS.map((item) => (
-                        <motion.div
-                            key={item.label}
-                            className={styles.featureCard}
-                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                            transition={{ duration: 0.25, ease: SILK_EASE }}
-                        >
-                            <div className={styles.iconWrapper} aria-hidden="true">
-                                {item.icon}
-                            </div>
-                            <span>{item.label}</span>
-                        </motion.div>
-                    ))}
-                </motion.div>
-
+            <motion.div className={styles.infoSection} variants={leftVariants} initial="hidden" animate="visible">
                 <motion.div className={styles.progressBox} variants={itemVariants}>
                     <h2 className={styles.progressTitle}>Verification Progress</h2>
 
@@ -417,6 +403,22 @@ export const LivenessChallenge = ({ onSuccess }: { onSuccess: () => void }) => {
                             );
                         })}
                     </ul>
+                </motion.div>
+
+                <motion.div className={styles.featuresGrid} variants={itemVariants}>
+                    {FEATURE_ITEMS.map((item) => (
+                        <motion.div
+                            key={item.label}
+                            className={styles.featureCard}
+                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                            transition={{ duration: 0.25, ease: SILK_EASE }}
+                        >
+                            <div className={styles.iconWrapper} aria-hidden="true">
+                                {item.icon}
+                            </div>
+                            <span>{item.label}</span>
+                        </motion.div>
+                    ))}
                 </motion.div>
 
                 <motion.div className={styles.checklistCard} variants={itemVariants}>
