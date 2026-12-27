@@ -19,9 +19,15 @@ import { PRIVATE_S3_STORAGE_SERVICE } from './shared/domain/interfaces/private-s
 import { SUPPORT_APPEAL_TOKEN_SERVICE } from './shared/domain/interfaces/support-appeal-token.interface';
 import { JwtSupportAppealTokenService } from './shared/infrastructure/security/services/jwt-support-appeal-token.service';
 import { PrivateS3StorageService } from './shared/infrastructure/storage/private-s3-storage.service';
+import { HealthController } from './shared/presentation/controllers/health.controller';
+import { HEALTH_CHECK_SERVICE } from './shared/domain/interfaces/health-check.interface';
+import { MongooseHealthCheckService } from './shared/infrastructure/health/mongoose-health-check.service';
+import { GET_HEALTH_USE_CASE } from './shared/application/interfaces/get-health.use-case.interface';
+import { GetHealthUseCase } from './shared/application/use-cases/get-health.use-case';
 
 @Global()
 @Module({
+  controllers: [HealthController],
   imports: [
     SystemSettingsModule,
     // Configures JWT support for token generation and verification.
@@ -53,6 +59,8 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     { provide: JwtAuthGuard, useClass: JwtAuthGuard },
     { provide: PRIVATE_S3_STORAGE_SERVICE, useClass: PrivateS3StorageService },
     { provide: SUPPORT_APPEAL_TOKEN_SERVICE, useClass: JwtSupportAppealTokenService },
+    { provide: HEALTH_CHECK_SERVICE, useClass: MongooseHealthCheckService },
+    { provide: GET_HEALTH_USE_CASE, useClass: GetHealthUseCase },
   ],
   exports: [
     DOMAIN_EVENT_PUBLISHER,
@@ -65,6 +73,8 @@ import { PrivateS3StorageService } from './shared/infrastructure/storage/private
     JwtModule,
     PRIVATE_S3_STORAGE_SERVICE,
     SUPPORT_APPEAL_TOKEN_SERVICE,
+    HEALTH_CHECK_SERVICE,
+    GET_HEALTH_USE_CASE,
   ],
 })
 export class SharedModule {}
