@@ -4,39 +4,43 @@ services:
   api:
     build:
       context: .
-      target: development # Targets the development stage in our Dockerfile
+      target: development
     container_name: merge_backend_api
     volumes:
-      - .:/user/src/app
+      - .:/usr/src/app
       - /usr/src/app/node_modules
     ports:
-      - "3000:3000"
-    command: npm run start:dev # Runs the live-reloading Nest server
+      - "${PORT:-3110}:${PORT:-3110}"
+    command: npm run start:dev
+    env_file:
+      - path: .env
+        required: false
     environment:
-      - PORT=3000
-      - NODE_ENV=development
-      - REDIS_URL=redis://redis:6379
+      - PORT=${PORT:-3110}
+      - NODE_ENV=${NODE_ENV:-development}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
     depends_on:
       - redis
 
-  redis: 
+  redis:
     image: redis:7-alpine
     container_name: merge_redis
-    ports: 
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
     restart: unless-stopped
 
   biometric-worker:
     build:
       context: ./src/modules/users/infrastructure/services/biometric-worker
     container_name: merge-biometric-worker
-    ports: 
+    ports:
       - "8000:8000"
-    volumes: 
-      # Mounts a local cache so the container doesn't re-download
-      # the 100MB FaceNet weights every time you restart Docker.
+    volumes:
       - ~/.deepface/weights:/root/.deepface/weights
     restart: unless-stopped
 
-
-      
+volumes:
+  redis_data:
