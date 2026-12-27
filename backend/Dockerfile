@@ -25,13 +25,17 @@ ENV NODE_ENV=${NODE_ENV}
 
 WORKDIR /usr/src/app
 
-COPY package*.json ./
+COPY --chown=node:node package*.json ./
 
-# Install ONLY production dependencies to keep the image lightweight and secure
-RUN npm ci --only=production
+# Install ONLY production dependencies and clear npm cache
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Copy the compiled output from the development state
-COPY --from=development /usr/src/app/dist ./dist
+# Copy compiled output and runtime assets (e.g. Aadhaar public cert)
+COPY --from=development --chown=node:node /usr/src/app/dist ./dist
+COPY --from=development --chown=node:node /usr/src/app/assets ./assets
+
+# Run as non-root user
+USER node
 
 # Start the application
 CMD ["node", "dist/main"]
