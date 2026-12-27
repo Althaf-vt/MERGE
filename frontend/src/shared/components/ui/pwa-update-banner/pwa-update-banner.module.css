@@ -1,0 +1,101 @@
+.banner {
+    position: fixed;
+    right: 1.25rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+    width: min(23.5rem, calc(100vw - 2rem));
+    background-color: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 0.875rem;
+    box-shadow:
+        0 10px 25px -5px rgba(15, 23, 42, 0.08),
+        0 4px 10px -4px rgba(15, 23, 42, 0.04);
+    padding: 0.875rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: #0f172a;
+}
+
+.description {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: #475569;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.refreshButton {
+    border: none;
+    border-radius: 0.5rem;
+    background-color: #6d28d9;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.refreshButton:hover:not(:disabled) {
+    background-color: #5b21b6;
+}
+
+.refreshButton:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.dismissButton {
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: #475569;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1rem;
+    padding: 0.5rem 0.625rem;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.dismissButton:hover:not(:disabled) {
+    background-color: rgba(15, 23, 42, 0.04);
+}
+
+@media (max-width: 640px) {
+    .banner {
+        left: 1rem;
+        right: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions {
+        justify-content: flex-end;
+    }
+}
