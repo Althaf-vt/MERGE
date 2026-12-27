@@ -1,0 +1,30 @@
+{
+	email {$ACME_EMAIL:admin@mergeinc.online}
+}
+
+{$API_DOMAIN:api.mergeinc.online} {
+	encode zstd gzip
+
+	request_body {
+		max_size 20MB
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy api:3110 {
+		header_up X-Real-IP {remote_host}
+		health_uri /api/v1/health
+		health_interval 30s
+		health_timeout 5s
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
