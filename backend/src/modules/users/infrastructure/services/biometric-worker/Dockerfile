@@ -17,8 +17,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Expose the internal prot for NestJS communication
-EXPOSE 8000
+ENV PYTHONUNBUFFERED=1
 
-# Start the FastAPI server
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Expose the configurable port for HF Spaces / NestJS communication
+EXPOSE 7860
+
+# Start the FastAPI server on HF Spaces PORT (default 7860)
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-7860}"]
