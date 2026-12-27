@@ -52,7 +52,7 @@ export const PwaInstallPrompt = ({ hidden = false }: PwaInstallPromptProps) => {
                         <p className={styles.title}>{canInstall ? 'Install MERGE' : 'Add MERGE to Home Screen'}</p>
                         <p className={styles.description}>
                             {canInstall
-                                ? 'Open MERGE right from your desktop or home screen.'
+                                ? 'Add to your desktop or home screen.'
                                 : 'Tap Share, then "Add to Home Screen" to install.'}
                         </p>
                     </motion.div>
