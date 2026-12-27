@@ -68,6 +68,7 @@ import { LumenDetailPage } from './features/lumen/pages/lumen-detail.page';
 import { SupportCenterPage } from './features/support/pages/support-center.page';
 import { SupportTicketDetailPage } from './features/support/pages/support-ticket-detail.page';
 import { SupportAppealPage } from './features/support/pages/support-appeal.page';
+import { PwaInstallPrompt } from './shared/components/ui/pwa-install-prompt/pwa-install-prompt.component';
 import { PwaUpdateBanner } from './shared/components/ui/pwa-update-banner/pwa-update-banner.component';
 import {
     SubscriptionCreditsPage,
@@ -240,6 +241,7 @@ export const App = () => {
                     </Route>
                 </Routes>
             </BrowserRouter>
+            <PwaInstallPrompt />
             <PwaUpdateBanner />
         </>
     );
