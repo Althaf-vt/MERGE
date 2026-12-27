@@ -19,7 +19,7 @@ export default defineConfig({
                 name: 'MERGE',
                 short_name: 'MERGE',
                 description: 'MERGE — Inclusive matchmaking Platform.',
-                theme_color: '#6D28D9',
+                theme_color: '#FAFAFA',
                 background_color: '#FFFFFF',
                 display: 'standalone',
                 scope: '/',
