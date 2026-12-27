@@ -6,10 +6,12 @@ import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
 import { DomainExceptionFilter } from './shared/presentation/filters/domain-exception.filter';
 import { EnvConfig } from './shared/infrastructure/config/env.config';
+import { validateRequiredProductionEnv } from './shared/infrastructure/config/env-startup-validator';
 import { API_ENDPOINTS } from './shared/presentation/constants/api-endpoints.constant';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  validateRequiredProductionEnv();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // Trust the Ngrok reverse proxy so secure cookies are set correctly
