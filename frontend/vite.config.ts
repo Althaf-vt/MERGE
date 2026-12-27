@@ -15,9 +15,10 @@ export default defineConfig({
                 'icons/icon-maskable-512x512.png',
             ],
             manifest: {
-                name: 'MERGE Inclusive',
+                id: '/',
+                name: 'MERGE',
                 short_name: 'MERGE',
-                description: 'MERGE Inclusive — Accessible casting and creative talent collaboration platform.',
+                description: 'MERGE — Inclusive matchmaking Platform.',
                 theme_color: '#6D28D9',
                 background_color: '#FFFFFF',
                 display: 'standalone',
