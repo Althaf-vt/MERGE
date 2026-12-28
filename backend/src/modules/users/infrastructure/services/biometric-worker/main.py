@@ -1,13 +1,32 @@
 import os
+import hmac
 import math
 import tempfile
+from typing import Optional
 import cv2
 import numpy as np
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Header, Depends
 from deepface import DeepFace
 import mediapipe as mp
 
 app = FastAPI(title="Production Biometric Worker")
+
+WORKER_SHARED_SECRET = os.getenv("WORKER_SHARED_SECRET", "").strip()
+
+
+def verify_worker_secret(
+    x_worker_secret: Optional[str] = Header(default=None, alias="X-Worker-Secret"),
+) -> None:
+    """Validates X-Worker-Secret when WORKER_SHARED_SECRET is configured."""
+    if not WORKER_SHARED_SECRET:
+        return
+    if not x_worker_secret or not hmac.compare_digest(x_worker_secret, WORKER_SHARED_SECRET):
+        raise HTTPException(status_code=401, detail="Unauthorized worker request.")
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 # Initialize MediaPipe Face Mesh globally
 mp_face_mesh = mp.solutions.face_mesh
@@ -113,7 +132,7 @@ def detect_screen_replay(frame: np.ndarray) -> bool:
 
     return False
 
-@app.post("/extract-embedding")
+@app.post("/extract-embedding", dependencies=[Depends(verify_worker_secret)])
 async def extract_embedding(file: UploadFile = File(...)):
     try:
         contents = await file.read()
@@ -154,7 +173,7 @@ async def extract_embedding(file: UploadFile = File(...)):
         print(f"Extraction Error: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal ML worker error.")
 
-@app.post("/extract-profile-embedding")
+@app.post("/extract-profile-embedding", dependencies=[Depends(verify_worker_secret)])
 async def extract_profile_embedding(file: UploadFile = File(...)):
     try:
         contents = await file.read()
@@ -235,7 +254,7 @@ def calculate_pitch_ratio(landmarks) -> float:
     return (nose_y - min(forehead_y, chin_y)) / span if span > 0 else 0.5
 
 
-@app.post('/analyze-liveness')
+@app.post('/analyze-liveness', dependencies=[Depends(verify_worker_secret)])
 async def analyze_liveness(promptType: str = Form(...), file: UploadFile = File(...)):
     # Write incoming payload to temporary file for OpenCV decoding
     with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as temp_video:

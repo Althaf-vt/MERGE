@@ -1,5 +1,6 @@
 import * as path from 'path';
 import { AI_CONFIG_DEFAULTS } from '../constants/ai-config.constant';
+import { BIOMETRIC_SERVICE_DEFAULTS } from '../constants/biometric-service-config.constant';
 import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
@@ -419,10 +420,20 @@ export const EnvConfig = {
   // Biometric & External Services
   services: {
     get mlServiceUrl(): string {
-      return process.env.ML_SERVICE_URL || 'http://biometric-worker:8000/extract-embedding';
+      return readOptionalTrimmedString(process.env.ML_SERVICE_URL) ?? BIOMETRIC_SERVICE_DEFAULTS.DEFAULT_ML_SERVICE_URL;
     },
     get mlServiceBaseUrl(): string {
-      return process.env.ML_SERVICE_URL?.replace('/extract-embedding', '') || 'http://biometric-worker:8000';
+      const configured = readOptionalTrimmedString(process.env.ML_SERVICE_URL);
+      if (!configured) {
+        return BIOMETRIC_SERVICE_DEFAULTS.DEFAULT_ML_SERVICE_BASE_URL;
+      }
+      return configured.replace(/\/extract-embedding\/?$/, '').replace(/\/+$/, '');
+    },
+    get mlServiceSecret(): string | undefined {
+      return readOptionalTrimmedString(process.env.ML_SERVICE_SECRET);
+    },
+    get mlServiceTimeoutMs(): number {
+      return readPositiveInteger(process.env.ML_SERVICE_TIMEOUT_MS, BIOMETRIC_SERVICE_DEFAULTS.DEFAULT_TIMEOUT_MS);
     },
     get kycPepper(): string | undefined {
       return process.env.KYC_HASH_PEPPER;

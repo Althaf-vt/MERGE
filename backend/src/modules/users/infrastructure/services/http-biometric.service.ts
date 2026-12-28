@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { isAxiosError } from 'axios';
 import { lastValueFrom } from 'rxjs';
@@ -7,23 +7,43 @@ import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
 import { DomainException } from '../../../../shared/domain/exceptions/domain.exception';
 import { getErrorMessage, getErrorStack, normalizeError } from '../../../../shared/domain/utils/error.util';
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
+import { BIOMETRIC_SERVICE_DEFAULTS } from '../../../../shared/infrastructure/constants/biometric-service-config.constant';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import {
   IExtractionResult,
   IBiometricService,
   ILivenessResult,
 } from '../../domain/interfaces/biometric-service.interface';
+import { BIOMETRIC_WORKER_CONSTANTS } from '../constants/biometric-worker.constant';
 import { HTTP_CLIENT } from '../tokens/http-client.token';
-
-interface IMlWorkerErrorResponse {
-  detail?: string;
-}
+import {
+  IMlEmbeddingApiResponse,
+  IMlLivenessApiResponse,
+  IMlProfileEmbeddingApiResponse,
+  IMlWorkerErrorResponse,
+} from './interfaces/http-biometric.types';
 
 @Injectable()
 export class HttpBiometricService implements IBiometricService {
   private readonly _logger = new Logger(HttpBiometricService.name);
 
   constructor(@Inject(HTTP_CLIENT) private readonly _httpService: HttpService) {}
+
+  private _buildRequestConfig(formData: FormData): { headers: Record<string, string>; timeout: number } {
+    const headers: Record<string, string> = {
+      ...formData.getHeaders(),
+    };
+
+    const secret = EnvConfig.services.mlServiceSecret;
+    if (secret) {
+      headers[BIOMETRIC_SERVICE_DEFAULTS.WORKER_SECRET_HEADER] = secret;
+    }
+
+    return {
+      headers,
+      timeout: EnvConfig.services.mlServiceTimeoutMs,
+    };
+  }
 
   private _handleWorkerError(error: unknown, fallbackMessage: string): never {
     let status: number | undefined;
@@ -40,7 +60,7 @@ export class HttpBiometricService implements IBiometricService {
 
     this._logger.error(`ML Worker error: ${errorMessage}`, getErrorStack(error));
 
-    if (status === 400) {
+    if (status === HttpStatus.BAD_REQUEST) {
       throw new DomainException(
         ErrorCode.LIVENESS_CHECK_FAILED,
         detail || USER_ERROR_MESSAGES.BIOMETRIC_VALIDATION_FAILED,
@@ -53,18 +73,11 @@ export class HttpBiometricService implements IBiometricService {
   async extractEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
     try {
       const formData = new FormData();
+      formData.append('file', imageBuffer, { filename: BIOMETRIC_WORKER_CONSTANTS.FILENAMES.SELFIE });
 
-      // Attach the raw image buffer as a multipart file
-      formData.append('file', imageBuffer, { filename: 'selfie.jpg' });
-
-      // Connects to the FastAPI ML Worker inside the Docker network
       const mlServiceUrl = EnvConfig.services.mlServiceUrl;
-
-      // lastValueFrom converts the Axios Observable into a standard Promise
       const response = await lastValueFrom(
-        this._httpService.post<{ confidence: number; faceEmbedding: number[] }>(mlServiceUrl, formData, {
-          headers: formData.getHeaders(),
-        }),
+        this._httpService.post<IMlEmbeddingApiResponse>(mlServiceUrl, formData, this._buildRequestConfig(formData)),
       );
 
       return {
@@ -72,20 +85,22 @@ export class HttpBiometricService implements IBiometricService {
         faceEmbedding: response.data.faceEmbedding,
       };
     } catch (error: unknown) {
-      this._handleWorkerError(error, 'Failed to communicate with the biometric ML worker.');
+      this._handleWorkerError(error, BIOMETRIC_WORKER_CONSTANTS.ERRORS.EXTRACTION_FAILED);
     }
   }
 
   async extractProfileEmbedding(imageBuffer: Buffer): Promise<IExtractionResult> {
     try {
       const formData = new FormData();
-      formData.append('file', imageBuffer, { filename: 'profile.jpg' });
+      formData.append('file', imageBuffer, { filename: BIOMETRIC_WORKER_CONSTANTS.FILENAMES.PROFILE });
 
-      const mlProfileUrl = `${EnvConfig.services.mlServiceBaseUrl}/extract-profile-embedding`;
+      const mlProfileUrl = `${EnvConfig.services.mlServiceBaseUrl}${BIOMETRIC_WORKER_CONSTANTS.ENDPOINTS.EXTRACT_PROFILE_EMBEDDING}`;
       const response = await lastValueFrom(
-        this._httpService.post<{ confidence?: number; faceEmbedding?: number[] }>(mlProfileUrl, formData, {
-          headers: formData.getHeaders(),
-        }),
+        this._httpService.post<IMlProfileEmbeddingApiResponse>(
+          mlProfileUrl,
+          formData,
+          this._buildRequestConfig(formData),
+        ),
       );
 
       return {
@@ -102,14 +117,12 @@ export class HttpBiometricService implements IBiometricService {
   async analyzeLiveness(videoBuffer: Buffer, promptType: string): Promise<ILivenessResult> {
     try {
       const formData = new FormData();
-      formData.append('file', videoBuffer, { filename: 'liveness.webm' });
+      formData.append('file', videoBuffer, { filename: BIOMETRIC_WORKER_CONSTANTS.FILENAMES.LIVENESS_VIDEO });
       formData.append('promptType', promptType);
 
-      const mlLivenessUrl = `${EnvConfig.services.mlServiceBaseUrl}/analyze-liveness`;
+      const mlLivenessUrl = `${EnvConfig.services.mlServiceBaseUrl}${BIOMETRIC_WORKER_CONSTANTS.ENDPOINTS.ANALYZE_LIVENESS}`;
       const response = await lastValueFrom(
-        this._httpService.post<{ livenessScore: number; passed: boolean }>(mlLivenessUrl, formData, {
-          headers: formData.getHeaders(),
-        }),
+        this._httpService.post<IMlLivenessApiResponse>(mlLivenessUrl, formData, this._buildRequestConfig(formData)),
       );
 
       return {
@@ -117,7 +130,7 @@ export class HttpBiometricService implements IBiometricService {
         passed: response.data.passed,
       };
     } catch (error: unknown) {
-      this._handleWorkerError(error, 'Failed to communicate with the liveness ML worker.');
+      this._handleWorkerError(error, BIOMETRIC_WORKER_CONSTANTS.ERRORS.LIVENESS_FAILED);
     }
   }
 }
