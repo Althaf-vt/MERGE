@@ -1,6 +1,6 @@
 # --- Stage 1: Development ---
 # We use the alpine version for a smaller, more secure footprint
-FROM node:20-alpine As development
+FROM node:24-alpine As development
 
 # Set the working directory inside the container
 WORKDIR /usr/src/app
@@ -18,7 +18,7 @@ COPY . .
 RUN npm run build
 
 # --- Stage 2: Production ---
-FROM node:20-alpine As production
+FROM node:24-alpine As production
 
 ARG NODE_ENV=production
 ENV NODE_ENV=${NODE_ENV}
