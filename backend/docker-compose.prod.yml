@@ -80,8 +80,8 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      API_DOMAIN: ${API_DOMAIN:-api.mergeinc.online}
-      ACME_EMAIL: ${ACME_EMAIL:-admin@mergeinc.online}
+      API_DOMAIN: ${API_DOMAIN:-api.merge.althaf.site}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@althaf.site}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

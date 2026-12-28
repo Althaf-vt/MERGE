@@ -1,8 +1,8 @@
 {
-	email {$ACME_EMAIL:admin@mergeinc.online}
+	email {$ACME_EMAIL:admin@althaf.site}
 }
 
-{$API_DOMAIN:api.mergeinc.online} {
+{$API_DOMAIN:api.merge.althaf.site} {
 	encode zstd gzip
 
 	request_body {
