@@ -2,6 +2,7 @@ name: merge
 
 services:
   api:
+    image: ghcr.io/althaf-vt/merge-api:latest
     build:
       context: .
       dockerfile: Dockerfile
