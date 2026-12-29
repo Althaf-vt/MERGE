@@ -28,7 +28,7 @@ describe('CreateUserSupportTicketUseCase', () => {
       slaWindow: SUPPORT_DEFAULT_SLA_MINUTES.P3,
     });
     const users = { getUserById: jest.fn().mockResolvedValue(user) };
-    const intake = { submit: jest.fn().mockResolvedValue(ticket) };
+    const intake = { submit: jest.fn().mockResolvedValue({ ticket }) };
     const moduleRef = await Test.createTestingModule({
       providers: [
         CreateUserSupportTicketUseCase,
