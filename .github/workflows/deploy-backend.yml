@@ -7,6 +7,12 @@ on:
       - "backend/**"
       - ".github/workflows/deploy-backend.yml"
       - "!backend/local docs/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+      - "!backend/local docs/**"
   workflow_dispatch:
 
 jobs:
@@ -62,6 +68,7 @@ jobs:
   deploy:
     name: Deploy to EC2
     needs: ci
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
