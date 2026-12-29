@@ -18,6 +18,7 @@ import type {
 import { SystemSettingsModule } from '../../../../modules/system-settings/system-settings.module';
 import { DOMAIN_EVENT_PUBLISHER } from '../../../domain/events/domain-event-publisher.interface';
 import { EMAIL_SERVICE, IEmailService } from '../../../domain/interfaces/email-service.interface';
+import { HEALTH_CHECK_SERVICE } from '../../../domain/interfaces/health-check.interface';
 import { USER_SESSION_SERVICE } from '../../../domain/interfaces/user-session.interface';
 import { SUPPORT_SUPERVISOR_ALERT_EMAIL } from '../constants/support-supervisor-alert-email.constant';
 import { NodeMailerEmailService } from '../nodemailer-email.service';
@@ -190,6 +191,8 @@ describe('Support supervisor alert email', () => {
       .useValue({ publish: jest.fn() })
       .overrideProvider(USER_SESSION_SERVICE)
       .useValue({})
+      .overrideProvider(HEALTH_CHECK_SERVICE)
+      .useValue({ checkDatabase: jest.fn() })
       .compile();
 
     const emailService = moduleRef.get<IEmailService>(EMAIL_SERVICE);
