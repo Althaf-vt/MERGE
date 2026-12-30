@@ -346,4 +346,44 @@ describe('AadhaarPkiService', () => {
       message: USER_ERROR_MESSAGES.DIGITAL_SIGNATURE_MISSING,
     });
   });
+
+  it('accepts UIDAI-style XML with enveloped-signature only and implicit c14n', async () => {
+    const leafKeys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const leafPem = createX509Cert({
+      subjectOrg: 'UIDAI',
+      subjectCn: 'UIDAI',
+      publicKey: leafKeys.publicKey,
+      issuerOrg: 'UIDAI',
+      issuerCn: 'UIDAI',
+      issuerPrivateKey: leafKeys.privateKey,
+      isCa: false,
+      startDaysOffset: -1,
+      endDaysOffset: 30,
+    });
+    fs.writeFileSync(path.join(tempDir, 'uidai-leaf.cer'), leafPem, 'utf8');
+
+    const xml =
+      '<OfflinePaperlessKyc referenceId="123420260101123456"><UidData><Poi dob="15-08-1995" gender="M" name="Aarav Sharma"> </Poi></UidData></OfflinePaperlessKyc>';
+    const sig = new SignedXml({
+      privateKey: leafKeys.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      publicCert: leafPem,
+    });
+    sig.addReference({
+      xpath: '/*',
+      transforms: ['http://www.w3.org/2000/09/xmldsig#enveloped-signature'],
+      digestAlgorithm: 'http://www.w3.org/2001/04/xmlenc#sha256',
+      isEmptyUri: true,
+    });
+    sig.signatureAlgorithm = 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256';
+    sig.canonicalizationAlgorithm = 'http://www.w3.org/TR/2001/REC-xml-c14n-20010315';
+    sig.computeSignature(xml);
+    const zip = new AdmZip();
+    zip.addFile('offlineaadhaar.xml', Buffer.from(sig.getSignedXml(), 'utf8'));
+
+    const service = new AadhaarPkiService();
+    service.onModuleInit();
+    const result = await service.verifyAadhaarXml(zip.toBuffer(), '1234');
+
+    expect(result.legalName).toBe('Aarav Sharma');
+  });
 });
