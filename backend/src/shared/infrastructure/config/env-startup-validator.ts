@@ -14,7 +14,6 @@ function isEnvGroupSatisfied(envMap: ReadonlyMap<string, string | undefined>, gr
   return group.keys.some((key) => hasNonEmptyEnvValue(envMap, key));
 }
 
-
 // Validates that all critical environment variables are present before booting
 // the NestJS application in production mode. Never logs or throws secret values.
 export function validateRequiredProductionEnv(env: EnvSource = process.env): void {
