@@ -9,32 +9,72 @@ import AdmZip from 'adm-zip';
 import { DOMParser, Document as XmlDocument, XMLSerializer } from '@xmldom/xmldom';
 import { SignedXml } from 'xml-crypto';
 import * as fs from 'fs';
+import * as path from 'path';
 import * as crypto from 'crypto';
+import { AADHAAR_PKI_CONFIG_DEFAULTS } from '../../../../shared/infrastructure/constants/aadhaar-pki-config.constant';
 
 @Injectable()
 export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit {
   private readonly _logger = new Logger(AadhaarPkiService.name);
-  private _trustedRootCert: crypto.X509Certificate | null = null;
-  private _trustedRootCertPem: string = '';
+  private _trustedCerts: crypto.X509Certificate[] = [];
 
   onModuleInit(): void {
-    this._loadRootCertificate();
+    this._loadTrustedCertificates();
   }
 
-  private _loadRootCertificate(): void {
-    const certPath = EnvConfig.services.aadhaarRootCertPath;
-    if (!fs.existsSync(certPath)) {
-      this._logger.error(`UIDAI root certificate not found at path: ${certPath}`);
+  private _loadTrustedCertificates(): void {
+    this._trustedCerts = [];
+    const certDir = EnvConfig.services.aadhaarCertDir;
+
+    if (fs.existsSync(certDir) && fs.statSync(certDir).isDirectory()) {
+      const allowedExtensions: readonly string[] = AADHAAR_PKI_CONFIG_DEFAULTS.ALLOWED_CERT_EXTENSIONS;
+      const entries = fs.readdirSync(certDir).sort();
+
+      for (const entry of entries) {
+        const filePath = path.join(certDir, entry);
+        if (!fs.statSync(filePath).isFile()) {
+          continue;
+        }
+        if (!allowedExtensions.includes(path.extname(entry).toLowerCase())) {
+          continue;
+        }
+
+        const parsedCert = this._parseCertificateFile(filePath);
+        if (parsedCert) {
+          this._trustedCerts.push(parsedCert);
+          this._logger.log(`Loaded UIDAI trust cert [${entry}] (CA=${parsedCert.ca}, validTo=${parsedCert.validTo}).`);
+        }
+      }
+    }
+
+    if (this._trustedCerts.length === 0) {
+      const fallbackPath = EnvConfig.services.aadhaarRootCertPath;
+      if (fs.existsSync(fallbackPath) && fs.statSync(fallbackPath).isFile()) {
+        const parsedFallback = this._parseCertificateFile(fallbackPath);
+        if (parsedFallback) {
+          this._trustedCerts.push(parsedFallback);
+          this._logger.log(
+            `Loaded fallback UIDAI trust cert [${path.basename(fallbackPath)}] (CA=${parsedFallback.ca}).`,
+          );
+        }
+      }
+    }
+
+    if (this._trustedCerts.length === 0) {
+      this._logger.error(`No valid UIDAI trust certificates found in ${certDir}.`);
       return;
     }
 
+    this._logger.log(`UIDAI trust store initialized with ${this._trustedCerts.length} certificate(s).`);
+  }
+
+  private _parseCertificateFile(filePath: string): crypto.X509Certificate | null {
     try {
-      const rawCert = fs.readFileSync(certPath, 'utf-8');
-      this._trustedRootCert = new crypto.X509Certificate(rawCert);
-      this._trustedRootCertPem = this._trustedRootCert.toString();
-      this._logger.log('UIDAI root certificate loaded and validated successfully.');
+      const rawCert = fs.readFileSync(filePath);
+      return new crypto.X509Certificate(rawCert);
     } catch (error: unknown) {
-      this._logger.error(`Failed to parse UIDAI root certificate: ${getErrorMessage(error)}`);
+      this._logger.warn(`Skipping invalid UIDAI certificate file [${filePath}]: ${getErrorMessage(error)}`);
+      return null;
     }
   }
 
@@ -86,9 +126,9 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
   }
 
   private _resolveSigningKey(doc: XmlDocument): string {
-    if (!this._trustedRootCert) {
-      this._loadRootCertificate();
-      if (!this._trustedRootCert) {
+    if (this._trustedCerts.length === 0) {
+      this._loadTrustedCertificates();
+      if (this._trustedCerts.length === 0) {
         throw new DomainException(ErrorCode.INTERNAL_SERVER_ERROR, USER_ERROR_MESSAGES.ROOT_CERTIFICATE_UNAVAILABLE);
       }
     }
@@ -96,8 +136,8 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
     const x509Node =
       doc.getElementsByTagName('X509Certificate')[0] || doc.getElementsByTagNameNS('*', 'X509Certificate')[0];
 
-    if (!x509Node?.textContent) {
-      return this._trustedRootCertPem;
+    if (!x509Node?.textContent?.trim()) {
+      throw new DomainException(ErrorCode.KYC_DOCUMENT_INVALID, USER_ERROR_MESSAGES.DIGITAL_SIGNATURE_MISSING);
     }
 
     const rawBase64 = x509Node.textContent.replace(/\s+/g, '');
@@ -110,30 +150,21 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
       throw new DomainException(ErrorCode.KYC_DOCUMENT_INVALID, USER_ERROR_MESSAGES.EMBEDDED_CERTIFICATE_MALFORMED);
     }
 
-    // Cryptographic Chain of Trust / Trust Anchor Verification
-    const isIdenticalCert = embeddedCert.raw.equals(this._trustedRootCert.raw);
-    const matchesTrustedPublicKey =
-      embeddedCert.publicKey.export({ type: 'spki', format: 'pem' }) ===
-      this._trustedRootCert.publicKey.export({ type: 'spki', format: 'pem' });
+    const now = Date.now();
+    const isTrusted = this._trustedCerts.some((trustedCert) =>
+      this._isTrustedCertificate(embeddedCert, trustedCert, now),
+    );
 
-    let isIssuedByRoot = false;
-    try {
-      isIssuedByRoot = embeddedCert.verify(this._trustedRootCert.publicKey);
-    } catch {
-      isIssuedByRoot = false;
-    }
-
-    if (!isIdenticalCert && !matchesTrustedPublicKey && !isIssuedByRoot) {
-      this._logger.warn('Aadhaar XML embedded certificate is not signed by or matching the UIDAI root certificate.');
+    if (!isTrusted) {
+      this._logger.warn('Aadhaar XML embedded certificate is not trusted by any configured UIDAI trust anchor.');
       throw new DomainException(ErrorCode.AADHAAR_VERIFICATION_FAILED, USER_ERROR_MESSAGES.CERTIFICATE_UNTRUSTED);
     }
 
-    // Validate certificate validity window
-    const now = Date.now();
+    // Validate embedded certificate validity window
     const validFrom = new Date(embeddedCert.validFrom).getTime();
     const validTo = new Date(embeddedCert.validTo).getTime();
 
-    if (now < validFrom || now > validTo) {
+    if (Number.isNaN(validFrom) || Number.isNaN(validTo) || now < validFrom || now > validTo) {
       throw new DomainException(
         ErrorCode.AADHAAR_VERIFICATION_FAILED,
         USER_ERROR_MESSAGES.CERTIFICATE_EXPIRED_OR_NOT_YET_VALID,
@@ -141,6 +172,61 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
     }
 
     return embeddedPem;
+  }
+
+  private _isTrustedCertificate(
+    embeddedCert: crypto.X509Certificate,
+    trustedCert: crypto.X509Certificate,
+    now: number,
+  ): boolean {
+    if (embeddedCert.raw.equals(trustedCert.raw)) {
+      return true;
+    }
+
+    const embeddedSpki = embeddedCert.publicKey.export({ type: 'spki', format: 'pem' });
+    const trustedSpki = trustedCert.publicKey.export({ type: 'spki', format: 'pem' });
+    if (embeddedSpki === trustedSpki) {
+      return true;
+    }
+
+    if (!trustedCert.ca) {
+      return false;
+    }
+
+    const trustedValidFrom = new Date(trustedCert.validFrom).getTime();
+    const trustedValidTo = new Date(trustedCert.validTo).getTime();
+    if (
+      Number.isNaN(trustedValidFrom) ||
+      Number.isNaN(trustedValidTo) ||
+      now < trustedValidFrom ||
+      now > trustedValidTo
+    ) {
+      return false;
+    }
+
+    if (!this._isUidaiSubject(embeddedCert)) {
+      return false;
+    }
+
+    try {
+      return embeddedCert.verify(trustedCert.publicKey);
+    } catch {
+      return false;
+    }
+  }
+
+  private _isUidaiSubject(cert: crypto.X509Certificate): boolean {
+    const allowedOrgs: readonly string[] = AADHAAR_PKI_CONFIG_DEFAULTS.ALLOWED_UIDAI_ORGANIZATIONS;
+    const subjectLines = cert.subject.split(/\r?\n/);
+
+    return subjectLines.some((line) => {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('O=')) {
+        return false;
+      }
+      const orgName = trimmed.slice(2).trim().toUpperCase();
+      return allowedOrgs.includes(orgName);
+    });
   }
 
   verifyAadhaarXml(zipBuffer: Buffer, shareCode: string): Promise<IPkiResult> {
