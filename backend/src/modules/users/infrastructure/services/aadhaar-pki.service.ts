@@ -6,7 +6,7 @@ import { getErrorMessage, normalizeError } from '../../../../shared/domain/utils
 import { EnvConfig } from '../../../../shared/infrastructure/config/env.config';
 import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
 import AdmZip from 'adm-zip';
-import { DOMParser, Document as XmlDocument, XMLSerializer } from '@xmldom/xmldom';
+import { DOMParser, Document as XmlDocument, Element as XmlElement } from '@xmldom/xmldom';
 import { SignedXml } from 'xml-crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -229,6 +229,27 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
     });
   }
 
+  private _resolveImplicitTransforms(signature: XmlElement): string[] {
+    const c14nAlgorithms: readonly string[] = AADHAAR_PKI_CONFIG_DEFAULTS.C14N_TRANSFORMS;
+    const transformNodes = signature.getElementsByTagNameNS('*', 'Transform');
+    const fallbackNodes = transformNodes.length > 0 ? transformNodes : signature.getElementsByTagName('Transform');
+
+    for (let i = 0; i < fallbackNodes.length; i += 1) {
+      const alg = fallbackNodes.item(i)?.getAttribute('Algorithm')?.trim();
+      if (alg && c14nAlgorithms.includes(alg)) {
+        return [];
+      }
+    }
+
+    const canonMethodNode =
+      signature.getElementsByTagNameNS('*', 'CanonicalizationMethod')[0] ||
+      signature.getElementsByTagName('CanonicalizationMethod')[0];
+    const canonAlg =
+      canonMethodNode?.getAttribute('Algorithm')?.trim() || AADHAAR_PKI_CONFIG_DEFAULTS.DEFAULT_C14N_ALGORITHM;
+
+    return [canonAlg];
+  }
+
   verifyAadhaarXml(zipBuffer: Buffer, shareCode: string): Promise<IPkiResult> {
     try {
       if (!zipBuffer || zipBuffer.length === 0) {
@@ -289,12 +310,20 @@ export class AadhaarPkiService implements IPkiVerificationService, OnModuleInit 
       }
 
       const signingKeyPem = this._resolveSigningKey(doc);
-      const sig = new SignedXml({ publicCert: signingKeyPem });
-      sig.loadSignature(new XMLSerializer().serializeToString(signature));
+      const implicitTransforms = this._resolveImplicitTransforms(signature);
+      const sig = new SignedXml({ publicCert: signingKeyPem, implicitTransforms });
+      sig.loadSignature(signature as unknown as Node);
 
       const isValid = sig.checkSignature(xmlString);
       if (!isValid) {
-        this._logger.warn('Digital signature cryptographic verification failed on Aadhaar XML.');
+        const refErrors = sig
+          .getReferences()
+          .map((ref) => ref.validationError?.message)
+          .filter((msg): msg is string => Boolean(msg))
+          .join('; ');
+        this._logger.warn(
+          `Digital signature cryptographic verification failed on Aadhaar XML.${refErrors ? ` Details: ${refErrors}` : ''}`,
+        );
         throw new DomainException(
           ErrorCode.AADHAAR_VERIFICATION_FAILED,
           USER_ERROR_MESSAGES.SIGNATURE_VERIFICATION_FAILED,
