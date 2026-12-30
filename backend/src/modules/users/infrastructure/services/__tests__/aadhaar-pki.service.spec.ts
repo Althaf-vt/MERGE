@@ -1,12 +1,13 @@
+git add backend/src/modules/users/infrastructure/services/__tests__/aadhaar-pki.service.spec.ts; git commit -m "fix(users): update relative imports in moved AadhaarPkiService spec"; git push
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import AdmZip from 'adm-zip';
 import { SignedXml } from 'xml-crypto';
-import { ErrorCode } from '../../../../shared/domain/enums/error-code.enum';
-import { USER_ERROR_MESSAGES } from '../../domain/constants/user-error-messages.constant';
-import { AadhaarPkiService } from './aadhaar-pki.service';
+import { ErrorCode } from '../../../../../shared/domain/enums/error-code.enum';
+import { USER_ERROR_MESSAGES } from '../../../domain/constants/user-error-messages.constant';
+import { AadhaarPkiService } from '../aadhaar-pki.service';
 
 const OID_RSA_SHA256 = Buffer.from([0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b]);
 const OID_ORG = Buffer.from([0x55, 0x04, 0x0a]);
