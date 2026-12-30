@@ -1,6 +1,7 @@
 import * as path from 'path';
 import { AI_CONFIG_DEFAULTS } from '../constants/ai-config.constant';
 import { BIOMETRIC_SERVICE_DEFAULTS } from '../constants/biometric-service-config.constant';
+import { AADHAAR_PKI_CONFIG_DEFAULTS } from '../constants/aadhaar-pki-config.constant';
 import { CHAT_CONFIG_DEFAULTS } from '../constants/chat-config.constant';
 import { SUPPORT_API_DEFAULTS } from '../constants/support-api-config.constant';
 import { SUPPORT_QUEUE_DEFAULTS } from '../constants/support-queue-config.constant';
@@ -438,9 +439,15 @@ export const EnvConfig = {
     get kycPepper(): string | undefined {
       return process.env.KYC_HASH_PEPPER;
     },
+    get aadhaarCertDir(): string {
+      const configuredDir =
+        readOptionalTrimmedString(process.env.AADHAAR_CERT_DIR) ?? AADHAAR_PKI_CONFIG_DEFAULTS.DEFAULT_CERT_DIR;
+      return path.isAbsolute(configuredDir) ? configuredDir : path.resolve(process.cwd(), configuredDir);
+    },
     get aadhaarRootCertPath(): string {
       const configuredPath =
-        process.env.AADHAAR_ROOT_CERT_PATH || 'assets/kyc-docs-public-keys/uidai_offline_publickey.cer';
+        readOptionalTrimmedString(process.env.AADHAAR_ROOT_CERT_PATH) ??
+        AADHAAR_PKI_CONFIG_DEFAULTS.DEFAULT_ROOT_CERT_PATH;
       return path.isAbsolute(configuredPath) ? configuredPath : path.resolve(process.cwd(), configuredPath);
     },
   },
