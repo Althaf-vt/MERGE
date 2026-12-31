@@ -33,6 +33,7 @@
 | [Tech Stack](#tech-stack) | Consolidated full-stack technologies across client, API, biometrics, and RAG |
 | [Repository Structure](#repository-structure) | Workspace layout and links to sub-project documentation |
 | [Quickstart](#quickstart) | Local development setup for backend, biometric worker, Redis, and frontend |
+| [Contributing & Git Standards](#contributing-and-git-standards) | Branch naming, code/file naming, commit format, push, and PR guidelines |
 
 ---
 
@@ -148,4 +149,59 @@ Open `http://localhost:5173` in your browser. Vite automatically proxies `/api` 
 
 ---
 
-> For detailed environment variables, module breakdowns, and scripts, see the [Frontend README](./frontend/README.md) and [Backend README](./backend/README.md).
+<a id="contributing-and-git-standards"></a>
+## 🔀 Contributing & Git Standards
+
+### 1. Branch Naming Standard
+
+Use lowercase, kebab-case branch names prefixed with the change type:
+
+```text
+<type>/<short-kebab-case-description>
+```
+
+- **Prefixes:** `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/`
+- **Examples:** `feat/lumen-daily-scheduler`, `fix/aadhaar-kyc-multi-cert-trust-store`, `docs/project-readmes`
+
+### 2. Commit Message Standard (Conventional Commits)
+
+Every commit must represent **one atomic, compilable unit of work** (never run bulk `git add .` across unrelated changes) and follow **Conventional Commits**:
+
+```text
+<type>(<scope>): <imperative summary>
+```
+
+| Rule | Standard |
+| :--- | :--- |
+| **Allowed Types** | `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `chore` |
+| **Scopes** | Bounded context or surface (e.g., `users`, `discovery`, `connections`, `chat`, `billing`, `admin`, `frontend`, `backend`, `root`, `shared`) |
+| **Subject Rules** | Imperative mood (`add`, `fix`, `define`), lowercase start after colon, no trailing period, max **72 characters** |
+| **PowerShell Syntax** | Use single-line `;`-separated commands with forward slashes and double-quoted messages: `git add path/to/file; git commit -m "feat(scope): summary"` |
+
+### 3. Push & Pull Request Standards
+
+- **Push Verification:** Always push feature branches with upstream tracking before opening a PR:
+  ```powershell
+  git push -u origin <branch-name>
+  ```
+- **PR Title:** Follow Conventional Commits (`<type>(<scope>): <concise summary>`), imperative mood, lowercase after the colon, under 72 characters, with **no trailing period** and **no emojis**.
+- **PR Description:** Derived strictly from the committed git log (`main..HEAD`) in a professional, emoji-free tone using the following structure:
+  - `## Summary` — Concise overview of the change and its domain/business purpose.
+  - `## Key Changes` — Itemized changes grouped by concern or architectural layer.
+  - `## Domain Invariants & Rules Enforced` — Business invariants or constraints enforced (when applicable).
+  - `## Verification` — Type-check, build, lint, and test results.
+
+### 4. File & Code Naming Standards
+
+| Element | Convention | Examples |
+| :--- | :--- | :--- |
+| **Files & Directories** | `kebab-case` with explicit role suffixes | `*.use-case.ts`, `*.entity.ts`, `*.mapper.ts`, `*.facade.ts`, `*.constant.ts`, `*.types.ts`, `*.slice.ts`, `*.api.ts`, `*.hook.ts` |
+| **Classes, Interfaces & Enums** | `PascalCase` (contracts placed in dedicated `interfaces/` or `types/` files) | `AadhaarPkiService`, `MaintenanceModeGuard`, `ErrorCode`, `ApiResponse` |
+| **Functions, Hooks & Variables** | `camelCase` with intention-revealing domain verbs | `execute()`, `approveProfile()`, `usePublicSettings()`, `resetAllApiCaches` |
+| **Private Class Members (Backend)** | Leading `_` prefix on `private` properties, injected deps, and helpers | `_trustedCerts`, `_systemSettingsFacade`, `_isWhitelistedPath()` |
+| **Constants & Env Variables** | `UPPER_SNAKE_CASE` (no inline magic values) | `APP_ROUTES`, `API_ENDPOINTS`, `AADHAAR_PKI_CONFIG_DEFAULTS`, `VITE_API_BASE_URL` |
+| **Imports & Exports** | Canonical direct imports only (no `index.ts` barrel or pass-through re-exports) | Import directly from the declaring file |
+
+---
+
+> 📖 **Deep-Dive Documentation:** For detailed environment variables, module breakdowns, API pipelines, and scripts, see the **[Frontend README](./frontend/README.md)** and **[Backend README](./backend/README.md)**.
